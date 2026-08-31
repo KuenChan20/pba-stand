@@ -1,0 +1,710 @@
+# Physics Bizarre Adventure — Platform Architecture 平台架構
+
+---
+
+## System Architecture 系統整體架構
+
+### High‑Level Diagram 高層架構圖
+
+```
+                        STUDENT BROWSER 學生瀏覽器
+                              │
+                打開 pba-stand.pages.dev / pba-stand.vercel.app
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        │                     │                     │
+        ▼                     ▼                     ▼
+  ┌──────────────┐    ┌────────────────┐    ┌─────────────────┐
+  │  Cloudflare  │    │   Supabase     │    │  Google Sheet   │
+  │ Pages (主站) │    │  (後端服務)     │    │  (試題庫)        │
+  │ Vercel (備援)│    │                │    │                 │
+  │              │    │ auth.users     │    │ questions tab   │
+  │ index.html   │◄──►│ public.results │    │ (744 題)         │
+  │ app.js       │    │ public.user_   │    │                 │
+  │ supabase.js  │    │   profiles     │◄───│ gviz public API │
+  │ theme.js     │    │                │    │ (公開讀取)        │
+  │              │    │ Google OAuth   │    │                 │
+  │              │    │ RLS Policies   │    │                 │
+  │ img/ audio/  │    │                │    │                 │
+  │ css/ fonts/  │    └────────────────┘    └─────────────────┘
+  └──────────────┘
+```
+
+### Component Roles 各組件角色
+
+| Layer 層 | Component 組件 | Role 角色 | Data Direction 資料方向 |
+|----------|---------------|-----------|----------------------|
+| **Frontend 前端** | `index.html` | UI skeleton 頁面骨架 | ← (stateless) |
+| | `app.js` | Game engine, battle logic, leaderboard, screens 遊戲引擎 | ← reads from all sources above 讀取以上所有來源 |
+| | `supabase.js` | Auth client + REST API calls 認證客戶端 + REST API | ↔ Supabase (bidirectional) |
+| | `gas-sync.js` | Question bank loader, GAS fallback 題庫載入器、GAS 備援 | ← Google Sheet, GAS |
+| | `theme.js` | ALL subject content (characters, skills, achievements, notes, history, audio paths, supabase config, sheet config) 所有科目內容 | ← (single config file, no network) |
+| **Backend 後端** | Supabase | Auth (Google OAuth), score storage, nickname storage | ↔ Frontend via REST API |
+| | Google Sheet | Question bank (raw questions in table format) | → Frontend via gviz JSON API |
+| | GAS (Code1/Code2) | Legacy auth + score store (fallback only) | ← Frontend (not active) |
+| **Hosting 寄存** | Cloudflare Pages (primary 主站) + Vercel (mirror 備援) | Static file hosting, CDN, HTTPS; identical content, shared backend | → Student browser (one‑way) |
+
+### Data Flow by Operation 各操作之資料流
+
+```
+┌─ LOGIN 登入 ──────────────────────────────────────────┐
+│                                                       │
+│  Student clicks login 學生點登入                        │
+│       │                                                │
+│       ▼                                                │
+│  supabase.js → sb.auth.signInWithOAuth(Google)        │
+│       │                                                │
+│       ▼                                                │
+│  Google OAuth popup → 選學校帳號 → 授權                 │
+│       │                                                │
+│       ▼                                                │
+│  Supabase auth.users ← new/returning user             │
+│       │                                                │
+│       ▼                                                │
+│  Session stored in browser (Supabase SDK)             │
+│  Domain check: @lstyoungkhl.edu.hk only              │
+│       │                                                │
+│       ▼                                                │
+│  UI update: auth button shows nickname               │
+│  Pre‑load nickname from user_profiles                 │
+└───────────────────────────────────────────────────────┘
+
+┌─ BATTLE 戰鬥 ─────────────────────────────────────────┐
+│                                                       │
+│  Student selects opponent 學生選對手                   │
+│       │                                                │
+│       ▼                                                │
+│  Load questions 載入題目:                               │
+│    gas-sync.js → Google Sheet gviz API (public)       │
+│    → sessionStorage cache (10 min TTL)                │
+│    → fallback: scientists_data.js (built‑in)          │
+│       │                                                │
+│       ▼                                                │
+│  Battle loop 戰鬥循環:                                  │
+│    Question → Answer → Score → Next Question          │
+│    Skills: The Hand / The World / King Crimson / ...  │
+│       │                                                │
+│       ▼                                                │
+│  VICTORY 勝利:                                         │
+│    ├─ Save progress to browser localStorage           │
+│    ├─ Upload score to Supabase results table          │
+│    │   (if SupabaseAuth.user exists)                  │
+│    └─ Upload score to GAS Sheet (if GAS token exists) │
+└───────────────────────────────────────────────────────┘
+
+┌─ LEADERBOARD 排行榜 ──────────────────────────────────┐
+│                                                       │
+│  Student opens Records page 學生打開 Records 頁       │
+│       │                                                │
+│       ▼                                                │
+│  IF SupabaseAuth.user exists:                         │
+│    supabase.js → SELECT * FROM results (all rows)     │
+│    → JS-side aggregation (group by email, sum score)  │
+│    → Sort, mask emails, flag current user as #ME      │
+│    → Render leaderboard table                         │
+│       │                                                │
+│  ELSE (no Supabase login):                            │
+│    gas-sync.js → GAS JSONP (primary)                  │
+│    → fallback: Google Sheet gviz API                  │
+│    → Render leaderboard table                         │
+│       │                                                │
+│  Auto‑refresh every 30 seconds                        │
+└───────────────────────────────────────────────────────┘
+
+┌─ NICKNAME 暱稱 ───────────────────────────────────────┐
+│                                                       │
+│  Student types nickname → clicks SAVE                 │
+│       │                                                │
+│       ▼                                                │
+│  supabase.js → UPSERT user_profiles.display_name      │
+│       │                                                │
+│       ▼                                                │
+│  Memory cache updated immediately                     │
+│  Leaderboard & auth button reflect new name           │
+│  (also saves to GAS localStorage as backup)           │
+└───────────────────────────────────────────────────────┘
+```
+
+### Layered Architecture 分層架構
+
+```
+┌─────────────────────────────────────────────────────┐
+│               PRESENTATION 展示層                     │
+│                                                      │
+│  index.html  — DOM, screens, forms, canvas, CSS      │
+│  KaTeX CDN  — 數學公式即時渲染                         │
+│  Browser APIs — localStorage, sessionStorage,        │
+│                 Web Audio, canvas, fetch              │
+└────────────────────────┬────────────────────────────┘
+                         │
+┌────────────────────────┴────────────────────────────┐
+│              APPLICATION 應用層                       │
+│                                                      │
+│  app.js                                               │
+│  ├─ initAuth()         — 選擇認證路徑                  │
+│  ├─ renderLeaderboard()— 選擇排行榜來源               │
+│  ├─ endBattle()        — 雙寫成績 (Supabase + GAS)    │
+│  ├─ loadQuestionBank() — 載入題庫 (Google Sheet)      │
+│  ├─ battleQuestions()  — 出題引擎                     │
+│  ├─ persist()          — 遊戲存檔 (瀏覽器)             │
+│  ├─ showScreen()       — 畫面路由                     │
+│  └─ UI rendering       — 角色、成就、圖鑑、筆記        │
+└────────────────────────┬────────────────────────────┘
+                         │
+┌────────────────────────┴────────────────────────────┐
+│                DATA 資料層                             │
+│                                                      │
+│  ┌────────────┐  ┌────────────┐  ┌───────────────┐  │
+│  │ Supabase   │  │Google Sheet│  │   Browser     │  │
+│  │            │  │            │  │               │  │
+│  │ results    │  │ questions  │  │ localStorage  │  │
+│  │ user_      │  │ (gviz API) │  │ sessionStorage│  │
+│  │  profiles  │  │            │  │ (game save)   │  │
+│  │            │  │            │  │               │  │
+│  │PostgreSQL  │  │ Public Web │  │ Web Storage   │  │
+│  │ + RLS      │  │ Endpoint   │  │ API           │  │
+│  └────────────┘  └────────────┘  └───────────────┘  │
+└─────────────────────────────────────────────────────┘
+```
+
+### Technology Stack 技術棧
+
+| Category 類別 | Technology 技術 | Purpose 用途 |
+|:--|------|------|
+| Hosting 寄存 | **Cloudflare Pages** (primary 主站) + **Vercel** (mirror 備援) | Static deployment, HTTPS, global CDN |
+| Backend 後端 | **Supabase** (PostgreSQL) | Auth (Google OAuth), score database, nickname database |
+| Backend (legacy) | **Google Apps Script** | Fallback SSO + score storage (deprecated) |
+| Question bank | **Google Sheets** (gviz API) | Teacher‑editable question source |
+| Frontend | **Vanilla JS** (no framework) | Zero build step, single `index.html` + `.js` files |
+| Config | **theme.js** (single file) | All subject content in one 401 KB file — swap for new subjects |
+| Math rendering | **KaTeX** (CDN) | Physics formula display |
+| Styling | **Vanilla CSS** (62 KB single file) | Responsive, dark JoJo theme |
+| Fonts | **Noto Serif TC** (local woff2) | Chinese/English typography |
+| Images | **WebP** (42 files, ~11 MB) | Scientist portraits (30), backgrounds (5), skill icons (7). Subdirs: scientists/ backgrounds/ skills/ |
+| Audio | **MP3** (25 files, ~35 MB) | BGM tracks (6), skill SFX (7), hit SFX (3), fail SFX (3), generic SFX (6). Subdirs: bgm/ hit/ fail/ skill/ sfx/ |
+
+### Theme‑Driven Architecture 主題驅動架構 (v3)
+
+```
+         js/theme.js (401 KB)  ← 唯一需編輯的檔案
+         ┌──────────────────────────────────┐
+         │  window.PBA_THEME = {            │
+         │    platform, supabase, sheets,   │
+         │    zones, characters, skills,    │
+         │    achievements, titles, taunts, │
+         │    equations, audio, notes,      │
+         │    history, ...                  │
+         │  };                              │
+         └──────────┬───────────────────────┘
+                    │ 讀取 read by
+         ┌──────────┼──────────┬────────────┐
+         ▼          ▼          ▼            ▼
+    supabase.js  gas-sync.js  app.js    index.html
+    (認證引擎)    (題庫引擎)    (遊戲引擎)  (頁面骨架)
+
+   所有引擎檔案不含任何科目內容 — 換科目時永遠不用修改
+```
+
+**Creating a new subject 開新科目:**
+1. Copy entire project folder
+2. Edit `js/theme.js` — change platform name, Supabase URL/anonKey, sheetId, zones, characters, skills, achievements, titles, taunts, equations, audio paths
+3. Replace images in `img/` and audio in `audio/` (optional — keep generic assets)
+4. Create new Google Sheet with questions
+5. Create new Supabase project → run `migration_v2.sql`
+6. Deploy to Cloudflare Pages + Vercel → done in ~15 minutes
+
+### Deployment Pipeline 部署流程
+
+```
+Local files 本機檔案（git root = 本資料夾, origin = GitHub KuenChan20/pba-stand, branch main）
+    │
+    ├─ git add / commit / git push origin main
+    │    └─ Vercel 專案 `pba-stand` Git integration 自動 production
+    │         ├─ vercel.json controls Cache-Control per file type
+    │         └─ .vercelignore filters: gas/, supabase/, data/, docs/, *.csv
+    │
+    └─ ./tools/deploy_pages.sh     (Cloudflare Pages Direct Upload — git push 不會更新 Pages)
+         ├─ rsync → .pages_staging/（不含 docs/data/gas/supabase/tools）
+         ├─ wrangler pages deploy .pages_staging --project-name=pba-stand
+         └─ NEVER wrangler pages deploy .（會洩漏私檔；wrangler 不吃 .vercelignore / .gitignore）
+    │
+    ▼
+Production URLs:
+  https://pba-stand.pages.dev       (主站 primary — Cloudflare 基礎設施,較不易被 ISP 封鎖)
+  https://pba-stand.vercel.app      (備援 mirror,與主站完全同一份內容)
+
+Content that NEVER touches the static hosts 不經過靜態寄存的內容:
+  • Student scores (Supabase → results table)
+  • Student nicknames (Supabase → user_profiles table)
+  • Game progress saves (Browser localStorage/sessionStorage)
+  • Question bank editing (Google Sheet, teacher directly edits)
+```
+
+---
+
+## PART I — Technical Reference 技術詳細版
+**Target audience**: AI assistants, developers, future maintainers
+**目標讀者**：AI 助手、開發者、未來維護者
+
+---
+
+### 1. Overview 總覽
+
+Physics Bizarre Adventure (PBA) is a single‑page physics quiz game deployed as static HTML/CSS/JS to **Cloudflare Pages (primary) + Vercel (mirror)**.
+Authentication, score persistence, and nickname management are handled by **Supabase**.
+The question bank is sourced from a publicly‑readable **Google Sheet**.
+All game‑progress save data lives exclusively in the browser (localStorage + sessionStorage).
+
+PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）上的靜態單頁物理問答遊戲。認證、成績存儲與暱稱管理由 **Supabase** 處理，試題庫來自公開可讀的 **Google Sheet**。所有遊戲進度存檔只存在瀏覽器中（localStorage + sessionStorage）。
+
+---
+
+### 2. Deployment 部署
+
+| Item | Value |
+|------|-------|
+| Host (primary 主站) | Cloudflare Pages (static deployment 靜態部署) |
+| URL (primary) | `https://pba-stand.pages.dev` |
+| Host (mirror 備援) | Vercel (static deployment 靜態部署) |
+| URL (mirror) | `https://pba-stand.vercel.app` |
+| Deploy commands | Vercel: `git push origin main`（GitHub `KuenChan20/pba-stand` 自動 production）。Cloudflare: `./tools/deploy_pages.sh`（Direct Upload；不要 `wrangler pages deploy .`，也不要把 GitHub 接到 Pages，除非 build 就是 staging script） |
+| Config | `_headers` (Cloudflare) + `vercel.json` (Vercel) — Cache‑Control per file type |
+| Excluded | `gas/`, `supabase/`, `docs/`, backups (via `.gitignore` + `.vercelignore`) |
+
+**Cache‑Control headers (_headers / vercel.json):**
+| Pattern | TTL |
+|---------|-----|
+| `/*` (HTML/JS/CSS) | `max-age=0, must-revalidate` (no cache) |
+| `/audio/*` | `max-age=3600` (1 hour) |
+| `/img/*` + `/fonts/*` | `max-age=604800` (7 days) |
+
+---
+
+### 3. File Map 檔案結構
+
+```
+/Physics Bizarre Adventure/
+├── index.html              # UI skeleton + inline config + script tags
+├── vercel.json             # Vercel headers config
+├── _headers                # Cloudflare Pages headers config (mirror of vercel.json)
+├── .vercelignore            # Excludes gas/, supabase/, docs/, *.csv, etc.
+├── .gitignore              # Excludes docs/data/gas/supabase/tools/demo/.wrangler (wrangler 不吃此檔)
+├── ARCHITECTURE.md          # This document 本文件
+├── css/style.css            # All styles (62 KB)
+├── js/
+│   ├── theme.js             # ★ SINGLE CONFIG: all content + settings (401 KB)
+│   ├── app.js               # Game engine: auth, battle, leaderboard, save, screens (~75 KB)
+│   ├── supabase.js          # SupabaseAuth + SupabaseAPI (reads config from theme)
+│   ├── gas-sync.js          # Question bank loader (gviz only, retired: GAS SSO/scores/leaderboard — now Supabase)
+│   └── vendor/supabase.min.js # Supabase JS SDK (local vendored, no CDN fallback to GAS)
+├── supabase/
+│   ├── migration_v2.sql     # RLS policies + user_profiles table DDL
+│   └── cleanup_unused.sql   # Drops 8 unused legacy tables + leftover auth trigger
+├── gas/
+│   ├── Code1_Auth.gs        # GAS Workspace auth (legacy fallback)
+│   ├── Code2_Store.gs       # GAS personal score store (legacy fallback)
+│   └── SETUP.md
+├── audio/                   # 18 MP3 files (~30 MB)
+├── img/                     # 47 WebP images (~25 MB)
+└── fonts/                   # Noto Serif TC (3 woff2)
+```
+
+---
+
+### 4. Script Load Order 腳本載入順序
+
+```
+1. KaTeX CSS + JS (CDN)
+2. js/theme.js                       ← ★ ALL subject content + config (single config file)
+3. Inline script (index.html)        ← injects platform texts (title, logo) from theme
+4. js/vendor/supabase.min.js (local) ← Supabase JS SDK (vendored, no CDN — retired GAS fallback)
+5. js/supabase.js                    ← registers window.SupabaseAuth, window.SupabaseAPI (reads theme.supabase)
+6. js/gas-sync.js                    ← registers window.GasSync (gviz bank only, retired: GAS SSO/scores/leaderboard)
+7. js/app.js                         ← game engine (reads ALL content from window.PBA_THEME)
+```
+
+**Key change 關鍵變更**: `data/scientists_data.js` and `data/scientists_history.js` are no longer loaded (directory removed). Their content has been merged into `js/theme.js` along with all configuration previously spread across `index.html`, `app.js`, `supabase.js`, and `gas-sync.js`. The engine files now contain zero hardcoded subject content — they read everything from `window.PBA_THEME`.
+
+**Note**: The built-in question bank in `js/theme.js` is synced from the legacy `PBA Questions.csv` (600 questions, 30 scientists × 20) and serves as the offline fallback. Since v4 the cloud bank (Google Sheet `questions` tab) carries a **newer, larger bank (744 questions)** including calculation MCQs with LaTeX formatting — the built-in 600 remain a content subset, not a full mirror.
+
+---
+
+### 5. Authentication 認證流程
+
+**Primary 主力 — Supabase Google OAuth:**
+- `SupabaseAuth.isConfigured` is always `true` (hardcoded in `supabase.js:62`)
+- `initAuth()` → `initSupabaseAuth()` (bypasses GAS path entirely when Supabase is configured)
+- Popup OAuth via `sb.auth.signInWithOAuth(provider: 'google', redirectTo: window.location.origin)`
+- Domain whitelist: `@lstyoungkhl.edu.hk` — non‑matching accounts are blocked, signed out, UI shows 「Access denied」
+- Session restored on page load via `sb.auth.getSession()` (reads Supabase's stored session from browser)
+
+**Fallback 備援 — GAS Workspace SSO:**
+- Only activated when Supabase is NOT configured (`SupabaseAuth.isConfigured == false`)
+- Full‑page redirect → Google OAuth → hash token `#pba_auth=<token>` → stored in localStorage
+- Currently: **not triggered** (Supabase always takes priority)
+
+---
+
+### 6. Supabase Backend 後端
+
+**Instance**: `https://rfmzuojgofcmjbestzfn.supabase.co`
+**Anon Key**: `sb_publishable_tCcDx4x2Dhl98GXb_o4iZg_LyvHi8Es` (exposed in `supabase.js:8`, intended for frontend use)
+**Google OAuth Client**: Custom client ID (`30119448019-...`) configured in Supabase → Authentication → Providers → Google
+
+#### 6a. Tables 資料表
+
+| Table | Columns | RLS Policy |
+|-------|---------|------------|
+| `auth.users` | (Supabase built‑in / 內建) | Managed by Supabase |
+| `public.results` | `id serial PK`, `user_id uuid FK→auth.users`, `email text`, `nickname text`, `scientist_id text`, `zone text`, `score int`, `total int`, `rank text`, `max_combo int`, `level int`, `created_at timestamptz` | **SELECT**: `using(true)` (public) / **INSERT**: `with check(auth.uid() = user_id)` |
+| `public.user_profiles` | `user_id uuid PK FK→auth.users`, `display_name text` | **SELECT**: `using(true)` / **INSERT**: `check(auth.uid() = user_id)` / **UPDATE**: `using(auth.uid() = user_id)` |
+
+#### 6b. SQL Migrations
+
+| File | Purpose |
+|------|---------|
+| `supabase/migration_v2.sql` | Creates RLS policies on `results` + `user_profiles` table. Idempotent (drop + recreate). Run once. |
+| `supabase/cleanup_unused.sql` | Drops 8 legacy tables from old JoJo Physicists project. Run once. |
+
+---
+
+### 7. Score Recording 成績寫入
+
+**Flow 流程** (`app.js` `endBattle()`, ~line 1190):
+
+```
+Battle victory 戰鬥勝利
+    │
+    ├─ Supabase path (if SupabaseAuth.user exists)
+    │   └─ SupabaseAPI.recordQuizResult(scientistId, zone, score, total, rank, maxCombo, level)
+    │       └─ INSERT INTO public.results
+    │       └─ Nickname = _nicknameCache[user_id] || email.split('@')[0]
+    │
+    └─ GAS path (if GasSync.user() exists — i.e., GAS token present)
+        └─ GasSync.submit({...})
+            └─ fetch POST no-cors → GAS Code2 doPost → Google Sheet results tab
+            └─ Offline queue + 30s auto-flush
+```
+
+Both paths run in parallel if both tokens exist. Usually only Supabase path runs (GAS token absent for Supabase‑only login).
+
+兩路徑並行執行（若兩個 token 都存在）。通常只有 Supabase 路徑會觸發（Supabase 登入的使用者沒有 GAS token）。
+
+---
+
+### 8. Leaderboard 排行榜
+
+**Supabase leaderboard** (`SupabaseAPI.leaderboard(limit)`, `supabase.js:152`):
+
+```
+SELECT email, nickname, score, rank FROM results (limit 5000 rows)
+    │
+    ├─ Group by email 依 email 分組
+    ├─ Aggregate: sum(score), count(battles), count(rank='S')
+    ├─ Sort: score DESC → S-rank DESC → battles ASC
+    ├─ Build rows: {rank, name, em (masked email), score, battles, s}
+    ├─ Flag me: match email === current user email
+    └─ Return: {ok, board, me}
+```
+
+**GAS leaderboard** (`GasSync.leaderboard(limit)`, `gas-sync.js:220`):
+- Primary: GAS JSONP (`action=leaderboard`)
+- Fallback: Google Sheet gviz public API (`leaderboardPublic()`)
+
+**Routing 路由** (`renderLeaderboard()`, `app.js:1400`):
+```
+if SupabaseAuth.user exists → SupabaseAPI.leaderboard(50)
+else                        → GasSync.leaderboard(50)
+```
+
+**Auto‑refresh 自動刷新**: `setInterval(renderLeaderboard, 30000)` when `currentScreen === 'records'`
+**Manual refresh 手動刷新**: `#btn-lb-refresh` onClick
+
+**Known gap 已知缺陷**: If Supabase path fails (network error / `{ok:false}`), it does NOT fall back to GAS — shows error message instead.
+
+---
+
+### 9. Nickname System 暱稱系統
+
+**Storage**: `public.user_profiles.display_name` (Supabase table)
+**Memory cache**: `_nicknameCache{user_id}` (in‑memory, lost on page refresh)
+
+**Read 讀取** (`SupabaseAPI.getNickname()`, `supabase.js:123`):
+1. Check memory cache → return if found
+2. Query `user_profiles` via `maybeSingle()` → cache result
+3. On query failure → cache email local‑part as fallback
+
+**Write 寫入** (`SupabaseAPI.saveNickname(name)`, `supabase.js:141`):
+1. Trim to 12 chars max
+2. Update memory cache immediately
+3. Upsert `user_profiles` (fire‑and‑forget)
+
+**Pre‑load 預載** (`initSupabaseAuth()` onAuthChange, `app.js:1569`):
+- On login → call `getNickname()` → update auth‑button display
+
+**UI 介面** (Records page `#nick-editor`):
+- `#nick-input` prefilled with cached nickname
+- `#btn-nick-save` writes to both `SupabaseAPI.saveNickname()` + `GasSync.setNickname()` (dual path)
+
+---
+
+### 10. Question Bank 試題庫
+
+**Source 來源**: Google Sheet `1xAeTNrN10WW8yKIIcy-Lv7PEHvBwYRyQtD75jaRtw2w`, tab `questions`
+**Content 內容**: 744 questions (30 scientists, most ×25 each; 1A ×24, 5A ×20)
+**Question types 題型**: concept MCQs + ~81 calculation MCQs (≈11%) — calculation questions embed LaTeX math (`\(1.2 \times 10^{24}\)`, `\(m^{3}\)`, `°C` …), rendered by KaTeX at battle time (`renderMathInElement` on `#bt-question` / `#bt-options`, `app.js:980-987`)
+**Columns**: `scientist_id | question | opt_a | opt_b | opt_c | opt_d | answer`
+
+**Read path 讀取路徑** (`GasSync.fetchBank()`, `gas-sync.js:270`):
+```
+loadQuestionBank() (app.js:802)
+    │
+    └─ GasSync.fetchBank(force)
+        │
+        ├─ If GAS token exists → jsonp('action=bank') (GAS Code2, real‑time)
+        │   └─ Fallback: fetchBankPublic() (gviz)
+        │
+        └─ If no GAS token → fetchBankPublic() (gviz)
+            └─ Fallback: jsonp('action=bank') (GAS)
+```
+
+**Format transformation 格式轉換** (`normalizeCloudBank()`, `app.js:786`):
+```
+Sheet row: {scientist_id, question, opts: [A,B,C,D], answer: 'A'|'1'}
+    ↓
+Internal:  {scientist_id: [{q: {en,zh}, options: [{en,zh}], answer: 0-3}]}
+```
+
+**Cache**: sessionStorage `pba_gas_bank_v1`, 10‑minute TTL (`BANK_TTL = 10 * 60 * 1000`)
+
+**Fallback chain 備援鏈**:
+1. Cloud question bank (Google Sheet gviz) — primary 主力
+2. Built‑in questions (`js/theme.js`, 600 questions = 30 scientists × 20, synced from the legacy `PBA Questions.csv`) — last resort 最終備援
+
+**Skill interaction 技能互動**: The Hand (eliminate two wrong options) is disabled for calculation MCQs. King Crimson advances the timer by 8s and grants ×1.5 damage on correct answer. Made in Heaven sets timeScale=2 (timer runs at 2× speed) and multiplies both outgoing and incoming damage by 1.5 — persists for the entire battle. The World (pause timer 6s, no answer correction), D4C (swap question), and Bite the Dust (re‑start timer) work as before.
+
+**Teacher workflow 老師操作**: Edit Google Sheet `questions` tab → students refresh page → new questions load immediately (gviz has `_r=<timestamp>` cache‑buster).
+
+**Guard 守衛**: `loadQuestionBank()` only executes when `GasSync.isConfigured()` (both GAS URLs set in `index.html:PBA_GAS_CONFIG`). Does NOT depend on GAS for data (uses public gviz endpoint which requires no auth).
+
+**Note 注意**: 「GAS configured」只表示 GAS URL 有填入，不表示 GAS 是主力。gviz (Google Sheet 公開 API) 本身不需要 GAS 認證。此 guard 僅是為了防止題庫在不該載入時觸發網路請求。
+
+---
+
+### 11. Game Content Data (Theme Configuration) 遊戲內容（主題設定檔）
+
+All game content except live questions and scores lives in a single file: **`js/theme.js`** (401 KB).
+除了即時題目和成績，所有遊戲內容集中在一個檔案：**`js/theme.js`**。
+
+The theme file exports `window.PBA_THEME` with all content. Engine files (`app.js`, `supabase.js`, `gas-sync.js`) read from this single source.
+Engine files contain **zero hardcoded subject content**.
+
+| Content 內容 | Theme Key | Count 數量 |
+|-------------|-----------|:--:|
+| Platform metadata 平台資訊 | `theme.platform` | gameName, gameNameZh, tagline, etc. |
+| Supabase config | `theme.supabase` | url, anonKey, allowedDomain |
+| Google Sheet config | `theme.sheets` | sheetId, authUrl, storeUrl |
+| Zones (9 domains) | `theme.zones` + `theme.zonePath` | 9 |
+| Characters (scientists) | `theme.characters` | 30 |
+| Skills (Stand powers) | `theme.skills` | 6 |
+| Achievements | `theme.achievements` | 21 |
+| Player titles | `theme.titles` (rule engine) | 8 |
+| Taunts | `theme.taunts` | 16 |
+| Floating equations | `theme.equations` | 29 |
+| Audio paths (SFX + BGM) | `theme.audio` | 22 SFX keys + 6 BGM |
+| Training notes | `theme.notes` (chapters + data) | 29 chapters |
+| Scientist histories | `theme.history` | 30 biographies |
+
+**Creating a new subject 開新科目**: Copy the entire project → edit only `js/theme.js` (change names, characters, skills, achievements, supabase URL, sheet ID) → update `img/` and `audio/` → deploy. Engine files are **never touched**.
+
+---
+
+### 12. Save / Persist 遊戲存檔
+
+**Storage 存儲位置**:
+- `localStorage['pba_save_v1']` — primary
+- `sessionStorage['pba_save_sess']` — secondary (survives tab crashes but not browser restart)
+
+**Load 讀取** (`loadSave()`, `app.js:61`):
+- Reads both stores, picks the one with higher `battles` count (more recent progress)
+
+**Write 寫入** (`persist()`, `app.js:71`):
+- Writes to both stores
+- `lastPersistFailed = true` only if BOTH stores fail (triggers unsaved‑progress warning on Records page)
+
+**Contents 內容**: level, xp, wins, battles, defeated[], achievements[], notesRead[], bestCombo, totalCorrect, totalWrong, etc.
+
+**Important**: Save data never leaves the browser. No server backup. Clearing browser data resets all progress. 存檔資料永遠不離開瀏覽器。清除瀏覽器資料會重置所有進度。
+
+---
+
+### 13. Victory Notices 勝利提示
+
+(`app.js` `endBattle()`, ~line 1223)
+
+```
+if SupabaseAuth.isConfigured:
+    if SupabaseAuth.user → "成績已上傳 SCORE UPLOADED ✓"
+    else                  → "未登入 — 按右上角人像以 Google 登入"
+else if GasSync.isConfigured():
+    if GasSync.user()     → "成績已上傳 SCORE UPLOADED ✓"
+    else                  → "未登入 — 按右上角人像以 Google 登入"
+```
+
+Supabase path has priority; GAS path only checked if Supabase not configured. Supabase 優先。
+
+---
+
+### 14. External Dependencies 外部依賴
+
+| Service | Role 角色 | Protocol | Auth Required |
+|---------|----------|---------|:--:|
+| **Cloudflare Pages** (primary 主站) | Static hosting 靜態寄存 | HTTPS | No |
+| **Vercel** (mirror 備援) | Static hosting 靜態寄存 | HTTPS | No |
+| **Supabase** | Auth + scores + nicknames 認證+成績+暱稱 | REST (PostgREST) + OAuth | Yes (Google OAuth) |
+| **Google Sheet** | Question bank 試題庫 | gviz JSON API (public) | No (public read 公開讀取) |
+| **KaTeX** (CDN) | Math formula rendering 數學公式渲染 | `<script>` | No |
+| **Supabase JS SDK** (CDN) | Supabase client library 客戶端程式庫 | `<script>` | No |
+
+---
+
+### 15. Security 防護設定
+
+| Layer 層 | Item 項目 | Config 設定 | File 檔案 |
+|----------|-----------|-------------|-----------|
+| Transport 傳輸 | HSTS | `max-age=31536000; includeSubDomains; preload` | `_headers:6` / `vercel.json:10` |
+| Browser 瀏覽器 | CSP | `default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src https://*.supabase.co https://docs.google.com https://script.google.com; frame-ancestors 'none'` | `_headers:7` / `vercel.json:11` |
+| Supply chain 供應鏈 | SRI | KaTeX ×3 + Supabase SDK `integrity="sha384-..."` + `crossorigin="anonymous"` | `index.html:17-19,511` |
+| XSS | Escaping | `esc()` covers `&<>"'` | `js/app.js:11` |
+| Secrets 密鑰 | Exclude | `data/` `docs/` `gas/` `supabase/` `tools/` + `**/client_secret*.json` via `rsync --exclude` + 404 stubs | `.vercelignore:2` / `tools/deploy_pages.sh:13` |
+| Crawler 爬蟲 | Robots | `Allow: /` only (no sensitive `Disallow`) | `robots.txt:1` |
+
+> Design trade-off: `Google Sheet gviz` + `Supabase SELECT using(true)` are **public by design** for practice platform; hardening to private requires proxy + private RLS (see §14).
+
+---
+
+### 16. Known Issues 已知問題
+
+| # | Issue 問題 | Location 位置 | Severity | Status |
+|---|-----------|--------------|----------|--------|
+| 1 | Supabase leaderboard fails → no GAS fallback | `app.js:1437` | Low 低 | Retired: GAS fallback removed (v6), Supabase only — shows empty board when offline |
+| 2 | `loadQuestionBank()` guarded by GAS config; won't run if GAS URLs removed | `app.js:803` | Low 低 | Retired: `gas-sync.js` now gviz-only, `isConfigured` checks `storeUrl` only |
+| 3 | Question bank not auto‑refreshed on Supabase login (only on GAS auth event) | `app.js:811` | Low 低 | Open |
+| 4 | 30s leaderboard poll can double‑invoke (no concurrent guard) | `app.js:606` | Low 低 | Open |
+| 5 | `results` and `user_profiles` tables allow public anon reads → raw email exposed (same exposure as Google Sheet gviz) | Supabase RLS | Info ℹ️ | Acceptable risk |
+| 6 | The Hand applies to all questions (題庫現時無計算題,故無類型偵測) | `app.js` skill handler | Info ℹ️ | By design |
+
+### 17. Architecture Evolution 架構演進
+
+| Version | Date | Changes |
+|---------|------|---------|
+| v1 | Jul–Aug 2026 | Initial build: GAS auth + Google Sheet scores + gviz questions |
+| v2 | Aug 3–4 2026 | Supabase migration: Google OAuth, results table, leaderboard aggregation, nickname system |
+| v3 | Aug 5 2026 | **Theme refactoring (方案 B)**: All hardcoded content extracted to single `js/theme.js`. Engine files now contain zero subject content. `data/scientists_data.js` and `data/scientists_history.js` deprecated (content moved to theme). New subject = edit one file + Google Sheet. |
+| v4 | Aug 7 2026 | **Question bank upgrade**: Cloud bank expanded 600 → 744 questions (30 scientists × ~25), including ~81 calculation MCQs with LaTeX math (`\(...\)`, °C, scientific notation) rendered by KaTeX in battle. The Hand skill disabled for calculation MCQs. Damage numbers repositioned beside the enemy HP bar (`app.js:1092`). |
+| v5 | Aug 9 2026 | **Ball Run & skill rework**: King Crimson reworked (time cut 5s + ×1.5 dmg instead of skip+HP debuff). Made in Heaven added (timeScale ×2, double dmg/counter, persists whole battle). Golden Spin FX (pop‑up img + text badge). Per‑skill SVG question badges (clock pause/slash/lightning). Ball Run route cards show last rank. Fail sound files updated (fail1_muda, fail2_no, fail3_oh my god). BGM no longer pauses on SFX. Audio/img directories reorganized into subdirs. Ball Run mode documented. |
+| v5.3 | Aug 10 2026 | **Battle & Ball Run balance pass**: Adventure enemy HP 100→150; The World now only pauses timer 6s (auto‑correct removed); timeout deducts 10 HP; Made in Heaven ×2→×1.5 both ways; King Crimson time cut 5s→8s. Ball Run: base 8 KM (was 10), combo bonus 2 KM (was 3), Golden Spin +12 KM (was +5), route‑dependent finish lines 100/100/90/90/80 KM, AI 30% skip per round. Route cards show goal KM + rival count. Taunts 8→16, achievements renamed (SURGE PROTECTOR / CRITICAL MASS / PODIUM STAND), background equations +4. Docs & all UI copy updated. |
+| v5.3.1 | Aug 11 2026 | **Dual hosting + SSO fix**: Cloudflare Pages mirror deployed (`pba-stand.pages.dev`, primary target for students; Vercel `pba-stand.vercel.app` kept as mirror — HK ISPs sometimes block `*.vercel.app` DNS). `_headers` mirrors `vercel.json` cache rules. Supabase Redirect URLs now allow both origins. Fixed signup blocker: leftover `on_auth_user_created` trigger referenced the dropped `student_profiles` table → "Database error saving new user" on Chrome/new accounts; trigger dropped in SQL editor + `cleanup_unused.sql` updated. |
+| v6 | Aug 30 2026 | **Mobile nav + dashboard + SDK vendored**: Bottom 5-tab (`HOME/ADV/RUN/DEX/RANK`) mobile-only `≤860px` (hidden in `title/battle/race/modal`), `Home` retired 5-card nav → dashboard (`dash-adv/run` with `background_adventure/ball run`, `dash-adv-fill/pct/next`, `run stats`); `ADV/RUN` from `modal-domain/modal-route` to independent `screen-adv/screen-routes` (zone/race remain); Supabase SDK vendored `js/vendor/supabase.min.js` (no CDN), `gas-sync.js` trimmed to gviz bank only (GAS SSO/scores/leaderboard retired); `isConfigured` now `storeUrl` only; `demo/` excluded from git/deploy; iPad 2-col / phone 1-col for `map-path/opponent-grid/route-grid`; touch `44px`; `demo/tab-demo.html` retired preview. |
+| v6.1 | Aug 30 2026 | **iPad tab + dashboard font + tab bold/icon**: Bottom tab `≤860px → ≤1366px + pointer:coarse` (iPad 768/820/1024/1180/1366 now visible, >1366 desktop hidden), `Home` `dash-title/kicker` `Cinzel → Cinzel,Noto Serif TC` (領域進度/競速戰績), bottom tab label `700/.64(.60@480)/zh .58(.52@480)`, `RUN` icon → homepage `dash-run` triple-circle (`r9+dashed+r3.4`), `去除首頁 EXP 下首個目標提示`, `ADV map-path/opponent/route 2-col@860 / 1-col@600`; bump `css ?v=40`. |
+
+---
+
+## PART II — Simplified Guide 簡化指南
+**Target audience**: Teachers, non‑technical users
+**目標讀者**：老師、非技術用戶
+
+---
+
+### 你的遊戲平台有三個服務在運作 Your platform runs on 3 services
+
+| 服務 Service | 做什麼 What it does | 比喻 Analogy |
+|-------------|-------------------|-------------|
+| **Cloudflare Pages** | 放遊戲網頁檔案（主站） Hosts the game files (primary) | 店鋪 Storefront |
+| **Vercel** | 備援鏡像（內容完全相同） Mirror backup (identical content) | 分店 Branch store |
+| **Supabase** | 處理登入 + 存成績 + 存暱稱 + 計排行榜 Handles login, scores, nicknames, leaderboard | 後台辦公室 Back office |
+| **Google Sheet** | 放題目（你編輯的地方）Stores the quiz questions (your editing surface) | 題庫本 Question bank notebook |
+
+---
+
+### 遊戲內容來源一覽 Where all game content comes from
+
+| 內容 Content | 存在哪裡 Where it lives | 你能否修改 Can you edit? |
+|-------------|----------------------|:--:|
+| 題目 Questions (744題) | Google Sheet `questions` 分頁 | ✅ Yes 是 — 直接編輯即時生效 |
+| 學生成績 Scores | Supabase `results` 表 | ✅ Yes — Supabase 後台可查看 / 修改 |
+| 學生暱稱 Nicknames | Supabase `user_profiles` 表 | ✅ Yes — 學生自行輸入 |
+| 排行榜 Leaderboard | Supabase 自動計算 | ❌ No — 全自動 |
+| 角色資料 Scientists | 遊戲檔案（前端） | ❌ No — 需改程式碼 |
+| 技能 Skills | 遊戲檔案（前端） | ❌ No — 需改程式碼 |
+| 成就 Achievements | 遊戲檔案（前端） | ❌ No — 需改程式碼 |
+| 修練筆記 Notes | 遊戲檔案（前端） | ❌ No — 需改程式碼 |
+| 圖片 / 音效 | 遊戲檔案（前端） | ❌ No — 需替換檔案 |
+| 遊戲進度（等級、收集） | 學生自己的瀏覽器 | ❌ No — 換裝置就歸零 |
+
+---
+
+### 學生使用流程 Student flow
+
+```
+1. 打開 pba-stand.pages.dev（打不開才用 pba-stand.vercel.app）
+2. 點右上角人像 → 用學校 Google 帳號登入 (s2xxxxx@lstyoungkhl.edu.hk)
+3. 選對手，答物理題，打贏
+4. 成績自動記錄到 Supabase 雲端
+5. Records 頁面看全班排行榜
+6. 可自訂暱稱（如「陳大明」），取代學號顯示
+7. 下次登入 → 暱稱保留、排行榜即時更新
+```
+
+---
+
+### 老師日常操作 Teacher daily operations
+
+| 你想做什麼 | 去哪裡操作 | 多久生效 |
+|-----------|-----------|:--:|
+| 改題目 Edit questions | Google Sheet `questions` 分頁 | 學生重整頁面即生效 |
+| 看成績 View scores | Supabase 後台 → Table Editor → `results` | 即時 |
+| 看排行榜 View leaderboard | 遊戲內 Records 頁面（或 Supabase 後台） | 每 30 秒自動刷新 |
+| 更新遊戲功能 Update game features | 改程式碼 → 執行部署指令 | 幾分鐘 |
+| 重置存檔 Reset save | 遊戲內 Records → 重置存檔按鈕 | 即時 |
+
+---
+
+### 備援機制 Backup mechanisms
+
+| 萬一… If… | 會怎樣 What happens |
+|-----------|-------------------|
+| Supabase 掛了 Supabase is down | 學生成績無法上傳，但可以繼續玩（成績暫失） |
+| Google Sheet 掛了 Sheet is down | 題目無法載入，但遊戲有**內建題目**備援（每個角色有少量內建題） |
+| 學生網路斷了 Offline | 不能登入、不能上傳成績，但可以繼續打（用內建題目 + 瀏覽器存檔） |
+| Cloudflare 掛了 Cloudflare is down | 遊戲主站打不開 → 改用備援站 `pba-stand.vercel.app`（極少發生） |
+| Vercel 掛了 Vercel is down | 遊戲打不開（極少發生）→ 改用主站 `pba-stand.pages.dev` |
+
+---
+
+### CSS Breakpoint Reference (Responsive Design)
+
+**Rule: ALWAYS use `max-width` / `min-width`, NEVER `device-width` in `@media` queries.**
+`device-width` does not change with orientation — iPad 9.7" always reports 768px regardless of landscape/portrait, leading to wrong layouts.
+
+| Breakpoint | Affects | Layout |
+|-----------|---------|--------|
+| `≤480px` | Mobile phones 手機 | Single column, compact padding, smaller logo |
+| `≤600px` | Phablets | Single column map path |
+| `≤860px` | Tablets portrait / small landscape | 1-col menu, 1-col opponents, stacked battle, smaller game-logo |
+| `≤900px` | Tablets (fallback) | Same as ≤860px with `!important` for safety |
+| `>860px` / `>900px` | iPad landscape, desktop | 2-col menu, 2-col opponent grid, split battle layout |
+
+**Pre-deploy device checklist 部署前必測**:
+1. Chrome DevTools → Device Toolbar → **iPhone SE (375px)** → verify logo text fits, no horizontal scroll
+2. Switch to **iPad (768px portrait)** → verify 1-col layout
+3. Switch to **iPad (1024px landscape)** → verify 2-col menu & opponent grid
+4. Switch to **Responsive (1366px)** → verify full desktop layout
+
+---
+
+### 一句話總結 One‑sentence summary
+
+> 學生打開網頁 → Google 登入 → 答物理題 → 成績自動記錄到雲端 → 全班排行榜即時顯示。題目你在 Google Sheet 隨時改。遊戲進度存在學生瀏覽器。
+>
+> Students open a webpage → Google login → answer physics questions → scores auto‑saved to cloud → real‑time class leaderboard. You edit questions anytime in Google Sheet. Game progress stays in each student's browser.

@@ -1,14 +1,22 @@
 # AGENTS.md — Physics Bizarre Adventure
 
-Git root = `/Users/kuenchan/Desktop` (macOS Desktop). Only `OpenCode/1_Physics Bizarre Adventure/` is tracked here; everything else on Desktop is personal data. One branch `main`, no remote. See `../AGENTS.md` for workspace overview.
+**Git root = this folder** (`/Users/kuenchan/Desktop/Project/Physics Bizarre Adventure`). Branch `main`, remote `origin` = `https://github.com/KuenChan20/pba-stand.git`. Do **not** treat `/Users/kuenchan/Desktop` as the git root. Do not push any Desktop-root repo.
 
-## Commands (from this dir unless noted)
+## Git & daily deploy
+Daily: edit files here → `git add` → `git commit` → `git push origin main`. Vercel Git integration auto-deploys production (`pba-stand` → https://pba-stand.vercel.app). Do **not** use `vercel --prod` / OpenCode package-upload as the routine path.
+
+- **Author (required):** `Tat Kuen Chan <kuenchanphy@gmail.com>`. Vercel Hobby **blocks** commits authored as `kuenchan@Kuens-MacBook-Pro.local`.
+- **Keep local copies.** GitHub is backup + auto-deploy, not a reason to delete this Desktop/Project folder.
+- **Never commit:** `.env`, `.env.local`, Word/Pages, student lists, installers, `.wrangler/`, `.deploy/`, `.pages_staging/`, `client_secret*.json`. `docs/` `data/` `gas/` `supabase/` `tools/` `demo/` are gitignored (secrets / source); do not `git add -f` those trees except `docs/DEPLOY.md` and `docs/ARCHITECTURE.md`.
+- **Cloudflare Pages is still Direct Upload** (Git Provider: No). `git push` does **not** update https://pba-stand.pages.dev. Dual host, shared backend.
+- After a Vercel push: `./tools/deploy_pages.sh`. **NEVER** `wrangler pages deploy .` — leaks `docs/` `data/` `client_secret` `gas/` `supabase/` `tools`. wrangler does **not** honor `.vercelignore`.
+- **Do not connect GitHub to Cloudflare Pages** unless the build command is this staging script.
+
+## Commands (from this dir)
 ```bash
 node --check js/app.js          # also js/theme.js — only verification, no tests/lint
-git add "OpenCode/1_Physics Bizarre Adventure/<path>" && git commit  # from Desktop
-git add -f "OpenCode/1_Physics Bizarre Adventure/<path>"  # for docs/ tools/ gas/ supabase/ data/ (gitignored but tracked)
-vercel --prod --yes             # respects .vercelignore
-./tools/deploy_pages.sh         # Cloudflare Pages — never wrangler pages deploy .
+git add <path> && git commit && git push origin main   # Vercel auto-deploys
+./tools/deploy_pages.sh         # Cloudflare Pages Direct Upload — never wrangler pages deploy .
 ```
 
 Before deploy: bump `?v=N` in `index.html` for `css/style.css`, `js/app.js`, `js/theme.js`.

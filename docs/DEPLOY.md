@@ -1,0 +1,183 @@
+# Physics Bizarre Adventure — 部署指南 (Supabase + Cloudflare Pages + Vercel)
+
+架構：純前端靜態網站 + **Supabase 雲端後端** + **Google Sheet 試題庫**。**不需伺服器、不需部署任何後端程式碼**。
+
+```
+學生瀏覽器 (pages.dev / vercel.app)
+    │
+    ├──Supabase─────> Google OAuth 登入 → auth.users
+    │               > 成績 / 排行榜 → results 表
+    │               > 暱稱 → user_profiles 表
+    │
+    └──Google Sheet ─> questions 分頁 (gviz 公開 API 讀取)
+```
+
+**所需時間**：約 20 分鐘。**所需帳號**：GitHub（private repo `pba-stand`）+ Supabase（免費）+ Vercel（免費）+ Cloudflare（免費）+ 學校 Google Workspace。
+
+**重要順序**：先建後端（Supabase 步驟 1–2 + Google Sheet 步驟 3），填入設定（步驟 4），最後才部署前端（步驟 5）。這樣只需部署一次。
+
+---
+
+## 步驟 1：建立 Supabase 專案 + Google 登入（5 分鐘）
+
+1. 到 <https://supabase.com> 登入（GitHub / Google 註冊，免費）。
+2. **New project** → 命名如 `pba-stand` → 選離學校近的地區 → 記下 Database Password（可隨時重置）。
+3. 左欄 **Authentication → Providers → Google** → Enable：
+   - 需先在 <https://console.cloud.google.com> 建立 OAuth 2.0 憑證（類型「Web 應用程式」），取得 **Client ID / Client Secret** 填入；
+   - **Authorized redirect URIs** 填 `https://<專案>.supabase.co/auth/v1/callback`。
+4. **Authentication → URL Configuration**：
+   - **Site URL**：`https://pba-stand.pages.dev`
+   - **Redirect URLs**：同時加入 `https://pba-stand.pages.dev` **與** `https://pba-stand.vercel.app`（白名單，兩站都須有，見「SSO 備註」）。
+5. **Authentication → API**：複製 **Project URL** 與 **anon key** → 填入 `js/theme.js` 的 `supabase.url` / `supabase.anonKey`（步驟 4）。
+
+## 步驟 2：建立資料表（2 分鐘）
+
+1. Supabase Dashboard → **SQL Editor** → New query。
+2. 貼上 `supabase/migration_v2.sql` 全部內容 → Run。
+3. 左欄 Table Editor 確認 `results` 與 `user_profiles` 兩張表已建立。
+
+> 若日後執行 `supabase/cleanup_unused.sql` 清理舊版殘留（含指向已刪除 `student_profiles` 表的 auth trigger），可避免新使用者註冊失敗。
+
+## 步驟 3：建立題庫試算表（3 分鐘）
+
+1. Google Drive 建立新試算表，命名例如 `PBA Questions`；**不需分享給任何人**（只用公開 gviz API 讀取）。
+2. 新增分頁並命名為 **`questions`**（欄位格式見下方「雲端題庫」）。
+3. 複製試算表網址中的 **ID**（`/d/` 與 `/edit` 之間那串英數字）→ 填入 `js/theme.js` 的 `sheets.sheetId`（步驟 4）。
+
+## 步驟 4：填入遊戲設定（1 分鐘）
+
+開啟 `js/theme.js`，找到 `supabase:` 與 `sheets:` 區段：
+
+```js
+supabase: {
+  url: '...',            // ← 步驟 1-5 的 Project URL
+  anonKey: '...',        // ← 步驟 1-5 的 anon key
+  allowedDomain: '@lstyoungkhl.edu.hk',
+},
+sheets: {
+  sheetId: '...',        // ← 步驟 3 的試算表 ID（questions 分頁）
+  authUrl: '...',        // ← 保留原值，勿刪（見附錄）
+  storeUrl: '...',       // ← 保留原值，勿刪（見附錄）
+}
+```
+
+## 步驟 5：部署前端（Vercel Git 自動部署 + Cloudflare Pages Direct Upload）
+
+**5a. Vercel（日常：`git push`）**
+
+- Git root = 本資料夾。branch `main`，remote `origin` = `https://github.com/KuenChan20/pba-stand.git`。不要把 `/Users/kuenchan/Desktop` 當 git root，也不要 push Desktop-root repo。
+- Vercel 專案 `pba-stand` 已接 GitHub；`git push origin main` 會自動 production deploy → `https://pba-stand.vercel.app/`。
+- Commit author 必須是 `Tat Kuen Chan <kuenchanphy@gmail.com>`（Hobby plan 會擋 `kuenchan@Kuens-MacBook-Pro.local`）。
+- 日常不要用拖資料夾、`vercel --prod`、或 OpenCode package-upload。本機資料夾請保留。
+- 不要 commit `.env` / `.env.local` / Word/Pages / 學生名單 / 安裝檔 / `.wrangler/` / `.deploy/` / `.pages_staging/` / `client_secret*.json`。
+
+**5b. Cloudflare Pages（仍是 Direct Upload；`git push` 不會更新 Pages）**
+
+1. 安裝並登入 wrangler CLI：`npm install -g wrangler` → `wrangler login`（會開瀏覽器授權）。
+2. 建立專案（僅首次）：`npx wrangler pages project create pba-stand --production-branch=main`
+3. Vercel push 之後部署：`./tools/deploy_pages.sh`（⚠️ **不要用 `wrangler pages deploy .`**）
+4. 完成 → `https://pba-stand.pages.dev`
+
+> 不要把 GitHub 接到 Cloudflare Pages，除非 build command 就是 `tools/deploy_pages.sh` 這套 staging。wrangler **不吃** `.vercelignore`。
+
+> ⚠️ **重要**：`wrangler pages deploy .` 會把整個資料夾上傳，包括 `docs/`、`data/`（含舊版 GAS `client_secret_*.json`）、`tools/`、`gas/`、`supabase/`、`*.py` — **wrangler 不支援任何 ignore 檔**（`.gitignore` / `.vercelignore` / `.assetsignore` 全部無效）。必須使用 `tools/deploy_pages.sh`：它會 rsync 出只含部署檔案的暫存目錄，並為被排除的本機目錄建立 404 佔位檔（防止 Cloudflare 邊緣快取殘留舊內容）。
+
+> 兩個站共用同一份 Supabase 後端與 Google Sheet，**成績與排行榜完全互通**。`_headers` 與 `vercel.json` 等價（全站 no-cache、audio 1hr、img/fonts 1 週）。
+
+> **為何雙站**：香港某些 ISP 會對 `*.vercel.app` 做 DNS 封鎖（iOS Safari 特別常見，開 VPN/Private Relay 才連得上）。`*.pages.dev`（Cloudflare 基礎設施）極少被封。若學生反映 `pba-stand.vercel.app` 打不開，請改用 `https://pba-stand.pages.dev`。
+
+## 步驟 6：驗收（2 分鐘）
+
+1. 開啟 Vercel 網址 → 點「CLICK TO START」→ 右上角人像按鈕 → Google 登入（學校帳號）→ 導回後按鈕顯示你的帳號名 ✓
+2. 隨便贏一場戰鬥 → Supabase Table Editor 的 `results` 表出現一列 ✓
+3. RECORDS 頁 → LEADERBOARD 顯示排行榜與你的排名 ✓
+4. 重複 1–3 於 `https://pba-stand.pages.dev`（確認備援站登入與成績也正常）。
+
+### SSO 備註（重要）
+
+- Supabase Dashboard → Authentication → **URL Configuration → Redirect URLs** 須同時包含 **兩個**網址：
+  - `https://pba-stand.vercel.app`
+  - `https://pba-stand.pages.dev`
+- 兩站都是全功能鏡像（登入 / 成績 / 排行榜皆正常）；登入狀態與本機進度**各自獨立**（瀏覽器 localStorage 分站存儲），但雲端成績共用。
+
+---
+
+## 雲端題庫（questions 分頁）— 隨時更新，每次開戰隨機抽題
+
+在試算表建立名為 **`questions`** 的分頁，遊戲會自動改用雲端題目：
+
+1. 建立分頁後，可用 `gas/questions_seed.csv`（現有 221 題）匯入作起點；**或直接匯入最新的 744 題題庫**（`PBA Question Bank/PBA Questions_latex.csv`，位於本機專案資料夾外）：「檔案 → 匯入 → 上傳 → 匯入位置：取代目前工作表（於 questions 分頁）」。**請勿用複製貼上**——超過一定長度時 Google Sheets 會把前數百列併入第一行，導致表頭黏連、題庫解析失敗。
+2. 之後**直接編輯/新增列**即可，學生端 10 分鐘內自動生效（重新整理頁面立即生效）。
+
+### 欄位格式（第一列為標題，勿刪）
+
+| scientist_id | question | opt_a | opt_b | opt_c | opt_d | answer |
+|---|---|---|---|---|---|---|
+| 1A | Which ... ? | option | option | option | option | B |
+
+- `scientist_id`：關卡代號（見下表）
+- `answer`：正解選項，填 **A / B / C / D**（或 1–4）
+- 四個選項與題目皆不可留空，否則該列自動略過
+- **LaTeX 數學**：題目或選項內可使用 `\( ... \)` 包夾公式（如 `\(1.2 \times 10^{24}\)`、`\(m^{3}\)`、`°C`），遊戲內 KaTeX 自動渲染；純文字（無 `\(...\)`）也完全支援
+
+### 抽題規則
+
+- 每位科學家建議維持 **20–25 題**（目前雲端 744 題：30 科學家各約 25 題），每場戰鬥**隨機抽題**（題池循環重洗，不限題數）
+- 題池少於 5 題 → 全抽（戰鬥變短）；某科學家在表內**沒有任何題目** → 自動退回遊戲內建題庫（`js/theme.js`，600 題 = 30 科學家 × 20，來源舊版 `PBA Questions.csv`），不會卡關
+- **計算型選擇題**（題目含數值運算，約佔雲端 11%）：答案仍為 A–D；The Hand 技能對這類題目不適用
+
+### scientist_id 對照
+
+| 領域 | ID | 領域 | ID |
+|---|---|---|---|
+| 1 熱和氣體 | 1A 1B 1C 1D | 4 電和磁 | 4A 4B 4C 4D |
+| 2 力和運動 | 2A 2B 2C 2D | 5 放射現象和核能 | 5A 5B 5C |
+| 3 波動 | 3A 3B 3C | E1 天文 | E1A E1B E1C |
+| E2 原子世界 | E2A E2B E2C | E3 能量及能源 | E3A E3B E3C |
+| E4 醫學物理 | E4A E4B E4C | | |
+
+> 成功連線時，領域選擇頁副標題會顯示「雲端題庫 ✓」。
+
+---
+
+## 學生使用須知
+
+- 首次登入會看到 Google 授權畫面（Supabase 標準畫面），按「允許」即可
+- 學生可在 RECORDS 頁設定**排行榜暱稱**（預設為 email 帳號名）
+- 限學校網域登入（`supabase.allowedDomain` 控制）；其他網域帳號會被擋
+
+## 日常更新
+
+| 想做什麼 | 做法 |
+|---|---|
+| 改題目 / 加題 | 只改試算表 `questions` 分頁，免重新部署 |
+| 改成績表結構 | 不建議（欄位是程式固定的） |
+| 改網站程式（雙站） | `git push origin main`（Vercel 自動 production）+ `./tools/deploy_pages.sh`（Cloudflare Direct Upload；`git push` 不會更新 Pages） |
+| 查成績 / 排行榜資料 | Supabase Table Editor → `results` 表 |
+| 登入設定（網域、Redirect URLs） | Supabase Dashboard → Authentication |
+
+## 故障排除
+
+| 現象 | 原因與解法 |
+|---|---|
+| 按登入沒反應 | `supabase.url` / `anonKey` 未填或填錯；或 Supabase 專案暫停 |
+| 導回後仍未登入 | 本站網址未加入 Redirect URLs（兩站都須加） |
+| 登入後 URL 出現 `Database error saving new user` | Supabase 有殘留的 `on_auth_user_created` trigger 指向已刪除的 `student_profiles` 表；在 SQL Editor 執行 `DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users; DROP FUNCTION IF EXISTS public.handle_new_user() CASCADE;` |
+| 排行榜空白 | 未登入，或 `results` 表還沒有任何資料 |
+| 領域頁無「雲端題庫 ✓」 | `questions` 分頁名稱打錯、欄位錯誤，或試算表 ID 填錯 |
+| 學生看到 file:// 提示 | 請用 Vercel / Cloudflare 網址開啟，不要直接雙擊 `index.html` |
+| iOS 打不開 vercel.app | 可能是 ISP DNS 封鎖 `*.vercel.app` — 改用 `pba-stand.pages.dev` |
+| 改完題庫學生端沒變 | 請學生重新整理頁面；gviz 公開資料有快取，最遲約 10 分鐘內生效 |
+
+---
+
+## 附錄：舊版 GAS 架構（已停用，僅供歷史參考）
+
+v5 之前，後端是兩支 Google Apps Script：`Code1_Auth.gs`（SSO 登入閘道）與 `Code2_Store.gs`（成績/題庫/排行榜）。**現已全面由 Supabase 取代，不需要再部署任何 Apps Script**；`gas/` 資料夾保留僅供參考，不回檔也無需改動。
+
+- 對應的指令碼專案（Code1 / Code2 的 Web app URL）可保留不動；若日後重架，也可從 Apps Script 專案清單刪除，不影響現行網站。
+- `js/gas-sync.js` 現僅為 gviz 題庫載入器（GAS SSO/成績/排行榜已退役，`v6` 精簡至 75 行）；`js/vendor/supabase.min.js` 為本地 SDK（不再從 CDN 載入，避免 GAS fallback）。
+- `modal-domain` / `modal-route` 已退役（`v6` 改獨立頁 `screen-adv` / `screen-routes`，`screen-zone` / `screen-race` 仍為對戰細節頁）；`demo/` 僅本地預覽，永不提交/部署（`.gitignore` / `.vercelignore` / `deploy_pages.sh` 已排除）。
+- ⚠️ **勿刪 `js/theme.js` 中的 `authUrl` / `storeUrl`**：現行 `isConfigured()` 僅檢查 `storeUrl` 用於題庫開關（實際資料走公開 gviz API，不會呼叫 GAS 伺服器）。待日後程式碼移除這層依賴後，才可清空。
+
+完成。オラオラ！
