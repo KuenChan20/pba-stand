@@ -1,0 +1,21 @@
+.vercel
+**/.DS_Store
+
+# 本機檔案：不上傳部署、不納入版本追蹤（與 .vercelignore 同步）
+gas/
+supabase/
+data/
+docs/
+tools/
+*.py
+__pycache__/
+docs/client_secret_*.json
+*.bak*
+**/node_modules
+# 本地預覽 Demo（永不提交/部署）
+demo/
+# Cloudflare 本機快取(含帳號資訊,不入庫)
+.wrangler/
+.pages_staging/
+
+.env*

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<noscript><meta name="viewport" content="width=device-width,initial-scale=1.0"></noscript>
+<title id="page-title">Physics Bizarre Adventure</title>
+<link rel="icon" href="img/icon/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="img/icon/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="apple-touch-icon" sizes="120x120" href="img/icon/apple-touch-icon-120.png">
+<link rel="apple-touch-icon" sizes="152x152" href="img/icon/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="180x180" href="img/icon/apple-touch-icon-180.png">
+<meta name="apple-mobile-web-app-title" content="PBA 物理冒險">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<link rel="preload" href="fonts/NotoSerifTC-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/NotoSerifTC-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/NotoSerifTC-Black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/topic_1_heat_gases.webp" as="image">
+<link rel="preload" href="img/topic_2_force_motion.webp" as="image">
+<link rel="preload" href="img/2B_newton_motion.webp" as="image">
+<link rel="stylesheet" href="css/style.css?v=41">
+</head>
+<body>
+<!-- ======================= FIXED UI ======================= -->
+<canvas id="particle-canvas" aria-hidden="true"></canvas>
+<div id="bg-eq-layer" aria-hidden="true"></div>
+<svg class="bg-motif atom" viewBox="0 0 100 100" aria-hidden="true">
+  <g fill="none" stroke="#c9a84c" stroke-width="0.8">
+    <ellipse cx="50" cy="50" rx="46" ry="17"/>
+    <ellipse cx="50" cy="50" rx="46" ry="17" transform="rotate(60 50 50)"/>
+    <ellipse cx="50" cy="50" rx="46" ry="17" transform="rotate(120 50 50)"/>
+    <circle cx="50" cy="50" r="4" fill="#c9a84c" stroke="none"/>
+  </g>
+</svg>
+<svg class="bg-motif star" viewBox="0 0 24 24" aria-hidden="true">
+  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#f0d060"/>
+</svg>
+<div class="bg-motif go g1" aria-hidden="true">ゴ</div>
+<div class="bg-motif go g2" aria-hidden="true">ド</div>
+<div id="speedlines" aria-hidden="true"></div>
+<div id="menace-layer" aria-hidden="true"></div>
+<div id="fx-layer" aria-hidden="true"></div>
+
+<button id="home-btn" class="ui-btn" style="display:none" aria-label="回到首頁 HOME">
+  <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="home-label">HOME 首頁</span>
+</button>
+<div class="top-right-btns">
+  <button id="music-mute" class="ui-btn" aria-label="靜音 / 取消靜音"></button>
+  <button id="music-next" class="ui-btn" aria-label="切換下一首 BGM"></button>
+  <button id="auth-btn" class="ui-btn" aria-label="登入" style="display:none"></button>
+</div>
+<audio id="bgm" loop preload="auto"></audio>
+
+<!-- ======================= BOTTOM TAB (mobile ≤860px only) ======================= -->
+<nav id="bottom-tab" class="bottom-tab" role="tablist" aria-label="主導航 Primary">
+  <button class="tab-btn active" data-tab="home" role="tab" aria-selected="true" aria-label="總覽 HOME">
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+    <span class="tab-label">HOME</span><span class="tab-label-zh">總覽</span>
+  </button>
+  <button class="tab-btn" data-tab="adventure" role="tab" aria-selected="false" aria-label="冒險 ADVENTURE">
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></span>
+    <span class="tab-label">ADV</span><span class="tab-label-zh">冒險</span>
+  </button>
+  <button class="tab-btn" data-tab="run" role="tab" aria-selected="false" aria-label="競速 BALL RUN">
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3a9 9 0 0 1 0 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2.4 3.2" stroke-linecap="round"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span>
+    <span class="tab-label">RUN</span><span class="tab-label-zh">競速</span>
+  </button>
+  <button class="tab-btn" data-tab="dex" role="tab" aria-selected="false" aria-label="圖鑑 DEX">
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/></svg></span>
+    <span class="tab-label">DEX</span><span class="tab-label-zh">圖鑑</span>
+  </button>
+  <button class="tab-btn" data-tab="records" role="tab" aria-selected="false" aria-label="排行 RECORDS">
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></span>
+    <span class="tab-label">RANK</span><span class="tab-label-zh">排行</span>
+  </button>
+</nav>
+
+<!-- ======================= TITLE SCREEN ======================= -->
+<section id="screen-title" class="screen active">
+  <div class="title-bg" aria-hidden="true">
+    <div class="title-bg-shade"></div>
+  </div>
+  <div class="title-content">
+    <div class="title-star" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    </div>
+    <h1 class="game-logo" id="game-logo">PHYSICS<br><span>BIZARRE</span><br>ADVENTURE</h1>
+    <div class="title-logo-zh" id="title-logo-zh">物理の奇妙冒險</div>
+    <div class="title-line" aria-hidden="true"></div>
+    <p class="title-tagline">以物理知識，擊破科學家替身使者。<br>在限時對決、競速與複習任務中，練熟九大物理領域。</p>
+    <p class="title-evidence">9 大領域｜30 位科學家替身｜戰鬥、競速與重點筆記</p>
+    <button id="btn-start" class="big-cta">開始第一場物理對決</button>
+  </div>
+</section>
+
+<!-- ======================= HOME (MAIN MENU) ======================= -->
+<section id="screen-home" class="screen">
+  <div class="wrap">
+    <div class="player-banner panel">
+      <div class="player-level-ring" id="home-level-ring">
+        <svg viewBox="0 0 80 80">
+          <circle class="ring-bg" cx="40" cy="40" r="34"/>
+          <circle class="ring-fg" id="home-xp-ring" cx="40" cy="40" r="34"/>
+        </svg>
+        <div class="player-level-num" id="home-level">1</div>
+      </div>
+      <div class="player-meta">
+        <div class="player-title-line"><span id="home-player-title" class="player-title">見習替身使者</span></div>
+        <div class="player-sub" id="home-player-sub">ROOKIE STAND USER</div>
+        <div class="xp-bar"><div class="xp-fill" id="home-xp-fill"></div><span class="xp-text" id="home-xp-text"></span></div>
+      </div>
+      <div class="player-stats-mini" id="home-mini-stats"></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-card dash-adv" id="dash-adv" role="button" tabindex="0" aria-label="前往冒險領域">
+        <div class="dash-card-bg" aria-hidden="true"></div>
+        <div class="dash-card-body">
+          <div class="dash-kicker"><span class="dash-icon"><svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></span> ADVENTURE · 主線對決</div>
+          <div class="dash-title">領域進度</div>
+          <div class="dash-progress"><div class="xp-bar"><div class="xp-fill" id="dash-adv-fill"></div></div><span class="dash-pct" id="dash-adv-pct"></span></div>
+          <div class="dash-next" id="dash-adv-next"></div>
+          <div class="dash-stats-mini" id="dash-adv-stats"></div>
+          <button class="dash-cta" id="dash-adv-cta">前往冒險 →</button>
+        </div>
+      </div>
+      <div class="dash-card dash-run" id="dash-run" role="button" tabindex="0" aria-label="前往鋼鐵球競速">
+        <div class="dash-card-bg" aria-hidden="true"></div>
+        <div class="dash-card-body">
+          <div class="dash-kicker"><span class="dash-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3a9 9 0 0 1 0 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2.4 3.2" stroke-linecap="round"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span> BALL RUN · 鋼鐵球競速</div>
+          <div class="dash-title">競速戰績</div>
+          <div class="dash-progress"><div class="dash-stat-row" id="dash-run-stats"></div></div>
+          <div class="dash-next" id="dash-run-next"></div>
+          <button class="dash-cta" id="dash-run-cta">選擇賽道 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-mini-grid">
+      <div class="dash-mini" id="dash-mini-dex" role="button" tabindex="0">
+        <div class="dash-mini-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/></svg></div>
+        <div class="dash-mini-num" id="dash-dex-num">0 / 30</div>
+        <div class="dash-mini-label">圖鑑 COLLECTED</div>
+      </div>
+      <div class="dash-mini" id="dash-mini-notes" role="button" tabindex="0">
+        <div class="dash-mini-icon"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+        <div class="dash-mini-num">29 章</div>
+        <div class="dash-mini-label">筆記 TRAINING</div>
+      </div>
+      <div class="dash-mini" id="dash-mini-records" role="button" tabindex="0">
+        <div class="dash-mini-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></div>
+        <div class="dash-mini-num" id="dash-records-num">0 / 21</div>
+        <div class="dash-mini-label">成就 ACHIEVEMENTS</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ADVENTURE (DOMAIN LIST) ======================= -->
+<section id="screen-adv" class="screen">
+  <div class="wrap wide">
+    <h2 class="screen-title">ADVENTURE<span class="screen-title-zh">領域選擇</span></h2>
+    <p class="screen-sub">擊破科學家替身，解鎖核心概念與圖鑑資料 — 選擇下一個物理領域</p>
+    <div class="path-label">基礎領域：建立必備物理觀念</div>
+    <div class="map-path" id="adv-basic"></div>
+    <div class="path-label adv">進階領域：挑戰更深入的物理應用</div>
+    <div class="map-path" id="adv-adv"></div>
+  </div>
+</section>
+
+<!-- ======================= BALL RUN (ROUTE LIST) ======================= -->
+<section id="screen-routes" class="screen">
+  <div class="wrap wide">
+    <h2 class="screen-title">BALL RUN<span class="screen-title-zh">賽道選擇</span></h2>
+    <p class="screen-sub">先抵達終點即勝。答對前進，連續答對累積 COMBO；答錯後退 — 每場 3 次黃金迴旋</p>
+    <div class="route-grid" id="routes-grid"></div>
+  </div>
+</section>
+
+<!-- ======================= ZONE (STAGE SELECT) ======================= -->
+<section id="screen-zone" class="screen">
+  <div class="wrap wide">
+    <button class="back-btn" id="btn-zone-back"><span>返回領域 DOMAINS</span></button>
+    <h2 class="screen-title" id="zone-title"></h2>
+    <p class="screen-sub" id="zone-sub"></p>
+    <div class="zone-progress-strip" id="zone-progress-strip"></div>
+    <div class="opponent-grid" id="opponent-grid"></div>
+  </div>
+</section>
+
+<!-- ======================= BATTLE ======================= -->
+<section id="screen-battle" class="screen">
+  <div class="battle-arena split" id="battle-arena">
+    <!-- Left: enemy image panel (full height, original colors) -->
+    <div class="battle-img-panel" id="battle-img-panel">
+      <img id="bt-enemy-img" class="enemy-img" src="" alt="">
+      <div class="sci-id" id="bt-enemy-id">
+        <div class="sci-id-name" id="bt-id-zh"></div>
+        <div class="sci-id-stand" id="bt-id-stand"></div>
+        <div class="sci-id-formula"><span class="katex-formula" id="bt-id-formula"></span></div>
+      </div>
+      <div class="img-frame-line"></div>
+      <button class="img-expand-btn" id="img-expand-btn" aria-label="放大圖卡"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
+    </div>
+
+    <!-- Right: question & HUD column -->
+    <div class="battle-qa-panel">
+      <div class="enemy-hud">
+        <div class="enemy-id-block">
+          <div class="enemy-name" id="bt-enemy-name"></div>
+          <div class="enemy-stand" id="bt-enemy-stand"></div>
+          <div class="bt-topic" id="bt-topic"></div>
+          <div class="hp-bar enemy-hp-bar"><div class="hp-fill enemy" id="bt-enemy-hp"></div><span class="hp-text" id="bt-enemy-hp-text"></span></div>
+        </div>
+        <div class="battle-round" id="bt-round"></div>
+      </div>
+
+      <div class="battle-console panel" id="battle-console">
+        <div class="quiz-progress" id="bt-progress"></div>
+        <div class="quiz-timer" id="bt-timer">
+          <div class="clock" id="timer-clock">
+            <svg viewBox="0 0 100 100" class="clock-svg">
+              <defs>
+                <radialGradient id="clockFaceGrad" cx="50%" cy="42%" r="65%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,.09)"/>
+                  <stop offset="100%" stop-color="rgba(255,255,255,.015)"/>
+                </radialGradient>
+                <linearGradient id="clockHandGrad" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#c9a84c"/>
+                  <stop offset="100%" stop-color="#f0d060"/>
+                </linearGradient>
+              </defs>
+              <circle cx="50" cy="50" r="47" fill="url(#clockFaceGrad)" stroke="rgba(201,168,76,.4)" stroke-width="1.5"/>
+              <circle cx="50" cy="50" r="43.5" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="0.75"/>
+              <g id="clock-ticks"></g>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3.5"
+                stroke-dasharray="238.76" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#2ecc40" stroke-width="3.5" stroke-linecap="round"
+                stroke-dasharray="238.76" stroke-dashoffset="0" transform="rotate(-90 50 50)"
+                id="timer-arc" class="timer-arc"/>
+              <line x1="50" y1="50" x2="50" y2="17" stroke="url(#clockHandGrad)" stroke-width="2.2"
+                stroke-linecap="round" id="clock-hand" class="clock-hand"/>
+              <circle cx="50" cy="50" r="3" fill="#c9a84c" stroke="#0a0a0f" stroke-width="1"/>
+            </svg>
+            <div class="clock-num timer-num" id="timer-text">30</div>
+          </div>
+        </div>
+        <div id="bt-skill-badge" class="skill-q-badge" style="display:none" aria-live="polite"></div>
+        <div class="quiz-question" id="bt-question"></div>
+        <div class="quiz-options" id="bt-options"></div>
+        <div class="quiz-verdict" id="bt-verdict" aria-live="assertive"></div>
+      </div>
+
+      <div class="skill-bar" id="skill-bar"></div>
+
+      <div class="player-hud">
+        <div class="player-hud-left">
+          <div class="player-hud-name" id="bt-player-name">YOU</div>
+          <div class="hp-bar player-hp-bar"><div class="hp-fill player" id="bt-player-hp"></div><span class="hp-text" id="bt-player-hp-text"></span></div>
+        </div>
+        <div class="combo-meter" id="combo-meter" style="opacity:0">
+          <span class="combo-num" id="combo-num">0</span><span class="combo-label">COMBO 連打</span>
+        </div>
+        <button class="help-btn" id="btn-battle-help" aria-label="戰鬥教學 HELP">?</button>
+        <button class="retreat-btn" id="btn-retreat">撤退 RETREAT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory overlay -->
+  <div class="battle-overlay" id="overlay-victory" style="display:none">
+    <div class="ko-text" id="ko-text">K.O.</div>
+    <div class="result-panel panel">
+      <div class="rank-stamp" id="victory-rank">S</div>
+      <div class="result-title" id="victory-title">STAND USER DEFEATED<span>替身使者 · 撃破</span></div>
+      <div class="result-dots" id="victory-dots"></div>
+      <div class="result-xp-row"><span>EXP</span><div class="xp-bar big"><div class="xp-fill" id="victory-xp-fill"></div></div><span id="victory-xp-num"></span></div>
+      <div class="result-notices" id="victory-notices"></div>
+      <div class="result-btns">
+        <button class="big-cta small" id="btn-victory-back">返回領域 ZONE</button>
+        <button class="big-cta small alt" id="btn-victory-next">下一位對手 NEXT</button>
+        <button class="big-cta small alt" id="btn-victory-rematch">再戰 REMATCH</button>
+      </div>
+    </div>
+    <div class="tbc-arrow" aria-hidden="true"><span>TO BE CONTINUED…</span></div>
+  </div>
+
+  <!-- Defeat overlay -->
+  <div class="battle-overlay dark" id="overlay-defeat" style="display:none">
+    <div class="defeat-panel">
+      <div class="defeat-text">YOU DIED<span>全滅…</span></div>
+      <p class="defeat-hint" id="defeat-hint">敵人的替身實在太強大了…</p>
+      <div class="result-btns">
+        <button class="big-cta small" id="btn-retry">再次挑戰 RETRY</button>
+        <button class="big-cta small alt" id="btn-defeat-back">返回領域 ZONE</button>
+      </div>
+    </div>
+    <div class="tbc-arrow" aria-hidden="true"><span>TO BE CONTINUED…</span></div>
+  </div>
+</section>
+
+<!-- ======================= STEEL BALL RUN ======================= -->
+<section id="screen-race" class="screen">
+  <div class="race-arena" id="race-arena">
+    <div class="race-bg" aria-hidden="true"></div>
+    <div class="race-topbar">
+      <div class="race-stage" id="race-stage"></div>
+      <div class="race-timer" id="race-timer">5:00</div>
+      <div class="race-rank-badge" id="race-rank-badge"><b id="race-rank">1</b><span>POS</span></div>
+    </div>
+
+    <div class="race-track" id="race-track"></div>
+
+    <div class="race-console panel" id="race-console">
+      <div class="race-hud">
+        <div class="race-qnum" id="run-qnum"></div>
+        <div class="run-combo" id="run-combo">
+          <span class="run-combo-num" id="run-combo-num">0</span>
+          <span class="run-combo-label">COMBO 連打</span>
+        </div>
+        <div class="tusk-act" id="tusk-act">TUSK ACT1</div>
+        <button class="golden-spin-btn" id="btn-golden-spin" title="下題答對 額外 +12 KM">
+          <img class="gs-thumb" src="img/skills/skill_golden spin.webp" alt="">
+          <span class="gs-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+          GOLDEN SPIN ×<b id="golden-spin-left">3</b>
+        </button>
+      </div>
+      <div class="quiz-question" id="run-question"></div>
+      <div class="quiz-options" id="run-options"></div>
+      <div class="quiz-verdict" id="run-verdict" aria-live="assertive"></div>
+    </div>
+
+    <button class="retreat-btn run-retreat" id="btn-run-retreat">放棄退出 DROP OUT</button>
+  </div>
+
+  <!-- Run result overlay -->
+  <div class="battle-overlay" id="overlay-run-result" style="display:none">
+    <div class="result-panel panel" style="width:min(560px,92vw)">
+      <div class="rr-stamp" id="rr-stamp">1</div>
+      <div class="result-title">STEEL BALL RUN COMPLETE<span>鋼鐵球競速 · 完賽</span></div>
+      <div class="result-dots" id="rr-dots"></div>
+      <div class="rr-stats" id="rr-stats"></div>
+      <div class="result-notices" id="rr-notices"></div>
+      <div class="result-btns">
+        <button class="big-cta small" id="btn-run-again">再跑一次 RETRY</button>
+        <button class="big-cta small alt" id="btn-run-home">回主選單 HOME</button>
+      </div>
+    </div>
+    <div class="tbc-arrow" aria-hidden="true"><span>TO BE CONTINUED…</span></div>
+  </div>
+</section>
+
+<!-- ======================= STAND DEX ======================= -->
+<section id="screen-dex" class="screen">
+  <div class="wrap wide">
+    <h2 class="screen-title">STAND DEX<span class="screen-title-zh">替身圖鑑</span></h2>
+    <p class="screen-sub" id="dex-sub"></p>
+    <div class="dex-filter" id="dex-filter"></div>
+    <div class="dex-grid" id="dex-grid"></div>
+  </div>
+</section>
+
+<!-- ======================= TRAINING NOTES ======================= -->
+<section id="screen-notes" class="screen">
+  <div class="wrap wide">
+    <div id="notes-list-view">
+      <h2 class="screen-title">TRAINING NOTES<span class="screen-title-zh">修煉筆記</span></h2>
+      <p class="screen-sub">戰前修煉筆記 — 在對決前快速整理核心觀念</p>
+      <p class="screen-sub" style="font-size:.78rem;color:var(--text-dim);margin-top:.3rem">筆記內容目前以英文呈現；主題導覽與挑戰名稱提供中文對照。</p>
+      <div id="notes-grid" class="notes-grid"></div>
+    </div>
+    <div id="notes-read-view" style="display:none">
+      <button class="back-btn" id="btn-notes-back"><span class="icon"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span><span>返回筆記 BACK</span></button>
+      <div id="notes-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= RECORDS ======================= -->
+<section id="screen-records" class="screen">
+  <div class="wrap">
+    <h2 class="screen-title">RECORDS<span class="screen-title-zh">戰績殿堂</span></h2>
+    <p class="screen-sub">你的每一場對決都會留下紀錄。先完成首戰，建立第一筆戰績。</p>
+    <div class="records-stats panel" id="records-stats"></div>
+
+    <div class="lb-section" id="lb-section" style="display:none">
+      <div class="lb-header">
+        <h3 class="lb-title">LEADERBOARD<span class="lb-title-zh">排行榜</span></h3>
+        <button id="btn-lb-refresh" class="lb-refresh">重新整理 REFRESH</button>
+      </div>
+      <div id="lb-mine"></div>
+      <div id="lb-status" class="lb-status"></div>
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead><tr><th>#</th><th>替身使者 USER</th><th>總分 SCORE</th><th>出戰</th><th>S 評價</th></tr></thead>
+          <tbody id="lb-tbody"></tbody>
+        </table>
+      </div>
+      <div id="nick-editor" style="display:none">
+        <label for="nick-input">排行榜暱稱 NICKNAME</label>
+        <input id="nick-input" maxlength="12" placeholder="輸入暱稱…">
+        <button id="btn-nick-save" class="lb-refresh">儲存 SAVE</button>
+        <span id="nick-saved" class="nick-saved"></span>
+      </div>
+    </div>
+
+    <div class="lb-section" id="lb-run-section" style="display:none">
+      <div class="lb-header">
+        <h3 class="lb-title">BALL RUN LEADERBOARD<span class="lb-title-zh">鋼鐵球競速 · 排行榜</span></h3>
+        <button id="btn-lb-run-refresh" class="lb-refresh">重新整理 REFRESH</button>
+      </div>
+      <div id="lb-run-mine"></div>
+      <div id="lb-run-status" class="lb-status"></div>
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead><tr><th>#</th><th>賽手 RIDER</th><th>總分 SCORE</th><th>出賽</th><th>奪冠</th><th>最佳</th></tr></thead>
+          <tbody id="lb-run-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="achv-grid" id="achv-grid"></div>
+    <div class="danger-zone">
+      <button id="btn-reset-save" class="retreat-btn">重置存檔 RESET SAVE</button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= CARD / ENEMY INTEL MODAL ======================= -->
+<div id="modal-card" class="modal-overlay" style="display:none" role="dialog" aria-modal="true">
+  <div class="modal-content card-modal">
+    <button class="modal-close" id="btn-card-close" aria-label="關閉">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div id="card-modal-body"></div>
+  </div>
+</div>
+
+<!-- ======================= TUTORIAL MODAL ======================= -->
+<div id="modal-tutorial" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+  <div class="modal-content tutorial-modal">
+    <h3 class="tut-title" id="tut-title">準備對決：用答題擊破替身使者 <span>HOW TO BATTLE</span></h3>
+    <ol class="tut-list">
+      <li><b>答對即可發動替身攻擊</b> — 連續答對會累積 COMBO，造成更高傷害。</li>
+      <li><b>擊破對手，獲得 EXP 並解鎖下一挑戰</b> — 升級可提升最大 HP。</li>
+      <li><b>開戰前可挑選 2 個替身能力</b> — 每個每場限用一次，善用可扭轉戰局。</li>
+      <li><b>答錯或超時會受到反擊</b> — 你的 HP 會被削減，HP 歸零即敗北；超時扣 15 HP。</li>
+      <li><b>評價 Rank</b>：全對為 <b class="gold">S</b>，錯 1 題為 A，錯 2 題為 B，其餘為 C。</li>
+    </ol>
+    <label class="tut-check"><input type="checkbox" id="tut-no-show" checked> 下次不再顯示 Don't show again</label>
+    <div class="tut-actions">
+      <button class="big-cta small alt" id="btn-tutorial-skip">跳過 SKIP</button>
+      <button class="big-cta small" id="btn-tutorial-ok">明白了，開戰！ORA！</button>
+    </div>
+    <p class="tut-hint">可在 HOME → 戰鬥中按 <b>?</b> 重新打開</p>
+  </div>
+</div>
+
+<!-- ======================= SKILL SELECT MODAL ======================= -->
+<div id="modal-skill" class="modal-overlay" style="display:none" role="dialog" aria-modal="true">
+  <div class="modal-content skill-modal">
+    <div class="skill-modal-bg" id="skill-modal-bg"><div class="smb-layer" id="smb-a"></div><div class="smb-layer" id="smb-b"></div></div>
+    <button class="modal-close" id="btn-skill-close" aria-label="關閉">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <h3 class="skill-modal-title">選擇你的戰術能力<span>CHOOSE YOUR STANDS</span></h3>
+    <div class="skill-select-enemy" id="skill-select-enemy"></div>
+    <div class="skill-counter" id="skill-counter" aria-live="polite">已選 0 / 2</div>
+    <div class="skill-grid" id="skill-grid"></div>
+    <div class="skill-modal-actions">
+      <button class="big-cta" id="btn-skill-start" disabled>選擇 2 個能力後開始</button>
+      <button class="big-cta small alt" id="btn-skill-skip">直接開始，不使用技能</button>
+    </div>
+    <p class="skill-hint">可選 0 或 2 個 — 選 2 個可組合戰術，不選則純實力對決</p>
+  </div>
+</div>
+
+<!-- ======================= BALL RUN ROUTE SELECT MODAL ======================= -->
+<div id="modal-route" class="modal-overlay" style="display:none" role="dialog" aria-modal="true">
+  <div class="modal-content route-modal">
+    <button class="modal-close" id="btn-route-close" aria-label="關閉">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <h3 class="skill-modal-title">選擇一條物理競速路線<span>CHOOSE YOUR ROUTE</span></h3>
+    <p class="skill-modal-sub">先抵達終點即勝。<br>答對前進，連續答對可累積 COMBO 跑得更快；答錯會後退。<br>每場有 3 次「黃金迴旋」：啟動後下一題答對大幅前進。</p>
+    <div class="route-grid" id="route-grid"></div>
+  </div>
+</div>
+
+<!-- ======================= ADVENTURE DOMAIN SELECT MODAL ======================= -->
+<div id="modal-domain" class="modal-overlay" style="display:none" role="dialog" aria-modal="true">
+  <div class="modal-content domain-modal">
+    <button class="modal-close" id="btn-domain-close" aria-label="關閉">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <h3 class="skill-modal-title">選擇下一個物理領域<span>CHOOSE YOUR DOMAIN — 擊破科學家替身，解鎖核心概念與圖鑑資料</span></h3>
+    <div class="path-label">基礎領域：建立必備物理觀念</div>
+    <div class="map-path" id="domain-basic"></div>
+    <div class="path-label adv">進階領域：挑戰更深入的物理應用</div>
+    <div class="map-path" id="domain-adv"></div>
+  </div>
+</div>
+
+<!-- ======================= ZONE CLEAR OVERLAY ======================= -->
+<div class="battle-overlay" id="overlay-zone-clear" style="display:none">
+  <div class="ko-text gold" style="font-size:clamp(3rem,12vw,6rem)">DOMAIN<br>CONQUERED</div>
+  <div class="result-panel panel">
+    <div class="result-title" id="zc-name"></div>
+    <p style="color:var(--text-dim);margin:.8rem 0 1.2rem">你已征服此領域的所有替身使者!<br>All Stand Users in this domain have been defeated!</p>
+    <div class="result-btns">
+      <button class="big-cta small" id="btn-zc-close">繼續冒險 CONTINUE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= IMAGE GALLERY ======================= -->
+<div id="img-gallery" style="display:none" role="dialog" aria-modal="true" aria-label="圖卡放大">
+  <button class="gallery-close" id="gallery-close" aria-label="關閉"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  <div class="gallery-hint">雙指縮放 · 點擊空白關閉</div>
+  <img id="gallery-img" src="" alt="">
+</div>
+
+<!-- ======================= ACHIEVEMENT TOAST ======================= -->
+<div id="achv-toast" style="display:none" role="status"></div>
+
+<!-- ======================= SSO NOTICE ======================= -->
+<div id="sso-notice" style="display:none" role="alert"></div>
+
+<script src="js/theme.js?v=15"></script>
+<script>
+/* 從 theme.js 注入動態 UI 文字 */
+(function(){
+  var P = (window.PBA_THEME && window.PBA_THEME.platform) || {};
+  if (P.windowTitle) document.getElementById('page-title').textContent = P.windowTitle;
+  var logo = document.getElementById('game-logo');
+  if (logo && P.gameName) {
+    var parts = P.gameName.split(' ');
+    if (parts.length >= 2) {
+      logo.innerHTML = parts.slice(0, parts.length-2).join(' ').toUpperCase() + '<br><span>' + parts.slice(-2).join(' ').toUpperCase() + '</span>';
+    } else { logo.textContent = P.gameName.toUpperCase(); }
+  }
+  var zh = document.getElementById('title-logo-zh');
+  if (zh && P.gameNameZh) zh.textContent = P.gameNameZh;
+})();
+</script>
+<!-- Supabase 主力認證 + 成績儲存 + 排行榜 (本地 vendored) -->
+<script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
+<script src="js/supabase.js?v=9"></script>
+<script src="js/gas-sync.js?v=8"></script>
+<script src="js/app.js?v=45"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pba-stand.vercel.app/sitemap.xml

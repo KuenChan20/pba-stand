@@ -1,0 +1,2715 @@
+'use strict';
+/* ==========================================================================
+   PHYSICS BIZARRE ADVENTURE — Stand Syllabus
+   Game engine: save system · adventure map · turn-based stand battles ·
+   stand dex · training notes · records & achievements
+   ========================================================================== */
+
+/* ============================== HELPERS ============================== */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function showError(msg){
+  var el = document.getElementById('err-banner');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'err-banner';
+    el.style.cssText = 'position:fixed;bottom:4px;right:4px;z-index:99;padding:5px 10px;background:rgba(231,76,60,.88);color:#fff;font-size:11px;border-radius:4px 0 0 0;max-width:90vw;word-break:break-all;pointer-events:none';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.display = '';
+  setTimeout(function(){ el.style.display = 'none'; }, 5000);
+}
+
+/* ── THEME SHIM: 所有內容來自 theme.js ── */
+const T = window.PBA_THEME || {};
+const scientists = T.characters || [];
+const notesData = (T.notes && T.notes.data) || {};
+const notesChapters = (T.notes && T.notes.chapters) || [];
+const SCIENTIST_HISTORY = T.history || {};
+
+/* ============================== ICONS ============================== */
+const I = {
+  musicOn : '<span class="icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>',
+  musicOff: '<span class="icon"><svg viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3l5 3V5l7-1v2"/></svg></span>',
+  star    : '<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  lock    : '<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  trophy  : '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
+  swords  : '<svg viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><line x1="14.5" y1="6.5" x2="17.5" y2="9.5"/></svg>',
+  check   : '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+  book    : '<svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+  bolt    : '<svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  skull   : '<svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><path d="M9 21v-3M15 21v-3M9 10h.01M15 10h.01"/></svg>',
+  flame   : '<svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+  wave    : '<svg viewBox="0 0 24 24"><path d="M2 12c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0 3 3 4.5 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  atom    : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="10" ry="3.5" fill="none" stroke="currentColor" stroke-width="1.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="3.5" fill="none" stroke="currentColor" stroke-width="1.5" transform="rotate(120 12 12)"/></svg>',
+  user    : '<span class="icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>',
+  target  : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>',
+  force   : '<svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><polyline points="13 6 19 12 13 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  shield  : '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 6v7"/></svg>',
+  crown   : '<svg viewBox="0 0 24 24"><path d="M2 5l4 4 6-6 6 6 4-4v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>',
+  diamond : '<svg viewBox="0 0 24 24"><path d="M6 3h12l4 4-10 14L2 7z"/><path d="M2 7h20"/></svg>',
+  medal   : '<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path d="M9 9.5L8 2l4 3 4-3-1 7.5"/></svg>',
+  burst   : '<svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2L19 19M19 5l-2.8 2.8M7.8 16.2L5 19"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  spiral  : '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0 6 6 0 0 1-12 0 3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r=".8" fill="currentColor" stroke="none"/></svg>',
+  flag    : '<svg viewBox="0 0 24 24"><path d="M5 22V3"/><path d="M5 4h14l-3.5 4L19 12H5"/></svg>',
+};
+
+/* ============================== ZONES ============================== */
+const ZONES = T.zones || [];
+const PATH = T.zonePath || [];
+const zoneOf = id => ZONES.find(z => z.id === id);
+const scientistsInZone = zid => scientists.filter(s => s.zone === zid);
+
+/* Deterministic stand stats (fills missing ones) */
+
+/* ============================== SAVE ============================== */
+const SAVE_KEY = 'pba_save_v2';
+const SESSION_KEY = 'pba_save_sess_v2';
+const defaultSave = () => ({
+  v:1, level:1, xp:0,
+  defeated:{},            // sid -> {rank, wrong, maxCombo, score, total}
+  battles:0, wins:0, totalCorrect:0, totalWrong:0, bestCombo:0,
+  achv:[], tutorialSeen:false,
+  runRaces:0, runWins:0, runBestRank:null, runBestCombo:0,
+  runTotalCorrect:0, runTotalQuestions:0, runState:null, routeRanks:{},
+});
+function _readStore(key){
+  try{ const r = localStorage.getItem(key); return r ? JSON.parse(r) : null; }catch(e){ return null; }
+}
+function loadSave(){
+  /* 雙存儲:取 localStorage / sessionStorage 中 battles 較高者(較新進度) */
+  const local = _readStore(SAVE_KEY);
+  const sess  = _readStore(SESSION_KEY);
+  const best = (local && sess) ? ( (local.battles||0) >= (sess.battles||0) ? local : sess )
+             : local || sess;
+  return best ? Object.assign(defaultSave(), best) : defaultSave();
+}
+let save = loadSave();
+let lastPersistFailed = false;
+function persist(){
+  var data = JSON.stringify(save), ok = false;
+  try{ localStorage.setItem(SAVE_KEY, data); ok = true; }catch(e){}
+  try{ sessionStorage.setItem(SESSION_KEY, data); ok = true; }catch(e){}
+  lastPersistFailed = !ok;
+}
+
+/* XP & levels */
+const xpNeed = lvl => 100 + (lvl-1)*60;
+const playerMaxHP = () => 100 + (save.level-1)*5;
+function gainXP(amount){
+  save.xp += amount;
+  const ups = [];
+  while (save.xp >= xpNeed(save.level)){
+    save.xp -= xpNeed(save.level);
+    save.level++;
+    ups.push(save.level);
+  }
+  persist();
+  return ups;
+}
+
+/* ============================== PROGRESS ============================== */
+/* 課題分拆:每位科學家的征服 = 完成其全部課題戰 */
+const topicsOf = s => ((T.topics && T.topics[s.id] && T.topics[s.id].length)
+  ? T.topics[s.id]
+  : [{ id: s.id + '-1', zh: '', en: '' }]);
+const topicOf = (s, tid) => topicsOf(s).find(t => t.id === tid) || null;
+const topicResultsOf = sid => { const d = save.defeated[sid]; return (d && d.topics) ? d.topics : null; };
+const topicDoneCount = (s, d) => {
+  const res = d && d.topics;
+  if (!res) return (d ? topicsOf(s).length : 0); /* 舊格式視為全清 */
+  return topicsOf(s).filter(t => res[t.id]).length;
+};
+const pendingTopicId = s => {
+  const res = topicResultsOf(s.id);
+  const t = topicsOf(s).find(t => !res || !res[t.id]);
+  return t ? t.id : topicsOf(s)[0].id;
+};
+function isDefeated(sid){
+  const d = save.defeated[sid];
+  if (!d) return false;
+  if (d.topics) return d.cleared === true;
+  return true; /* 舊存檔兼容:視為已擊破 */
+}
+const zoneCleared = zid => scientistsInZone(zid).every(s => isDefeated(s.id));
+function nextTarget(){
+  for (const zid of PATH){
+    const list = scientistsInZone(zid);
+    const t = list.find(s => !isDefeated(s.id));
+    if (t) return { zone:zid, s:t };
+  }
+  return null;
+}
+const defeatedCount = () => scientists.filter(s => isDefeated(s.id)).length;
+const sRankCount = () => Object.values(save.defeated).filter(d => {
+  if (d.topics){
+    const rs = Object.values(d.topics);
+    return rs.length > 0 && rs.every(r => r.rank === 'S');
+  }
+  return d.rank === 'S';
+}).length;
+
+/* ============================== TITLES ============================== */
+function playerTitle(){
+  var titles = T.titles || [];
+  for (var i = 0; i < titles.length; i++) {
+    if (titles[i].check(save, scientists)) return [titles[i].zh, titles[i].en];
+  }
+  return ['新手','ROOKIE'];
+}
+
+/* ============================== ACHIEVEMENTS ============================== */
+const ACHV = T.achievements || [];
+let toastQueue = [], toastBusy = false;
+function unlockAchv(id){
+  if (save.achv.includes(id)) return;
+  save.achv.push(id); persist();
+  var a = ACHV.find(function(x){ return x.id === id; });
+  if (a){ toastQueue.push(a); pumpToast(); }
+}
+function pumpToast(){
+  if (toastBusy || !toastQueue.length) return;
+  toastBusy = true;
+  const a = toastQueue.shift();
+  const el = $('#achv-toast');
+  el.innerHTML = '<div class="at-icon">'+I[a.icon]+'</div><div><div class="at-label">ACHIEVEMENT UNLOCKED ‧ 成就解鎖</div><div class="at-name">'+a.name+'</div><div class="at-zh">'+a.zh+' — '+a.desc.split(' ').slice(0,6).join(' ')+'…</div></div>';
+  el.style.display = 'flex';
+  playSound('achv');
+  setTimeout(() => { el.style.display = 'none'; toastBusy = false; pumpToast(); }, 3400);
+}
+function checkMilestones(){
+  var d = defeatedCount();
+  if (d >= 1)  unlockAchv('first_win');
+  if (d >= 15) unlockAchv('half_dex');
+  if (d >= scientists.length) unlockAchv('full_dex');
+  for (var zi = 0; zi < ZONES.length; zi++) {
+    var zid = ZONES[zi].id;
+    var achvId = 'clear_' + zid;
+    if (ACHV.find(function(a){ return a.id === achvId; }) && zoneCleared(zid)) unlockAchv(achvId);
+  }
+  if (save.bestCombo >= 5) unlockAchv('combo5');
+  if (save.level >= 5)  unlockAchv('level_5');
+  if (save.level >= 10) unlockAchv('level_10');
+}
+
+/* ============================== SFX POOL (MP3) ============================== */
+const SFX_FILES = (T.audio && T.audio.sfx) || {};
+const SFX_POOL = {};
+(function initSfx(){
+  for (const [k, src] of Object.entries(SFX_FILES)){
+    const a = new Audio(src); a.preload = 'auto'; SFX_POOL[k] = a;
+  }
+})();
+function playSfx(key, vol){
+  try{
+    const orig = SFX_POOL[key]; if (!orig) return;
+    const a = orig;
+    a.currentTime = 0;
+    a.volume = Math.min(1, vol || 0.5);
+    const p = a.play();
+    if (p) p.catch(() => {});
+  }catch(e){}
+}
+function stopAllSfx(exceptKey){
+  for (const k of Object.keys(SFX_POOL)){
+    if (exceptKey && k === exceptKey) continue;
+    try{ const a = SFX_POOL[k]; a.pause(); a.currentTime = 0; }catch(e){}
+  }
+}
+
+/* ======================= GIF 特效(按音效對應,時長同步音效) ======================= */
+const SFX_GIF = {
+  hit2: { src: 'jojo-yes-yes', dur: 4550 },
+  hit3: { src: 'ora ora', dur: 5900 },
+  fail1: { src: 'muda muda', dur: 4300 },
+  fail2: { src: 'jojo-no-no', dur: 3400 },
+  lose: { src: 'jojo-oh-no', dur: 2950 },
+  retreat: { src: 'retreat', dur: 4900 },
+};
+
+/* 音效時長(秒,ffprobe 實測)— 技能/答對答錯的圖示與文字需顯示至少此長度;更換 mp3 後須重測 */
+const SFX_DUR = {
+  tw: 7.08, th: 1.78, kc: 3.34, d4c: 6.24, btd: 3.74, mih: 8.66, golden_spin: 2.04,
+  hit1: 0.97, hit2: 4.23, hit3: 5.62,
+  fail1: 4.02, fail2: 3.11, fail3: 2.93,
+};
+function sfxMs(key, buf){ return ((SFX_DUR[key] || 0) * 1000) + (buf === undefined ? 400 : buf); }
+function gifFX(entry, side){
+  if (!entry || reducedMotion) return false;
+  const el = document.createElement('div');
+  el.className = 'gif-fx-overlay ' + (side || 'right');
+  const img = document.createElement('img');
+  img.src = 'img/gif/' + entry.src + '.gif';
+  img.alt = '';
+  img.onerror = () => el.remove(); /* 載入失敗退回純文字特效 */
+  el.appendChild(img);
+  $('#fx-layer').appendChild(el);
+  setTimeout(() => el.remove(), entry.dur || 3400);
+  return true;
+}
+
+/* 技能全屏特效(文字置於問答欄側邊,不遮擋圖卡) */
+function skillFX(sk){
+  flashScreen(sk.color);
+  /* 桌面左右分割時,特效只出現在右欄(不遮圖卡);手機則隨機左右 */
+  const isDesktop = window.innerWidth > 860;
+  const side = isDesktop ? 'right' : (Math.random() < 0.5 ? 'left' : 'right');
+  const el = document.createElement('div');
+  el.className = 'skill-fx-overlay ' + side;
+  el.innerHTML =
+    '<div class="skill-fx-standimg"><img src="' + sk.img + '" alt=""></div>' +
+    '<div class="skill-fx-text">' +
+      '<div class="skill-fx-name" style="color:' + sk.color + '">' + sk.stand + '</div>' +
+      '<div class="skill-fx-zh">' + sk.nameZh + '</div>' +
+    '</div>';
+  $('#fx-layer').appendChild(el);
+  removeOnSfxEnd(el, sk.sfx, sfxMs(sk.sfx, 3000));
+  for (let k = 0; k < 4; k++)
+    setTimeout(() => spawnMenace(Math.random()*70+15, Math.random()*50+15, 2.8), k*100);
+}
+
+/* GOLDEN SPIN 全屏特效(圖片 + GOLDEN SPIN 字樣,同替身發動效果) */
+function goldenFX(){
+  flashScreen('#ffd700');
+  const isDesktop = window.innerWidth > 860;
+  const side = isDesktop ? 'right' : (Math.random() < 0.5 ? 'left' : 'right');
+  const el = document.createElement('div');
+  el.className = 'skill-fx-overlay ' + side;
+  el.innerHTML =
+    '<div class="skill-fx-standimg"><img src="img/skills/skill_golden spin.webp" alt=""></div>' +
+    '<div class="skill-fx-text">' +
+      '<div class="skill-fx-name" style="color:#ffd700">GOLDEN SPIN</div>' +
+      '<div class="skill-fx-zh">黃金回旋</div>' +
+    '</div>';
+  $('#fx-layer').appendChild(el);
+  removeOnSfxEnd(el, 'golden_spin', sfxMs('golden_spin', 3000));
+  for (let k = 0; k < 6; k++)
+    setTimeout(() => spawnMenace(Math.random()*70+15, Math.random()*50+15, 2.6), k*90);
+}
+
+/* 音效播完即移除特效(精確同步;輪詢待音效真正 ended,不受 iOS 開播延遲影響;載入失敗時以後備時長兜底) */
+function removeOnSfxEnd(el, sfxKey, fallbackMs){
+  let removed = false;
+  const remove = () => { if (removed) return; removed = true; if (el && el.parentNode) el.remove(); };
+  const a = SFX_POOL[sfxKey];
+  const cap = Math.max(4800, fallbackMs);
+  if (!a){ setTimeout(remove, cap); return; }
+  a.addEventListener('ended', remove, { once:true });
+  const t0 = Date.now();
+  (function poll(){
+    if (removed) return;
+    if (a.ended) return remove();
+    if (a.paused && a.currentTime > 0) return remove();              /* 已開始播放並停止(播完/被打斷) */
+    if (a.paused && a.currentTime === 0 && Date.now() - t0 > cap) return remove(); /* 從未開始(載入失敗) */
+    if (Date.now() - t0 > cap + 4000) return remove();               /* 絕對上限 */
+    setTimeout(poll, 200);
+  })();
+}
+
+/* 撤退特效 */
+function retreatFX(){
+  flashScreen('#9e927c');
+  const side = Math.random() < 0.5 ? 'left' : 'right';
+  gifFX(SFX_GIF.retreat, side);
+  const el = document.createElement('div');
+  el.className = 'skill-fx-overlay ' + side;
+  el.innerHTML = '<div class="skill-fx-name" style="color:#9e927c">RETREAT</div><div class="skill-fx-zh">撤退</div>';
+  $('#fx-layer').appendChild(el);
+  setTimeout(() => el.remove(), 2000);
+}
+
+/* ======================= 題目內替身技能標示 (SVG + 名稱) ======================= */
+const SKILL_BADGE_ICONS = {
+  tw: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><rect x="9" y="8.5" width="2.2" height="7" rx=".5"/><rect x="12.8" y="8.5" width="2.2" height="7" rx=".5"/></svg>',
+  kc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  mih: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="12,4 15.5,12 11.5,10 8.5,12"/><line x1="12" y1="15" x2="12" y2="19"/></svg>',
+};
+const SKILL_BADGE_NAMES = { tw:'THE WORLD', kc:'KING CRIMSON', mih:'MADE IN HEAVEN' };
+function showSkillBadge(type){
+  const el = $('#bt-skill-badge');
+  if (!el) return;
+  el.className = 'skill-q-badge ' + type + '-badge';
+  el.innerHTML = SKILL_BADGE_ICONS[type] + '<span>' + SKILL_BADGE_NAMES[type] + '</span>';
+  el.style.display = 'inline-flex';
+}
+function clearSkillBadge(){
+  const el = $('#bt-skill-badge');
+  if (!el) return;
+  el.style.display = 'none';
+  el.innerHTML = '';
+  el.className = 'skill-q-badge';
+}
+
+/* ============================== SKILLS ============================== */
+const SKILLS = T.skills || [];
+const skillById = id => SKILLS.find(function(s){ return s.id === id; });
+
+/* ----- 技能選擇畫面 ----- */
+let skillSelectSid = null, selectedSkills = [], skillSelectTopicId = null;
+function openSkillSelect(sid, topicId){
+  skillSelectSid = sid; skillSelectTopicId = topicId || null; selectedSkills = [];
+  startSkillBgRotation();
+  renderSkillSelect();
+  $('#modal-skill').style.display = 'flex';
+  document.body.classList.add('modal-open');
+  setScreensInert(true);
+  playSound('open');
+}
+/* 背景元素輪播:每 6 秒淡入淡出輪替 3 張（降低干擾） */
+let _skillBgTimer = null, _skillBgIdx = 0;
+const SKILL_BGS = ['img/background element 1.webp','img/background element 2.webp','img/background element 3.webp'];
+function startSkillBgRotation(){
+  stopSkillBgRotation();
+  _skillBgIdx = Math.floor(Math.random() * SKILL_BGS.length);
+  const a = $('#smb-a'), b = $('#smb-b');
+  if (!a || !b) return;
+  a.style.backgroundImage = 'url(' + SKILL_BGS[_skillBgIdx] + ')';
+  a.style.opacity = 1; b.style.opacity = 0;
+  let showA = true;
+  _skillBgTimer = setInterval(() => {
+    _skillBgIdx = (_skillBgIdx + 1) % SKILL_BGS.length;
+    const nxt = SKILL_BGS[_skillBgIdx];
+    if (showA){ b.style.backgroundImage = 'url(' + nxt + ')'; b.style.opacity = 1; a.style.opacity = 0; }
+    else { a.style.backgroundImage = 'url(' + nxt + ')'; a.style.opacity = 1; b.style.opacity = 0; }
+    showA = !showA;
+  }, 6000);
+}
+function stopSkillBgRotation(){
+  if (_skillBgTimer){ clearInterval(_skillBgTimer); _skillBgTimer = null; }
+}
+function renderSkillSelect(){
+  const s = scientists.find(x => x.id === skillSelectSid);
+  const t = topicOf(s, skillSelectTopicId || topicsOf(s)[0].id);
+  $('#skill-select-enemy').innerHTML = 'VS <b>' + esc(s.englishName) + '</b> ' + esc(s.chineseName) +
+    (t ? ' <span class="skill-select-topic">— 課題 TOPIC: ' + esc(t.zh || t.en) + ' · ' + esc(t.en) + '</span>' : '');
+  $('#skill-grid').innerHTML = SKILLS.map(sk =>
+    '<div class="skill-card' + (selectedSkills.includes(sk.id) ? ' selected' : '') + '" data-skill="' + sk.id + '" role="button" tabindex="0" style="--sk:' + sk.color + '">' +
+      '<div class="skill-card-img"><img src="' + sk.img + '" alt="' + esc(sk.name) + '" loading="lazy"></div>' +
+      '<div class="skill-card-stand">' + sk.stand + '</div>' +
+      '<div class="skill-card-name">' + sk.name + '<span>' + sk.nameZh + '</span></div>' +
+      '<div class="skill-card-desc">' + sk.desc + '</div>' +
+      (sk.hintZh ? '<div class="skill-card-hint">' + esc(sk.hintZh) + '</div>' : '') +
+    '</div>').join('');
+  $$('#skill-grid .skill-card').forEach(card => {
+    card.addEventListener('click', () => toggleSkill(card.dataset.skill));
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleSkill(card.dataset.skill); } });
+    card.addEventListener('mouseenter', () => playSound('hover'));
+  });
+  updateSkillStartBtn();
+}
+function toggleSkill(sid){
+  playSound('click');
+  const idx = selectedSkills.indexOf(sid);
+  if (idx >= 0) selectedSkills.splice(idx, 1);
+  else if (selectedSkills.length < 2) selectedSkills.push(sid);
+  renderSkillSelect();
+}
+function updateSkillStartBtn(){
+  const btn = $('#btn-skill-start');
+  const counter = $('#skill-counter');
+  const n = selectedSkills.length;
+  btn.disabled = n !== 2;
+  btn.innerHTML = n === 2 ? '確認能力，開始對決' : '選擇 2 個能力後開始';
+  if (counter){
+    counter.textContent = '已選 ' + n + ' / 2';
+    counter.classList.toggle('ready', n === 2);
+  }
+}
+function closeSkillSelect(){
+  stopSkillBgRotation();
+  $('#modal-skill').style.display = 'none';
+  document.body.classList.remove('modal-open');
+  setScreensInert(false);
+}
+
+/* ----- 戰鬥中技能 ----- */
+function renderSkillBar(){
+  const bar = $('#skill-bar');
+  if (!bar) return;
+  if (!BT.skills.length){ bar.innerHTML = ''; return; }
+  bar.innerHTML = BT.skills.map(sid => {
+    const sk = skillById(sid), used = BT.skillUsed[sid];
+    return '<button class="skill-btn' + (used ? ' used' : '') + '" data-skill="' + sid + '"' + (used ? ' disabled' : '') + ' style="--sk:' + sk.color + '">' +
+      '<img class="skill-btn-thumb" src="' + sk.img + '" alt="' + esc(sk.name) + '" loading="lazy">' +
+      '<span class="skill-btn-icon">' + sk.svg + '</span>' +
+      '<span class="skill-btn-name">' + sk.name + '</span>' +
+      '<span class="skill-btn-count">' + (used ? '—' : '1x') + '</span></button>';
+  }).join('');
+  bar.querySelectorAll('.skill-btn:not(.used)').forEach(btn => {
+    btn.addEventListener('click', () => useSkill(btn.dataset.skill));
+  });
+}
+function useSkill(sid){
+  if (BT.over || BT.skillUsed[sid]) return;
+  const sk = skillById(sid); if (!sk) return;
+  let ok = false;
+  if (sid === 'th') ok = skillTheHand();
+  else if (sid === 'tw') ok = skillTheWorld();
+  else if (sid === 'kc') ok = skillKingCrimson();
+  else if (sid === 'd4c') ok = skillD4C();
+  else if (sid === 'btd') ok = skillBiteTheDust();
+  else if (sid === 'mih') ok = skillMadeInHeaven();
+  if (ok){
+    BT.skillUsed[sid] = true;
+    playSfx(sk.sfx, sk.vol || .42);
+    skillFX(sk);
+    renderSkillBar();
+  }
+}
+function skillTheHand(){
+  if (BT.answered) return false;
+  const q = BT.questions[BT.q];
+  const wrongIdx = [0,1,2,3].filter(i => i !== q.answer);
+  for (let i = wrongIdx.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); const t=wrongIdx[i]; wrongIdx[i]=wrongIdx[j]; wrongIdx[j]=t; }
+  const opts = $$('#bt-options .quiz-option');
+  wrongIdx.slice(0, 2).forEach(i => {
+    if (opts[i]){ opts[i].disabled = true; opts[i].classList.add('hand-erased'); }
+  });
+  return true;
+}
+function skillTheWorld(){
+  if (BT.answered || BT.twActive) return false;
+  /* The World — 停止計時 10 秒 */
+  BT.twActive = true;
+  BT.twPauseUntil = Date.now() + 10000;
+  $('#bt-question').classList.add('tw-protected');
+  showSkillBadge('tw');
+  return true;
+}
+function skillKingCrimson(){
+  if (BT.answered || BT.kcActive) return false;
+  /* King Crimson — 時間刪除:計時器已過 8 秒,答對傷害 ×1.5 */
+  BT.qStart = Date.now() - 8000;
+  BT.kcActive = true;
+  $('#bt-question').classList.add('kc-active');
+  showSkillBadge('kc');
+  return true;
+}
+function skillMadeInHeaven(){
+  if (BT.answered || BT.mihActive) return false;
+  /* Made in Heaven — 時間加速 ×2:攻擊/受擊皆 ×1.5 */
+  BT.timeScale = 2;
+  BT.mihActive = true;
+  $('#bt-question').classList.add('mih-active');
+  showSkillBadge('mih');
+  return true;
+}
+function skillD4C(){
+  if (BT.answered) return false;
+  const s = BT.s;
+  const pool = (QUESTION_BANK[s.id] && QUESTION_BANK[s.id].length) ? QUESTION_BANK[s.id] : (s.questions || []);
+  const current = BT.questions[BT.q];
+  /* 無限出題模式下題庫已在牌組中,只排除當前這一題即可 */
+  const avail = pool.filter(q => q.q.en !== current.q.en);
+  if (!avail.length) return false;
+  BT.questions[BT.q] = avail[Math.floor(Math.random() * avail.length)];
+  renderQuestion();
+  return true;
+}
+function skillBiteTheDust(){
+  /* Bite the Dust — 未作答:重設計時 30 秒;作答後:時間倒流回滾本題,同題重答(限答題後、下一題前) */
+  if (BT.over) return false;
+  if (!BT.answered){
+    startTimer();
+    return true;
+  }
+  if (!BT.snapshot || BT.snapshot.q !== BT.q) return false;
+  const snap = BT.snapshot;
+  BT.playerHP = snap.playerHP;
+  BT.enemyHP = snap.enemyHP;
+  BT.combo = snap.combo;
+  BT.maxCombo = snap.maxCombo;
+  BT.wrong = snap.wrong;
+  BT.results = snap.results.slice();
+  save.totalCorrect = snap.totalCorrect;
+  save.totalWrong = snap.totalWrong;
+  BT.answeredCount = snap.answeredCount;
+  BT.correctCount = snap.correctCount;
+  BT.snapshot = null;
+  BT.answered = false; BT.twActive = false; BT.twPauseUntil = 0; BT.kcActive = false;
+  clearTimeout(BT.nextTimer);
+  BT.nextTimer = null;
+  $('#bt-question').classList.remove('tw-protected','kc-active');
+  if (!BT.mihActive) clearSkillBadge();
+  persist();
+  updateHPBars();
+  renderQuestion(); /* 重繪選項(re-enable)+ 清 verdict + 重啟 30s 計時 */
+  return true;
+}
+
+/* ============================== TAUNTS ============================== */
+const TAUNTS = T.taunts || [];
+function showTaunt(){
+  const el = $('#enemy-taunt');
+  if (!el) return;
+  el.textContent = '「' + TAUNTS[Math.floor(Math.random() * TAUNTS.length)] + '」';
+  el.style.display = '';
+  el.classList.remove('taunt-in'); void el.offsetWidth;
+  el.classList.add('taunt-in');
+  setTimeout(() => { el.style.display = 'none'; }, 2600);
+}
+
+/* ============================== ZONE CLEAR CELEBRATION ============================== */
+function showZoneClear(zid){
+  const z = zoneOf(zid);
+  $('#zc-name').innerHTML = z.en.toUpperCase() + '<span class="screen-title-zh">' + z.zh + '</span>';
+  $('#overlay-zone-clear').style.display = 'flex';
+    playSfx('win', .48);
+  flashScreen(z.color);
+  for (let k = 0; k < 8; k++) setTimeout(() => spawnMenace(Math.random()*80+10, Math.random()*60+10, 2.6), k*120);
+}
+
+/* ============================== AUDIO ============================== */
+const bgmTracks = (T.audio && T.audio.bgm) || [];
+const BGM_NORMAL_COUNT = Math.max(1, bgmTracks.length - 1); /* 最後一曲保留給 BALL RUN,不參與一般輪播 */
+let bgmPlaying = false, bgmTrack = -1;
+function startBGM(){
+  if (bgmPlaying) return;
+  const bgm = $('#bgm'); bgm.volume = 0.22;
+  /* 每次登入隨機選曲(避開上次播放的曲目) */
+  let last = -1;
+  try { last = parseInt(localStorage.getItem('pba_last_bgm_v2') || '-1', 10); } catch (e) {}
+  bgmTrack = Math.floor(Math.random() * (BGM_NORMAL_COUNT - (last >= 0 && last < BGM_NORMAL_COUNT ? 1 : 0)));
+  if (last >= 0 && last < BGM_NORMAL_COUNT && bgmTrack >= last) bgmTrack++;
+  try { localStorage.setItem('pba_last_bgm_v2', String(bgmTrack)); } catch (e) {}
+  bgm.src = bgmTracks[bgmTrack]; bgm.load();
+  const p = bgm.play();
+  if (p !== undefined) p.then(() => { bgmPlaying = true; updateMusicBtn(); }).catch(() => {});
+}
+function updateMusicBtn(){
+  const mute = $('#music-mute'), next = $('#music-next');
+  mute.innerHTML = '<span class="mute-label">' + (bgmPlaying ? 'ON' : 'OFF') + '</span>';
+  mute.classList.toggle('off', !bgmPlaying);
+  const num = bgmTrack >= 0 ? bgmTrack + 1 : 1;
+  next.innerHTML = (bgmPlaying ? I.musicOn : I.musicOff) + ' <span class="next-num">' + (bgmPlaying ? num : '–') + '</span>';
+}
+function toggleMute(){
+  const bgm = $('#bgm');
+  if (bgmPlaying){ bgm.pause(); bgmPlaying = false; updateMusicBtn(); return; }
+  if (bgmTrack < 0) bgmTrack = 0;
+  bgm.src = bgmTracks[bgmTrack]; bgm.volume = 0.22; bgm.load();
+  const p = bgm.play();
+  if (p !== undefined) p.then(() => { bgmPlaying = true; updateMusicBtn(); }).catch(() => {});
+}
+function nextTrack(){
+  const bgm = $('#bgm');
+  if (bgmTrack < 0) bgmTrack = 0;
+  bgmTrack = (bgmTrack + 1) % BGM_NORMAL_COUNT;
+  bgm.src = bgmTracks[bgmTrack]; bgm.volume = 0.22; bgm.load();
+  const p = bgm.play();
+  if (p !== undefined) p.then(() => { bgmPlaying = true; updateMusicBtn(); }).catch(() => {});
+}
+/* 直接切換到指定曲目(BALL RUN 專屬 BGM 等) */
+function playBGMAt(idx){
+  if (idx < 0 || idx >= bgmTracks.length || !bgmPlaying) return;
+  const bgm = $('#bgm');
+  bgmTrack = idx; bgm.src = bgmTracks[idx]; bgm.volume = 0.22; bgm.load();
+  const p = bgm.play();
+  if (p !== undefined) p.then(() => { bgmPlaying = true; updateMusicBtn(); }).catch(() => {});
+}
+function playBallRunBGM(){
+  playBGMAt(bgmTracks.length - 1);
+}
+/* 離開 BALL RUN 後恢復隨機一般曲目 */
+function restoreNormalBGM(){
+  if (!bgmPlaying) return;
+  let last = -1;
+  try { last = parseInt(localStorage.getItem('pba_last_bgm_v2') || '-1', 10); } catch (e) {}
+  let idx = Math.floor(Math.random() * BGM_NORMAL_COUNT);
+  if (last >= 0 && last < BGM_NORMAL_COUNT && idx === last) idx = (idx + 1) % BGM_NORMAL_COUNT;
+  try { localStorage.setItem('pba_last_bgm_v2', String(idx)); } catch (e) {}
+  playBGMAt(idx);
+}
+let audioCtx = null;
+function getA(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function tone(freq, start, dur, type, vol){
+  const ctx = getA(), now = ctx.currentTime;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.connect(g); g.connect(ctx.destination);
+  o.frequency.setValueAtTime(freq, now+start); o.type = type || 'sine';
+  g.gain.setValueAtTime(vol || 0.06, now+start);
+  g.gain.exponentialRampToValueAtTime(0.001, now+start+dur);
+  o.start(now+start); o.stop(now+start+dur);
+}
+function playSound(t){
+  try{
+    if (t==='click')   tone(1500,0,.05,'square',.035);
+    else if (t==='hover') tone(2400,0,.03,'sine',.012);
+    else if (t==='open'){ const ctx=getA(),now=ctx.currentTime;const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o.connect(f);f.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(120,now);o.frequency.exponentialRampToValueAtTime(900,now+.45);o.type='sawtooth';f.type='lowpass';f.frequency.setValueAtTime(200,now);f.frequency.exponentialRampToValueAtTime(3000,now+.45);g.gain.setValueAtTime(.07,now);g.gain.exponentialRampToValueAtTime(.001,now+.5);o.start(now);o.stop(now+.5); }
+    else if (t==='ora'){
+      /* オラオラ連打 — rapid barrage of punches + heavy finisher */
+      for (let i=0;i<5;i++){
+        const s=i*.065;
+        tone(95+Math.random()*20,s,.07,'sine',.15);                 /* thump body */
+        tone(1300+Math.random()*700,s,.028,'square',.03);           /* impact snap */
+        tone(340+Math.random()*120,s+.01,.04,'sawtooth',.022);      /* glove swish */
+      }
+      tone(48,.34,.28,'sine',.2);                                   /* finisher blow */
+      tone(90,.34,.12,'square',.05);
+      [220,277.18,329.63,392].forEach((f,i)=>tone(f,.38+i*.05,.22,'triangle',.032));
+    }
+    else if (t==='muda'){
+      /* 敵替身反擊 — heavy counter hits */
+      tone(180,0,.1,'sawtooth',.11);
+      tone(130,.09,.12,'sawtooth',.11);
+      tone(65,.2,.32,'sine',.18);
+      tone(52,.3,.4,'sine',.14);
+      [220,175].forEach((f,i)=>tone(f,i*.1,.16,'square',.028));
+    }
+    else if (t==='ko'){ tone(45,0,.5,'sine',.16); [262,330,392,523].forEach((f,i)=>tone(f,.12+i*.09,.5,'triangle',.06)); }
+    else if (t==='levelup'){ [262,330,392,523,659,784].forEach((f,i)=>tone(f,i*.08,.4,'triangle',.07)); }
+    else if (t==='achv'){ [392,523,659].forEach((f,i)=>tone(f,i*.09,.35,'sine',.06)); }
+    else if (t==='defeat'){ [220,196,165,131,98].forEach((f,i)=>tone(f,i*.22,.5,'sine',.07)); }
+  }catch(e){}
+}
+
+/* ============================== AMBIENT FX ============================== */
+const canvas = $('#particle-canvas'), pctx = canvas.getContext('2d');
+let particles = [];
+function resizeCanvas(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+addEventListener('resize', resizeCanvas); resizeCanvas();
+if (!reducedMotion){
+  for (let i=0;i<70;i++) particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2+.5,vx:(Math.random()-.5)*.3,vy:-(Math.random()*.4+.1),a:Math.random()*.4+.1});
+  (function draw(){
+    pctx.clearRect(0,0,canvas.width,canvas.height);
+    for (const p of particles){
+      p.x+=p.vx; p.y+=p.vy;
+      if (p.y<-10){p.y=canvas.height+10;p.x=Math.random()*canvas.width}
+      if (p.x<-10)p.x=canvas.width+10; if(p.x>canvas.width+10)p.x=-10;
+      pctx.beginPath(); pctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      pctx.fillStyle = 'rgba(201,168,76,'+p.a+')'; pctx.fill();
+    }
+    requestAnimationFrame(draw);
+  })();
+}
+function spawnMenace(x, y, size){
+  if (reducedMotion) return;
+  const layer = $('#menace-layer');
+  const g = document.createElement('div');
+  g.className = 'menace-go';
+  g.textContent = 'ゴ';
+  g.style.left = (x !== undefined ? x : Math.random()*88+2) + '%';
+  g.style.top  = (y !== undefined ? y : Math.random()*80+5) + '%';
+  g.style.fontSize = (size || (1.6+Math.random()*2.6)) + 'rem';
+  g.style.setProperty('--rot', (Math.random()*36-18)+'deg');
+  layer.appendChild(g);
+  setTimeout(() => g.remove(), 3300);
+}
+/* idle menace on title & battle */
+setInterval(() => {
+  if ($('#screen-title').classList.contains('active') && Math.random() < .5) spawnMenace();
+}, 2600);
+
+/* ================= FLOATING PHYSICS EQUATIONS (background) ================= */
+const EQ_LIST = T.equations || [];
+function spawnFloatingEqs(){
+  if (reducedMotion) return;
+  const layer = $('#bg-eq-layer');
+  for (let i = 0; i < 10; i++){
+    setTimeout(() => {
+      const s = document.createElement('span');
+      s.className = 'floating-eq' + (Math.random() < .22 ? ' menace-eq' : '');
+      s.textContent = EQ_LIST[i % EQ_LIST.length];
+      s.style.left = (i * 8 + Math.random() * 6) + '%';
+      s.style.top = (Math.random() * 85 + 5) + '%';
+      s.style.fontSize = (0.62 + Math.random() * 1.05) + 'rem';
+      s.style.animationDuration = (30 + Math.random() * 38) + 's';
+      s.style.animationDelay = (Math.random() * 30) + 's';
+      layer.appendChild(s);
+    }, i * 1500);
+  }
+}
+
+/* ============================== ROUTER ============================== */
+const SCREENS = ['title','home','adv','routes','zone','battle','race','dex','notes','records'];
+let currentScreen = 'title';
+let lbRefreshTimer = null;
+function showScreen(name){
+  currentScreen = name;
+  SCREENS.forEach(n => $('#screen-'+n).classList.toggle('active', n === name));
+  $('#home-btn').style.display = (name === 'title' || name === 'battle' || name === 'race') ? 'none' : 'inline-flex';
+  const topRight = $('.top-right-btns');
+  if (topRight) topRight.style.display = (name === 'battle' || name === 'race') ? 'none' : 'flex';
+  window.scrollTo({top:0});
+  if (lbRefreshTimer) { clearInterval(lbRefreshTimer); lbRefreshTimer = null; }
+  /* show bg-eq-layer only on home/zone; hide during battle for focus */
+  $('#bg-eq-layer').style.display = (name === 'home' || name === 'zone') ? '' : 'none';
+  document.body.classList.toggle('in-battle', name === 'battle' || name === 'race');
+  document.body.classList.toggle('is-title', name === 'title');
+  syncBottomTab(name);
+  try {
+    if (name === 'home') renderHome();
+    if (name === 'adv') renderAdvScreen();
+    if (name === 'routes') renderRoutesScreen();
+    if (name === 'dex') renderDex();
+    if (name === 'notes') renderNotesList();
+    if (name === 'records') { renderRecords(); lbRefreshTimer = setInterval(renderLeaderboard, 30000); }
+  } catch(e) {
+    showError(e.message + ' (' + name + ')');
+    if (name === 'home') location.reload();
+  }
+}
+/* bottom tab sync */
+function syncBottomTab(screen){
+  const map = { home:'home', adv:'adventure', routes:'run', zone:'adventure', battle:'adventure', race:'run', dex:'dex', records:'records', notes:'home' };
+  const tab = map[screen] || '';
+  $$('#bottom-tab .tab-btn').forEach(b=>{
+    const on = b.dataset.tab === tab;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+function goHome(target, keepSfx){
+  stopAllSfx(keepSfx);
+  if (currentScreen === 'battle'){
+    BT.over = true;
+    clearInterval(menaceTimer);
+    $('#overlay-victory').style.display = 'none';
+    $('#overlay-defeat').style.display = 'none';
+    $('#overlay-zone-clear').style.display = 'none';
+  }
+  if (currentScreen === 'race'){
+    save.runState = null;
+    persist();
+    RUN_STATE.over = true;
+    clearRaceTick();
+    $('#overlay-run-result').style.display = 'none';
+    restoreNormalBGM();
+  }
+  if (currentScreen === 'home') { showScreen('title'); return; }
+  showScreen(target || 'home');
+}
+
+/* ============================== HOME ============================== */
+function renderHome(){
+  const [tzh, ten] = playerTitle();
+  $('#home-level').textContent = save.level;
+  $('#home-player-title').textContent = tzh;
+  $('#home-player-sub').textContent = ten + ' · LV.' + save.level;
+  const need = xpNeed(save.level), pct = clamp(save.xp/need*100, 0, 100);
+  $('#home-xp-fill').style.width = pct + '%';
+  $('#home-xp-text').textContent = save.xp + ' / ' + need + ' EXP';
+  const C = 2*Math.PI*34;
+  $('#home-xp-ring').style.strokeDashoffset = C * (1 - pct/100);
+  $('#home-mini-stats').innerHTML =
+    '<div><b>'+defeatedCount()+'</b>擊破 K.O.</div>'+
+    '<div><b>'+sRankCount()+'</b>S 評價</div>'+
+    '<div><b>'+save.bestCombo+'</b>最高連打</div>';
+  const _dc = defeatedCount();
+  const _isNew = _dc === 0;
+  // legacy menu descs (if still present)
+  const _ad = $('#menu-adventure-desc');
+  if (_ad) _ad.textContent = _isNew ? '選擇物理領域進行替身對決' : _dc + ' / ' + scientists.length + ' 已擊破';
+  const _md = $('#menu-dex-desc');
+  if (_md) _md.textContent = _isNew ? '擊破第一位對手，即可解鎖圖鑑' : _dc + ' / ' + scientists.length + ' COLLECTED';
+  const _mn = $('#menu-notes-desc');
+  if (_mn) _mn.textContent = '戰前要點整理 · 隨時可讀';
+  const _mr = $('#menu-records-desc');
+  if (_mr) _mr.textContent = save.achv.length + ' / ' + ACHV.length + ' ACHIEVEMENTS';
+  const runDesc = $('#menu-run-desc');
+  if (runDesc){
+    runDesc.textContent = (!save.runRaces) ? '挑選第一條賽道 — 尚未完成任何競速' : 'RACES: '+save.runRaces+' · BEST: '+(save.runBestRank ? '#'+save.runBestRank : '—')+' · WINs: '+save.runWins;
+    runDesc.style.color = '';
+  }
+  // dashboard摘要（新）
+  const advPct = Math.round(_dc / scientists.length * 100);
+  const advFill = $('#dash-adv-fill');
+  if (advFill) advFill.style.width = advPct + '%';
+  const advPctEl = $('#dash-adv-pct');
+  if (advPctEl) advPctEl.textContent = _dc + ' / ' + scientists.length + ' 已擊破 · ' + advPct + '%';
+  const nxt = nextTarget();
+  const advNext = $('#dash-adv-next');
+  if (advNext){
+    if (_isNew) advNext.textContent = '首個目標：擊破 Anders Celsius（熱和氣體）';
+    else if (nxt) advNext.textContent = '下一挑戰：' + nxt.s.englishName + ' ' + nxt.s.chineseName + ' · ' + zoneOf(nxt.zone).zh;
+    else advNext.textContent = '全領域征服完成！';
+  }
+  const advStats = $('#dash-adv-stats');
+  if (advStats) advStats.textContent = sRankCount() + ' S 評價 · 最高連打 ' + save.bestCombo;
+  const runStats = $('#dash-run-stats');
+  if (runStats){
+    runStats.innerHTML = '<span><b>'+(save.runRaces||0)+'</b> 出賽</span><span><b>'+(save.runBestRank ? '#'+save.runBestRank : '—')+'</b> 最佳</span><span><b>'+(save.runWins||0)+'</b> 奪冠</span>';
+  }
+  const runNext = $('#dash-run-next');
+  if (runNext) runNext.textContent = (!save.runRaces) ? '挑選第一條賽道，開始首場競速' : '上次最佳 #' + (save.runBestRank||'—') + ' · 再跑一次挑戰紀錄';
+  const dexNum = $('#dash-dex-num');
+  if (dexNum) dexNum.textContent = _dc + ' / ' + scientists.length;
+  const recNum = $('#dash-records-num');
+  if (recNum) recNum.textContent = save.achv.length + ' / ' + ACHV.length;
+}
+
+/* ============================== MAP ============================== */
+function zoneNodeHTML(z){
+  const list = scientistsInZone(z.id);
+  const done = list.filter(s => isDefeated(s.id)).length;
+  const cleared = done === list.length;
+  const pct = Math.round(done/list.length*100);
+  /* 領域圖卡改用該領域第一位科學家的卡圖 */
+  const firstSci = list[0];
+  const cardImg = (firstSci && firstSci.file) ? firstSci.file : z.topic;
+  let inner =
+    '<div class="zn-img"><img src="'+cardImg+'" alt="'+esc(z.en)+'" loading="eager"><div class="zn-shade"></div></div>'+
+    '<div class="zn-body"><div class="zn-name">'+esc(z.en)+'</div><div class="zn-en">'+esc(z.zh)+'</div>'+
+    '<div class="zn-prog"><div class="xp-bar"><div class="xp-fill" style="width:'+pct+'%"></div></div><span class="zn-count">'+done+'/'+list.length+' 已擊破</span></div></div>';
+  if (cleared) inner += '<div class="zn-stamp">CLEARED</div>';
+  return '<div class="zone-node" style="--zc:'+z.color+'" data-zone="'+z.id+'" role="button" tabindex="0" aria-label="'+esc(z.en)+' '+esc(z.zh)+'">'+inner+'</div>';
+}
+function renderDomainGrid(){
+  const basic = ZONES.filter(z=>!z.id.startsWith('E')).map(zoneNodeHTML).join('');
+  const adv = ZONES.filter(z=> z.id.startsWith('E')).map(zoneNodeHTML).join('');
+  // new independent screens
+  const ab = $('#adv-basic'), aa = $('#adv-adv');
+  if (ab) ab.innerHTML = basic;
+  if (aa) aa.innerHTML = adv;
+  // legacy modal (keep for fallback)
+  const mb = $('#domain-basic'), ma = $('#domain-adv');
+  if (mb) mb.innerHTML = basic;
+  if (ma) ma.innerHTML = adv;
+  const bindZones = (sel) => {
+    $$(sel).forEach(node => {
+      const zid = node.dataset.zone;
+      node.addEventListener('mouseenter', () => playSound('hover'));
+      node.addEventListener('click', () => { playSound('open'); closeDomainSelect(); openZone(zid); });
+      node.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' '){ e.preventDefault(); playSound('open'); closeDomainSelect(); openZone(zid); }});
+    });
+  };
+  bindZones('#screen-adv .zone-node');
+  bindZones('#modal-domain .zone-node');
+}
+function renderAdvScreen(){ renderDomainGrid(); }
+function openDomainSelect(){
+  renderDomainGrid();
+  showScreen('adv');
+  playSound('open');
+}
+function closeDomainSelect(){
+  const m = document.getElementById('modal-domain');
+  if (m) m.style.display = 'none';
+  document.body.classList.remove('modal-open');
+  // if on adv screen, go home; if modal was over home, stay on home
+  if (currentScreen === 'adv') showScreen('home');
+}
+
+/* ============================== ZONE ============================== */
+let currentZone = null;
+function openZone(zid){
+  currentZone = zid;
+  const z = zoneOf(zid), list = scientistsInZone(zid);
+  $('#zone-title').innerHTML = z.en.toUpperCase()+'<span class="screen-title-zh">'+z.zh+'</span>';
+  const _zd = list.filter(s=>isDefeated(s.id)).length;
+  const _zt = list.length;
+  $('#zone-sub').textContent = '已擊破 '+_zd+'／'+_zt+' 位科學家替身' + (_zd===_zt ? ' — 領域征服！' : ' — 完成本領域即可解鎖圖鑑與下一個挑戰。');
+  $('#zone-progress-strip').innerHTML = list.map(s=>'<div class="zp-pip'+(isDefeated(s.id)?' won':'')+'"></div>').join('');
+  $('#opponent-grid').innerHTML = list.map(s => {
+    const d = save.defeated[s.id];
+    const topics = topicsOf(s);
+    const res = topicResultsOf(s.id);
+    const cleared = isDefeated(s.id);
+    const doneN = topicDoneCount(s, d);
+    const allS = res && topics.length && topics.every(t => res[t.id] && res[t.id].rank === 'S');
+    const legacyS = d && !d.topics && d.rank === 'S';
+    const singleRank = (res && topics.length === 1 && res[topics[0].id]) ? res[topics[0].id].rank : null;
+    const rankBadge = (d && !d.topics && d.rank)
+      ? '<div class="oc-rank rank-'+d.rank+'">'+d.rank+'</div>'
+      : (singleRank ? '<div class="oc-rank rank-'+singleRank+'">'+singleRank+'</div>' : '');
+    const sBadge = (legacyS || allS || singleRank === 'S') ? '<div class="oc-s-badge">★</div>' : '';
+    const pips = (d && d.topics && topics.length > 1)
+      ? '<div class="oc-topic-pips">'+topics.map(t => '<span class="otp'+(res[t.id]?' done':'')+'" title="'+esc(t.zh||t.en)+'"></span>').join('')+'</div>'
+      : '';
+    const status = !d ? '可挑戰：擊破'+esc(s.chineseName)+'，解鎖他的替身檔案'
+      : cleared ? 'DEFEATED · 已擊破'
+      : '課題 '+doneN+'/'+topics.length+' · 待挑戰';
+    return '<div class="opp-card'+((cleared)?' defeated':'')+'" data-sid="'+s.id+'" role="button" tabindex="0" aria-label="'+esc(s.englishName)+' '+esc(s.chineseName)+' — '+esc(s.standNameEn)+'">'+
+      '<div class="oc-img"><img src="'+s.file+'" alt="'+esc(s.englishName)+' '+esc(s.chineseName)+'" loading="eager"><div class="oc-shade"></div>'+
+      rankBadge+sBadge+
+      '<div class="sci-id"><div class="sci-id-name">'+esc(s.englishName)+' '+esc(s.chineseName)+'</div>'+
+      '<div class="sci-id-stand" style="--sc:'+z.color+'">『'+esc(s.standNameEn)+'』'+esc(s.standNameZh)+'</div>'+
+      '<div class="sci-id-formula"><span class="katex-formula">'+esc(s.formula)+'</span></div></div></div>'+
+      '<div class="oc-body">'+pips+'<div class="oc-status">'+status+'</div></div></div>';
+  }).join('');
+  renderFormulas($('#opponent-grid'));
+  $$('#opponent-grid .opp-card').forEach(card => {
+    const sid = card.dataset.sid;
+    card.addEventListener('mouseenter', () => playSound('hover'));
+    card.addEventListener('click', () => { playSound('click'); openCardModal(sid, 'intel'); });
+    card.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();playSound('click');openCardModal(sid,'intel');} });
+  });
+  showScreen('zone');
+}
+
+/* ============================== CARD MODAL (INTEL + DEX) ============================== */
+let cardModalMode = 'intel', cardModalSid = null;
+function renderFormulas(container){
+  if (typeof katex === 'undefined') return;
+  container.querySelectorAll('.katex-formula').forEach(el => {
+    try{ katex.render(el.textContent, el, {throwOnError:false, displayMode:false}); }catch(e){}
+  });
+}
+function openCardModal(sid, mode){
+  cardModalMode = mode; cardModalSid = sid;
+  const s = scientists.find(x => x.id === sid); if (!s) return;
+  const d = save.defeated[sid];
+  const locked = (mode === 'dex' && !d);
+  const z = zoneOf(s.zone);
+  let html = '';
+  if (locked){
+    html = '<div style="text-align:center;padding:2.5rem 1rem">'+
+      '<div style="width:180px;margin:0 auto 1.2rem;border-radius:12px;overflow:hidden;filter:brightness(.08)"><img src="'+s.file+'" style="width:100%"></div>'+
+      '<div style="font-family:\'Cinzel\',\'Noto Serif TC\',serif;font-size:1.4rem;letter-spacing:4px;color:var(--text-dim)">? ? ?</div>'+
+      '<p style="color:var(--text-dim);margin-top:.6rem">未知的替身使者…<br>前往 '+esc(z.en)+' '+z.zh+' 將其擊破以解鎖圖鑑。</p></div>';
+  } else {
+    html =
+    /* 首行:左圖卡,右訊息 */
+    '<div class="card-top">'+
+      '<img class="ct-img" src="'+s.file+'" alt="'+esc(s.englishName)+'">'+
+      '<div class="ct-info">'+
+        '<div class="ct-name-en">'+esc(s.englishName)+'</div>'+
+        '<div class="ct-name-zh">'+esc(s.chineseName)+' · '+esc(s.life)+'</div>'+
+        '<div class="ct-stand" style="--sc:'+z.color+'"><span class="stand-tag">★ STAND ‧ 替身 ★</span>『'+esc(s.standNameEn)+'』 '+esc(s.standNameZh)+'</div>'+
+        '<div class="ct-formula"><span class="formula-tag">★ KEY FORMULA ‧ 公式 ★</span><span class="katex-formula">'+esc(s.formula)+'</span></div>'+
+      '</div>'+
+    '</div>'+
+    /* 下行:科學家介紹(原卡旁文字,全寬) */
+    '<div class="card-section-title">替身使者介紹 · INTRODUCTION</div>'+
+    '<div class="intro-block"><div class="ct-bio">'+esc(s.bio.en)+'</div><div class="ct-bio zh">'+esc(s.bio.zh)+'</div></div>'+
+    /* 再下行:課題征服 */
+    (function(){
+      const topics = topicsOf(s);
+      const res = topicResultsOf(sid);
+      const doneN = topicDoneCount(s, d);
+      const legacyCleared = d && !d.topics;
+      let ribbon = '';
+      if (legacyCleared) ribbon = '<span class="defeated-ribbon">DEFEATED · RANK ' + d.rank + '</span>';
+      else if (doneN > 0 && doneN >= topics.length) ribbon = '<span class="defeated-ribbon">DEFEATED · 已完全征服</span>';
+      else if (doneN > 0) ribbon = '<span class="defeated-ribbon progress">課題 ' + doneN + '/' + topics.length + ' CLEARED</span>';
+      let battles = '<div class="topic-battle-list">'+
+        topics.map(t => {
+          const r = res && res[t.id];
+          return '<button class="topic-battle-btn'+(r?' cleared':'')+'" data-topic="'+t.id+'">'+
+            '<span class="tb-name"><span class="tb-en">'+esc(t.en)+'</span><span class="tb-zh">'+esc(t.zh)+'</span></span>'+
+            '<span class="tb-status'+(r?' rank-'+r.rank:'')+'">'+(r ? '✓ CLEARED · RANK '+r.rank : '待挑戰 CHALLENGE')+'</span></button>';
+        }).join('')+
+        '</div>';
+      return '<div class="card-section-title">課題征服 · TOPIC BATTLES '+ribbon+'</div>' + battles;
+    })()+
+    /* 生平及歷史 */
+    (function(){
+      const h = (typeof SCIENTIST_HISTORY !== 'undefined' ? SCIENTIST_HISTORY : {})[sid];
+      if (!h) return '';
+      return '<div class="card-section-title">生平及歷史 · BIOGRAPHY</div>'+
+        '<div class="history-card"><div class="hc-zh">'+esc(h.zh)+'</div><div class="hc-en">'+esc(h.en)+'</div></div>';
+    })()+
+    /* 物理定律 · 公式 */
+    '<div class="card-section-title">物理定律 · 公式 · PHYSICS LAWS &amp; FORMULAS</div>'+
+    s.concepts.map(c =>
+      '<div class="concept-card"><div class="cc-name">'+esc(c.name.zh)+'</div><div class="cc-name-en">'+esc(c.name.en)+'</div>'+
+      (c.formula ? '<div class="cc-formula"><span class="katex-formula">'+esc(c.formula)+'</span></div>' : '')+
+      '<div class="cc-desc">'+esc(c.desc.en)+'</div><div class="cc-desc zh">'+esc(c.desc.zh)+'</div></div>').join('');
+  }
+  $('#card-modal-body').innerHTML = html;
+  renderFormulas($('#card-modal-body'));
+  /* 介紹/概念/歷史內文中的 \(...\) 公式以 KaTeX 渲染 */
+  if (typeof renderMathInElement === 'function'){
+    renderMathInElement($('#card-modal-body'), { delimiters:[
+      {left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},
+      {left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true},
+    ], throwOnError:false });
+  }
+  $('#modal-card').style.display = 'flex';
+  document.body.classList.add('modal-open');
+  setScreensInert(true);
+  $$('#card-modal-body .topic-battle-btn').forEach(b => {
+    b.onclick = () => { const tid = b.dataset.topic; closeCardModal(); maybeTutorial(() => openSkillSelect(sid, tid)); };
+  });
+  $('#btn-card-close').focus();
+}
+function closeCardModal(){
+  $('#modal-card').style.display = 'none';
+  document.body.classList.remove('modal-open');
+  setScreensInert(false);
+}
+
+/* ============================== TUTORIAL ============================== */
+function maybeTutorial(next){
+  if (save.tutorialSeen){ next(); return; }
+  openTutorial(next);
+}
+function openTutorial(next, force){
+  const modal = $('#modal-tutorial');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  document.body.classList.add('modal-open');
+  setScreensInert(true);
+  const close = (markSeen) => {
+    const chk = $('#tut-no-show');
+    const shouldRemember = chk ? chk.checked : true;
+    if (markSeen && shouldRemember){ save.tutorialSeen = true; persist(); }
+    modal.style.display = 'none';
+    document.body.classList.remove('modal-open');
+    setScreensInert(false);
+    if (next) next();
+  };
+  const ok = $('#btn-tutorial-ok'), skip = $('#btn-tutorial-skip');
+  if (ok) ok.onclick = () => close(true);
+  if (skip) skip.onclick = () => close(false);
+  modal.onclick = (e) => { if (e.target === modal) close(false); };
+}
+function setScreensInert(on){
+  const screens = $$('.screen');
+  screens.forEach(s => { if (on) s.setAttribute('inert',''); else s.removeAttribute('inert'); });
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#btn-battle-help')){
+    e.preventDefault();
+    openTutorial(null, true);
+  }
+});
+
+/* ============================== QUESTION BANK (cloud + local) ============================== */
+let QUESTION_BANK = {};
+function normalizeCloudBank(bank){
+  const out = {};
+  if (!bank) return out;
+  for (const sid of Object.keys(bank)){
+    const arr = bank[sid];
+    if (!Array.isArray(arr)) continue;
+    const qs = arr.map(x => ({
+      q: { en: String(x.q || ''), zh: '' },
+      options: (x.opts || []).map(o => ({ en: String(o || ''), zh: '' })),
+      answer: Number(x.answer),
+      topic: String(x.topic || ''),
+    })).filter(x => x.q.en && x.options.length === 4 &&
+                    x.options.every(o => o.en) && x.answer >= 0 && x.answer < 4);
+    if (qs.length) out[sid] = qs;
+  }
+  return out;
+}
+function loadQuestionBank(force){
+  if (window.GasSync && GasSync.isConfigured && GasSync.fetchBank){
+    GasSync.fetchBank(force).then(bank => {
+      if (bank){
+        QUESTION_BANK = normalizeCloudBank(bank);
+      } else if (!force) {
+        setTimeout(() => { GasSync.fetchBank(true).then(b => {
+          if (b) QUESTION_BANK = normalizeCloudBank(b);
+        }); }, 3000);
+      }
+    });
+  }
+}
+/* SSO 登入成功後重取雲端題庫 */
+/* 每場戰鬥使用該課題的題池(雲端優先,本地備用),循環出題直至擊倒對手 */
+function battleQuestions(s, topicId){
+  const cloud = QUESTION_BANK[s.id];
+  const raw = (cloud && cloud.length) ? cloud : (s.questions || []);
+  /* 雲端題若帶 topic 標記則按課題過濾;全無標記時視為通用池(過渡期) */
+  const tagged = raw.filter(q => q.topic);
+  let pool = raw;
+  if (tagged.length && topicId){
+    pool = raw.filter(q => q.topic === topicId);
+    if (!pool.length) pool = raw; /* 該課題暫時無題:回退全池,避免卡死 */
+  }
+  const arr = pool.slice();
+  for (let i = arr.length - 1; i > 0; i--){           /* Fisher–Yates */
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+/* 牌庫耗盡時重洗,實現無限出題 */
+function ensureQuestion(){
+  if (BT.q >= BT.questions.length){
+    const arr = BT.questions;
+    for (let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    BT.q = 0;
+  }
+}
+
+/* ============================== BATTLE ============================== */
+const BT = {
+  s:null, questions:[], skills:[], skillUsed:{}, twActive:false, snapshot:null, nextTimer:null,
+  kcActive:false, mihActive:false, timeScale:1,
+  enemyHP:0, enemyMax:0, playerHP:0, playerMax:0,
+  q:0, combo:0, maxCombo:0, wrong:0, answered:false, results:[], over:false,
+  qStart:0, twPauseUntil:0, timerInterval:null, answeredCount:0, correctCount:0,
+  topicId:null,
+};
+function zoneIdx(zid){ return PATH.indexOf(zid); }
+
+function startBattle(sid, skills, topicId){
+  const s = scientists.find(x => x.id === sid); if (!s) return;
+  const tid = topicId || topicsOf(s)[0].id;
+  const qs = battleQuestions(s, tid); if (!qs.length) return;
+  BT.s = s; BT.questions = qs; BT.q = 0; BT.combo = 0; BT.maxCombo = 0; BT.wrong = 0;
+  BT.results = []; BT.answered = false; BT.over = false;
+  BT.answeredCount = 0; BT.correctCount = 0;
+  BT.topicId = tid;
+  /* 敵方血量依課題數縮放:1 課題 120 / 2 課題 100 / 3 課題 80 */
+  BT.enemyMax = ({1:120, 2:100, 3:80})[Math.min(3, topicsOf(s).length)] || 120;
+  BT.enemyHP = BT.enemyMax;
+  BT.playerMax = playerMaxHP();
+  BT.playerHP = BT.playerMax;
+  BT.skills = skills || [];
+  BT.skillUsed = {};
+  BT.twActive = false;
+  BT.kcActive = false;
+  BT.mihActive = false;
+  BT.timeScale = 1;
+  BT.snapshot = null;
+  BT.nextTimer = null;
+  clearSkillBadge();
+  $('#bt-question').classList.remove('tw-protected','kc-active','mih-active');
+  save.battles++; persist();
+
+  const z = zoneOf(s.zone);
+  const arena = $('#battle-arena');
+  arena.style.setProperty('--bc', z.color + '55');
+  $('#bt-enemy-name').textContent = s.englishName + ' ' + s.chineseName;
+  $('#bt-enemy-stand').textContent = '『'+s.standNameEn+'』 ' + s.standNameZh;
+  $('#bt-enemy-stand').style.setProperty('--sc', z.color);
+  const bTopic = topicOf(s, tid);
+  if (bTopic) $('#bt-topic').textContent = '課題 TOPIC — ' + (bTopic.zh ? bTopic.zh + ' · ' : '') + bTopic.en;
+  $('#bt-enemy-img').src = s.file;
+  /* 無字卡身份覆層:中文金名 + 領域色替身 + 公式 */
+  $('#bt-id-zh').textContent = s.englishName + ' ' + s.chineseName;
+  $('#bt-id-stand').textContent = '『'+s.standNameEn+'』 '+s.standNameZh;
+  $('#bt-id-stand').style.setProperty('--sc', z.color);
+  $('#bt-id-formula').textContent = s.formula;
+  renderFormulas($('#bt-enemy-id'));
+  $('#overlay-victory').style.display = 'none';
+  $('#overlay-defeat').style.display = 'none';
+  updateHPBars();
+  showScreen('battle');
+  playSound('open');
+  renderSkillBar();
+  renderQuestion();
+  battleMenaceLoop();
+}
+
+let menaceTimer = null;
+function battleMenaceLoop(){
+  clearInterval(menaceTimer);
+  if (reducedMotion) return;
+  menaceTimer = setInterval(() => {
+    if (currentScreen === 'battle' && !BT.over && Math.random() < .20) spawnMenace();
+  }, 3500);
+}
+
+function updateHPBars(){
+  const ePct = clamp(BT.enemyHP/BT.enemyMax*100, 0, 100);
+  const pPct = clamp(BT.playerHP/BT.playerMax*100, 0, 100);
+  $('#bt-enemy-hp').style.width = ePct + '%';
+  $('#bt-enemy-hp-text').textContent = Math.max(0,BT.enemyHP) + ' / ' + BT.enemyMax;
+  const pf = $('#bt-player-hp');
+  pf.style.width = pPct + '%';
+  pf.className = 'hp-fill player' + (pPct <= 25 ? ' low' : pPct <= 55 ? ' mid' : '');
+  $('#bt-player-hp-text').textContent = Math.max(0,BT.playerHP) + ' / ' + BT.playerMax;
+  $('#bt-player-name').textContent = 'YOU · LV.' + save.level;
+  const cm = $('#combo-meter');
+  cm.style.opacity = BT.combo >= 2 ? 1 : 0;
+  cm.classList.toggle('hot', BT.combo >= 3);
+  $('#combo-num').textContent = BT.combo;
+  /* 低血量警告 */
+  $('#battle-arena').classList.toggle('low-hp', BT.playerHP > 0 && pPct <= 30);
+}
+
+/* ================= TIMER ================= */
+const QUESTION_TIME = 30; /* 秒 */
+const SPEED_BONUS_TIME = 10; /* 快答界線 */
+let _clockTicksBuilt = false;
+function buildClockTicks(){
+  if (_clockTicksBuilt) return;
+  const g = document.getElementById('clock-ticks');
+  if (!g) return;
+  let html = '';
+  for (let i = 0; i < 12; i++){
+    const major = i % 3 === 0;
+    const a = i * 30 * Math.PI / 180;
+    const r1 = major ? 40 : 42.2, r2 = 45;
+    const x1 = 50 + r1 * Math.sin(a), y1 = 50 - r1 * Math.cos(a);
+    const x2 = 50 + r2 * Math.sin(a), y2 = 50 - r2 * Math.cos(a);
+    html += '<line x1="'+x1.toFixed(2)+'" y1="'+y1.toFixed(2)+'" x2="'+x2.toFixed(2)+'" y2="'+y2.toFixed(2)+
+      '" stroke="'+(major ? 'rgba(201,168,76,.85)' : 'rgba(255,255,255,.28)')+
+      '" stroke-width="'+(major ? 1.8 : 1)+'" stroke-linecap="round"/>';
+  }
+  g.innerHTML = html;
+  _clockTicksBuilt = true;
+}
+
+function startTimer(){
+  stopTimer();
+  buildClockTicks();
+  BT.qStart = Date.now();
+  const arc = $('#timer-arc'), text = $('#timer-text'), hand = $('#clock-hand');
+  if (!arc || !text) return;
+  const CIRC = 2 * Math.PI * 38; /* r=38 → 238.76 */
+  arc.setAttribute('class', 'timer-arc');
+  arc.style.strokeDashoffset = 0;
+  text.className = 'clock-num timer-num';
+  const twPaused = () => BT.twPauseUntil > Date.now();
+  const frame = () => {
+    if (twPaused()){
+      text.classList.add('tw-paused');
+      const sec = Math.max(1, Math.ceil((BT.twPauseUntil - Date.now())/1000));
+      text.textContent = sec + ' ⏸';
+      BT.timerInterval = requestAnimationFrame(frame);
+      return;
+    }
+    text.classList.remove('tw-paused');
+    const elapsed = (Date.now() - BT.qStart) / 1000 * BT.timeScale;
+    const remaining = Math.max(0, QUESTION_TIME - elapsed);
+    const frac = remaining / QUESTION_TIME;
+    arc.style.strokeDashoffset = CIRC * (1 - frac);
+    /* reduced-motion:掃針改為每秒跳格,不做連續旋轉 */
+    if (hand){
+      const deg = reducedMotion
+        ? Math.floor(elapsed) * (360 / QUESTION_TIME)
+        : (elapsed / QUESTION_TIME) * 360;
+      hand.setAttribute('transform', 'rotate(' + deg + ' 50 50)');
+    }
+    text.textContent = Math.ceil(remaining);
+    if (remaining <= 10){ arc.setAttribute('class', 'timer-arc danger'); text.classList.add('danger'); text.classList.remove('warn'); }
+    else if (remaining <= 15){ arc.setAttribute('class', 'timer-arc warn'); text.classList.add('warn'); text.classList.remove('danger'); }
+    else { arc.setAttribute('class', 'timer-arc'); text.classList.remove('warn'); text.classList.remove('danger'); }
+    if (remaining <= 0){ stopTimer(); onTimeout(); return; }
+    BT.timerInterval = requestAnimationFrame(frame);
+  };
+  BT.timerInterval = requestAnimationFrame(frame);
+}
+function stopTimer(){
+  if (BT.timerInterval) { cancelAnimationFrame(BT.timerInterval); BT.timerInterval = null; }
+}
+function elapsedTime(){
+  return (Date.now() - BT.qStart) / 1000 * BT.timeScale;
+}
+
+function onTimeout(){
+  if (BT.answered || BT.over) return;
+  BT.answered = true;
+  const s = BT.s, q = BT.questions[BT.q];
+  const opts = $$('#bt-options .quiz-option');
+  opts.forEach(b => b.disabled = true);
+  opts[q.answer].classList.add('reveal-correct');
+  BT.combo = 0;
+  BT.results[BT.answeredCount] = false;
+  BT.answeredCount++;
+  $('#bt-verdict').textContent = 'TIME UP — 時間到! 扣 15 HP';
+  $('#bt-verdict').classList.add('bad');
+    playSfx('single_ora', .4);
+  BT.playerHP = Math.max(0, BT.playerHP - 15);
+  updateHPBars();
+  flashScreen('#e74c3c');
+  BT.kcActive = false;
+  BT.twPauseUntil = 0;
+  $('#bt-question').classList.remove('tw-protected','kc-active');
+  if (!BT.mihActive) clearSkillBadge();
+  persist();
+  clearTimeout(BT.nextTimer);
+  BT.nextTimer = setTimeout(() => {
+    BT.q++;
+    renderQuestion();
+  }, 2000);
+}
+
+function renderQuestion(){
+  ensureQuestion();
+  /* 清除上一題按鈕的殘留 focus/hover,避免觸控裝置誤以為仍在該位置 */
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const s = BT.s, q = BT.questions[BT.q];
+  /* 動態進度:顯示已作答結果(綠=對,紅=錯)+ 當前題 */
+  const prog = BT.results.map(r => '<div class="dot '+(r ? 'done' : 'wrong')+'"></div>').join('') +
+    '<div class="dot current"></div>';
+  $('#bt-progress').innerHTML = prog;
+  $('#bt-round').textContent = 'QUESTION ' + (BT.answeredCount + 1);
+  $('#bt-question').innerHTML = (q.title ? '<div class="q-topic">'+esc(q.title)+'</div>' : '') + esc(q.q.en);
+  $('#bt-options').innerHTML = q.options.map((o,i) =>
+    '<button class="quiz-option" data-i="'+i+'"><span class="opt-key">'+(i+1)+'</span>'+
+    esc(o.en)+'</button>').join('');
+  $('#bt-verdict').textContent = '';
+  $('#bt-verdict').className = 'quiz-verdict';
+  if (typeof renderMathInElement === 'function'){
+    const rOpts = { delimiters:[
+      {left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},
+      {left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true},
+    ], throwOnError:false };
+    renderMathInElement($('#bt-question'), rOpts);
+    renderMathInElement($('#bt-options'), rOpts);
+  }
+  BT.answered = false;
+  startTimer();
+  $$('#bt-options .quiz-option').forEach(btn => {
+    btn.onclick = () => answer(+btn.dataset.i);
+    btn.onmouseenter = () => playSound('hover');
+  });
+}
+
+function answer(i){
+  if (BT.answered || BT.over) return;
+  BT.answered = true;
+  stopTimer();
+  /* 快照 — Bite the Dust 時間倒流用 */
+  BT.snapshot = { q: BT.q, playerHP: BT.playerHP, enemyHP: BT.enemyHP,
+                  combo: BT.combo, maxCombo: BT.maxCombo, wrong: BT.wrong,
+                  results: BT.results.slice(),
+                  totalCorrect: save.totalCorrect, totalWrong: save.totalWrong,
+                  answeredCount: BT.answeredCount, correctCount: BT.correctCount };
+  const s = BT.s, q = BT.questions[BT.q];
+  let correct = i === q.answer;
+  /* The World — 解除計時停止,下一題計時不受影響 */
+  BT.twActive = false;
+  BT.twPauseUntil = 0;
+  BT.results[BT.answeredCount] = correct;
+  BT.answeredCount++;
+  if (correct) BT.correctCount++;
+  const opts = $$('#bt-options .quiz-option');
+  opts.forEach(b => b.disabled = true);
+  let lastSfxKey = 'hit1';
+
+  if (correct){
+    opts[i].classList.add('correct');
+    BT.combo++; BT.maxCombo = Math.max(BT.maxCombo, BT.combo);
+    save.totalCorrect++;
+    /* 傷害公式: 基攻 10, 快答 15, 連擊 ×1.2, 三連擊 ×1.6 */
+    const elapsed = elapsedTime();
+    const isSpeedBonus = elapsed < SPEED_BONUS_TIME;
+    let dmg = isSpeedBonus ? 15 : 10;
+    if (BT.combo >= 3) dmg = Math.round(dmg * 1.6);
+    else if (BT.combo >= 2) dmg = Math.round(dmg * 1.2);
+    if (BT.kcActive) dmg = Math.round(dmg * 1.5);
+    if (BT.mihActive) dmg = Math.round(dmg * 1.5);
+    BT.enemyHP = Math.max(0, BT.enemyHP - dmg);
+    $('#bt-verdict').textContent =
+      BT.kcActive ? 'KING CRIMSON — 時間刪除,重擊命中! オラオラオラ!' :
+      BT.mihActive ? 'MADE IN HEAVEN — 時間加速! 攻擊加強!!' :
+      isSpeedBonus ? 'SPEED BONUS! オラオラオラ!' : 'STAND STRIKE HITS! オラオラ!';
+    $('#bt-verdict').classList.add('good');
+    attackFX(dmg);
+    flashScreen(isSpeedBonus ? '#ffd700' : '#2ecc40');  /* 快答金光, 正常綠光 */
+    if (isSpeedBonus && !reducedMotion){
+      $('#speedlines').classList.add('on');
+      setTimeout(() => $('#speedlines').classList.remove('on'), 1000);
+      for (let k = 0; k < 6; k++)
+        setTimeout(() => spawnMenace(Math.random()*60+20, Math.random()*40+20, 2.2), k*80);
+    }
+    /* 連擊音效循環: hit1 → hit2 → hit3 → hit1 … */
+    const hitIdx = ((BT.combo - 1) % 3) + 1;
+    lastSfxKey = 'hit' + hitIdx;
+    playSfx(lastSfxKey, .38 + hitIdx * .05);
+  } else {
+    opts[i].classList.add('wrong');
+    opts[q.answer].classList.add('reveal-correct');
+    BT.combo = 0; BT.wrong++;
+    save.totalWrong++;
+    /* 答錯扣 20, 連錯 ×1.2, Made in Heaven 強力反擊 */
+    let dmg = 20;
+    if (BT.wrong >= 2) dmg = Math.round(20 * 1.2);
+    if (BT.mihActive) dmg = Math.round(dmg * 1.5);
+    BT.playerHP = Math.max(0, BT.playerHP - dmg);
+    $('#bt-verdict').textContent = BT.mihActive
+      ? 'MADE IN HEAVEN — 時間加速,敵方強力反擊!!'
+      : 'ATTACK DEFLECTED — 無駄無駄!' +
+        (BT.skills.includes('btd') && !BT.skillUsed.btd ? ' ✋ 敗者食塵可倒流時間!' : '');
+    $('#bt-verdict').classList.add('bad');
+    hurtFX(dmg);
+    flashScreen('#e74c3c');
+    lastSfxKey = BT.wrong >= 2 ? 'fail2' : 'fail1';
+    playSfx(lastSfxKey, .4);
+  }
+  persist();
+  updateHPBars();
+  /* 重置本題技能狀態,供下一題乾淨開始(Made in Heaven 持續至關卡結束) */
+  BT.kcActive = false;
+  $('#bt-question').classList.remove('tw-protected','kc-active');
+  if (!BT.mihActive) clearSkillBadge();
+
+  clearTimeout(BT.nextTimer);
+  let nextDelay = correct ? 1250 : 1650;
+  if (!correct && BT.skills.includes('btd') && !BT.skillUsed.btd) nextDelay = Math.max(nextDelay, 3500);
+  nextDelay = Math.max(nextDelay, Math.min(sfxMs(lastSfxKey), 2000));
+  BT.nextTimer = setTimeout(() => {
+    if (BT.enemyHP <= 0) return endBattle(true);
+    if (BT.playerHP <= 0) return endBattle(false, 'hp');
+    BT.snapshot = null; /* 進入下一題後 Bite the Dust 不可跨題回滾 */
+    BT.q++;
+    renderQuestion();
+  }, nextDelay);
+}
+
+function attackFX(dmg){
+  const img = $('#bt-enemy-img');
+  img.classList.remove('hit','shiver'); void img.offsetWidth;
+  img.classList.add('hit','shiver');
+  flashScreen(zoneOf(BT.s.zone).color);
+  const rect = img.getBoundingClientRect();
+  /* 攻擊 GIF 按音效對應:hit2 → yes yes,hit3+ → ora ora(單發 ora 無 GIF) */
+  const hitGif = BT.combo >= 3 ? SFX_GIF.hit3 : (BT.combo === 2 ? SFX_GIF.hit2 : null);
+  if (hitGif) gifFX(hitGif, window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right'));
+  if (!reducedMotion){
+    $('#speedlines').classList.add('on');
+setTimeout(() => $('#speedlines').classList.remove('on'), 900);
+    const words = ['オラ!','オラオラ!','オラッ!']; 
+    for (let k=0;k<3;k++){
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'ora-burst';
+        el.textContent = words[k % words.length];
+        el.style.left = (rect.left + rect.width*(0.1+Math.random()*0.8)) + 'px';
+        el.style.top  = (rect.top + rect.height*(0.1+Math.random()*0.7)) + 'px';
+        el.style.fontSize = (1.8+Math.random()*1.6)+'rem';
+        el.style.setProperty('--rot', (Math.random()*30-15)+'deg');
+        $('#fx-layer').appendChild(el);
+        setTimeout(() => el.remove(), 2000);
+      }, k*90);
+    }
+  }
+  const bar = $('.enemy-hp-bar').getBoundingClientRect();
+  const hitKey = BT.combo >= 3 ? 'hit3' : (BT.combo === 2 ? 'hit2' : 'hit1');
+  dmgNumber(bar.right + 12, bar.top + bar.height/2 - 10, '-'+dmg, false, sfxMs(hitKey));
+}
+function hurtFX(dmg){
+  document.body.classList.remove('shake'); void document.body.offsetWidth;
+  document.body.classList.add('shake');
+  flashScreen('#e74c3c');
+  /* 答錯 GIF 按音效對應:fail1 → muda muda,fail2+ → no no */
+  gifFX(BT.wrong >= 2 ? SFX_GIF.fail2 : SFX_GIF.fail1, window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right'));
+  const hud = $('.player-hud').getBoundingClientRect();
+  if (!reducedMotion){
+    const el = document.createElement('div');
+    el.className = 'ora-burst muda';
+    el.textContent = '無駄ッ!';
+    el.style.left = (hud.left + hud.width*(0.3+Math.random()*0.4)) + 'px';
+    el.style.top = (hud.top - 60) + 'px';
+    el.style.fontSize = (1.8+Math.random()*1.2)+'rem';
+    el.style.setProperty('--rot', (Math.random()*24-12)+'deg');
+    $('#fx-layer').appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+  }
+  const failKey = BT.wrong >= 2 ? 'fail2' : 'fail1';
+  dmgNumber(hud.left + hud.width/2, hud.top - 10, '-'+dmg, true, sfxMs(failKey));
+}
+function dmgNumber(x, y, text, player, dur){
+  const el = document.createElement('div');
+  el.className = 'dmg-num' + (player ? ' player-dmg' : '');
+  el.textContent = text;
+  el.style.left = x+'px'; el.style.top = y+'px';
+  el.style.fontSize = (1.6+Math.random()*.6)+'rem';
+  $('#fx-layer').appendChild(el);
+  setTimeout(() => el.remove(), Math.max(2500, dur || 0));
+}
+function runAttackFX(km){
+  /* 答對 GIF 按音效對應(與冒險模式相同):連打 2 → yes yes,連打 3+ → ora ora */
+  const hitGif = RUN_STATE.combo >= 3 ? SFX_GIF.hit3 : (RUN_STATE.combo === 2 ? SFX_GIF.hit2 : null);
+  if (hitGif) gifFX(hitGif, window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right'));
+  if (!reducedMotion){
+    $('#speedlines').classList.add('on');
+    setTimeout(() => $('#speedlines').classList.remove('on'), 900);
+    const rect = $('#run-options').getBoundingClientRect();
+    const words = km >= 18 ? ['オラ!','オラオラ!','オラッ!'] : ['オラ!','オラ!'];
+    for (let k=0;k<3;k++){
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'ora-burst';
+        el.textContent = words[k % words.length];
+        el.style.left = (rect.left + rect.width*(0.2+Math.random()*0.6)) + 'px';
+        el.style.top  = (rect.top + Math.random()*60) + 'px';
+        el.style.fontSize = (1.6+Math.random()*1.4)+'rem';
+        el.style.setProperty('--rot', (Math.random()*28-14)+'deg');
+        $('#fx-layer').appendChild(el);
+        setTimeout(() => el.remove(), 2000);
+      }, k*90);
+    }
+  }
+  const v = $('#run-verdict').getBoundingClientRect();
+  const hitKey = RUN_STATE.combo >= 3 ? 'hit3' : (RUN_STATE.combo === 2 ? 'hit2' : 'hit1');
+  dmgNumber(v.left + v.width/2, v.top - 24, '+' + km + ' KM', false, sfxMs(hitKey));
+}
+function runHurtFX(prevCombo){
+  document.body.classList.remove('shake'); void document.body.offsetWidth;
+  document.body.classList.add('shake');
+  /* 答錯 GIF 按音效對應(與冒險模式相同):連錯 2+ → no no,否則 muda muda */
+  gifFX(RUN_STATE.wrong >= 2 ? SFX_GIF.fail2 : SFX_GIF.fail1, window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right'));
+  const rect = $('#run-options').getBoundingClientRect();
+  if (!reducedMotion){
+    const el = document.createElement('div');
+    el.className = 'ora-burst muda';
+    el.textContent = prevCombo >= 4 ? '無駄無駄!' : '無駄ッ!';
+    el.style.left = (rect.left + rect.width*(0.3+Math.random()*0.4)) + 'px';
+    el.style.top  = (rect.top + Math.random()*30) + 'px';
+    el.style.fontSize = (1.8+Math.random()*1.2)+'rem';
+    el.style.setProperty('--rot', (Math.random()*20-10)+'deg');
+    $('#fx-layer').appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+  }
+  const v = $('#run-verdict').getBoundingClientRect();
+  const failKey = prevCombo >= 4 ? 'fail3' : 'fail1';
+  dmgNumber(v.left + v.width/2, v.top - 24, 'COMBO ×0', true, sfxMs(failKey));
+}
+function flashScreen(color){
+  const f = document.createElement('div');
+  f.className = 'screen-flash';
+  f.style.background = 'radial-gradient(circle at 50% 45%, '+color+'55 0%, '+color+'00 70%)';
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 1400);
+}
+
+/* ----- battle end ----- */
+function endBattle(win, reason){
+  BT.over = true;
+  stopTimer();
+  clearInterval(menaceTimer);
+  const s = BT.s;
+  save.bestCombo = Math.max(save.bestCombo, BT.maxCombo);
+  persist();
+
+  if (!win){
+    playSfx('lose', .4);
+    /* 戰敗 GIF:jojo-oh-no(載入失敗自動移除) */
+    const dp = $('#overlay-defeat .defeat-panel');
+    if (dp && !dp.querySelector('.defeat-gif') && !reducedMotion){
+      const dg = document.createElement('img');
+      dg.className = 'defeat-gif';
+      dg.src = 'img/gif/jojo-oh-no.gif';
+      dg.alt = '';
+      dg.onerror = () => dg.remove();
+      dp.insertBefore(dg, dp.firstChild);
+    }
+    $('#defeat-hint').textContent = '你的 HP 已歸零… 提升等級或研讀筆記後再捲土重來!';
+    $('#overlay-defeat').style.display = 'flex';
+    return;
+  }
+
+  /* victory */
+  save.wins++;
+  const rank = BT.wrong === 0 ? 'S' : BT.wrong === 1 ? 'A' : BT.wrong === 2 ? 'B' : 'C';
+  const topics = topicsOf(s);
+  const tid = BT.topicId || topics[0].id;
+  const wasCleared = isDefeated(s.id);
+  const prev = save.defeated[s.id];
+  /* 課題分拆存檔:每課題獨立結果,全部完成才算擊破 */
+  const legacyPrev = !!(prev && !prev.topics); /* 舊存檔格式 */
+  const entry = (prev && prev.topics)
+    ? { topics: Object.assign({}, prev.topics), cleared: !!prev.cleared }
+    : { topics: {}, cleared: legacyPrev };
+  if (legacyPrev){
+    /* 舊存檔遷移:舊記錄視為全部課題同 rank */
+    for (const t of topics) entry.topics[t.id] = {
+      rank: prev.rank, wrong: prev.wrong, maxCombo: prev.maxCombo,
+      score: prev.score, total: prev.total,
+    };
+  }
+  entry.topics[tid] = {
+    rank: rank, wrong: BT.wrong, maxCombo: BT.maxCombo,
+    score: BT.correctCount, total: BT.answeredCount,
+  };
+  entry.cleared = topics.every(t => entry.topics[t.id]);
+  save.defeated[s.id] = entry;
+  const firstClear = entry.cleared && !wasCleared;
+  const doneN = topics.filter(t => entry.topics[t.id]).length;
+  if (rank === 'S') unlockAchv('first_s');
+  /* XP 按課題數比例縮減 */
+  const nTopics = Math.max(1, topics.length);
+  const xpFull = 40 + BT.maxCombo*10 + ({S:40,A:25,B:15,C:5}[rank]) + (firstClear?30:0);
+  const xpGain = Math.ceil(xpFull / nTopics);
+  const ups = gainXP(xpGain);
+  if (ups.length) playSound('levelup');
+  checkMilestones();
+  persist();
+
+  /* supabase record */
+  try{
+    if (window.SupabaseAPI && SupabaseAPI.isConfigured && window.SupabaseAuth && SupabaseAuth.user){
+      SupabaseAPI.recordQuizResult(s.id, s.zone, BT.correctCount, BT.answeredCount,
+        rank, BT.maxCombo, save.level);
+    }
+  }catch(e){}
+
+  playSfx('win', .48);
+  flashScreen('#ffd700');
+  $('#victory-rank').textContent = rank;
+  $('#victory-rank').className = 'rank-stamp rank-'+rank;
+  $('#victory-dots').innerHTML = BT.results.map(r => '<div class="dot '+(r?'done':'wrong')+'"></div>').join('');
+  const need = xpNeed(save.level);
+  $('#victory-xp-num').textContent = '+'+xpGain+' EXP';
+  $('#victory-xp-fill').style.width = '0%';
+  const notices = [];
+  const tName = (function(){ const t = topicOf(s, tid); return t ? (t.zh || t.en) : ''; })();
+  if (firstClear) notices.push('<div class="notice">新圖鑑解鎖 NEW DEX ENTRY — '+esc(s.englishName)+' · 全部課題征服!</div>');
+  else notices.push('<div class="notice">課題撃破 TOPIC CLEARED — '+esc(tName)+'（'+doneN+'/'+topics.length+'）</div>');
+  $('#victory-title').innerHTML = firstClear
+    ? 'STAND USER DEFEATED<span>替身使者 · 撃破</span>'
+    : 'TOPIC CLEARED<span>課題撃破 — '+esc(tName)+'（'+doneN+'/'+topics.length+'）</span>';
+  ups.forEach(lv => notices.push('<div class="notice lv">LEVEL UP! → LV.'+lv+' · 最大 HP 提升至 '+playerMaxHP()+'</div>'));
+  const nzi = PATH.indexOf(s.zone);
+  if (zoneCleared(s.zone) && nzi+1 < PATH.length) notices.push('<div class="notice">新領域解鎖 DOMAIN UNLOCKED — '+esc(zoneOf(PATH[nzi+1]).en)+' '+zoneOf(PATH[nzi+1]).zh+'</div>');
+  if (defeatedCount() === scientists.length) notices.push('<div class="notice lv">你已征服所有領域 — 物理帝王誕生!</div>');
+  if (window.SupabaseAuth && SupabaseAuth.isConfigured){
+    if (SupabaseAuth.user) notices.push('<div class="notice">成績已上傳 SCORE UPLOADED ✓</div>');
+    else notices.push('<div class="notice">未登入 — 登入以保存戰績並參與排行榜</div>');
+  }
+  $('#victory-notices').innerHTML = notices.join('');
+
+  /* rematch button */
+  $('#btn-victory-rematch').onclick = () => { $('#overlay-victory').style.display='none'; startBattle(s.id, BT.skills, tid); };
+
+  /* zone clear celebration */
+  if (zoneCleared(s.zone)) setTimeout(() => showZoneClear(s.zone), 1500);
+
+  /* next opponent button */
+  const list = scientistsInZone(s.zone);
+  const next = list.find(x => !isDefeated(x.id) && x.id !== s.id);
+  const nb = $('#btn-victory-next');
+  if (next){ nb.style.display = ''; nb.onclick = () => { $('#overlay-victory').style.display='none'; startBattle(next.id, BT.skills, pendingTopicId(next)); }; }
+  else nb.style.display = 'none';
+
+  const ov = $('#overlay-victory');
+  ov.style.display = 'flex';
+  requestAnimationFrame(() => {
+    setTimeout(() => { $('#victory-xp-fill').style.width = clamp(save.xp/need*100,0,100)+'%'; }, 350);
+  });
+  for (let k=0;k<6;k++) setTimeout(() => spawnMenace(Math.random()*80+10, Math.random()*50+10, 2.4), k*140);
+}
+
+/* retreat / retry wiring */
+function bindBattleButtons(){
+  $('#btn-retreat').onclick = () => {
+    if (!confirm('確定要撤退嗎？本次戰鬥進度將不會保存。\nAre you sure you want to retreat? Progress will not be saved.')) return;
+    stopTimer();
+    playSfx('retreat', .5); retreatFX(); BT.over = true; clearInterval(menaceTimer); setTimeout(() => openZone(BT.s.zone), 600);
+  };
+  /* 圖卡放大畫廊 */
+  $('#img-expand-btn').onclick = () => {
+    $('#gallery-img').src = $('#bt-enemy-img').src;
+    $('#img-gallery').style.display = 'flex';
+    document.body.classList.add('modal-open');
+    playSound('open');
+  };
+  const closeGallery = () => { $('#img-gallery').style.display = 'none'; document.body.classList.remove('modal-open'); };
+  $('#gallery-close').onclick = closeGallery;
+  $('#img-gallery').addEventListener('click', e => { if (e.target.id === 'img-gallery' || e.target.id === 'gallery-img') closeGallery(); });
+  $('#btn-retry').onclick = () => { playSound('open'); startBattle(BT.s.id, BT.skills, BT.topicId); };
+  $('#btn-defeat-back').onclick = () => { playSound('click'); openZone(BT.s.zone); };
+  $('#btn-victory-back').onclick = () => { playSound('click'); openZone(BT.s.zone); };
+  $('#btn-skill-start').onclick = () => { playSound('open'); closeSkillSelect(); startBattle(skillSelectSid, selectedSkills, skillSelectTopicId); };
+  $('#btn-skill-skip').onclick = () => { playSound('click'); closeSkillSelect(); startBattle(skillSelectSid, [], skillSelectTopicId); };
+  $('#btn-skill-close').onclick = () => { playSound('click'); closeSkillSelect(); };
+  $('#btn-zc-close').onclick = () => { playSound('click'); $('#overlay-zone-clear').style.display = 'none'; openZone(BT.s.zone); };
+}
+
+/* ============================== STEEL BALL RUN (RACE MODE) ============================== */
+/* ============================== STEEL BALL RUN (v2) ============================== */
+/* 五條路線 = 五個領域,每條統一 120 KM 決勝。答對 +5 KM,連對加成,答錯 -2 KM,黃金回旋額外 +12 KM。 */
+const RUN_DIST_GOAL = 120;           /* 終點 KM(預設) */
+const RUN_DIST_GOAL_BY_ROUTE = [120, 120, 120, 120, 120]; /* 路線 1-5 統一 120 KM — 答題數目決定勝負,A 與路線難度由題材區分 */
+const RUN_DIST_CORRECT = 5;          /* 答對基礎 KM */
+const RUN_DIST_COMBO_BONUS = 2;      /* 每一連打額外 KM:(combo-1)*2 */
+const RUN_DIST_GOLDEN_BONUS = 12;    /* 黃金回旋下題答對額外 KM */
+const RUN_GOLDEN_CHARGES = 3;        /* 每場黃金回旋次數 */
+const RUN_AI_COMBO_CAP = 3;          /* AI 連打加成上限 */
+const RUN_AI_SKIP = .25;              /* AI 每輪 25% 機率不答題(讓玩家連打速度優勢顯現) */
+const RUN_RACE_TIME = 300;           /* 賽事 5 分鐘上限(秒) */
+const RUN_PLAYER_BASE_SPEED = 0.42;  /* 玩家自動跑基礎速 km/s(不答題約 4:46 完賽,第 4 名) */
+const RUN_AI_SPEED_START = 0.36;     /* 最快 AI 基礎速 km/s(含衝刺約 4:21 完賽) */
+const RUN_AI_SPEED_STEP = 0.025;     /* 每位 AI 依次遞減 */
+const RUN_WOBBLE_AMP = 0.15;         /* 不勻速:速度 ±15% 正弦波動 */
+const RUN_TICK_MS = 250;             /* 賽事 tick 間隔 */
+const RUN_AI_ANSWER_MIN = 7000;      /* AI 答題間隔下限 ms */
+const RUN_AI_ANSWER_MAX = 10000;     /* AI 答題間隔上限 ms */
+const RUN_AI_SPRINT = 3;             /* AI 答對固定衝刺 KM */
+
+/* 路線 = ZONES 1-5,對手 = 該領域科學家(scientists.zone) */
+const RUN_ROUTES = ZONES.filter(z => ['1','2','3','4','5'].indexOf(z.id) >= 0).map(z => {
+  const list = scientistsInZone(z.id);
+  const lastS = list[list.length - 1];
+  return {
+    zone: z.id,
+    en: z.en || '',
+    zh: z.zh || '',
+    descZh: z.descZh || '',
+    color: z.color || '#888',
+    topic: z.topic || '',
+    sids: list.map(s => s.id),
+    bg: lastS ? lastS.file : '',
+  };
+});
+
+function buildRoutePool(route){
+  let pool = [];
+  const sids = route.sids || [];
+  for (const sid of sids){
+    const s = scientists.find(x => x.id === sid);
+    const cloud = QUESTION_BANK[sid] || [];
+    const src = cloud.length ? cloud : (s ? (s.questions || []) : []);
+    for (const x of src){
+      const qs = (typeof x.q === 'string') ? x.q : ((x.q && (x.q.en || x.q)) || '');
+      const opts = Array.isArray(x.options)
+        ? x.options.map(o => (typeof o === 'string' ? o : (o && o.en) || ''))
+        : [];
+      if (!qs || opts.length !== 4) continue;
+      pool.push({ q: qs, options: opts, answer: Number(x.answer) || 0 });
+    }
+  }
+  for (let i = pool.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+  }
+  return pool;
+}
+
+const RUN_STATE = {
+  over:false, route:null, routeIdx:-1, goal:RUN_DIST_GOAL, questions:[], qIdx:0, answered:false, busy:false,
+  combo:0, maxCombo:0, correct:0, wrong:0, results:[], answeredCount:0,
+  dist:0, rank:1, racers:[], goldenLeft:RUN_GOLDEN_CHARGES, goldenActive:false,
+  startTime:0, timeLeft:RUN_RACE_TIME, tickTimer:null,
+};
+
+function initRace(routeIdx){
+  const route = RUN_ROUTES[routeIdx];
+  if (!route) return;
+  RUN_STATE.over = false; RUN_STATE.route = route; RUN_STATE.routeIdx = routeIdx; RUN_STATE.qIdx = 0; RUN_STATE.answered = false; RUN_STATE.busy = false;
+  RUN_STATE.goal = RUN_DIST_GOAL_BY_ROUTE[routeIdx] || RUN_DIST_GOAL;
+  RUN_STATE.combo = 0; RUN_STATE.maxCombo = 0; RUN_STATE.correct = 0; RUN_STATE.wrong = 0;
+  RUN_STATE.results = []; RUN_STATE.answeredCount = 0; RUN_STATE.dist = 0; RUN_STATE.rank = 1;
+  RUN_STATE.goldenLeft = RUN_GOLDEN_CHARGES; RUN_STATE.goldenActive = false;
+  RUN_STATE.questions = buildRoutePool(route);
+  RUN_STATE.racers = route.sids.map((sid, i) => {
+    const s = scientists.find(x => x.id === sid) || {};
+    const acc = Math.max(.45, .9 - i * .09);   /* 第一位最快,依序遞減 */
+    return {
+      id: sid, name: s.englishName || sid, zh: s.chineseName || '',
+      img: s.file || '', acc: acc, skip: RUN_AI_SKIP, hue: (i * 73) % 360, dist: 0, combo: 0,
+      speed: Math.max(.25, RUN_AI_SPEED_START - i * RUN_AI_SPEED_STEP),
+      wobblePeriod: 35 + Math.random() * 20,
+      wobblePhase: Math.random() * Math.PI * 2,
+      nextAnswerAt: Date.now() + RUN_AI_ANSWER_MIN + Math.random() * (RUN_AI_ANSWER_MAX - RUN_AI_ANSWER_MIN),
+    };
+  });
+  if (!RUN_STATE.questions.length){
+    showError('BALL RUN 題庫載入失敗 — 請確認雲端題庫已同步。');
+    return;
+  }
+  RUN_STATE.startTime = Date.now();
+  RUN_STATE.timeLeft = RUN_RACE_TIME;
+  $('#overlay-run-result').style.display = 'none';
+  save.runState = null;
+  persist();
+  renderRace();
+  showScreen('race');
+  playSound('open');
+  playBallRunBGM();
+  startRaceTick();
+}
+
+function renderRace(){
+  const z = RUN_STATE.route || { en: 'ROUTE', zh: '' };
+  $('#race-stage').innerHTML = 'ROUTE ' + (z.en || '').toUpperCase() + ' · ' + RUN_STATE.goal + ' KM' +
+    '<span class="stage-zh">' + esc(z.zh || '') + ' · 遠路才是最近的秘徑</span>';
+  const timerEl = $('#race-timer');
+  if (timerEl){ timerEl.textContent = fmtRaceClock(RUN_STATE.timeLeft); timerEl.classList.remove('danger'); }
+  renderRaceTrack();
+  renderRunCombo();
+  renderGoldenBtn();
+  renderRunProgress();
+  renderRunQuestion();
+}
+
+function runFaceHTML(l){
+  if (l.you){
+    return '<div class="run-face run-face-you"><span class="you-star">' + I.star + '</span></div>';
+  }
+  return '<div class="run-face run-face-ai"><img src="' + l.img + '" alt=""></div>';
+}
+
+function renderRaceTrack(){
+  const all = [
+    { id:'you', name:'YOU', zh:'賽手', img:'', dist:RUN_STATE.dist, combo:RUN_STATE.combo, you:true, hue:0 },
+  ].concat(RUN_STATE.racers.map(r => ({ id:r.id, name:r.name, zh:r.zh, img:r.img, dist:r.dist, combo:r.combo, you:false, hue:r.hue })));
+  $('#race-track').innerHTML = all.map(l => {
+    const pct = clamp(l.dist / RUN_STATE.goal * 100, 0, 100).toFixed(1);
+    return '<div class="lane' + (l.you ? ' lane-you' : '') + '">' +
+      '<div class="lane-info">' +
+        '<div class="lane-name">' + esc(l.name) + '</div>' +
+        '<div class="lane-sub">' + (l.you ? 'COMBO ' + l.combo : esc(l.zh) + ' · C' + l.combo) + '</div>' +
+      '</div>' +
+      '<div class="lane-rail">' +
+        '<div class="rail-line"></div>' +
+        '<div class="finish-flag"></div>' +
+        '<div class="lane-runner" style="left:' + pct + '%">' + runFaceHTML(l) + '</div>' +
+      '</div>' +
+      '<div class="lane-dist">' + Math.round(l.dist) + ' KM</div>' +
+    '</div>';
+  }).join('');
+  const badge = $('#race-rank-badge');
+  badge.classList.toggle('r1', RUN_STATE.rank === 1);
+  $('#race-rank').textContent = RUN_STATE.rank;
+}
+
+function renderRunCombo(){
+  const c = $('#run-combo');
+  c.classList.toggle('on', RUN_STATE.combo >= 2);
+  const golden = RUN_STATE.combo >= 7 || RUN_STATE.goldenActive;
+  c.classList.toggle('golden', golden);
+  $('#race-arena').classList.toggle('golden', golden);
+  $('#run-combo-num').textContent = RUN_STATE.combo;
+  const tusk = $('#tusk-act');
+  const act = RUN_STATE.combo >= 8 ? 'b-4' : RUN_STATE.combo >= 6 ? 'b-3' : RUN_STATE.combo >= 4 ? 'b-2' : '';
+  tusk.className = 'tusk-act ' + act;
+  tusk.textContent = 'TUSK ACT' + (RUN_STATE.combo >= 8 ? '4' : RUN_STATE.combo >= 6 ? '3' : RUN_STATE.combo >= 4 ? '2' : '1');
+}
+
+function renderGoldenBtn(){
+  const b = $('#btn-golden-spin');
+  if (!b) return;
+  const usable = RUN_STATE.goldenLeft > 0 && !RUN_STATE.answered && !RUN_STATE.over && !RUN_STATE.busy && !RUN_STATE.goldenActive;
+  b.disabled = !usable;
+  b.classList.toggle('active', RUN_STATE.goldenActive);
+  const left = $('#golden-spin-left');
+  if (left) left.textContent = RUN_STATE.goldenLeft;
+}
+function useGoldenSpin(){
+  if (RUN_STATE.goldenLeft <= 0 || RUN_STATE.answered || RUN_STATE.over || RUN_STATE.busy || RUN_STATE.goldenActive) return;
+  RUN_STATE.goldenLeft--;
+  RUN_STATE.goldenActive = true;
+  unlockAchv('run_spin');
+  const v = $('#run-verdict');
+  v.textContent = 'GOLDEN SPIN — 黃金回旋!! 下題答對 +' + RUN_DIST_GOLDEN_BONUS + ' KM';
+  v.className = 'quiz-verdict good';
+  goldenFX(); playSfx('golden_spin', .45);
+  renderGoldenBtn();
+  renderRunCombo();
+}
+
+function renderRunProgress(){
+  $('#run-qnum').textContent = Math.round(RUN_STATE.dist) + ' / ' + RUN_STATE.goal + ' KM';
+}
+
+function renderRunQuestion(){
+  RUN_STATE.answered = false;
+  const q = RUN_STATE.questions[RUN_STATE.qIdx];
+  if (!q){
+    RUN_STATE.questions = buildRoutePool(RUN_STATE.route);
+    RUN_STATE.qIdx = 0;
+    if (!RUN_STATE.questions.length){
+      showError('BALL RUN 題庫載入失敗 — 請確認雲端題庫已同步。');
+      RUN_STATE.over = true;
+      save.runState = null;
+      persist();
+      goHome('home');
+      return;
+    }
+    renderRunQuestion();
+    return;
+  }
+  $('#run-question').innerHTML = esc(q.q);
+  $('#run-options').innerHTML = q.options.map((o, i) =>
+    '<button class="quiz-option" data-i="' + i + '"><span class="opt-key">' + (i + 1) + '</span>' + esc(o) + '</button>').join('');
+  $('#run-verdict').textContent = '';
+  $('#run-verdict').className = 'quiz-verdict';
+  if (typeof renderMathInElement === 'function'){
+    const rOpts = { delimiters:[
+      {left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},
+      {left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true},
+    ], throwOnError:false };
+    renderMathInElement($('#run-question'), rOpts);
+    renderMathInElement($('#run-options'), rOpts);
+  }
+  renderGoldenBtn();
+  $$('#run-options .quiz-option').forEach(btn => {
+    btn.onclick = () => runAnswer(+btn.dataset.i);
+    btn.onmouseenter = () => playSound('hover');
+  });
+}
+
+function runAnswer(i){
+  if (RUN_STATE.answered || RUN_STATE.over || RUN_STATE.busy) return;
+  RUN_STATE.answered = true;
+  const q = RUN_STATE.questions[RUN_STATE.qIdx];
+  const correct = i === q.answer;
+  const wasGolden = RUN_STATE.goldenActive;
+  RUN_STATE.goldenActive = false;
+  const opts = $$('#run-options .quiz-option');
+  opts.forEach(b => b.disabled = true);
+  const v = $('#run-verdict');
+  let prevCombo = RUN_STATE.combo;
+  let lastSfxKey = 'hit1';
+  if (correct){
+    opts[i].classList.add('correct');
+    RUN_STATE.combo++; RUN_STATE.maxCombo = Math.max(RUN_STATE.maxCombo, RUN_STATE.combo);
+    RUN_STATE.correct++;
+    let km = RUN_DIST_CORRECT + (RUN_STATE.combo - 1) * RUN_DIST_COMBO_BONUS;
+    if (wasGolden) km += RUN_DIST_GOLDEN_BONUS;
+    RUN_STATE.dist += km;
+    RUN_STATE.results.push(true);
+    v.textContent = (wasGolden ? 'GOLDEN SPIN +' + RUN_DIST_GOLDEN_BONUS + ' KM! ' : '') +
+      '+' + km + ' KM — COMBO ×' + RUN_STATE.combo + (km >= 18 ? ' オラオラオラ!!' : ' オラ!');
+    v.className = 'quiz-verdict good';
+    flashScreen(wasGolden ? '#FFD700' : (km >= 15 ? '#FFD700' : '#2ECC66'));
+    runAttackFX(km);
+    const hitIdx = ((RUN_STATE.combo - 1) % 3) + 1;
+    lastSfxKey = 'hit' + hitIdx;
+    playSfx(lastSfxKey, .38 + hitIdx * .05);
+    if (RUN_STATE.combo >= 7 && prevCombo < 7){
+      v.textContent = 'GOLDEN SPIN — 黃金回旋・額外速度!!';
+      for (let k = 0; k < 6; k++) setTimeout(() => spawnMenace(Math.random()*70+15, Math.random()*50+15, 2.4), k*90);
+      playSound('ora');
+    }
+  } else {
+    opts[i].classList.add('wrong');
+    opts[q.answer].classList.add('reveal-correct');
+    RUN_STATE.results.push(false);
+    RUN_STATE.wrong++;
+    RUN_STATE.combo = 0;
+    RUN_STATE.dist = Math.max(0, RUN_STATE.dist - 2);
+    v.textContent = wasGolden
+      ? 'GOLDEN SPIN 消耗 — 答錯 · -2 KM'
+      : '答錯 — -2 KM · COMBO 中斷';
+    v.className = 'quiz-verdict bad';
+    flashScreen('#e74c3c');
+    runHurtFX(prevCombo);
+    lastSfxKey = prevCombo >= 4 ? 'fail3' : 'fail1';
+    playSfx(lastSfxKey, .4);
+  }
+  RUN_STATE.answeredCount++;
+  renderRunCombo();
+  renderGoldenBtn();
+  renderRunProgress();
+  recomputeRank();
+  renderRaceTrack();
+  setTimeout(() => raceAdvance(), Math.max(correct ? 1100 : 1500, Math.min(sfxMs(lastSfxKey), 2000)));
+}
+
+function recomputeRank(){
+  const rows = [{ id:'you', dist:RUN_STATE.dist, combo:RUN_STATE.combo }]
+    .concat(RUN_STATE.racers.map(r => ({ id:r.id, dist:r.dist, combo:r.combo })));
+  rows.sort((a, b) => (b.dist - a.dist) || (b.combo - a.combo));
+  RUN_STATE.rank = rows.findIndex(r => r.id === 'you') + 1;
+  return RUN_STATE.rank;
+}
+
+/* ============================== 實時競速引擎 ============================== */
+function fmtRaceClock(sec){
+  const s = Math.max(0, Math.ceil(sec));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function startRaceTick(){
+  clearRaceTick();
+  RUN_STATE.tickTimer = setInterval(raceTick, RUN_TICK_MS);
+}
+function clearRaceTick(){
+  if (RUN_STATE.tickTimer){ clearInterval(RUN_STATE.tickTimer); RUN_STATE.tickTimer = null; }
+}
+function raceTick(){
+  if (RUN_STATE.over){ clearRaceTick(); return; }
+  const now = Date.now();
+  const t = (now - RUN_STATE.startTime) / 1000;
+  const dt = RUN_TICK_MS / 1000;
+  /* 玩家自動跑(不勻速,正弦波動) */
+  RUN_STATE.dist += RUN_PLAYER_BASE_SPEED * (1 + RUN_WOBBLE_AMP * Math.sin(t * (Math.PI * 2 / 47))) * dt;
+  /* AI 自動跑 + 各自獨立答題排程(不再受玩家答題節奏牽制) */
+  const sprintPhase = RUN_STATE.dist >= RUN_STATE.goal * 0.75
+                   || RUN_STATE.racers.some(r => r.dist >= RUN_STATE.goal * 0.75);
+  for (const r of RUN_STATE.racers){
+    if (r.dist >= RUN_STATE.goal) continue;
+    const spd = r.speed * (sprintPhase ? 1.15 : 1);
+    r.dist += spd * (1 + RUN_WOBBLE_AMP * Math.sin(t * (Math.PI * 2 / r.wobblePeriod) + r.wobblePhase)) * dt;
+    if (now >= r.nextAnswerAt){
+      r.nextAnswerAt = now + RUN_AI_ANSWER_MIN + Math.random() * (RUN_AI_ANSWER_MAX - RUN_AI_ANSWER_MIN);
+      if (Math.random() >= r.skip){
+        const effAcc = Math.min(.95, sprintPhase ? r.acc + .1 : r.acc);
+        const ok = Math.random() < effAcc;
+        r.combo = ok ? r.combo + 1 : 0;
+        if (ok) r.dist += RUN_AI_SPRINT;
+      }
+    }
+  }
+  /* 倒數計時 */
+  RUN_STATE.timeLeft = Math.max(0, RUN_RACE_TIME - t);
+  const timerEl = $('#race-timer');
+  if (timerEl){
+    timerEl.textContent = fmtRaceClock(RUN_STATE.timeLeft);
+    timerEl.classList.toggle('danger', RUN_STATE.timeLeft <= 30);
+  }
+  /* 跑道位置 + 排名徽章 */
+  updateRacePositions();
+  recomputeRank();
+  const badge = $('#race-rank-badge');
+  badge.classList.toggle('r1', RUN_STATE.rank === 1);
+  $('#race-rank').textContent = RUN_STATE.rank;
+  /* 結束判定:達標立即結束 / 時間到按距離排名 */
+  if (RUN_STATE.dist >= RUN_STATE.goal || RUN_STATE.racers.some(r => r.dist >= RUN_STATE.goal)){
+    return finishRun();
+  }
+  if (RUN_STATE.timeLeft <= 0) return finishRun(true);
+}
+function updateRacePositions(){
+  const lanes = $$('#race-track .lane');
+  if (!lanes.length) return;
+  const setLane = (lane, dist) => {
+    const pct = clamp(dist / RUN_STATE.goal * 100, 0, 100).toFixed(1);
+    const runner = lane.querySelector('.lane-runner');
+    const distEl = lane.querySelector('.lane-dist');
+    if (runner) runner.style.left = pct + '%';
+    if (distEl) distEl.textContent = Math.round(dist) + ' KM';
+  };
+  setLane(lanes[0], RUN_STATE.dist);
+  for (let i = 0; i < RUN_STATE.racers.length && i + 1 < lanes.length; i++)
+    setLane(lanes[i + 1], RUN_STATE.racers[i].dist);
+  const qnum = $('#run-qnum');
+  if (qnum) qnum.textContent = Math.round(RUN_STATE.dist) + ' / ' + RUN_STATE.goal + ' KM';
+}
+
+function raceAdvance(){
+  if (RUN_STATE.over) return;
+  if (RUN_STATE.dist >= RUN_STATE.goal || RUN_STATE.racers.some(r => r.dist >= RUN_STATE.goal)){
+    return finishRun();
+  }
+  RUN_STATE.qIdx++;
+  if (RUN_STATE.qIdx >= RUN_STATE.questions.length){
+    RUN_STATE.questions = buildRoutePool(RUN_STATE.route);
+    RUN_STATE.qIdx = 0;
+    if (!RUN_STATE.questions.length){ finishRun(); return; }
+  }
+  renderRunQuestion();
+}
+
+function finishRun(byTime){
+  if (RUN_STATE.over) return;
+  RUN_STATE.over = true;
+  RUN_STATE.busy = false;
+  clearRaceTick();
+  const rank = recomputeRank();
+  const reached = RUN_STATE.dist >= RUN_STATE.goal;
+  const perfect = RUN_STATE.wrong === 0;
+  save.runRaces++;
+  if (rank === 1) save.runWins++;
+  if (save.runBestRank === null || rank < save.runBestRank) save.runBestRank = rank;
+  save.runBestCombo = Math.max(save.runBestCombo, RUN_STATE.maxCombo);
+  save.runTotalCorrect += RUN_STATE.correct;
+  save.runTotalQuestions += RUN_STATE.answeredCount;
+  if (!save.routeRanks) save.routeRanks = {};
+  save.routeRanks[RUN_STATE.routeIdx] = rank;
+  save.runState = null;
+  const xpGain = [120,90,70,50,35,20][rank - 1] + RUN_STATE.maxCombo * 5 + Math.round(RUN_STATE.dist);
+  const ups = gainXP(xpGain);
+  if (ups.length) playSound('levelup');
+  checkRunMilestones(rank, reached, perfect);
+  persist();
+
+  try{
+    if (window.SupabaseAPI && SupabaseAPI.isConfigured && window.SupabaseAuth && SupabaseAuth.user){
+      SupabaseAPI.recordRunResult(rank, Math.round(RUN_STATE.dist), RUN_STATE.answeredCount, RUN_STATE.maxCombo, save.level);
+    }
+  }catch(e){}
+
+  playSfx('win', .48);
+  flashScreen('#FFD700');
+  $('#rr-stamp').textContent = rank;
+  $('#rr-stamp').className = 'rr-stamp r' + rank;
+  $('#rr-dots').innerHTML = RUN_STATE.results.map(r => '<div class="dot ' + (r ? 'done' : 'wrong') + '"></div>').join('');
+  $('#rr-stats').innerHTML = [
+    [RUN_STATE.correct + ' / ' + RUN_STATE.answeredCount, '答對 ACCURACY'],
+    [RUN_STATE.maxCombo, '最佳連打 MAX COMBO'],
+    [Math.round(RUN_STATE.dist) + ' / ' + RUN_STATE.goal + ' KM', '最終距離 DISTANCE'],
+    [RUN_STATE.goldenLeft + ' / ' + RUN_GOLDEN_CHARGES, '黃金回旋 GOLDEN'],
+  ].map(x => '<div class="rs-item"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join('');
+  const notices = [];
+  notices.push('<div class="notice">+' + xpGain + ' EXP 獲得</div>');
+  if (byTime && !reached) notices.push('<div class="notice">時間到 TIME UP — 以最終距離排名</div>');
+  if (reached) notices.push('<div class="notice lv">衝線 ' + RUN_STATE.goal + ' KM — 黃金回旋的勝利!</div>');
+  if (rank === 1) notices.push('<div class="notice lv">第一名完賽</div>');
+  if (perfect) notices.push('<div class="notice lv">★ 零失誤 PERFECT ★</div>');
+  if (ups.length) notices.push('<div class="notice lv">LEVEL UP! → LV.' + ups.join(', ') + '</div>');
+  try{
+    if (window.SupabaseAuth && SupabaseAuth.isConfigured){
+      notices.push(SupabaseAuth.user
+        ? '<div class="notice">成績已上傳 SCORE UPLOADED ✓</div>'
+        : '<div class="notice">未登入 — 登入以保存戰績並參與排行榜</div>');
+    }
+  }catch(e){}
+  $('#rr-notices').innerHTML = notices.join('');
+  $('#overlay-run-result').style.display = 'flex';
+  for (let k = 0; k < 8; k++) setTimeout(() => spawnMenace(Math.random()*80+10, Math.random()*50+10, 2.4), k*140);
+}
+
+function checkRunMilestones(rank, reached, perfect){
+  unlockAchv('run_first');
+  if (rank === 1) unlockAchv('run_win');
+  if (rank <= 3) unlockAchv('run_podium');
+  if (RUN_STATE.maxCombo >= 10) unlockAchv('run_combo10');
+  if (reached) unlockAchv('run_clear');
+  if (reached && perfect) unlockAchv('run_perfect');
+}
+
+function openBallRun(){
+  if (save.runState && !save.runState.done){
+    save.runState = null;
+    persist();
+  }
+  openRouteSelect();
+}
+
+function openRouteSelect(){
+  renderRouteGrid();
+  showScreen('routes');
+  playSound('open');
+}
+function closeRouteSelect(){
+  const m = document.getElementById('modal-route');
+  if (m) m.style.display = 'none';
+  document.body.classList.remove('modal-open');
+  if (currentScreen === 'routes') showScreen('home');
+}
+function renderRoutesScreen(){ renderRouteGrid(); }
+function renderRouteGrid(){
+  const html = RUN_ROUTES.map((r, i) => {
+    const ranks = save.routeRanks || {};
+    const last = ranks[i] || null;
+    const sub = last
+      ? '<div class="rc-rank">上次名次 <b>#' + last + '</b></div>'
+      : '<div class="rc-rank" style="opacity:.6">尚未挑戰</div>';
+    return '<div class="route-card" role="button" tabindex="0" data-route="' + i + '" style="--zc:' + (r.color || '#999') + '" aria-label="' + esc(r.en)+' '+esc(r.zh) + '">' +
+      '<div class="zn-img"><img src="' + r.bg + '" alt="' + esc(r.en) + '" loading="eager"><div class="zn-shade"></div></div>' +
+      '<div class="zn-body">' +
+        '<div class="zn-name">'+esc(r.en)+'</div><div class="zn-en">'+esc(r.zh)+'</div>' +
+        sub +
+      '</div></div>';
+  }).join('');
+  const rg = $('#routes-grid'), mg = $('#route-grid');
+  if (rg) rg.innerHTML = html;
+  if (mg) mg.innerHTML = html;
+  const bindRoute = (sel) => {
+    $$(sel).forEach(card => {
+      card.addEventListener('click', () => {
+        playSound('open');
+        // close modal if open, but stay on routes screen then go to race
+        const m = document.getElementById('modal-route');
+        if (m) m.style.display = 'none';
+        document.body.classList.remove('modal-open');
+        initRace(+card.dataset.route);
+      });
+      card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); card.click(); } });
+    });
+  };
+  bindRoute('#screen-routes .route-card');
+  bindRoute('#modal-route .route-card');
+}
+
+function bindRaceButtons(){
+  const b = $('#btn-golden-spin');
+  if (b) b.onclick = () => { playSound('click'); useGoldenSpin(); };
+  const mr = document.getElementById('modal-route');
+  if (mr) mr.addEventListener('click', e => { if (e.target.id === 'modal-route') closeRouteSelect(); });
+  const brc = document.getElementById('btn-route-close');
+  if (brc) brc.onclick = () => { playSound('click'); closeRouteSelect(); };
+  $('#btn-run-retreat').onclick = () => {
+    if (!confirm('確定要放棄此賽事嗎？進度將不會保存。\nAre you sure you want to drop out? Progress will not be saved.')) return;
+    playSfx('retreat', .5); retreatFX();
+    setTimeout(() => goHome('home', 'retreat'), 600);
+  };
+  $('#btn-run-again').onclick = () => {
+    playSound('open');
+    $('#overlay-run-result').style.display = 'none';
+    openBallRun();
+  };
+  $('#btn-run-home').onclick = () => {
+    playSound('click');
+    $('#overlay-run-result').style.display = 'none';
+    goHome('home');
+  };
+}
+
+/* ============================== DEX ============================== */
+let dexFilter = '1'; /* 預設只顯示 Zone 1 (Heat and Gases),減低初次載入負荷 */
+function renderDex(){
+  const _dc2 = defeatedCount();
+  $('#dex-sub').textContent = _dc2===0 ? '已收錄 0／'+scientists.length+' 位科學家替身。擊破第一位對手，揭露你的首張檔案。' : '已收錄 '+_dc2+'／'+scientists.length+' 位科學家替身 — '+_dc2+' COLLECTED —';
+  const filters = [{id:'ALL',label:'ALL'}].concat(ZONES.map(z => ({id:z.id, label:z.id+' '+z.en})));
+  $('#dex-filter').innerHTML = filters.map(f =>
+    '<button class="'+(dexFilter===f.id?'on':'')+'" data-f="'+f.id+'">'+f.label+'</button>').join('');
+  $$('#dex-filter button').forEach(b => b.onclick = () => { dexFilter = b.dataset.f; playSound('click'); renderDex(); });
+
+  const list = scientists.filter(s => dexFilter==='ALL' || s.zone===dexFilter);
+  $('#dex-grid').innerHTML = list.map(s => {
+    const d = save.defeated[s.id];
+    if (d){
+      const topics = topicsOf(s);
+      const res = d.topics;
+      const allS = res && topics.length && topics.every(t => res[t.id] && res[t.id].rank === 'S');
+      const legacyS = !res && d.rank === 'S';
+      let rankEl, topicRow = '';
+      if (res){
+        if (topics.length > 1){
+          topicRow = '<div class="dc-topic-row">'+topics.map(t => {
+            const r = res[t.id];
+            return '<span class="dc-topic-badge'+(r ? ' rank-'+r.rank : ' pending')+'">'+esc((t.zh||t.en).slice(0,6))+(r ? ' '+r.rank : '')+'</span>';
+          }).join('')+'</div>';
+        } else {
+          const r0 = res[topics[0].id];
+          if (r0) rankEl = '<div class="dc-rank rank-'+r0.rank+'">'+r0.rank+'</div>';
+        }
+      } else {
+        rankEl = '<div class="dc-rank rank-'+d.rank+'">'+d.rank+'</div>';
+      }
+      return '<div class="dex-card collected'+((legacyS||allS)?' rankS':'')+'" data-sid="'+s.id+'" role="button" tabindex="0" aria-label="'+esc(s.englishName)+' '+esc(s.chineseName)+'">'+
+        '<div class="dc-img"><img src="'+s.file+'" alt="'+esc(s.englishName)+' '+esc(s.chineseName)+'" loading="lazy">'+
+        '<div class="dc-shade"></div><div class="dc-shine"></div>'+
+        rankEl+
+        '<div class="sci-id"><div class="sci-id-name">'+esc(s.englishName)+' '+esc(s.chineseName)+'</div>'+
+        '<div class="sci-id-stand">『'+esc(s.standNameEn)+'』'+esc(s.standNameZh)+'</div>'+
+        '<div class="sci-id-formula"><span class="katex-formula">'+esc(s.formula)+'</span></div>'+
+        topicRow+
+        '</div></div></div>';
+    }
+    const _zoneName = (zoneOf(s.zone) || {}).zh || '';
+    return '<div class="dex-card unknown" data-sid="'+s.id+'" role="button" tabindex="0" aria-label="未解鎖 — '+esc(s.englishName)+'">'+
+      '<div class="dc-img"><img src="'+s.file+'" alt="" aria-hidden="true" loading="lazy">'+
+      '<div class="dc-shade"></div><div class="dc-lock">'+I.lock+'</div></div>'+
+      '<div class="dc-body"><div class="dc-name">尚未解鎖</div>'+
+      '<div class="dc-stand">'+(_zoneName ? '完成「'+esc(_zoneName)+'」的挑戰後揭露' : '擊破對手後揭露')+'</div></div></div>';
+  }).join('');
+  renderFormulas($('#dex-grid'));
+  $$('#dex-grid .dex-card').forEach(c => {
+    c.addEventListener('click', () => { playSound('click'); openCardModal(c.dataset.sid, 'dex'); });
+    c.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();playSound('click');openCardModal(c.dataset.sid,'dex');} });
+  });
+}
+
+/* ============================== NOTES ============================== */
+function renderNotesList(){
+  $('#notes-list-view').style.display = '';
+  $('#notes-read-view').style.display = 'none';
+  const zoneIds = ['1','2','3','4','5','E4'];
+  let html = '';
+  for (const z of zoneIds){
+    const chs = notesChapters.filter(ch => ch.zone === z && notesData[ch.id]);
+    if (!chs.length) continue;
+    const zobj = zoneOf(z);
+    html += '<div class="notes-zone-header">'+esc(zobj.en)+' <span>'+esc(zobj.zh)+'</span></div><div class="notes-zone-row">';
+    for (const ch of chs){
+      html += '<div class="notes-chapter-card notes-chapter-zone-'+ch.zone+'" data-ch="'+ch.id+'" role="button" tabindex="0">'+
+        '<div class="notes-chapter-title">'+esc(ch.title.en)+'</div><div class="notes-chapter-sub">'+esc(ch.title.zh)+'</div></div>';
+    }
+    html += '</div>';
+  }
+  $('#notes-grid').innerHTML = html;
+  $$('#notes-grid .notes-chapter-card').forEach(card => {
+    const open = () => { playSound('click'); openNote(card.dataset.ch); };
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();open();} });
+  });
+}
+function openNote(id){
+  $('#notes-list-view').style.display = 'none';
+  $('#notes-read-view').style.display = '';
+  const body = $('#notes-body');
+  const html = notesData[id];
+  if (!html){ body.innerHTML = '<p style="text-align:center;color:var(--red)">章節載入失敗 Failed to load.</p>'; return; }
+  body.innerHTML = html;
+  // 文末 CTA：已讀完→前往對應領域挑戰
+  try{
+    const _ch = (typeof notesChapters !== 'undefined' ? notesChapters.find(c=>c.id===id) : null);
+    const _z = _ch ? zoneOf(_ch.zone) : null;
+    const _cta = document.createElement('div');
+    _cta.className = 'notes-cta';
+    _cta.style.cssText = 'text-align:center;margin:1.6rem 0 .4rem';
+    const _label = _z ? '已讀完？前往挑戰「'+esc(_z.zh)+'」' : '已讀完？前往主線對決';
+    _cta.innerHTML = '<button class="big-cta small" id="notes-cta-btn">'+_label+'</button>';
+    body.appendChild(_cta);
+    const _btn = document.getElementById('notes-cta-btn');
+    if (_btn) _btn.onclick = () => { playSound('open'); $('#notes-read-view').style.display='none'; $('#notes-list-view').style.display=''; if(_z) openZone(_z.id); else openDomainSelect(); };
+  }catch(e){}
+  body.querySelectorAll('h1').forEach(h => { h.textContent = h.textContent.replace(/^\d+\.\s*/,''); });
+  if (typeof renderMathInElement === 'function'){
+    renderMathInElement(body, { delimiters:[
+      {left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},
+      {left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true},
+    ], throwOnError:false });
+  }
+  window.scrollTo({top:0});
+}
+
+/* ============================== AUTH (Supabase only) ============================== */
+function initAuth(){
+  const authBtn = $('#auth-btn');
+  if (window.SupabaseAuth && SupabaseAuth.isConfigured){
+    authBtn.style.display = 'inline-flex';
+    window.__authVisible = true;
+    initSupabaseAuth();
+    return;
+  }
+  /* Supabase 未設定 — 顯示明確錯誤而非 fallback GAS */
+  authBtn.style.display = 'inline-flex';
+  authBtn.innerHTML = I.user;
+  authBtn.title = '登入功能未啟用';
+  authBtn.onclick = () => { showSsoNotice('<b>登入功能未啟用</b><br>Supabase 未設定，請聯絡管理員。'+ '<button class="sso-close" id="sso-close">知道了 GOT IT</button>', true); const cl = $('#sso-close'); if (cl) cl.onclick = hideSsoNotice; };
+}
+
+/* ============================== LEADERBOARD ============================== */
+function _lbMask(email){
+  const at = email.indexOf('@');
+  return at <= 0 ? '***' : email.charAt(0) + '***' + email.slice(at);
+}
+async function renderLeaderboard(){
+  const sec = $('#lb-section');
+  sec.style.display = '';
+  const status = $('#lb-status'), tbody = $('#lb-tbody'), mine = $('#lb-mine'), nick = $('#nick-editor');
+  mine.innerHTML = ''; tbody.innerHTML = ''; nick.style.display = 'none';
+
+  /* 狀態一:後端未設定 */
+  if (!(window.SupabaseAuth && SupabaseAuth.isConfigured)){
+    status.innerHTML = '雲端排名尚未啟用<br><span style="font-size:.78rem;color:var(--text-dim)">'+
+      'Supabase 未設定，排行榜功能暫不可用。</span>';
+    return;
+  }
+
+  /* 狀態二/三:已設定(未登入 / 已登入) */
+  const su = (window.SupabaseAuth && SupabaseAuth.isConfigured && SupabaseAuth.user);
+  const u = su ? su.email : null;
+  var sbNick = u ? u.split('@')[0] : '';
+  if (su && window.SupabaseAPI) {
+    try { sbNick = await SupabaseAPI.getNickname(); } catch (e) {}
+  }
+  mine.innerHTML = u
+    ? '<div class="lb-me">以 <b>'+esc(sbNick)+'</b> 登入中</div>'
+    : '<div class="lb-me off">未登入 — <button class="lb-login" id="btn-lb-login">登入以保存戰績並參與排行榜</button></div>';
+  const lb = $('#btn-lb-login');
+  if (lb) lb.onclick = () => {
+    if (window.SupabaseAuth && SupabaseAuth.isConfigured) SupabaseAuth.signInWithGoogle();
+  };
+
+  nick.style.display = u ? '' : 'none';
+  if (u){
+    $('#nick-input').value = sbNick;
+    $('#nick-saved').textContent = '';
+  }
+
+  status.textContent = '載入中 LOADING…';
+  try{
+    const d = su
+      ? await SupabaseAPI.leaderboard(50)
+      : { ok: true, board: [], me: null };
+    if (!d || !d.ok) throw new Error((d && d.reason) || 'failed');
+    status.textContent = d.board.length ? '' : '暫無記錄 — 成為第一位上榜的替身使者!';
+    const myMask = u ? _lbMask(u) : null;
+    const myNick = sbNick;
+    tbody.innerHTML = d.board.map(r => {
+      const isMe = r.me;
+      const name = isMe && myNick ? myNick : r.name;
+      return '<tr class="'+(isMe ? 'me' : '')+'">'+
+        '<td class="lb-rank">'+r.rank+'</td><td>'+esc(name)+'</td>'+
+        '<td class="lb-score">'+r.score+'</td><td>'+r.battles+'</td><td>'+r.s+'</td></tr>';
+    }).join('');
+    if (u){
+      let myRow = d.me;
+      if (!myRow && myMask) {
+        const found = d.board.find(r => r.em === myMask);
+        if (found) myRow = { rank: found.rank, score: found.score, battles: found.battles, s: found.s };
+      }
+      mine.innerHTML += myRow
+        ? '<div class="lb-me rank">你的排名 YOUR RANK:<b>#'+myRow.rank+'</b> · 總分 '+myRow.score+' · 出戰 '+myRow.battles+' · S 評價 '+myRow.s+'</div>'
+        : '<div class="lb-me">你還未上榜 — 擊破替身使者即可上榜!</div>';
+    }
+  }catch(e){
+    status.textContent = '排行榜暫時無法載入,稍後再試 Unable to load leaderboard.';
+  }
+}
+function bindLeaderboard(){
+  $('#btn-lb-refresh').onclick = () => { playSound('click'); renderLeaderboard(); };
+  const lbRun = $('#btn-lb-run-refresh');
+  if (lbRun) lbRun.onclick = () => { playSound('click'); renderLeaderboardRun(); };
+  $('#btn-nick-save').onclick = () => {
+    const rawName = $('#nick-input').value;
+    var v = '';
+    if (window.SupabaseAuth && SupabaseAuth.isConfigured && SupabaseAuth.user && window.SupabaseAPI){
+      var sbName = String(rawName || '').trim().slice(0, 12);
+      if (sbName){ SupabaseAPI.saveNickname(sbName); v = sbName; }
+    }
+    if (v){ $('#nick-saved').textContent = '已儲存 ✓ 之後上傳的成績將使用「'+esc(v)+'」'; playSound('click'); }
+  };
+}
+
+async function renderLeaderboardRun(){
+  const sec = $('#lb-run-section');
+  if (!sec) return;
+  sec.style.display = '';
+  const status = $('#lb-run-status'), tbody = $('#lb-run-tbody'), mine = $('#lb-run-mine');
+  mine.innerHTML = ''; tbody.innerHTML = '';
+  if (!(window.SupabaseAPI && SupabaseAPI.isConfigured)){
+    status.innerHTML = '鋼鐵球排行榜僅支援 Supabase 雲端紀錄。<br><span style="font-size:.78rem;color:var(--text-dim)">完成一場 BALL RUN 後,此處將顯示全班競速排名。</span>';
+    return;
+  }
+  if (!(window.SupabaseAuth && SupabaseAuth.user)){
+    status.innerHTML = '未登入 — <button class="lb-login" id="btn-lb-run-login">登入以保存戰績並參與排行榜</button>';
+    const lb = $('#btn-lb-run-login');
+    if (lb) lb.onclick = () => { SupabaseAuth.signInWithGoogle(); };
+    return;
+  }
+  status.textContent = '載入中 LOADING…';
+  try{
+    const d = await SupabaseAPI.leaderboardRun(50);
+    if (!d || !d.ok) throw new Error('failed');
+    status.textContent = d.board.length ? '' : '暫無競速記錄 — 成為第一位鋼鐵球賽手!';
+    tbody.innerHTML = d.board.map(r => {
+      const isMe = r.me;
+      return '<tr class="' + (isMe ? 'me' : '') + '">' +
+        '<td class="lb-rank">' + r.rank + '</td><td>' + esc(r.name) + '</td>' +
+        '<td class="lb-score">' + r.score + '</td><td>' + r.battles + '</td>' +
+        '<td>' + r.wins + '</td><td>#' + (r.best || '-') + '</td></tr>';
+    }).join('');
+    if (d.me){
+      mine.innerHTML = '<div class="lb-me rank">你的排名 YOUR RANK: <b>#' + d.me.rank + '</b> · 總分 ' + d.me.score + ' · 出賽 ' + d.me.battles + ' · 奪冠 ' + d.me.wins + '</div>';
+    }
+  }catch(e){
+    status.textContent = '排行榜暫時無法載入,稍後再試 Unable to load leaderboard.';
+  }
+}
+
+/* ============================== RECORDS ============================== */
+function renderRecords(){
+  const winRate = save.battles ? Math.round(save.wins/save.battles*100) : 0;
+  const totalAns = save.totalCorrect + save.totalWrong;
+  const acc = totalAns ? Math.round(save.totalCorrect/totalAns*100) : 0;
+  $('#records-stats').innerHTML = [
+    [save.level,'等級 LEVEL'], [save.battles,'總戰鬥 BATTLES'], [save.wins,'勝場 WINS'],
+    [winRate+'%','勝率 WIN RATE'], [acc+'%','答題命中率 ACCURACY'],
+    [save.bestCombo,'最高連打 COMBO'], [sRankCount(),'S 評價 S RANKS'], [defeatedCount()+'/'+scientists.length,'圖鑑 DEX'],
+    [save.runRaces,'競速 RACES'], [save.runWins,'奪冠 WINS'], [save.runBestRank?'#'+save.runBestRank:'—','最佳名次 BEST'], [save.runBestCombo,'競速連打 COMBO'],
+  ].map(x => '<div class="rs-item"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+  $('#achv-grid').innerHTML = (lastPersistFailed ? '<div class="lb-me off" style="margin-bottom:1rem">⚠ 本機儲存異常 — 切換頁面後戰績可能遺失。請確認瀏覽器未使用私密模式。</div>' : '') + ACHV.map(a => {
+    const un = save.achv.includes(a.id);
+    return '<div class="achv-card '+(un?'unlocked':'locked')+'"><div class="achv-icon">'+I[a.icon]+'</div>'+
+      '<div><div class="achv-name">'+a.name+' ‧ '+a.zh+'</div><div class="achv-desc">'+a.desc+'</div></div></div>';
+  }).join('');
+  renderLeaderboard();
+  renderLeaderboardRun();
+}
+
+/* ============================== SUPABASE AUTH (kept) ============================== */
+let ssoNoticeTimer = null;
+function showSsoNotice(html, sticky){
+  const el = $('#sso-notice');
+  el.innerHTML = html;
+  el.style.display = 'block';
+  clearTimeout(ssoNoticeTimer);
+  if (!sticky) ssoNoticeTimer = setTimeout(() => { el.style.display = 'none'; }, 8000);
+}
+function hideSsoNotice(){ $('#sso-notice').style.display = 'none'; clearTimeout(ssoNoticeTimer); }
+function initSupabaseAuth(){
+  const authBtn = $('#auth-btn');
+  if (!window.SupabaseAuth || !SupabaseAuth.isConfigured) return;
+  authBtn.style.display = 'inline-flex';
+  window.__authVisible = true;
+  authBtn.innerHTML = I.user;
+  authBtn.title = '登入 ('+SupabaseAuth.allowedDomain+')';
+
+  /* surface sign-in errors instead of failing silently */
+  window.addEventListener('supabase:auth-error', e => {
+    if (e.detail === 'SSO_REDIRECT_FILE'){
+      showSsoNotice(
+        '<b>SSO 登入需要透過網頁伺服器開啟</b><br>'+
+        '目前頁面以 <code>file://</code> 開啟,Google 登入無法回跳至此頁。<br>'+
+        '請在此資料夾執行以下其中一個指令,再以 <code>http://localhost</code> 開啟:'+
+        '<div class="sso-cmd-row"><code id="sso-cmd">python3 -m http.server 8000</code><button id="sso-copy">複製 COPY</button></div>'+
+        '<div class="sso-cmd-row"><code>npx serve .</code></div>'+
+        '<button class="sso-close" id="sso-close">知道了 GOT IT</button>', true);
+      const cp = $('#sso-copy');
+      if (cp) cp.onclick = () => {
+        const t = $('#sso-cmd').textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {});
+        cp.textContent = '已複製 COPIED';
+        setTimeout(() => { cp.textContent = '複製 COPY'; }, 2000);
+      };
+      const cl = $('#sso-close');
+      if (cl) cl.onclick = hideSsoNotice;
+    } else {
+      showSsoNotice('<b>登入失敗 Sign-in failed</b><br>'+esc(e.detail || '未知錯誤')+
+        '<br><span style="color:var(--text-dim);font-size:.78rem">若持續失敗,請確認 Supabase 專案的 Redirect URLs 已加入本站網址。</span>'+
+        '<button class="sso-close" id="sso-close">知道了 GOT IT</button>', true);
+      const cl = $('#sso-close');
+      if (cl) cl.onclick = hideSsoNotice;
+    }
+  });
+
+  authBtn.onclick = async () => {
+    if (SupabaseAuth.user){ SupabaseAuth.signOut(); return; }
+    const r = await SupabaseAuth.signInWithGoogle();
+    if (r && r.error && r.error !== 'SSO_REDIRECT_FILE' && r.error !== 'Not configured'){
+      showSsoNotice('<b>登入失敗 Sign-in failed</b><br>'+esc(String(r.error))+
+        '<button class="sso-close" id="sso-close">知道了 GOT IT</button>', true);
+      const cl = $('#sso-close'); if (cl) cl.onclick = hideSsoNotice;
+    }
+  };
+
+  SupabaseAuth.onAuthChange(user => {
+    if (SupabaseAuth.isBlocked){
+      authBtn.classList.remove('logged-in');
+      authBtn.classList.add('domain-denied');
+      authBtn.innerHTML = '<span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span>';
+      authBtn.title = '只允許 '+SupabaseAuth.allowedDomain+' 帳號登入';
+      showSsoNotice('<b>登入被拒 Access denied</b><br>只限 <b>'+esc(SupabaseAuth.allowedDomain)+'</b> 學校帳號登入。');
+      setTimeout(() => SupabaseAuth.clearBlocked(), 5000);
+      return;
+    }
+    authBtn.classList.remove('domain-denied');
+    if (user){
+      hideSsoNotice();
+      authBtn.classList.add('logged-in');
+      authBtn.innerHTML = I.user + '<span style="font-size:.72rem">'+esc(user.email.split('@')[0])+'</span>';
+      authBtn.title = '登出 '+user.email;
+      if (window.SupabaseAPI) {
+        SupabaseAPI.getNickname().then(function(nick) {
+          if (nick && authBtn.classList.contains('logged-in'))
+            authBtn.innerHTML = I.user + '<span style="font-size:.72rem">'+esc(nick)+'</span>';
+        }).catch(function(){});
+      }
+    } else {
+      authBtn.classList.remove('logged-in');
+      authBtn.innerHTML = I.user;
+      authBtn.title = '登入 ('+SupabaseAuth.allowedDomain+')';
+    }
+  });
+}
+
+/* ============================== GLOBAL EVENTS ============================== */
+function bindGlobal(){
+  $('#btn-start').onclick = () => { startBGM(); playSfx('start_run', .42); showScreen('home'); };
+  $('#home-btn').onclick = () => {
+    const btn = $('#home-btn');
+    btn.classList.add('home-btn-flash');
+    setTimeout(() => btn.classList.remove('home-btn-flash'), 250);
+    playSound('click');
+    try { goHome('home'); } catch(e) { showError('HOME:'+e.message); try { showScreen('home'); } catch(e2){} }
+  };
+  $('#music-mute').onclick = toggleMute;
+  $('#music-next').onclick = nextTrack;
+  const _ma = $('#menu-adventure'); if(_ma) _ma.onclick = () => { playSfx('adventure', .42); openDomainSelect(); };
+  const _mr = $('#menu-run'); if(_mr) _mr.onclick = () => { playSfx('ball_run_start', .42); openBallRun(); };
+  const _md = $('#menu-dex'); if(_md) _md.onclick = () => { playSound('open'); showScreen('dex'); };
+  const _mn = $('#menu-notes'); if(_mn) _mn.onclick = () => { playSound('open'); showScreen('notes'); };
+  const _mrec = $('#menu-records'); if(_mrec) _mrec.onclick = () => { playSound('open'); showScreen('records'); };
+  ['menu-adventure','menu-run','menu-dex','menu-notes','menu-records'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('mouseenter', () => playSound('hover'));
+    el.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();} });
+  });
+  // dashboard摘要卡（新）
+  const _da = $('#dash-adv'); if(_da){
+    _da.addEventListener('click', ()=>{ playSfx('adventure', .42); openDomainSelect(); });
+    _da.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); _da.click(); }});
+    _da.addEventListener('mouseenter', ()=>playSound('hover'));
+    const _dac = $('#dash-adv-cta'); if(_dac) _dac.addEventListener('click', e=>{ e.stopPropagation(); playSfx('adventure', .42); openDomainSelect(); });
+  }
+  const _dr = $('#dash-run'); if(_dr){
+    _dr.addEventListener('click', ()=>{ playSfx('ball_run_start', .42); openBallRun(); });
+    _dr.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); _dr.click(); }});
+    _dr.addEventListener('mouseenter', ()=>playSound('hover'));
+    const _drc = $('#dash-run-cta'); if(_drc) _drc.addEventListener('click', e=>{ e.stopPropagation(); playSfx('ball_run_start', .42); openBallRun(); });
+  }
+  [['dash-mini-dex','dex'],['dash-mini-notes','notes'],['dash-mini-records','records']].forEach(([id, scr])=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.addEventListener('click', ()=>{ playSound('open'); showScreen(scr); });
+    el.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); }});
+    el.addEventListener('mouseenter', ()=>playSound('hover'));
+  });
+  /* bottom tab — mobile ≤860px */
+  $$('#bottom-tab .tab-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const tab = btn.dataset.tab;
+      if (currentScreen==='battle' || currentScreen==='race') return;
+      playSound('click');
+      if(navigator.vibrate) try{navigator.vibrate(8)}catch(e){}
+      if(tab==='home') showScreen('home');
+      else if(tab==='adventure'){ if(currentScreen!=='zone') openDomainSelect(); else playSound('click'); }
+      else if(tab==='run'){ playSfx('ball_run_start', .42); openBallRun(); }
+      else if(tab==='dex'){ showScreen('dex'); }
+      else if(tab==='records'){ showScreen('records'); }
+    });
+    btn.addEventListener('mouseenter',()=>playSound('hover'));
+  });
+  $('#btn-notes-back').onclick = () => { playSound('click'); renderNotesList(); };
+  $('#btn-zone-back').onclick = () => { playSound('click'); openDomainSelect(); };
+  $('#btn-domain-close').onclick = () => { playSound('click'); closeDomainSelect(); };
+  $('#modal-domain').addEventListener('click', e => { if (e.target.id === 'modal-domain') closeDomainSelect(); });
+  $('#btn-card-close').onclick = closeCardModal;
+  $('#modal-card').addEventListener('click', e => { if (e.target.id === 'modal-card') closeCardModal(); });
+  $('#btn-reset-save').onclick = () => {
+    if (confirm('確定要重置全部存檔嗎?此操作無法復原!\nReset ALL progress? This cannot be undone!')){
+      save = defaultSave(); persist(); playSound('click'); renderRecords(); renderHome();
+      alert('存檔已重置 Save cleared.');
+    }
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){
+      if ($('#modal-skill').style.display !== 'none'){ closeSkillSelect(); return; }
+      if ($('#modal-card').style.display !== 'none'){ closeCardModal(); return; }
+      if ($('#modal-tutorial').style.display !== 'none'){ const m=$('#modal-tutorial'); m.style.display='none'; document.body.classList.remove('modal-open'); return; }
+      if ($('#modal-route').style.display !== 'none'){ closeRouteSelect(); return; }
+      if ($('#modal-domain').style.display !== 'none'){ closeDomainSelect(); return; }
+      if (currentScreen === 'battle'){ openTutorial(null,true); return; }
+      if (currentScreen === 'race') return;
+      if (currentScreen !== 'title' && currentScreen !== 'home') goHome();
+      return;
+    }
+    /* H = 回到首頁(輸入文字時不觸發) */
+    if ((e.key === 'h' || e.key === 'H') && currentScreen !== 'battle' && currentScreen !== 'race' && currentScreen !== 'title'){
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
+      goHome();
+      return;
+    }
+    if (currentScreen === 'title' && e.key === 'Enter'){ $('#btn-start').click(); return; }
+    /* 1-5 quick tab switch (outside battle/race) */
+    if (currentScreen !== 'battle' && currentScreen !== 'race' && currentScreen !== 'title'){
+      const ae2 = document.activeElement;
+      if (!(ae2 && (ae2.tagName==='INPUT'||ae2.tagName==='TEXTAREA'))){
+        const tabKeys = { '1':'home','2':'adventure','3':'run','4':'dex','5':'records' };
+        if (tabKeys[e.key]){
+          const t = tabKeys[e.key];
+          if(t==='home') showScreen('home');
+          else if(t==='adventure') openDomainSelect();
+          else if(t==='run'){ playSfx('ball_run_start', .42); openBallRun(); }
+          else if(t==='dex') showScreen('dex');
+          else if(t==='records') showScreen('records');
+          return;
+        }
+      }
+    }
+    if (currentScreen === 'battle' && !BT.answered && !BT.over){
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= 4){
+        const btn = $$('#bt-options .quiz-option')[n-1];
+        if (btn) btn.click();
+      }
+    }
+    if (currentScreen === 'race' && !RUN_STATE.answered && !RUN_STATE.over && !RUN_STATE.busy){
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= 4){
+        const btn = $$('#run-options .quiz-option')[n-1];
+        if (btn) btn.click();
+      }
+    }
+  });
+  /* BGM unlock on first interaction — skip if clicking music toggle to avoid race */
+  document.addEventListener('click', function f(e){ if (e.target.closest('#music-mute') || e.target.closest('#music-next')) return; startBGM(); document.removeEventListener('click', f); }, {once:true});
+  document.addEventListener('keydown', function f(){ startBGM(); document.removeEventListener('keydown', f); }, {once:true});
+}
+
+/* ============================== INIT ============================== */
+bindGlobal();
+bindBattleButtons();
+bindRaceButtons();
+bindLeaderboard();
+initAuth();
+updateMusicBtn();
+spawnFloatingEqs();
+loadQuestionBank();
+showScreen('title');

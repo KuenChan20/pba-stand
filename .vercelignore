@@ -1,0 +1,17 @@
+# 不上傳至 Pages 部署的檔案（與 .gitignore 同步）
+gas/
+supabase/
+data/
+docs/
+tools/
+*.py
+__pycache__/
+*.bak*
+.DS_Store
+**/node_modules
+**/client_secret*.json
+client_secret*.json
+# 本地預覽 Demo（永不部署）
+demo/
+# icon master 原圖僅供本機產生各尺寸,不需部署
+img/icon/icon.png

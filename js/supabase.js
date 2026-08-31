@@ -1,0 +1,283 @@
+'use strict';
+/* ==========================================================================
+   PBA Supabase — Auth (Google SSO popup) + Score Store
+   部署時填入下方兩個值(從 Supabase Settings → API 複製)
+   ========================================================================== */
+(function () {
+  var T = (window.PBA_THEME && window.PBA_THEME.supabase) || {};
+  var SUPABASE_URL = T.url || '';
+  var SUPABASE_ANON_KEY = T.anonKey || '';
+  var ALLOWED_DOMAIN = T.allowedDomain || '';
+  var _isConfigured = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+  if (!_isConfigured) {
+    console.warn('Supabase not configured — skipping supabase.js');
+    return;
+  }
+
+  if (!window.supabase) {
+    console.warn('Supabase SDK not loaded — skipping supabase.js');
+    return;
+  }
+
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  /* ==================== SupabaseAuth ==================== */
+  var _user = null, _ready = false, _isBlocked = false, _listeners = [], _nicknameCache = {};
+
+  /* debug 日誌僅在網址帶 ?debug=1 時輸出,且永不記錄 token/session/email */
+  var _debug = /[?&]debug=1/.test(window.location.search);
+  function _log(msg, data) { if (_debug) console.log('[Supabase]', msg, data || ''); }
+  function _emit(user) {
+    _log('emit');
+    for (var i = 0; i < _listeners.length; i++) _listeners[i](user);
+  }
+
+  /* domain check */
+  function _checkDomain(user) {
+    if (!user || !user.email) return true;
+    if (user.email.slice(-ALLOWED_DOMAIN.length).toLowerCase() !== ALLOWED_DOMAIN) {
+      _log('domain blocked');
+      _isBlocked = true;
+      sb.auth.signOut().catch(function () {});
+      _emit(null);
+      return false;
+    }
+    _isBlocked = false;
+    return true;
+  }
+
+  sb.auth.onAuthStateChange(function (event, session) {
+    _log('authStateChange', event);
+    var u = session && session.user ? session.user : null;
+    if (u && !_checkDomain(u)) return;
+    _user = u;
+    _ready = true;
+    _emit(u);
+  });
+
+  /* init: restore session from localStorage / URL hash */
+  sb.auth.getSession().then(function (res) {
+    _log('getSession', res.data.session ? 'found' : 'none');
+    var s = res.data && res.data.session;
+    var u = s && s.user ? s.user : null;
+    if (u && !_checkDomain(u)) { _ready = true; return; }
+    _user = u;
+    _ready = true;
+    if (u) _emit(u);
+  }).catch(function (e) { _log('getSession error', e); _ready = true; });
+
+  window.SupabaseAuth = {
+    isConfigured: _isConfigured,
+    allowedDomain: ALLOWED_DOMAIN,
+    get user() { return _user; },
+    get ready() { return _ready; },
+    get isBlocked() { return _isBlocked; },
+
+    signInWithGoogle: function () {
+      _log('signInWithGoogle starting');
+      return sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin, queryParams: { access_type: 'offline', prompt: 'consent' } }
+      }).then(function (r) {
+        return { error: r.error ? String(r.error.message || r.error) : null };
+      }).catch(function (e) {
+        _log('signIn error', e);
+        return { error: String(e.message || e) };
+      });
+    },
+
+    signOut: function () {
+      _user = null;
+      sb.auth.signOut().catch(function () {});
+    },
+
+    onAuthChange: function (fn) {
+    _listeners.push(fn);
+    /* 若 session 已還原但 listener 較晚註冊 → 立刻回放目前狀態 */
+    if (_user) fn(_user);
+  },
+
+    clearBlocked: function () { _isBlocked = false; },
+  };
+
+  /* ==================== SupabaseAPI ==================== */
+  window.SupabaseAPI = {
+    isConfigured: _isConfigured,
+
+    recordQuizResult: function (scientistId, zone, score, total, rank, maxCombo, level) {
+      var u = _user;
+      if (!u) return;
+      var email = u.email || '';
+      var nickname = _nicknameCache[u.id] || email.split('@')[0];
+      sb.from('results').insert({
+        user_id: u.id,
+        email: email,
+        nickname: nickname,
+        scientist_id: String(scientistId || ''),
+        zone: Number(zone) || 0,
+        score: Number(score) || 0,
+        total: Number(total) || 0,
+        rank: String(rank || 'C'),
+        max_combo: Number(maxCombo) || 0,
+        level: Number(level) || 1,
+      }).then(function (res) {
+        if (res.error) console.warn('Supabase insert error:', res.error);
+      }).catch(function (e) {
+        console.warn('Supabase insert failed:', e);
+      });
+    },
+
+    recordRunResult: function (rank, score, total, maxCombo, level) {
+      var u = _user;
+      if (!u) return;
+      var email = u.email || '';
+      var nickname = _nicknameCache[u.id] || email.split('@')[0];
+      sb.from('results').insert({
+        user_id: u.id,
+        email: email,
+        nickname: nickname,
+        scientist_id: 'RUN',
+        zone: 0,
+        score: Number(score) || 0,
+        total: Number(total) || 0,
+        rank: String(rank || ''),
+        max_combo: Number(maxCombo) || 0,
+        level: Number(level) || 1,
+      }).then(function (res) {
+        if (res.error) console.warn('Supabase insert error:', res.error);
+      }).catch(function (e) {
+        console.warn('Supabase insert failed:', e);
+      });
+    },
+
+    leaderboardRun: function (limit) {
+      var maxRows = limit || 50;
+      return sb.from('results').select('email,nickname,score,rank').eq('scientist_id', 'RUN').limit(5000)
+        .then(function (res) {
+          if (res.error) return { ok: false, board: [], me: null };
+          var rows = res.data || [];
+          var agg = {};
+          for (var i = 0; i < rows.length; i++) {
+            var r = rows[i];
+            var email = String(r.email || '').toLowerCase();
+            if (!email) continue;
+            var a = agg[email] || (agg[email] = { email: email, nickname: '', score: 0, battles: 0, wins: 0, best: 99 });
+            if (r.nickname) a.nickname = r.nickname;
+            a.score += Number(r.score) || 0;
+            a.battles++;
+            if (String(r.rank) === '1') a.wins++;
+            var rk = parseInt(r.rank, 10);
+            if (rk >= 1 && rk < a.best) a.best = rk;
+          }
+          var sorted = Object.keys(agg).map(function (k) { return agg[k]; })
+            .sort(function (x, y) { return (y.wins - x.wins) || (y.score - x.score) || (x.best - y.best) || (x.battles - y.battles); });
+          var myEmail = (_user && _user.email) ? _user.email.toLowerCase() : null;
+          var board = [];
+          for (var si = 0; si < Math.min(sorted.length, maxRows); si++) {
+            var x = sorted[si];
+            var row = {
+              rank: si + 1,
+              name: x.nickname || _maskEmail(x.email),
+              em: _maskEmail(x.email),
+              score: x.score, battles: x.battles, wins: x.wins, best: x.best,
+            };
+            if (myEmail && x.email === myEmail) row.me = true;
+            board.push(row);
+          }
+          var me = null;
+          if (myEmail) {
+            for (var mj = 0; mj < sorted.length; mj++) {
+              if (sorted[mj].email === myEmail) {
+                me = { rank: mj + 1, score: sorted[mj].score, battles: sorted[mj].battles, wins: sorted[mj].wins };
+                break;
+              }
+            }
+          }
+          _log('leaderboardRun', board.length + ' rows');
+          return { ok: true, board: board, me: me };
+        }).catch(function (e) { _log('leaderboardRun error', e); return { ok: false, board: [], me: null }; });
+    },
+
+    getNickname: function () {
+      var u = _user;
+      if (!u) return Promise.resolve('');
+      var uid = u.id;
+      if (_nicknameCache[uid]) return Promise.resolve(_nicknameCache[uid]);
+      return sb.from('user_profiles').select('display_name').eq('user_id', uid).maybeSingle()
+        .then(function (res) {
+          var name = (res.data && res.data.display_name) || (u.email ? u.email.split('@')[0] : '');
+          _nicknameCache[uid] = name;
+          _log('getNickname', name);
+          return name;
+        }).catch(function () {
+          var fallback = u.email ? u.email.split('@')[0] : '';
+          _nicknameCache[uid] = fallback;
+          return fallback;
+        });
+    },
+
+    saveNickname: function (name) {
+      var u = _user;
+      if (!u) return;
+      var v = String(name || '').trim().slice(0, 12);
+      if (!v) return;
+      _nicknameCache[u.id] = v;
+      _log('saveNickname', v);
+      sb.from('user_profiles').upsert({ user_id: u.id, display_name: v }, { onConflict: 'user_id' })
+        .catch(function (e) { console.warn('Supabase nick save failed:', e); });
+    },
+
+    leaderboard: function (limit) {
+      var maxRows = limit || 50;
+      return sb.from('results').select('email,nickname,score,rank').neq('scientist_id', 'RUN').limit(5000)
+        .then(function (res) {
+          if (res.error) return { ok: false, board: [], me: null };
+          var rows = res.data || [];
+          var agg = {};
+          for (var i = 0; i < rows.length; i++) {
+            var r = rows[i];
+            var email = String(r.email || '').toLowerCase();
+            if (!email) continue;
+            var a = agg[email] || (agg[email] = { email: email, nickname: '', score: 0, battles: 0, s: 0 });
+            if (r.nickname) a.nickname = r.nickname;
+            a.score += Number(r.score) || 0;
+            a.battles++;
+            if (String(r.rank) === 'S') a.s++;
+          }
+          var sorted = Object.keys(agg).map(function (k) { return agg[k]; })
+            .sort(function (x, y) { return (y.score - x.score) || (y.s - x.s) || (x.battles - y.battles); });
+          var myEmail = (_user && _user.email) ? _user.email.toLowerCase() : null;
+          var board = [];
+          for (var si = 0; si < Math.min(sorted.length, maxRows); si++) {
+            var x = sorted[si];
+            var row = {
+              rank: si + 1,
+              name: x.nickname || _maskEmail(x.email),
+              em: _maskEmail(x.email),
+              score: x.score, battles: x.battles, s: x.s,
+            };
+            if (myEmail && x.email === myEmail) row.me = true;
+            board.push(row);
+          }
+          var me = null;
+          if (myEmail) {
+            for (var mj = 0; mj < sorted.length; mj++) {
+              if (sorted[mj].email === myEmail) {
+                me = { rank: mj + 1, score: sorted[mj].score, battles: sorted[mj].battles, s: sorted[mj].s };
+                break;
+              }
+            }
+          }
+          _log('leaderboard', board.length + ' rows');
+          return { ok: true, board: board, me: me };
+        }).catch(function (e) { _log('leaderboard error', e); return { ok: false, board: [], me: null }; });
+    },
+  };
+
+  function _maskEmail(email) {
+    var at = String(email || '').indexOf('@');
+    return at <= 0 ? '***' : email.charAt(0) + '***' + email.slice(at);
+  }
+
+})();
