@@ -25,6 +25,16 @@
   /* ==================== SupabaseAuth ==================== */
   var _user = null, _ready = false, _isBlocked = false, _listeners = [], _nicknameCache = {};
 
+  /* Google 傳來的顯示名稱(如 CHAN TAT MAN 1A 01)→ 自訂欄位 → email 前綴 */
+  function _googleName(u) {
+    if (!u) return '';
+    var md = u.user_metadata || {};
+    var n = md.full_name || md.name || md.display_name || '';
+    if (n) return String(n).trim().slice(0, 20);
+    var email = u.email || '';
+    return email ? email.split('@')[0] : '';
+  }
+
   /* debug 日誌僅在網址帶 ?debug=1 時輸出,且永不記錄 token/session/email */
   var _debug = /[?&]debug=1/.test(window.location.search);
   function _log(msg, data) { if (_debug) console.log('[Supabase]', msg, data || ''); }
@@ -109,7 +119,7 @@
       var u = _user;
       if (!u) return;
       var email = u.email || '';
-      var nickname = _nicknameCache[u.id] || email.split('@')[0];
+      var nickname = _nicknameCache[u.id] || _googleName(u);
       sb.from('results').insert({
         user_id: u.id,
         email: email,
@@ -132,7 +142,7 @@
       var u = _user;
       if (!u) return;
       var email = u.email || '';
-      var nickname = _nicknameCache[u.id] || email.split('@')[0];
+      var nickname = _nicknameCache[u.id] || _googleName(u);
       sb.from('results').insert({
         user_id: u.id,
         email: email,
@@ -153,7 +163,7 @@
 
     leaderboardRun: function (limit) {
       var maxRows = limit || 50;
-      return sb.from('results').select('email,nickname,score,rank').eq('scientist_id', 'RUN').limit(5000)
+      return sb.from('results').select('email,nickname,score,rank,created_at').eq('scientist_id', 'RUN').limit(5000)
         .then(function (res) {
           if (res.error) return { ok: false, board: [], me: null };
           var rows = res.data || [];
@@ -162,8 +172,9 @@
             var r = rows[i];
             var email = String(r.email || '').toLowerCase();
             if (!email) continue;
-            var a = agg[email] || (agg[email] = { email: email, nickname: '', score: 0, battles: 0, wins: 0, best: 99 });
-            if (r.nickname) a.nickname = r.nickname;
+            var a = agg[email] || (agg[email] = { email: email, nickname: '', score: 0, battles: 0, wins: 0, best: 99, ts: '' });
+            /* 暱稱取最新一列(舊 s2xxxxx 在下次上傳後自動變新名) */
+            if (r.nickname && String(r.created_at || '') >= a.ts) { a.nickname = r.nickname; a.ts = String(r.created_at || ''); }
             a.score += Number(r.score) || 0;
             a.battles++;
             if (String(r.rank) === '1') a.wins++;
@@ -206,12 +217,12 @@
       if (_nicknameCache[uid]) return Promise.resolve(_nicknameCache[uid]);
       return sb.from('user_profiles').select('display_name').eq('user_id', uid).maybeSingle()
         .then(function (res) {
-          var name = (res.data && res.data.display_name) || (u.email ? u.email.split('@')[0] : '');
+          var name = (res.data && res.data.display_name) || _googleName(u);
           _nicknameCache[uid] = name;
           _log('getNickname', name);
           return name;
         }).catch(function () {
-          var fallback = u.email ? u.email.split('@')[0] : '';
+          var fallback = _googleName(u);
           _nicknameCache[uid] = fallback;
           return fallback;
         });
@@ -220,7 +231,7 @@
     saveNickname: function (name) {
       var u = _user;
       if (!u) return;
-      var v = String(name || '').trim().slice(0, 12);
+      var v = String(name || '').trim().slice(0, 20);
       if (!v) return;
       _nicknameCache[u.id] = v;
       _log('saveNickname', v);
@@ -230,7 +241,7 @@
 
     leaderboard: function (limit) {
       var maxRows = limit || 50;
-      return sb.from('results').select('email,nickname,score,rank').neq('scientist_id', 'RUN').limit(5000)
+      return sb.from('results').select('email,nickname,score,rank,created_at').neq('scientist_id', 'RUN').limit(5000)
         .then(function (res) {
           if (res.error) return { ok: false, board: [], me: null };
           var rows = res.data || [];
@@ -239,8 +250,9 @@
             var r = rows[i];
             var email = String(r.email || '').toLowerCase();
             if (!email) continue;
-            var a = agg[email] || (agg[email] = { email: email, nickname: '', score: 0, battles: 0, s: 0 });
-            if (r.nickname) a.nickname = r.nickname;
+            var a = agg[email] || (agg[email] = { email: email, nickname: '', score: 0, battles: 0, s: 0, ts: '' });
+            /* 暱稱取最新一列(舊 s2xxxxx 在下次上傳後自動變新名) */
+            if (r.nickname && String(r.created_at || '') >= a.ts) { a.nickname = r.nickname; a.ts = String(r.created_at || ''); }
             a.score += Number(r.score) || 0;
             a.battles++;
             if (String(r.rank) === 'S') a.s++;

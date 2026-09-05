@@ -474,17 +474,19 @@ function skillTheHand(){
 }
 function skillTheWorld(){
   if (BT.answered || BT.twActive) return false;
-  /* The World — 停止計時 10 秒 */
+  /* The World — 停止計時 6 秒(暫停期間不計入 elapsed,恢復時補償) */
   BT.twActive = true;
-  BT.twPauseUntil = Date.now() + 10000;
+  BT.twPauseDur = 6000;
+  BT.twPauseUntil = Date.now() + BT.twPauseDur;
+  BT.twCompensated = false;
   $('#bt-question').classList.add('tw-protected');
   showSkillBadge('tw');
   return true;
 }
 function skillKingCrimson(){
   if (BT.answered || BT.kcActive) return false;
-  /* King Crimson — 時間刪除:計時器已過 8 秒,答對傷害 ×1.5 */
-  BT.qStart = Date.now() - 8000;
+  /* King Crimson — 時間刪除:已流逝 +8 秒(而非重設為 8 秒),答對傷害 ×1.5 */
+  BT.qStart -= 8000 / Math.max(1, BT.timeScale || 1);
   BT.kcActive = true;
   $('#bt-question').classList.add('kc-active');
   showSkillBadge('kc');
@@ -531,7 +533,7 @@ function skillBiteTheDust(){
   BT.answeredCount = snap.answeredCount;
   BT.correctCount = snap.correctCount;
   BT.snapshot = null;
-  BT.answered = false; BT.twActive = false; BT.twPauseUntil = 0; BT.kcActive = false;
+  BT.answered = false; BT.twActive = false; BT.twPauseUntil = 0; BT.twPauseDur = 0; BT.twCompensated = true; BT.kcActive = false;
   clearTimeout(BT.nextTimer);
   BT.nextTimer = null;
   $('#bt-question').classList.remove('tw-protected','kc-active');
@@ -1139,7 +1141,7 @@ const BT = {
   kcActive:false, mihActive:false, timeScale:1,
   enemyHP:0, enemyMax:0, playerHP:0, playerMax:0,
   q:0, combo:0, maxCombo:0, wrong:0, answered:false, results:[], over:false,
-  qStart:0, twPauseUntil:0, timerInterval:null, answeredCount:0, correctCount:0,
+  qStart:0, twPauseUntil:0, twPauseDur:0, twCompensated:true, timerInterval:null, answeredCount:0, correctCount:0,
   topicId:null,
 };
 function zoneIdx(zid){ return PATH.indexOf(zid); }
@@ -1160,6 +1162,7 @@ function startBattle(sid, skills, topicId){
   BT.skills = skills || [];
   BT.skillUsed = {};
   BT.twActive = false;
+  BT.twPauseUntil = 0; BT.twPauseDur = 0; BT.twCompensated = true;
   BT.kcActive = false;
   BT.mihActive = false;
   BT.timeScale = 1;
@@ -1263,6 +1266,11 @@ function startTimer(){
       BT.timerInterval = requestAnimationFrame(frame);
       return;
     }
+    /* 暫停剛結束:把暫停时长補回 qStart,暫停不計入 elapsed */
+    if (BT.twActive && !BT.twCompensated && BT.twPauseDur > 0){
+      BT.qStart += BT.twPauseDur;
+      BT.twCompensated = true;
+    }
     text.classList.remove('tw-paused');
     const elapsed = (Date.now() - BT.qStart) / 1000 * BT.timeScale;
     const remaining = Math.max(0, QUESTION_TIME - elapsed);
@@ -1288,6 +1296,10 @@ function stopTimer(){
   if (BT.timerInterval) { cancelAnimationFrame(BT.timerInterval); BT.timerInterval = null; }
 }
 function elapsedTime(){
+  /* 暫停期間作答:只計暫停前已流逝,不含暫停已過部分 */
+  if (BT.twActive && BT.twPauseDur > 0 && BT.twPauseUntil > Date.now() && !BT.twCompensated){
+    return Math.max(0, (BT.twPauseUntil - BT.twPauseDur - BT.qStart) / 1000 * BT.timeScale);
+  }
   return (Date.now() - BT.qStart) / 1000 * BT.timeScale;
 }
 
@@ -1308,7 +1320,7 @@ function onTimeout(){
   updateHPBars();
   flashScreen('#e74c3c');
   BT.kcActive = false;
-  BT.twPauseUntil = 0;
+  BT.twPauseUntil = 0; BT.twPauseDur = 0; BT.twCompensated = true;
   $('#bt-question').classList.remove('tw-protected','kc-active');
   if (!BT.mihActive) clearSkillBadge();
   persist();
@@ -1365,7 +1377,7 @@ function answer(i){
   let correct = i === q.answer;
   /* The World — 解除計時停止,下一題計時不受影響 */
   BT.twActive = false;
-  BT.twPauseUntil = 0;
+  BT.twPauseUntil = 0; BT.twPauseDur = 0; BT.twCompensated = true;
   BT.results[BT.answeredCount] = correct;
   BT.answeredCount++;
   if (correct) BT.correctCount++;
@@ -1677,10 +1689,46 @@ function endBattle(win, reason){
   for (let k=0;k<6;k++) setTimeout(() => spawnMenace(Math.random()*80+10, Math.random()*50+10, 2.4), k*140);
 }
 
+/* ================= CONFIRM MODAL (styled, replaces native confirm/alert) ================= */
+let _confirmResolve = null;
+function showConfirm(o){
+  const m = $('#modal-confirm');
+  if (!m) return Promise.resolve(true);
+  const title = $('#confirm-title'), msg = $('#confirm-msg');
+  const ok = $('#btn-confirm-ok'), cancel = $('#btn-confirm-cancel');
+  title.textContent = (o && o.title) || '確認 CONFIRM';
+  msg.textContent = (o && o.msg) || '';
+  ok.textContent = (o && o.okText) || '確定 OK';
+  const showCancel = !o || o.showCancel !== false;
+  cancel.textContent = (o && o.cancelText) || '取消 CANCEL';
+  cancel.style.display = showCancel ? '' : 'none';
+  m.style.display = 'flex';
+  document.body.classList.add('modal-open');
+  if (showCancel) setTimeout(() => { try { cancel.focus(); } catch(e){} }, 50);
+  else setTimeout(() => { try { ok.focus(); } catch(e){} }, 50);
+  return new Promise(res => { _confirmResolve = res; });
+}
+function hideConfirm(v){
+  const m = $('#modal-confirm');
+  if (m) m.style.display = 'none';
+  document.body.classList.remove('modal-open');
+  const r = _confirmResolve; _confirmResolve = null;
+  if (r) r(!!v);
+}
+function bindConfirmModal(){
+  const m = $('#modal-confirm');
+  if (!m || m.dataset.bound) return;
+  m.dataset.bound = '1';
+  $('#btn-confirm-ok').onclick = () => { playSound('click'); hideConfirm(true); };
+  $('#btn-confirm-cancel').onclick = () => { playSound('click'); hideConfirm(false); };
+  m.addEventListener('click', e => { if (e.target.id === 'modal-confirm') hideConfirm(false); });
+}
+
 /* retreat / retry wiring */
 function bindBattleButtons(){
-  $('#btn-retreat').onclick = () => {
-    if (!confirm('確定要撤退嗎？本次戰鬥進度將不會保存。\nAre you sure you want to retreat? Progress will not be saved.')) return;
+  $('#btn-retreat').onclick = async () => {
+    const ok = await showConfirm({ title: '撤退 RETREAT', msg: '確定要撤退嗎?本次戰鬥進度將不會保存。\nAre you sure you want to retreat? Progress will not be saved.', okText: '撤退 RETREAT' });
+    if (!ok) return;
     stopTimer();
     playSfx('retreat', .5); retreatFX(); BT.over = true; clearInterval(menaceTimer); setTimeout(() => openZone(BT.s.zone), 600);
   };
@@ -2208,8 +2256,9 @@ function bindRaceButtons(){
   if (mr) mr.addEventListener('click', e => { if (e.target.id === 'modal-route') closeRouteSelect(); });
   const brc = document.getElementById('btn-route-close');
   if (brc) brc.onclick = () => { playSound('click'); closeRouteSelect(); };
-  $('#btn-run-retreat').onclick = () => {
-    if (!confirm('確定要放棄此賽事嗎？進度將不會保存。\nAre you sure you want to drop out? Progress will not be saved.')) return;
+  $('#btn-run-retreat').onclick = async () => {
+    const ok = await showConfirm({ title: '放棄退出 DROP OUT', msg: '確定要放棄此賽事嗎?進度將不會保存。\nAre you sure you want to drop out? Progress will not be saved.', okText: '放棄 DROP OUT' });
+    if (!ok) return;
     playSfx('retreat', .5); retreatFX();
     setTimeout(() => goHome('home', 'retreat'), 600);
   };
@@ -2372,7 +2421,8 @@ async function renderLeaderboard(){
   /* 狀態二/三:已設定(未登入 / 已登入) */
   const su = (window.SupabaseAuth && SupabaseAuth.isConfigured && SupabaseAuth.user);
   const u = su ? su.email : null;
-  var sbNick = u ? u.split('@')[0] : '';
+  var sbNick = '';
+  if (u && su){ var _md = su.user_metadata || {}; sbNick = String(_md.full_name || _md.name || '').trim().slice(0, 20) || u.split('@')[0]; }
   if (su && window.SupabaseAPI) {
     try { sbNick = await SupabaseAPI.getNickname(); } catch (e) {}
   }
@@ -2428,7 +2478,7 @@ function bindLeaderboard(){
     const rawName = $('#nick-input').value;
     var v = '';
     if (window.SupabaseAuth && SupabaseAuth.isConfigured && SupabaseAuth.user && window.SupabaseAPI){
-      var sbName = String(rawName || '').trim().slice(0, 12);
+      var sbName = String(rawName || '').trim().slice(0, 20);
       if (sbName){ SupabaseAPI.saveNickname(sbName); v = sbName; }
     }
     if (v){ $('#nick-saved').textContent = '已儲存 ✓ 之後上傳的成績將使用「'+esc(v)+'」'; playSound('click'); }
@@ -2538,7 +2588,12 @@ function initSupabaseAuth(){
   });
 
   authBtn.onclick = async () => {
-    if (SupabaseAuth.user){ SupabaseAuth.signOut(); return; }
+    if (SupabaseAuth.user){
+      const em = SupabaseAuth.user.email || '';
+      const ok = await showConfirm({ title: '登出 LOGOUT', msg: '確定要登出嗎?\nSigned in as ' + em, okText: '登出 LOGOUT' });
+      if (ok) SupabaseAuth.signOut();
+      return;
+    }
     const r = await SupabaseAuth.signInWithGoogle();
     if (r && r.error && r.error !== 'SSO_REDIRECT_FILE' && r.error !== 'Not configured'){
       showSsoNotice('<b>登入失敗 Sign-in failed</b><br>'+esc(String(r.error))+
@@ -2561,7 +2616,9 @@ function initSupabaseAuth(){
     if (user){
       hideSsoNotice();
       authBtn.classList.add('logged-in');
-      authBtn.innerHTML = I.user + '<span style="font-size:.72rem">'+esc(user.email.split('@')[0])+'</span>';
+      var _amd = user.user_metadata || {};
+      var _anm = String(_amd.full_name || _amd.name || '').trim().slice(0, 20) || user.email.split('@')[0];
+      authBtn.innerHTML = I.user + '<span style="font-size:.72rem">'+esc(_anm)+'</span>';
       authBtn.title = '登出 '+user.email;
       if (window.SupabaseAPI) {
         SupabaseAPI.getNickname().then(function(nick) {
@@ -2579,6 +2636,7 @@ function initSupabaseAuth(){
 
 /* ============================== GLOBAL EVENTS ============================== */
 function bindGlobal(){
+  bindConfirmModal();
   $('#btn-start').onclick = () => { startBGM(); playSfx('start_run', .42); showScreen('home'); };
   $('#home-btn').onclick = () => {
     const btn = $('#home-btn');
@@ -2641,14 +2699,16 @@ function bindGlobal(){
   $('#modal-domain').addEventListener('click', e => { if (e.target.id === 'modal-domain') closeDomainSelect(); });
   $('#btn-card-close').onclick = closeCardModal;
   $('#modal-card').addEventListener('click', e => { if (e.target.id === 'modal-card') closeCardModal(); });
-  $('#btn-reset-save').onclick = () => {
-    if (confirm('確定要重置全部存檔嗎?此操作無法復原!\nReset ALL progress? This cannot be undone!')){
+  $('#btn-reset-save').onclick = async () => {
+    const ok = await showConfirm({ title: '重置存檔 RESET SAVE', msg: '確定要重置全部存檔嗎?此操作無法復原!\nReset ALL progress? This cannot be undone!', okText: '重置 RESET' });
+    if (ok){
       save = defaultSave(); persist(); playSound('click'); renderRecords(); renderHome();
-      alert('存檔已重置 Save cleared.');
+      await showConfirm({ title: '存檔已重置 SAVE CLEARED', msg: '全部進度已清除。\nAll progress has been cleared.', okText: '知道了 GOT IT', showCancel: false });
     }
   };
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape'){
+      if ($('#modal-confirm').style.display !== 'none'){ hideConfirm(false); return; }
       if ($('#modal-skill').style.display !== 'none'){ closeSkillSelect(); return; }
       if ($('#modal-card').style.display !== 'none'){ closeCardModal(); return; }
       if ($('#modal-tutorial').style.display !== 'none'){ const m=$('#modal-tutorial'); m.style.display='none'; document.body.classList.remove('modal-open'); return; }

@@ -23,7 +23,7 @@
 <link rel="preload" href="img/topic_1_heat_gases.webp" as="image">
 <link rel="preload" href="img/topic_2_force_motion.webp" as="image">
 <link rel="preload" href="img/2B_newton_motion.webp" as="image">
-<link rel="stylesheet" href="css/style.css?v=41">
+<link rel="stylesheet" href="css/style.css?v=42">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -403,7 +403,7 @@
       </div>
       <div id="nick-editor" style="display:none">
         <label for="nick-input">排行榜暱稱 NICKNAME</label>
-        <input id="nick-input" maxlength="12" placeholder="輸入暱稱…">
+        <input id="nick-input" maxlength="20" placeholder="輸入暱稱…">
         <button id="btn-nick-save" class="lb-refresh">儲存 SAVE</button>
         <span id="nick-saved" class="nick-saved"></span>
       </div>
@@ -506,6 +506,18 @@
   </div>
 </div>
 
+<!-- ======================= CONFIRM MODAL ======================= -->
+<div id="modal-confirm" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal-content confirm-modal">
+    <h3 class="skill-modal-title" id="confirm-title"></h3>
+    <p class="skill-modal-sub" id="confirm-msg"></p>
+    <div class="skill-modal-actions" style="margin-top:1.2rem">
+      <button class="big-cta small alt" id="btn-confirm-cancel">取消 CANCEL</button>
+      <button class="big-cta small" id="btn-confirm-ok">確定 OK</button>
+    </div>
+  </div>
+</div>
+
 <!-- ======================= ZONE CLEAR OVERLAY ======================= -->
 <div class="battle-overlay" id="overlay-zone-clear" style="display:none">
   <div class="ko-text gold" style="font-size:clamp(3rem,12vw,6rem)">DOMAIN<br>CONQUERED</div>
@@ -550,8 +562,8 @@
 </script>
 <!-- Supabase 主力認證 + 成績儲存 + 排行榜 (本地 vendored) -->
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
-<script src="js/supabase.js?v=9"></script>
+<script src="js/supabase.js?v=10"></script>
 <script src="js/gas-sync.js?v=8"></script>
-<script src="js/app.js?v=45"></script>
+<script src="js/app.js?v=46"></script>
 </body>
 </html>
