@@ -536,6 +536,11 @@ img{user-select:none;-webkit-user-drag:none}
 .confirm-modal{max-width:440px;text-align:center}
 .confirm-modal .skill-modal-sub{white-space:pre-line;margin-top:.6rem}
 
+/* ================= TEACHER ADMIN ================= */
+.admin-sub{font-family:'Cinzel','Noto Serif TC',serif;font-size:.78rem;font-weight:700;letter-spacing:2px;color:var(--gold);margin:1.2rem 0 .5rem}
+.admin-sub:first-of-type{margin-top:.4rem}
+#admin-section .lb-table td{font-size:.82rem}
+
 /* ================= SKILL FULLSCREEN FX ================= */
 .skill-fx-overlay{position:fixed;bottom:2rem;z-index:48;pointer-events:none;display:flex;align-items:center;gap:.6rem;max-width:min(480px,80vw);text-align:left;animation:skillFxIn 2.4s cubic-bezier(.2,1.4,.4,1) forwards}
 .skill-fx-overlay.left{left:.6rem;flex-direction:row}

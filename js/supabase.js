@@ -8,6 +8,7 @@
   var SUPABASE_URL = T.url || '';
   var SUPABASE_ANON_KEY = T.anonKey || '';
   var ALLOWED_DOMAIN = T.allowedDomain || '';
+  var TEACHERS = (T.teachers || []).map(function (e) { return String(e).toLowerCase(); });
   var _isConfigured = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 
   if (!_isConfigured) {
@@ -83,6 +84,10 @@
     get user() { return _user; },
     get ready() { return _ready; },
     get isBlocked() { return _isBlocked; },
+    isTeacher: function (email) {
+      var e = String(email || (_user && _user.email) || '').toLowerCase();
+      return e && TEACHERS.indexOf(e) >= 0;
+    },
 
     signInWithGoogle: function () {
       _log('signInWithGoogle starting');
@@ -159,6 +164,40 @@
       }).catch(function (e) {
         console.warn('Supabase insert failed:', e);
       });
+    },
+
+    recordAttempt: function (scientistId, questionId, correct, elapsedSec) {
+      var u = _user;
+      if (!u) return;
+      sb.from('question_attempts').insert({
+        user_id: u.id,
+        email: u.email || '',
+        scientist_id: String(scientistId || ''),
+        question_id: String(questionId || ''),
+        correct: !!correct,
+        elapsed: Math.round(Number(elapsedSec) || 0),
+      }).then(function (res) {
+        if (res.error) console.warn('Supabase attempt error:', res.error);
+      }).catch(function (e) {
+        console.warn('Supabase attempt failed:', e);
+      });
+    },
+
+    /* 教師後台:逐題作答(最新5000筆)+ 成績明細(最新5000筆) */
+    adminAttempts: function () {
+      return sb.from('question_attempts').select('email,scientist_id,question_id,correct,created_at').order('created_at', { ascending: false }).limit(5000)
+        .then(function (res) {
+          if (res.error) return { ok: false, rows: [] };
+          return { ok: true, rows: res.data || [] };
+        }).catch(function () { return { ok: false, rows: [] }; });
+    },
+
+    adminResults: function () {
+      return sb.from('results').select('email,nickname,scientist_id,score,rank,created_at').order('created_at', { ascending: false }).limit(5000)
+        .then(function (res) {
+          if (res.error) return { ok: false, rows: [] };
+          return { ok: true, rows: res.data || [] };
+        }).catch(function () { return { ok: false, rows: [] }; });
     },
 
     leaderboardRun: function (limit) {

@@ -34,13 +34,14 @@ const GasSync = (function () {
         const opts = [row.c[2]&&row.c[2].v, row.c[3]&&row.c[3].v, row.c[4]&&row.c[4].v, row.c[5]&&row.c[5].v];
         const ans = row.c[6] && row.c[6].v;
         const topic = row.c[7] && row.c[7].v;
+        const qid = row.c[8] && row.c[8].v;
         if (opts.some(o => !o) || ans == null) continue;
         const as = String(ans).trim().toUpperCase();
         let ansIdx = 'ABCD'.indexOf(as);
         if (ansIdx < 0) { const n = parseInt(as, 10); ansIdx = (n >= 1 && n <= 4) ? n - 1 : -1; }
         if (ansIdx < 0) continue;
         if (!bank[sid]) bank[sid] = [];
-        bank[sid].push({ q: String(q), opts: opts.map(String), answer: ansIdx, topic: topic ? String(topic).trim() : '' });
+        bank[sid].push({ q: String(q), opts: opts.map(String), answer: ansIdx, topic: topic ? String(topic).trim() : '', qid: qid ? String(qid).trim() : '' });
       }
       return Object.keys(bank).length ? bank : null;
     }).catch(() => null);

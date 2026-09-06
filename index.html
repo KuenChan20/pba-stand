@@ -23,7 +23,7 @@
 <link rel="preload" href="img/topic_1_heat_gases.webp" as="image">
 <link rel="preload" href="img/topic_2_force_motion.webp" as="image">
 <link rel="preload" href="img/2B_newton_motion.webp" as="image">
-<link rel="stylesheet" href="css/style.css?v=42">
+<link rel="stylesheet" href="css/style.css?v=43">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -388,6 +388,35 @@
     <p class="screen-sub">你的每一場對決都會留下紀錄。先完成首戰，建立第一筆戰績。</p>
     <div class="records-stats panel" id="records-stats"></div>
 
+    <div class="lb-section" id="admin-section" style="display:none">
+      <div class="lb-header">
+        <h3 class="lb-title">TEACHER ADMIN<span class="lb-title-zh">教師後台</span></h3>
+        <button id="btn-admin-refresh" class="lb-refresh">重新整理 REFRESH</button>
+      </div>
+      <div id="admin-status" class="lb-status"></div>
+      <h4 class="admin-sub">錯題榜 WRONG QUESTIONS</h4>
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead><tr><th>題號 QID</th><th>科學家 SCIENTIST</th><th>作答</th><th>答錯</th><th>錯率</th></tr></thead>
+          <tbody id="admin-wrong-tbody"></tbody>
+        </table>
+      </div>
+      <h4 class="admin-sub">學生活躍 ACTIVITY</h4>
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead><tr><th>學生 STUDENT</th><th>最近活躍 LAST</th><th>近7日場次 7D</th><th>總場次 TOTAL</th></tr></thead>
+          <tbody id="admin-active-tbody"></tbody>
+        </table>
+      </div>
+      <h4 class="admin-sub">學生進度 PROGRESS</h4>
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead><tr><th>學生 STUDENT</th><th>出戰</th><th>S 評價</th><th>科學家覆蓋 COVERAGE</th></tr></thead>
+          <tbody id="admin-prog-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="lb-section" id="lb-section" style="display:none">
       <div class="lb-header">
         <h3 class="lb-title">LEADERBOARD<span class="lb-title-zh">排行榜</span></h3>
@@ -543,7 +572,7 @@
 <!-- ======================= SSO NOTICE ======================= -->
 <div id="sso-notice" style="display:none" role="alert"></div>
 
-<script src="js/theme.js?v=15"></script>
+<script src="js/theme.js?v=16"></script>
 <script>
 /* 從 theme.js 注入動態 UI 文字 */
 (function(){
@@ -562,8 +591,8 @@
 </script>
 <!-- Supabase 主力認證 + 成績儲存 + 排行榜 (本地 vendored) -->
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
-<script src="js/supabase.js?v=10"></script>
-<script src="js/gas-sync.js?v=8"></script>
-<script src="js/app.js?v=46"></script>
+<script src="js/supabase.js?v=11"></script>
+<script src="js/gas-sync.js?v=9"></script>
+<script src="js/app.js?v=47"></script>
 </body>
 </html>

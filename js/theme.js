@@ -15,7 +15,8 @@ window.PBA_THEME = {
   "supabase": {
     "url": "https://rfmzuojgofcmjbestzfn.supabase.co",
     "anonKey": "sb_publishable_tCcDx4x2Dhl98GXb_o4iZg_LyvHi8Es",
-    "allowedDomain": "@lstyoungkhl.edu.hk"
+    "allowedDomain": "@lstyoungkhl.edu.hk",
+    "teachers": ["tkchan@lstyoungkhl.edu.hk"]
   },
   "sheets": {
     "sheetId": "1xAeTNrN10WW8yKIIcy-Lv7PEHvBwYRyQtD75jaRtw2w",

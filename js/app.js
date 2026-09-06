@@ -1074,6 +1074,13 @@ document.addEventListener('click', (e) => {
 
 /* ============================== QUESTION BANK (cloud + local) ============================== */
 let QUESTION_BANK = {};
+/* 無題號時的後備 key:按題目文字 hash,同一題目穩定對應同一 key */
+function _qidFallback(sid, text){
+  let h = 5381;
+  const s = String(sid || '') + '|' + String(text || '');
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return 'T:' + sid + ':' + (h >>> 0).toString(36);
+}
 function normalizeCloudBank(bank){
   const out = {};
   if (!bank) return out;
@@ -1085,6 +1092,7 @@ function normalizeCloudBank(bank){
       options: (x.opts || []).map(o => ({ en: String(o || ''), zh: '' })),
       answer: Number(x.answer),
       topic: String(x.topic || ''),
+      qid: String(x.qid || '').trim() || _qidFallback(sid, x.q),
     })).filter(x => x.q.en && x.options.length === 4 &&
                     x.options.every(o => o.en) && x.answer >= 0 && x.answer < 4);
     if (qs.length) out[sid] = qs;
@@ -1120,6 +1128,10 @@ function battleQuestions(s, topicId){
   for (let i = arr.length - 1; i > 0; i--){           /* Fisher–Yates */
     const j = Math.floor(Math.random() * (i + 1));
     const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  /* 內建題無 qid:補後備 key,教師後台仍可聚合 */
+  for (const q of arr){
+    if (q && !q.qid) q.qid = _qidFallback(s.id, q.q && (q.q.en || q.q));
   }
   return arr;
 }
@@ -1316,6 +1328,9 @@ function onTimeout(){
   $('#bt-verdict').textContent = 'TIME UP — 時間到! 扣 15 HP';
   $('#bt-verdict').classList.add('bad');
     playSfx('single_ora', .4);
+  if (window.SupabaseAPI && SupabaseAPI.recordAttempt){
+    try { SupabaseAPI.recordAttempt(s.id, q.qid || '', false, QUESTION_TIME); } catch (e) {}
+  }
   BT.playerHP = Math.max(0, BT.playerHP - 15);
   updateHPBars();
   flashScreen('#e74c3c');
@@ -1375,6 +1390,10 @@ function answer(i){
                   answeredCount: BT.answeredCount, correctCount: BT.correctCount };
   const s = BT.s, q = BT.questions[BT.q];
   let correct = i === q.answer;
+  /* 教師後台逐題記錄(fire-and-forget,失敗不擋遊戲) */
+  if (window.SupabaseAPI && SupabaseAPI.recordAttempt){
+    try { SupabaseAPI.recordAttempt(s.id, q.qid || '', correct, elapsedTime()); } catch (e) {}
+  }
   /* The World — 解除計時停止,下一題計時不受影響 */
   BT.twActive = false;
   BT.twPauseUntil = 0; BT.twPauseDur = 0; BT.twCompensated = true;
@@ -2472,6 +2491,8 @@ async function renderLeaderboard(){
 }
 function bindLeaderboard(){
   $('#btn-lb-refresh').onclick = () => { playSound('click'); renderLeaderboard(); };
+  const adm = $('#btn-admin-refresh');
+  if (adm) adm.onclick = () => { playSound('click'); renderAdmin(); };
   const lbRun = $('#btn-lb-run-refresh');
   if (lbRun) lbRun.onclick = () => { playSound('click'); renderLeaderboardRun(); };
   $('#btn-nick-save').onclick = () => {
@@ -2521,6 +2542,87 @@ async function renderLeaderboardRun(){
   }
 }
 
+/* ============================== TEACHER ADMIN ============================== */
+function _adminSciName(sid){
+  const s = scientists.find(x => x.id === sid);
+  return s ? (s.englishName + ' ' + s.chineseName) : sid;
+}
+function _adminQText(sid, qid){
+  const pool = QUESTION_BANK[sid] || [];
+  for (const q of pool){
+    if (q.qid === qid){
+      const t = (q.q && (q.q.en || q.q)) || '';
+      return t.length > 60 ? t.slice(0, 60) + '…' : t;
+    }
+  }
+  return '';
+}
+function _adminDay(ts){
+  const d = new Date(ts);
+  if (isNaN(d)) return '—';
+  return (d.getMonth() + 1) + '/' + d.getDate();
+}
+async function renderAdmin(){
+  const sec = $('#admin-section');
+  if (!sec) return;
+  const teacher = window.SupabaseAuth && SupabaseAuth.isConfigured && SupabaseAuth.user && SupabaseAuth.isTeacher();
+  sec.style.display = teacher ? '' : 'none';
+  if (!teacher) return;
+  const status = $('#admin-status');
+  status.textContent = '載入中 LOADING…';
+  try {
+    const [a, r] = await Promise.all([SupabaseAPI.adminAttempts(), SupabaseAPI.adminResults()]);
+    if (!a.ok || !r.ok) throw new Error('failed');
+    /* --- 錯題榜:按 question_id 聚合,錯率高者先 --- */
+    const qagg = {};
+    for (const row of a.rows){
+      const key = (row.scientist_id || '?') + '|' + (row.question_id || '?');
+      const e = qagg[key] || (qagg[key] = { sid: row.scientist_id || '?', qid: row.question_id || '?', n: 0, w: 0 });
+      e.n++;
+      if (!row.correct) e.w++;
+    }
+    const qlist = Object.keys(qagg).map(k => qagg[k])
+      .sort((x, y) => (y.w / Math.max(1, y.n) - x.w / Math.max(1, x.n)) || (y.n - x.n))
+      .slice(0, 30);
+    $('#admin-wrong-tbody').innerHTML = qlist.length ? qlist.map(e => {
+      const rate = Math.round(e.w / Math.max(1, e.n) * 100);
+      const txt = _adminQText(e.sid, e.qid);
+      return '<tr><td title="' + esc(txt) + '">' + esc(e.qid) + '</td><td>' + esc(_adminSciName(e.sid)) + '</td>' +
+        '<td>' + e.n + '</td><td>' + e.w + '</td><td class="lb-score">' + rate + '%</td></tr>';
+    }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-dim)">暫無逐題數據 — 更新上線後的新對戰才會記錄</td></tr>';
+    /* --- 活躍 + 進度:按 email 聚合 results --- */
+    const now = Date.now(), week = 7 * 86400000;
+    const pagg = {};
+    for (const row of r.rows){
+      const email = String(row.email || '').toLowerCase();
+      if (!email) continue;
+      const e = pagg[email] || (pagg[email] = { name: row.nickname || '', last: 0, total: 0, w7: 0, battles: 0, s: 0, sids: {} });
+      if (row.nickname) e.name = row.nickname;
+      const t = new Date(row.created_at).getTime() || 0;
+      if (t > e.last) e.last = t;
+      e.total++;
+      if (now - t < week) e.w7++;
+      if (row.scientist_id !== 'RUN'){
+        e.battles++;
+        if (String(row.rank) === 'S') e.s++;
+        if (row.scientist_id) e.sids[row.scientist_id] = 1;
+      }
+    }
+    const plist = Object.keys(pagg).map(k => Object.assign({ email: k }, pagg[k]));
+    const byActive = plist.slice().sort((x, y) => y.last - x.last);
+    $('#admin-active-tbody').innerHTML = byActive.length ? byActive.slice(0, 60).map(e =>
+      '<tr><td>' + esc(e.name || _lbMask(e.email)) + '</td><td>' + _adminDay(e.last) + '</td><td>' + e.w7 + '</td><td>' + e.total + '</td></tr>'
+    ).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--text-dim)">暫無數據</td></tr>';
+    const byProg = plist.slice().sort((x, y) => (y.battles - x.battles) || (y.s - x.s));
+    $('#admin-prog-tbody').innerHTML = byProg.length ? byProg.slice(0, 60).map(e =>
+      '<tr><td>' + esc(e.name || _lbMask(e.email)) + '</td><td>' + e.battles + '</td><td>' + e.s + '</td><td>' + Object.keys(e.sids).length + ' / ' + scientists.length + '</td></tr>'
+    ).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--text-dim)">暫無數據</td></tr>';
+    status.textContent = '';
+  } catch (e) {
+    status.textContent = '後台數據暫時無法載入,稍後再試。';
+  }
+}
+
 /* ============================== RECORDS ============================== */
 function renderRecords(){
   const winRate = save.battles ? Math.round(save.wins/save.battles*100) : 0;
@@ -2539,6 +2641,7 @@ function renderRecords(){
   }).join('');
   renderLeaderboard();
   renderLeaderboardRun();
+  renderAdmin();
 }
 
 /* ============================== SUPABASE AUTH (kept) ============================== */
