@@ -34,7 +34,8 @@
 
 1. Supabase Dashboard → **SQL Editor** → New query。
 2. 貼上 `supabase/migration_v2.sql` 全部內容 → Run。
-3. 左欄 Table Editor 確認 `results` 與 `user_profiles` 兩張表已建立。
+3. 再貼上 `supabase/migration_v3.sql` 全部內容 → Run（教師後台逐題表；內容見 `docs/ARCHITECTURE.md` 附錄）。
+4. 左欄 Table Editor 確認 `results`、`user_profiles`、`question_attempts` 三張表已建立。
 
 > 若日後執行 `supabase/cleanup_unused.sql` 清理舊版殘留（含指向已刪除 `student_profiles` 表的 auth trigger），可避免新使用者註冊失敗。
 
@@ -53,6 +54,7 @@ supabase: {
   url: '...',            // ← 步驟 1-5 的 Project URL
   anonKey: '...',        // ← 步驟 1-5 的 anon key
   allowedDomain: '@lstyoungkhl.edu.hk',
+  teachers: ['tkchan@lstyoungkhl.edu.hk'],  // ← 教師後台可見名單(小寫 email)
 },
 sheets: {
   sheetId: '...',        // ← 步驟 3 的試算表 ID（questions 分頁）
@@ -111,12 +113,14 @@ sheets: {
 
 ### 欄位格式（第一列為標題，勿刪）
 
-| scientist_id | question | opt_a | opt_b | opt_c | opt_d | answer |
-|---|---|---|---|---|---|---|
-| 1A | Which ... ? | option | option | option | option | B |
+| scientist_id | question | opt_a | opt_b | opt_c | opt_d | answer | topic | question_id |
+|---|---|---|---|---|---|---|---|---|
+| 1A | Which ... ? | option | option | option | option | B | 1A-1 | 1A-q1 |
 
 - `scientist_id`：關卡代號（見下表）
 - `answer`：正解選項，填 **A / B / C / D**（或 1–4）
+- `topic`：課題編號（如 `1A-1`，對應遊戲內課題）
+- `question_id`：題號（教師後台錯題榜用，如 `1A-q1`，同一科學家內必須唯一；留空亦可，遊戲會用後備 key 照常運作，但錯題榜會顯示後備號）
 - 四個選項與題目皆不可留空，否則該列自動略過
 - **LaTeX 數學**：題目或選項內可使用 `\( ... \)` 包夾公式（如 `\(1.2 \times 10^{24}\)`、`\(m^{3}\)`、`°C`），遊戲內 KaTeX 自動渲染；純文字（無 `\(...\)`）也完全支援
 
@@ -151,6 +155,7 @@ sheets: {
 | 想做什麼 | 做法 |
 |---|---|
 | 改題目 / 加題 | 只改試算表 `questions` 分頁，免重新部署 |
+| 看教師後台 | 用老師帳號（`theme.js` 的 `teachers` 名單）登入 → Records 頁頂 TEACHER ADMIN |
 | 改成績表結構 | 不建議（欄位是程式固定的） |
 | 改網站程式（雙站） | `git push origin main`（Vercel 自動 production）+ `./tools/deploy_pages.sh`（Cloudflare Direct Upload；`git push` 不會更新 Pages） |
 | 查成績 / 排行榜資料 | Supabase Table Editor → `results` 表 |

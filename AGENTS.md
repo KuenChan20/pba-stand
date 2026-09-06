@@ -21,6 +21,9 @@ git add <path> && git commit && git push origin main   # Vercel auto-deploys
 
 Before deploy: bump `?v=N` in `index.html` for `css/style.css`, `js/app.js`, `js/theme.js`.
 
+## Docs sync (required after every functional/architecture change)
+After any feature, fix, schema, sheet-column, or flow change: update `docs/ARCHITECTURE.md` (affected sections + one version-history row) and `docs/DEPLOY.md` (if deploy/sheet/SQL/teacher steps change). Code without matching docs = incomplete. `supabase/*.sql` never enters git — paste new migration content into `docs/ARCHITECTURE.md` appendix so the repo records it.
+
 ## Architecture
 Static SPA (`index.html` + `js/app.js` + `js/theme.js`) + Supabase (Google OAuth, `results`/`user_profiles`) + Google Sheet bank (gviz, overrides `theme.js` at runtime, 10-min `sessionStorage` cache). Details in `docs/ARCHITECTURE.md`, deploy in `docs/DEPLOY.md`. URLs: `pba-stand.vercel.app`, `pba-stand.pages.dev` (shared backend).
 

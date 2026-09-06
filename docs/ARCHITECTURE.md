@@ -337,6 +337,7 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 - Popup OAuth via `sb.auth.signInWithOAuth(provider: 'google', redirectTo: window.location.origin)`
 - Domain whitelist: `@lstyoungkhl.edu.hk` — non‑matching accounts are blocked, signed out, UI shows 「Access denied」
 - Session restored on page load via `sb.auth.getSession()` (reads Supabase's stored session from browser)
+- Logout (v6.2): clicking the auth button while signed in opens a styled `#modal-confirm` (登出 LOGOUT) — sign-out only on confirm, matching the retreat/drop-out/reset confirm UX. Native `confirm()/alert()` no longer used anywhere.
 
 **Fallback 備援 — GAS Workspace SSO:**
 - Only activated when Supabase is NOT configured (`SupabaseAuth.isConfigured == false`)
@@ -358,12 +359,14 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 | `auth.users` | (Supabase built‑in / 內建) | Managed by Supabase |
 | `public.results` | `id serial PK`, `user_id uuid FK→auth.users`, `email text`, `nickname text`, `scientist_id text`, `zone text`, `score int`, `total int`, `rank text`, `max_combo int`, `level int`, `created_at timestamptz` | **SELECT**: `using(true)` (public) / **INSERT**: `with check(auth.uid() = user_id)` |
 | `public.user_profiles` | `user_id uuid PK FK→auth.users`, `display_name text` | **SELECT**: `using(true)` / **INSERT**: `check(auth.uid() = user_id)` / **UPDATE**: `using(auth.uid() = user_id)` |
+| `public.question_attempts` (v6.3) | `id bigint PK`, `user_id uuid FK→auth.users`, `email text`, `scientist_id text`, `question_id text`, `correct bool`, `elapsed int`, `created_at timestamptz` | **SELECT**: `using(true)` (public, same pattern as results) / **INSERT**: `with check(auth.uid() = user_id)` |
 
 #### 6b. SQL Migrations
 
 | File | Purpose |
 |------|---------|
 | `supabase/migration_v2.sql` | Creates RLS policies on `results` + `user_profiles` table. Idempotent (drop + recreate). Run once. |
+| `supabase/migration_v3.sql` (v6.3) | Creates `question_attempts` table + RLS + indexes. Run once. Content pasted in appendix (file itself never enters git). |
 | `supabase/cleanup_unused.sql` | Drops 8 legacy tables from old JoJo Physicists project. Run once. |
 
 ---
@@ -428,16 +431,19 @@ else                        → GasSync.leaderboard(50)
 
 **Storage**: `public.user_profiles.display_name` (Supabase table)
 **Memory cache**: `_nicknameCache{user_id}` (in‑memory, lost on page refresh)
+**Default** (v6.2): Google `user_metadata.full_name → name → email prefix`, 20 chars max (was 12). Auth button, leaderboard placeholder, and new `results` rows all use it. One‑shot backfill of old `s2xxxxx` rows was done via SQL joining `auth.users` metadata (see version history).
 
 **Read 讀取** (`SupabaseAPI.getNickname()`, `supabase.js:123`):
 1. Check memory cache → return if found
 2. Query `user_profiles` via `maybeSingle()` → cache result
-3. On query failure → cache email local‑part as fallback
+3. On query failure → cache Google display name as fallback
 
 **Write 寫入** (`SupabaseAPI.saveNickname(name)`, `supabase.js:141`):
-1. Trim to 12 chars max
+1. Trim to 20 chars max (was 12; `#nick-input maxlength=20`)
 2. Update memory cache immediately
 3. Upsert `user_profiles` (fire‑and‑forget)
+
+**Aggregation rule** (v6.2): leaderboard `select` includes `created_at`; per‑email nickname = newest row's nickname, so a fresh upload auto‑renames old `s2xxxxx` rows.
 
 **Pre‑load 預載** (`initSupabaseAuth()` onAuthChange, `app.js:1569`):
 - On login → call `getNickname()` → update auth‑button display
@@ -453,7 +459,8 @@ else                        → GasSync.leaderboard(50)
 **Source 來源**: Google Sheet `1xAeTNrN10WW8yKIIcy-Lv7PEHvBwYRyQtD75jaRtw2w`, tab `questions`
 **Content 內容**: 744 questions (30 scientists, most ×25 each; 1A ×24, 5A ×20)
 **Question types 題型**: concept MCQs + ~81 calculation MCQs (≈11%) — calculation questions embed LaTeX math (`\(1.2 \times 10^{24}\)`, `\(m^{3}\)`, `°C` …), rendered by KaTeX at battle time (`renderMathInElement` on `#bt-question` / `#bt-options`, `app.js:980-987`)
-**Columns**: `scientist_id | question | opt_a | opt_b | opt_c | opt_d | answer`
+**Columns**: `scientist_id | question | opt_a | opt_b | opt_c | opt_d | answer | topic | question_id`
+**question_id** (v6.3): teacher‑assigned per‑question key (`1A-q1 … E4C-q15`, unique per scientist). Read by `gas-sync.js` (col 9) → `normalizeCloudBank` carries `qid`; built‑in theme questions without one get a stable `T:<sid>:<hash>` fallback so they still aggregate.
 
 **Read path 讀取路徑** (`GasSync.fetchBank()`, `gas-sync.js:270`):
 ```
@@ -481,7 +488,9 @@ Internal:  {scientist_id: [{q: {en,zh}, options: [{en,zh}], answer: 0-3}]}
 1. Cloud question bank (Google Sheet gviz) — primary 主力
 2. Built‑in questions (`js/theme.js`, 600 questions = 30 scientists × 20, synced from the legacy `PBA Questions.csv`) — last resort 最終備援
 
-**Skill interaction 技能互動**: The Hand (eliminate two wrong options) is disabled for calculation MCQs. King Crimson advances the timer by 8s and grants ×1.5 damage on correct answer. Made in Heaven sets timeScale=2 (timer runs at 2× speed) and multiplies both outgoing and incoming damage by 1.5 — persists for the entire battle. The World (pause timer 6s, no answer correction), D4C (swap question), and Bite the Dust (re‑start timer) work as before.
+**Skill interaction 技能互動**: The Hand (eliminate two wrong options) is disabled for calculation MCQs. King Crimson adds 8s elapsed (v6.2 fixed late‑cast time‑reset: `qStart -= 8000/timeScale` instead of resetting to 8s). The World pauses 6s (v6.2: unified from 10s; pause excluded from elapsed via `qStart += pauseDur` on resume). Made in Heaven sets timeScale=2 (timer runs at 2× speed) and multiplies both outgoing and incoming damage by 1.5 — persists for the entire battle. The World (pause timer 6s, no answer correction), D4C (swap question), and Bite the Dust (re‑start timer) work as before.
+
+**Per‑question attempts** (v6.3): every battle answer (incl. timeouts) fires `SupabaseAPI.recordAttempt(sid, qid, correct, elapsed)` → `question_attempts` (fire‑and‑forget). Powers the teacher wrong‑question board. Ball Run answers are not recorded (battle scope only).
 
 **Teacher workflow 老師操作**: Edit Google Sheet `questions` tab → students refresh page → new questions load immediately (gviz has `_r=<timestamp>` cache‑buster).
 
@@ -592,6 +601,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | 3 | Question bank not auto‑refreshed on Supabase login (only on GAS auth event) | `app.js:811` | Low 低 | Open |
 | 4 | 30s leaderboard poll can double‑invoke (no concurrent guard) | `app.js:606` | Low 低 | Open |
 | 5 | `results` and `user_profiles` tables allow public anon reads → raw email exposed (same exposure as Google Sheet gviz) | Supabase RLS | Info ℹ️ | Acceptable risk |
+| 7 | `question_attempts` same public‑read pattern (v6.3, teacher board source) | Supabase RLS | Info ℹ️ | Acceptable risk (same as #5) |
 | 6 | The Hand applies to all questions (題庫現時無計算題,故無類型偵測) | `app.js` skill handler | Info ℹ️ | By design |
 
 ### 17. Architecture Evolution 架構演進
@@ -607,6 +617,49 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v5.3.1 | Aug 11 2026 | **Dual hosting + SSO fix**: Cloudflare Pages mirror deployed (`pba-stand.pages.dev`, primary target for students; Vercel `pba-stand.vercel.app` kept as mirror — HK ISPs sometimes block `*.vercel.app` DNS). `_headers` mirrors `vercel.json` cache rules. Supabase Redirect URLs now allow both origins. Fixed signup blocker: leftover `on_auth_user_created` trigger referenced the dropped `student_profiles` table → "Database error saving new user" on Chrome/new accounts; trigger dropped in SQL editor + `cleanup_unused.sql` updated. |
 | v6 | Aug 30 2026 | **Mobile nav + dashboard + SDK vendored**: Bottom 5-tab (`HOME/ADV/RUN/DEX/RANK`) mobile-only `≤860px` (hidden in `title/battle/race/modal`), `Home` retired 5-card nav → dashboard (`dash-adv/run` with `background_adventure/ball run`, `dash-adv-fill/pct/next`, `run stats`); `ADV/RUN` from `modal-domain/modal-route` to independent `screen-adv/screen-routes` (zone/race remain); Supabase SDK vendored `js/vendor/supabase.min.js` (no CDN), `gas-sync.js` trimmed to gviz bank only (GAS SSO/scores/leaderboard retired); `isConfigured` now `storeUrl` only; `demo/` excluded from git/deploy; iPad 2-col / phone 1-col for `map-path/opponent-grid/route-grid`; touch `44px`; `demo/tab-demo.html` retired preview. |
 | v6.1 | Aug 30 2026 | **iPad tab + dashboard font + tab bold/icon**: Bottom tab `≤860px → ≤1366px + pointer:coarse` (iPad 768/820/1024/1180/1366 now visible, >1366 desktop hidden), `Home` `dash-title/kicker` `Cinzel → Cinzel,Noto Serif TC` (領域進度/競速戰績), bottom tab label `700/.64(.60@480)/zh .58(.52@480)`, `RUN` icon → homepage `dash-run` triple-circle (`r9+dashed+r3.4`), `去除首頁 EXP 下首個目標提示`, `ADV map-path/opponent/route 2-col@860 / 1-col@600`; bump `css ?v=40`. |
+| v6.2 | Sep 2026 | **Skill/timer fixes + styled confirms + leaderboard names**: King Crimson late‑cast fix (cumulative `qStart -= 8000/timeScale`); The World unified 6s + pause compensation (`qStart += pauseDur`, pause‑aware `elapsedTime`); `#modal-confirm` replaces all native `confirm()/alert()` (retreat, run drop‑out, reset save, logout confirm on auth button); leaderboard default name = Google `full_name` (20 chars), newest‑row‑wins aggregation; one‑shot SQL backfill of `s2xxxxx` → full names. |
+| v6.3 | Sep 2026 | **Teacher Admin**: `question_attempts` table + `migration_v3.sql`; per‑answer recording in battle; sheet gains `question_id` col (`1A-q1…E4C-q15`); `#admin-section` on Records (teachers‑only via `theme.supabase.teachers`): wrong‑question / activity / progress boards. Activity+progress show full history; wrong‑question accumulates from v6.3. |
+| v6.4 | Sep 2026 | **Home + Dex UI**: `dash-mini` cards gain `background_records/stand dex/training` backdrops + `aspect-ratio:16/9`; Dex drops zone filter, shows all 30 scientists on entry. |
+
+### 18. Teacher Admin 教師後台 (v6.3)
+
+**Gate**: `theme.supabase.teachers` email list (currently `tkchan@lstyoungkhl.edu.hk`). `SupabaseAuth.isTeacher()` gates the `#admin-section` block on the Records page — students never see it. Data tables reuse the public‑read pattern (same as `results`), so no extra RLS work.
+
+**UI**: `#admin-section` in `screen-records` with `#btn-admin-refresh`; `renderAdmin()` runs inside `renderRecords()` when teacher. Three boards (all `esc()`‑escaped):
+1. **錯題榜 WRONG QUESTIONS** — `adminAttempts()` (latest 5000 rows) grouped by `scientist_id|question_id`, sorted by wrong‑rate desc, top 30. Question text resolved live from in‑memory `QUESTION_BANK` (hover title, 60 chars); unknown/edited questions show qid only.
+2. **學生活躍 ACTIVITY** — `adminResults()` grouped by email: last‑active date, 7‑day battle count, total count; sorted by recency. Derived from `results.created_at` (login‑without‑battle is invisible).
+3. **學生進度 PROGRESS** — per email: battle count (excl. RUN), S count, distinct‑scientist coverage n/30.
+
+**Data start**: activity/progress show full history immediately; wrong‑question board accumulates only from v6.3 battles onward (old battles stored score totals only, not per‑question).
+
+### Appendix — migration_v3.sql (recorded here because `supabase/` never enters git)
+
+```sql
+create table if not exists public.question_attempts (
+  id            bigint generated always as identity primary key,
+  user_id       uuid references auth.users(id) on delete cascade,
+  email         text,
+  scientist_id  text,
+  question_id   text,
+  correct       boolean default false,
+  elapsed       integer default 0,
+  created_at    timestamptz default now()
+);
+
+alter table public.question_attempts enable row level security;
+
+drop policy if exists "Anyone can read attempts" on public.question_attempts;
+create policy "Anyone can read attempts" on public.question_attempts
+  for select using (true);
+
+drop policy if exists "Users insert own attempts" on public.question_attempts;
+create policy "Users insert own attempts" on public.question_attempts
+  for insert with check (auth.uid() = user_id);
+
+create index if not exists question_attempts_qid_idx on public.question_attempts (question_id);
+create index if not exists question_attempts_email_idx on public.question_attempts (email);
+create index if not exists question_attempts_created_idx on public.question_attempts (created_at desc);
+```
 
 ---
 
@@ -665,6 +718,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | 改題目 Edit questions | Google Sheet `questions` 分頁 | 學生重整頁面即生效 |
 | 看成績 View scores | Supabase 後台 → Table Editor → `results` | 即時 |
 | 看排行榜 View leaderboard | 遊戲內 Records 頁面（或 Supabase 後台） | 每 30 秒自動刷新 |
+| 教師後台 Teacher admin | 用老師帳號登入 → 遊戲內 Records 頁頂 TEACHER ADMIN（錯題榜/活躍/進度） | 即時（錯題榜由 v6.3 對戰開始累） |
 | 更新遊戲功能 Update game features | 改程式碼 → 執行部署指令 | 幾分鐘 |
 | 重置存檔 Reset save | 遊戲內 Records → 重置存檔按鈕 | 即時 |
 
