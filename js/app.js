@@ -2294,14 +2294,12 @@ function bindRaceButtons(){
 }
 
 /* ============================== DEX ============================== */
-let dexFilter = '1'; /* 預設只顯示 Zone 1 (Heat and Gases),減低初次載入負荷 */
+let dexFilter = 'ALL'; /* 圖鑑一頁顯示全部 30 位,不設課題篩選 */
 function renderDex(){
   const _dc2 = defeatedCount();
   $('#dex-sub').textContent = _dc2===0 ? '已收錄 0／'+scientists.length+' 位科學家替身。擊破第一位對手，揭露你的首張檔案。' : '已收錄 '+_dc2+'／'+scientists.length+' 位科學家替身 — '+_dc2+' COLLECTED —';
-  const filters = [{id:'ALL',label:'ALL'}].concat(ZONES.map(z => ({id:z.id, label:z.id+' '+z.en})));
-  $('#dex-filter').innerHTML = filters.map(f =>
-    '<button class="'+(dexFilter===f.id?'on':'')+'" data-f="'+f.id+'">'+f.label+'</button>').join('');
-  $$('#dex-filter button').forEach(b => b.onclick = () => { dexFilter = b.dataset.f; playSound('click'); renderDex(); });
+  $('#dex-filter').style.display = 'none';
+  $('#dex-filter').innerHTML = '';
 
   const list = scientists.filter(s => dexFilter==='ALL' || s.zone===dexFilter);
   $('#dex-grid').innerHTML = list.map(s => {

@@ -880,7 +880,12 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
 .dash-stat-row{display:flex;gap:.8rem;font-family:'Cinzel',serif;font-size:.62rem;color:var(--text-dim);flex-wrap:wrap}
 .dash-stat-row b{color:var(--gold-light);font-size:.9rem}
 .dash-mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem}
-.dash-mini{border-radius:12px;border:1px solid rgba(201,168,76,.14);background:var(--obsidian2);padding:.9rem .7rem;text-align:center;cursor:pointer;transition:all .2s}
+.dash-mini{position:relative;border-radius:12px;border:1px solid rgba(201,168,76,.14);background:var(--obsidian2);padding:.9rem .7rem;text-align:center;cursor:pointer;transition:all .2s;overflow:hidden;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dash-mini-bg{position:absolute;inset:0;opacity:.14;background-size:cover;background-position:center;filter:saturate(.9)}
+#dash-mini-dex .dash-mini-bg{background-image:url("../img/backgrounds/background_stand%20dex.webp")}
+#dash-mini-notes .dash-mini-bg{background-image:url("../img/backgrounds/background_training.webp")}
+#dash-mini-records .dash-mini-bg{background-image:url("../img/backgrounds/background_records.webp")}
+.dash-mini>*:not(.dash-mini-bg){position:relative;z-index:1}
 .dash-mini:hover{border-color:var(--gold);transform:translateY(-2px)}
 .dash-mini:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
 .dash-mini-icon{width:28px;height:28px;margin:0 auto .4rem;color:var(--gold)}
