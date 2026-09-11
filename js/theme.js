@@ -417,12 +417,12 @@ window.PBA_THEME = {
   ],
   "audio": {
     "bgm": [
-      "audio/bgm/bgm1.mp3",
-      "audio/bgm/bgm2.mp3",
-      "audio/bgm/bgm3.mp3",
-      "audio/bgm/bgm4.mp3",
-      "audio/bgm/bgm5.mp3",
-      "audio/bgm/bgm_ball run.mp3"
+      "https://pba-stand.pages.dev/audio/bgm/bgm1.mp3",
+      "https://pba-stand.pages.dev/audio/bgm/bgm2.mp3",
+      "https://pba-stand.pages.dev/audio/bgm/bgm3.mp3",
+      "https://pba-stand.pages.dev/audio/bgm/bgm4.mp3",
+      "https://pba-stand.pages.dev/audio/bgm/bgm5.mp3",
+      "https://pba-stand.pages.dev/audio/bgm/bgm_ball%20run.mp3"
     ],
     "sfx": {
       "hit1": "audio/hit/hit 1_single-ora.mp3",

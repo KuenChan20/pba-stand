@@ -71,7 +71,7 @@ sheets: {
 - Vercel 專案 `pba-stand` 已接 GitHub；`git push origin main` 會自動 production deploy → `https://pba-stand.vercel.app/`。
 - Commit author 必須是 `Tat Kuen Chan <kuenchanphy@gmail.com>`（Hobby plan 會擋 `kuenchan@Kuens-MacBook-Pro.local`）。
 - 日常不要用拖資料夾、`vercel --prod`、或 OpenCode package-upload。本機資料夾請保留。
-- 不要 commit `.env` / `.env.local` / Word/Pages / 學生名單 / 安裝檔 / `.wrangler/` / `.deploy/` / `.pages_staging/` / `client_secret*.json`。
+- 不要 commit `.env` / `.env.local` / Word/Pages / 學生名單 / 安裝檔 / `.wrangler/` / `.deploy/` / `.pages_staging/` / `client_secret*.json` / `audio/bgm/`（BGM 只經 Pages Direct Upload；Vercel 站外連 `pba-stand.pages.dev`）。
 
 **5b. Cloudflare Pages（仍是 Direct Upload；`git push` 不會更新 Pages）**
 
@@ -84,7 +84,7 @@ sheets: {
 
 > ⚠️ **重要**：`wrangler pages deploy .` 會把整個資料夾上傳，包括 `docs/`、`data/`（含舊版 GAS `client_secret_*.json`）、`tools/`、`gas/`、`supabase/`、`*.py` — **wrangler 不支援任何 ignore 檔**（`.gitignore` / `.vercelignore` / `.assetsignore` 全部無效）。必須使用 `tools/deploy_pages.sh`：它會 rsync 出只含部署檔案的暫存目錄，並為被排除的本機目錄建立 404 佔位檔（防止 Cloudflare 邊緣快取殘留舊內容）。
 
-> 兩個站共用同一份 Supabase 後端與 Google Sheet，**成績與排行榜完全互通**。`_headers` 與 `vercel.json` 等價（全站 no-cache、audio 1hr、img/fonts 1 週）。
+> 兩個站共用同一份 Supabase 後端與 Google Sheet，**成績與排行榜完全互通**。`_headers` 與 `vercel.json` 等價（全站 no-cache、audio 1hr、img/fonts 1 週、CSP `media-src` 允許 `pba-stand.pages.dev` 播 BGM）。BGM（~33 MB）只上傳 Pages；Vercel 部署不含 `audio/bgm/`，播放時外連主站。本機仍保留 BGM，`./tools/deploy_pages.sh` 會一併上傳。
 
 > **為何雙站**：香港某些 ISP 會對 `*.vercel.app` 做 DNS 封鎖（iOS Safari 特別常見，開 VPN/Private Relay 才連得上）。`*.pages.dev`（Cloudflare 基礎設施）極少被封。若學生反映 `pba-stand.vercel.app` 打不開，請改用 `https://pba-stand.pages.dev`。
 
@@ -172,6 +172,7 @@ sheets: {
 | 領域頁無「雲端題庫 ✓」 | `questions` 分頁名稱打錯、欄位錯誤，或試算表 ID 填錯 |
 | 學生看到 file:// 提示 | 請用 Vercel / Cloudflare 網址開啟，不要直接雙擊 `index.html` |
 | iOS 打不開 vercel.app | 可能是 ISP DNS 封鎖 `*.vercel.app` — 改用 `pba-stand.pages.dev` |
+| Vercel 站無 BGM | BGM 外連 `pba-stand.pages.dev`；若 Pages 掛了或 CSP 未含 `media-src`，備援站只有 SFX。確認 Pages 可開 `…/audio/bgm/bgm1.mp3`，且兩站 header 都有 `media-src 'self' https://pba-stand.pages.dev` |
 | 改完題庫學生端沒變 | 請學生重新整理頁面；gviz 公開資料有快取，最遲約 10 分鐘內生效 |
 
 ---

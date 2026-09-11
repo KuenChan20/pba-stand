@@ -181,7 +181,7 @@
 | Styling | **Vanilla CSS** (62 KB single file) | Responsive, dark JoJo theme |
 | Fonts | **Noto Serif TC** (local woff2) | Chinese/English typography |
 | Images | **WebP** (42 files, ~11 MB) | Scientist portraits (30), backgrounds (5), skill icons (7). Subdirs: scientists/ backgrounds/ skills/ |
-| Audio | **MP3** (25 files, ~35 MB) | BGM tracks (6), skill SFX (7), hit SFX (3), fail SFX (3), generic SFX (6). Subdirs: bgm/ hit/ fail/ skill/ sfx/ |
+| Audio | **MP3** (25 files, ~35 MB) | SFX stay in both deploys (~1.2 MB). BGM (6 tracks, ~33 MB) lives only on Cloudflare Pages; both sites play `https://pba-stand.pages.dev/audio/bgm/…`. |
 
 ### Theme‑Driven Architecture 主題驅動架構 (v3)
 
@@ -221,7 +221,7 @@ Local files 本機檔案（git root = 本資料夾, origin = GitHub KuenChan20/p
     ├─ git add / commit / git push origin main
     │    └─ Vercel 專案 `pba-stand` Git integration 自動 production
     │         ├─ vercel.json controls Cache-Control per file type
-    │         └─ .vercelignore filters: gas/, supabase/, data/, docs/, *.csv
+    │         └─ .vercelignore filters: gas/, supabase/, data/, docs/, audio/bgm/, *.csv
     │
     └─ ./tools/deploy_pages.sh     (Cloudflare Pages Direct Upload — git push 不會更新 Pages)
          ├─ rsync → .pages_staging/（不含 docs/data/gas/supabase/tools）
@@ -231,7 +231,7 @@ Local files 本機檔案（git root = 本資料夾, origin = GitHub KuenChan20/p
     ▼
 Production URLs:
   https://pba-stand.pages.dev       (主站 primary — Cloudflare 基礎設施,較不易被 ISP 封鎖)
-  https://pba-stand.vercel.app      (備援 mirror,與主站完全同一份內容)
+  https://pba-stand.vercel.app      (備援 mirror；BGM 改向外連主站 pages.dev，其餘內容相同)
 
 Content that NEVER touches the static hosts 不經過靜態寄存的內容:
   • Student scores (Supabase → results table)
@@ -287,8 +287,8 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 ├── index.html              # UI skeleton + inline config + script tags
 ├── vercel.json             # Vercel headers config
 ├── _headers                # Cloudflare Pages headers config (mirror of vercel.json)
-├── .vercelignore            # Excludes gas/, supabase/, docs/, *.csv, etc.
-├── .gitignore              # Excludes docs/data/gas/supabase/tools/demo/.wrangler (wrangler 不吃此檔)
+├── .vercelignore            # Excludes gas/, supabase/, docs/, audio/bgm/, *.csv, etc.
+├── .gitignore              # Excludes docs/data/gas/supabase/tools/demo/.wrangler/audio/bgm (wrangler 不吃此檔)
 ├── ARCHITECTURE.md          # This document 本文件
 ├── css/style.css            # All styles (62 KB)
 ├── js/
@@ -304,7 +304,7 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 │   ├── Code1_Auth.gs        # GAS Workspace auth (legacy fallback)
 │   ├── Code2_Store.gs       # GAS personal score store (legacy fallback)
 │   └── SETUP.md
-├── audio/                   # 18 MP3 files (~30 MB)
+├── audio/                   # SFX in git (~1.2 MB); BGM local-only, Pages Direct Upload
 ├── img/                     # 47 WebP images (~25 MB)
 └── fonts/                   # Noto Serif TC (3 woff2)
 ```
@@ -520,7 +520,7 @@ Engine files contain **zero hardcoded subject content**.
 | Player titles | `theme.titles` (rule engine) | 8 |
 | Taunts | `theme.taunts` | 16 |
 | Floating equations | `theme.equations` | 29 |
-| Audio paths (SFX + BGM) | `theme.audio` | 22 SFX keys + 6 BGM |
+| Audio paths (SFX + BGM) | `theme.audio` | 22 SFX keys (relative) + 6 BGM (absolute `pages.dev` URLs) |
 | Training notes | `theme.notes` (chapters + data) | 29 chapters |
 | Scientist histories | `theme.history` | 30 biographies |
 
@@ -620,6 +620,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v6.2 | Sep 2026 | **Skill/timer fixes + styled confirms + leaderboard names**: King Crimson late‑cast fix (cumulative `qStart -= 8000/timeScale`); The World unified 6s + pause compensation (`qStart += pauseDur`, pause‑aware `elapsedTime`); `#modal-confirm` replaces all native `confirm()/alert()` (retreat, run drop‑out, reset save, logout confirm on auth button); leaderboard default name = Google `full_name` (20 chars), newest‑row‑wins aggregation; one‑shot SQL backfill of `s2xxxxx` → full names. |
 | v6.3 | Sep 2026 | **Teacher Admin**: `question_attempts` table + `migration_v3.sql`; per‑answer recording in battle; sheet gains `question_id` col (`1A-q1…E4C-q15`); `#admin-section` on Records (teachers‑only via `theme.supabase.teachers`): wrong‑question / activity / progress boards. Activity+progress show full history; wrong‑question accumulates from v6.3. |
 | v6.4 | Sep 2026 | **Home + Dex UI**: `dash-mini` cards gain `background_records/stand dex/training` backdrops + `aspect-ratio:16/9`; Dex drops zone filter, shows all 30 scientists on entry. |
+| v6.5 | Sep 2026 | **BGM off Vercel deploy**: 6 BGM tracks served only from `pba-stand.pages.dev`; `theme.audio.bgm` uses absolute URLs; CSP `media-src 'self' https://pba-stand.pages.dev`; `audio/bgm/` gitignored + `.vercelignore`. SFX unchanged. Shrinks Vercel Hobby payload ~33 MB. |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 

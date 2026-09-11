@@ -17,5 +17,7 @@ demo/
 # Cloudflare 本機快取(含帳號資訊,不入庫)
 .wrangler/
 .pages_staging/
+# BGM hosted on Cloudflare Pages only (Vercel hotlinks pages.dev)
+audio/bgm/
 
 .env*

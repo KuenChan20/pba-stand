@@ -7,7 +7,7 @@ Daily: edit files here → `git add` → `git commit` → `git push origin main`
 
 - **Author (required):** `Tat Kuen Chan <kuenchanphy@gmail.com>`. Vercel Hobby **blocks** commits authored as `kuenchan@Kuens-MacBook-Pro.local`.
 - **Keep local copies.** GitHub is backup + auto-deploy, not a reason to delete this Desktop/Project folder.
-- **Never commit:** `.env`, `.env.local`, Word/Pages, student lists, installers, `.wrangler/`, `.deploy/`, `.pages_staging/`, `client_secret*.json`. `docs/` `data/` `gas/` `supabase/` `tools/` `demo/` are gitignored (secrets / source); do not `git add -f` those trees except `docs/DEPLOY.md` and `docs/ARCHITECTURE.md`.
+- **Never commit:** `.env`, `.env.local`, Word/Pages, student lists, installers, `.wrangler/`, `.deploy/`, `.pages_staging/`, `client_secret*.json`, `audio/bgm/`. `docs/` `data/` `gas/` `supabase/` `tools/` `demo/` are gitignored (secrets / source); do not `git add -f` those trees except `docs/DEPLOY.md` and `docs/ARCHITECTURE.md`.
 - **Cloudflare Pages is still Direct Upload** (Git Provider: No). `git push` does **not** update https://pba-stand.pages.dev. Dual host, shared backend.
 - After a Vercel push: `./tools/deploy_pages.sh`. **NEVER** `wrangler pages deploy .` — leaks `docs/` `data/` `client_secret` `gas/` `supabase/` `tools`. wrangler does **not** honor `.vercelignore`.
 - **Do not connect GitHub to Cloudflare Pages** unless the build command is this staging script.
@@ -36,6 +36,6 @@ Static SPA (`index.html` + `js/app.js` + `js/theme.js`) + Supabase (Google OAuth
 - **Supabase:** `supabase/*.sql` run manually in Dashboard SQL Editor, no CLI.
 - **Generated files:** `data/notes_data.js` (pandoc) overwritten — edit source, not output.
 - **No type system** — JS typos fail silently.
-- **Security headers:** `_headers` + `vercel.json` contain `CSP` (`script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src https://*.supabase.co https://docs.google.com`) + `HSTS`; adding new CDN must whitelist both files.
+- **Security headers:** `_headers` + `vercel.json` contain `CSP` (`script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src https://*.supabase.co https://docs.google.com`; `media-src 'self' https://pba-stand.pages.dev`) + `HSTS`; adding new CDN must whitelist both files. BGM is served from Pages only; SFX stay in-repo.
 - **SRI:** `index.html:17,511` 4 CDN have `integrity="sha384-..."` + `crossorigin`; bump version → recalc `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
 - **XSS/robots:** `esc()` in `js/app.js:11` includes `&<>"'`; new `innerHTML` must `esc()`; `robots.txt` is `Allow: /` only (no sensitive `Disallow`); `.vercelignore` has `**/client_secret*.json` fallback.
