@@ -8,9 +8,10 @@ Daily: edit files here → `git add` → `git commit` → `git push origin main`
 - **Author (required):** `Tat Kuen Chan <kuenchanphy@gmail.com>`. Vercel Hobby **blocks** commits authored as `kuenchan@Kuens-MacBook-Pro.local`.
 - **Keep local copies.** GitHub is backup + auto-deploy, not a reason to delete this Desktop/Project folder.
 - **Never commit:** `.env`, `.env.local`, Word/Pages, student lists, installers, `.wrangler/`, `.deploy/`, `.pages_staging/`, `client_secret*.json`, `audio/bgm/`. `docs/` `data/` `gas/` `supabase/` `tools/` `demo/` are gitignored (secrets / source); do not `git add -f` those trees except `docs/DEPLOY.md` and `docs/ARCHITECTURE.md`.
-- **Cloudflare Pages is still Direct Upload** (Git Provider: No). `git push` does **not** update https://pba-stand.pages.dev. Dual host, shared backend.
+- **Cloudflare Pages is still Direct Upload** (Git Provider: No). `git push` does **not** update https://pba-stand.pages.dev. Dual host, shared backend. Binaries are identical except BGM.
 - After a Vercel push: `./tools/deploy_pages.sh`. **NEVER** `wrangler pages deploy .` — leaks `docs/` `data/` `client_secret` `gas/` `supabase/` `tools`. wrangler does **not** honor `.vercelignore`.
 - **Do not connect GitHub to Cloudflare Pages** unless the build command is this staging script.
+- **BGM (v6.5):** 6 tracks live only on Pages. `audio/bgm/` is gitignored (local copies stay). Both sites play `https://pba-stand.pages.dev/audio/bgm/…`. SFX stay in-repo (~1.2 MB). Replace a BGM file → keep local, never `git add`, run `./tools/deploy_pages.sh` (`git push` does not update BGM). Do not put BGM back in git — Vercel Hobby static upload cap is 100 MB.
 
 ## Commands (from this dir)
 ```bash
@@ -25,7 +26,7 @@ Before deploy: bump `?v=N` in `index.html` for `css/style.css`, `js/app.js`, `js
 After any feature, fix, schema, sheet-column, or flow change: update `docs/ARCHITECTURE.md` (affected sections + one version-history row) and `docs/DEPLOY.md` (if deploy/sheet/SQL/teacher steps change). Code without matching docs = incomplete. `supabase/*.sql` never enters git — paste new migration content into `docs/ARCHITECTURE.md` appendix so the repo records it.
 
 ## Architecture
-Static SPA (`index.html` + `js/app.js` + `js/theme.js`) + Supabase (Google OAuth, `results`/`user_profiles`) + Google Sheet bank (gviz, overrides `theme.js` at runtime, 10-min `sessionStorage` cache). Details in `docs/ARCHITECTURE.md`, deploy in `docs/DEPLOY.md`. URLs: `pba-stand.vercel.app`, `pba-stand.pages.dev` (shared backend).
+Static SPA (`index.html` + `js/app.js` + `js/theme.js`) + Supabase (Google OAuth, `results`/`user_profiles`) + Google Sheet bank (gviz, overrides `theme.js` at runtime, 10-min `sessionStorage` cache). BGM served from Pages only; SFX in both deploys. Details in `docs/ARCHITECTURE.md`, deploy in `docs/DEPLOY.md`. URLs: `pba-stand.pages.dev` (primary), `pba-stand.vercel.app` (mirror, shared backend).
 
 ## Gotchas
 - **`js/theme.js` is JS, not JSON** — contains real functions (`titles[].check`), never reformat to JSON. LaTeX needs doubled backslashes (`\\(`).
@@ -36,6 +37,7 @@ Static SPA (`index.html` + `js/app.js` + `js/theme.js`) + Supabase (Google OAuth
 - **Supabase:** `supabase/*.sql` run manually in Dashboard SQL Editor, no CLI.
 - **Generated files:** `data/notes_data.js` (pandoc) overwritten — edit source, not output.
 - **No type system** — JS typos fail silently.
-- **Security headers:** `_headers` + `vercel.json` contain `CSP` (`script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src https://*.supabase.co https://docs.google.com`; `media-src 'self' https://pba-stand.pages.dev`) + `HSTS`; adding new CDN must whitelist both files. BGM is served from Pages only; SFX stay in-repo.
+- **BGM paths:** `theme.audio.bgm` must be absolute `https://pba-stand.pages.dev/audio/bgm/…` (`%20` for spaces, e.g. `bgm_ball%20run.mp3`). SFX stay relative `audio/…`. New BGM host → whitelist `media-src` on both `_headers` and `vercel.json`, bump `theme.js?v=`.
+- **Security headers:** `_headers` + `vercel.json` contain `CSP` (`script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src https://*.supabase.co https://docs.google.com`; `media-src 'self' https://pba-stand.pages.dev`) + `HSTS`; adding new CDN must whitelist both files.
 - **SRI:** `index.html:17,511` 4 CDN have `integrity="sha384-..."` + `crossorigin`; bump version → recalc `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
 - **XSS/robots:** `esc()` in `js/app.js:11` includes `&<>"'`; new `innerHTML` must `esc()`; `robots.txt` is `Allow: /` only (no sensitive `Disallow`); `.vercelignore` has `**/client_secret*.json` fallback.

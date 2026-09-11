@@ -84,7 +84,15 @@ sheets: {
 
 > ⚠️ **重要**：`wrangler pages deploy .` 會把整個資料夾上傳，包括 `docs/`、`data/`（含舊版 GAS `client_secret_*.json`）、`tools/`、`gas/`、`supabase/`、`*.py` — **wrangler 不支援任何 ignore 檔**（`.gitignore` / `.vercelignore` / `.assetsignore` 全部無效）。必須使用 `tools/deploy_pages.sh`：它會 rsync 出只含部署檔案的暫存目錄，並為被排除的本機目錄建立 404 佔位檔（防止 Cloudflare 邊緣快取殘留舊內容）。
 
-> 兩個站共用同一份 Supabase 後端與 Google Sheet，**成績與排行榜完全互通**。`_headers` 與 `vercel.json` 等價（全站 no-cache、audio 1hr、img/fonts 1 週、CSP `media-src` 允許 `pba-stand.pages.dev` 播 BGM）。BGM（~33 MB）只上傳 Pages；Vercel 部署不含 `audio/bgm/`，播放時外連主站。本機仍保留 BGM，`./tools/deploy_pages.sh` 會一併上傳。
+> 兩個站共用同一份 Supabase 後端與 Google Sheet，**成績與排行榜完全互通**。`_headers` 與 `vercel.json` 等價（全站 no-cache、audio 1hr、img/fonts 1 週、CSP `media-src 'self' https://pba-stand.pages.dev`）。
+
+### BGM（v6.5）— 只放 Cloudflare Pages
+
+- **為什麼：** Vercel Hobby **Static File uploads = 100 MB**。6 首 BGM ~33 MB，跟站一起上傳會逼近上限。Pages 免費計劃**沒有**同等總量 cap（單檔 25 MB；現時最大曲 ~7 MB）。
+- **檔案：** 本機保留 `audio/bgm/`。`.gitignore` + `.vercelignore` 排除；`git push` **不會**把 BGM 送到 GitHub / Vercel。`./tools/deploy_pages.sh` 的 rsync **會**把本機 BGM 上傳 Pages。
+- **播放：** `js/theme.js` → `audio.bgm` 用絕對網址 `https://pba-stand.pages.dev/audio/bgm/….mp3`（檔名空白寫 `%20`，例如 `bgm_ball%20run.mp3`）。SFX 仍用相對路徑 `audio/hit|fail|skill|sfx/…`，兩站都打包（~1.2 MB）。
+- **換曲：** 改本機檔 → **只**跑 `./tools/deploy_pages.sh`。不要 `git add audio/bgm/`。兩站都外連 Pages，所以換曲不必 push Vercel。
+- **新 BGM 網址 / 換 host：** 改 `theme.audio.bgm`、兩站 CSP `media-src`、bump `theme.js?v=`，然後 `git push` + `./tools/deploy_pages.sh`。
 
 > **為何雙站**：香港某些 ISP 會對 `*.vercel.app` 做 DNS 封鎖（iOS Safari 特別常見，開 VPN/Private Relay 才連得上）。`*.pages.dev`（Cloudflare 基礎設施）極少被封。若學生反映 `pba-stand.vercel.app` 打不開，請改用 `https://pba-stand.pages.dev`。
 
@@ -93,7 +101,8 @@ sheets: {
 1. 開啟 Vercel 網址 → 點「CLICK TO START」→ 右上角人像按鈕 → Google 登入（學校帳號）→ 導回後按鈕顯示你的帳號名 ✓
 2. 隨便贏一場戰鬥 → Supabase Table Editor 的 `results` 表出現一列 ✓
 3. RECORDS 頁 → LEADERBOARD 顯示排行榜與你的排名 ✓
-4. 重複 1–3 於 `https://pba-stand.pages.dev`（確認備援站登入與成績也正常）。
+4. 重複 1–3 於 `https://pba-stand.pages.dev`（確認主站登入與成績也正常）。
+5. 兩站開音樂：BGM 應從 `pba-stand.pages.dev/audio/bgm/…` 載入（Vercel 站外連主站；Pages 掛了則 Vercel 無 BGM、SFX 仍有）。
 
 ### SSO 備註（重要）
 
@@ -158,6 +167,7 @@ sheets: {
 | 看教師後台 | 用老師帳號（`theme.js` 的 `teachers` 名單）登入 → Records 頁頂 TEACHER ADMIN |
 | 改成績表結構 | 不建議（欄位是程式固定的） |
 | 改網站程式（雙站） | `git push origin main`（Vercel 自動 production）+ `./tools/deploy_pages.sh`（Cloudflare Direct Upload；`git push` 不會更新 Pages） |
+| 換 BGM | 改本機 `audio/bgm/` → `./tools/deploy_pages.sh`。不要 commit。兩站即播新檔 |
 | 查成績 / 排行榜資料 | Supabase Table Editor → `results` 表 |
 | 登入設定（網域、Redirect URLs） | Supabase Dashboard → Authentication |
 

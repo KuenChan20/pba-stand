@@ -20,14 +20,12 @@
   │ Vercel (備援)│    │                │    │                 │
   │              │    │ auth.users     │    │ questions tab   │
   │ index.html   │◄──►│ public.results │    │ (744 題)         │
-  │ app.js       │    │ public.user_   │    │                 │
-  │ supabase.js  │    │   profiles     │◄───│ gviz public API │
-  │ theme.js     │    │                │    │ (公開讀取)        │
-  │              │    │ Google OAuth   │    │                 │
-  │              │    │ RLS Policies   │    │                 │
-  │ img/ audio/  │    │                │    │                 │
-  │ css/ fonts/  │    └────────────────┘    └─────────────────┘
-  └──────────────┘
+   │ app.js       │    │ public.user_   │    │                 │
+   │ supabase.js  │    │   profiles     │◄───│ gviz public API │
+   │ theme.js     │    │                │    │ (公開讀取)        │
+   │ img/ css/sfx │    │ Google OAuth   │    │                 │
+   │ BGM=Pages only│    │ RLS Policies   │    │                 │
+   └──────────────┘    └────────────────┘    └─────────────────┘
 ```
 
 ### Component Roles 各組件角色
@@ -42,7 +40,7 @@
 | **Backend 後端** | Supabase | Auth (Google OAuth), score storage, nickname storage | ↔ Frontend via REST API |
 | | Google Sheet | Question bank (raw questions in table format) | → Frontend via gviz JSON API |
 | | GAS (Code1/Code2) | Legacy auth + score store (fallback only) | ← Frontend (not active) |
-| **Hosting 寄存** | Cloudflare Pages (primary 主站) + Vercel (mirror 備援) | Static file hosting, CDN, HTTPS; identical content, shared backend | → Student browser (one‑way) |
+| **Hosting 寄存** | Cloudflare Pages (primary 主站) + Vercel (mirror 備援) | Static file hosting, CDN, HTTPS; shared backend. Content identical except BGM (Pages-only; both sites hotlink `pba-stand.pages.dev`) | → Student browser (one‑way) |
 
 ### Data Flow by Operation 各操作之資料流
 
@@ -208,7 +206,7 @@
 **Creating a new subject 開新科目:**
 1. Copy entire project folder
 2. Edit `js/theme.js` — change platform name, Supabase URL/anonKey, sheetId, zones, characters, skills, achievements, titles, taunts, equations, audio paths
-3. Replace images in `img/` and audio in `audio/` (optional — keep generic assets)
+3. Replace images in `img/` and SFX in `audio/` (optional). BGM stays on Pages: put files in local `audio/bgm/`, set `theme.audio.bgm` to `https://pba-stand.pages.dev/audio/bgm/…`, deploy with `./tools/deploy_pages.sh` — do not git-commit BGM.
 4. Create new Google Sheet with questions
 5. Create new Supabase project → run `migration_v2.sql`
 6. Deploy to Cloudflare Pages + Vercel → done in ~15 minutes
@@ -224,20 +222,23 @@ Local files 本機檔案（git root = 本資料夾, origin = GitHub KuenChan20/p
     │         └─ .vercelignore filters: gas/, supabase/, data/, docs/, audio/bgm/, *.csv
     │
     └─ ./tools/deploy_pages.sh     (Cloudflare Pages Direct Upload — git push 不會更新 Pages)
-         ├─ rsync → .pages_staging/（不含 docs/data/gas/supabase/tools）
+         ├─ rsync → .pages_staging/（不含 docs/data/gas/supabase/tools；**含本機 audio/bgm/**）
          ├─ wrangler pages deploy .pages_staging --project-name=pba-stand
          └─ NEVER wrangler pages deploy .（會洩漏私檔；wrangler 不吃 .vercelignore / .gitignore）
     │
     ▼
 Production URLs:
-  https://pba-stand.pages.dev       (主站 primary — Cloudflare 基礎設施,較不易被 ISP 封鎖)
-  https://pba-stand.vercel.app      (備援 mirror；BGM 改向外連主站 pages.dev，其餘內容相同)
+  https://pba-stand.pages.dev       (主站 primary — Cloudflare 基礎設施,較不易被 ISP 封鎖；BGM 唯一來源)
+  https://pba-stand.vercel.app      (備援 mirror；BGM 外連主站 pages.dev，其餘內容相同)
 
 Content that NEVER touches the static hosts 不經過靜態寄存的內容:
   • Student scores (Supabase → results table)
   • Student nicknames (Supabase → user_profiles table)
   • Game progress saves (Browser localStorage/sessionStorage)
   • Question bank editing (Google Sheet, teacher directly edits)
+
+Content that NEVER touches Vercel / GitHub（仍上 Pages）:
+  • `audio/bgm/` (~33 MB, 6 tracks) — local files + Direct Upload only. Vercel Hobby static upload cap is 100 MB.
 ```
 
 ---
@@ -268,8 +269,8 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 | Host (mirror 備援) | Vercel (static deployment 靜態部署) |
 | URL (mirror) | `https://pba-stand.vercel.app` |
 | Deploy commands | Vercel: `git push origin main`（GitHub `KuenChan20/pba-stand` 自動 production）。Cloudflare: `./tools/deploy_pages.sh`（Direct Upload；不要 `wrangler pages deploy .`，也不要把 GitHub 接到 Pages，除非 build 就是 staging script） |
-| Config | `_headers` (Cloudflare) + `vercel.json` (Vercel) — Cache‑Control per file type |
-| Excluded | `gas/`, `supabase/`, `docs/`, backups (via `.gitignore` + `.vercelignore`) |
+| Config | `_headers` (Cloudflare) + `vercel.json` (Vercel) — Cache‑Control per file type + CSP `media-src 'self' https://pba-stand.pages.dev` |
+| Excluded | `gas/`, `supabase/`, `docs/`, `audio/bgm/` (Vercel/git only; Pages still uploads BGM from local), backups (via `.gitignore` + `.vercelignore`) |
 
 **Cache‑Control headers (_headers / vercel.json):**
 | Pattern | TTL |
@@ -524,7 +525,7 @@ Engine files contain **zero hardcoded subject content**.
 | Training notes | `theme.notes` (chapters + data) | 29 chapters |
 | Scientist histories | `theme.history` | 30 biographies |
 
-**Creating a new subject 開新科目**: Copy the entire project → edit only `js/theme.js` (change names, characters, skills, achievements, supabase URL, sheet ID) → update `img/` and `audio/` → deploy. Engine files are **never touched**.
+**Creating a new subject 開新科目**: Copy the entire project → edit only `js/theme.js` (change names, characters, skills, achievements, supabase URL, sheet ID) → update `img/` and SFX; keep BGM on Pages (absolute `pages.dev` URLs, never git-commit `audio/bgm/`) → deploy. Engine files are **never touched**.
 
 ---
 
@@ -568,8 +569,8 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 | Service | Role 角色 | Protocol | Auth Required |
 |---------|----------|---------|:--:|
-| **Cloudflare Pages** (primary 主站) | Static hosting 靜態寄存 | HTTPS | No |
-| **Vercel** (mirror 備援) | Static hosting 靜態寄存 | HTTPS | No |
+| **Cloudflare Pages** (primary 主站) | Static hosting + **sole BGM origin** | HTTPS | No |
+| **Vercel** (mirror 備援) | Static hosting (no BGM files; `<audio>` loads Pages URLs) | HTTPS | No |
 | **Supabase** | Auth + scores + nicknames 認證+成績+暱稱 | REST (PostgREST) + OAuth | Yes (Google OAuth) |
 | **Google Sheet** | Question bank 試題庫 | gviz JSON API (public) | No (public read 公開讀取) |
 | **KaTeX** (CDN) | Math formula rendering 數學公式渲染 | `<script>` | No |
@@ -582,10 +583,10 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | Layer 層 | Item 項目 | Config 設定 | File 檔案 |
 |----------|-----------|-------------|-----------|
 | Transport 傳輸 | HSTS | `max-age=31536000; includeSubDomains; preload` | `_headers:6` / `vercel.json:10` |
-| Browser 瀏覽器 | CSP | `default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src https://*.supabase.co https://docs.google.com https://script.google.com; frame-ancestors 'none'` | `_headers:7` / `vercel.json:11` |
+| Browser 瀏覽器 | CSP | `default-src 'self'; …; media-src 'self' https://pba-stand.pages.dev; connect-src https://*.supabase.co https://docs.google.com https://script.google.com; frame-ancestors 'none'` | `_headers:7` / `vercel.json:11` |
 | Supply chain 供應鏈 | SRI | KaTeX ×3 + Supabase SDK `integrity="sha384-..."` + `crossorigin="anonymous"` | `index.html:17-19,511` |
 | XSS | Escaping | `esc()` covers `&<>"'` | `js/app.js:11` |
-| Secrets 密鑰 | Exclude | `data/` `docs/` `gas/` `supabase/` `tools/` + `**/client_secret*.json` via `rsync --exclude` + 404 stubs | `.vercelignore:2` / `tools/deploy_pages.sh:13` |
+| Secrets 密鑰 | Exclude | `data/` `docs/` `gas/` `supabase/` `tools/` + `**/client_secret*.json` via `rsync --exclude` + 404 stubs. `audio/bgm/` is gitignored but **not** rsync-excluded (Pages still hosts BGM). | `.vercelignore` / `.gitignore` / `tools/deploy_pages.sh:13` |
 | Crawler 爬蟲 | Robots | `Allow: /` only (no sensitive `Disallow`) | `robots.txt:1` |
 
 > Design trade-off: `Google Sheet gviz` + `Supabase SELECT using(true)` are **public by design** for practice platform; hardening to private requires proxy + private RLS (see §14).
@@ -720,7 +721,8 @@ create index if not exists question_attempts_created_idx on public.question_atte
 | 看成績 View scores | Supabase 後台 → Table Editor → `results` | 即時 |
 | 看排行榜 View leaderboard | 遊戲內 Records 頁面（或 Supabase 後台） | 每 30 秒自動刷新 |
 | 教師後台 Teacher admin | 用老師帳號登入 → 遊戲內 Records 頁頂 TEACHER ADMIN（錯題榜/活躍/進度） | 即時（錯題榜由 v6.3 對戰開始累） |
-| 更新遊戲功能 Update game features | 改程式碼 → 執行部署指令 | 幾分鐘 |
+| 更新遊戲功能 Update game features | 改程式碼 → `git push` + `./tools/deploy_pages.sh` | 幾分鐘 |
+| 換 BGM Replace BGM | 改本機 `audio/bgm/` → **只** `./tools/deploy_pages.sh`（不要 `git add`） | Pages 部署完成即兩站生效 |
 | 重置存檔 Reset save | 遊戲內 Records → 重置存檔按鈕 | 即時 |
 
 ---
@@ -732,8 +734,8 @@ create index if not exists question_attempts_created_idx on public.question_atte
 | Supabase 掛了 Supabase is down | 學生成績無法上傳，但可以繼續玩（成績暫失） |
 | Google Sheet 掛了 Sheet is down | 題目無法載入，但遊戲有**內建題目**備援（每個角色有少量內建題） |
 | 學生網路斷了 Offline | 不能登入、不能上傳成績，但可以繼續打（用內建題目 + 瀏覽器存檔） |
-| Cloudflare 掛了 Cloudflare is down | 遊戲主站打不開 → 改用備援站 `pba-stand.vercel.app`（極少發生） |
-| Vercel 掛了 Vercel is down | 遊戲打不開（極少發生）→ 改用主站 `pba-stand.pages.dev` |
+| Cloudflare 掛了 Cloudflare is down | 遊戲主站打不開 → 改用備援站 `pba-stand.vercel.app`（極少發生）。Vercel 站可玩但 **無 BGM**（音檔只在 Pages）。 |
+| Vercel 掛了 Vercel is down | 改用主站 `pba-stand.pages.dev`（BGM 正常） |
 
 ---
 
