@@ -622,6 +622,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v6.3 | Sep 2026 | **Teacher Admin**: `question_attempts` table + `migration_v3.sql`; per‑answer recording in battle; sheet gains `question_id` col (`1A-q1…E4C-q15`); `#admin-section` on Records (teachers‑only via `theme.supabase.teachers`): wrong‑question / activity / progress boards. Activity+progress show full history; wrong‑question accumulates from v6.3. |
 | v6.4 | Sep 2026 | **Home + Dex UI**: `dash-mini` cards gain `background_records/stand dex/training` backdrops + `aspect-ratio:16/9`; Dex drops zone filter, shows all 30 scientists on entry. |
 | v6.5 | Sep 2026 | **BGM off Vercel deploy**: 6 BGM tracks served only from `pba-stand.pages.dev`; `theme.audio.bgm` uses absolute URLs; CSP `media-src 'self' https://pba-stand.pages.dev`; `audio/bgm/` gitignored + `.vercelignore`. SFX unchanged. Shrinks Vercel Hobby payload ~33 MB. |
+| v6.6 | Sep 2026 | **Power save (touch)**: `visibilitychange` pauses particle rAF, BGM, idle/battle menace, skill BG rotation (resume on visible); touch devices (`pointer:coarse`, phone+iPad) get 30 particles (was 70), 5 floating equations (was 10), no `backdrop-filter: blur()`, atom spin 70s→140s. Desktop unchanged. |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 

@@ -1023,3 +1023,15 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
   .race-arena.golden::after{animation:none}
   .tusk-act.b-4,.run-combo.golden .run-combo-num{animation:none}
 }
+
+/* ================= POWER SAVE: TOUCH DEVICES ================= */
+@media(pointer:coarse){
+  .ui-btn{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .panel{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .menu-card{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .img-expand-btn{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .battle-overlay{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .modal-overlay{backdrop-filter:none;-webkit-backdrop-filter:none}
+  #img-gallery{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .bg-motif.atom{animation-duration:140s}
+}

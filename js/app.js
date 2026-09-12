@@ -11,6 +11,7 @@ const $$ = s => Array.from(document.querySelectorAll(s));
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isTouchDevice = window.matchMedia('(pointer:coarse)').matches;
 
 function showError(msg){
   var el = document.getElementById('err-banner');
@@ -676,15 +677,18 @@ let particles = [];
 function resizeCanvas(){ canvas.width = innerWidth; canvas.height = innerHeight; }
 addEventListener('resize', resizeCanvas); resizeCanvas();
 if (!reducedMotion){
-  for (let i=0;i<70;i++) particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2+.5,vx:(Math.random()-.5)*.3,vy:-(Math.random()*.4+.1),a:Math.random()*.4+.1});
+  const PARTICLE_COUNT = isTouchDevice ? 30 : 70;
+  for (let i=0;i<PARTICLE_COUNT;i++) particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2+.5,vx:(Math.random()-.5)*.3,vy:-(Math.random()*.4+.1),a:Math.random()*.4+.1});
   (function draw(){
-    pctx.clearRect(0,0,canvas.width,canvas.height);
-    for (const p of particles){
-      p.x+=p.vx; p.y+=p.vy;
-      if (p.y<-10){p.y=canvas.height+10;p.x=Math.random()*canvas.width}
-      if (p.x<-10)p.x=canvas.width+10; if(p.x>canvas.width+10)p.x=-10;
-      pctx.beginPath(); pctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-      pctx.fillStyle = 'rgba(201,168,76,'+p.a+')'; pctx.fill();
+    if (!document.hidden){
+      pctx.clearRect(0,0,canvas.width,canvas.height);
+      for (const p of particles){
+        p.x+=p.vx; p.y+=p.vy;
+        if (p.y<-10){p.y=canvas.height+10;p.x=Math.random()*canvas.width}
+        if (p.x<-10)p.x=canvas.width+10; if(p.x>canvas.width+10)p.x=-10;
+        pctx.beginPath(); pctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        pctx.fillStyle = 'rgba(201,168,76,'+p.a+')'; pctx.fill();
+      }
     }
     requestAnimationFrame(draw);
   })();
@@ -703,16 +707,18 @@ function spawnMenace(x, y, size){
   setTimeout(() => g.remove(), 3300);
 }
 /* idle menace on title & battle */
-setInterval(() => {
-  if ($('#screen-title').classList.contains('active') && Math.random() < .5) spawnMenace();
-}, 2600);
+let idleMenaceTimer = null;
+function startIdleMenace(){ if (idleMenaceTimer) return; idleMenaceTimer = setInterval(() => { if ($('#screen-title').classList.contains('active') && Math.random() < .5) spawnMenace(); }, 2600); }
+function stopIdleMenace(){ clearInterval(idleMenaceTimer); idleMenaceTimer = null; }
+startIdleMenace();
 
 /* ================= FLOATING PHYSICS EQUATIONS (background) ================= */
 const EQ_LIST = T.equations || [];
 function spawnFloatingEqs(){
   if (reducedMotion) return;
   const layer = $('#bg-eq-layer');
-  for (let i = 0; i < 10; i++){
+  const EQ_COUNT = isTouchDevice ? 5 : 10;
+  for (let i = 0; i < EQ_COUNT; i++){
     setTimeout(() => {
       const s = document.createElement('span');
       s.className = 'floating-eq' + (Math.random() < .22 ? ' menace-eq' : '');
@@ -2874,3 +2880,19 @@ updateMusicBtn();
 spawnFloatingEqs();
 loadQuestionBank();
 showScreen('title');
+
+/* ============================== POWER SAVE ============================== */
+/* Pause BGM, idle menace, battle menace, skill BG rotation when tab hidden; resume on visible */
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden){
+    const bgm = $('#bgm');
+    if (bgm && !bgm.paused) bgm.pause();
+    stopIdleMenace();
+    if (menaceTimer){ clearInterval(menaceTimer); menaceTimer = null; }
+    stopSkillBgRotation();
+  } else {
+    if (bgmPlaying){ const bgm = $('#bgm'); bgm.volume = 0.22; bgm.play().catch(()=>{}); }
+    startIdleMenace();
+    if (currentScreen === 'battle' && !BT.over) battleMenaceLoop();
+  }
+});
