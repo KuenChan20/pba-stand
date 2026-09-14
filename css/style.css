@@ -1035,3 +1035,8 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
   #img-gallery{backdrop-filter:none;-webkit-backdrop-filter:none}
   .bg-motif.atom{animation-duration:140s}
 }
+
+/* ================= DISCLAIMER ================= */
+.disclaimer{margin-top:1.6rem;padding:.8rem 1rem;font-size:.72rem;line-height:1.5;color:var(--text-dim);text-align:center;border-top:1px solid rgba(201,168,76,.15);max-width:480px;margin-left:auto;margin-right:auto}
+.disclaimer p{margin:.3rem 0}
+.disclaimer em{font-style:italic}
