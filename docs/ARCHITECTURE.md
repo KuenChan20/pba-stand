@@ -623,6 +623,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v6.4 | Sep 2026 | **Home + Dex UI**: `dash-mini` cards gain `background_records/stand dex/training` backdrops + `aspect-ratio:16/9`; Dex drops zone filter, shows all 30 scientists on entry. |
 | v6.5 | Sep 2026 | **BGM off Vercel deploy**: 6 BGM tracks served only from `pba-stand.pages.dev`; `theme.audio.bgm` uses absolute URLs; CSP `media-src 'self' https://pba-stand.pages.dev`; `audio/bgm/` gitignored + `.vercelignore`. SFX unchanged. Shrinks Vercel Hobby payload ~33 MB. |
 | v6.6 | Sep 2026 | **Power save (touch)**: `visibilitychange` pauses particle rAF, BGM, idle/battle menace, skill BG rotation (resume on visible); touch devices (`pointer:coarse`, phone+iPad) get 30 particles (was 70), 5 floating equations (was 10), no `backdrop-filter: blur()`, atom spin 70s→140s. Desktop unchanged. |
+| v6.7 | Sep 2026 | **Title disclaimer**: English-only fair-use notice under title CTA (non-commercial educational use; JoJo names/Stands/visuals ™ Hirohiko Araki / Shueisha; not affiliated/endorsed); `.disclaimer` 樣式 (`margin-top 2.8rem`, `line-height 1.35`); bump `css ?v=47`. |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 
