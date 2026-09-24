@@ -161,8 +161,7 @@ function bannerModel(){
   if (showingCloudBanner()) {
     var c = cloudView;
     return {
-      fromCloud: true,
-      level: c.level, xp: 0, xpKnown: false,
+      level: c.level, xp: 0,
       ko: c.scientistIds.length, sRank: c.sRanks, bestCombo: c.bestCombo,
       titleSave: titleSaveFromCloud(c),
       battles: c.victories, wins: c.victories,
@@ -173,8 +172,7 @@ function bannerModel(){
     };
   }
   return {
-    fromCloud: false,
-    level: save.level, xp: save.xp, xpKnown: true,
+    level: save.level, xp: save.xp,
     ko: defeatedCount(), sRank: sRankCount(), bestCombo: save.bestCombo,
     titleSave: save,
     battles: save.battles, wins: save.wins,
@@ -948,11 +946,10 @@ function renderHome(){
   const [tzh, ten] = playerTitle(m.titleSave);
   $('#home-level').textContent = m.level;
   $('#home-player-title').textContent = tzh;
-  $('#home-player-sub').textContent = ten + ' · LV.' + m.level + (m.fromCloud ? ' · 雲端' : '');
-  const need = xpNeed(m.level);
-  const pct = m.xpKnown ? clamp(m.xp / need * 100, 0, 100) : 0;
+  $('#home-player-sub').textContent = ten + ' · LV.' + m.level;
+  const need = xpNeed(m.level), pct = clamp(m.xp / need * 100, 0, 100);
   $('#home-xp-fill').style.width = pct + '%';
-  $('#home-xp-text').textContent = (m.xpKnown ? m.xp : 0) + ' / ' + need + ' EXP';
+  $('#home-xp-text').textContent = m.xp + ' / ' + need + ' EXP';
   const C = 2*Math.PI*34;
   $('#home-xp-ring').style.strokeDashoffset = C * (1 - pct/100);
   $('#home-mini-stats').innerHTML =
@@ -984,8 +981,7 @@ function renderHome(){
   const nxt = nextTarget();
   const advNext = $('#dash-adv-next');
   if (advNext){
-    if (m.fromCloud) advNext.textContent = '雲端已還原橫幅戰績 · 課題地圖留在原裝置';
-    else if (_isNew) advNext.textContent = '首個目標：擊破 Anders Celsius（熱和氣體）';
+    if (_isNew) advNext.textContent = '首個目標：擊破 Anders Celsius（熱和氣體）';
     else if (nxt) advNext.textContent = '下一挑戰：' + nxt.s.englishName + ' ' + nxt.s.chineseName + ' · ' + zoneOf(nxt.zone).zh;
     else advNext.textContent = '全領域征服完成！';
   }
@@ -2782,17 +2778,10 @@ async function renderAdmin(){
 /* ============================== RECORDS ============================== */
 function renderRecords(){
   const m = bannerModel();
-  const lead = $('#records-lead');
-  if (lead) lead.textContent = m.fromCloud
-    ? '這台裝置沒有本機存檔，上方數字由雲端戰績還原。課題進度要在原裝置才看得到。'
-    : '你的每一場對決都會留下紀錄。先完成首戰，建立第一筆戰績。';
   const winRate = m.battles ? Math.round(m.wins/m.battles*100) : 0;
   const totalAns = m.totalCorrect + m.totalWrong;
   const acc = totalAns ? Math.round(m.totalCorrect/totalAns*100) : 0;
-  const cloudNote = m.fromCloud
-    ? '<div class="lb-me off" style="margin-bottom:1rem">雲端戰績還原 — 圖鑑數字是曾上傳成績的科學家人數，勝場是上傳列數（沒有戰敗紀錄，所以勝率會是 100%），S 評價是 rank 為 S 的列數。經驗值顯示為 0。課題地圖、圖鑑頁與成就仍留在原裝置。</div>'
-    : '';
-  $('#records-stats').innerHTML = cloudNote + [
+  $('#records-stats').innerHTML = [
     [m.level,'等級 LEVEL'], [m.battles,'總戰鬥 BATTLES'], [m.wins,'勝場 WINS'],
     [winRate+'%','勝率 WIN RATE'], [acc+'%','答題命中率 ACCURACY'],
     [m.bestCombo,'最高連打 COMBO'], [m.sRank,'S 評價 S RANKS'], [m.dexNum+'/'+scientists.length,'圖鑑 DEX'],

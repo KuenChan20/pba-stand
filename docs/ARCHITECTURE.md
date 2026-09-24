@@ -550,7 +550,7 @@ Engine files contain **zero hardcoded subject content**.
 
 **Cloud banner 雲端橫幅** (v6.8): 登入（`SupabaseAuth.onAuthChange`）後，若本機存檔沒有實際進度（等級 1、0 XP、0 場、沒有擊破、沒有競速），`SupabaseAPI.myProgress()` 讀取該 `user_id` 的 `results`（最多 5000 列）並彙總到首頁玩家橫幅與 Records 同一組數字。本機已有進度時**完全不採用**雲端數字，也不覆寫存檔。登出清掉橫幅，回到純本機。重置存檔且仍登入時，這個分頁會暫停還原，直到登出再登入。
 
-可還原的欄位：`level` = 最高 `level`；經驗條固定 **0 EXP**（雲端沒有 XP，不捏造）；首頁「擊破」= 曾出現的非 RUN `scientist_id` 人數；S 評價 = `rank === 'S'` 的列數；最高連打 = 非 RUN 的最大 `max_combo`；稱號用這些科學家 id 估計（只影響顯示）。Records 勝場／總戰鬥 = 非 RUN 列數（戰敗沒有上傳，勝率會是 100%）；命中率 ≈ `sum(score)/sum(total)`；競速 = `scientist_id === 'RUN'`（奪冠 `rank === '1'`，最佳名次取最小正整數）。課題地圖、圖鑑頁、成就、血量與之後的升級曲線仍只用本機存檔。
+可還原的欄位：`level` = 最高 `level`；經驗條用原本的 XP 介面、數值為 0（雲端沒有 XP，不捏造，畫面上也不加說明）；首頁「擊破」= 曾出現的非 RUN `scientist_id` 人數；S 評價 = `rank === 'S'` 的列數；最高連打 = 非 RUN 的最大 `max_combo`；稱號用這些科學家 id 估計。Records 勝場／總戰鬥 = 非 RUN 列數；命中率 ≈ `sum(score)/sum(total)`；競速 = `scientist_id === 'RUN'`（奪冠 `rank === '1'`，最佳名次取最小正整數）。介面文案與版面與本機存檔相同，不標「雲端」、不加還原說明。課題地圖、圖鑑頁、成就、血量與之後的升級曲線仍只用本機存檔。
 
 **Important**: 完整遊戲存檔仍只在瀏覽器。換裝置登入後看得到雲端戰績摘要，但地圖進度與 EXP 不會跟著走。清除瀏覽器資料會清掉本機存檔；已上傳的 `results` 還在。
 
@@ -633,6 +633,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v6.6 | Sep 2026 | **Power save (touch)**: `visibilitychange` pauses particle rAF, BGM, idle/battle menace, skill BG rotation (resume on visible); touch devices (`pointer:coarse`, phone+iPad) get 30 particles (was 70), 5 floating equations (was 10), no `backdrop-filter: blur()`, atom spin 70s→140s. Desktop unchanged. |
 | v6.7 | Sep 2026 | **Title disclaimer**: English-only fair-use notice under title CTA (non-commercial educational use; JoJo names/Stands/visuals ™ Hirohiko Araki / Shueisha; not affiliated/endorsed); `.disclaimer` 樣式 (`margin-top 2.8rem`, `line-height 1.35`); bump `css ?v=47`. |
 | v6.8 | Sep 24 2026 | **Cloud home banner**: logged-in students with an empty `pba_save_v2` see home/Records stats aggregated from their `results` rows (`myProgress`, no schema change). Non-empty local saves are left untouched. XP bar stays at 0. Logout drops back to local-only. Bump `supabase.js?v=12`, `app.js?v=50`. |
+| v6.9 | Sep 24 2026 | **Silent cloud banner**: remove student-facing restore copy（「雲端」副標、Records 還原說明、地圖留在原裝置）。空存檔仍以 `results` 填原有欄位，版面與用詞與本機存檔相同。Bump `app.js?v=51`. |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 
@@ -720,7 +721,7 @@ create index if not exists question_attempts_created_idx on public.question_atte
 4. 成績自動記錄到 Supabase 雲端
 5. Records 頁面看全班排行榜
 6. 可自訂暱稱（如「陳大明」），取代學號顯示
-7. 下次登入 → 暱稱保留、排行榜即時更新。若這台裝置沒有本機存檔，首頁上方等級／擊破／S 評價／連打會依雲端戰績顯示（經驗值為 0，課題地圖不會自動解開）
+7. 下次登入 → 暱稱保留、排行榜即時更新。這台裝置若沒有本機進度，首頁與戰績殿堂仍顯示已上傳的成績數字
 ```
 
 ---
@@ -774,6 +775,6 @@ create index if not exists question_attempts_created_idx on public.question_atte
 
 ### 一句話總結 One‑sentence summary
 
-> 學生打開網頁 → Google 登入 → 答物理題 → 成績自動記錄到雲端 → 全班排行榜即時顯示。題目你在 Google Sheet 隨時改。課題與 EXP 存在學生瀏覽器；換裝置登入後，首頁橫幅會用雲端戰績補上摘要。
+> 學生打開網頁 → Google 登入 → 答物理題 → 成績自動記錄到雲端 → 全班排行榜即時顯示。題目你在 Google Sheet 隨時改。換裝置登入後，首頁與戰績殿堂會沿用已上傳的成績，畫面不另外說明。
 >
 > Students open a webpage → Google login → answer physics questions → scores auto‑saved to cloud → real‑time class leaderboard. You edit questions anytime in Google Sheet. Game progress stays in each student's browser.
