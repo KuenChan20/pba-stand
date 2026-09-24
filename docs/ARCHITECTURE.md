@@ -65,6 +65,8 @@
 │       ▼                                                │
 │  UI update: auth button shows nickname               │
 │  Pre‑load nickname from user_profiles                 │
+│  If local save is empty → hydrate home banner from   │
+│  this user's results (display only; save untouched)  │
 └───────────────────────────────────────────────────────┘
 
 ┌─ BATTLE 戰鬥 ─────────────────────────────────────────┐
@@ -446,8 +448,9 @@ else                        → GasSync.leaderboard(50)
 
 **Aggregation rule** (v6.2): leaderboard `select` includes `created_at`; per‑email nickname = newest row's nickname, so a fresh upload auto‑renames old `s2xxxxx` rows.
 
-**Pre‑load 預載** (`initSupabaseAuth()` onAuthChange, `app.js:1569`):
+**Pre‑load 預載** (`initSupabaseAuth()` onAuthChange):
 - On login → call `getNickname()` → update auth‑button display
+- On login → `refreshCloudBanner()`；登出 → 清雲端橫幅，改回本機存檔（見 §12）
 
 **UI 介面** (Records page `#nick-editor`):
 - `#nick-input` prefilled with cached nickname
@@ -532,19 +535,24 @@ Engine files contain **zero hardcoded subject content**.
 ### 12. Save / Persist 遊戲存檔
 
 **Storage 存儲位置**:
-- `localStorage['pba_save_v1']` — primary
-- `sessionStorage['pba_save_sess']` — secondary (survives tab crashes but not browser restart)
+- `localStorage['pba_save_v2']` — primary（遊戲存檔；雲端橫幅**不會**寫入這支 key）
+- `sessionStorage['pba_save_sess_v2']` — secondary (survives tab crashes but not browser restart)
+- `localStorage['pba_cloud_banner_v1']` — 顯示快取（`{userId, summary}`），只在本機存檔沒有進度時用來先畫橫幅，登出即刪
 
-**Load 讀取** (`loadSave()`, `app.js:61`):
-- Reads both stores, picks the one with higher `battles` count (more recent progress)
+**Load 讀取** (`loadSave()`, `app.js`):
+- Reads both save stores, picks the one with higher `battles` count (more recent progress)
 
-**Write 寫入** (`persist()`, `app.js:71`):
-- Writes to both stores
+**Write 寫入** (`persist()`, `app.js`):
+- Writes the game save to both stores
 - `lastPersistFailed = true` only if BOTH stores fail (triggers unsaved‑progress warning on Records page)
 
-**Contents 內容**: level, xp, wins, battles, defeated[], achievements[], notesRead[], bestCombo, totalCorrect, totalWrong, etc.
+**Contents 內容**: level, xp, wins, battles, defeated[], achievements[], bestCombo, totalCorrect, totalWrong, run stats, etc.
 
-**Important**: Save data never leaves the browser. No server backup. Clearing browser data resets all progress. 存檔資料永遠不離開瀏覽器。清除瀏覽器資料會重置所有進度。
+**Cloud banner 雲端橫幅** (v6.8): 登入（`SupabaseAuth.onAuthChange`）後，若本機存檔沒有實際進度（等級 1、0 XP、0 場、沒有擊破、沒有競速），`SupabaseAPI.myProgress()` 讀取該 `user_id` 的 `results`（最多 5000 列）並彙總到首頁玩家橫幅與 Records 同一組數字。本機已有進度時**完全不採用**雲端數字，也不覆寫存檔。登出清掉橫幅，回到純本機。重置存檔且仍登入時，這個分頁會暫停還原，直到登出再登入。
+
+可還原的欄位：`level` = 最高 `level`；經驗條固定 **0 EXP**（雲端沒有 XP，不捏造）；首頁「擊破」= 曾出現的非 RUN `scientist_id` 人數；S 評價 = `rank === 'S'` 的列數；最高連打 = 非 RUN 的最大 `max_combo`；稱號用這些科學家 id 估計（只影響顯示）。Records 勝場／總戰鬥 = 非 RUN 列數（戰敗沒有上傳，勝率會是 100%）；命中率 ≈ `sum(score)/sum(total)`；競速 = `scientist_id === 'RUN'`（奪冠 `rank === '1'`，最佳名次取最小正整數）。課題地圖、圖鑑頁、成就、血量與之後的升級曲線仍只用本機存檔。
+
+**Important**: 完整遊戲存檔仍只在瀏覽器。換裝置登入後看得到雲端戰績摘要，但地圖進度與 EXP 不會跟著走。清除瀏覽器資料會清掉本機存檔；已上傳的 `results` 還在。
 
 ---
 
@@ -624,6 +632,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v6.5 | Sep 2026 | **BGM off Vercel deploy**: 6 BGM tracks served only from `pba-stand.pages.dev`; `theme.audio.bgm` uses absolute URLs; CSP `media-src 'self' https://pba-stand.pages.dev`; `audio/bgm/` gitignored + `.vercelignore`. SFX unchanged. Shrinks Vercel Hobby payload ~33 MB. |
 | v6.6 | Sep 2026 | **Power save (touch)**: `visibilitychange` pauses particle rAF, BGM, idle/battle menace, skill BG rotation (resume on visible); touch devices (`pointer:coarse`, phone+iPad) get 30 particles (was 70), 5 floating equations (was 10), no `backdrop-filter: blur()`, atom spin 70s→140s. Desktop unchanged. |
 | v6.7 | Sep 2026 | **Title disclaimer**: English-only fair-use notice under title CTA (non-commercial educational use; JoJo names/Stands/visuals ™ Hirohiko Araki / Shueisha; not affiliated/endorsed); `.disclaimer` 樣式 (`margin-top 2.8rem`, `line-height 1.35`); bump `css ?v=47`. |
+| v6.8 | Sep 24 2026 | **Cloud home banner**: logged-in students with an empty `pba_save_v2` see home/Records stats aggregated from their `results` rows (`myProgress`, no schema change). Non-empty local saves are left untouched. XP bar stays at 0. Logout drops back to local-only. Bump `supabase.js?v=12`, `app.js?v=50`. |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 
@@ -697,7 +706,8 @@ create index if not exists question_attempts_created_idx on public.question_atte
 | 成就 Achievements | 遊戲檔案（前端） | ❌ No — 需改程式碼 |
 | 修練筆記 Notes | 遊戲檔案（前端） | ❌ No — 需改程式碼 |
 | 圖片 / 音效 | 遊戲檔案（前端） | ❌ No — 需替換檔案 |
-| 遊戲進度（等級、收集） | 學生自己的瀏覽器 | ❌ No — 換裝置就歸零 |
+| 遊戲進度（課題、圖鑑、EXP、成就） | 學生自己的瀏覽器 | ❌ No — 換裝置後地圖與 EXP 歸零 |
+| 首頁橫幅摘要（等級、擊破、S、連打、競速） | 本機存檔；若本機是空的且已登入，則由 Supabase `results` 彙總 | ❌ 自動 — 不覆蓋已有本機存檔 |
 
 ---
 
@@ -710,7 +720,7 @@ create index if not exists question_attempts_created_idx on public.question_atte
 4. 成績自動記錄到 Supabase 雲端
 5. Records 頁面看全班排行榜
 6. 可自訂暱稱（如「陳大明」），取代學號顯示
-7. 下次登入 → 暱稱保留、排行榜即時更新
+7. 下次登入 → 暱稱保留、排行榜即時更新。若這台裝置沒有本機存檔，首頁上方等級／擊破／S 評價／連打會依雲端戰績顯示（經驗值為 0，課題地圖不會自動解開）
 ```
 
 ---
@@ -764,6 +774,6 @@ create index if not exists question_attempts_created_idx on public.question_atte
 
 ### 一句話總結 One‑sentence summary
 
-> 學生打開網頁 → Google 登入 → 答物理題 → 成績自動記錄到雲端 → 全班排行榜即時顯示。題目你在 Google Sheet 隨時改。遊戲進度存在學生瀏覽器。
+> 學生打開網頁 → Google 登入 → 答物理題 → 成績自動記錄到雲端 → 全班排行榜即時顯示。題目你在 Google Sheet 隨時改。課題與 EXP 存在學生瀏覽器；換裝置登入後，首頁橫幅會用雲端戰績補上摘要。
 >
 > Students open a webpage → Google login → answer physics questions → scores auto‑saved to cloud → real‑time class leaderboard. You edit questions anytime in Google Sheet. Game progress stays in each student's browser.

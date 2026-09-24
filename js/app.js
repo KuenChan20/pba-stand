@@ -99,6 +99,154 @@ function persist(){
   lastPersistFailed = !ok;
 }
 
+/* 雲端橫幅：只在本機沒有實際進度時顯示，絕不寫入 pba_save_v2 */
+const CLOUD_BANNER_KEY = 'pba_cloud_banner_v1';
+const SKIP_CLOUD_KEY = 'pba_skip_cloud_hydrate';
+let cloudView = null;
+let cloudLoadGen = 0;
+function localHasProgress(s){
+  if (!s) return false;
+  if ((s.level || 1) > 1) return true;
+  if ((s.xp || 0) > 0) return true;
+  if ((s.battles || 0) > 0) return true;
+  if ((s.wins || 0) > 0) return true;
+  if ((s.bestCombo || 0) > 0) return true;
+  if ((s.totalCorrect || 0) > 0 || (s.totalWrong || 0) > 0) return true;
+  if (s.defeated && Object.keys(s.defeated).length > 0) return true;
+  if ((s.runRaces || 0) > 0 || (s.runWins || 0) > 0 || (s.runBestCombo || 0) > 0) return true;
+  if (s.runBestRank != null) return true;
+  if (s.runState) return true;
+  if (s.routeRanks && Object.keys(s.routeRanks).length > 0) return true;
+  return false;
+}
+function cloudHydrateSkipped(){
+  try { return sessionStorage.getItem(SKIP_CLOUD_KEY) === '1'; } catch (e) { return false; }
+}
+function normalizeCloudSummary(summary){
+  if (!summary || typeof summary !== 'object') return null;
+  var ids = Array.isArray(summary.scientistIds) ? summary.scientistIds.filter(function (id) {
+    return typeof id === 'string' && id && id !== 'RUN';
+  }) : [];
+  var best = summary.runBestRank;
+  var runBest = (best == null || best === '') ? null : Math.floor(Number(best));
+  if (!(runBest >= 1)) runBest = null;
+  return {
+    hasData: !!summary.hasData,
+    level: Math.max(1, Math.floor(Number(summary.level) || 1)),
+    victories: Math.max(0, Math.floor(Number(summary.victories) || 0)),
+    sRanks: Math.max(0, Math.floor(Number(summary.sRanks) || 0)),
+    bestCombo: Math.max(0, Math.floor(Number(summary.bestCombo) || 0)),
+    correctSum: Math.max(0, Math.floor(Number(summary.correctSum) || 0)),
+    answeredSum: Math.max(0, Math.floor(Number(summary.answeredSum) || 0)),
+    scientistIds: ids,
+    runRaces: Math.max(0, Math.floor(Number(summary.runRaces) || 0)),
+    runWins: Math.max(0, Math.floor(Number(summary.runWins) || 0)),
+    runBestRank: runBest,
+    runBestCombo: Math.max(0, Math.floor(Number(summary.runBestCombo) || 0)),
+  };
+}
+function titleSaveFromCloud(summary){
+  var defeated = {};
+  var ids = summary.scientistIds || [];
+  for (var i = 0; i < ids.length; i++) defeated[ids[i]] = { cleared: true };
+  var achv = [];
+  if (summary.victories > 0) achv.push('first_win');
+  if (summary.sRanks > 0) achv.push('first_s');
+  return { defeated: defeated, achv: achv, level: summary.level, bestCombo: summary.bestCombo };
+}
+function showingCloudBanner(){
+  return !!(cloudView && cloudView.hasData && !cloudHydrateSkipped() && !localHasProgress(save));
+}
+function bannerModel(){
+  if (showingCloudBanner()) {
+    var c = cloudView;
+    return {
+      fromCloud: true,
+      level: c.level, xp: 0, xpKnown: false,
+      ko: c.scientistIds.length, sRank: c.sRanks, bestCombo: c.bestCombo,
+      titleSave: titleSaveFromCloud(c),
+      battles: c.victories, wins: c.victories,
+      totalCorrect: c.correctSum,
+      totalWrong: Math.max(0, c.answeredSum - c.correctSum),
+      runRaces: c.runRaces, runWins: c.runWins, runBestRank: c.runBestRank, runBestCombo: c.runBestCombo,
+      dexNum: c.scientistIds.length,
+    };
+  }
+  return {
+    fromCloud: false,
+    level: save.level, xp: save.xp, xpKnown: true,
+    ko: defeatedCount(), sRank: sRankCount(), bestCombo: save.bestCombo,
+    titleSave: save,
+    battles: save.battles, wins: save.wins,
+    totalCorrect: save.totalCorrect, totalWrong: save.totalWrong,
+    runRaces: save.runRaces || 0, runWins: save.runWins || 0,
+    runBestRank: save.runBestRank, runBestCombo: save.runBestCombo || 0,
+    dexNum: defeatedCount(),
+  };
+}
+function readCloudBannerCache(userId){
+  try {
+    var parsed = JSON.parse(localStorage.getItem(CLOUD_BANNER_KEY) || 'null');
+    if (!parsed || parsed.userId !== userId) return null;
+    return normalizeCloudSummary(parsed.summary);
+  } catch (e) { return null; }
+}
+function writeCloudBannerCache(userId, summary){
+  if (localHasProgress(save)) return;
+  try {
+    localStorage.setItem(CLOUD_BANNER_KEY, JSON.stringify({ userId: userId, summary: summary }));
+  } catch (e) {}
+}
+function clearCloudBannerCache(){
+  try { localStorage.removeItem(CLOUD_BANNER_KEY); } catch (e) {}
+}
+function applyCloudBanner(summary){
+  if (cloudHydrateSkipped() || localHasProgress(save)) { cloudView = null; return false; }
+  var norm = normalizeCloudSummary(summary);
+  if (!norm || !norm.hasData) { cloudView = null; return false; }
+  cloudView = norm;
+  return true;
+}
+function paintProgressSurfaces(){
+  try { renderHome(); } catch (e) {}
+  if (currentScreen === 'records') { try { renderRecords(); } catch (e2) {} }
+}
+function clearCloudBanner(){
+  cloudLoadGen++;
+  cloudView = null;
+  paintProgressSurfaces();
+}
+function refreshCloudBanner(){
+  if (!(window.SupabaseAPI && SupabaseAPI.myProgress && window.SupabaseAuth && SupabaseAuth.user)) {
+    if (!(window.SupabaseAuth && SupabaseAuth.user)) clearCloudBanner();
+    return;
+  }
+  if (cloudHydrateSkipped() || localHasProgress(save)) {
+    cloudView = null;
+    paintProgressSurfaces();
+    return;
+  }
+  var uid = SupabaseAuth.user.id;
+  var cached = readCloudBannerCache(uid);
+  if (cached && cached.hasData) applyCloudBanner(cached);
+  paintProgressSurfaces();
+  var gen = ++cloudLoadGen;
+  SupabaseAPI.myProgress().then(function (summary) {
+    if (gen !== cloudLoadGen) return;
+    if (!(SupabaseAuth.user && SupabaseAuth.user.id === uid)) return;
+    if (cloudHydrateSkipped() || localHasProgress(save)) {
+      cloudView = null;
+      paintProgressSurfaces();
+      return;
+    }
+    if (!summary) return;
+    applyCloudBanner(summary);
+    if (summary.hasData) writeCloudBannerCache(uid, summary);
+    else clearCloudBannerCache();
+    paintProgressSurfaces();
+  }).catch(function () {});
+}
+
 /* XP & levels */
 const xpNeed = lvl => 100 + (lvl-1)*60;
 const playerMaxHP = () => 100 + (save.level-1)*5;
@@ -156,10 +304,11 @@ const sRankCount = () => Object.values(save.defeated).filter(d => {
 }).length;
 
 /* ============================== TITLES ============================== */
-function playerTitle(){
+function playerTitle(src){
+  var s = src || save;
   var titles = T.titles || [];
   for (var i = 0; i < titles.length; i++) {
-    if (titles[i].check(save, scientists)) return [titles[i].zh, titles[i].en];
+    if (titles[i].check(s, scientists)) return [titles[i].zh, titles[i].en];
   }
   return ['新手','ROOKIE'];
 }
@@ -795,19 +944,21 @@ function goHome(target, keepSfx){
 
 /* ============================== HOME ============================== */
 function renderHome(){
-  const [tzh, ten] = playerTitle();
-  $('#home-level').textContent = save.level;
+  const m = bannerModel();
+  const [tzh, ten] = playerTitle(m.titleSave);
+  $('#home-level').textContent = m.level;
   $('#home-player-title').textContent = tzh;
-  $('#home-player-sub').textContent = ten + ' · LV.' + save.level;
-  const need = xpNeed(save.level), pct = clamp(save.xp/need*100, 0, 100);
+  $('#home-player-sub').textContent = ten + ' · LV.' + m.level + (m.fromCloud ? ' · 雲端' : '');
+  const need = xpNeed(m.level);
+  const pct = m.xpKnown ? clamp(m.xp / need * 100, 0, 100) : 0;
   $('#home-xp-fill').style.width = pct + '%';
-  $('#home-xp-text').textContent = save.xp + ' / ' + need + ' EXP';
+  $('#home-xp-text').textContent = (m.xpKnown ? m.xp : 0) + ' / ' + need + ' EXP';
   const C = 2*Math.PI*34;
   $('#home-xp-ring').style.strokeDashoffset = C * (1 - pct/100);
   $('#home-mini-stats').innerHTML =
-    '<div><b>'+defeatedCount()+'</b>擊破 K.O.</div>'+
-    '<div><b>'+sRankCount()+'</b>S 評價</div>'+
-    '<div><b>'+save.bestCombo+'</b>最高連打</div>';
+    '<div><b>'+m.ko+'</b>擊破 K.O.</div>'+
+    '<div><b>'+m.sRank+'</b>S 評價</div>'+
+    '<div><b>'+m.bestCombo+'</b>最高連打</div>';
   const _dc = defeatedCount();
   const _isNew = _dc === 0;
   // legacy menu descs (if still present)
@@ -821,7 +972,7 @@ function renderHome(){
   if (_mr) _mr.textContent = save.achv.length + ' / ' + ACHV.length + ' ACHIEVEMENTS';
   const runDesc = $('#menu-run-desc');
   if (runDesc){
-    runDesc.textContent = (!save.runRaces) ? '挑選第一條賽道 — 尚未完成任何競速' : 'RACES: '+save.runRaces+' · BEST: '+(save.runBestRank ? '#'+save.runBestRank : '—')+' · WINs: '+save.runWins;
+    runDesc.textContent = (!m.runRaces) ? '挑選第一條賽道 — 尚未完成任何競速' : 'RACES: '+m.runRaces+' · BEST: '+(m.runBestRank ? '#'+m.runBestRank : '—')+' · WINs: '+m.runWins;
     runDesc.style.color = '';
   }
   // dashboard摘要（新）
@@ -833,18 +984,19 @@ function renderHome(){
   const nxt = nextTarget();
   const advNext = $('#dash-adv-next');
   if (advNext){
-    if (_isNew) advNext.textContent = '首個目標：擊破 Anders Celsius（熱和氣體）';
+    if (m.fromCloud) advNext.textContent = '雲端已還原橫幅戰績 · 課題地圖留在原裝置';
+    else if (_isNew) advNext.textContent = '首個目標：擊破 Anders Celsius（熱和氣體）';
     else if (nxt) advNext.textContent = '下一挑戰：' + nxt.s.englishName + ' ' + nxt.s.chineseName + ' · ' + zoneOf(nxt.zone).zh;
     else advNext.textContent = '全領域征服完成！';
   }
   const advStats = $('#dash-adv-stats');
-  if (advStats) advStats.textContent = sRankCount() + ' S 評價 · 最高連打 ' + save.bestCombo;
+  if (advStats) advStats.textContent = m.sRank + ' S 評價 · 最高連打 ' + m.bestCombo;
   const runStats = $('#dash-run-stats');
   if (runStats){
-    runStats.innerHTML = '<span><b>'+(save.runRaces||0)+'</b> 出賽</span><span><b>'+(save.runBestRank ? '#'+save.runBestRank : '—')+'</b> 最佳</span><span><b>'+(save.runWins||0)+'</b> 奪冠</span>';
+    runStats.innerHTML = '<span><b>'+(m.runRaces||0)+'</b> 出賽</span><span><b>'+(m.runBestRank ? '#'+m.runBestRank : '—')+'</b> 最佳</span><span><b>'+(m.runWins||0)+'</b> 奪冠</span>';
   }
   const runNext = $('#dash-run-next');
-  if (runNext) runNext.textContent = (!save.runRaces) ? '挑選第一條賽道，開始首場競速' : '上次最佳 #' + (save.runBestRank||'—') + ' · 再跑一次挑戰紀錄';
+  if (runNext) runNext.textContent = (!m.runRaces) ? '挑選第一條賽道，開始首場競速' : '上次最佳 #' + (m.runBestRank||'—') + ' · 再跑一次挑戰紀錄';
   const dexNum = $('#dash-dex-num');
   if (dexNum) dexNum.textContent = _dc + ' / ' + scientists.length;
   const recNum = $('#dash-records-num');
@@ -2629,14 +2781,22 @@ async function renderAdmin(){
 
 /* ============================== RECORDS ============================== */
 function renderRecords(){
-  const winRate = save.battles ? Math.round(save.wins/save.battles*100) : 0;
-  const totalAns = save.totalCorrect + save.totalWrong;
-  const acc = totalAns ? Math.round(save.totalCorrect/totalAns*100) : 0;
-  $('#records-stats').innerHTML = [
-    [save.level,'等級 LEVEL'], [save.battles,'總戰鬥 BATTLES'], [save.wins,'勝場 WINS'],
+  const m = bannerModel();
+  const lead = $('#records-lead');
+  if (lead) lead.textContent = m.fromCloud
+    ? '這台裝置沒有本機存檔，上方數字由雲端戰績還原。課題進度要在原裝置才看得到。'
+    : '你的每一場對決都會留下紀錄。先完成首戰，建立第一筆戰績。';
+  const winRate = m.battles ? Math.round(m.wins/m.battles*100) : 0;
+  const totalAns = m.totalCorrect + m.totalWrong;
+  const acc = totalAns ? Math.round(m.totalCorrect/totalAns*100) : 0;
+  const cloudNote = m.fromCloud
+    ? '<div class="lb-me off" style="margin-bottom:1rem">雲端戰績還原 — 圖鑑數字是曾上傳成績的科學家人數，勝場是上傳列數（沒有戰敗紀錄，所以勝率會是 100%），S 評價是 rank 為 S 的列數。經驗值顯示為 0。課題地圖、圖鑑頁與成就仍留在原裝置。</div>'
+    : '';
+  $('#records-stats').innerHTML = cloudNote + [
+    [m.level,'等級 LEVEL'], [m.battles,'總戰鬥 BATTLES'], [m.wins,'勝場 WINS'],
     [winRate+'%','勝率 WIN RATE'], [acc+'%','答題命中率 ACCURACY'],
-    [save.bestCombo,'最高連打 COMBO'], [sRankCount(),'S 評價 S RANKS'], [defeatedCount()+'/'+scientists.length,'圖鑑 DEX'],
-    [save.runRaces,'競速 RACES'], [save.runWins,'奪冠 WINS'], [save.runBestRank?'#'+save.runBestRank:'—','最佳名次 BEST'], [save.runBestCombo,'競速連打 COMBO'],
+    [m.bestCombo,'最高連打 COMBO'], [m.sRank,'S 評價 S RANKS'], [m.dexNum+'/'+scientists.length,'圖鑑 DEX'],
+    [m.runRaces,'競速 RACES'], [m.runWins,'奪冠 WINS'], [m.runBestRank?'#'+m.runBestRank:'—','最佳名次 BEST'], [m.runBestCombo,'競速連打 COMBO'],
   ].map(x => '<div class="rs-item"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
   $('#achv-grid').innerHTML = (lastPersistFailed ? '<div class="lb-me off" style="margin-bottom:1rem">⚠ 本機儲存異常 — 切換頁面後戰績可能遺失。請確認瀏覽器未使用私密模式。</div>' : '') + ACHV.map(a => {
     const un = save.achv.includes(a.id);
@@ -2717,6 +2877,7 @@ function initSupabaseAuth(){
       authBtn.title = '只允許 '+SupabaseAuth.allowedDomain+' 帳號登入';
       showSsoNotice('<b>登入被拒 Access denied</b><br>只限 <b>'+esc(SupabaseAuth.allowedDomain)+'</b> 學校帳號登入。');
       setTimeout(() => SupabaseAuth.clearBlocked(), 5000);
+      clearCloudBanner();
       return;
     }
     authBtn.classList.remove('domain-denied');
@@ -2733,10 +2894,14 @@ function initSupabaseAuth(){
             authBtn.innerHTML = I.user + '<span style="font-size:.72rem">'+esc(nick)+'</span>';
         }).catch(function(){});
       }
+      refreshCloudBanner();
     } else {
       authBtn.classList.remove('logged-in');
       authBtn.innerHTML = I.user;
       authBtn.title = '登入 ('+SupabaseAuth.allowedDomain+')';
+      try { sessionStorage.removeItem(SKIP_CLOUD_KEY); } catch (e) {}
+      clearCloudBannerCache();
+      clearCloudBanner();
     }
   });
 }
@@ -2809,7 +2974,13 @@ function bindGlobal(){
   $('#btn-reset-save').onclick = async () => {
     const ok = await showConfirm({ title: '重置存檔 RESET SAVE', msg: '確定要重置全部存檔嗎?此操作無法復原!\nReset ALL progress? This cannot be undone!', okText: '重置 RESET' });
     if (ok){
-      save = defaultSave(); persist(); playSound('click'); renderRecords(); renderHome();
+      save = defaultSave(); persist();
+      if (window.SupabaseAuth && SupabaseAuth.user){
+        try { sessionStorage.setItem(SKIP_CLOUD_KEY, '1'); } catch (e) {}
+      }
+      cloudLoadGen++;
+      cloudView = null;
+      playSound('click'); renderRecords(); renderHome();
       await showConfirm({ title: '存檔已重置 SAVE CLEARED', msg: '全部進度已清除。\nAll progress has been cleared.', okText: '知道了 GOT IT', showCancel: false });
     }
   };
