@@ -116,6 +116,51 @@
     clearBlocked: function () { _isBlocked = false; },
   };
 
+  /* 由 results 列彙總首頁橫幅（純函數，不寫入存檔） */
+  function aggregateResultRows(rows) {
+    var quizCombo = 0, runCombo = 0, level = 1, victories = 0, sRanks = 0;
+    var correctSum = 0, answeredSum = 0;
+    var runRaces = 0, runWins = 0, runBest = null;
+    var sids = {};
+    var list = rows || [];
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i] || {};
+      var sid = String(r.scientist_id || '');
+      var lv = Math.floor(Number(r.level) || 1);
+      if (lv > level) level = lv;
+      var combo = Math.max(0, Math.floor(Number(r.max_combo) || 0));
+      if (sid === 'RUN') {
+        runRaces++;
+        if (combo > runCombo) runCombo = combo;
+        var rk = parseInt(r.rank, 10);
+        if (rk === 1) runWins++;
+        if (rk >= 1 && (runBest === null || rk < runBest)) runBest = rk;
+      } else {
+        victories++;
+        if (combo > quizCombo) quizCombo = combo;
+        if (String(r.rank) === 'S') sRanks++;
+        correctSum += Math.max(0, Math.floor(Number(r.score) || 0));
+        answeredSum += Math.max(0, Math.floor(Number(r.total) || 0));
+        if (sid) sids[sid] = 1;
+      }
+    }
+    if (level < 1) level = 1;
+    return {
+      hasData: list.length > 0,
+      level: level,
+      victories: victories,
+      sRanks: sRanks,
+      bestCombo: quizCombo,
+      correctSum: correctSum,
+      answeredSum: answeredSum,
+      scientistIds: Object.keys(sids),
+      runRaces: runRaces,
+      runWins: runWins,
+      runBestRank: runBest,
+      runBestCombo: runCombo,
+    };
+  }
+
   /* ==================== SupabaseAPI ==================== */
   window.SupabaseAPI = {
     isConfigured: _isConfigured,
@@ -276,6 +321,24 @@
       _log('saveNickname', v);
       sb.from('user_profiles').upsert({ user_id: u.id, display_name: v }, { onConflict: 'user_id' })
         .catch(function (e) { console.warn('Supabase nick save failed:', e); });
+    },
+
+    /* 目前登入者的 results 彙總。空陣列 = 沒有戰績；null = 查詢失敗（沿用快取）。 */
+    aggregateResultRows: aggregateResultRows,
+    myProgress: function () {
+      var u = _user;
+      if (!u) return Promise.resolve(null);
+      return sb.from('results')
+        .select('scientist_id,score,total,rank,max_combo,level')
+        .eq('user_id', u.id)
+        .order('created_at', { ascending: false })
+        .limit(5000)
+        .then(function (res) {
+          if (res.error) { _log('myProgress error', res.error); return null; }
+          var summary = aggregateResultRows(res.data || []);
+          _log('myProgress', summary.victories + ' quiz / ' + summary.runRaces + ' run');
+          return summary;
+        }).catch(function (e) { _log('myProgress failed', e); return null; });
     },
 
     leaderboard: function (limit) {
