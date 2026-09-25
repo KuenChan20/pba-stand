@@ -16,7 +16,8 @@ const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
    非 img/scientists/*.webp 的路徑原樣返回;縮圖載入失敗時自動退回原圖(data-full)。 */
 const THUMB_W = 960, THUMB_H = 536;
 function thumbOf(file){
-  const m = /^(.*\/scientists\/)([^\/]+\.webp)$/.exec(String(file || ''));
+  /* scientists/ → 960px 縮圖;skills/ → 480px 縮圖(v6.11,技能選擇卡/戰鬥技能鈕)。全螢幕技能特效仍用原圖 */
+  const m = /^(.*\/(?:scientists|skills)\/)([^\/]+\.webp)$/.exec(String(file || ''));
   return m ? m[1] + 'thumb/' + m[2] : (file || '');
 }
 /* 卡圖 <img> 共用屬性:縮圖 src + 原圖 data-full + 尺寸 + 非同步解碼;eager=首行(高優先),其餘 lazy */
@@ -541,32 +542,50 @@ const skillById = id => SKILLS.find(function(s){ return s.id === id; });
 
 /* ----- 技能選擇畫面 ----- */
 let skillSelectSid = null, selectedSkills = [], skillSelectTopicId = null;
+let _skillOpenSeq = 0;
 function openSkillSelect(sid, topicId){
   skillSelectSid = sid; skillSelectTopicId = topicId || null; selectedSkills = [];
-  startSkillBgRotation();
+  const seq = ++_skillOpenSeq;
   renderSkillSelect();
-  $('#modal-skill').style.display = 'flex';
-  document.body.classList.add('modal-open');
-  setScreensInert(true);
   playSound('open');
+  document.body.classList.add('modal-open'); /* 立即加上,避免等待期間底部分頁列閃出 */
+  setScreensInert(true);
+  /* 等技能縮圖 decode 完再顯示(最多 150ms;開卡時已預載,通常即時),避免彈窗滑入時逐張跳出 */
+  const imgs = $$('#skill-grid img');
+  const decodes = imgs.map(im => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()));
+  Promise.race([Promise.all(decodes), new Promise(r => setTimeout(r, 150))]).then(() => {
+    if (seq !== _skillOpenSeq) return; /* 期間已關閉或重開 */
+    startSkillBgRotation();
+    $('#modal-skill').style.display = 'flex';
+  });
 }
-/* 背景元素輪播:每 6 秒淡入淡出輪替 3 張（降低干擾） */
-let _skillBgTimer = null, _skillBgIdx = 0;
-const SKILL_BGS = ['img/background element 1.webp','img/background element 2.webp','img/background element 3.webp'];
+/* 開對手卡時預載:6 張技能縮圖 + 下一次要顯示的背景元素 */
+function preloadSkillSelect(){
+  SKILLS.forEach(sk => preloadFull(thumbOf(sk.img)));
+  if (_skillBgNext < 0) _skillBgNext = Math.floor(Math.random() * SKILL_BGS.length);
+  preloadFull(SKILL_BGS[_skillBgNext]);
+}
+/* 背景元素輪播:每 6 秒淡入淡出輪替 3 張（降低干擾;opacity .10） */
+let _skillBgTimer = null, _skillBgIdx = 0, _skillBgNext = -1;
+const SKILL_BGS = ['img/backgrounds/element/background element 1.webp','img/backgrounds/element/background element 2.webp','img/backgrounds/element/background element 3.webp'];
+const skillBgUrl = f => 'url("' + f + '")';
 function startSkillBgRotation(){
   stopSkillBgRotation();
-  _skillBgIdx = Math.floor(Math.random() * SKILL_BGS.length);
+  _skillBgIdx = _skillBgNext >= 0 ? _skillBgNext : Math.floor(Math.random() * SKILL_BGS.length);
+  _skillBgNext = -1;
   const a = $('#smb-a'), b = $('#smb-b');
   if (!a || !b) return;
-  a.style.backgroundImage = 'url(' + SKILL_BGS[_skillBgIdx] + ')';
+  a.style.backgroundImage = skillBgUrl(SKILL_BGS[_skillBgIdx]);
   a.style.opacity = 1; b.style.opacity = 0;
+  preloadFull(SKILL_BGS[(_skillBgIdx + 1) % SKILL_BGS.length]);
   let showA = true;
   _skillBgTimer = setInterval(() => {
     _skillBgIdx = (_skillBgIdx + 1) % SKILL_BGS.length;
-    const nxt = SKILL_BGS[_skillBgIdx];
-    if (showA){ b.style.backgroundImage = 'url(' + nxt + ')'; b.style.opacity = 1; a.style.opacity = 0; }
-    else { a.style.backgroundImage = 'url(' + nxt + ')'; a.style.opacity = 1; b.style.opacity = 0; }
+    const nxt = skillBgUrl(SKILL_BGS[_skillBgIdx]);
+    if (showA){ b.style.backgroundImage = nxt; b.style.opacity = 1; a.style.opacity = 0; }
+    else { a.style.backgroundImage = nxt; a.style.opacity = 1; b.style.opacity = 0; }
     showA = !showA;
+    preloadFull(SKILL_BGS[(_skillBgIdx + 1) % SKILL_BGS.length]);
   }, 6000);
 }
 function stopSkillBgRotation(){
@@ -579,7 +598,7 @@ function renderSkillSelect(){
     (t ? ' <span class="skill-select-topic">— 課題 TOPIC: ' + esc(t.zh || t.en) + ' · ' + esc(t.en) + '</span>' : '');
   $('#skill-grid').innerHTML = SKILLS.map(sk =>
     '<div class="skill-card' + (selectedSkills.includes(sk.id) ? ' selected' : '') + '" data-skill="' + sk.id + '" role="button" tabindex="0" style="--sk:' + sk.color + '">' +
-      '<div class="skill-card-img"><img src="' + sk.img + '" alt="' + esc(sk.name) + '" loading="lazy"></div>' +
+      '<div class="skill-card-img"><img src="' + esc(thumbOf(sk.img)) + '" data-full="' + esc(sk.img) + '" width="480" height="270" decoding="async" alt="' + esc(sk.name) + '"></div>' +
       '<div class="skill-card-stand">' + sk.stand + '</div>' +
       '<div class="skill-card-name">' + sk.name + '<span>' + sk.nameZh + '</span></div>' +
       '<div class="skill-card-desc">' + sk.desc + '</div>' +
@@ -597,7 +616,12 @@ function toggleSkill(sid){
   const idx = selectedSkills.indexOf(sid);
   if (idx >= 0) selectedSkills.splice(idx, 1);
   else if (selectedSkills.length < 2) selectedSkills.push(sid);
-  renderSkillSelect();
+  syncSkillSelection();
+}
+/* 原地更新選取狀態(不重建 innerHTML → 圖片/焦點保留;renderSkillSelect 每次開啟只跑一次) */
+function syncSkillSelection(){
+  $$('#skill-grid .skill-card').forEach(card => card.classList.toggle('selected', selectedSkills.includes(card.dataset.skill)));
+  updateSkillStartBtn();
 }
 function updateSkillStartBtn(){
   const btn = $('#btn-skill-start');
@@ -611,6 +635,7 @@ function updateSkillStartBtn(){
   }
 }
 function closeSkillSelect(){
+  _skillOpenSeq++; /* 取消尚未顯示的開啟 */
   stopSkillBgRotation();
   $('#modal-skill').style.display = 'none';
   document.body.classList.remove('modal-open');
@@ -625,7 +650,7 @@ function renderSkillBar(){
   bar.innerHTML = BT.skills.map(sid => {
     const sk = skillById(sid), used = BT.skillUsed[sid];
     return '<button class="skill-btn' + (used ? ' used' : '') + '" data-skill="' + sid + '"' + (used ? ' disabled' : '') + ' style="--sk:' + sk.color + '">' +
-      '<img class="skill-btn-thumb" src="' + sk.img + '" alt="' + esc(sk.name) + '" loading="lazy">' +
+      '<img class="skill-btn-thumb" src="' + esc(thumbOf(sk.img)) + '" data-full="' + esc(sk.img) + '" decoding="async" alt="' + esc(sk.name) + '" loading="lazy">' +
       '<span class="skill-btn-icon">' + sk.svg + '</span>' +
       '<span class="skill-btn-name">' + sk.name + '</span>' +
       '<span class="skill-btn-count">' + (used ? '—' : '1x') + '</span></button>';
@@ -1241,7 +1266,7 @@ function openCardModal(sid, mode){
   }
   $('#card-modal-body').innerHTML = html;
   /* 已可挑戰 → 靜默預載戰鬥用原圖 + 預熱戰鬥音效 */
-  if (!locked){ preloadFull(s.file); warmSfx(BATTLE_SFX); }
+  if (!locked){ preloadFull(s.file); warmSfx(BATTLE_SFX); preloadSkillSelect(); }
   renderFormulas($('#card-modal-body'));
   /* 介紹/概念/歷史內文中的 \(...\) 公式以 KaTeX 渲染 */
   if (typeof renderMathInElement === 'function'){
@@ -1400,6 +1425,8 @@ function startBattle(sid, skills, topicId){
   BT.playerMax = playerMaxHP();
   BT.playerHP = BT.playerMax;
   BT.skills = skills || [];
+  /* 選擇畫面改用縮圖後,全螢幕技能特效用的原圖在開戰時靜默預載(v6.11) */
+  BT.skills.forEach(id => { const sk = skillById(id); if (sk) preloadFull(sk.img); });
   BT.skillUsed = {};
   BT.twActive = false;
   BT.twPauseUntil = 0; BT.twPauseDur = 0; BT.twCompensated = true;
@@ -2294,6 +2321,7 @@ function fmtRaceClock(sec){
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 }
 function startRaceTick(){
+  preloadFull('img/skills/skill_golden spin.webp'); /* GOLDEN SPIN 全屏特效原圖(按鈕 .gs-thumb 已改縮圖,v6.11) */
   clearRaceTick();
   RUN_STATE.tickTimer = setInterval(raceTick, RUN_TICK_MS);
 }
