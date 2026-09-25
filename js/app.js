@@ -10,6 +10,34 @@ const $  = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+/* ── 卡圖縮圖(v6.x 效能):格仔/圖鑑/彈窗用 960px 縮圖,戰鬥大圖與放大畫廊保留原圖 ──
+   img/scientists/X.webp → img/scientists/thumb/X.webp(由 tools/make_thumbs.sh 產生)
+   非 img/scientists/*.webp 的路徑原樣返回;縮圖載入失敗時自動退回原圖(data-full)。 */
+const THUMB_W = 960, THUMB_H = 536;
+function thumbOf(file){
+  const m = /^(.*\/scientists\/)([^\/]+\.webp)$/.exec(String(file || ''));
+  return m ? m[1] + 'thumb/' + m[2] : (file || '');
+}
+/* 卡圖 <img> 共用屬性:縮圖 src + 原圖 data-full + 尺寸 + 非同步解碼;eager=首行(高優先),其餘 lazy */
+function cardImgAttrs(file, eager){
+  return 'src="'+esc(thumbOf(file))+'" data-full="'+esc(file || '')+'" width="'+THUMB_W+'" height="'+THUMB_H+'" decoding="async" '+
+    (eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"');
+}
+/* 縮圖失敗 → 退回原圖(只退一次;error 事件不冒泡,用 capture 監聽) */
+document.addEventListener('error', function(e){
+  const img = e.target;
+  if (!img || img.tagName !== 'IMG' || !img.dataset || !img.dataset.full) return;
+  if (img.dataset.fellBack || img.getAttribute('src') === img.dataset.full) return;
+  img.dataset.fellBack = '1';
+  img.src = img.dataset.full;
+}, true);
+/* 靜默預載原圖(進入戰鬥前),同一檔案只預載一次 */
+const _fullPreloaded = {};
+function preloadFull(file){
+  if (!file || _fullPreloaded[file]) return;
+  try { const im = new Image(); im.decoding = 'async'; im.src = file; _fullPreloaded[file] = im; } catch (e) {}
+}
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isTouchDevice = window.matchMedia('(pointer:coarse)').matches;
 
@@ -350,9 +378,23 @@ const SFX_FILES = (T.audio && T.audio.sfx) || {};
 const SFX_POOL = {};
 (function initSfx(){
   for (const [k, src] of Object.entries(SFX_FILES)){
-    const a = new Audio(src); a.preload = 'auto'; SFX_POOL[k] = a;
+    /* preload='none':首屏不與卡圖/字型爭頻寬;play() 由點擊觸發(iOS 可播),首次播放時才下載 */
+    const a = new Audio(); a.preload = 'none'; a.src = src; SFX_POOL[k] = a;
   }
 })();
+/* 預熱指定音效(例如打開對手卡時預熱戰鬥音效):改回 preload='auto'(Chrome 會自動開始下載);
+   若瀏覽器沒有因此開始載入,才補呼叫 load()(避免重複請求) */
+function warmSfx(keys){
+  (keys || Object.keys(SFX_POOL)).forEach(k => {
+    const a = SFX_POOL[k];
+    if (!a || !a.paused || a.readyState > 0 || a._warmed) return;
+    try {
+      a._warmed = true; a.preload = 'auto';
+      setTimeout(() => { try { if (a.paused && a.readyState === 0 && a.networkState !== 2) a.load(); } catch (e) {} }, 50);
+    } catch (e) {}
+  });
+}
+const BATTLE_SFX = ['hit1','hit2','hit3','fail1','fail2','fail3','win','lose','retreat','d4c','kc','th','tw','btd','mih'];
 function playSfx(key, vol){
   try{
     const orig = SFX_POOL[key]; if (!orig) return;
@@ -718,7 +760,34 @@ function showZoneClear(zid){
 const bgmTracks = (T.audio && T.audio.bgm) || [];
 const BGM_NORMAL_COUNT = Math.max(1, bgmTracks.length - 1); /* 最後一曲保留給 BALL RUN,不參與一般輪播 */
 let bgmPlaying = false, bgmTrack = -1;
+/* 首頁按 START 後延遲一小段才開始下載/播放 BGM(4.7–7.4 MB),讓首屏圖片先載入。
+   延遲 ≤ 800ms(WebKit 會把 ≤1s 的 setTimeout 視為同一次點擊,iOS 仍可自動播放);
+   若瀏覽器仍拒絕播放,則在下一次點擊/按鍵時自動重試。 */
+const BGM_START_DELAY = 800;
+let bgmDeferTimer = null, bgmRetryArmed = false;
+function cancelDeferredBGM(){ if (bgmDeferTimer){ clearTimeout(bgmDeferTimer); bgmDeferTimer = null; } }
+function startBGMDeferred(){
+  if (bgmPlaying || bgmDeferTimer) return;
+  bgmDeferTimer = setTimeout(() => { bgmDeferTimer = null; startBGM(); }, BGM_START_DELAY);
+}
+function armBGMRetry(){
+  if (bgmRetryArmed) return;
+  bgmRetryArmed = true;
+  const retry = () => {
+    document.removeEventListener('pointerdown', retry, true);
+    document.removeEventListener('keydown', retry, true);
+    bgmRetryArmed = false;
+    if (bgmPlaying || bgmTrack < 0) return;
+    const bgm = $('#bgm');
+    if (!bgm.getAttribute('src')) return;
+    const p = bgm.play();
+    if (p !== undefined) p.then(() => { bgmPlaying = true; updateMusicBtn(); }).catch(() => {});
+  };
+  document.addEventListener('pointerdown', retry, true);
+  document.addEventListener('keydown', retry, true);
+}
 function startBGM(){
+  cancelDeferredBGM();
   if (bgmPlaying) return;
   const bgm = $('#bgm'); bgm.volume = 0.22;
   /* 每次登入隨機選曲(避開上次播放的曲目) */
@@ -729,7 +798,7 @@ function startBGM(){
   try { localStorage.setItem('pba_last_bgm_v2', String(bgmTrack)); } catch (e) {}
   bgm.src = bgmTracks[bgmTrack]; bgm.load();
   const p = bgm.play();
-  if (p !== undefined) p.then(() => { bgmPlaying = true; updateMusicBtn(); }).catch(() => {});
+  if (p !== undefined) p.then(() => { bgmPlaying = true; updateMusicBtn(); }).catch(err => { if (err && err.name === 'NotAllowedError') armBGMRetry(); });
 }
 function updateMusicBtn(){
   const mute = $('#music-mute'), next = $('#music-next');
@@ -739,6 +808,7 @@ function updateMusicBtn(){
   next.innerHTML = (bgmPlaying ? I.musicOn : I.musicOff) + ' <span class="next-num">' + (bgmPlaying ? num : '–') + '</span>';
 }
 function toggleMute(){
+  cancelDeferredBGM();
   const bgm = $('#bgm');
   if (bgmPlaying){ bgm.pause(); bgmPlaying = false; updateMusicBtn(); return; }
   if (bgmTrack < 0) bgmTrack = 0;
@@ -747,6 +817,7 @@ function toggleMute(){
   if (p !== undefined) p.then(() => { bgmPlaying = true; updateMusicBtn(); }).catch(() => {});
 }
 function nextTrack(){
+  cancelDeferredBGM();
   const bgm = $('#bgm');
   if (bgmTrack < 0) bgmTrack = 0;
   bgmTrack = (bgmTrack + 1) % BGM_NORMAL_COUNT;
@@ -1000,7 +1071,7 @@ function renderHome(){
 }
 
 /* ============================== MAP ============================== */
-function zoneNodeHTML(z){
+function zoneNodeHTML(z, idx, eagerN){
   const list = scientistsInZone(z.id);
   const done = list.filter(s => isDefeated(s.id)).length;
   const cleared = done === list.length;
@@ -1009,15 +1080,16 @@ function zoneNodeHTML(z){
   const firstSci = list[0];
   const cardImg = (firstSci && firstSci.file) ? firstSci.file : z.topic;
   let inner =
-    '<div class="zn-img"><img src="'+cardImg+'" alt="'+esc(z.en)+'" loading="eager"><div class="zn-shade"></div></div>'+
+    '<div class="zn-img"><img '+cardImgAttrs(cardImg, idx < (eagerN || 0))+' alt="'+esc(z.en)+'"><div class="zn-shade"></div></div>'+
     '<div class="zn-body"><div class="zn-name">'+esc(z.en)+'</div><div class="zn-en">'+esc(z.zh)+'</div>'+
     '<div class="zn-prog"><div class="xp-bar"><div class="xp-fill" style="width:'+pct+'%"></div></div><span class="zn-count">'+done+'/'+list.length+' 已擊破</span></div></div>';
   if (cleared) inner += '<div class="zn-stamp">CLEARED</div>';
   return '<div class="zone-node" style="--zc:'+z.color+'" data-zone="'+z.id+'" role="button" tabindex="0" aria-label="'+esc(z.en)+' '+esc(z.zh)+'">'+inner+'</div>';
 }
 function renderDomainGrid(){
-  const basic = ZONES.filter(z=>!z.id.startsWith('E')).map(zoneNodeHTML).join('');
-  const adv = ZONES.filter(z=> z.id.startsWith('E')).map(zoneNodeHTML).join('');
+  /* 只有基礎領域第一行(桌面 3 欄)eager + 高優先,其餘 lazy */
+  const basic = ZONES.filter(z=>!z.id.startsWith('E')).map((z,i) => zoneNodeHTML(z, i, 3)).join('');
+  const adv = ZONES.filter(z=> z.id.startsWith('E')).map((z,i) => zoneNodeHTML(z, i, 0)).join('');
   // new independent screens
   const ab = $('#adv-basic'), aa = $('#adv-adv');
   if (ab) ab.innerHTML = basic;
@@ -1061,7 +1133,7 @@ function openZone(zid){
   const _zt = list.length;
   $('#zone-sub').textContent = '已擊破 '+_zd+'／'+_zt+' 位科學家替身' + (_zd===_zt ? ' — 領域征服！' : ' — 完成本領域即可解鎖圖鑑與下一個挑戰。');
   $('#zone-progress-strip').innerHTML = list.map(s=>'<div class="zp-pip'+(isDefeated(s.id)?' won':'')+'"></div>').join('');
-  $('#opponent-grid').innerHTML = list.map(s => {
+  $('#opponent-grid').innerHTML = list.map((s, si) => {
     const d = save.defeated[s.id];
     const topics = topicsOf(s);
     const res = topicResultsOf(s.id);
@@ -1081,7 +1153,7 @@ function openZone(zid){
       : cleared ? 'DEFEATED · 已擊破'
       : '課題 '+doneN+'/'+topics.length+' · 待挑戰';
     return '<div class="opp-card'+((cleared)?' defeated':'')+'" data-sid="'+s.id+'" role="button" tabindex="0" aria-label="'+esc(s.englishName)+' '+esc(s.chineseName)+' — '+esc(s.standNameEn)+'">'+
-      '<div class="oc-img"><img src="'+s.file+'" alt="'+esc(s.englishName)+' '+esc(s.chineseName)+'" loading="eager"><div class="oc-shade"></div>'+
+      '<div class="oc-img"><img '+cardImgAttrs(s.file, si < 3)+' alt="'+esc(s.englishName)+' '+esc(s.chineseName)+'"><div class="oc-shade"></div>'+
       rankBadge+sBadge+
       '<div class="sci-id"><div class="sci-id-name">'+esc(s.englishName)+' '+esc(s.chineseName)+'</div>'+
       '<div class="sci-id-stand" style="--sc:'+z.color+'">『'+esc(s.standNameEn)+'』'+esc(s.standNameZh)+'</div>'+
@@ -1115,14 +1187,14 @@ function openCardModal(sid, mode){
   let html = '';
   if (locked){
     html = '<div style="text-align:center;padding:2.5rem 1rem">'+
-      '<div style="width:180px;margin:0 auto 1.2rem;border-radius:12px;overflow:hidden;filter:brightness(.08)"><img src="'+s.file+'" style="width:100%"></div>'+
+      '<div style="width:180px;margin:0 auto 1.2rem;border-radius:12px;overflow:hidden;filter:brightness(.08)"><img '+cardImgAttrs(s.file, true)+' style="width:100%;height:auto"></div>'+
       '<div style="font-family:\'Cinzel\',\'Noto Serif TC\',serif;font-size:1.4rem;letter-spacing:4px;color:var(--text-dim)">? ? ?</div>'+
       '<p style="color:var(--text-dim);margin-top:.6rem">未知的替身使者…<br>前往 '+esc(z.en)+' '+z.zh+' 將其擊破以解鎖圖鑑。</p></div>';
   } else {
     html =
     /* 首行:左圖卡,右訊息 */
     '<div class="card-top">'+
-      '<img class="ct-img" src="'+s.file+'" alt="'+esc(s.englishName)+'">'+
+      '<img class="ct-img" '+cardImgAttrs(s.file, true)+' alt="'+esc(s.englishName)+'">'+
       '<div class="ct-info">'+
         '<div class="ct-name-en">'+esc(s.englishName)+'</div>'+
         '<div class="ct-name-zh">'+esc(s.chineseName)+' · '+esc(s.life)+'</div>'+
@@ -1168,6 +1240,8 @@ function openCardModal(sid, mode){
       '<div class="cc-desc">'+esc(c.desc.en)+'</div><div class="cc-desc zh">'+esc(c.desc.zh)+'</div></div>').join('');
   }
   $('#card-modal-body').innerHTML = html;
+  /* 已可挑戰 → 靜默預載戰鬥用原圖 + 預熱戰鬥音效 */
+  if (!locked){ preloadFull(s.file); warmSfx(BATTLE_SFX); }
   renderFormulas($('#card-modal-body'));
   /* 介紹/概念/歷史內文中的 \(...\) 公式以 KaTeX 渲染 */
   if (typeof renderMathInElement === 'function'){
@@ -1346,7 +1420,7 @@ function startBattle(sid, skills, topicId){
   $('#bt-enemy-stand').style.setProperty('--sc', z.color);
   const bTopic = topicOf(s, tid);
   if (bTopic) $('#bt-topic').textContent = '課題 TOPIC — ' + (bTopic.zh ? bTopic.zh + ' · ' : '') + bTopic.en;
-  $('#bt-enemy-img').src = s.file;
+  $('#bt-enemy-img').src = s.file; /* 戰鬥面板保留原圖(全高顯示) */
   /* 無字卡身份覆層:中文金名 + 領域色替身 + 公式 */
   $('#bt-id-zh').textContent = s.englishName + ' ' + s.chineseName;
   $('#bt-id-stand').textContent = '『'+s.standNameEn+'』 '+s.standNameZh;
@@ -2045,7 +2119,7 @@ function runFaceHTML(l){
   if (l.you){
     return '<div class="run-face run-face-you"><span class="you-star">' + I.star + '</span></div>';
   }
-  return '<div class="run-face run-face-ai"><img src="' + l.img + '" alt=""></div>';
+  return '<div class="run-face run-face-ai"><img src="' + esc(thumbOf(l.img)) + '" data-full="' + esc(l.img || '') + '" decoding="async" alt=""></div>';
 }
 
 function renderRaceTrack(){
@@ -2396,7 +2470,7 @@ function renderRouteGrid(){
       ? '<div class="rc-rank">上次名次 <b>#' + last + '</b></div>'
       : '<div class="rc-rank" style="opacity:.6">尚未挑戰</div>';
     return '<div class="route-card" role="button" tabindex="0" data-route="' + i + '" style="--zc:' + (r.color || '#999') + '" aria-label="' + esc(r.en)+' '+esc(r.zh) + '">' +
-      '<div class="zn-img"><img src="' + r.bg + '" alt="' + esc(r.en) + '" loading="eager"><div class="zn-shade"></div></div>' +
+      '<div class="zn-img"><img ' + cardImgAttrs(r.bg, i < 3) + ' alt="' + esc(r.en) + '"><div class="zn-shade"></div></div>' +
       '<div class="zn-body">' +
         '<div class="zn-name">'+esc(r.en)+'</div><div class="zn-en">'+esc(r.zh)+'</div>' +
         sub +
@@ -2456,7 +2530,7 @@ function renderDex(){
   $('#dex-filter').innerHTML = '';
 
   const list = scientists.filter(s => dexFilter==='ALL' || s.zone===dexFilter);
-  $('#dex-grid').innerHTML = list.map(s => {
+  $('#dex-grid').innerHTML = list.map((s, si) => {
     const d = save.defeated[s.id];
     if (d){
       const topics = topicsOf(s);
@@ -2478,7 +2552,7 @@ function renderDex(){
         rankEl = '<div class="dc-rank rank-'+d.rank+'">'+d.rank+'</div>';
       }
       return '<div class="dex-card collected'+((legacyS||allS)?' rankS':'')+'" data-sid="'+s.id+'" role="button" tabindex="0" aria-label="'+esc(s.englishName)+' '+esc(s.chineseName)+'">'+
-        '<div class="dc-img"><img src="'+s.file+'" alt="'+esc(s.englishName)+' '+esc(s.chineseName)+'" loading="lazy">'+
+        '<div class="dc-img"><img '+cardImgAttrs(s.file, si < 3)+' alt="'+esc(s.englishName)+' '+esc(s.chineseName)+'">'+
         '<div class="dc-shade"></div><div class="dc-shine"></div>'+
         rankEl+
         '<div class="sci-id"><div class="sci-id-name">'+esc(s.englishName)+' '+esc(s.chineseName)+'</div>'+
@@ -2489,7 +2563,7 @@ function renderDex(){
     }
     const _zoneName = (zoneOf(s.zone) || {}).zh || '';
     return '<div class="dex-card unknown" data-sid="'+s.id+'" role="button" tabindex="0" aria-label="未解鎖 — '+esc(s.englishName)+'">'+
-      '<div class="dc-img"><img src="'+s.file+'" alt="" aria-hidden="true" loading="lazy">'+
+      '<div class="dc-img"><img '+cardImgAttrs(s.file, si < 3)+' alt="" aria-hidden="true">'+
       '<div class="dc-shade"></div><div class="dc-lock">'+I.lock+'</div></div>'+
       '<div class="dc-body"><div class="dc-name">尚未解鎖</div>'+
       '<div class="dc-stand">'+(_zoneName ? '完成「'+esc(_zoneName)+'」的挑戰後揭露' : '擊破對手後揭露')+'</div></div></div>';
@@ -2898,7 +2972,7 @@ function initSupabaseAuth(){
 /* ============================== GLOBAL EVENTS ============================== */
 function bindGlobal(){
   bindConfirmModal();
-  $('#btn-start').onclick = () => { startBGM(); playSfx('start_run', .42); showScreen('home'); };
+  $('#btn-start').onclick = () => { startBGMDeferred(); playSfx('start_run', .42); showScreen('home'); };
   $('#home-btn').onclick = () => {
     const btn = $('#home-btn');
     btn.classList.add('home-btn-flash');

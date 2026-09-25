@@ -180,7 +180,7 @@
 | Math rendering | **KaTeX** (CDN) | Physics formula display |
 | Styling | **Vanilla CSS** (62 KB single file) | Responsive, dark JoJo theme |
 | Fonts | **Noto Serif TC** (local woff2) | Chinese/English typography |
-| Images | **WebP** (42 files, ~11 MB) | Scientist portraits (30), backgrounds (5), skill icons (7). Subdirs: scientists/ backgrounds/ skills/ |
+| Images | **WebP** (42 files, ~11 MB) | Scientist portraits (30), backgrounds (5), skill icons (7). Subdirs: scientists/ backgrounds/ skills/; `scientists/thumb/` = 960px thumbnails (v6.10, `tools/make_thumbs.sh`); `backgrounds/small/` (640px) + `backgrounds/large/` (1280px) (v6.10, `tools/make_bg_small.sh`) |
 | Audio | **MP3** (25 files, ~35 MB) | SFX stay in both deploys (~1.2 MB). BGM (6 tracks, ~33 MB) lives only on Cloudflare Pages; both sites play `https://pba-stand.pages.dev/audio/bgm/…`. |
 
 ### Theme‑Driven Architecture 主題驅動架構 (v3)
@@ -634,6 +634,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v6.7 | Sep 2026 | **Title disclaimer**: English-only fair-use notice under title CTA (non-commercial educational use; JoJo names/Stands/visuals ™ Hirohiko Araki / Shueisha; not affiliated/endorsed); `.disclaimer` 樣式 (`margin-top 2.8rem`, `line-height 1.35`); bump `css ?v=47`. |
 | v6.8 | Sep 24 2026 | **Cloud home banner**: logged-in students with an empty `pba_save_v2` see home/Records stats aggregated from their `results` rows (`myProgress`, no schema change). Non-empty local saves are left untouched. XP bar stays at 0. Logout drops back to local-only. Bump `supabase.js?v=12`, `app.js?v=50`. |
 | v6.9 | Sep 24 2026 | **Silent cloud banner**: remove student-facing restore copy（「雲端」副標、Records 還原說明、地圖留在原裝置）。空存檔仍以 `results` 填原有欄位，版面與用詞與本機存檔相同。Bump `app.js?v=51`. |
+| v6.10 | Sep 25 2026 | **Image/load perf**: 30 張科學家卡圖新增 960px 縮圖 `img/scientists/thumb/*.webp`（cwebp q78 m6，`tools/make_thumbs.sh` 一鍵重建；原圖保留）。領域格、對手格、圖鑑、卡片彈窗、Ball Run 路線卡/頭像改用 `thumbOf()`/`cardImgAttrs()`（`width/height`、`decoding=async`、首行 `eager+fetchpriority=high`、其餘 `lazy`；縮圖失敗以 `data-full` 退回原圖）。戰鬥 `#bt-enemy-img` 與放大畫廊保留原圖，開卡時 `preloadFull()` 靜默預載。移除 3 個 404 preload，字型只 preload Regular；SFX `preload='none'`（開卡時 `warmSfx()` 預熱戰鬥音效）；START 後 BGM 延遲 800ms 才載入（被拒則下次點擊重試）；KaTeX 改 `defer`。卡圖 9 張到領域選擇：2.64 MB → 0.85 MB。背景圖另出縮小版（`tools/make_bg_small.sh`，原圖保留）：`img/backgrounds/small/`（640px q60，首頁卡片底圖 `.menu-card::before`/`.dash-card-bg`/`.dash-mini-bg`，opacity .10–.14）、`img/backgrounds/large/`（1280px q70，全螢幕 `.title-bg`=front、`.race-bg`=ball run）；標題+首頁背景 1.77 MB → 0.48 MB。Bump `css ?v=49`、`app.js?v=52`。Cache-Control 未改。 |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 
