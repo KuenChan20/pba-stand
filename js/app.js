@@ -430,11 +430,17 @@ const SFX_DUR = {
   fail1: 4.02, fail2: 3.11, fail3: 2.93,
 };
 function sfxMs(key, buf){ return ((SFX_DUR[key] || 0) * 1000) + (buf === undefined ? 400 : buf); }
-function gifFX(entry, side){
+function gifFX(entry, side, box){
   if (!entry || reducedMotion) return false;
   const el = document.createElement('div');
   el.className = 'gif-fx-overlay ' + (side || 'right');
   const img = document.createElement('img');
+  /* Ball Run: GIF 放喺賽道範圍內,唔遮題目/選項 */
+  if (box && box.height > 60){
+    el.classList.add('in-track');
+    el.style.top = (box.top + 6) + 'px'; el.style.bottom = 'auto';
+    img.style.maxHeight = Math.max(60, box.height - 12) + 'px';
+  }
   img.src = 'img/gif/' + entry.src + '.gif';
   img.alt = '';
   img.onerror = () => el.remove(); /* 載入失敗退回純文字特效 */
@@ -1680,8 +1686,6 @@ function answer(i){
     attackFX(dmg);
     flashScreen(isSpeedBonus ? '#ffd700' : '#2ecc40');  /* 快答金光, 正常綠光 */
     if (isSpeedBonus && !reducedMotion){
-      $('#speedlines').classList.add('on');
-      setTimeout(() => $('#speedlines').classList.remove('on'), 1000);
       for (let k = 0; k < 6; k++)
         setTimeout(() => spawnMenace(Math.random()*60+20, Math.random()*40+20, 2.2), k*80);
     }
@@ -1739,8 +1743,6 @@ function attackFX(dmg){
   const hitGif = BT.combo >= 3 ? SFX_GIF.hit3 : (BT.combo === 2 ? SFX_GIF.hit2 : null);
   if (hitGif) gifFX(hitGif, window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right'));
   if (!reducedMotion){
-    $('#speedlines').classList.add('on');
-setTimeout(() => $('#speedlines').classList.remove('on'), 900);
     const words = ['オラ!','オラオラ!','オラッ!']; 
     for (let k=0;k<3;k++){
       setTimeout(() => {
@@ -1793,19 +1795,19 @@ function dmgNumber(x, y, text, player, dur){
 function runAttackFX(km){
   /* 答對 GIF 按音效對應(與冒險模式相同):連打 2 → yes yes,連打 3+ → ora ora */
   const hitGif = RUN_STATE.combo >= 3 ? SFX_GIF.hit3 : (RUN_STATE.combo === 2 ? SFX_GIF.hit2 : null);
-  if (hitGif) gifFX(hitGif, window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right'));
+  /* 特效放喺上面賽道,唔遮題目、選項同答案 */
+  const track = $('#race-track').getBoundingClientRect();
+  if (hitGif) gifFX(hitGif, window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right'), track);
   if (!reducedMotion){
-    $('#speedlines').classList.add('on');
-    setTimeout(() => $('#speedlines').classList.remove('on'), 900);
-    const rect = $('#run-options').getBoundingClientRect();
+    const rect = track;
     const words = km >= 18 ? ['オラ!','オラオラ!','オラッ!'] : ['オラ!','オラ!'];
     for (let k=0;k<3;k++){
       setTimeout(() => {
         const el = document.createElement('div');
         el.className = 'ora-burst';
         el.textContent = words[k % words.length];
-        el.style.left = (rect.left + rect.width*(0.2+Math.random()*0.6)) + 'px';
-        el.style.top  = (rect.top + Math.random()*60) + 'px';
+        el.style.left = (rect.left + rect.width*(0.2+Math.random()*0.5)) + 'px';
+        el.style.top  = (rect.top + rect.height*(0.1+Math.random()*0.5)) + 'px';
         el.style.fontSize = (1.6+Math.random()*1.4)+'rem';
         el.style.setProperty('--rot', (Math.random()*28-14)+'deg');
         $('#fx-layer').appendChild(el);
@@ -1813,30 +1815,29 @@ function runAttackFX(km){
       }, k*90);
     }
   }
-  const v = $('#run-verdict').getBoundingClientRect();
   const hitKey = RUN_STATE.combo >= 3 ? 'hit3' : (RUN_STATE.combo === 2 ? 'hit2' : 'hit1');
-  dmgNumber(v.left + v.width/2, v.top - 24, '+' + km + ' KM', false, sfxMs(hitKey));
+  dmgNumber(track.left + track.width/2, track.bottom - 34, '+' + km + ' KM', false, sfxMs(hitKey));
 }
 function runHurtFX(prevCombo){
   document.body.classList.remove('shake'); void document.body.offsetWidth;
   document.body.classList.add('shake');
   /* 答錯 GIF 按音效對應(與冒險模式相同):連錯 2+ → no no,否則 muda muda */
-  gifFX(RUN_STATE.wrong >= 2 ? SFX_GIF.fail2 : SFX_GIF.fail1, window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right'));
-  const rect = $('#run-options').getBoundingClientRect();
+  const track = $('#race-track').getBoundingClientRect();
+  gifFX(RUN_STATE.wrong >= 2 ? SFX_GIF.fail2 : SFX_GIF.fail1, window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right'), track);
+  const rect = track;
   if (!reducedMotion){
     const el = document.createElement('div');
     el.className = 'ora-burst muda';
     el.textContent = prevCombo >= 4 ? '無駄無駄!' : '無駄ッ!';
     el.style.left = (rect.left + rect.width*(0.3+Math.random()*0.4)) + 'px';
-    el.style.top  = (rect.top + Math.random()*30) + 'px';
+    el.style.top  = (rect.top + rect.height*(0.15+Math.random()*0.35)) + 'px';
     el.style.fontSize = (1.8+Math.random()*1.2)+'rem';
     el.style.setProperty('--rot', (Math.random()*20-10)+'deg');
     $('#fx-layer').appendChild(el);
     setTimeout(() => el.remove(), 2000);
   }
-  const v = $('#run-verdict').getBoundingClientRect();
   const failKey = prevCombo >= 4 ? 'fail3' : 'fail1';
-  dmgNumber(v.left + v.width/2, v.top - 24, 'COMBO ×0', true, sfxMs(failKey));
+  dmgNumber(track.left + track.width/2, track.bottom - 34, 'COMBO ×0', true, sfxMs(failKey));
 }
 function flashScreen(color){
   const f = document.createElement('div');
