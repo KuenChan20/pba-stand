@@ -19,7 +19,7 @@
   │ Pages (主站) │    │  (後端服務)     │    │  (試題庫)        │
   │ Vercel (備援)│    │                │    │                 │
   │              │    │ auth.users     │    │ questions tab   │
-  │ index.html   │◄──►│ public.results │    │ (744 題)         │
+  │ index.html   │◄──►│ public.results │    │ (645 題)         │
    │ app.js       │    │ public.user_   │    │                 │
    │ supabase.js  │    │   profiles     │◄───│ gviz public API │
    │ theme.js     │    │                │    │ (公開讀取)        │
@@ -328,7 +328,7 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 
 **Key change 關鍵變更**: `data/scientists_data.js` and `data/scientists_history.js` are no longer loaded (directory removed). Their content has been merged into `js/theme.js` along with all configuration previously spread across `index.html`, `app.js`, `supabase.js`, and `gas-sync.js`. The engine files now contain zero hardcoded subject content — they read everything from `window.PBA_THEME`.
 
-**Note**: The built-in question bank in `js/theme.js` is synced from the legacy `PBA Questions.csv` (600 questions, 30 scientists × 20) and serves as the offline fallback. Since v4 the cloud bank (Google Sheet `questions` tab) carries a **newer, larger bank (744 questions)** including calculation MCQs with LaTeX formatting — the built-in 600 remain a content subset, not a full mirror.
+**Note**: The built-in question bank in `js/theme.js` (its own 645 questions) is the offline fallback. It is **not** a subset or mirror of the cloud bank and is expected to diverge; the cloud bank (Google Sheet `questions` tab) overrides it at runtime. A physically offline/blocked client therefore sees different questions (and answer keys). See §10.
 
 ---
 
@@ -461,8 +461,9 @@ else                        → GasSync.leaderboard(50)
 ### 10. Question Bank 試題庫
 
 **Source 來源**: Google Sheet `1xAeTNrN10WW8yKIIcy-Lv7PEHvBwYRyQtD75jaRtw2w`, tab `questions`
-**Content 內容**: 744 questions (30 scientists, most ×25 each; 1A ×24, 5A ×20)
-**Question types 題型**: concept MCQs + ~81 calculation MCQs (≈11%) — calculation questions embed LaTeX math (`\(1.2 \times 10^{24}\)`, `\(m^{3}\)`, `°C` …), rendered by KaTeX at battle time (`renderMathInElement` on `#bt-question` / `#bt-options`, `app.js:980-987`)
+**Content 內容 (v6.13)**: 645 questions = 43 topics × 15. Master copy to import: `docs/questions_v2.csv`.
+**Question types 題型 (v6.14)**: each topic has three tiers of 5 — **Tier 1 記憶** (core definitions, must-know constants, fundamental units, key facts), **Tier 2 情境應用** (a concise scenario with given values; the options are candidate LaTeX **expressions** for the target quantity — students choose *how* to calculate; **no numeric answer**), **Tier 3 進階推理** (「若 X 改變，Y 如何變」 scaling/reasoning). There are deliberately **no numeric-answer calculation MCQs** (game pace). LaTeX is rendered by KaTeX at battle time (`renderMathInElement` on `#bt-question` / `#bt-options`).
+**Tier 2 design rules (v6.14)**: (1) the stem **states the unit of the required answer** (e.g. `in J`, `in eV`, `in MeV`, `in N m`, `in m s⁻¹`); (2) where possible a **unit-conversion trap** is embedded (cm↔m, cm²↔m², g↔kg, min↔s, mA↔A, nm↔m, °C↔K, eV↔J); (3) for questions whose answer is a pure product or quotient, distractors are other products/quotients or reciprocals — **no meaningless `+`/`−` distractors** (only genuinely additive quantities such as Δp, ΔT, ΔE, `F(d₁+d₂)`, `T=θ+273` keep them); (4) all forms of "identify the symbolic formula" were converted to numeric scenarios. Answer positions are balanced A–D per topic; option lengths are kept comparable to reduce test-wiseness cues.
 **Columns**: `scientist_id | question | opt_a | opt_b | opt_c | opt_d | answer | topic | question_id`
 **question_id** (v6.3): teacher‑assigned per‑question key (`1A-q1 … E4C-q15`, unique per scientist). Read by `gas-sync.js` (col 9) → `normalizeCloudBank` carries `qid`; built‑in theme questions without one get a stable `T:<sid>:<hash>` fallback so they still aggregate.
 
@@ -490,9 +491,9 @@ Internal:  {scientist_id: [{q: {en,zh}, options: [{en,zh}], answer: 0-3}]}
 
 **Fallback chain 備援鏈**:
 1. Cloud question bank (Google Sheet gviz) — primary 主力
-2. Built‑in questions (`js/theme.js`, 600 questions = 30 scientists × 20, synced from the legacy `PBA Questions.csv`) — last resort 最終備援
+2. Built‑in questions (`js/theme.js`, its own 645-question bank, **not** a mirror of the cloud bank) — last resort 最終備援. Divergence is by design (cloud overrides at runtime); update both if wording must match.
 
-**Skill interaction 技能互動**: The Hand (eliminate two wrong options) is disabled for calculation MCQs. King Crimson adds 8s elapsed (v6.2 fixed late‑cast time‑reset: `qStart -= 8000/timeScale` instead of resetting to 8s). The World pauses 6s (v6.2: unified from 10s; pause excluded from elapsed via `qStart += pauseDur` on resume). Made in Heaven sets timeScale=2 (timer runs at 2× speed) and multiplies both outgoing and incoming damage by 1.5 — persists for the entire battle. The World (pause timer 6s, no answer correction), D4C (swap question), and Bite the Dust (re‑start timer) work as before.
+**Skill interaction 技能互動**: The Hand (eliminate two wrong options) applies to **all** questions — the bank contains no numeric-answer calculation MCQs, so no type detection is needed. King Crimson adds 8s elapsed (v6.2 fixed late‑cast time‑reset: `qStart -= 8000/timeScale` instead of resetting to 8s). The World pauses 6s (v6.2: unified from 10s; pause excluded from elapsed via `qStart += pauseDur` on resume). Made in Heaven sets timeScale=2 (timer runs at 2× speed) and multiplies both outgoing and incoming damage by 1.5 — persists for the entire battle. The World (pause timer 6s, no answer correction), D4C (swap question), and Bite the Dust (re‑start timer) work as before.
 
 **Per‑question attempts** (v6.3): every battle answer (incl. timeouts) fires `SupabaseAPI.recordAttempt(sid, qid, correct, elapsed)` → `question_attempts` (fire‑and‑forget). Powers the teacher wrong‑question board. Ball Run answers are not recorded (battle scope only).
 
@@ -637,6 +638,8 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v6.10 | Sep 25 2026 | **Image/load perf**: 30 張科學家卡圖新增 960px 縮圖 `img/scientists/thumb/*.webp`（cwebp q78 m6，`tools/make_thumbs.sh` 一鍵重建；原圖保留）。領域格、對手格、圖鑑、卡片彈窗、Ball Run 路線卡/頭像改用 `thumbOf()`/`cardImgAttrs()`（`width/height`、`decoding=async`、首行 `eager+fetchpriority=high`、其餘 `lazy`；縮圖失敗以 `data-full` 退回原圖）。戰鬥 `#bt-enemy-img` 與放大畫廊保留原圖，開卡時 `preloadFull()` 靜默預載。移除 3 個 404 preload，字型只 preload Regular；SFX `preload='none'`（開卡時 `warmSfx()` 預熱戰鬥音效）；START 後 BGM 延遲 800ms 才載入（被拒則下次點擊重試）；KaTeX 改 `defer`。卡圖 9 張到領域選擇：2.64 MB → 0.85 MB。背景圖另出縮小版（`tools/make_bg_small.sh`，原圖保留）：`img/backgrounds/small/`（640px q60，首頁卡片底圖 `.menu-card::before`/`.dash-card-bg`/`.dash-mini-bg`，opacity .10–.14）、`img/backgrounds/large/`（1280px q70，全螢幕 `.title-bg`=front、`.race-bg`=ball run）；標題+首頁背景 1.77 MB → 0.48 MB。Bump `css ?v=49`、`app.js?v=52`。Cache-Control 未改。 |
 | v6.11 | Sep 26 2026 | **技能選擇畫面卡頓修正**：6 張替身技能圖新增 480px 縮圖 `img/skills/thumb/*.webp`（`tools/make_thumbs.sh` 同時處理 scientists 960px 與 skills 480px；原圖保留）。`thumbOf()` 擴展至 `/skills/`；`renderSkillSelect()` 改用縮圖 + `data-full` 退回、`width/height=480×270`、`decoding=async`、移除 `loading=lazy`；`toggleSkill()` 改 `syncSkillSelection()` 原地切換 `.selected`（每次開啟只 render 一次，圖片/焦點保留）。開對手卡時 `preloadSkillSelect()` 預載 6 張縮圖；`openSkillSelect()` 等 `img.decode()` 最多 150ms 才顯示。戰鬥技能鈕用縮圖；全螢幕技能特效仍用原圖，於 `startBattle()` 預載所選 2 張原圖（GOLDEN SPIN 原圖於 `startRaceTick()` 預載）。修復技能選擇背景輪播：原路徑 `img/background element N.webp` 不存在且 `url()` 未加引號（含空格）→ 從未顯示；由原始 PNG 轉 `img/backgrounds/element/background element {1,2,3}.webp`（640px q50，~52 KB；`tools/make_bg_small.sh` 追加）並改 `url("...")`。Ball Run `.gs-thumb`（44×26 顯示）改用縮圖 + `loading=lazy`（每次訪問省 227 KB → 33 KB 且延後到競速畫面）。技能圖：1.19 MB → 0.21 MB（選擇畫面 6 張 0.97 MB → 0.18 MB）。Bump `app.js?v=53`（CSS/theme 未改）。 |
 | v6.12 | Sep 27 2026 | **答題特效調整**：移除答對時全螢幕速度線 `#speedlines`（HTML div、CSS 及 app.js 3 處觸發：`answer()` 快答、`attackFX()`、`runAttackFX()`）。補回回饋：`.ora-burst` 浮字 0.5s → 1.2s（彈出、停留、上飄淡出）；`.quiz-verdict.good/.bad` 加 `verdictIn` 0.45s 浮入；`.quiz-option.correct` 加 `correctPop` 輕微放大。Ball Run：`runAttackFX()`／`runHurtFX()` 浮字、`+KM`／`COMBO ×0` 數字及 GIF 改放 `#race-track` 範圍內，不遮題目／選項；`gifFX(entry, side, box)` 新增可選 box 參數 + `.in-track`（高度限於賽道）。Bump `style.css?v=50`、`app.js?v=55`。 |
+| v6.13 | Sep 27 2026 | **題庫 v2（三層階梯）**：43 課題 × 15 題 = 645，改用 `docs/questions_v2.csv`（匯入 Sheet `questions` 分頁）。每課題 5 記憶 / 5 情境應用 / 5 推理；情境題選項為 LaTeX 算式（不設數值答案）。移除舊「~81 計算題／744 題」描述。答案位置每課題平均 A–D；選項長度盡量對齊。`question_id` 全部重新順排（`1A-q1…E4C-q15`）→ `question_attempts` 舊數據對應失效，教師錯題榜重新累積。`js/theme.js` 離線題庫維持不動（與雲端分歧為預期）。不需改程式。 |
+| v6.14 | Sep 27 2026 | **Tier 2 情境題強化（只換內容，qid 不變）**：165 條「認公式／符號拼湊」題改寫為帶數值情境 + 單位換算陷阱（cm↔m、cm²↔m²、g↔kg、min↔s、mA↔A、nm↔m、°C↔K、eV↔J）；每題題幹標明答案單位；純乘／除題移除無意義 `+/-` 干擾項（另清 18 條），加減只保留於本質為加減之量（Δp、ΔT、ΔE、`F(d₁+d₂)`、`T=θ+273`）。定性情境題（熱傳遞、波動現象等 11 條）維持不變。KaTeX 0.16.11 全程渲染零錯誤；答案 A–D 每課題仍平均。`docs/questions_v2.csv` 更新（取代 Sheet `questions` 分頁）。 |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 
@@ -701,7 +704,7 @@ create index if not exists question_attempts_created_idx on public.question_atte
 
 | 內容 Content | 存在哪裡 Where it lives | 你能否修改 Can you edit? |
 |-------------|----------------------|:--:|
-| 題目 Questions (744題) | Google Sheet `questions` 分頁 | ✅ Yes 是 — 直接編輯即時生效 |
+| 題目 Questions (645題) | Google Sheet `questions` 分頁 | ✅ Yes 是 — 直接編輯即時生效 |
 | 學生成績 Scores | Supabase `results` 表 | ✅ Yes — Supabase 後台可查看 / 修改 |
 | 學生暱稱 Nicknames | Supabase `user_profiles` 表 | ✅ Yes — 學生自行輸入 |
 | 排行榜 Leaderboard | Supabase 自動計算 | ❌ No — 全自動 |
