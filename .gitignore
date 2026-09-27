@@ -5,7 +5,13 @@
 gas/
 supabase/
 data/
-docs/
+# docs/ 多為本機來源／參考，只追蹤下列文件（其餘全部忽略）
+docs/*
+!docs/ARCHITECTURE.md
+!docs/DEPLOY.md
+!docs/GAME_DESIGN.txt
+!docs/README.md
+!docs/questions_v2.csv
 tools/
 *.py
 __pycache__/

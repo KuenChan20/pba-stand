@@ -291,7 +291,7 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 ├── vercel.json             # Vercel headers config
 ├── _headers                # Cloudflare Pages headers config (mirror of vercel.json)
 ├── .vercelignore            # Excludes gas/, supabase/, docs/, audio/bgm/, *.csv, etc.
-├── .gitignore              # Excludes docs/data/gas/supabase/tools/demo/.wrangler/audio/bgm (wrangler 不吃此檔)
+├── .gitignore              # Excludes data/gas/supabase/tools/demo/.wrangler/audio/bgm. docs/* ignored except ARCHITECTURE/DEPLOY/GAME_DESIGN/README/questions_v2.csv (wrangler 不吃此檔)
 ├── ARCHITECTURE.md          # This document 本文件
 ├── css/style.css            # All styles (62 KB)
 ├── js/
@@ -640,6 +640,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v6.12 | Sep 27 2026 | **答題特效調整**：移除答對時全螢幕速度線 `#speedlines`（HTML div、CSS 及 app.js 3 處觸發：`answer()` 快答、`attackFX()`、`runAttackFX()`）。補回回饋：`.ora-burst` 浮字 0.5s → 1.2s（彈出、停留、上飄淡出）；`.quiz-verdict.good/.bad` 加 `verdictIn` 0.45s 浮入；`.quiz-option.correct` 加 `correctPop` 輕微放大。Ball Run：`runAttackFX()`／`runHurtFX()` 浮字、`+KM`／`COMBO ×0` 數字及 GIF 改放 `#race-track` 範圍內，不遮題目／選項；`gifFX(entry, side, box)` 新增可選 box 參數 + `.in-track`（高度限於賽道）。Bump `style.css?v=50`、`app.js?v=55`。 |
 | v6.13 | Sep 27 2026 | **題庫 v2（三層階梯）**：43 課題 × 15 題 = 645，改用 `docs/questions_v2.csv`（匯入 Sheet `questions` 分頁）。每課題 5 記憶 / 5 情境應用 / 5 推理；情境題選項為 LaTeX 算式（不設數值答案）。移除舊「~81 計算題／744 題」描述。答案位置每課題平均 A–D；選項長度盡量對齊。`question_id` 全部重新順排（`1A-q1…E4C-q15`）→ `question_attempts` 舊數據對應失效，教師錯題榜重新累積。`js/theme.js` 離線題庫維持不動（與雲端分歧為預期）。不需改程式。 |
 | v6.14 | Sep 27 2026 | **Tier 2 情境題強化（只換內容，qid 不變）**：165 條「認公式／符號拼湊」題改寫為帶數值情境 + 單位換算陷阱（cm↔m、cm²↔m²、g↔kg、min↔s、mA↔A、nm↔m、°C↔K、eV↔J）；每題題幹標明答案單位；純乘／除題移除無意義 `+/-` 干擾項（另清 18 條），加減只保留於本質為加減之量（Δp、ΔT、ΔE、`F(d₁+d₂)`、`T=θ+273`）。定性情境題（熱傳遞、波動現象等 11 條）維持不變。KaTeX 0.16.11 全程渲染零錯誤；答案 A–D 每課題仍平均。`docs/questions_v2.csv` 更新（取代 Sheet `questions` 分頁）。 |
+| v6.15 | Sep 27 2026 | **docs 整理 + 追蹤政策**：刪除過時檔 `question_template.csv`、`question_template_existing.csv`（687 題舊庫）、`scientist_topics.txt`（課題規劃草稿）；新增 `docs/README.md` 索引。`.gitignore` 由 `docs/` 改為 `docs/*` + 白名單，令 `GAME_DESIGN.txt`、`README.md`、`questions_v2.csv` 納入版本追蹤（repo 為 private；其餘 docs 仍留本機：`question_new.csv`、`topic_codes.csv`、`scientist_bios.md`、`文案優化分析.md`、`_DSE Physics Formulae.docx`）。`.vercelignore` 已排除 `docs/`，唔會部署。`AGENTS.md` 同步。 |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 

@@ -7,7 +7,7 @@ Daily: edit files here → `git add` → `git commit` → `git push origin main`
 
 - **Author (required):** `Tat Kuen Chan <kuenchanphy@gmail.com>`. Vercel Hobby **blocks** commits authored as `kuenchan@Kuens-MacBook-Pro.local`.
 - **Keep local copies.** GitHub is backup + auto-deploy, not a reason to delete this Desktop/Project folder.
-- **Never commit:** `.env`, `.env.local`, Word/Pages, student lists, installers, `.wrangler/`, `.deploy/`, `.pages_staging/`, `client_secret*.json`, `audio/bgm/`. `docs/` `data/` `gas/` `supabase/` `tools/` `demo/` are gitignored (secrets / source); do not `git add -f` those trees except `docs/DEPLOY.md` and `docs/ARCHITECTURE.md`.
+- **Never commit:** `.env`, `.env.local`, Word/Pages, student lists, installers, `.wrangler/`, `.deploy/`, `.pages_staging/`, `client_secret*.json`, `audio/bgm/`. `data/` `gas/` `supabase/` `tools/` `demo/` are gitignored (secrets / source); do not `git add -f` those trees. In `docs/` most files are gitignored; **only these are tracked**: `ARCHITECTURE.md`, `DEPLOY.md`, `GAME_DESIGN.txt`, `README.md`, `questions_v2.csv` (enforced by the `docs/*` + `!docs/...` rules in `.gitignore`; see `docs/README.md`).
 - **Cloudflare Pages is still Direct Upload** (Git Provider: No). `git push` does **not** update https://pba-stand.pages.dev. Dual host, shared backend. Binaries are identical except BGM.
 - After a Vercel push: `./tools/deploy_pages.sh`. **NEVER** `wrangler pages deploy .` — leaks `docs/` `data/` `client_secret` `gas/` `supabase/` `tools`. wrangler does **not** honor `.vercelignore`.
 - **Do not connect GitHub to Cloudflare Pages** unless the build command is this staging script.

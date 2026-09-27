@@ -1,0 +1,646 @@
+scientist_id,question,opt_a,opt_b,opt_c,opt_d,answer,topic,question_id
+1A,What does temperature measure?,average random kinetic energy of molecules,potential energy between molecules,thermal energy stored in a body,heat flowing into a body,A,1A-1,1A-q1
+1A,Which property of a liquid is used in a liquid-in-glass thermometer?,magnetic susceptibility,thermal expansion,colour change with temperature,electrical resistance,B,1A-1,1A-q2
+1A,A clinical thermometer keeps its reading after removal because of a narrow part called the,bulb,stem,constriction,scale,C,1A-1,1A-q3
+1A,Absolute zero (0 K) corresponds to approximately,\(0^\circ\text{C}\),\(-100^\circ\text{C}\),\(273^\circ\text{C}\),\(-273^\circ\text{C}\),D,1A-1,1A-q4
+1A,Why can a thermocouple respond faster than a liquid-in-glass thermometer?,It has a small heat capacity,It needs no electrical power,It uses a larger sensing element,It is cheaper to make,A,1A-1,1A-q5
+1A,A gas is at \(25\text{ °C}\). Which expression gives its temperature in kelvin?,\(25 - 273\),\(25 + 273\),\(273 - 25\),\(25 \times 273\),B,1A-1,1A-q6
+1A,A gas is at \(300\text{ K}\). Which expression gives its temperature in degrees Celsius?,\(300 \times 273\),\(300 + 273\),\(300 - 273\),\(273 - 300\),C,1A-1,1A-q7
+1A,A liquid is heated from \(20\text{ °C}\) to \(75\text{ °C}\). Which expression gives the temperature rise in kelvin?,\(273 - 20\),\(273 + 75\),\(20 + 75\),\(75 - 20\),D,1A-1,1A-q8
+1A,A thermometer reading is \(\tfrac{1}{4}\) of the way from the ice point (0 °C) to the steam point (100 °C). Which expression gives the temperature in °C?,\(100 \times \tfrac{1}{4}\),\(100 \div \tfrac{1}{4}\),\(\tfrac{1}{4} \div 100\),\(100 \times \tfrac{4}{1}\),A,1A-1,1A-q9
+1A,A gas at \(27\text{ °C}\) is warmed to \(54\text{ °C}\). Which expression gives the ratio of its final to initial absolute temperature?,\(\frac{54}{27+273}\),\(\frac{54+273}{27+273}\),\(\frac{54}{27}\),\(\frac{54-273}{27-273}\),B,1A-1,1A-q10
+1A,Two objects are placed in contact and no heat flows between them. Which statement must be true?,They have the same mass,They have the same internal energy,They have the same temperature,They have the same heat capacity,C,1A-1,1A-q11
+1A,A thermometer is left in a liquid until its reading stops changing. This shows that the thermometer and the liquid,have the same volume,have stopped losing heat,have the same mass,have reached the same temperature,D,1A-1,1A-q12
+1A,The average kinetic energy of the molecules of a gas doubles. Its absolute temperature,doubles,becomes four times,is unchanged,halves,A,1A-1,1A-q13
+1A,Why must gas-law calculations use the kelvin scale rather than the Celsius scale?,the Celsius degree is too large for the calculation,volume is proportional to absolute temperature,the kelvin scale is much easier to measure,the ice point is defined as 0 K on the scale,B,1A-1,1A-q14
+1A,Two objects are at the same temperature. They must also have the same,the same total internal energy as each other,exactly the same total mass as each other,the same average molecular kinetic energy,the same total quantity of heat content,C,1A-1,1A-q15
+1A,Which surface is the best emitter of infrared radiation?,dull white,dull black,shiny black,shiny silver,B,1A-2,1A-q16
+1A,Which surface is the best reflector of infrared radiation?,shiny black,dull black,shiny silver,dull white,C,1A-2,1A-q17
+1A,How does thermal energy from the Sun reach the Earth?,by both conduction and radiation,by conduction through space,by convection currents in space,by radiation only,D,1A-2,1A-q18
+1A,Which method of heat transfer does NOT require a medium?,radiation,conduction,evaporation,convection,A,1A-2,1A-q19
+1A,Which method of heat transfer occurs mainly in solids?,radiation,conduction,evaporation,convection,B,1A-2,1A-q20
+1A,The heating element of an electric kettle is fitted at the bottom. This mainly helps to heat the water by,evaporation,radiation,convection,conduction through the base,C,1A-2,1A-q21
+1A,The inner walls of a vacuum flask are silvered in order to,prevent convection,stop conduction,increase heat capacity,reflect infrared radiation,D,1A-2,1A-q22
+1A,A metal spoon feels colder than a wooden spoon at the same room temperature because metal,conducts heat away from the hand faster,has a higher specific heat capacity,radiates less energy,is at a lower temperature,A,1A-2,1A-q23
+1A,Wearing light-coloured clothes in summer keeps us cooler mainly because light colours are,better conductors of heat,good reflectors of thermal radiation,better emitters of radiation,good absorbers of radiation,B,1A-2,1A-q24
+1A,The vacuum between the double walls of a flask reduces heat transfer because it removes,evaporation,radiation only,conduction and convection,convection only,C,1A-2,1A-q25
+1A,Land breezes blow at night because,land heats up faster than water,the Sun heats land and sea equally,land has a higher specific heat capacity,the sea stays warmer so air rises over the sea,D,1A-2,1A-q26
+1A,In sunlight a dull black surface becomes hotter than a shiny silver surface because it,absorbs radiation better,has a larger surface area,has a lower initial temperature,reflects more light,A,1A-2,1A-q27
+1A,The temperature difference across a metal bar is doubled. The rate of heat conduction through the bar,halves,doubles,becomes four times,is unchanged,B,1A-2,1A-q28
+1A,The surface area of a hot black body is doubled at the same temperature. The power it radiates,is unchanged,halves,doubles,becomes four times,C,1A-2,1A-q29
+1A,"Two identical cans, one painted black and one painted white, are filled with hot water. The black can cools faster because",it has a smaller heat capacity,it conducts heat more slowly,it absorbs more radiation,it is a better emitter of radiation,D,1A-2,1A-q30
+1B,"In physics, heat is",the total internal energy of the body,the average kinetic energy of the molecules,energy transferred due to a temperature difference,the energy to raise the temperature by 1 °C,C,1B-1,1B-q1
+1B,The internal energy of a body is made up of,the intermolecular potential energy alone,the kinetic energy of the body as a whole,the molecular kinetic energy alone,molecular kinetic plus potential energy,D,1B-1,1B-q2
+1B,The specific heat capacity of a substance is defined as the energy needed to,raise 1 kg of it by 1 °C,melt 1 kg of it,raise its total internal energy by 1 J,change its state at constant temperature,A,1B-1,1B-q3
+1B,Which of these substances has the highest specific heat capacity?,lead,water,iron,copper,B,1B-1,1B-q4
+1B,The heat capacity of an object is defined as the energy needed to,vaporise it completely,raise 1 kg of it by 1 °C,raise its temperature by 1 °C,melt it completely,C,1B-1,1B-q5
+1B,A 2 kg block absorbs 1000 J and its temperature rises by 5 °C. Which expression gives its specific heat capacity in J kg⁻¹ °C⁻¹?,\(\frac{2 \times 5}{1000}\),\(1000 \times 2 \times 5\),\(\frac{1}{1000 \times 2 \times 5}\),\(\frac{1000}{2 \times 5}\),D,1B-1,1B-q6
+1B,An electric heater of power 500 W runs for 60 s. Which expression gives the energy it supplies in J?,\(500 \times 60\),\(\frac{500}{60}\),\(\frac{60}{500}\),\(\frac{1}{500 \times 60}\),A,1B-1,1B-q7
+1B,A 0.5 kg object of specific heat capacity \(400\ \text{J kg}^{-1}\text{°C}^{-1}\) rises by 10 °C. Which expression gives the energy absorbed in J?,\(\frac{1}{0.5 \times 400 \times 10}\),\(0.5 \times 400 \times 10\),\(\frac{0.5 \times 400}{10}\),\(\frac{400}{0.5 \times 10}\),B,1B-1,1B-q8
+1B,A heater supplies 2400 J to 0.2 kg of water (\(c = 4200\ \text{J kg}^{-1}\text{°C}^{-1}\)). Which expression gives the temperature rise in °C?,\(\frac{4200}{2400 \times 0.2}\),\(2400 \times 0.2 \times 4200\),\(\frac{2400}{0.2 \times 4200}\),\(\frac{0.2 \times 4200}{2400}\),C,1B-1,1B-q9
+1B,Equal masses of aluminium (\(c=900\)) and copper (\(c=390\)) absorb the same energy. Which expression gives the ratio of the temperature rise of aluminium to that of copper?,\(\frac{900}{390}\),\(900 \times 390\),\(\frac{1}{900}\),\(\frac{390}{900}\),D,1B-1,1B-q10
+1B,"For the same temperature rise, if the mass is doubled the energy needed",doubles,halves,is unchanged,becomes four times,A,1B-1,1B-q11
+1B,Two blocks of equal mass but different specific heat capacities absorb the same energy. The block with the larger specific heat capacity has a temperature rise that is,larger,smaller,the same,zero,B,1B-1,1B-q12
+1B,A heater runs for twice as long at the same power. The quantity that doubles is the,supply voltage,resistance,energy delivered,power rating,C,1B-1,1B-q13
+1B,Coastal areas have milder climates than inland areas mainly because water has a,high boiling point,low density,low thermal conductivity,high specific heat capacity,D,1B-1,1B-q14
+1B,"When a hot metal block is placed in cold water, the final temperature depends on the",masses and specific heat capacities of both,shape of the container only,mass of the metal only,volume of the water only,A,1B-1,1B-q15
+1B,During boiling at constant pressure the temperature of the liquid,decreases steadily,increases steadily,fluctuates randomly,remains constant,D,1B-2,1B-q16
+1B,Latent heat is energy transferred,at constant temperature during a change of state,when a gas expands while it is isothermal,only during chemical reactions inside a body,only when the temperature of a body changes,A,1B-2,1B-q17
+1B,During melting at a constant temperature the latent heat is used to,expand the substance against atmospheric pressure,overcome intermolecular forces,break covalent bonds within molecules,increase the molecular speeds,B,1B-2,1B-q18
+1B,Which process absorbs energy from the surroundings?,solidification,freezing,evaporation,condensation,C,1B-2,1B-q19
+1B,The melting point of a substance is the temperature at which it changes from,a liquid to a gas,a gas to a solid,a liquid to a solid,a solid to a liquid,D,1B-2,1B-q20
+1B,0.5 kg of ice of specific latent heat of fusion \(3.34 \times 10^{5}\ \text{J kg}^{-1}\) melts at 0 °C. Which expression gives the energy absorbed in J?,\(0.5 \times 3.34 \times 10^{5}\),\(\frac{0.5}{3.34 \times 10^{5}}\),\(\frac{3.34 \times 10^{5}}{0.5}\),\(\frac{1}{0.5 \times 3.34 \times 10^{5}}\),A,1B-2,1B-q21
+1B,A heater supplies 6000 J to melt ice of specific latent heat \(3.34 \times 10^{5}\ \text{J kg}^{-1}\). Which expression gives the mass melted in kg?,\(\frac{3.34 \times 10^{5}}{6000}\),\(\frac{6000}{3.34 \times 10^{5}}\),\(\frac{6000}{0.5}\),\(6000 \times 3.34 \times 10^{5}\),B,1B-2,1B-q22
+1B,0.2 kg of steam at 100 °C condenses. Which expression gives the energy released in J if the specific latent heat is \(L\)?,\(L - 0.2\),\(\frac{0.2}{L}\),\(0.2 \times L\),\(\frac{L}{0.2}\),C,1B-2,1B-q23
+1B,A 100 W heater melts 0.1 kg of ice in 334 s. Which expression gives the specific latent heat of fusion in J kg⁻¹?,\(\frac{0.1}{100 \times 334}\),\(100 \times 334 \times 0.1\),\(\frac{100}{334 \times 0.1}\),\(\frac{100 \times 334}{0.1}\),D,1B-2,1B-q24
+1B,A heater supplies 5000 J to a liquid of specific latent heat \(2.5 \times 10^{5}\ \text{J kg}^{-1}\). Which expression gives the mass vaporised in kg?,\(\frac{5000}{2.5 \times 10^{5}}\),\(5000 \times 2.5 \times 10^{5}\),\(\frac{2.5 \times 10^{5}}{5000}\),\(\frac{1}{5000 \times 2.5 \times 10^{5}}\),A,1B-2,1B-q25
+1B,"If the mass of liquid vaporised is doubled, the energy needed",becomes four times,doubles,halves,is unchanged,B,1B-2,1B-q26
+1B,"If the humidity of the air around a puddle rises, the rate of evaporation",increases,stays the same,decreases,stops completely,C,1B-2,1B-q27
+1B,Steam at 100 °C causes a worse burn than water at 100 °C because steam,has a much higher specific heat capacity,moves much faster than water molecules,is actually at a higher temperature,releases latent heat when it condenses on skin,D,1B-2,1B-q28
+1B,Rubbing alcohol feels cool on the skin because it,absorbs latent heat from the skin as it evaporates,destroys the temperature-sensing nerves in the skin,condenses on the skin and releases latent heat,is stored at a temperature below that of the skin,A,1B-2,1B-q29
+1B,Which factor does NOT increase the rate of evaporation?,a higher liquid temperature,a greater depth of liquid,a larger exposed surface area,airflow across the surface,B,1B-2,1B-q30
+1C,"In the equation \(pV = nRT\), what does \(n\) represent?",the number of moles of gas,the number of atoms,the number of molecules per unit volume,the mass of the molecules,A,1C-1,1C-q1
+1C,Which gas law relates pressure and temperature at constant volume?,Boyle's law,the pressure law,Charles' law,the combined gas law,B,1C-1,1C-q2
+1C,A real gas behaves most like an ideal gas at,high pressure and high temperature,low pressure and low temperature,low pressure and high temperature,high pressure and low temperature,C,1C-1,1C-q3
+1C,The universal gas constant \(R\) has the same value for,gases at high pressure only,hydrogen only,helium only,all ideal gases,D,1C-1,1C-q4
+1C,The graph of pressure \(p\) against \(1/V\) for an ideal gas at constant temperature is,a straight line through the origin,a curve,a horizontal line,a straight line with negative slope,A,1C-1,1C-q5
+1C,A gas occupies \(2\ \text{m}^3\) at \(1 \times 10^{5}\ \text{Pa}\). It is compressed to \(0.5\ \text{m}^3\) at constant temperature. Which expression gives the new pressure in Pa?,\(\frac{0.5}{1 \times 10^{5} \times 2}\),\(1 \times 10^{5} \times \frac{2}{0.5}\),\(1 \times 10^{5} \times \frac{0.5}{2}\),\(1 \times 10^{5} \times 2 \times 0.5\),B,1C-1,1C-q6
+1C,A gas occupies \(1\ \text{m}^3\) at 300 K and is heated to 600 K at constant pressure. Which expression gives the new volume in m³?,\(\frac{1}{600 \times 300}\),\(600 \times 300 \times 1\),\(1 \times \frac{600}{300}\),\(1 \times \frac{300}{600}\),C,1C-1,1C-q7
+1C,A gas at 100 kPa and 300 K is heated to 450 K at constant volume. Which expression gives the new pressure in kPa?,\(100 \times \frac{300}{450}\),\(100 \times 450 \times 300\),\(\frac{100}{450 \times 300}\),\(100 \times \frac{450}{300}\),D,1C-1,1C-q8
+1C,A gas of 0.5 mol is at 300 K and \(1 \times 10^{5}\ \text{Pa}\). Which expression gives its volume in m³? (\(R = 8.3\ \text{J mol}^{-1}\text{K}^{-1}\)),\(\frac{0.5 \times 8.3 \times 300}{1 \times 10^{5}}\),\(0.5 \times 8.3 \times 300 \times 1 \times 10^{5}\),\(\frac{1 \times 10^{5}}{0.5 \times 8.3 \times 300}\),\(\frac{1 \times 10^{5} \times 0.5}{8.3 \times 300}\),A,1C-1,1C-q9
+1C,A gas is at \(27\text{ °C}\). Which expression gives its absolute temperature in K?,\(273 - 27\),\(27 + 273\),\(27 \times 273\),\(27 - 273\),B,1C-1,1C-q10
+1C,A fixed mass of gas is compressed to half its volume at constant temperature. Its pressure,halves,quarters,doubles,stays the same,C,1C-1,1C-q11
+1C,The absolute temperature of a gas is doubled at constant pressure. Its volume,halves,is unchanged,becomes four times,doubles,D,1C-1,1C-q12
+1C,The absolute temperature of a gas is doubled at constant volume. Its pressure,doubles,halves,is unchanged,becomes four times,A,1C-1,1C-q13
+1C,A fixed mass of gas expands to twice its volume at constant temperature. Its pressure,stays the same,halves,becomes zero,doubles,B,1C-1,1C-q14
+1C,The volume of a fixed mass of gas is doubled at constant temperature. Its pressure,is unchanged,doubles,halves,becomes four times,C,1C-1,1C-q15
+1D,"In the kinetic model, the collisions of gas molecules with the container walls are",perfectly inelastic,perfectly elastic,partially inelastic,completely random,B,1D-1,1D-q1
+1D,Kinetic theory explains gas pressure as being due to,molecules vibrating in place,molecules attracting the walls,molecules colliding with the walls,the gas having a fixed volume,C,1D-1,1D-q2
+1D,In the kinetic model the volume of the gas molecules themselves is assumed to be,exactly half the volume of the container,the same as the volume in a liquid,equal to the volume of the container,negligible compared with the container volume,D,1D-1,1D-q3
+1D,In the kinetic model the intermolecular forces between gas molecules are assumed to be,negligible except during collisions,strongly attractive at all separations,strongly repulsive at all separations,always present between the molecules,A,1D-1,1D-q4
+1D,The average kinetic energy of gas molecules depends only on the,volume,temperature,molecular mass,pressure,B,1D-1,1D-q5
+1D,A gas sample contains \(1.2 \times 10^{24}\) particles. Which expression gives the number of moles in mol? (\(N_A = 6.0 \times 10^{23}\ \text{mol}^{-1}\)),\(1.2 \times 10^{24} \times 6.0 \times 10^{23}\),\(\frac{1}{1.2 \times 10^{24} \times 6.0 \times 10^{23}}\),\(\frac{1.2 \times 10^{24}}{6.0 \times 10^{23}}\),\(\frac{6.0 \times 10^{23}}{1.2 \times 10^{24}}\),C,1D-1,1D-q6
+1D,A gas sample has mass 8.8 g and molar mass \(44\ \text{g mol}^{-1}\). Which expression gives the number of moles in mol?,\(\frac{44}{8.8}\),\(8.8 \times 44\),\(\frac{1}{8.8 \times 44}\),\(\frac{8.8}{44}\),D,1D-1,1D-q7
+1D,A gas sample contains 2.0 mol. Which expression gives the number of molecules? (\(N_A = 6.0 \times 10^{23}\ \text{mol}^{-1}\)),\(2.0 \times 6.0 \times 10^{23}\),\(\frac{2.0}{6.0 \times 10^{23}}\),\(\frac{6.0 \times 10^{23}}{2.0}\),\(\frac{1}{2.0 \times 6.0 \times 10^{23}}\),A,1D-1,1D-q8
+1D,A gas sample of mass 4.4 g contains \(6.0 \times 10^{22}\) molecules. Which expression gives the mass of one molecule in g?,\(\frac{1}{4.4 \times 6.0 \times 10^{22}}\),\(\frac{4.4}{6.0 \times 10^{22}}\),\(\frac{6.0 \times 10^{22}}{4.4}\),\(4.4 \times 6.0 \times 10^{22}\),B,1D-1,1D-q9
+1D,"A gas contains \(3.0 \times 10^{22}\) molecules, each of mass \(5.0 \times 10^{-26}\) kg. Which expression gives the total mass in kg?",\(\frac{5.0 \times 10^{-26}}{3.0 \times 10^{22}}\),\(\frac{1}{3.0 \times 10^{22} \times 5.0 \times 10^{-26}}\),\(3.0 \times 10^{22} \times 5.0 \times 10^{-26}\),\(\frac{3.0 \times 10^{22}}{5.0 \times 10^{-26}}\),C,1D-1,1D-q10
+1D,The rms speed of the molecules of a gas is doubled at fixed volume. The pressure,is unchanged,halves,doubles,becomes four times,D,1D-1,1D-q11
+1D,The absolute temperature of a gas is quadrupled. The rms molecular speed,doubles,becomes four times,halves,is unchanged,A,1D-1,1D-q12
+1D,"At the same temperature, helium atoms move faster than oxygen molecules because helium atoms have",stronger bonds,a smaller mass,more collisions,a higher pressure,B,1D-1,1D-q13
+1D,Two different gases are at the same temperature. Their molecules have the same average,speed,mass,kinetic energy,momentum,C,1D-1,1D-q14
+1D,The pressure of a fixed volume of gas in a sealed rigid container can be increased by,removing some gas,waiting for the gas to settle,lowering the temperature,raising the temperature,D,1D-1,1D-q15
+2A,Average speed is defined as,final velocity minus initial velocity,total displacement divided by total time,total distance divided by total time,change in velocity divided by time,C,2A-1,2A-q1
+2A,"The acceleration of a free-falling object near the Earth's surface, neglecting air resistance, is approximately",\(19.6\ \text{m s}^{-2}\),\(0\ \text{m s}^{-2}\),\(5\ \text{m s}^{-2}\),\(9.81\ \text{m s}^{-2}\),D,2A-1,2A-q2
+2A,Which of the following is a scalar quantity?,distance,displacement,velocity,acceleration,A,2A-1,2A-q3
+2A,The slope of a displacement-time graph gives the,force,velocity,acceleration,distance travelled,B,2A-1,2A-q4
+2A,The area under a velocity-time graph gives the,force,acceleration,displacement,average speed,C,2A-1,2A-q5
+2A,A car travels 120 m in 8 s. Which expression gives its average speed in m/s?,\(\frac{8}{120}\),\(120 \times 8\),\(\frac{1}{120 \times 8}\),\(\frac{120}{8}\),D,2A-1,2A-q6
+2A,A car travels 150 m north and then 50 m south in 20 s. Which expression gives its average speed in m/s?,\(\frac{150 + 50}{20}\),\(\frac{150 - 50}{20}\),\(\frac{20}{150 + 50}\),\(150 + 50\),A,2A-1,2A-q7
+2A,An object accelerates from rest to 20 m/s in 4 s. Which expression gives its acceleration in m s⁻²?,\(\frac{1}{20 \times 4}\),\(\frac{20}{4}\),\(\frac{4}{20}\),\(20 \times 4\),B,2A-1,2A-q8
+2A,A ball is dropped from rest and falls for 3 s (\(g = 9.81\ \text{m s}^{-2}\)). Which expression gives its speed just before landing in m/s?,\(\frac{3}{9.81}\),\(\frac{1}{9.81 \times 3}\),\(9.81 \times 3\),\(\frac{9.81}{3}\),C,2A-1,2A-q9
+2A,A car slows from 30 m/s to 10 m/s in 5 s. Which expression gives its deceleration in m s⁻²?,\(\frac{30 + 10}{5}\),\(\frac{5}{30 - 10}\),\((30 - 10) \times 5\),\(\frac{30 - 10}{5}\),D,2A-1,2A-q10
+2A,"From rest under constant acceleration, the time of travel is doubled. The final speed",doubles,halves,becomes four times,is unchanged,A,2A-1,2A-q11
+2A,"From rest under constant acceleration, the time of travel is doubled. The displacement",halves,becomes four times,is unchanged,doubles,B,2A-1,2A-q12
+2A,A car's speed doubles while its deceleration stays the same. Its braking distance,doubles,halves,becomes four times,is unchanged,C,2A-1,2A-q13
+2A,A body moves with constant velocity. Which quantity is zero?,displacement,momentum,speed,acceleration,D,2A-1,2A-q14
+2A,"Compared with the magnitude of its displacement, the distance travelled by a moving body is",always greater than or equal,zero,always smaller,always equal,A,2A-1,2A-q15
+2B,A body moves with constant velocity. The resultant force acting on it is,less than friction,equal to its weight,greater than friction,zero,D,2B-1,2B-q1
+2B,"When a constant resultant force acts on a body, its acceleration is",inversely proportional to its mass,independent of its mass,proportional to its velocity,directly proportional to its mass,A,2B-1,2B-q2
+2B,Newton's third law states that action and reaction forces are,zero in a closed system,equal in magnitude and opposite in direction,equal in magnitude and in the same direction,unequal and opposite,B,2B-1,2B-q3
+2B,The inertia of a body depends on its,shape,velocity,mass,weight,C,2B-1,2B-q4
+2B,The newton is the SI unit of,power,mass,energy,force,D,2B-1,2B-q5
+2B,A resultant force of 20 N acts on a 4 kg mass. Which expression gives the acceleration in m s⁻²?,\(\frac{20}{4}\),\(20 \times 4\),\(\frac{4}{20}\),\(\frac{1}{20 \times 4}\),A,2B-1,2B-q6
+2B,A 5 kg mass accelerates at \(3\ \text{m s}^{-2}\). Which expression gives the resultant force in N?,\(\frac{1}{5 \times 3}\),\(5 \times 3\),\(\frac{5}{3}\),\(\frac{3}{5}\),B,2B-1,2B-q7
+2B,A 1200 kg car decelerates at \(2\ \text{m s}^{-2}\). Which expression gives the resultant force on it in N?,\(\frac{2}{1200}\),\(\frac{1}{1200 \times 2}\),\(1200 \times 2\),\(\frac{1200}{2}\),C,2B-1,2B-q8
+2B,A resultant force of 30 N gives a body an acceleration of \(6\ \text{m s}^{-2}\). Which expression gives its mass in kg?,\(30 \times 6\),\(\frac{6}{30}\),\(\frac{1}{30 \times 6}\),\(\frac{30}{6}\),D,2B-1,2B-q9
+2B,A 2 kg object changes its velocity by 6 m/s in 3 s. Which expression gives the resultant force on it in N?,\(\frac{2 \times 6}{3}\),\(\frac{2 \times 3}{6}\),\(\frac{6}{2 \times 3}\),\(2 \times 6 \times 3\),A,2B-1,2B-q10
+2B,"For a fixed resultant force, if the mass is doubled the acceleration",doubles,halves,is unchanged,becomes four times,B,2B-1,2B-q11
+2B,"For a fixed mass, if the resultant force doubles the acceleration",is unchanged,becomes four times,doubles,halves,C,2B-1,2B-q12
+2B,A body moves at constant velocity. The resultant force on it is,equal to its weight,in the direction of motion,greater than zero,equal to zero,D,2B-1,2B-q13
+2B,A book rests on a table. The reaction to the weight of the book is the force,the book exerts on the Earth,the Earth exerts on the table,the table exerts on the book,the book exerts on the table,A,2B-1,2B-q14
+2B,Mass and weight are different because weight,is measured in kilograms,depends on the gravitational field strength,is a scalar quantity,is the same everywhere in the universe,B,2B-1,2B-q15
+2B,The moment of a force measures its,turning effect about a pivot,rate of doing work,change of momentum,energy of motion,A,2B-2,2B-q16
+2B,The SI unit of the moment of a force is the,watt,newton metre,pascal,joule,B,2B-2,2B-q17
+2B,The moment of a force about a pivot is calculated from the force and the,length of the whole object,speed of the object,perpendicular distance from the pivot,mass of the object,C,2B-2,2B-q18
+2B,"For a body in equilibrium, the sum of the clockwise moments about any pivot equals the",total weight of the body,net force on the body,kinetic energy of the body,sum of the anticlockwise moments,D,2B-2,2B-q19
+2B,The centre of gravity of a uniform metre rule is at its,50 cm mark,100 cm end,0 cm end,25 cm mark,A,2B-2,2B-q20
+2B,A force of 20 N acts at right angles to a spanner 0.3 m from the nut. Which expression gives the moment in N m?,\(\frac{1}{20 \times 0.3}\),\(20 \times 0.3\),\(\frac{20}{0.3}\),\(\frac{0.3}{20}\),B,2B-2,2B-q21
+2B,A uniform metre rule is balanced with a 4 N weight 30 cm from the pivot. Which expression gives the moment of this weight in N m?,\(\frac{0.3}{4}\),\(4 \times 30\),\(4 \times 0.3\),\(\frac{4}{0.3}\),C,2B-2,2B-q22
+2B,A 6 N weight 0.25 m from a pivot balances a 3 N weight on the other side at distance \(d\). Which expression gives \(d\) in m?,\(\frac{3 \times 0.25}{6}\),\(6 \times 0.25 \times 3\),\(\frac{6}{3 \times 0.25}\),\(\frac{6 \times 0.25}{3}\),D,2B-2,2B-q23
+2B,A lever has an effort of 50 N at 0.6 m from the pivot and a load at 20 cm from the pivot. Which expression gives the load in N?,\(\frac{50 \times 0.6}{0.2}\),\(\frac{50 \times 0.6}{20}\),\(\frac{50 \times 0.2}{0.6}\),\(\frac{50}{0.6 \times 0.2}\),A,2B-2,2B-q24
+2B,Two workers push a bar with equal forces \(F\) at perpendicular distances \(d_1\) and \(d_2\) on the same side of a pivot. Which expression gives the total moment in N m?,\(\frac{F}{d_1 d_2}\),\(F(d_1 + d_2)\),\(F(d_1 - d_2)\),\(F d_1 d_2\),B,2B-2,2B-q25
+2B,"For a fixed force, if its perpendicular distance from the pivot is increased the moment",is unchanged,becomes zero,increases,decreases,C,2B-2,2B-q26
+2B,A body is in rotational equilibrium. The resultant moment on it is,equal to its weight,clockwise only,maximum,zero,D,2B-2,2B-q27
+2B,"On a balanced see-saw, moving a fixed load further from the pivot means the effort needed",decreases,stays the same,becomes zero,increases,A,2B-2,2B-q28
+2B,The weight of a body may be taken to act at a single point called its,pivot,centre of gravity,centre of pressure,fulcrum of mass,B,2B-2,2B-q29
+2B,"A uniform metre rule is pivoted at its centre. A weight is hung at the 20 cm mark. To balance it, an equal weight must be hung at the",20 cm mark,50 cm mark,80 cm mark,100 cm mark,C,2B-2,2B-q30
+2C,Work done is defined as the product of force and,the acceleration produced in the object by the force,the distance moved in the direction of the force,the velocity gained by the object during the push,the time for which the force acts on the object,B,2C-1,2C-q1
+2C,The SI unit of work and energy is the,watt,newton,joule,pascal,C,2C-1,2C-q2
+2C,The SI unit of power is the,newton,volt,joule,watt,D,2C-1,2C-q3
+2C,Power is defined as,work done per unit time,energy stored in a body,the rate of change of momentum,force multiplied by distance,A,2C-1,2C-q4
+2C,Kinetic energy is the energy possessed by a body because of its,position,motion,temperature,charge,B,2C-1,2C-q5
+2C,A force of 50 N moves an object 4 m in the direction of the force. Which expression gives the work done in J?,\(\frac{4}{50}\),\(\frac{1}{50 \times 4}\),\(50 \times 4\),\(\frac{50}{4}\),C,2C-1,2C-q6
+2C,A 2 kg mass moves at 3 m/s. Which expression gives its kinetic energy in J?,\(2 \times 3^{2}\),\(2 \times 3\),\(\frac{1}{2} \times 2 \times 3\),\(\frac{1}{2} \times 2 \times 3^{2}\),D,2C-1,2C-q7
+2C,A 5 kg mass is lifted 2 m (\(g = 9.81\ \text{m s}^{-2}\)). Which expression gives the gravitational potential energy gained in J?,\(5 \times 9.81 \times 2\),\(\frac{5 \times 9.81}{2}\),\(\frac{1}{2} \times 5 \times 9.81\),\(\frac{1}{5 \times 9.81 \times 2}\),A,2C-1,2C-q8
+2C,A machine does 600 J of work in 20 s. Which expression gives its power in W?,\(\frac{1}{600 \times 20}\),\(\frac{600}{20}\),\(600 \times 20\),\(\frac{20}{600}\),B,2C-1,2C-q9
+2C,A 60 W lamp is switched on for 120 s. Which expression gives the energy transferred in J?,\(\frac{120}{60}\),\(\frac{1}{60 \times 120}\),\(60 \times 120\),\(\frac{60}{120}\),C,2C-1,2C-q10
+2C,"If the mass of a moving body doubles at the same speed, its kinetic energy",halves,becomes four times,is unchanged,doubles,D,2C-1,2C-q11
+2C,"If the speed of a body doubles at constant mass, its kinetic energy",becomes four times,is unchanged,doubles,halves,A,2C-1,2C-q12
+2C,A constant force acts through twice the distance. The work done,is unchanged,doubles,halves,becomes four times,B,2C-1,2C-q13
+2C,A machine lifts a load at a constant speed. Its useful power depends on the weight of the load and its,temperature,mass,speed,acceleration,C,2C-1,2C-q14
+2C,"As a ball falls freely, energy is converted from",chemical to kinetic,kinetic to chemical,kinetic to potential,potential to kinetic,D,2C-1,2C-q15
+2C,Momentum is defined as the product of,force and time,mass and acceleration,mass and velocity,force and distance,C,2C-2,2C-q16
+2C,The unit of momentum is,\(\text{N s}^{-1}\),\(\text{kg m}^{-1}\text{s}^{-1}\),\(\text{J s}^{-1}\),\(\text{kg m s}^{-1}\),D,2C-2,2C-q17
+2C,Impulse is equal to the,change in momentum,work done on the body,power delivered to the body,change in kinetic energy,A,2C-2,2C-q18
+2C,Momentum is,a scalar quantity,a vector quantity,the same as kinetic energy,measured in newtons,B,2C-2,2C-q19
+2C,"In a closed system with no external resultant force, the total momentum",always increases,always decreases,is conserved,becomes zero,C,2C-2,2C-q20
+2C,A 2 kg ball moves at 5 m/s. Which expression gives its momentum in kg m s⁻¹?,\(\frac{2}{5}\),\(\frac{5}{2}\),\(\frac{1}{2} \times 2 \times 5^{2}\),\(2 \times 5\),D,2C-2,2C-q21
+2C,A force of 100 N acts for 0.2 s. Which expression gives the impulse in N s?,\(100 \times 0.2\),\(\frac{100}{0.2}\),\(\frac{0.2}{100}\),\(\frac{1}{100 \times 0.2}\),A,2C-2,2C-q22
+2C,A 0.5 kg ball changes its velocity from 4 m/s to -4 m/s. Which expression gives the change in momentum in kg m s⁻¹?,\(\frac{4 - (-4)}{0.5}\),\(0.5 \times (4 - (-4))\),\(0.5 \times (4 + (-4))\),\(0.5 \times (4 - 4)\),B,2C-2,2C-q23
+2C,A 1500 kg car moving at 20 m/s stops in 5 s. Which expression gives the average braking force in N?,\(1500 \times 20 \times 5\),\(\frac{20}{1500 \times 5}\),\(\frac{1500 \times 20}{5}\),\(\frac{1500 \times 5}{20}\),C,2C-2,2C-q24
+2C,Two coupled masses 2 kg and 3 kg move together at 4 m/s. Which expression gives their total momentum in kg m s⁻¹?,\((3 - 2) \times 4\),\(2 \times 3 \times 4\),\(\frac{2 + 3}{4}\),\((2 + 3) \times 4\),D,2C-2,2C-q25
+2C,"If the speed of a body doubles at constant mass, its momentum",doubles,halves,becomes four times,is unchanged,A,2C-2,2C-q26
+2C,"If the speed of a body doubles at constant mass, its kinetic energy becomes",twice as large,four times as large,half as large,unchanged,B,2C-2,2C-q27
+2C,During a collision the total momentum is conserved provided there is no external,energy loss,heat produced,resultant force,friction only,C,2C-2,2C-q28
+2C,"An airbag increases the time of a collision for the same change in momentum, so the force on the passenger",stays the same,becomes zero,increases,decreases,D,2C-2,2C-q29
+2C,"Two identical cars, one twice as heavy as the other, move at the same speed. The heavier car has",greater momentum,less momentum,the same momentum,zero momentum,A,2C-2,2C-q30
+2C,"For maximum horizontal range on level ground, a projectile should be launched at",\(60^\circ\),\(0^\circ\),\(90^\circ\),\(45^\circ\),D,2C-3,2C-q31
+2C,The horizontal motion of a projectile has an acceleration of,zero,g upwards,2g downwards,g downwards,A,2C-3,2C-q32
+2C,The vertical motion of a projectile has an acceleration of,zero,g downwards,g upwards,2g downwards,B,2C-3,2C-q33
+2C,The horizontal and vertical motions of a projectile are,in the same direction,both accelerated by g,independent of each other,always equal,C,2C-3,2C-q34
+2C,"Neglecting air resistance, the horizontal velocity of a projectile",becomes zero at the top,increases steadily,decreases steadily,remains constant,D,2C-3,2C-q35
+2C,A ball is projected horizontally at 15 m/s from a 20 m high cliff (\(g = 9.81\ \text{m s}^{-2}\)). Which expression gives the time to reach the ground in s?,\(\sqrt{\frac{2 \times 20}{9.81}}\),\(\frac{2 \times 20}{9.81}\),\(\sqrt{\frac{20}{9.81}}\),\(\frac{20}{15}\),A,2C-3,2C-q36
+2C,A projectile is launched at 20 m/s at 30° to the horizontal. Which expression gives its horizontal velocity component in m/s?,\(\frac{20}{\cos 30^\circ}\),\(20\cos 30^\circ\),\(20\sin 30^\circ\),\(20\tan 30^\circ\),B,2C-3,2C-q37
+2C,A projectile is launched at 20 m/s at 30° to the horizontal. Which expression gives its vertical velocity component in m/s?,\(20\tan 30^\circ\),\(\frac{20}{\sin 30^\circ}\),\(20\sin 30^\circ\),\(20\cos 30^\circ\),C,2C-3,2C-q38
+2C,A ball thrown horizontally at 12 m/s falls for 2 s. Which expression gives the horizontal distance travelled in m?,\(\frac{1}{2} \times 9.81 \times 2^{2}\),\(\frac{12}{2}\),\(12 \times 2^{2}\),\(12 \times 2\),D,2C-3,2C-q39
+2C,A ball falls from rest for 2 s (\(g = 9.81\ \text{m s}^{-2}\)). Which expression gives the vertical distance fallen in m?,\(\frac{1}{2} \times 9.81 \times 2^{2}\),\(\frac{1}{2} \times 9.81 \times 2\),\(9.81 \times 2^{2}\),\(9.81 \times 2\),A,2C-3,2C-q40
+2C,At the highest point of its flight the vertical velocity of a projectile is,maximum,zero,equal to its horizontal velocity,g,B,2C-3,2C-q41
+2C,At the highest point of its flight the acceleration of a projectile is,a maximum,zero,g downwards,g upwards,C,2C-3,2C-q42
+2C,"On level ground, which launch angle gives the same range as 30°?",\(90^\circ\),\(40^\circ\),\(50^\circ\),\(60^\circ\),D,2C-3,2C-q43
+2C,The time of flight of a projectile depends on the,vertical component of velocity,mass of the projectile,colour of the projectile,horizontal component of velocity,A,2C-3,2C-q44
+2C,"Between 30° and 45°, increasing the launch angle (same speed) makes the horizontal range",become zero,increase,decrease,stay the same,B,2C-3,2C-q45
+2D,In uniform circular motion the velocity vector,changes only in direction,is zero throughout,is constant in both magnitude and direction,changes only in magnitude,A,2D-1,2D-q1
+2D,Angular velocity is measured in,\(\text{m s}^{-2}\),\(\text{rad s}^{-1}\),\(\text{m s}^{-1}\),Hz,B,2D-1,2D-q2
+2D,An object in uniform circular motion has constant,net force direction,velocity,speed,acceleration direction,C,2D-1,2D-q3
+2D,The period \(T\) and frequency \(f\) of circular motion are related by,\(T = 2\pi f\),\(T = \frac{2\pi}{f}\),\(T = f\),\(T = \frac{1}{f}\),D,2D-1,2D-q4
+2D,The angular velocity \(\omega\) and period \(T\) of circular motion are related by,\(\omega = \frac{2\pi}{T}\),\(\omega = 2\pi T\),\(\omega = T\),\(\omega = \frac{1}{T}\),A,2D-1,2D-q5
+2D,A wheel completes one revolution every 0.5 s. Which expression gives its frequency in Hz?,\(2\pi \times \frac{1}{0.5}\),\(\frac{1}{0.5}\),\(2\pi \times 0.5\),\(\frac{0.5}{2\pi}\),B,2D-1,2D-q6
+2D,A wheel completes one revolution every 0.5 s. Which expression gives its angular velocity in rad/s?,\(2\pi \times 0.5\),\(\frac{1}{0.5}\),\(\frac{2\pi}{0.5}\),\(\frac{0.5}{2\pi}\),C,2D-1,2D-q7
+2D,A body moves in a circle of radius 2 m at speed 4 m/s. Which expression gives its centripetal acceleration in m s⁻²?,\(\frac{4}{2}\),\(\frac{2}{4^{2}}\),\(4 \times 2\),\(\frac{4^{2}}{2}\),D,2D-1,2D-q8
+2D,A body of mass 3 kg moves at 4 m/s in a circle of radius 2 m. Which expression gives the centripetal force in N?,\(\frac{3 \times 4^{2}}{2}\),\(\frac{3 \times 4}{2}\),\(\frac{3 \times 2}{4^{2}}\),\(3 \times 4^{2} \times 2\),A,2D-1,2D-q9
+2D,A body moves in a circle of radius \(r\) at angular velocity \(\omega\). Which expression gives its linear speed in m/s?,\(\frac{r}{\omega}\),\(\omega r\),\(\omega^{2} r\),\(\frac{\omega}{r}\),B,2D-1,2D-q10
+2D,"If the radius of circular motion doubles at the same speed, the centripetal force",is unchanged,doubles,halves,becomes four times,C,2D-1,2D-q11
+2D,"If the speed of circular motion doubles at the same radius, the centripetal force",is unchanged,doubles,halves,becomes four times,D,2D-1,2D-q12
+2D,In uniform circular motion the acceleration is directed,towards the centre,away from the centre,opposite to the velocity,along the velocity,A,2D-1,2D-q13
+2D,"If the period of circular motion halves, the angular velocity",halves,doubles,becomes four times,is unchanged,B,2D-1,2D-q14
+2D,For a satellite in a circular orbit the centripetal force is provided by,atmospheric drag,its thrusters,the Earth's gravitational pull,the Earth's magnetic field,C,2D-1,2D-q15
+2D,Gravitational field strength \(g\) is measured in,\(\text{kg N}^{-1}\),\(\text{N kg}^{-1}\),\(\text{N m}\),\(\text{kg m}\),B,2D-2,2D-q16
+2D,Newton's law of gravitation says the force between two masses depends on the product of the masses and the,sum of the masses,distance between them,square of the distance between them,cube of the distance between them,C,2D-2,2D-q17
+2D,The gravitational field strength on the Moon's surface is smaller than on Earth's because the Moon has a smaller,radius and mass,distance from the Sun,radius,mass,D,2D-2,2D-q18
+2D,Weight is the force of,gravity acting on a mass,friction on a mass,air resistance on a mass,the Earth on a mass,A,2D-2,2D-q19
+2D,Mass differs from weight because mass is a,measure of gravitational field strength,scalar that does not change with location,vector that depends on gravity,force measured in newtons,B,2D-2,2D-q20
+2D,Two point masses of 2 kg and 3 kg are separated by 5 m. Which expression gives the gravitational force between them in N?,\(G \times 2 \times 3 \times 5^{2}\),\(\frac{G \times 2 \times 3}{5^{3}}\),\(\frac{G \times 2 \times 3}{5^{2}}\),\(\frac{G \times 2 \times 3}{5}\),C,2D-2,2D-q21
+2D,The gravitational force between two point masses is proportional to,\(\frac{1}{r}\),\(r^{2}\),\(r\),\(\frac{1}{r^{2}}\),D,2D-2,2D-q22
+2D,A 60 kg person stands on Earth (\(g = 9.81\ \text{N kg}^{-1}\)). Which expression gives their weight in N?,\(60 \times 9.81\),\(\frac{9.81}{60}\),\(\frac{60}{9.81}\),\(\frac{1}{60 \times 9.81}\),A,2D-2,2D-q23
+2D,A planet has mass \(6 \times 10^{24}\) kg and radius \(6.4 \times 10^{6}\) m. Which expression gives the gravitational field strength at its surface in N kg⁻¹?,\(\frac{G \times (6.4 \times 10^{6})^{2}}{6 \times 10^{24}}\),\(\frac{G \times 6 \times 10^{24}}{(6.4 \times 10^{6})^{2}}\),\(\frac{G \times 6 \times 10^{24}}{6.4 \times 10^{6}}\),\(G \times 6 \times 10^{24} \times (6.4 \times 10^{6})^{2}\),B,2D-2,2D-q24
+2D,The distance between two masses is doubled. Which expression gives the new gravitational force in terms of the original force \(F\)?,\(4F\),\(\frac{F}{2}\),\(\frac{F}{4}\),\(2F\),C,2D-2,2D-q25
+2D,"If the separation of two masses is doubled, the gravitational force between them",is unchanged,doubles,halves,becomes one quarter,D,2D-2,2D-q26
+2D,"If one of two attracting masses is doubled while their separation stays the same, the gravitational force",doubles,halves,becomes four times,is unchanged,A,2D-2,2D-q27
+2D,A satellite in a higher circular orbit has an orbital speed that is,larger,smaller,the same,infinite,B,2D-2,2D-q28
+2D,"Far from a planet, the gravitational field strength decreases with",no change,distance,distance squared,distance cubed,C,2D-2,2D-q29
+2D,An astronaut's weight on the Moon is about one sixth of that on Earth mainly because the Moon's,orbital speed around the Earth is larger,atmospheric pressure at the surface is lower,radius is about one quarter of the Earth's,gravitational field strength is much smaller,D,2D-2,2D-q30
+3A,The law of reflection states that the angle of incidence is,always 90°,greater than the angle of reflection,equal to the angle of reflection,less than the angle of reflection,C,3A-1,3A-q1
+3A,Angles of incidence and reflection are measured from the,incident ray,reflected ray,mirror surface,normal,D,3A-1,3A-q2
+3A,The image formed by a plane mirror is,virtual and the same size,virtual and diminished,real and enlarged,real and diminished,A,3A-1,3A-q3
+3A,For a plane mirror the distance of the image behind the mirror is,half the object distance,equal to the object distance,twice the object distance,zero,B,3A-1,3A-q4
+3A,A periscope uses,a glass prism only,a single convex lens,two plane mirrors,two concave mirrors,C,3A-1,3A-q5
+3A,A ray strikes a plane mirror at 30° to the normal. Which expression gives the angle between the incident and reflected rays in degrees?,\(30^\circ \div 2\),\(30^\circ \times 30^\circ\),\(\frac{1}{2 \times 30^\circ}\),\(2 \times 30^\circ\),D,3A-1,3A-q6
+3A,A ray strikes a plane mirror at 20° to the mirror surface. Which expression gives the angle of reflection in degrees?,\(90^\circ - 20^\circ\),\(20^\circ\),\(90^\circ + 20^\circ\),\(2 \times 20^\circ\),A,3A-1,3A-q7
+3A,A person stands 2 m in front of a plane mirror. Which expression gives the distance between the person and the image in m?,\(\frac{1}{2 \times 2}\),\(2 \times 2\),\(2\),\(\frac{2}{2}\),B,3A-1,3A-q8
+3A,A ray has an angle of incidence \(i\). Which expression gives the angle between the incident ray and the reflected ray in degrees?,\(180^\circ - i\),\(i\),\(2i\),\(90^\circ - i\),C,3A-1,3A-q9
+3A,Light travels to a plane mirror a distance \(d\) away and reflects back to its source. Which expression gives the total path length in terms of \(d\)?,\(\frac{d}{2}\),\(4d\),\(d\),\(2d\),D,3A-1,3A-q10
+3A,A ray hits a plane mirror at 30° incidence. The angle of reflection is,\(30^\circ\),\(15^\circ\),\(60^\circ\),\(90^\circ\),A,3A-1,3A-q11
+3A,Each plane mirror in a periscope turns the light through,\(360^\circ\),\(90^\circ\),\(45^\circ\),\(180^\circ\),B,3A-1,3A-q12
+3A,A plane mirror is rotated through 10°. The reflected ray turns through,\(5^\circ\),\(10^\circ\),\(20^\circ\),\(40^\circ\),C,3A-1,3A-q13
+3A,"The image in a plane mirror is laterally inverted, which means",top and bottom are interchanged,the image is upside down,the image is magnified,left and right are interchanged,D,3A-1,3A-q14
+3A,A plane mirror always forms an image that is,virtual and upright,real and upright,virtual and inverted,real and inverted,A,3A-1,3A-q15
+3A,The refractive index of a material has,the unit degree,the unit \(\text{m s}^{-1}\),the unit kg,no unit (it is dimensionless),D,3A-2,3A-q16
+3A,Refraction occurs because light changes its,speed,wavelength only,colour,frequency,A,3A-2,3A-q17
+3A,When light passes from air into glass (a denser medium) it bends,away from the normal,towards the normal,along the normal,back on itself,B,3A-2,3A-q18
+3A,Total internal reflection can only occur when light travels from,one vacuum into another,a less dense to a denser medium,a denser to a less dense medium,a vacuum into glass,C,3A-2,3A-q19
+3A,The refractive index of a medium is defined as the ratio of the speed of light in a vacuum to its speed in the,air only,mirror,vacuum,medium,D,3A-2,3A-q20
+3A,Light travels at \(3.0 \times 10^{8}\) m/s in a vacuum and \(2.0 \times 10^{8}\) m/s in a medium. Which expression gives the refractive index of the medium (dimensionless)?,\(\frac{3.0 \times 10^{8}}{2.0 \times 10^{8}}\),\(\frac{2.0 \times 10^{8}}{3.0 \times 10^{8}}\),\(3.0 \times 10^{8} \times 2.0 \times 10^{8}\),\(\frac{1}{3.0 \times 10^{8} \times 2.0 \times 10^{8}}\),A,3A-2,3A-q21
+3A,The refractive index of glass is 1.5. Which expression gives the speed of light in the glass in terms of \(c\)?,\(\frac{1}{1.5 c}\),\(\frac{c}{1.5}\),\(1.5 c\),\(\frac{1.5}{c}\),B,3A-2,3A-q22
+3A,A ray passes from air into glass with angle of incidence 45° and angle of refraction 28°. Which expression gives the refractive index of the glass (dimensionless)?,\(\sin 45^\circ \times \sin 28^\circ\),\(\frac{\cos 45^\circ}{\cos 28^\circ}\),\(\frac{\sin 45^\circ}{\sin 28^\circ}\),\(\frac{\sin 28^\circ}{\sin 45^\circ}\),C,3A-2,3A-q23
+3A,The refractive index of a medium is 1.5. Which expression gives its critical angle \(C\) in degrees?,\(\sin^{-1}(1.5)\),\(\frac{1}{\sin^{-1} 1.5}\),\(\cos^{-1}\!\left(\frac{1}{1.5}\right)\),\(\sin^{-1}\!\left(\frac{1}{1.5}\right)\),D,3A-2,3A-q24
+3A,Light passes from medium 1 (\(n_1 = 1.5\)) into medium 2 (\(n_2 = 1.0\)) with angle of incidence 30°. Which expression gives \(\sin r\)?,\(\frac{1.5 \sin 30^\circ}{1.0}\),\(\frac{1.0 \sin 30^\circ}{1.5}\),\(1.5 \times 1.0 \times \sin 30^\circ\),\(\frac{\sin 30^\circ}{1.5 \times 1.0}\),A,3A-2,3A-q25
+3A,Light bends towards the normal when it enters a,less dense medium,denser medium,vacuum,mirror,B,3A-2,3A-q26
+3A,Total internal reflection can occur only when the angle of incidence is,smaller than the critical angle,zero,greater than the critical angle,equal to the critical angle,C,3A-2,3A-q27
+3A,"If the refractive index of a medium increases, its critical angle",stays the same,becomes 90°,increases,decreases,D,3A-2,3A-q28
+3A,"When light travels from air into water, its frequency",stays the same,becomes zero,increases,decreases,A,3A-2,3A-q29
+3A,A swimming pool looks shallower than it really is because light from the bottom,reflects off the water surface before reaching the eye,refracts away from the normal at the water surface,is completely absorbed by the water before reaching the eye,travels in a straight line from the bottom to the eye,B,3A-2,3A-q30
+3A,A converging lens is also called a,convex lens,cylindrical lens,plane lens,concave lens,A,3A-3,3A-q31
+3A,A diverging lens is also called a,convex lens,concave lens,magnifying lens,plane lens,B,3A-3,3A-q32
+3A,The focal length of a lens is the distance from the lens to its,object,centre,principal focus,edge,C,3A-3,3A-q33
+3A,A real image formed by a convex lens is always,virtual,magnified,upright,inverted,D,3A-3,3A-q34
+3A,The power of a lens is measured in,dioptres,joules,lumens,newtons,A,3A-3,3A-q35
+3A,An object is 30 cm from a converging lens and its image is 60 cm away. Which expression gives \(1/f\) in cm⁻¹?,\(\frac{1}{30 + 60}\),\(\frac{1}{30} + \frac{1}{60}\),\(\frac{1}{30} - \frac{1}{60}\),\(30 \times 60\),B,3A-3,3A-q36
+3A,A lens forms a real image with object distance 20 cm and image distance 30 cm. Which expression gives its focal length \(f\) in cm?,\(20 + 30\),\(\frac{20 \times 30}{20 + 30}\),\(\frac{1}{\frac{1}{20} + \frac{1}{30}}\),\(\frac{1}{20} + \frac{1}{30}\),C,3A-3,3A-q37
+3A,A lens has a focal length of 0.5 m. Which expression gives its power in dioptres?,\(\frac{0.5}{1}\),\(0.5^{2}\),\(0.5\),\(\frac{1}{0.5}\),D,3A-3,3A-q38
+3A,An image is 60 cm from a lens and the object is 20 cm from it. Which expression gives the magnification?,\(\frac{60}{20}\),\(60 \times 20\),\(60 - 20\),\(\frac{20}{60}\),A,3A-3,3A-q39
+3A,A convex lens has focal length 0.4 m. Which expression gives its power in dioptres?,\(0.4^{2}\),\(\frac{1}{0.4}\),\(0.4\),\(2 \times 0.4\),B,3A-3,3A-q40
+3A,A convex lens forms a virtual image when the object is placed,beyond 2f,between f and 2f,inside the focal length,at infinity,C,3A-3,3A-q41
+3A,A diverging (concave) lens always forms an image that is,real and magnified,virtual and magnified,real and inverted,virtual and diminished,D,3A-3,3A-q42
+3A,"A convex lens forms a real image. If the object is moved closer to the lens (still beyond f), the image",moves further away and gets larger,stays in place,disappears,moves closer and gets smaller,A,3A-3,3A-q43
+3A,"If the power of a lens increases, its focal length",increases,decreases,stays the same,becomes zero,B,3A-3,3A-q44
+3A,A magnifying glass uses a convex lens with the object placed,beyond 2f,at the focal point,inside the focal length,at infinity,C,3A-3,3A-q45
+3B,The amplitude of a wave is the maximum,speed of the particles at the centre of the wave,displacement of a particle from its equilibrium position,frequency with which the particles oscillate,distance between one crest and the next,B,3B-1,3B-q1
+3B,The wavelength of a wave is the distance between,two nodes,a crest and the next trough,two successive crests,the source and the observer,C,3B-1,3B-q2
+3B,The frequency of a wave is the number of,crests contained in one metre of the wave,seconds needed to complete one cycle,metres travelled by the wave each second,complete cycles passing a point each second,D,3B-1,3B-q3
+3B,The period \(T\) and frequency \(f\) of a wave are related by,\(T = \frac{1}{f}\),\(T = 2\pi f\),\(T = f^{2}\),\(T = f\),A,3B-1,3B-q4
+3B,The speed of a wave is given by,frequency \(+\) wavelength,frequency \(\times\) wavelength,frequency \(\div\) wavelength,wavelength \(\div\) frequency,B,3B-1,3B-q5
+3B,A wave has frequency 50 Hz and wavelength 0.2 m. Which expression gives its speed in m/s?,\(0.2 \div 50\),\(\frac{1}{50 \times 0.2}\),\(50 \times 0.2\),\(50 \div 0.2\),C,3B-1,3B-q6
+3B,A wave has period 0.02 s. Which expression gives its frequency in Hz?,\(0.02\),\(2 \times 0.02\),\(0.02^{2}\),\(\frac{1}{0.02}\),D,3B-1,3B-q7
+3B,A wave travels at 340 m/s with frequency 500 Hz. Which expression gives its wavelength in m?,\(\frac{340}{500}\),\(340 \times 500\),\(\frac{500}{340}\),\(\frac{1}{340 \times 500}\),A,3B-1,3B-q8
+3B,A wave of speed 340 m/s has a wavelength of 0.5 m. Which expression gives its frequency in Hz?,\(\frac{1}{340 \times 0.5}\),\(\frac{340}{0.5}\),\(340 \times 0.5\),\(\frac{0.5}{340}\),B,3B-1,3B-q9
+3B,A wave has frequency 60 Hz. Which expression gives its period in s?,\(60^{2}\),\(60\),\(\frac{1}{60}\),\(2\pi \times 60\),C,3B-1,3B-q10
+3B,"If the frequency of a wave doubles while its speed stays the same, its wavelength",becomes four times,is unchanged,doubles,halves,D,3B-1,3B-q11
+3B,Water waves travelling into shallow water keep a constant,frequency,wave speed,wavelength,amplitude,A,3B-1,3B-q12
+3B,The speed of a wave in a given medium is determined by the,amplitude of the wave,properties of the medium,colour of the wave,frequency of the source,B,3B-1,3B-q13
+3B,"Two waves travel at the same speed. Compared with the lower-frequency wave, the higher-frequency wave has a",greater speed,longer wavelength,shorter wavelength,larger amplitude,C,3B-1,3B-q14
+3B,The loudness of a sound wave depends mainly on its,speed,frequency,wavelength,amplitude,D,3B-1,3B-q15
+3B,A standing wave is formed when two waves of the same frequency travel in,random directions,perpendicular directions,opposite directions,the same direction,C,3B-2,3B-q16
+3B,Reflection of a wave occurs when the wave meets,another wave only,a vacuum,a point source,a boundary between two media,D,3B-2,3B-q17
+3B,Refraction of a wave occurs when the wave changes its,speed,frequency,colour,amplitude,A,3B-2,3B-q18
+3B,Diffraction of a wave is most noticeable when the gap is,much larger than the wavelength,comparable to the wavelength,much smaller than the amplitude,any size,B,3B-2,3B-q19
+3B,Interference of two waves produces regions of,only reinforcement,only cancellation,reinforcement and cancellation,reflection only,C,3B-2,3B-q20
+3B,"Two waves, each of amplitude \(A\), meet exactly in phase. Which expression gives the resultant amplitude?",\(\frac{A}{2}\),\(0\),\(A\),\(2A\),D,3B-2,3B-q21
+3B,"Two waves, each of amplitude \(A\), meet exactly out of phase. Which expression gives the resultant amplitude?",\(0\),\(A\),\(2A\),\(\frac{A}{2}\),A,3B-2,3B-q22
+3B,A stationary wave has 3 loops on a string of length \(L\) fixed at both ends. Which expression gives the wavelength in terms of \(L\)?,\(3L\),\(\frac{2L}{3}\),\(\frac{3L}{2}\),\(\frac{L}{3}\),B,3B-2,3B-q23
+3B,Sound of wavelength about 1 m passes through a doorway about 1 m wide. Which phenomenon is most noticeable?,polarisation,reflection,diffraction,total internal reflection,C,3B-2,3B-q24
+3B,"At a point equidistant from two loudspeakers emitting the same frequency in phase, a loud sound is heard because of",reflection,refraction,destructive interference,constructive interference,D,3B-2,3B-q25
+3B,Diffraction of a wave through a gap becomes more noticeable when the,wavelength increases relative to the gap,wavelength decreases relative to the gap,amplitude increases,frequency increases,A,3B-2,3B-q26
+3B,Standing waves are produced by the superposition of two waves travelling in,the same direction,opposite directions,perpendicular directions,a circle,B,3B-2,3B-q27
+3B,At a node of a stationary wave the displacement is,equal to the amplitude,maximum,zero,twice the amplitude,C,3B-2,3B-q28
+3B,Water waves change direction on entering water of a different depth because their,frequency changes,colour changes,amplitude changes,speed changes,D,3B-2,3B-q29
+3B,Reflection of a wave at a fixed boundary produces a reflected wave that is,inverted relative to the incident wave,of larger amplitude always,of different frequency,in phase with the incident wave,A,3B-2,3B-q30
+3C,All electromagnetic waves in a vacuum travel at,a speed that is practically zero in a vacuum,the same speed as sound travelling in air,speeds that depend strongly on their frequency,a speed of about \(3 \times 10^{8}\ \text{m s}^{-1}\),D,3C-1,3C-q1
+3C,The wavelength of visible light ranges approximately from,400 nm to 700 nm,1000 nm to 2000 nm,1 mm to 1 m,100 nm to 200 nm,A,3C-1,3C-q2
+3C,Which electromagnetic wave has the shortest wavelength?,infrared,gamma rays,microwaves,radio waves,B,3C-1,3C-q3
+3C,Light is an example of,a mechanical wave,a longitudinal wave,a transverse wave,a sound wave,C,3C-1,3C-q4
+3C,The speed of light in a vacuum is approximately,\(3 \times 10^{10}\ \text{m s}^{-1}\),\(340\ \text{m s}^{-1}\),\(3 \times 10^{6}\ \text{m s}^{-1}\),\(3 \times 10^{8}\ \text{m s}^{-1}\),D,3C-1,3C-q5
+3C,Light of wavelength 500 nm travels at \(3 \times 10^{8}\ \text{m s}^{-1}\). Which expression gives its frequency in Hz?,\(\frac{3 \times 10^{8}}{500 \times 10^{-9}}\),\(3 \times 10^{8} \times 500 \times 10^{-9}\),\(\frac{500 \times 10^{-9}}{3 \times 10^{8}}\),\(\frac{1}{3 \times 10^{8} \times 500 \times 10^{-9}}\),A,3C-1,3C-q6
+3C,Light has frequency \(5.0 \times 10^{14}\) Hz and wavelength \(6.0 \times 10^{-7}\) m. Which expression gives its speed in m/s?,\(\frac{1}{5.0 \times 10^{14} \times 6.0 \times 10^{-7}}\),\(5.0 \times 10^{14} \times 6.0 \times 10^{-7}\),\(\frac{5.0 \times 10^{14}}{6.0 \times 10^{-7}}\),\(\frac{6.0 \times 10^{-7}}{5.0 \times 10^{14}}\),B,3C-1,3C-q7
+3C,A wavelength of 600 nm is expressed in metres as,\(\frac{600}{10^{9}}\),\(600 \times 10^{9}\),\(600 \times 10^{-9}\),\(600 \times 10^{-6}\),C,3C-1,3C-q8
+3C,Light travels at \(3 \times 10^{8}\ \text{m s}^{-1}\). Which expression gives the time to travel 3 m in s?,\(3 \times 3 \times 10^{8}\),\(\frac{3 \times 10^{8}}{3}\),\(\frac{1}{3 \times 3 \times 10^{8}}\),\(\frac{3}{3 \times 10^{8}}\),D,3C-1,3C-q9
+3C,A radio wave has frequency \(1.0 \times 10^{8}\) Hz. Which expression gives its wavelength in m? (\(c = 3.0 \times 10^{8}\) m/s),\(\frac{3.0 \times 10^{8}}{1.0 \times 10^{8}}\),\(3.0 \times 10^{8} \times 1.0 \times 10^{8}\),\(\frac{1.0 \times 10^{8}}{3.0 \times 10^{8}}\),\(\frac{1}{3.0 \times 10^{8} \times 1.0 \times 10^{8}}\),A,3C-1,3C-q10
+3C,"In a vacuum, all electromagnetic waves have the same",wavelength,speed,energy,frequency,B,3C-1,3C-q11
+3C,"As the frequency of electromagnetic radiation increases, its wavelength",becomes zero,increases,decreases,stays the same,C,3C-1,3C-q12
+3C,"Compared with red light, blue light has",a longer wavelength and higher frequency,the same wavelength,a longer wavelength and lower frequency,a shorter wavelength and higher frequency,D,3C-1,3C-q13
+3C,"When light passes from air into glass, its frequency",stays the same,becomes zero,increases,decreases,A,3C-1,3C-q14
+3C,Which list is in order of increasing wavelength?,"radio, infrared, visible, ultraviolet","gamma, ultraviolet, visible, infrared","visible, infrared, ultraviolet, gamma","infrared, gamma, visible, ultraviolet",B,3C-1,3C-q15
+3C,Sound waves are,longitudinal waves,electromagnetic waves,surface waves,transverse waves,A,3C-2,3C-q16
+3C,The speed of sound in air at room temperature is approximately,\(1\ \text{m s}^{-1}\),\(340\ \text{m s}^{-1}\),\(3 \times 10^{8}\ \text{m s}^{-1}\),\(3000\ \text{m s}^{-1}\),B,3C-2,3C-q17
+3C,Sound cannot travel through,a liquid,a gas,a vacuum,a solid,C,3C-2,3C-q18
+3C,The pitch of a sound is determined by its,speed,loudness,amplitude,frequency,D,3C-2,3C-q19
+3C,The loudness of a sound depends mainly on its,amplitude,wavelength,speed,frequency,A,3C-2,3C-q20
+3C,An echo returns from a wall 340 m away after 2 s. Which expression gives the speed of sound in m/s?,\(\frac{2}{340}\),\(\frac{2 \times 340}{2}\),\(\frac{340}{2}\),\(340 \times 2\),B,3C-2,3C-q21
+3C,A sound wave has frequency 500 Hz and speed 340 m/s. Which expression gives its wavelength in m?,\(\frac{500}{340}\),\(\frac{1}{340 \times 500}\),\(\frac{340}{500}\),\(500 \times 340\),C,3C-2,3C-q22
+3C,A sound wave has frequency 250 Hz. Which expression gives its period in s?,\(2\pi \times 250\),\(250^{2}\),\(250\),\(\frac{1}{250}\),D,3C-2,3C-q23
+3C,Sound travels at 340 m/s. Which expression gives the time to travel 170 m in s?,\(\frac{170}{340}\),\(340 \times 170\),\(\frac{340}{170}\),\(\frac{1}{340 \times 170}\),A,3C-2,3C-q24
+3C,A sound wave has wavelength 0.68 m and speed 340 m/s. Which expression gives its frequency in Hz?,\(\frac{1}{340 \times 0.68}\),\(\frac{340}{0.68}\),\(0.68 \times 340\),\(\frac{0.68}{340}\),B,3C-2,3C-q25
+3C,"Sound is a longitudinal wave, so its particles vibrate",not at all,perpendicular to the direction of travel,parallel to the direction of travel,in a circle,C,3C-2,3C-q26
+3C,"As a sound wave travels from air into water, its frequency",becomes zero,increases,decreases,stays the same,D,3C-2,3C-q27
+3C,The pitch of a sound becomes higher when its frequency,increases,decreases,stays the same,becomes zero,A,3C-2,3C-q28
+3C,An echo is produced by the,absorption of sound,reflection of sound,refraction of sound,diffraction of sound,B,3C-2,3C-q29
+3C,"For a given material, sound travels fastest in the",gas,liquid,solid,vacuum,C,3C-2,3C-q30
+4A,The SI unit of electric charge is the,volt,coulomb,ohm,ampere,B,4A-1,4A-q1
+4A,Like charges repel each other and unlike charges,become neutral,also repel,attract each other,have no effect on each other,C,4A-1,4A-q2
+4A,"When a plastic rod is charged by friction, it gains or loses",atoms,protons,neutrons,electrons,D,4A-1,4A-q3
+4A,"Outside a positive point charge, the electric field lines point",away from the charge,in circles around the charge,randomly,towards the charge,A,4A-1,4A-q4
+4A,Coulomb's law states that the force between two point charges is proportional to the product of the charges and,the square of the distance between them,inversely proportional to the square of the distance,independent of the distance,the distance between them,B,4A-1,4A-q5
+4A,Two point charges of \(2.0 \times 10^{-6}\) C and \(3.0 \times 10^{-6}\) C are 0.5 m apart. Which expression gives the force between them in N? (\(k = 9.0 \times 10^{9}\)),\(9.0 \times 10^{9} \times 2.0 \times 10^{-6} \times 3.0 \times 10^{-6} \times 0.5^{2}\),\(\frac{9.0 \times 10^{9}}{2.0 \times 10^{-6} \times 3.0 \times 10^{-6} \times 0.5^{2}}\),\(\frac{9.0 \times 10^{9} \times 2.0 \times 10^{-6} \times 3.0 \times 10^{-6}}{0.5^{2}}\),\(\frac{9.0 \times 10^{9} \times 2.0 \times 10^{-6} \times 3.0 \times 10^{-6}}{0.5}\),C,4A-1,4A-q6
+4A,The electrostatic force between two point charges is proportional to,\(r^{2}\),the distance \(r\),\(\frac{1}{r}\),\(\frac{1}{r^{2}}\),D,4A-1,4A-q7
+4A,A charge of \(2 \times 10^{-6}\ \text{C}\) experiences a force of 0.02 N. Which expression gives the electric field strength in N/C?,\(\frac{0.02}{2 \times 10^{-6}}\),\(0.02 \times 2 \times 10^{-6}\),\(\frac{2 \times 10^{-6}}{0.02}\),\(\frac{1}{0.02 \times 2 \times 10^{-6}}\),A,4A-1,4A-q8
+4A,Two point charges are separated by distance \(r\). The distance is then halved. Which expression gives the new force in terms of the original force \(F\)?,\(2F\),\(4F\),\(\frac{F}{2}\),\(\frac{F}{4}\),B,4A-1,4A-q9
+4A,Two charges of \(1 \times 10^{-6}\ \text{C}\) each are 10 cm apart. Which expression gives the force between them in N? (\(k = 9 \times 10^{9}\)),\(9 \times 10^{9} \times (1 \times 10^{-6})^{2} \times 0.1^{2}\),\(\frac{9 \times 10^{9}}{(1 \times 10^{-6})^{2} \times 0.1^{2}}\),\(\frac{9 \times 10^{9} \times (1 \times 10^{-6})^{2}}{0.1^{2}}\),\(\frac{9 \times 10^{9} \times (1 \times 10^{-6})^{2}}{10^{2}}\),C,4A-1,4A-q10
+4A,"If the separation of two point charges is doubled, the force between them",is unchanged,doubles,halves,becomes one quarter,D,4A-1,4A-q11
+4A,"If one of two point charges is doubled while their separation stays the same, the force between them",doubles,halves,becomes four times,is unchanged,A,4A-1,4A-q12
+4A,A charged rod attracts a small uncharged piece of paper because the paper,has the opposite charge,becomes polarised by induction,gains electrons from the rod,is a conductor,B,4A-1,4A-q13
+4A,The electric field strength due to a point charge decreases with distance \(r\) as,\(r^{2}\),\(\frac{1}{r}\),\(\frac{1}{r^{2}}\),\(r\),C,4A-1,4A-q14
+4A,Two positively charged objects are brought near each other. They will,not interact,become neutral,attract,repel,D,4A-1,4A-q15
+4B,Electric current is defined as the,power per unit charge,energy transferred per unit time,rate of flow of electric charge,voltage per unit resistance,C,4B-1,4B-q1
+4B,The SI unit of resistance is the,watt,volt,ampere,ohm,D,4B-1,4B-q2
+4B,An ammeter is connected into a circuit in,series with the component,parallel with the component,either way,place of the battery,A,4B-1,4B-q3
+4B,A voltmeter is connected into a circuit in,series with the component,parallel with the component,either way,place of the battery,B,4B-1,4B-q4
+4B,"Ohm's law states that, at constant temperature, the current through a conductor is proportional to the",charge stored,resistance,voltage across it,power dissipated,C,4B-1,4B-q5
+4B,A current of 2 A flows for 5 s. Which expression gives the charge transferred in C?,\(\frac{2}{5}\),\(\frac{5}{2}\),\(\frac{1}{2 \times 5}\),\(2 \times 5\),D,4B-1,4B-q6
+4B,A charge of 12 C flows past a point in 4 s. Which expression gives the current in A?,\(\frac{12}{4}\),\(12 \times 4\),\(\frac{4}{12}\),\(\frac{1}{12 \times 4}\),A,4B-1,4B-q7
+4B,A resistor of 5 Ω carries a current of 2 A. Which expression gives the voltage across it in V?,\(\frac{1}{5 \times 2}\),\(5 \times 2\),\(\frac{5}{2}\),\(\frac{2}{5}\),B,4B-1,4B-q8
+4B,A 12 V supply drives a current of 3 A through a resistor. Which expression gives its resistance in Ω?,\(\frac{3}{12}\),\(\frac{1}{12 \times 3}\),\(\frac{12}{3}\),\(12 \times 3\),C,4B-1,4B-q9
+4B,A current of 2 A flows through a 6 Ω resistor. Which expression gives the power dissipated in W?,\(\frac{2^{2}}{6}\),\(6^{2} \times 2\),\(2 \times 6\),\(2^{2} \times 6\),D,4B-1,4B-q10
+4B,"If the resistance of a component doubles at constant voltage, the current",halves,becomes four times,is unchanged,doubles,A,4B-1,4B-q11
+4B,"If the voltage across a fixed resistor doubles, the current",is unchanged,doubles,halves,becomes four times,B,4B-1,4B-q12
+4B,"In a series circuit, the current is",zero,largest across the largest resistor,the same at all points,different in each component,C,4B-1,4B-q13
+4B,"In a parallel circuit, the voltage across each branch is",zero,inversely proportional to resistance,different,the same,D,4B-1,4B-q14
+4B,Adding another resistor in parallel with an existing one makes the total resistance,decrease,stay the same,become zero,increase,A,4B-1,4B-q15
+4B,The frequency of the mains electricity supply in Hong Kong is,100 Hz,200 Hz,10 Hz,50 Hz,D,4B-2,4B-q16
+4B,In a three-pin plug the earth wire is connected to the,metal case of the appliance,fuse only,live terminal,neutral terminal,A,4B-2,4B-q17
+4B,The purpose of the earth wire is to,carry the working current to the appliance,protect the user if the live wire touches the case,reduce the current drawn by the appliance,increase the voltage supplied to the appliance,B,4B-2,4B-q18
+4B,A fuse is connected in the,neutral wire,earth wire,live wire,case of the appliance,C,4B-2,4B-q19
+4B,A fuse is designed to,store electric charge to protect the appliance,reduce the voltage across the appliance,increase the current in the circuit when needed,melt and break the circuit if the current is too large,D,4B-2,4B-q20
+4B,An appliance draws 5 A from the 220 V mains. Which expression gives its power in W?,\(220 \times 5\),\(\frac{220}{5}\),\(\frac{5}{220}\),\(\frac{1}{220 \times 5}\),A,4B-2,4B-q21
+4B,A 2200 W heater runs on 220 V. Which expression gives the current it draws in A?,\(\frac{1}{2200 \times 220}\),\(\frac{2200}{220}\),\(2200 \times 220\),\(\frac{220}{2200}\),B,4B-2,4B-q22
+4B,A 1 kW appliance runs for 2 hours. Which expression gives the energy used in kWh?,\(1 + 2\),\(1000 \times 2\),\(1 \times 2\),\(\frac{1}{2}\),C,4B-2,4B-q23
+4B,A 3 kW appliance operates on 220 V. Which expression gives the current it draws in A?,\(3000 \times 220\),\(\frac{220}{3000}\),\(\frac{1}{3000 \times 220}\),\(\frac{3000}{220}\),D,4B-2,4B-q24
+4B,An appliance draws 3 A at 220 V for 10 s. Which expression gives the energy transferred in J?,\(220 \times 3 \times 10\),\(220 \times 3\),\(\frac{220}{3 \times 10}\),\(\frac{1}{220 \times 3 \times 10}\),A,4B-2,4B-q25
+4B,"If too many appliances are connected to one socket, the total current",decreases and the fuse is safe,increases and may blow the fuse,stays the same,becomes zero,B,4B-2,4B-q26
+4B,A ring main circuit is preferred over a radial circuit because it,doubles the voltage supplied to each socket,uses fewer cables than a radial circuit,allows thinner cables to carry the current,prevents any short circuits from happening,C,4B-2,4B-q27
+4B,"The fuse should be placed in the live wire so that, when it melts, the appliance",keeps working normally without any danger,becomes charged up with static electricity,stays at a high voltage even after the fault,is disconnected from the high-voltage live wire,D,4B-2,4B-q28
+4B,A larger current flows through a fuse than its rating. The fuse will,melt and break the circuit,store the extra charge,lower the voltage,get brighter,A,4B-2,4B-q29
+4B,A 5 A fuse is unsuitable for a 2000 W appliance on 220 V because the normal current is about,0.1 A,9 A,5 A,220 A,B,4B-2,4B-q30
+4C,The direction of the magnetic field around a straight current-carrying wire is found using,the right-hand grip rule,Lenz's law,Faraday's law,Fleming's left-hand rule,A,4C-1,4C-q1
+4C,The SI unit of magnetic flux density is the,weber,tesla,henry,farad,B,4C-1,4C-q2
+4C,"Outside a magnet, the magnetic field lines run from",the centre outwards only,south to north,north to south,east to west,C,4C-1,4C-q3
+4C,Like magnetic poles repel each other and unlike poles,have no effect,become neutral,also repel,attract each other,D,4C-1,4C-q4
+4C,A current-carrying solenoid produces a magnetic field similar to that of a,bar magnet,single charge,uniform field everywhere,straight wire,A,4C-1,4C-q5
+4C,A straight wire of length 0.25 m carries 2 A at right angles to a 0.6 T field. Which expression gives the force on it in N?,\(\frac{1}{0.6 \times 2 \times 0.25}\),\(0.6 \times 2 \times 0.25\),\(\frac{0.6 \times 2}{0.25}\),\(\frac{2 \times 0.25}{0.6}\),B,4C-1,4C-q6
+4C,A charge of \(2 \times 10^{-6}\) C moves at 300 m/s perpendicular to a 0.4 T field. Which expression gives the force on it in N?,\(\frac{300}{0.4 \times 2 \times 10^{-6}}\),\(\frac{1}{0.4 \times 2 \times 10^{-6} \times 300}\),\(0.4 \times 2 \times 10^{-6} \times 300\),\(\frac{0.4 \times 2 \times 10^{-6}}{300}\),C,4C-1,4C-q7
+4C,A wire of length 0.2 m carries 3 A at right angles to a 0.5 T field. Which expression gives the force on it in N?,\(\frac{0.5 \times 3}{0.2}\),\(\frac{3 \times 0.2}{0.5}\),\(\frac{1}{0.5 \times 3 \times 0.2}\),\(0.5 \times 3 \times 0.2\),D,4C-1,4C-q8
+4C,The force on a current-carrying conductor in a magnetic field is largest when the conductor is,perpendicular to the field,at 45° to the field,along the field lines,parallel to the field,A,4C-1,4C-q9
+4C,The magnetic field strength at the centre of a solenoid increases with,the thickness and material of the iron core,the number of turns per unit length and the current,the resistance and length of the connecting wire,the length of the solenoid and its diameter,B,4C-1,4C-q10
+4C,"If the current through a straight wire doubles, the magnetic field strength at a fixed nearby point",becomes four times,is unchanged,doubles,halves,C,4C-1,4C-q11
+4C,The magnetic field strength around a long straight wire decreases with,the current,the number of turns,the charge,distance from the wire,D,4C-1,4C-q12
+4C,Reversing the direction of the current in a wire reverses the,direction of the magnetic field,charge of the electrons,resistance of the wire,magnitude of the field,A,4C-1,4C-q13
+4C,A magnetic field can be produced by,a stationary charge,a moving charge or a current,a neutral insulator at rest,a vacuum,B,4C-1,4C-q14
+4C,Increasing the current through a solenoid while keeping the turns constant,decreases the field strength,keeps the field strength unchanged,increases the field strength,reverses the field direction,C,4C-1,4C-q15
+4C,Fleming's left-hand rule gives the direction of the,the induced current in a moving coil,the force on a current-carrying conductor,the magnetic flux through a surface,the electric field near a point charge,B,4C-2,4C-q16
+4C,A charged particle moving parallel to a magnetic field experiences,a force opposite its motion,maximum force,no force,a force along its motion,C,4C-2,4C-q17
+4C,A charged particle moving perpendicular to a uniform magnetic field follows a,parabolic path,elliptical path,straight path,circular path,D,4C-2,4C-q18
+4C,"In Fleming's left-hand rule, the first finger represents the",magnetic field,current,charge,force,A,4C-2,4C-q19
+4C,The motor effect is the,the heating effect of a current in a resistor,the force on a current-carrying conductor in a magnetic field,the induced emf in a coil moving through a field,the charge stored on the plates of a capacitor,B,4C-2,4C-q20
+4C,A wire of length 0.4 m carries 5 A perpendicular to a 0.3 T field. Which expression gives the force on it in N?,\(\frac{5 \times 0.4}{0.3}\),\(\frac{1}{0.3 \times 5 \times 0.4}\),\(0.3 \times 5 \times 0.4\),\(\frac{0.3 \times 5}{0.4}\),C,4C-2,4C-q21
+4C,A particle of mass \(2 \times 10^{-26}\) kg and charge \(1.6 \times 10^{-19}\) C moves at \(3 \times 10^{5}\) m/s perpendicular to a 0.5 T field. Which expression gives the radius of its path in m?,\(\frac{0.5 \times 1.6 \times 10^{-19}}{2 \times 10^{-26} \times 3 \times 10^{5}}\),\(\frac{2 \times 10^{-26} \times 3 \times 10^{5}}{1.6 \times 10^{-19}}\),\(2 \times 10^{-26} \times 3 \times 10^{5} \times 0.5 \times 1.6 \times 10^{-19}\),\(\frac{2 \times 10^{-26} \times 3 \times 10^{5}}{0.5 \times 1.6 \times 10^{-19}}\),D,4C-2,4C-q22
+4C,A force of 0.6 N acts on a wire of length 0.5 m carrying 4 A perpendicular to a magnetic field. Which expression gives the field \(B\) in T?,\(\frac{0.6}{4 \times 0.5}\),\(0.6 \times 4 \times 0.5\),\(\frac{4 \times 0.5}{0.6}\),\(\frac{1}{0.6 \times 4 \times 0.5}\),A,4C-2,4C-q23
+4C,A motor coil has 200 turns and an area of 15 cm². It carries a current of 4 A in a field of 0.02 T. Which expression gives the turning effect in N m?,\(200 \times 0.0015 \times 4 \div 0.02\),\(200 \times 0.0015 \times 4 \times 0.02\),\(200 \times 15 \times 4 \times 0.02\),\(\frac{200 \times 4 \times 0.02}{0.0015}\),B,4C-2,4C-q24
+4C,A wire of length 0.5 m carries 4 A at 90° to a 0.2 T field. Which expression gives the force on it in N?,\(\frac{4 \times 0.5}{0.2}\),\(\frac{1}{0.2 \times 4 \times 0.5}\),\(0.2 \times 4 \times 0.5\),\(\frac{0.2 \times 4}{0.5}\),C,4C-2,4C-q25
+4C,"If the current through a conductor in a magnetic field doubles, the force on it",halves,becomes four times,is unchanged,doubles,D,4C-2,4C-q26
+4C,A current-carrying wire placed parallel to a magnetic field experiences a force of,zero,half the maximum,twice the maximum,maximum value,A,4C-2,4C-q27
+4C,The force on a current-carrying conductor is greatest when the conductor is,parallel to the field,perpendicular to the field,at 45° to the field,along the field lines,B,4C-2,4C-q28
+4C,Increasing the number of turns in a motor coil (same current and field),reverses the rotation,decreases the turning effect,increases the turning effect,has no effect,C,4C-2,4C-q29
+4C,A charged particle enters a magnetic field parallel to the field lines. Its path is,a parabola,a spiral,a circle,a straight line,D,4C-2,4C-q30
+4D,The SI unit of magnetic flux is the,volt,tesla,weber,henry,C,4D-1,4D-q1
+4D,Electromagnetic induction is the production of an emf by a,steady current,fixed charge,steady magnetic field,changing magnetic field,D,4D-1,4D-q2
+4D,Lenz's law states that the induced current always,opposes the change producing it,is in the same direction as the field,has no effect,increases the change producing it,A,4D-1,4D-q3
+4D,The magnitude of the induced emf depends on the,size of the coil only,rate of change of magnetic flux linkage,steady value of the flux,resistance of the coil only,B,4D-1,4D-q4
+4D,A generator converts,light into current,electrical energy into mechanical energy,mechanical energy into electrical energy,chemical energy into heat,C,4D-1,4D-q5
+4D,A coil of 50 turns has its magnetic flux changing by 0.02 Wb in 0.5 s. Which expression gives the induced emf in V?,\(\frac{50 \times 0.5}{0.02}\),\(50 \times 0.02 \times 0.5\),\(\frac{0.02}{50 \times 0.5}\),\(\frac{50 \times 0.02}{0.5}\),D,4D-1,4D-q6
+4D,The magnetic flux through a single-turn coil changes by 0.03 Wb in 0.6 s. Which expression gives the induced emf in V?,\(\frac{0.03}{0.6}\),\(0.03 \times 0.6\),\(\frac{0.6}{0.03}\),\(\frac{1}{0.03 \times 0.6}\),A,4D-1,4D-q7
+4D,A coil of 200 turns and area 0.01 m² lies in a field changing at 0.5 T/s. Which expression gives the induced emf in V?,\(\frac{1}{200 \times 0.01 \times 0.5}\),\(200 \times 0.01 \times 0.5\),\(\frac{200 \times 0.01}{0.5}\),\(\frac{0.5}{200 \times 0.01}\),B,4D-1,4D-q8
+4D,A conductor of length 0.5 m moves at 4 m/s perpendicular to a 0.2 T field. Which expression gives the induced emf in V?,\(\frac{4}{0.2 \times 0.5}\),\(\frac{1}{0.2 \times 0.5 \times 4}\),\(0.2 \times 0.5 \times 4\),\(\frac{0.2 \times 0.5}{4}\),C,4D-1,4D-q9
+4D,The flux linkage of a coil changes from 0 to 0.05 Wb in 0.1 s. Which expression gives the induced emf in V?,\(0.05 \times 0.1\),\(\frac{0.1}{0.05}\),\(\frac{1}{0.05 \times 0.1}\),\(\frac{0.05}{0.1}\),D,4D-1,4D-q10
+4D,"If the rate of change of magnetic flux doubles, the induced emf",doubles,halves,becomes four times,is unchanged,A,4D-1,4D-q11
+4D,Lenz's law is a consequence of the conservation of,momentum,energy,mass,charge,B,4D-1,4D-q12
+4D,An emf is induced in a coil only when the magnetic flux through it,is at a maximum,is constant,changes,is zero,C,4D-1,4D-q13
+4D,"Increasing the number of turns of a coil, for the same flux change, makes the induced emf",the same,zero,smaller,larger,D,4D-1,4D-q14
+4D,A transformer works on the principle of,electromagnetic induction,Coulomb's law,Ohm's law,electrostatic induction,A,4D-1,4D-q15
+4D,A step-up transformer has,equal turns on both coils,no core,more primary turns than secondary turns,fewer primary turns than secondary turns,D,4D-2,4D-q16
+4D,A transformer only works with,alternating current,a battery,a steady magnetic field,direct current,A,4D-2,4D-q17
+4D,The core of a transformer is laminated in order to reduce,the primary resistance,eddy current losses,magnetic flux linkage,the weight,B,4D-2,4D-q18
+4D,The mains AC frequency in Hong Kong is,100 Hz,200 Hz,50 Hz,10 Hz,C,4D-2,4D-q19
+4D,A transformer that decreases the voltage is called a,rectifier,inverter,step-up transformer,step-down transformer,D,4D-2,4D-q20
+4D,A transformer has 500 primary turns and 50 secondary turns. The primary voltage is 220 V. Which expression gives the secondary voltage in V?,\(220 \times \frac{50}{500}\),\(220 \times \frac{500}{50}\),\(\frac{220}{500 \times 50}\),\(220 \times 500 \times 50\),A,4D-2,4D-q21
+4D,A transformer steps 220 V down to 11 V. Which expression gives the turns ratio \(N_p / N_s\)?,\(\frac{11}{220}\),\(\frac{220}{11}\),\(220 \times 11\),\(220 - 11\),B,4D-2,4D-q22
+4D,A current of 5 A flows through a transmission cable of resistance 4 Ω. Which expression gives the power lost in W?,\(\frac{5^{2}}{4}\),\(\frac{1}{5^{2} \times 4}\),\(5^{2} \times 4\),\(5 \times 4\),C,4D-2,4D-q23
+4D,A cable of resistance 2 Ω carries a current of 10 A. Which expression gives the power lost in W?,\(10 \times 2\),\(\frac{10^{2}}{2}\),\(\frac{1}{10^{2} \times 2}\),\(10^{2} \times 2\),D,4D-2,4D-q24
+4D,For an ideal transformer the secondary voltage is 10 times the primary voltage. Which expression gives the secondary current in terms of the primary current \(I_p\)?,\(\frac{I_p}{10}\),\(I_p + 10\),\(\frac{10}{I_p}\),\(10 I_p\),A,4D-2,4D-q25
+4D,Electricity is transmitted at high voltage in order to,increase the power loss,reduce the current and hence the power loss,increase the current in the cables,reduce the resistance of the cables,B,4D-2,4D-q26
+4D,"If the transmission voltage is increased ten times for the same power, the power loss in the cable becomes",100 times,\(\frac{1}{10}\),\(\frac{1}{100}\),10 times,C,4D-2,4D-q27
+4D,The power lost in a transmission cable is proportional to,\(\frac{1}{I}\),\(\sqrt{I}\),\(I\),\(I^{2}\),D,4D-2,4D-q28
+4D,A step-down transformer has,more primary turns than secondary turns,more secondary turns than primary turns,equal turns,no core,A,4D-2,4D-q29
+4D,Laminating the core of a transformer reduces energy loss due to,flux leakage,eddy currents,the resistance of the windings,magnetic hysteresis,B,4D-2,4D-q30
+5A,Alpha particles are,helium nuclei,high-energy photons,neutrons,electrons,A,5A-1,5A-q1
+5A,Beta particles are,helium nuclei,fast-moving electrons,high-energy photons,protons,B,5A-1,5A-q2
+5A,Gamma radiation is,a stream of helium nuclei,a stream of electrons,high-energy electromagnetic radiation,a stream of neutrons,C,5A-1,5A-q3
+5A,Which type of radiation is the most penetrating?,all the same,alpha,beta,gamma,D,5A-1,5A-q4
+5A,Which type of radiation is the most ionising?,alpha,beta,gamma,all the same,A,5A-1,5A-q5
+5A,A source emits 6000 particles in 2 minutes. Which expression gives the count rate per second?,\(6000 \times 2\),\(\frac{6000}{120}\),\(\frac{120}{6000}\),\(6000 \times 120\),B,5A-1,5A-q6
+5A,A Geiger counter records 120 counts in 20 s. Which expression gives the average count rate in counts/s?,\(\frac{20}{120}\),\(\frac{1}{120 \times 20}\),\(\frac{120}{20}\),\(120 \times 20\),C,5A-1,5A-q7
+5A,"A source gives a count rate of 200 counts/s, of which 40 counts/s is background. Which expression gives the corrected count rate in counts/s?",\(200 + 40\),\(200 \times 40\),\(\frac{200}{40}\),\(200 - 40\),D,5A-1,5A-q8
+5A,A radioactive source of initial count rate \(R\) has a half-life of 5 minutes. Which expression gives its count rate after 15 minutes?,\(\frac{R}{2^{3}}\),\(\frac{R}{3}\),\(R \times 3\),\(\frac{R}{2}\),A,5A-1,5A-q9
+5A,A source emits 900 particles in 3 minutes. Which expression gives the count rate per minute?,\(900 \times 3\),\(\frac{900}{3}\),\(\frac{3}{900}\),\(900 + 3\),B,5A-1,5A-q10
+5A,Which radiation is stopped by a few centimetres of air or a sheet of paper?,gamma,X-rays,alpha,beta,C,5A-1,5A-q11
+5A,Which radiation requires several centimetres of lead to be stopped?,infrared,alpha,beta,gamma,D,5A-1,5A-q12
+5A,Background radiation comes from,"natural sources such as cosmic rays, rocks and radon",only medical X-rays taken in hospitals,only the Sun's light reaching the Earth,only nuclear power stations and their waste,A,5A-1,5A-q13
+5A,Radioactive emissions are dangerous to living things mainly because they,are hot,ionise atoms in living cells,are electrically neutral,travel slowly,B,5A-1,5A-q14
+5A,"Compared with beta particles, alpha particles are",less penetrating and less ionising,more penetrating and less ionising,less penetrating and more ionising,more penetrating and more ionising,C,5A-1,5A-q15
+5B,The SI unit of radioactivity (activity) is the,curie,becquerel,gray,sievert,B,5B-1,5B-q1
+5B,The half-life of a radioactive isotope is the time taken for,the temperature to fall by half,the sample to disappear completely,half of the radioactive nuclei to decay,the mass to double,C,5B-1,5B-q2
+5B,Radioactive decay is described as a,chemical reaction,reversible process,predictable process for each nucleus,random and spontaneous process,D,5B-1,5B-q3
+5B,When a nucleus emits an alpha particle its atomic number decreases by,2,4,0,1,A,5B-1,5B-q4
+5B,When a nucleus emits a beta particle its atomic number,decreases by 1,increases by 1,decreases by 2,stays the same,B,5B-1,5B-q5
+5B,A sample has an activity of 64 Bq and a half-life of 2 s. Which expression gives its activity after 6 s in Bq?,\(64 \times 3\),\(\frac{64}{2}\),\(\frac{64}{2^{3}}\),\(\frac{64}{3}\),C,5B-1,5B-q6
+5B,The half-life of a source is \(T\). Which expression gives the fraction remaining after 3 half-lives?,\(3 \times \frac{1}{2}\),\(\frac{1}{2^{3}} \times 3\),\(\frac{1}{3}\),\(\left(\frac{1}{2}\right)^{3}\),D,5B-1,5B-q7
+5B,A source of half-life 5 hours has an initial count rate of 800 per minute. Which expression gives its count rate after 20 hours?,\(\frac{800}{2^{4}}\),\(\frac{800}{4}\),\(800 \times 4\),\(\frac{800}{2}\),A,5B-1,5B-q8
+5B,Which expression gives the fraction of radioactive nuclei remaining after 2 half-lives?,\(\frac{1}{2}\),\(\left(\frac{1}{2}\right)^{2}\),\(2 \times \frac{1}{2}\),\(\frac{1}{2} + 2\),B,5B-1,5B-q9
+5B,A count rate falls from 120 to 15 in 21 days. Which expression gives the half-life in days?,\(21 \times 3\),\(\frac{120}{21}\),\(\frac{21}{3}\),\(\frac{21}{2}\),C,5B-1,5B-q10
+5B,After two half-lives the fraction of nuclei remaining is,unchanged,\(\frac{1}{2}\),\(\frac{1}{8}\),\(\frac{1}{4}\),D,5B-1,5B-q11
+5B,"If the decay constant of a radioactive substance triples, its half-life",becomes one third,triples,doubles,stays the same,A,5B-1,5B-q12
+5B,A larger sample of the same radioactive isotope has a half-life that is,shorter,the same,infinite,longer,B,5B-1,5B-q13
+5B,The number of undecayed nuclei in a source halves every,double half-life,second,half-life,minute,C,5B-1,5B-q14
+5B,"Radioactive decay is spontaneous, which means it",stops in the dark,depends on pressure,can be speeded up by heating,is not affected by external conditions,D,5B-1,5B-q15
+5C,Einstein's mass-energy equivalence is expressed as,\(E = \frac{1}{2}mv^{2}\),\(E = mgh\),\(E = mc^{2}\),\(E = mc\),C,5C-1,5C-q1
+5C,In nuclear fission,an electron is emitted,a photon is absorbed,light nuclei combine,a heavy nucleus splits,D,5C-1,5C-q2
+5C,In nuclear fusion,light nuclei combine,an alpha particle is emitted,a neutron decays,a heavy nucleus splits,A,5C-1,5C-q3
+5C,The energy released in a nuclear reaction comes from,a gain in total mass,a loss of mass (mass defect),the temperature rise only,the electric charge,B,5C-1,5C-q4
+5C,Which particle released in fission can trigger further fission events in a chain reaction?,gamma rays,beta particles,neutrons,alpha particles,C,5C-1,5C-q5
+5C,A mass defect of 0.02 u occurs in a nuclear reaction. Which expression gives the energy released in MeV?,\(\frac{931}{0.02}\),\(931 \times 0.02^{2}\),\(\frac{1}{931 \times 0.02}\),\(931 \times 0.02\),D,5C-1,5C-q6
+5C,A mass defect of \(\Delta m\) kg occurs in a nuclear reaction. Which expression gives the energy released in J?,\(\Delta m c^{2}\),\(\frac{\Delta m}{c^{2}}\),\(\frac{1}{2} \Delta m c^{2}\),\(\Delta m c\),A,5C-1,5C-q7
+5C,A nucleus loses 0.1 u of mass. Which expression gives the energy released in MeV?,\(931 \times 0.1^{2}\),\(931 \times 0.1\),\(\frac{931}{0.1}\),\(931 + 0.1\),B,5C-1,5C-q8
+5C,A mass of 0.002 kg is converted into energy. Which expression gives the energy released in J? (\(c = 3 \times 10^{8}\) m/s),\(\frac{0.002}{(3 \times 10^{8})^{2}}\),\(\frac{1}{0.002 \times (3 \times 10^{8})^{2}}\),\(0.002 \times (3 \times 10^{8})^{2}\),\(0.002 \times (3 \times 10^{8})\),C,5C-1,5C-q9
+5C,The binding energy of a nucleus is the energy needed to,raise its temperature until the nucleus melts,add an extra neutron to the nucleus,excite all of its orbital electrons to higher levels,separate it completely into its individual nucleons,D,5C-1,5C-q10
+5C,"In a chain reaction, each fission releases neutrons that",cause further fission events,are absorbed by electrons,reduce the energy released,stop further fission,A,5C-1,5C-q11
+5C,Energy is released in fission because the total mass of the products is,greater than the original,less than the original,the same as the original,zero,B,5C-1,5C-q12
+5C,The role of a moderator in a nuclear reactor is to,increase the neutron speed,absorb neutrons completely,slow down the neutrons,reflect the neutrons out,C,5C-1,5C-q13
+5C,Control rods in a nuclear reactor are used to,produce fresh neutrons for the chain reaction,cool the core without affecting the reaction,speed up the chain reaction in the core,absorb neutrons and control the reaction rate,D,5C-1,5C-q14
+5C,Fusion releases energy when light nuclei combine because the products have,less mass than the reactants,more charge,more protons,more mass than the reactants,A,5C-1,5C-q15
+E1A,Kepler's first law states that the planets move in,straight lines,spirals,perfect circles,ellipses with the Sun at one focus,D,E1A-1,E1A-q1
+E1A,Kepler's second law states that a line from the Sun to a planet sweeps out equal,areas in equal times,angles in equal times,speeds in equal times,distances in equal times,A,E1A-1,E1A-q2
+E1A,Kepler's third law states that the square of the orbital period is proportional to,the orbital radius,the cube of the orbital radius,the square of the orbital radius,the inverse of the orbital radius,B,E1A-1,E1A-q3
+E1A,A geostationary satellite has an orbital period of about,1 hour,12 hours,24 hours,365 days,C,E1A-1,E1A-q4
+E1A,"In a circular orbit, the gravitational force on a satellite acts as its",centrifugal force,contact force,normal force,centripetal force,D,E1A-1,E1A-q5
+E1A,A planet orbits at radius \(4 \times 10^{11}\) m with period \(2 \times 10^{7}\) s. Which expression gives \(T^{2}/r^{3}\)?,\(\frac{(2 \times 10^{7})^{2}}{(4 \times 10^{11})^{3}}\),\(\frac{(2 \times 10^{7})^{3}}{(4 \times 10^{11})^{2}}\),\(\frac{2 \times 10^{7}}{4 \times 10^{11}}\),\((2 \times 10^{7})^{2} \times (4 \times 10^{11})^{3}\),A,E1A-1,E1A-q6
+E1A,A satellite orbits in a circle of radius \(7 \times 10^{6}\) m at a speed of 7500 m/s. Which expression gives its period in s?,\(\frac{1}{2\pi \times 7 \times 10^{6} \times 7500}\),\(\frac{2\pi \times 7 \times 10^{6}}{7500}\),\(2\pi \times 7 \times 10^{6} \times 7500\),\(\frac{7500}{2\pi \times 7 \times 10^{6}}\),B,E1A-1,E1A-q7
+E1A,One planet's orbital radius is 4 times that of another. Which expression gives the ratio of their orbital periods \(T_2/T_1\)?,\(\sqrt{4}\),\(4\),\(\sqrt{4^{3}}\),\(4^{3}\),C,E1A-1,E1A-q8
+E1A,A satellite orbits at 7500 m/s in a circle of radius \(7 \times 10^{6}\) m. Which expression gives its centripetal acceleration in m s⁻²?,\(\frac{7500}{7 \times 10^{6}}\),\(\frac{7 \times 10^{6}}{7500^{2}}\),\(7500^{2} \times 7 \times 10^{6}\),\(\frac{7500^{2}}{7 \times 10^{6}}\),D,E1A-1,E1A-q9
+E1A,A geostationary satellite has a period of 24 h. Which expression gives its angular velocity in rad per hour?,\(\frac{2\pi}{24}\),\(\frac{24}{2\pi}\),\(\frac{1}{24}\),\(2\pi \times 24\),A,E1A-1,E1A-q10
+E1A,"If a planet's orbital radius becomes 4 times larger, its period becomes about",4 times,8 times,2 times,16 times,B,E1A-1,E1A-q11
+E1A,A planet moves fastest in its orbit when it is,always the same speed,farthest from the Sun,closest to the Sun,at its average distance,C,E1A-1,E1A-q12
+E1A,"As the orbital radius of a satellite increases, its orbital speed",stays the same,becomes zero,increases,decreases,D,E1A-1,E1A-q13
+E1A,A geostationary satellite appears fixed above one point on the Earth because its period equals the Earth's,rotation period,distance from the Sun,radius,orbital period,A,E1A-1,E1A-q14
+E1A,The gravitational pull on a satellite acts as the,centrifugal force,centripetal force,tension force,normal force,B,E1A-1,E1A-q15
+E1B,A light-year is a unit of,distance,mass,brightness,time,A,E1B-1,E1B-q1
+E1B,The parsec is a unit of,temperature,distance,time,mass,B,E1B-1,E1B-q2
+E1B,The luminosity of a star is its total,surface area of the star,apparent brightness as seen from Earth,power radiated into space,mass of the star,C,E1B-1,E1B-q3
+E1B,The apparent brightness of a star decreases with the,cube of the distance,distance only,distance,square of the distance,D,E1B-1,E1B-q4
+E1B,One parsec is approximately equal to,3.26 light-years,1 light-year,206 light-years,10 light-years,A,E1B-1,E1B-q5
+E1B,A star of luminosity \(4 \times 10^{26}\) W is at a distance of \(2 \times 10^{17}\) m. Which expression gives its apparent brightness in W m⁻²?,\(\frac{4\pi (2 \times 10^{17})^{2}}{4 \times 10^{26}}\),\(\frac{4 \times 10^{26}}{4\pi (2 \times 10^{17})^{2}}\),\(\frac{4 \times 10^{26}}{4\pi (2 \times 10^{17})}\),\(4 \times 10^{26} \times 4\pi (2 \times 10^{17})^{2}\),B,E1B-1,E1B-q6
+E1B,"How far does light travel in one year? Which expression gives the distance in m? (\(c = 3.0 \times 10^{8}\) m/s, 1 year = \(3.15 \times 10^{7}\) s)",\(\frac{3.15 \times 10^{7}}{3.0 \times 10^{8}}\),\(\frac{1}{3.0 \times 10^{8} \times 3.15 \times 10^{7}}\),\(3.0 \times 10^{8} \times 3.15 \times 10^{7}\),\(\frac{3.0 \times 10^{8}}{3.15 \times 10^{7}}\),C,E1B-1,E1B-q7
+E1B,Two stars have the same luminosity but one is twice as far away. Which expression gives the ratio of the brightness of the nearer to the farther star?,\(\frac{1}{2}\),\(2^{3}\),\(2\),\(2^{2}\),D,E1B-1,E1B-q8
+E1B,A star has apparent brightness \(2 \times 10^{-8}\) W m⁻² at a distance of \(5 \times 10^{17}\) m. Which expression gives its luminosity in W?,\(4\pi (5 \times 10^{17})^{2} \times 2 \times 10^{-8}\),\(\frac{2 \times 10^{-8}}{4\pi (5 \times 10^{17})^{2}}\),\(\frac{4\pi (5 \times 10^{17})^{2}}{2 \times 10^{-8}}\),\(4\pi (5 \times 10^{17}) \times 2 \times 10^{-8}\),A,E1B-1,E1B-q9
+E1B,"If a star is 3 times farther away, its apparent brightness is multiplied by",\(\frac{1}{3}\),\(\frac{1}{3^{2}}\),\(3^{2}\),\(3\),B,E1B-1,E1B-q10
+E1B,"If the distance to a star doubles, its apparent brightness",rises to four times its original value,rises to twice its original value,falls to one quarter of its value,stays the same as its original value,C,E1B-1,E1B-q11
+E1B,The apparent brightness of a star is proportional to,\(d\),\(d^{2}\),\(\frac{1}{d}\),\(\frac{1}{d^{2}}\),D,E1B-1,E1B-q12
+E1B,The luminosity of a star mainly depends on its,radius and surface temperature,colour and spectral class alone,distance from the Earth,strength of its magnetic field,A,E1B-1,E1B-q13
+E1B,"On the apparent magnitude scale, a smaller magnitude number means a",fainter star,brighter star,hotter star,larger star,B,E1B-1,E1B-q14
+E1B,"Two stars appear equally bright, but one is more luminous. That star must be",much smaller in physical size,much closer to the Earth,much farther away from the Earth,much hotter at its surface,C,E1B-1,E1B-q15
+E1C,The Doppler effect is the change in an observed wave's,speed due to the medium,frequency due to relative motion,amplitude due to distance,colour due to absorption,B,E1C-1,E1C-q1
+E1C,A light source moving away from an observer produces a,dimming only,blueshift,redshift,brightening,C,E1C-1,E1C-q2
+E1C,The redshift of distant galaxies shows that they are,stationary,rotating,moving towards us,moving away from us,D,E1C-1,E1C-q3
+E1C,Hubble's law states that the recession velocity of a galaxy is proportional to its,distance,luminosity,temperature,mass,A,E1C-1,E1C-q4
+E1C,The cosmic microwave background radiation has a temperature of approximately,0 K,2.7 K,300 K,5000 K,B,E1C-1,E1C-q5
+E1C,A galaxy's spectral line shifts from 490 nm to 500 nm. Which expression gives the redshift \(z\)?,\(\frac{500 - 490}{500}\),\(\frac{490}{500 - 490}\),\(\frac{500 - 490}{490}\),\(\frac{490}{500}\),C,E1C-1,E1C-q6
+E1C,A galaxy recedes at \(2.0 \times 10^{4}\) km/s. Which expression gives its distance in Mpc? (\(H_0 = 70\) km/s per Mpc),\(2.0 \times 10^{4} \times 70\),\(\frac{70}{2.0 \times 10^{4}}\),\(\frac{1}{2.0 \times 10^{4} \times 70}\),\(\frac{2.0 \times 10^{4}}{70}\),D,E1C-1,E1C-q7
+E1C,A spectral line is observed at 500 nm and its rest wavelength is 490 nm. Which expression gives the redshift?,\(\frac{500 - 490}{490}\),\(\frac{490}{500}\),\(\frac{500 - 490}{500}\),\(500 - 490\),A,E1C-1,E1C-q8
+E1C,A galaxy has a redshift of 0.02. Which expression gives its recession velocity in m/s? (\(c = 3.0 \times 10^{8}\) m/s),\(\frac{1}{0.02 \times 3.0 \times 10^{8}}\),\(0.02 \times 3.0 \times 10^{8}\),\(\frac{3.0 \times 10^{8}}{0.02}\),\(\frac{0.02}{3.0 \times 10^{8}}\),B,E1C-1,E1C-q9
+E1C,A spectral line at 600 nm shifts to 606 nm. Which expression gives the redshift?,\(\frac{606 - 600}{606}\),\(606 - 600\),\(\frac{606 - 600}{600}\),\(\frac{600}{606}\),C,E1C-1,E1C-q10
+E1C,The redshift of a galaxy is defined as the,original wavelength divided by the change,wavelength multiplied by the speed of light,frequency divided by the wavelength,change in wavelength divided by the original wavelength,D,E1C-1,E1C-q11
+E1C,"If a galaxy is 3 times farther away, its recession speed is about",3 times larger,3 times smaller,9 times larger,unchanged,A,E1C-1,E1C-q12
+E1C,The cosmic microwave background radiation is evidence that the early universe was,cold and empty,hot and dense,stationary,made only of stars,B,E1C-1,E1C-q13
+E1C,Hubble's law provides evidence that the universe is,rotating,contracting,expanding,static,C,E1C-1,E1C-q14
+E1C,A star moving towards an observer shows a,larger amplitude,zero Doppler shift,redshift,blueshift,D,E1C-1,E1C-q15
+E2A,The photoelectric effect provides evidence that light behaves as,a mechanical wave,a continuous wave only,a stream of particles (photons),a longitudinal wave,C,E2A-1,E2A-q1
+E2A,The work function of a metal is the minimum energy needed to,break a covalent bond within the metal,raise the temperature until the metal melts,excite an atom to a higher energy level,release an electron from the metal surface,D,E2A-1,E2A-q2
+E2A,"Below the threshold frequency, no photoelectrons are emitted regardless of the light's",intensity,wavelength,colour,frequency,A,E2A-1,E2A-q3
+E2A,Photoelectrons are emitted from a metal surface,after a long delay,almost instantaneously,only in darkness,only when heated,B,E2A-1,E2A-q4
+E2A,The energy of a photon of frequency \(f\) is,\(h f^{2}\),\(\frac{f}{h}\),\(h f\),\(\frac{h}{f}\),C,E2A-1,E2A-q5
+E2A,A metal has work function \(3.2 \times 10^{-19}\) J. Which expression gives its threshold frequency in Hz? (\(h = 6.6 \times 10^{-34}\) J s),\(3.2 \times 10^{-19} \times 6.6 \times 10^{-34}\),\(\frac{6.6 \times 10^{-34}}{3.2 \times 10^{-19}}\),\(\frac{1}{3.2 \times 10^{-19} \times 6.6 \times 10^{-34}}\),\(\frac{3.2 \times 10^{-19}}{6.6 \times 10^{-34}}\),D,E2A-1,E2A-q6
+E2A,Light of frequency \(1.0 \times 10^{15}\) Hz strikes a metal of work function \(3.2 \times 10^{-19}\) J. Which expression gives the maximum kinetic energy of the photoelectrons in J? (\(h = 6.6 \times 10^{-34}\) J s),\(6.6 \times 10^{-34} \times 1.0 \times 10^{15} - 3.2 \times 10^{-19}\),\(6.6 \times 10^{-34} \times 1.0 \times 10^{15} + 3.2 \times 10^{-19}\),\(3.2 \times 10^{-19} - 6.6 \times 10^{-34} \times 1.0 \times 10^{15}\),\(6.6 \times 10^{-34} \times 1.0 \times 10^{15}\),A,E2A-1,E2A-q7
+E2A,A photon has frequency \(5 \times 10^{14}\) Hz. Which expression gives its energy in J? (\(h = 6.6 \times 10^{-34}\) J s),\(\frac{5 \times 10^{14}}{6.6 \times 10^{-34}}\),\(6.6 \times 10^{-34} \times 5 \times 10^{14}\),\(\frac{6.6 \times 10^{-34}}{5 \times 10^{14}}\),\(6.6 \times 10^{-34} \times (5 \times 10^{14})^{2}\),B,E2A-1,E2A-q8
+E2A,Light of frequency \(8 \times 10^{14}\) Hz strikes a metal of work function \(2.0 \times 10^{-19}\) J. Which expression gives the maximum kinetic energy of the photoelectrons in J? (\(h = 6.6 \times 10^{-34}\) J s),\(2.0 \times 10^{-19} - 6.6 \times 10^{-34} \times 8 \times 10^{14}\),\(\frac{6.6 \times 10^{-34} \times 8 \times 10^{14}}{2.0 \times 10^{-19}}\),\(6.6 \times 10^{-34} \times 8 \times 10^{14} - 2.0 \times 10^{-19}\),\(6.6 \times 10^{-34} \times 8 \times 10^{14} + 2.0 \times 10^{-19}\),C,E2A-1,E2A-q9
+E2A,A photon has energy \(4.0 \times 10^{-19}\) J. Which expression gives its momentum in kg m/s? (\(c = 3.0 \times 10^{8}\) m/s),\(4.0 \times 10^{-19} \times 3.0 \times 10^{8}\),\(\frac{3.0 \times 10^{8}}{4.0 \times 10^{-19}}\),\(\frac{1}{4.0 \times 10^{-19} \times 3.0 \times 10^{8}}\),\(\frac{4.0 \times 10^{-19}}{3.0 \times 10^{8}}\),D,E2A-1,E2A-q10
+E2A,If the frequency of the incident light is below the threshold frequency of a metal,no photoelectrons are emitted regardless of intensity,the work function decreases,more electrons are emitted,electrons are emitted with higher kinetic energy,A,E2A-1,E2A-q11
+E2A,Increasing the intensity of light (of frequency above threshold) increases the,maximum kinetic energy of the electrons,number of photoelectrons emitted per second,work function of the metal,threshold frequency,B,E2A-1,E2A-q12
+E2A,Increasing the frequency of light (above threshold) increases the,wavelength of the light,number of photoelectrons emitted,maximum kinetic energy of the photoelectrons,work function of the metal,C,E2A-1,E2A-q13
+E2A,The threshold frequency is the minimum frequency needed to,break the metal apart,ionise the metal,heat the metal,emit photoelectrons from the metal,D,E2A-1,E2A-q14
+E2A,Photoelectrons are emitted almost instantaneously because,one photon is absorbed by one electron,electrons are already free,light travels fast,the metal is heated quickly,A,E2A-1,E2A-q15
+E2B,"According to Bohr's model, electrons can only occupy",the lowest orbit and no other orbit at all,random positions spread around the nucleus,any orbit at any radius they choose,certain allowed orbits (quantized levels),D,E2B-1,E2B-q1
+E2B,In Bohr's model a photon is emitted when an electron,moves from a higher to a lower energy level,jumps upward to a higher energy level,stays in the same orbit without changing,is completely removed from the atom,A,E2B-1,E2B-q2
+E2B,The ionization energy of a hydrogen atom in its ground state is approximately,10.2 eV,13.6 eV,0 eV,1.5 eV,B,E2B-1,E2B-q3
+E2B,Line emission spectra provide evidence that electrons in atoms occupy,only the ground state,no defined energy,discrete quantized energy levels,a continuous range of energies,C,E2B-1,E2B-q4
+E2B,In Bohr's model the ground state refers to,an excited state above the ground level,the ionized state of the hydrogen atom,the highest energy level of the atom,the lowest energy level (\(n = 1\)),D,E2B-1,E2B-q5
+E2B,An electron falls from \(-1.5\) eV to \(-3.4\) eV. Which expression gives the energy of the emitted photon in eV?,\(-1.5 - (-3.4)\),\(-3.4 - (-1.5)\),\(-1.5 + (-3.4)\),\((-1.5) \times (-3.4)\),A,E2B-1,E2B-q6
+E2B,An electron is excited from \(-13.6\) eV to \(-3.4\) eV. Which expression gives the energy absorbed in eV?,\((-3.4) \times (-13.6)\),\(-3.4 - (-13.6)\),\(-13.6 - (-3.4)\),\(-3.4 + (-13.6)\),B,E2B-1,E2B-q7
+E2B,An emitted photon has energy \(3.0 \times 10^{-19}\) J. Which expression gives its frequency in Hz? (\(h = 6.6 \times 10^{-34}\) J s),\(\frac{6.6 \times 10^{-34}}{3.0 \times 10^{-19}}\),\(\frac{1}{3.0 \times 10^{-19} \times 6.6 \times 10^{-34}}\),\(\frac{3.0 \times 10^{-19}}{6.6 \times 10^{-34}}\),\(3.0 \times 10^{-19} \times 6.6 \times 10^{-34}\),C,E2B-1,E2B-q8
+E2B,"A photon has wavelength \(5.0 \times 10^{-7}\) m. Which expression gives its energy in J? (\(h = 6.6 \times 10^{-34}\) J s, \(c = 3.0 \times 10^{8}\) m/s)",\(\frac{6.6 \times 10^{-34} \times 5.0 \times 10^{-7}}{3.0 \times 10^{8}}\),\(6.6 \times 10^{-34} \times 3.0 \times 10^{8} \times 5.0 \times 10^{-7}\),\(\frac{5.0 \times 10^{-7}}{6.6 \times 10^{-34} \times 3.0 \times 10^{8}}\),\(\frac{6.6 \times 10^{-34} \times 3.0 \times 10^{8}}{5.0 \times 10^{-7}}\),D,E2B-1,E2B-q9
+E2B,The ionization energy of hydrogen is 13.6 eV. Which expression gives this energy in J? (1 eV = \(1.6 \times 10^{-19}\) J),\(13.6 \times 1.6 \times 10^{-19}\),\(\frac{13.6}{1.6 \times 10^{-19}}\),\(\frac{1.6 \times 10^{-19}}{13.6}\),\(\frac{1}{13.6 \times 1.6 \times 10^{-19}}\),A,E2B-1,E2B-q10
+E2B,"As the principal quantum number \(n\) increases, the energy levels in hydrogen",disappear,become closer together,become farther apart,stay equally spaced,B,E2B-1,E2B-q11
+E2B,Rutherford's model of the atom could NOT explain,the existence of the nucleus,the positive charge of the nucleus,the discrete line spectra of atoms,alpha particle deflection,C,E2B-1,E2B-q12
+E2B,An absorption spectrum appears as,bright coloured lines on a dark background,a single isolated bright line of colour,a uniform continuous band of colours,dark lines on a continuous bright background,D,E2B-1,E2B-q13
+E2B,Which source produces a line emission spectrum?,a hot low-pressure gas discharge tube,molten iron in a furnace,a hot solid filament in a light bulb,the photosphere of the Sun,A,E2B-1,E2B-q14
+E2B,Ionization differs from excitation because the electron,moves only up to the level \(n = 2\),becomes completely free from the atom,emits a photon and loses energy,remains in the ground state throughout,B,E2B-1,E2B-q15
+E2C,The de Broglie wavelength of a particle is given by,\(\lambda = \frac{h}{p}\),\(\lambda = \frac{p}{h}\),\(\lambda = h + p\),\(\lambda = h p\),A,E2C-1,E2C-q1
+E2C,One nanometre (1 nm) equals,\(10^{-3}\) m,\(10^{-9}\) m,\(10^{-12}\) m,\(10^{-6}\) m,B,E2C-1,E2C-q2
+E2C,Matter waves show that particles can behave as,purely as particles,energy only,waves,fields only,C,E2C-1,E2C-q3
+E2C,Electron diffraction provides evidence for the,charge of the electron,mass of the electron,particle nature of light,wave nature of electrons,D,E2C-1,E2C-q4
+E2C,"As the momentum of a particle increases, its de Broglie wavelength",decreases,stays the same,becomes infinite,increases,A,E2C-1,E2C-q5
+E2C,A particle has momentum \(2.0 \times 10^{-24}\) kg m/s. Which expression gives its de Broglie wavelength in m? (\(h = 6.6 \times 10^{-34}\) J s),\(\frac{1}{6.6 \times 10^{-34} \times 2.0 \times 10^{-24}}\),\(\frac{6.6 \times 10^{-34}}{2.0 \times 10^{-24}}\),\(6.6 \times 10^{-34} \times 2.0 \times 10^{-24}\),\(\frac{2.0 \times 10^{-24}}{6.6 \times 10^{-34}}\),B,E2C-1,E2C-q6
+E2C,An electron of mass \(9.1 \times 10^{-31}\) kg moves at \(2.0 \times 10^{6}\) m/s. Which expression gives its de Broglie wavelength in m? (\(h = 6.6 \times 10^{-34}\) J s),\(6.6 \times 10^{-34} \times 9.1 \times 10^{-31} \times 2.0 \times 10^{6}\),\(\frac{1}{6.6 \times 10^{-34} \times 9.1 \times 10^{-31} \times 2.0 \times 10^{6}}\),\(\frac{6.6 \times 10^{-34}}{9.1 \times 10^{-31} \times 2.0 \times 10^{6}}\),\(\frac{9.1 \times 10^{-31} \times 2.0 \times 10^{6}}{6.6 \times 10^{-34}}\),C,E2C-1,E2C-q7
+E2C,A wavelength of 5 nm is expressed in metres as,\(5 \times 10^{-6}\),\(5 \times 10^{-3}\),\(5 \times 10^{9}\),\(5 \times 10^{-9}\),D,E2C-1,E2C-q8
+E2C,An electron of mass \(9.1 \times 10^{-31}\) kg has kinetic energy \(1.0 \times 10^{-18}\) J. Which expression gives its momentum in kg m/s?,\(\sqrt{2 \times 9.1 \times 10^{-31} \times 1.0 \times 10^{-18}}\),\(2 \times 9.1 \times 10^{-31} \times 1.0 \times 10^{-18}\),\(\frac{9.1 \times 10^{-31}}{1.0 \times 10^{-18}}\),\(\sqrt{\frac{9.1 \times 10^{-31}}{1.0 \times 10^{-18}}}\),A,E2C-1,E2C-q9
+E2C,A photon has wavelength \(5.0 \times 10^{-7}\) m. Which expression gives its momentum in kg m/s? (\(h = 6.6 \times 10^{-34}\) J s),\(\frac{1}{6.6 \times 10^{-34} \times 5.0 \times 10^{-7}}\),\(\frac{6.6 \times 10^{-34}}{5.0 \times 10^{-7}}\),\(6.6 \times 10^{-34} \times 5.0 \times 10^{-7}\),\(\frac{5.0 \times 10^{-7}}{6.6 \times 10^{-34}}\),B,E2C-1,E2C-q10
+E2C,"If a particle's momentum increases, its de Broglie wavelength",becomes infinite,increases,decreases,stays the same,C,E2C-1,E2C-q11
+E2C,"At the same speed, a heavier particle has a de Broglie wavelength that is",the same,infinite,longer,shorter,D,E2C-1,E2C-q12
+E2C,A nanometre is,\(10^{-9}\) m,\(10^{-12}\) m,\(10^{-3}\) m,\(10^{-6}\) m,A,E2C-1,E2C-q13
+E2C,Electron diffraction is evidence for the,spin of the electron,wave nature of electrons,particle nature of electrons only,charge of the electron,B,E2C-1,E2C-q14
+E2C,An electron microscope can resolve very small details because high-speed electrons have a,large charge,long de Broglie wavelength,short de Broglie wavelength,large mass,C,E2C-1,E2C-q15
+E3A,The SI unit of luminous flux is the,candela (cd),lumen (lm),lux (lx),watt (W),B,E3A-1,E3A-q1
+E3A,The SI unit of illuminance is the,watt (W),lumen (lm),lux (lm m\(^{-2}\)),candela (cd),C,E3A-1,E3A-q2
+E3A,The efficiency of an appliance is defined as the ratio of,total energy to useful energy,power to time,input power to useful output power,useful output power to total input power,D,E3A-1,E3A-q3
+E3A,A tungsten filament can operate at a high temperature because tungsten has a,very high melting point,low resistance,high resistance,low melting point,A,E3A-1,E3A-q4
+E3A,The power rating of a lamp is measured in,lumens,watts,lux,joules,B,E3A-1,E3A-q5
+E3A,A lamp emits a luminous flux of 900 lm with a power input of 60 W. Which expression gives its luminous efficacy in lm/W?,\(\frac{60}{900}\),\(\frac{1}{900 \times 60}\),\(\frac{900}{60}\),\(900 \times 60\),C,E3A-1,E3A-q6
+E3A,An appliance has a useful output of 120 J for an input of 200 J. Which expression gives its efficiency?,\(120 \times 200\),\(200 - 120\),\(\frac{200}{120}\),\(\frac{120}{200}\),D,E3A-1,E3A-q7
+E3A,A lamp of power 100 W produces a luminous flux of 1200 lm. Which expression gives its luminous efficacy in lm/W?,\(\frac{1200}{100}\),\(\frac{100}{1200}\),\(1200 \times 100\),\(\frac{1}{1200 \times 100}\),A,E3A-1,E3A-q8
+E3A,An appliance has an input of 500 W and a useful output of 300 W. Which expression gives its efficiency as a percentage?,\(300 \times 500 \times 100\%\),\(\frac{300}{500} \times 100\%\),\(\frac{500}{300} \times 100\%\),\((500 - 300) \times 100\%\),B,E3A-1,E3A-q9
+E3A,A 2 kW heater runs for 3 hours. Which expression gives the energy used in kWh?,\(2 + 3\),\(2000 \times 3\),\(2 \times 3\),\(\frac{2}{3}\),C,E3A-1,E3A-q10
+E3A,The luminous efficacy of a lamp is defined as the ratio of,power input to luminous flux,luminous flux to illuminance,power to voltage,luminous flux to power input,D,E3A-1,E3A-q11
+E3A,The efficiency of a real appliance is always,less than 100%,zero,greater than 100%,equal to 100%,A,E3A-1,E3A-q12
+E3A,An LED is more efficient than a filament lamp mainly because it produces less,light,heat,sound,current,B,E3A-1,E3A-q13
+E3A,"If a lamp's power is doubled while its luminous flux stays the same, its luminous efficacy",becomes four times,doubles,halves,stays the same,C,E3A-1,E3A-q14
+E3A,Energy-saving lamps convert a larger fraction of electrical energy into,sound,magnetic energy,heat,light,D,E3A-1,E3A-q15
+E3B,The coefficient of performance (COP) of a refrigerator is defined as,\(\frac{Q_c}{W^{2}}\),\(Q_c W\),\(\frac{Q_c}{W}\),\(\frac{W}{Q_c}\),C,E3B-1,E3B-q1
+E3B,The rate of heat conduction through a material increases when its thermal conductivity,stays the same,becomes zero,decreases,increases,D,E3B-1,E3B-q2
+E3B,Double glazing reduces heat loss mainly by trapping air to reduce,conduction and convection,evaporation,the temperature difference,radiation,A,E3B-1,E3B-q3
+E3B,Cavity wall insulation reduces heat loss by,increasing convection in the cavity,filling the cavity to reduce convection,increasing the temperature difference,making the wall thinner,B,E3B-1,E3B-q4
+E3B,A vacuum between two panes of glass reduces heat loss by removing,light,radiation only,conduction and convection,the temperature difference,C,E3B-1,E3B-q5
+E3B,"A slab has thermal conductivity \(0.5\ \text{W m}^{-1}\text{K}^{-1}\), area \(2\ \text{m}^2\), thickness \(0.1\ \text{m}\) and temperature difference 20 K. Which expression gives the rate of heat conduction in W?",\(\frac{0.5 \times 2 \times 0.1}{20}\),\(0.5 \times 2 \times 20 \times 0.1\),\(\frac{0.5 \times 0.1}{2 \times 20}\),\(\frac{0.5 \times 2 \times 20}{0.1}\),D,E3B-1,E3B-q6
+E3B,A refrigerator extracts 400 J from the cold space using 100 J of work. Which expression gives its COP?,\(\frac{400}{100}\),\(\frac{100}{400}\),\(400 \times 100\),\(\frac{1}{400 \times 100}\),A,E3B-1,E3B-q7
+E3B,A refrigerator has a COP of 4 and its compressor does 100 J of work. Which expression gives the energy extracted from the cold space in J?,\(\frac{1}{4 \times 100}\),\(4 \times 100\),\(\frac{100}{4}\),\(\frac{4}{100}\),B,E3B-1,E3B-q8
+E3B,"A wall loses 2000 W, has area 20 m², thickness 0.2 m and conductivity 0.5. Which expression gives the temperature difference in K?",\(2000 \times 0.5 \times 20 \times 0.2\),\(\frac{2000 \times 0.5}{20 \times 0.2}\),\(\frac{2000 \times 0.2}{0.5 \times 20}\),\(\frac{0.5 \times 20}{2000 \times 0.2}\),C,E3B-1,E3B-q9
+E3B,"A window has U-value \(2.0\ \text{W m}^{-2}\text{K}^{-1}\), area \(1.5\ \text{m}^2\) and temperature difference 10 K. Which expression gives the rate of heat loss in W?",\(\frac{2.0 \times 1.5}{10}\),\(\frac{2.0 \times 10}{1.5}\),\(\frac{1}{2.0 \times 1.5 \times 10}\),\(2.0 \times 1.5 \times 10\),D,E3B-1,E3B-q10
+E3B,"If the temperature difference across a wall doubles, the rate of heat loss through it",doubles,halves,becomes four times,is unchanged,A,E3B-1,E3B-q11
+E3B,"If the thickness of an insulating layer doubles (same other conditions), the rate of conduction",doubles,halves,becomes four times,is unchanged,B,E3B-1,E3B-q12
+E3B,The COP of a refrigerator is the ratio of the heat extracted to the,temperature difference,mass of coolant,work done on it,heat rejected,C,E3B-1,E3B-q13
+E3B,Double glazing reduces heat loss mainly because the trapped air,reflects radiation back into the room,absorbs heat from the room and stores it,is a good conductor of heat across the gap,is a poor conductor and suppresses convection,D,E3B-1,E3B-q14
+E3B,Building insulation helps mainly to reduce the energy needed for,heating,cooking,ventilation fans,lighting,A,E3B-1,E3B-q15
+E3C,The power output of a wind turbine is proportional to the wind speed raised to the power,-3,1,2,3,D,E3C-1,E3C-q1
+E3C,The Betz limit states that the maximum theoretical efficiency of a wind turbine is about,59%,10%,33%,99%,A,E3C-1,E3C-q2
+E3C,Which of these is a renewable energy source?,oil,wind,natural gas,coal,B,E3C-1,E3C-q3
+E3C,Fossil fuels are described as non-renewable because they,are gases,burn slowly,take millions of years to form,produce no energy,C,E3C-1,E3C-q4
+E3C,The overall efficiency of a power station is the ratio of,total energy input to useful electrical output,electrical power output to the time taken,energy stored to the mass of fuel burned,useful electrical output to total energy input,D,E3C-1,E3C-q5
+E3C,"A wind turbine's power \(P\) is proportional to \(v^{3}\). If the wind speed doubles, which expression gives the new power in terms of \(P\)?",\(2^{3} P\),\(\frac{P}{2^{3}}\),\(2P\),\(2^{2} P\),A,E3C-1,E3C-q6
+E3C,A power station has an energy input of 1000 MJ and an output of 400 MJ. Which expression gives its efficiency?,\(1000 \times 400\),\(\frac{400}{1000}\),\(\frac{1000}{400}\),\(1000 - 400\),B,E3C-1,E3C-q7
+E3C,A wind turbine has blades of radius 30 m. Which expression gives the area swept by the blades in m²?,\(4\pi \times 30^{2}\),\(\frac{\pi \times 30^{2}}{2}\),\(\pi \times 30^{2}\),\(2\pi \times 30\),C,E3C-1,E3C-q8
+E3C,A solar panel of area \(2.0\ \text{m}^2\) receives irradiance \(800\ \text{W m}^{-2}\). Which expression gives the power it receives in W?,\(\frac{800}{2.0}\),\(\frac{2.0}{800}\),\(\frac{1}{800 \times 2.0}\),\(800 \times 2.0\),D,E3C-1,E3C-q9
+E3C,A hydroelectric plant converts 600 MJ of input energy with an efficiency of 0.4. Which expression gives the electrical output in MJ?,\(0.4 \times 600\),\(\frac{600}{0.4}\),\(\frac{0.4}{600}\),\(\frac{1}{0.4 \times 600}\),A,E3C-1,E3C-q10
+E3C,"If the wind speed doubles, the power output of a wind turbine becomes about",4 times,8 times,unchanged,2 times,B,E3C-1,E3C-q11
+E3C,The Betz limit for wind turbines is about,33%,50%,59%,10%,C,E3C-1,E3C-q12
+E3C,The overall efficiency of a power station is always,exactly 100%,zero,greater than 100%,less than 100%,D,E3C-1,E3C-q13
+E3C,Wind power is intermittent mainly because it depends on the,weather and wind speed,colour of the blades,height of the tower,cost of turbines,A,E3C-1,E3C-q14
+E3C,Which energy source produces electricity without burning fuel?,coal-fired power station,hydroelectric dam,diesel generator,natural gas plant,B,E3C-1,E3C-q15
+E4A,The power of a lens in dioptres is defined as,\(1/f\),\(f\),\(f^{2}\),\(2f\),A,E4A-1,E4A-q1
+E4A,The unit of the power of a lens is the,lumen (lm),dioptre (D),lux (lx),decibel (dB),B,E4A-1,E4A-q2
+E4A,Short-sightedness (myopia) is corrected using a,bifocal lens,convex (converging) lens,concave (diverging) lens,cylindrical lens,C,E4A-1,E4A-q3
+E4A,Long-sightedness (hypermetropia) is corrected using a,plane mirror,prism,concave (diverging) lens,convex (converging) lens,D,E4A-1,E4A-q4
+E4A,The near point of a normal human eye is about,25 cm,2.5 m,infinity,2.5 cm,A,E4A-1,E4A-q5
+E4A,A camera lens has focal length 50 mm. Which expression gives its power in dioptres?,\(50\),\(\frac{1}{0.05}\),\(\frac{1}{50}\),\(0.05\),B,E4A-1,E4A-q6
+E4A,A lens has a power of 4 D. Which expression gives its focal length in metres?,\(2 \times 4\),\(4\),\(\frac{1}{4}\),\(4^{2}\),C,E4A-1,E4A-q7
+E4A,A lens has a focal length of 0.2 m. Which expression gives its power in dioptres?,\(2 \times 0.2\),\(0.2^{2}\),\(0.2\),\(\frac{1}{0.2}\),D,E4A-1,E4A-q8
+E4A,Two thin lenses in contact have powers \(P_1\) and \(P_2\). Which expression gives the combined power in dioptres?,\(P_1 + P_2\),\(P_1 P_2\),\(\frac{P_1}{P_2}\),\(P_1 - P_2\),A,E4A-1,E4A-q9
+E4A,A lens has a focal length of 0.25 m. Which expression gives its power in dioptres?,\(0.25\),\(\frac{1}{0.25}\),\(0.25^{2}\),\(\frac{0.25}{1}\),B,E4A-1,E4A-q10
+E4A,A diverging lens has,zero power,a positive focal length and positive power,a negative focal length and negative power,a positive focal length and negative power,C,E4A-1,E4A-q11
+E4A,"If the focal length of a lens is halved, its power",halves,stays the same,becomes four times,doubles,D,E4A-1,E4A-q12
+E4A,A short-sighted person has difficulty focusing on,distant objects,bright objects,coloured objects,near objects,A,E4A-1,E4A-q13
+E4A,The far point of a short-sighted eye is,at infinity,closer than infinity,at the near point,at the retina,B,E4A-1,E4A-q14
+E4A,Two lenses in contact combine such that the total power is the,average of the powers,product of the powers,sum of the powers,difference of the powers,C,E4A-1,E4A-q15
+E4B,Ultrasound refers to sound waves with frequency,between 20 Hz and 20 kHz,above 20 kHz,exactly 1 kHz,below 20 Hz,B,E4B-1,E4B-q1
+E4B,Infrasound refers to sound waves with frequency,between 20 Hz and 20 kHz,above 20 kHz,below 20 Hz,exactly 1000 Hz,C,E4B-1,E4B-q2
+E4B,The unit of sound intensity level is the,watt (W),hertz (Hz),pascal (Pa),decibel (dB),D,E4B-1,E4B-q3
+E4B,The range of human hearing is about,20 Hz to 20 kHz,2 Hz to 2 kHz,200 Hz to 2 kHz,20 kHz to 200 kHz,A,E4B-1,E4B-q4
+E4B,The sound intensity level \(L\) in decibels is defined as,\(L = 10\frac{I}{I_0}\),\(L = 10\log_{10}\frac{I}{I_0}\),\(L = 10\log_{10}\frac{I_0}{I}\),\(L = \log_{10}\frac{I}{I_0}\),B,E4B-1,E4B-q5
+E4B,A sound has intensity \(1 \times 10^{-8}\ \text{W m}^{-2}\). Which expression gives its intensity level in dB? (\(I_0 = 1 \times 10^{-12}\ \text{W m}^{-2}\)),\(10 \times \frac{1 \times 10^{-8}}{1 \times 10^{-12}}\),\(10\log_{10}\frac{1 \times 10^{-12}}{1 \times 10^{-8}}\),\(10\log_{10}\frac{1 \times 10^{-8}}{1 \times 10^{-12}}\),\(\log_{10}\frac{1 \times 10^{-8}}{1 \times 10^{-12}}\),C,E4B-1,E4B-q6
+E4B,The intensity of a sound is multiplied by 10. Its sound intensity level increases by (in dB),100 dB,2 dB,1 dB,10 dB,D,E4B-1,E4B-q7
+E4B,A sound has intensity \(1 \times 10^{-5}\ \text{W m}^{-2}\). Which expression gives its intensity level in dB? (\(I_0 = 1 \times 10^{-12}\ \text{W m}^{-2}\)),\(10\log_{10}\frac{1 \times 10^{-5}}{1 \times 10^{-12}}\),\(\log_{10}\frac{1 \times 10^{-5}}{1 \times 10^{-12}}\),\(10 \times \frac{1 \times 10^{-5}}{1 \times 10^{-12}}\),\(10\log_{10}\frac{1 \times 10^{-12}}{1 \times 10^{-5}}\),A,E4B-1,E4B-q8
+E4B,The frequency ratio between two notes one octave apart is,\(100\),\(2\),\(\frac{1}{2}\),\(10\),B,E4B-1,E4B-q9
+E4B,A sound has intensity five times the reference \(I_0\). Which expression gives its level in dB?,\(10 \times 5\),\(\frac{5}{10}\),\(10\log_{10}5\),\(5\log_{10}10\),C,E4B-1,E4B-q10
+E4B,Which frequencies typically deteriorate first with age-related hearing loss?,mid-frequency speech sounds,infrasound,low-frequency sounds (under 500 Hz),high-frequency sounds (over 10000 Hz),D,E4B-1,E4B-q11
+E4B,Prolonged exposure to noise above about 85 dB can cause,permanent hearing damage,no effect,improved hearing,temporary deafness that always recovers,A,E4B-1,E4B-q12
+E4B,"As the intensity of a sound increases, its intensity level in dB",stays constant,increases logarithmically,increases linearly,decreases,B,E4B-1,E4B-q13
+E4B,The human ear is most sensitive to frequencies around,20 kHz,100 Hz,1–4 kHz,20 Hz,C,E4B-1,E4B-q14
+E4B,Ultrasound is used in medical imaging because it has a frequency,between 20 Hz and 20 kHz,equal to light,below 20 Hz,above 20 kHz,D,E4B-1,E4B-q15
+E4C,The half-value thickness (HVL) of a material is related to its linear attenuation coefficient \(\mu\) by,\(HVL = \frac{\mu}{\ln 2}\),\(HVL = \mu \ln 2\),\(HVL = \frac{\ln 2}{\mu}\),\(HVL = \frac{1}{\mu}\),C,E4C-1,E4C-q1
+E4C,"As X-rays pass through a material, their intensity",stays the same,becomes zero instantly,increases,decreases,D,E4C-1,E4C-q2
+E4C,The intensity of an X-ray beam as it passes through material decreases,exponentially,quadratically,not at all,linearly,A,E4C-1,E4C-q3
+E4C,Ultrasound imaging uses,X-rays,high-frequency sound waves,radio waves,gamma rays,B,E4C-1,E4C-q4
+E4C,The acoustic impedance \(Z\) of a medium is defined as,\(\rho + c\),\(\frac{\rho}{c}\),\(\rho c\),\(\frac{c}{\rho}\),C,E4C-1,E4C-q5
+E4C,A material has linear attenuation coefficient \(0.2\ \text{cm}^{-1}\). Which expression gives its half-value thickness in cm?,\(\frac{0.2}{\ln 2}\),\(0.2 \times \ln 2\),\(\frac{1}{0.2}\),\(\frac{\ln 2}{0.2}\),D,E4C-1,E4C-q6
+E4C,An X-ray beam of initial intensity \(I_0\) passes through 0.5 cm of material of attenuation coefficient \(0.4\ \text{cm}^{-1}\). Which expression gives the transmitted intensity in terms of \(I_0\)?,\(I_0 e^{-0.4 \times 0.5}\),\(I_0 e^{0.4 \times 0.5}\),\(\frac{I_0}{0.4 \times 0.5}\),\(I_0 \times 0.4 \times 0.5\),A,E4C-1,E4C-q7
+E4C,An X-ray beam passes through one half-value thickness. Which expression gives the transmitted intensity in terms of the initial intensity \(I_0\)?,\(I_0\),\(\frac{I_0}{2}\),\(\frac{I_0}{4}\),\(2 I_0\),B,E4C-1,E4C-q8
+E4C,A medium has density \(1000\ \text{kg m}^{-3}\) and sound speed 1500 m/s. Which expression gives its acoustic impedance \(Z\) in kg m⁻² s⁻¹?,\(\frac{1500}{1000}\),\(\frac{1}{1000 \times 1500}\),\(1000 \times 1500\),\(\frac{1000}{1500}\),C,E4C-1,E4C-q9
+E4C,An X-ray beam passes through two half-value thicknesses. Which expression gives the transmitted intensity in terms of the initial intensity \(I_0\)?,\(\frac{I_0}{8}\),\(2 I_0\),\(\frac{I_0}{2}\),\(\frac{I_0}{4}\),D,E4C-1,E4C-q10
+E4C,"After passing through one half-value thickness, the intensity of an X-ray beam becomes",half of its initial value,unchanged,a quarter of its initial value,an eighth of its initial value,A,E4C-1,E4C-q11
+E4C,"If a medium's density doubles while the sound speed is unchanged, its acoustic impedance \(Z\)",halves,doubles,is unchanged,becomes four times,B,E4C-1,E4C-q12
+E4C,Ultrasound imaging is preferred over X-rays for scanning a fetus because it,uses visible light instead of sound,is much cheaper to carry out in hospital,does not use ionising radiation,produces a much louder signal,C,E4C-1,E4C-q13
+E4C,A material with a lower attenuation coefficient absorbs,no X-rays,all X-rays,more X-rays,less X-rays,D,E4C-1,E4C-q14
+E4C,Two materials have attenuation coefficients \(\mu_1 > \mu_2\). The material with \(\mu_1\) has a,smaller half-value thickness,zero half-value thickness,infinite half-value thickness,larger half-value thickness,A,E4C-1,E4C-q15
