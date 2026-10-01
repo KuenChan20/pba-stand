@@ -2028,27 +2028,31 @@ function bindBattleButtons(){
 
 /* ============================== STEEL BALL RUN (RACE MODE) ============================== */
 /* ============================== STEEL BALL RUN (v2) ============================== */
-/* 五條路線 = 五個領域,每條統一 120 KM 決勝。答對 +5 KM,連對加成,答錯 -2 KM,黃金回旋額外 +12 KM。 */
-const RUN_DIST_GOAL = 120;           /* 終點 KM(預設) */
-const RUN_DIST_GOAL_BY_ROUTE = [120, 120, 120, 120, 120]; /* 路線 1-5 統一 120 KM — 答題數目決定勝負,A 與路線難度由題材區分 */
-const RUN_DIST_CORRECT = 5;          /* 答對基礎 KM */
+/* 九條路線 = 5 基本領域 + 4 進階領域(E1–E4),每條統一 60 KM 決勝(v6.17 實時競速)。
+   答對推進距離,答錯連打歸零 + 踉蹌,黃金回旋額外 +8 KM。 */
+const RUN_DIST_GOAL = 60;            /* 終點 KM(預設) */
+const RUN_DIST_GOAL_BY_ROUTE = [60, 60, 60, 60, 60, 60, 60, 60, 60]; /* 9 條路線統一 60 KM(v6.17) */
+const RUN_DIST_CORRECT = 4;          /* 答對基礎 KM */
 const RUN_DIST_COMBO_BONUS = 2;      /* 每一連打額外 KM:(combo-1)*2 */
-const RUN_DIST_GOLDEN_BONUS = 12;    /* 黃金回旋下題答對額外 KM */
+const RUN_DIST_COMBO_BONUS_CAP = 10; /* 連打加成上限 KM */
+const RUN_DIST_SPEED_BONUS = 1;      /* 快答額外 KM(v6.16) */
+const RUN_SPEED_BONUS_TIME = 6;      /* 快答界線(秒,v6.16) */
+const RUN_DIST_GOLDEN_BONUS = 8;     /* 黃金回旋下題答對額外 KM */
 const RUN_GOLDEN_CHARGES = 3;        /* 每場黃金回旋次數 */
-const RUN_AI_COMBO_CAP = 3;          /* AI 連打加成上限 */
-const RUN_AI_SKIP = .25;              /* AI 每輪 25% 機率不答題(讓玩家連打速度優勢顯現) */
-const RUN_RACE_TIME = 300;           /* 賽事 5 分鐘上限(秒) */
-const RUN_PLAYER_BASE_SPEED = 0.42;  /* 玩家自動跑基礎速 km/s(不答題約 4:46 完賽,第 4 名) */
-const RUN_AI_SPEED_START = 0.36;     /* 最快 AI 基礎速 km/s(含衝刺約 4:21 完賽) */
-const RUN_AI_SPEED_STEP = 0.025;     /* 每位 AI 依次遞減 */
+const RUN_STUMBLE_MS = 2000;         /* 答錯踉蹌:鎖答(ms,v6.16) */
+const RUN_AI_SKIP = .18;             /* AI 每輪 18% 機率不答題(v6.16) */
+const RUN_RACE_TIME = 120;           /* 賽事 2 分鐘上限(秒,v6.16) */
+const RUN_PLAYER_DRIFT = 0.05;       /* 玩家自動飄移 km/s(v6.16:幾乎靠答題推進) */
+const RUN_AI_SPEED_START = 0.18;     /* 最快 AI 基礎速 km/s(v6.16 經模擬調校) */
+const RUN_AI_SPEED_STEP = 0.03;      /* 每位 AI 依次遞減 */
 const RUN_WOBBLE_AMP = 0.15;         /* 不勻速:速度 ±15% 正弦波動 */
 const RUN_TICK_MS = 250;             /* 賽事 tick 間隔 */
-const RUN_AI_ANSWER_MIN = 7000;      /* AI 答題間隔下限 ms */
-const RUN_AI_ANSWER_MAX = 10000;     /* AI 答題間隔上限 ms */
+const RUN_AI_ANSWER_MIN = 6000;      /* AI 答題間隔下限 ms(v6.16) */
+const RUN_AI_ANSWER_MAX = 9000;      /* AI 答題間隔上限 ms(v6.16) */
 const RUN_AI_SPRINT = 3;             /* AI 答對固定衝刺 KM */
 
-/* 路線 = ZONES 1-5,對手 = 該領域科學家(scientists.zone) */
-const RUN_ROUTES = ZONES.filter(z => ['1','2','3','4','5'].indexOf(z.id) >= 0).map(z => {
+/* 路線 = ZONES 全部 9 個領域(1–5 + E1–E4),對手 = 該領域科學家(scientists.zone) */
+const RUN_ROUTES = ZONES.filter(z => ['1','2','3','4','5','E1','E2','E3','E4'].indexOf(z.id) >= 0).map(z => {
   const list = scientistsInZone(z.id);
   const lastS = list[list.length - 1];
   return {
@@ -2090,7 +2094,7 @@ const RUN_STATE = {
   over:false, route:null, routeIdx:-1, goal:RUN_DIST_GOAL, questions:[], qIdx:0, answered:false, busy:false,
   combo:0, maxCombo:0, correct:0, wrong:0, results:[], answeredCount:0,
   dist:0, rank:1, racers:[], goldenLeft:RUN_GOLDEN_CHARGES, goldenActive:false,
-  startTime:0, timeLeft:RUN_RACE_TIME, tickTimer:null,
+  startTime:0, timeLeft:RUN_RACE_TIME, tickTimer:null, qStart:0, stumbleUntil:0, prevRank:1,
 };
 
 function initRace(routeIdx){
@@ -2100,15 +2104,16 @@ function initRace(routeIdx){
   RUN_STATE.goal = RUN_DIST_GOAL_BY_ROUTE[routeIdx] || RUN_DIST_GOAL;
   RUN_STATE.combo = 0; RUN_STATE.maxCombo = 0; RUN_STATE.correct = 0; RUN_STATE.wrong = 0;
   RUN_STATE.results = []; RUN_STATE.answeredCount = 0; RUN_STATE.dist = 0; RUN_STATE.rank = 1;
+  RUN_STATE.prevRank = 1; RUN_STATE.stumbleUntil = 0; RUN_STATE.qStart = 0;   /* v6.17:重設,免殘留誤觸 */
   RUN_STATE.goldenLeft = RUN_GOLDEN_CHARGES; RUN_STATE.goldenActive = false;
   RUN_STATE.questions = buildRoutePool(route);
   RUN_STATE.racers = route.sids.map((sid, i) => {
     const s = scientists.find(x => x.id === sid) || {};
-    const acc = Math.max(.45, .9 - i * .09);   /* 第一位最快,依序遞減 */
+    const acc = Math.max(.62, .96 - i * .07);   /* v6.16:AI 更準(第一位最快,依序遞減) */
     return {
       id: sid, name: s.englishName || sid, zh: s.chineseName || '',
       img: s.file || '', acc: acc, skip: RUN_AI_SKIP, hue: (i * 73) % 360, dist: 0, combo: 0,
-      speed: Math.max(.25, RUN_AI_SPEED_START - i * RUN_AI_SPEED_STEP),
+      speed: Math.max(.10, RUN_AI_SPEED_START - i * RUN_AI_SPEED_STEP),
       wobblePeriod: 35 + Math.random() * 20,
       wobblePhase: Math.random() * Math.PI * 2,
       nextAnswerAt: Date.now() + RUN_AI_ANSWER_MIN + Math.random() * (RUN_AI_ANSWER_MAX - RUN_AI_ANSWER_MIN),
@@ -2125,7 +2130,7 @@ function initRace(routeIdx){
   persist();
   renderRace();
   showScreen('race');
-  playSound('open');
+  playSfx('ball_run_start', .42);   /* v6.17:入場 = ball run_dojyaaa */
   playBallRunBGM();
   startRaceTick();
 }
@@ -2248,10 +2253,27 @@ function renderRunQuestion(){
     btn.onclick = () => runAnswer(+btn.dataset.i);
     btn.onmouseenter = () => playSound('hover');
   });
+  /* v6.16:答錯踉蹌 — 剩餘時間內鎖答,顯示 STUMBLE;踉蹌完結後才開始快答計時 */
+  const remain = RUN_STATE.stumbleUntil - Date.now();
+  const consoleEl = $('#race-console');
+  if (remain > 0){
+    if (consoleEl) consoleEl.classList.add('stumbling');
+    $$('#run-options .quiz-option').forEach(b => b.disabled = true);
+    $('#run-verdict').textContent = '踉蹌 STUMBLE…';
+    setTimeout(() => {
+      if (RUN_STATE.over) return;
+      $$('#run-options .quiz-option').forEach(b => b.disabled = false);
+      if (consoleEl) consoleEl.classList.remove('stumbling');
+      RUN_STATE.qStart = Date.now();
+    }, remain);
+  } else {
+    if (consoleEl) consoleEl.classList.remove('stumbling');
+    RUN_STATE.qStart = Date.now();
+  }
 }
 
 function runAnswer(i){
-  if (RUN_STATE.answered || RUN_STATE.over || RUN_STATE.busy) return;
+  if (RUN_STATE.answered || RUN_STATE.over || RUN_STATE.busy || Date.now() < RUN_STATE.stumbleUntil) return;
   RUN_STATE.answered = true;
   const q = RUN_STATE.questions[RUN_STATE.qIdx];
   const correct = i === q.answer;
@@ -2266,12 +2288,16 @@ function runAnswer(i){
     opts[i].classList.add('correct');
     RUN_STATE.combo++; RUN_STATE.maxCombo = Math.max(RUN_STATE.maxCombo, RUN_STATE.combo);
     RUN_STATE.correct++;
-    let km = RUN_DIST_CORRECT + (RUN_STATE.combo - 1) * RUN_DIST_COMBO_BONUS;
+    const comboBonus = Math.min((RUN_STATE.combo - 1) * RUN_DIST_COMBO_BONUS, RUN_DIST_COMBO_BONUS_CAP);
+    let km = RUN_DIST_CORRECT + comboBonus;
+    const elapsed = (Date.now() - RUN_STATE.qStart) / 1000;
+    const fast = elapsed <= RUN_SPEED_BONUS_TIME;
+    if (fast) km += RUN_DIST_SPEED_BONUS;
     if (wasGolden) km += RUN_DIST_GOLDEN_BONUS;
     RUN_STATE.dist += km;
     RUN_STATE.results.push(true);
     v.textContent = (wasGolden ? 'GOLDEN SPIN +' + RUN_DIST_GOLDEN_BONUS + ' KM! ' : '') +
-      '+' + km + ' KM — COMBO ×' + RUN_STATE.combo + (km >= 18 ? ' オラオラオラ!!' : ' オラ!');
+      '+' + km + ' KM' + (fast ? ' ⚡快答' : '') + ' — COMBO ×' + RUN_STATE.combo + (km >= 18 ? ' オラオラオラ!!' : ' オラ!');
     v.className = 'quiz-verdict good';
     flashScreen(wasGolden ? '#FFD700' : (km >= 15 ? '#FFD700' : '#2ECC66'));
     runAttackFX(km);
@@ -2289,10 +2315,10 @@ function runAnswer(i){
     RUN_STATE.results.push(false);
     RUN_STATE.wrong++;
     RUN_STATE.combo = 0;
-    RUN_STATE.dist = Math.max(0, RUN_STATE.dist - 2);
+    RUN_STATE.stumbleUntil = Date.now() + RUN_STUMBLE_MS;   /* v6.16:踉蹌鎖答 */
     v.textContent = wasGolden
-      ? 'GOLDEN SPIN 消耗 — 答錯 · -2 KM'
-      : '答錯 — -2 KM · COMBO 中斷';
+      ? 'GOLDEN SPIN 消耗 — 答錯 · 踉蹌 STUMBLE'
+      : '答錯 — COMBO 中斷 · 踉蹌 STUMBLE';
     v.className = 'quiz-verdict bad';
     flashScreen('#e74c3c');
     runHurtFX(prevCombo);
@@ -2305,7 +2331,7 @@ function runAnswer(i){
   renderRunProgress();
   recomputeRank();
   renderRaceTrack();
-  setTimeout(() => raceAdvance(), Math.max(correct ? 1100 : 1500, Math.min(sfxMs(lastSfxKey), 2000)));
+  setTimeout(() => raceAdvance(), Math.max(correct ? 1100 : 1200, Math.min(sfxMs(lastSfxKey), 2000)));
 }
 
 function recomputeRank(){
@@ -2334,8 +2360,8 @@ function raceTick(){
   const now = Date.now();
   const t = (now - RUN_STATE.startTime) / 1000;
   const dt = RUN_TICK_MS / 1000;
-  /* 玩家自動跑(不勻速,正弦波動) */
-  RUN_STATE.dist += RUN_PLAYER_BASE_SPEED * (1 + RUN_WOBBLE_AMP * Math.sin(t * (Math.PI * 2 / 47))) * dt;
+  /* 玩家自動飄移(v6.16:極慢,主要靠答題推進) */
+  RUN_STATE.dist += RUN_PLAYER_DRIFT * (1 + RUN_WOBBLE_AMP * Math.sin(t * (Math.PI * 2 / 47))) * dt;
   /* AI 自動跑 + 各自獨立答題排程(不再受玩家答題節奏牽制) */
   const sprintPhase = RUN_STATE.dist >= RUN_STATE.goal * 0.75
                    || RUN_STATE.racers.some(r => r.dist >= RUN_STATE.goal * 0.75);
@@ -2346,7 +2372,7 @@ function raceTick(){
     if (now >= r.nextAnswerAt){
       r.nextAnswerAt = now + RUN_AI_ANSWER_MIN + Math.random() * (RUN_AI_ANSWER_MAX - RUN_AI_ANSWER_MIN);
       if (Math.random() >= r.skip){
-        const effAcc = Math.min(.95, sprintPhase ? r.acc + .1 : r.acc);
+        const effAcc = Math.min(.98, sprintPhase ? r.acc + .05 : r.acc);
         const ok = Math.random() < effAcc;
         r.combo = ok ? r.combo + 1 : 0;
         if (ok) r.dist += RUN_AI_SPRINT;
@@ -2366,6 +2392,13 @@ function raceTick(){
   const badge = $('#race-rank-badge');
   badge.classList.toggle('r1', RUN_STATE.rank === 1);
   $('#race-rank').textContent = RUN_STATE.rank;
+  /* v6.17:被超前 / 超前提示(開賽 1.5s 寬限,避免起跑隨機擺動即誤播)+ 對手差距 */
+  if ((now - RUN_STATE.startTime) > 1500){
+    if (RUN_STATE.rank > RUN_STATE.prevRank){ flashScreen('#e74c3c'); playSfx('fail1', .3); }
+    else if (RUN_STATE.rank < RUN_STATE.prevRank){ flashScreen('#FFD700'); playSfx('hit1', .3); }
+  }
+  RUN_STATE.prevRank = RUN_STATE.rank;
+  renderRaceGap();
   /* 結束判定:達標立即結束 / 時間到按距離排名 */
   if (RUN_STATE.dist >= RUN_STATE.goal || RUN_STATE.racers.some(r => r.dist >= RUN_STATE.goal)){
     return finishRun();
@@ -2387,6 +2420,25 @@ function updateRacePositions(){
     setLane(lanes[i + 1], RUN_STATE.racers[i].dist);
   const qnum = $('#run-qnum');
   if (qnum) qnum.textContent = Math.round(RUN_STATE.dist) + ' / ' + RUN_STATE.goal + ' KM';
+}
+
+/* v6.16:顯示與最接近對手嘅差距,加強被追趕感 */
+function renderRaceGap(){
+  const el = $('#race-gap');
+  if (!el) return;
+  const ahead = RUN_STATE.racers.filter(r => r.dist > RUN_STATE.dist).sort((a, b) => a.dist - b.dist)[0];
+  const behind = RUN_STATE.racers.filter(r => r.dist <= RUN_STATE.dist).sort((a, b) => b.dist - a.dist)[0];
+  const nm = r => (r.name || '').split(' ')[0];
+  if (ahead){
+    el.textContent = '▲ ' + nm(ahead) + ' +' + (ahead.dist - RUN_STATE.dist).toFixed(1) + ' KM';
+    el.className = 'race-gap behind';
+  } else if (behind){
+    el.textContent = '▼ 領先 ' + nm(behind) + ' +' + (RUN_STATE.dist - behind.dist).toFixed(1) + ' KM';
+    el.className = 'race-gap ahead';
+  } else {
+    el.textContent = '';
+    el.className = 'race-gap';
+  }
 }
 
 function raceAdvance(){

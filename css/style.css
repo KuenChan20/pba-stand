@@ -929,6 +929,11 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
 .race-rank-badge b{font-size:1.5rem;text-shadow:0 0 10px currentColor}
 .race-rank-badge span{font-size:.5rem;letter-spacing:2px;color:var(--text-dim);margin-top:.2rem}
 .race-rank-badge.r1{border-color:#ffd700;color:#ffd700;box-shadow:0 0 24px rgba(255,215,0,.5)}
+.race-gap{font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:1px;font-weight:700;padding:.3rem .7rem;border-radius:8px;background:rgba(10,10,15,.55);border:1px solid rgba(201,168,76,.35);color:var(--text-dim);white-space:nowrap}
+.race-gap.behind{color:#ff8a6a;border-color:rgba(231,76,60,.55);text-shadow:0 0 10px rgba(231,76,60,.5);animation:comboHot .6s ease infinite alternate}
+.race-gap.ahead{color:#7dff8a;border-color:rgba(46,204,64,.5);text-shadow:0 0 10px rgba(46,204,64,.45)}
+.race-console.stumbling{animation:runStumble .42s ease-in-out}
+@keyframes runStumble{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
 .race-track{position:relative;z-index:2;padding:.6rem 1.4rem .5rem;display:flex;flex-direction:column;gap:.72rem}
 .lane{display:flex;align-items:center;gap:.65rem;font-family:'Cinzel',serif}
 .lane-info{flex:0 0 158px;min-width:0}
