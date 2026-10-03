@@ -84,6 +84,7 @@
     get user() { return _user; },
     get ready() { return _ready; },
     get isBlocked() { return _isBlocked; },
+    /* 只控制 UI 顯示;DB 權限(v6.18)改由 public.pba_teachers + pba_is_teacher() 決定 */
     isTeacher: function (email) {
       var e = String(email || (_user && _user.email) || '').toLowerCase();
       return e && TEACHERS.indexOf(e) >= 0;
@@ -247,48 +248,21 @@
 
     leaderboardRun: function (limit) {
       var maxRows = limit || 50;
-      return sb.from('results').select('email,nickname,score,rank,created_at').eq('scientist_id', 'RUN').limit(5000)
+      return sb.rpc('pba_leaderboard_run', { p_limit: maxRows })
         .then(function (res) {
-          if (res.error) return { ok: false, board: [], me: null };
-          var rows = res.data || [];
-          var agg = {};
+          if (res.error) { _log('leaderboardRun error', res.error); return { ok: false, board: [], me: null }; }
+          var rows = res.data || [], board = [], me = null;
           for (var i = 0; i < rows.length; i++) {
-            var r = rows[i];
-            var email = String(r.email || '').toLowerCase();
-            if (!email) continue;
-            var a = agg[email] || (agg[email] = { email: email, nickname: '', score: 0, battles: 0, wins: 0, best: 99, ts: '' });
-            /* 暱稱取最新一列(舊 s2xxxxx 在下次上傳後自動變新名) */
-            if (r.nickname && String(r.created_at || '') >= a.ts) { a.nickname = r.nickname; a.ts = String(r.created_at || ''); }
-            a.score += Number(r.score) || 0;
-            a.battles++;
-            if (String(r.rank) === '1') a.wins++;
-            var rk = parseInt(r.rank, 10);
-            if (rk >= 1 && rk < a.best) a.best = rk;
-          }
-          var sorted = Object.keys(agg).map(function (k) { return agg[k]; })
-            .sort(function (x, y) { return (y.wins - x.wins) || (y.score - x.score) || (x.best - y.best) || (x.battles - y.battles); });
-          var myEmail = (_user && _user.email) ? _user.email.toLowerCase() : null;
-          var board = [];
-          for (var si = 0; si < Math.min(sorted.length, maxRows); si++) {
-            var x = sorted[si];
+            var r = rows[i] || {};
             var row = {
-              rank: si + 1,
-              name: x.nickname || _maskEmail(x.email),
-              em: _maskEmail(x.email),
-              score: x.score, battles: x.battles, wins: x.wins, best: x.best,
+              rank: r.rank | 0,
+              name: r.nickname || '未命名',
+              score: r.score | 0, battles: r.battles | 0, wins: r.wins | 0, best: r.best | 0,
             };
-            if (myEmail && x.email === myEmail) row.me = true;
-            board.push(row);
+            if (r.is_me) { row.me = true; me = { rank: row.rank, score: row.score, battles: row.battles, wins: row.wins }; }
+            if (r.in_top) board.push(row);
           }
-          var me = null;
-          if (myEmail) {
-            for (var mj = 0; mj < sorted.length; mj++) {
-              if (sorted[mj].email === myEmail) {
-                me = { rank: mj + 1, score: sorted[mj].score, battles: sorted[mj].battles, wins: sorted[mj].wins };
-                break;
-              }
-            }
-          }
+          board.sort(function (a, b) { return a.rank - b.rank; });
           _log('leaderboardRun', board.length + ' rows');
           return { ok: true, board: board, me: me };
         }).catch(function (e) { _log('leaderboardRun error', e); return { ok: false, board: [], me: null }; });
@@ -343,55 +317,25 @@
 
     leaderboard: function (limit) {
       var maxRows = limit || 50;
-      return sb.from('results').select('email,nickname,score,rank,created_at').neq('scientist_id', 'RUN').limit(5000)
+      return sb.rpc('pba_leaderboard', { p_limit: maxRows })
         .then(function (res) {
-          if (res.error) return { ok: false, board: [], me: null };
-          var rows = res.data || [];
-          var agg = {};
+          if (res.error) { _log('leaderboard error', res.error); return { ok: false, board: [], me: null }; }
+          var rows = res.data || [], board = [], me = null;
           for (var i = 0; i < rows.length; i++) {
-            var r = rows[i];
-            var email = String(r.email || '').toLowerCase();
-            if (!email) continue;
-            var a = agg[email] || (agg[email] = { email: email, nickname: '', score: 0, battles: 0, s: 0, ts: '' });
-            /* 暱稱取最新一列(舊 s2xxxxx 在下次上傳後自動變新名) */
-            if (r.nickname && String(r.created_at || '') >= a.ts) { a.nickname = r.nickname; a.ts = String(r.created_at || ''); }
-            a.score += Number(r.score) || 0;
-            a.battles++;
-            if (String(r.rank) === 'S') a.s++;
-          }
-          var sorted = Object.keys(agg).map(function (k) { return agg[k]; })
-            .sort(function (x, y) { return (y.score - x.score) || (y.s - x.s) || (x.battles - y.battles); });
-          var myEmail = (_user && _user.email) ? _user.email.toLowerCase() : null;
-          var board = [];
-          for (var si = 0; si < Math.min(sorted.length, maxRows); si++) {
-            var x = sorted[si];
+            var r = rows[i] || {};
             var row = {
-              rank: si + 1,
-              name: x.nickname || _maskEmail(x.email),
-              em: _maskEmail(x.email),
-              score: x.score, battles: x.battles, s: x.s,
+              rank: r.rank | 0,
+              name: r.nickname || '未命名',
+              score: r.score | 0, battles: r.battles | 0, s: r.s_count | 0,
             };
-            if (myEmail && x.email === myEmail) row.me = true;
-            board.push(row);
+            if (r.is_me) { row.me = true; me = { rank: row.rank, score: row.score, battles: row.battles, s: row.s }; }
+            if (r.in_top) board.push(row);
           }
-          var me = null;
-          if (myEmail) {
-            for (var mj = 0; mj < sorted.length; mj++) {
-              if (sorted[mj].email === myEmail) {
-                me = { rank: mj + 1, score: sorted[mj].score, battles: sorted[mj].battles, s: sorted[mj].s };
-                break;
-              }
-            }
-          }
+          board.sort(function (a, b) { return a.rank - b.rank; });
           _log('leaderboard', board.length + ' rows');
           return { ok: true, board: board, me: me };
         }).catch(function (e) { _log('leaderboard error', e); return { ok: false, board: [], me: null }; });
     },
   };
-
-  function _maskEmail(email) {
-    var at = String(email || '').indexOf('@');
-    return at <= 0 ? '***' : email.charAt(0) + '***' + email.slice(at);
-  }
 
 })();

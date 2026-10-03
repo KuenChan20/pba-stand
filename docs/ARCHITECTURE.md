@@ -360,9 +360,12 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 | Table | Columns | RLS Policy |
 |-------|---------|------------|
 | `auth.users` | (Supabase built‑in / 內建) | Managed by Supabase |
-| `public.results` | `id serial PK`, `user_id uuid FK→auth.users`, `email text`, `nickname text`, `scientist_id text`, `zone text`, `score int`, `total int`, `rank text`, `max_combo int`, `level int`, `created_at timestamptz` | **SELECT**: `using(true)` (public) / **INSERT**: `with check(auth.uid() = user_id)` |
-| `public.user_profiles` | `user_id uuid PK FK→auth.users`, `display_name text` | **SELECT**: `using(true)` / **INSERT**: `check(auth.uid() = user_id)` / **UPDATE**: `using(auth.uid() = user_id)` |
-| `public.question_attempts` (v6.3) | `id bigint PK`, `user_id uuid FK→auth.users`, `email text`, `scientist_id text`, `question_id text`, `correct bool`, `elapsed int`, `created_at timestamptz` | **SELECT**: `using(true)` (public, same pattern as results) / **INSERT**: `with check(auth.uid() = user_id)` |
+| `public.results` | `id serial PK`, `user_id uuid FK→auth.users`, `email text`, `nickname text`, `scientist_id text`, `zone text`, `score int`, `total int`, `rank text`, `max_combo int`, `level int`, `created_at timestamptz` | **SELECT** (v6.18): `to authenticated using(auth.uid() = user_id or pba_is_teacher())` / **INSERT**: `to authenticated with check(auth.uid() = user_id and pba_is_school())` + trigger `pba_identity_guard` (forces `user_id`/`email` = JWT) / anon: no grants |
+| `public.user_profiles` | `user_id uuid PK FK→auth.users`, `display_name text` | **SELECT** (v6.18): `to authenticated using(auth.uid() = user_id or pba_is_teacher())` / **INSERT**: `check(auth.uid() = user_id)` / **UPDATE**: `using + check(auth.uid() = user_id)` / anon: no grants |
+| `public.question_attempts` (v6.3) | `id bigint PK`, `user_id uuid FK→auth.users`, `email text`, `scientist_id text`, `question_id text`, `correct bool`, `elapsed int`, `created_at timestamptz` | **SELECT** (v6.18): same as `results` (own rows or teacher) / **INSERT**: `with check(auth.uid() = user_id and pba_is_school())` + trigger `pba_identity_guard` / anon: no grants |
+| `public.pba_teachers` (v6.18) | `email text PK` (lower‑case) | RLS on, **no policies**, revoked from anon/authenticated — only readable via `security definer` `pba_is_teacher()` |
+
+**Functions (v6.18)**: `pba_is_school()` (JWT email ends `@lstyoungkhl.edu.hk`), `pba_is_teacher()` (security definer, checks `pba_teachers`), `pba_identity_guard()` (before‑insert trigger on `results` + `question_attempts`), `pba_leaderboard(p_limit)` / `pba_leaderboard_run(p_limit)` (security definer RPCs, execute granted to `authenticated` only, return nickname + stats — **no email**; teacher included in ranking).
 
 #### 6b. SQL Migrations
 
@@ -371,6 +374,7 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 | `supabase/migration_v2.sql` | Creates RLS policies on `results` + `user_profiles` table. Idempotent (drop + recreate). Run once. |
 | `supabase/migration_v3.sql` (v6.3) | Creates `question_attempts` table + RLS + indexes. Run once. Content pasted in appendix (file itself never enters git). |
 | `supabase/cleanup_unused.sql` | Drops 8 legacy tables from old JoJo Physicists project. Run once. |
+| `supabase/migration_v4_privacy.sql` (v6.18) | Privacy lockdown. **Part 0** read‑only checks → **Part A** add‑only (`pba_teachers`, `pba_is_school/pba_is_teacher`, `pba_identity_guard` triggers, indexes, `pba_leaderboard` + `pba_leaderboard_run` RPCs) → deploy v6.18 frontend → **Part B** lockdown (drop `using(true)` policies, own‑or‑teacher SELECT, revoke anon) → **Part C** verification + anon `curl` checks. Includes commented emergency rollback. Teacher **included** in leaderboard. Content pasted in appendix. |
 
 ---
 
@@ -400,18 +404,25 @@ Both paths run in parallel if both tokens exist. Usually only Supabase path runs
 
 ### 8. Leaderboard 排行榜
 
-**Supabase leaderboard** (`SupabaseAPI.leaderboard(limit)`, `supabase.js:152`):
+**Supabase leaderboard** (v6.18: server‑side RPC; `SupabaseAPI.leaderboard(limit)` / `SupabaseAPI.leaderboardRun(limit)` in `supabase.js`):
 
 ```
-SELECT email, nickname, score, rank FROM results (limit 5000 rows)
-    │
-    ├─ Group by email 依 email 分組
-    ├─ Aggregate: sum(score), count(battles), count(rank='S')
-    ├─ Sort: score DESC → S-rank DESC → battles ASC
-    ├─ Build rows: {rank, name, em (masked email), score, battles, s}
-    ├─ Flag me: match email === current user email
-    └─ Return: {ok, board, me}
+sb.rpc('pba_leaderboard', { p_limit })          sb.rpc('pba_leaderboard_run', { p_limit })
+    │  (security definer, authenticated school account only; anon → permission denied)
+    ├─ Group results by lower(email) (RUN rows excluded / RUN rows only)
+    ├─ Nickname = newest non‑empty results.nickname (max 20 chars)
+    ├─ Quiz sort: score DESC → S count DESC → battles ASC
+    ├─ Run sort:  wins DESC → score DESC → best rank ASC → battles ASC
+    ├─ Return top N (in_top) + caller's own row (is_me) — columns:
+    │     rank, nickname, score, battles, s_count | wins, best, is_me, in_top   (NO email)
+    └─ Teacher included in ranking (v6.18 decision)
+
+supabase.js maps rows → {rank, name: nickname || '未命名', score, battles, s | wins, best, me}
+    ├─ me = row with is_me; board = rows with in_top, sorted by rank
+    └─ Return: {ok, board, me}   (error → {ok:false, board:[], me:null})
 ```
+
+`app.js renderLeaderboard()` uses `d.me` directly (old masked‑email `em` fallback removed in v6.18). `_lbMask()` kept for `renderAdmin()`.
 
 **GAS leaderboard** (`GasSync.leaderboard(limit)`, `gas-sync.js:220`):
 - Primary: GAS JSONP (`action=leaderboard`)
@@ -597,8 +608,9 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | XSS | Escaping | `esc()` covers `&<>"'` | `js/app.js:11` |
 | Secrets 密鑰 | Exclude | `data/` `docs/` `gas/` `supabase/` `tools/` + `**/client_secret*.json` via `rsync --exclude` + 404 stubs. `audio/bgm/` is gitignored but **not** rsync-excluded (Pages still hosts BGM). | `.vercelignore` / `.gitignore` / `tools/deploy_pages.sh:13` |
 | Crawler 爬蟲 | Robots | `Allow: /` only (no sensitive `Disallow`) | `robots.txt:1` |
+| Data privacy 資料私隱 (v6.18) | Supabase RLS | `results` / `question_attempts` / `user_profiles`: SELECT own rows or teacher (`pba_is_teacher()` via `public.pba_teachers`); anon has no table grants; leaderboard via `pba_leaderboard*` RPCs (no email); insert trigger `pba_identity_guard` forces own `user_id`/`email` + school domain | `supabase/migration_v4_privacy.sql` / `js/supabase.js` |
 
-> Design trade-off: `Google Sheet gviz` + `Supabase SELECT using(true)` are **public by design** for practice platform; hardening to private requires proxy + private RLS (see §14).
+> Design trade-off: `Google Sheet gviz` question bank remains **public by design** (no student data). Since v6.18 Supabase student data is **no longer public** — `SELECT using(true)` policies removed (see §6a, `migration_v4_privacy.sql`).
 
 ---
 
@@ -610,8 +622,8 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | 2 | `loadQuestionBank()` guarded by GAS config; won't run if GAS URLs removed | `app.js:803` | Low 低 | Retired: `gas-sync.js` now gviz-only, `isConfigured` checks `storeUrl` only |
 | 3 | Question bank not auto‑refreshed on Supabase login (only on GAS auth event) | `app.js:811` | Low 低 | Open |
 | 4 | 30s leaderboard poll can double‑invoke (no concurrent guard) | `app.js:606` | Low 低 | Open |
-| 5 | `results` and `user_profiles` tables allow public anon reads → raw email exposed (same exposure as Google Sheet gviz) | Supabase RLS | Info ℹ️ | Acceptable risk |
-| 7 | `question_attempts` same public‑read pattern (v6.3, teacher board source) | Supabase RLS | Info ℹ️ | Acceptable risk (same as #5) |
+| 5 | `results` and `user_profiles` tables allow public anon reads → raw email exposed (same exposure as Google Sheet gviz) | Supabase RLS | Info ℹ️ | **Fixed v6.18**: own‑or‑teacher RLS + anon revoked; leaderboard via `pba_leaderboard*` RPC (no email) — `migration_v4_privacy.sql` |
+| 7 | `question_attempts` same public‑read pattern (v6.3, teacher board source) | Supabase RLS | Info ℹ️ | **Fixed v6.18**: own rows or teacher (`pba_is_teacher()`) only |
 | 6 | The Hand applies to all questions (題庫現時無計算題,故無類型偵測) | `app.js` skill handler | Info ℹ️ | By design |
 
 ### 17. Architecture Evolution 架構演進
@@ -643,10 +655,11 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v6.15 | Sep 27 2026 | **docs 整理 + 追蹤政策**：刪除過時檔 `question_template.csv`、`question_template_existing.csv`（687 題舊庫）、`scientist_topics.txt`（課題規劃草稿）；新增 `docs/README.md` 索引。`.gitignore` 由 `docs/` 改為 `docs/*` + 白名單，令 `GAME_DESIGN.txt`、`README.md`、`questions_v2.csv` 納入版本追蹤（repo 為 private；其餘 docs 仍留本機：`question_new.csv`、`topic_codes.csv`、`scientist_bios.md`、`文案優化分析.md`、`_DSE Physics Formulae.docx`）。`.vercelignore` 已排除 `docs/`，唔會部署。`AGENTS.md` 同步。 |
 | v6.16 | Sep 27 2026 | **Ball Run 重設計（實時張力）**：終點 120→**60 KM**（全路線統一）、時限 300→**120 秒**；玩家自動跑 0.42→**飄移 0.05 km/s**（前進主要靠答題）；答對 +4 KM + 連打 (combo−1)×2（上限 +10）；新增**快答 +1 KM**（≤6 秒）；答錯**唔後退**，改為連打歸零 + **踉蹌 2 秒鎖答**；AI 更準（0.96→0.75、18% 唔答、答對 +3 KM），速度經離線 Monte Carlo 調校（base 0.18）；新增**對手差距顯示**（▲落後 / ▼領先）+ 被超前紅閃；Golden +12→**+8**。`RUN_*` 常數更新；`index.html` 加 `#race-gap`、計時器 2:00；`css` 加 `.race-gap` / `.race-console.stumbling`。Bump `app.js?v=56`、`style.css?v=51`。`GAME_DESIGN.txt` §11 重寫。 |
 | v6.17 | Sep 27 2026 | **Ball Run 路線擴充 + 開場音效修正**：路線由 5 → **9**（Zone 1–5 + 進階 E1–E4），全部 60 KM；路線卡圖用該領域最後一位科學家（1D/2D/3C/4D/5C/E1C/E2C/E3C/E4C）。修正 v6.16 開場誤播 `fail1`（muda muda）：`initRace()` 補重設 `prevRank`／`stumbleUntil`／`qStart`，超前提示加 **1.5 秒開賽寬限**；入場音效由合成 `open` 改為 `ball_run_start`（ball run_dojyaaa）。Bump `app.js?v=57`。`GAME_DESIGN.txt` §11 更新。 |
+| v6.18 | Oct 3 2026 | **私隱修正（Supabase lockdown）**：`results` / `question_attempts` / `user_profiles` 移除 `using(true)` 公開讀取 → 只讀自己 + 教師（`pba_is_teacher()`，名單改存 DB 表 `public.pba_teachers`；`theme.supabase.teachers` 只控 UI）；anon 撤銷表權限。排行榜改 security definer RPC `pba_leaderboard` / `pba_leaderboard_run`（只回暱稱 + 分數，**無 email**；老師**包括**在排行榜）。寫入加 `pba_identity_guard` trigger（強制 `user_id`/`email` = 登入者 + 學校域名）。`supabase.js` 兩個排行榜函數改 `sb.rpc()`，刪 `_maskEmail`；`app.js` 移除 `em` 遮罩 fallback（`_lbMask` 保留給教師後台）。SQL：`supabase/migration_v4_privacy.sql`（Part 0/A → 部署前端 → Part B/C；內附 rollback；內容見附錄）。Bump `supabase.js?v=13`、`app.js?v=58`。 |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 
-**Gate**: `theme.supabase.teachers` email list (currently `tkchan@lstyoungkhl.edu.hk`). `SupabaseAuth.isTeacher()` gates the `#admin-section` block on the Records page — students never see it. Data tables reuse the public‑read pattern (same as `results`), so no extra RLS work.
+**Gate**: `theme.supabase.teachers` email list (currently `tkchan@lstyoungkhl.edu.hk`). `SupabaseAuth.isTeacher()` gates the `#admin-section` block on the Records page — students never see it. Since v6.18 that list is **UI‑only**: database access is decided by `public.pba_teachers` via `pba_is_teacher()` — RLS lets teachers SELECT all `results` / `question_attempts` / `user_profiles` rows while students only see their own. Adding a teacher = add email to `theme.supabase.teachers` (UI) **and** `insert into public.pba_teachers(email) values ('…')` (DB).
 
 **UI**: `#admin-section` in `screen-records` with `#btn-admin-refresh`; `renderAdmin()` runs inside `renderRecords()` when teacher. Three boards (all `esc()`‑escaped):
 1. **錯題榜 WRONG QUESTIONS** — `adminAttempts()` (latest 5000 rows) grouped by `scientist_id|question_id`, sorted by wrong‑rate desc, top 30. Question text resolved live from in‑memory `QUESTION_BANK` (hover title, 60 chars); unknown/edited questions show qid only.
@@ -682,6 +695,425 @@ create policy "Users insert own attempts" on public.question_attempts
 create index if not exists question_attempts_qid_idx on public.question_attempts (question_id);
 create index if not exists question_attempts_email_idx on public.question_attempts (email);
 create index if not exists question_attempts_created_idx on public.question_attempts (created_at desc);
+```
+
+### Appendix — migration_v4_privacy.sql (v6.18; recorded here because `supabase/` never enters git)
+
+```sql
+-- ============================================================================
+-- Supabase Migration v4 — Privacy lockdown (PBA v6.18)
+-- 在 Supabase SQL Editor 貼上執行: https://rfmzuojgofcmjbestzfn.supabase.com
+--
+-- 目標:
+--   * anon / 一般學生不能再直接 SELECT results / question_attempts / user_profiles
+--     (原本 using(true) → 任何人用 anon key 都讀到全校 email)
+--   * 排行榜改由 security definer RPC 回傳「暱稱 + 分數」,不含 email
+--   * 教師權限改由 DB 表 public.pba_teachers 決定(theme.js teachers 只控 UI)
+--   * 老師「包括」在排行榜內(v6.18 決定,兩個 RPC 均無排除老師條件)
+--
+-- 執行次序:
+--   Part 0  檢查(唯讀)
+--   Part A  只新增(舊前端仍可運作)→ 部署 v6.18 前端(supabase.js?v=13)
+--   Part B  收緊 RLS(新前端上線、確認排行榜正常後才執行)
+--   Part C  驗證 + anon curl 測試
+--   ROLLBACK 緊急還原(只在 Part B 出事時用)
+-- ============================================================================
+
+
+-- ============================================================================
+-- Part 0 — Pre-checks(唯讀,逐段執行看結果)
+-- ============================================================================
+
+-- 0.1 現有 policies
+select tablename, policyname, cmd, roles, qual, with_check
+from pg_policies
+where schemaname = 'public'
+  and tablename in ('results', 'question_attempts', 'user_profiles')
+order by tablename, policyname;
+
+-- 0.2 RLS 已啟用?
+select relname, relrowsecurity
+from pg_class
+where relnamespace = 'public'::regnamespace
+  and relname in ('results', 'question_attempts', 'user_profiles');
+
+-- 0.3 資料量 + email 欄健康度(空 email / 非學校域名 / 大小寫不一)
+select
+  count(*)                                                              as total_rows,
+  count(*) filter (where email is null or email = '')                  as empty_email,
+  count(*) filter (where lower(email) not like '%@lstyoungkhl.edu.hk') as non_school_email,
+  count(*) filter (where email <> lower(email))                        as mixed_case_email,
+  count(distinct lower(email))                                         as players
+from public.results;
+
+-- 0.4 email 與 auth.users 不一致的列(應為 0)
+select count(*) as email_mismatch
+from public.results r
+join auth.users u on u.id = r.user_id
+where lower(r.email) <> lower(u.email);
+
+-- 0.5 名稱衝突檢查(以下物件應未存在)
+select proname from pg_proc
+where pronamespace = 'public'::regnamespace
+  and proname in ('pba_is_school', 'pba_is_teacher', 'pba_identity_guard',
+                  'pba_leaderboard', 'pba_leaderboard_run');
+select to_regclass('public.pba_teachers') as pba_teachers_exists;
+
+
+-- ============================================================================
+-- Part A — Add-only(安全:不改現有 policy,舊前端照常運作)
+-- ============================================================================
+
+-- A.1 教師名單(DB 權限來源)。RLS 開啟 + 無 policy → 前端完全讀不到。
+create table if not exists public.pba_teachers (
+  email text primary key check (email = lower(email))
+);
+alter table public.pba_teachers enable row level security;
+revoke all on public.pba_teachers from anon, authenticated;
+
+insert into public.pba_teachers (email) values
+  ('tkchan@lstyoungkhl.edu.hk')
+on conflict (email) do nothing;
+
+-- A.2 是否學校帳戶(JWT email 結尾 @lstyoungkhl.edu.hk)
+create or replace function public.pba_is_school()
+returns boolean
+language sql
+stable
+set search_path = public
+as $$
+  select coalesce(lower(auth.jwt() ->> 'email') like '%@lstyoungkhl.edu.hk', false);
+$$;
+
+-- A.3 是否教師(security definer → 可讀 pba_teachers,不受其 RLS 限制)
+create or replace function public.pba_is_teacher()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.pba_teachers t
+    where t.email = lower(auth.jwt() ->> 'email')
+  );
+$$;
+
+revoke all on function public.pba_is_school()  from public;
+revoke all on function public.pba_is_teacher() from public;
+grant execute on function public.pba_is_school()  to authenticated;
+grant execute on function public.pba_is_teacher() to authenticated;
+
+-- A.4 身份守衛:寫入時強制 user_id / email = 登入者本人(防偽造他人 email 上榜)
+--     auth.uid() 為 null(SQL Editor / service_role)時不干預。
+create or replace function public.pba_identity_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null then
+    return new;
+  end if;
+  if not public.pba_is_school() then
+    raise exception 'pba: school account required' using errcode = '42501';
+  end if;
+  new.user_id := auth.uid();
+  new.email   := lower(auth.jwt() ->> 'email');
+  return new;
+end;
+$$;
+
+revoke all on function public.pba_identity_guard() from public;
+
+drop trigger if exists pba_identity_guard on public.results;
+create trigger pba_identity_guard
+  before insert on public.results
+  for each row execute function public.pba_identity_guard();
+
+drop trigger if exists pba_identity_guard on public.question_attempts;
+create trigger pba_identity_guard
+  before insert on public.question_attempts
+  for each row execute function public.pba_identity_guard();
+
+-- A.5 索引(RPC 聚合 + 自己戰績 + 教師後台)
+create index if not exists results_scientist_idx  on public.results (scientist_id);
+create index if not exists results_user_idx       on public.results (user_id);
+create index if not exists results_email_lower_idx on public.results (lower(email));
+create index if not exists results_created_idx    on public.results (created_at desc);
+create index if not exists question_attempts_user_idx on public.question_attempts (user_id);
+
+-- A.6 對戰排行榜 RPC(不含 email)
+--     排序: score DESC → S 數 DESC → 出戰 ASC(與舊前端一致)
+--     回傳 top N(in_top)+ 自己一列(is_me,即使不在 top N)
+--     老師包括在內(v6.18)。
+drop function if exists public.pba_leaderboard(integer);
+create or replace function public.pba_leaderboard(p_limit integer default 50)
+returns table (
+  rank     integer,
+  nickname text,
+  score    integer,
+  battles  integer,
+  s_count  integer,
+  is_me    boolean,
+  in_top   boolean
+)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with me as (
+    select lower(auth.jwt() ->> 'email') as email
+  ),
+  src as (
+    select lower(r.email) as email, r.nickname, r.score, r.rank, r.created_at
+    from public.results r
+    where public.pba_is_school()
+      and r.scientist_id is distinct from 'RUN'
+      and coalesce(r.email, '') <> ''
+  ),
+  agg as (
+    select
+      s.email,
+      (array_agg(s.nickname order by s.created_at desc nulls last)
+         filter (where coalesce(s.nickname, '') <> ''))[1]  as nickname,
+      coalesce(sum(s.score), 0)::integer                     as score,
+      count(*)::integer                                      as battles,
+      count(*) filter (where s.rank = 'S')::integer          as s_count
+    from src s
+    group by s.email
+  ),
+  ranked as (
+    select a.*,
+           row_number() over (order by a.score desc, a.s_count desc, a.battles asc, a.email)::integer as rk
+    from agg a
+  )
+  select
+    x.rk,
+    left(coalesce(x.nickname, ''), 20),
+    x.score,
+    x.battles,
+    x.s_count,
+    (x.email = (select email from me)),
+    (x.rk <= greatest(1, least(coalesce(p_limit, 50), 200)))
+  from ranked x
+  where x.rk <= greatest(1, least(coalesce(p_limit, 50), 200))
+     or x.email = (select email from me)
+  order by x.rk;
+$$;
+
+-- A.7 Ball Run 排行榜 RPC(不含 email)
+--     排序: 奪冠 DESC → score DESC → 最佳名次 ASC → 出賽 ASC(與舊前端一致)
+--     老師包括在內(v6.18)。
+drop function if exists public.pba_leaderboard_run(integer);
+create or replace function public.pba_leaderboard_run(p_limit integer default 50)
+returns table (
+  rank     integer,
+  nickname text,
+  score    integer,
+  battles  integer,
+  wins     integer,
+  best     integer,
+  is_me    boolean,
+  in_top   boolean
+)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with me as (
+    select lower(auth.jwt() ->> 'email') as email
+  ),
+  src as (
+    select lower(r.email) as email, r.nickname, r.score, r.created_at,
+           case when r.rank ~ '^[0-9]+$' then r.rank::integer end as rk_num
+    from public.results r
+    where public.pba_is_school()
+      and r.scientist_id = 'RUN'
+      and coalesce(r.email, '') <> ''
+  ),
+  agg as (
+    select
+      s.email,
+      (array_agg(s.nickname order by s.created_at desc nulls last)
+         filter (where coalesce(s.nickname, '') <> ''))[1]  as nickname,
+      coalesce(sum(s.score), 0)::integer                     as score,
+      count(*)::integer                                      as battles,
+      count(*) filter (where s.rk_num = 1)::integer          as wins,
+      coalesce(min(s.rk_num) filter (where s.rk_num >= 1), 99)::integer as best
+    from src s
+    group by s.email
+  ),
+  ranked as (
+    select a.*,
+           row_number() over (order by a.wins desc, a.score desc, a.best asc, a.battles asc, a.email)::integer as rk
+    from agg a
+  )
+  select
+    x.rk,
+    left(coalesce(x.nickname, ''), 20),
+    x.score,
+    x.battles,
+    x.wins,
+    x.best,
+    (x.email = (select email from me)),
+    (x.rk <= greatest(1, least(coalesce(p_limit, 50), 200)))
+  from ranked x
+  where x.rk <= greatest(1, least(coalesce(p_limit, 50), 200))
+     or x.email = (select email from me)
+  order by x.rk;
+$$;
+
+revoke all on function public.pba_leaderboard(integer)     from public;
+revoke all on function public.pba_leaderboard_run(integer) from public;
+revoke all on function public.pba_leaderboard(integer)     from anon;
+revoke all on function public.pba_leaderboard_run(integer) from anon;
+grant execute on function public.pba_leaderboard(integer)     to authenticated;
+grant execute on function public.pba_leaderboard_run(integer) to authenticated;
+
+-- A.8 快速自測(SQL Editor 無 JWT → pba_is_school() = false → 應回 0 列,屬正常)
+select count(*) as rows_without_jwt from public.pba_leaderboard(50);
+
+
+-- ============================================================================
+-- Part B — Lockdown(v6.18 前端已部署並確認排行榜正常後才執行)
+-- ============================================================================
+-- ⚠️ 唔好一次過貼成個檔案執行:先跑 Part 0 + Part A,部署前端後再跑 Part B + C。
+--    若舊前端(supabase.js?v=12)仍在線時跑 Part B,排行榜會只顯示自己一列。
+
+-- B.1 results:只讀自己 + 教師讀全部;只准學校帳戶寫自己
+drop policy if exists "Anyone can read results"        on public.results;
+drop policy if exists "Users insert own results"       on public.results;
+drop policy if exists "Own or teacher read results"    on public.results;
+drop policy if exists "School users insert own results" on public.results;
+
+create policy "Own or teacher read results" on public.results
+  for select to authenticated
+  using (auth.uid() = user_id or public.pba_is_teacher());
+
+create policy "School users insert own results" on public.results
+  for insert to authenticated
+  with check (auth.uid() = user_id and public.pba_is_school());
+
+-- B.2 question_attempts:同上
+drop policy if exists "Anyone can read attempts"          on public.question_attempts;
+drop policy if exists "Users insert own attempts"         on public.question_attempts;
+drop policy if exists "Own or teacher read attempts"      on public.question_attempts;
+drop policy if exists "School users insert own attempts"  on public.question_attempts;
+
+create policy "Own or teacher read attempts" on public.question_attempts
+  for select to authenticated
+  using (auth.uid() = user_id or public.pba_is_teacher());
+
+create policy "School users insert own attempts" on public.question_attempts
+  for insert to authenticated
+  with check (auth.uid() = user_id and public.pba_is_school());
+
+-- B.3 user_profiles:只讀/寫自己(教師可讀)
+drop policy if exists "Anyone can read profiles"        on public.user_profiles;
+drop policy if exists "Users insert own profile"        on public.user_profiles;
+drop policy if exists "Users update own profile"        on public.user_profiles;
+drop policy if exists "Own or teacher read profiles"    on public.user_profiles;
+
+create policy "Own or teacher read profiles" on public.user_profiles
+  for select to authenticated
+  using (auth.uid() = user_id or public.pba_is_teacher());
+
+create policy "Users insert own profile" on public.user_profiles
+  for insert to authenticated
+  with check (auth.uid() = user_id);
+
+create policy "Users update own profile" on public.user_profiles
+  for update to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- B.4 anon 角色完全撤銷表權限(雙重保險)
+revoke all on public.results           from anon;
+revoke all on public.question_attempts from anon;
+revoke all on public.user_profiles     from anon;
+
+
+-- ============================================================================
+-- Part C — Verification
+-- ============================================================================
+
+-- C.1 policies 應只剩上面 B.1–B.3 的 7 條,無 using(true)
+select tablename, policyname, cmd, roles, qual, with_check
+from pg_policies
+where schemaname = 'public'
+  and tablename in ('results', 'question_attempts', 'user_profiles', 'pba_teachers')
+order by tablename, policyname;
+
+-- C.2 anon 權限(應全部 false)
+select
+  has_table_privilege('anon', 'public.results',           'select') as anon_results,
+  has_table_privilege('anon', 'public.question_attempts', 'select') as anon_attempts,
+  has_table_privilege('anon', 'public.user_profiles',     'select') as anon_profiles,
+  has_table_privilege('anon', 'public.pba_teachers',      'select') as anon_teachers,
+  has_function_privilege('anon', 'public.pba_leaderboard(integer)',     'execute') as anon_lb,
+  has_function_privilege('anon', 'public.pba_leaderboard_run(integer)', 'execute') as anon_lb_run;
+
+-- C.3 Triggers 已掛上
+select tgrelid::regclass as tbl, tgname
+from pg_trigger
+where tgname = 'pba_identity_guard';
+
+-- C.4 anon curl 測試(在 Terminal 執行;應全部失敗或回空陣列,絕不能回 email)
+--
+--   URL=https://rfmzuojgofcmjbestzfn.supabase.co
+--   KEY=<anon / publishable key,見 js/theme.js>
+--
+--   # 表直讀 → 期望 401/42501 permission denied(或 [])
+--   curl -s "$URL/rest/v1/results?select=email,nickname&limit=3"            -H "apikey: $KEY" -H "Authorization: Bearer $KEY"
+--   curl -s "$URL/rest/v1/question_attempts?select=email&limit=3"            -H "apikey: $KEY" -H "Authorization: Bearer $KEY"
+--   curl -s "$URL/rest/v1/user_profiles?select=user_id,display_name&limit=3" -H "apikey: $KEY" -H "Authorization: Bearer $KEY"
+--   curl -s "$URL/rest/v1/pba_teachers?select=email"                         -H "apikey: $KEY" -H "Authorization: Bearer $KEY"
+--
+--   # RPC → 期望 permission denied for function(anon 無 execute)
+--   curl -s -X POST "$URL/rest/v1/rpc/pba_leaderboard"     -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"p_limit":5}'
+--   curl -s -X POST "$URL/rest/v1/rpc/pba_leaderboard_run" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"p_limit":5}'
+--
+-- C.5 瀏覽器手動測試(學生帳戶 + 老師帳戶各一次)
+--   * Records 排行榜 / Ball Run 排行榜正常顯示暱稱、分數,自己一列高亮,「你的排名」正確
+--   * DevTools Network:rpc/pba_leaderboard 回應無 email 欄
+--   * 打一場 → results / question_attempts 寫入成功,首頁戰績(myProgress)正常
+--   * 改暱稱 → 儲存成功、重新整理仍在
+--   * 老師帳戶:教師後台三個榜正常(需 pba_is_teacher() = true);老師亦出現在排行榜
+
+
+-- ============================================================================
+-- EMERGENCY ROLLBACK(只在 Part B 後前端壞掉時執行;還原 v6.17 公開讀取狀態)
+-- ============================================================================
+-- grant select, insert on public.results           to anon;
+-- grant select, insert on public.question_attempts to anon;
+-- grant select, insert, update on public.user_profiles to anon;
+--
+-- drop policy if exists "Own or teacher read results"     on public.results;
+-- drop policy if exists "School users insert own results" on public.results;
+-- create policy "Anyone can read results" on public.results for select using (true);
+-- create policy "Users insert own results" on public.results for insert with check (auth.uid() = user_id);
+--
+-- drop policy if exists "Own or teacher read attempts"     on public.question_attempts;
+-- drop policy if exists "School users insert own attempts" on public.question_attempts;
+-- create policy "Anyone can read attempts" on public.question_attempts for select using (true);
+-- create policy "Users insert own attempts" on public.question_attempts for insert with check (auth.uid() = user_id);
+--
+-- drop policy if exists "Own or teacher read profiles" on public.user_profiles;
+-- drop policy if exists "Users insert own profile"     on public.user_profiles;
+-- drop policy if exists "Users update own profile"     on public.user_profiles;
+-- create policy "Anyone can read profiles" on public.user_profiles for select using (true);
+-- create policy "Users insert own profile" on public.user_profiles for insert with check (auth.uid() = user_id);
+-- create policy "Users update own profile" on public.user_profiles for update using (auth.uid() = user_id);
+--
+-- -- 如需連 trigger 一併移除:
+-- -- drop trigger if exists pba_identity_guard on public.results;
+-- -- drop trigger if exists pba_identity_guard on public.question_attempts;
+--
+-- 注意:rollback 後 v6.18 前端(RPC)仍可運作;Part A 物件可保留。
 ```
 
 ---

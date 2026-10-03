@@ -2773,7 +2773,6 @@ async function renderLeaderboard(){
       : { ok: true, board: [], me: null };
     if (!d || !d.ok) throw new Error((d && d.reason) || 'failed');
     status.textContent = d.board.length ? '' : '暫無記錄 — 成為第一位上榜的替身使者!';
-    const myMask = u ? _lbMask(u) : null;
     const myNick = sbNick;
     tbody.innerHTML = d.board.map(r => {
       const isMe = r.me;
@@ -2783,11 +2782,7 @@ async function renderLeaderboard(){
         '<td class="lb-score">'+r.score+'</td><td>'+r.battles+'</td><td>'+r.s+'</td></tr>';
     }).join('');
     if (u){
-      let myRow = d.me;
-      if (!myRow && myMask) {
-        const found = d.board.find(r => r.em === myMask);
-        if (found) myRow = { rank: found.rank, score: found.score, battles: found.battles, s: found.s };
-      }
+      const myRow = d.me;
       mine.innerHTML += myRow
         ? '<div class="lb-me rank">你的排名 YOUR RANK:<b>#'+myRow.rank+'</b> · 總分 '+myRow.score+' · 出戰 '+myRow.battles+' · S 評價 '+myRow.s+'</div>'
         : '<div class="lb-me">你還未上榜 — 擊破替身使者即可上榜!</div>';
