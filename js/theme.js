@@ -506,29 +506,30 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "What is temperature fundamentally a measure of?",
+            "en": "What does temperature measure?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Potential energy between molecules",
+              "en": "heat flowing into a body",
               "zh": ""
             },
             {
-              "en": "Thermal energy content of a body",
+              "en": "potential energy between molecules",
               "zh": ""
             },
             {
-              "en": "Heat transferred per unit mass",
+              "en": "thermal energy stored in a body",
               "zh": ""
             },
             {
-              "en": "Average kinetic energy of molecules in random motion",
+              "en": "average random kinetic energy of molecules",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "1A-1"
+          "topic": "1A-1",
+          "qid": "1A-q1"
         },
         {
           "title": "",
@@ -538,726 +539,25 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Colour change with temperature",
+              "en": "magnetic susceptibility",
               "zh": ""
             },
             {
-              "en": "Electrical resistance",
+              "en": "colour change with temperature",
               "zh": ""
             },
             {
-              "en": "Magnetic susceptibility",
+              "en": "thermal expansion",
               "zh": ""
             },
             {
-              "en": "Thermal expansion",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why are thermocouples faster than liquid-in-glass thermometers?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "They are cheaper to make",
-              "zh": ""
-            },
-            {
-              "en": "They have a small heat capacity and respond quickly",
-              "zh": ""
-            },
-            {
-              "en": "They require no electrical power",
-              "zh": ""
-            },
-            {
-              "en": "They use a larger sensing element",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why do metals conduct heat better than non-metals?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Metals have higher density",
-              "zh": ""
-            },
-            {
-              "en": "Metals have free electrons that transfer energy",
-              "zh": ""
-            },
-            {
-              "en": "Metals have closer atomic packing",
-              "zh": ""
-            },
-            {
-              "en": "Metals vibrate at higher frequencies",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why does a metal spoon feel colder than a wooden spoon at room temperature?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The metal has a lower temperature",
-              "zh": ""
-            },
-            {
-              "en": "The metal conducts heat away from the hand faster",
-              "zh": ""
-            },
-            {
-              "en": "The wood generates its own heat",
-              "zh": ""
-            },
-            {
-              "en": "The metal has a higher specific heat capacity",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why is the heater in an electric kettle placed at the bottom?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "To heat water by radiation",
-              "zh": ""
-            },
-            {
-              "en": "So hot water rises and sets up convection currents",
-              "zh": ""
-            },
-            {
-              "en": "To prevent the kettle tipping over",
-              "zh": ""
-            },
-            {
-              "en": "To raise the boiling point by increasing pressure",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which surface is the best emitter of infrared radiation?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Dull white",
-              "zh": ""
-            },
-            {
-              "en": "Dull black",
-              "zh": ""
-            },
-            {
-              "en": "Shiny black",
-              "zh": ""
-            },
-            {
-              "en": "Shiny silver",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which surface is the best absorber of infrared radiation?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Dull black",
-              "zh": ""
-            },
-            {
-              "en": "Dull white",
-              "zh": ""
-            },
-            {
-              "en": "Shiny silver",
-              "zh": ""
-            },
-            {
-              "en": "Shiny black",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "1A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "How does thermal energy from the Sun reach the Earth?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "By conduction through space",
-              "zh": ""
-            },
-            {
-              "en": "By convection currents in space",
-              "zh": ""
-            },
-            {
-              "en": "By radiation only",
-              "zh": ""
-            },
-            {
-              "en": "By both conduction and radiation",
+              "en": "electrical resistance",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "1A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why does the vacuum between the walls of a thermos flask reduce heat transfer?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "It increases the boiling point of the liquid",
-              "zh": ""
-            },
-            {
-              "en": "It reflects infrared radiation",
-              "zh": ""
-            },
-            {
-              "en": "It absorbs escaping thermal energy",
-              "zh": ""
-            },
-            {
-              "en": "It eliminates both conduction and convection",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Silvered inner walls of a vacuum flask reduce heat transfer by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Reflecting infrared radiation",
-              "zh": ""
-            },
-            {
-              "en": "Preventing convection",
-              "zh": ""
-            },
-            {
-              "en": "Eliminating conduction",
-              "zh": ""
-            },
-            {
-              "en": "Increasing thermal capacity",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "1A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "What happens to the molecules of a substance when its temperature increases?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Molecules lose kinetic energy",
-              "zh": ""
-            },
-            {
-              "en": "Molecules contract in size",
-              "zh": ""
-            },
-            {
-              "en": "Molecules become more dense",
-              "zh": ""
-            },
-            {
-              "en": "Molecules move faster on average",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "What is an advantage of using alcohol rather than mercury in a thermometer?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Alcohol has a higher boiling point",
-              "zh": ""
-            },
-            {
-              "en": "Alcohol is safer and can measure lower temperatures",
-              "zh": ""
-            },
-            {
-              "en": "Alcohol expands less with temperature",
-              "zh": ""
-            },
-            {
-              "en": "Alcohol is not transparent",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The Celsius temperature scale is defined by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The triple point of water only",
-              "zh": ""
-            },
-            {
-              "en": "The absolute zero and triple point of water",
-              "zh": ""
-            },
-            {
-              "en": "The freezing point of mercury and boiling point of alcohol",
-              "zh": ""
-            },
-            {
-              "en": "The melting point of ice and boiling point of water at 1 atm",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which method of heat transfer does NOT require a medium?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Convection",
-              "zh": ""
-            },
-            {
-              "en": "Radiation",
-              "zh": ""
-            },
-            {
-              "en": "Conduction",
-              "zh": ""
-            },
-            {
-              "en": "Evaporation",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "What type of heat transfer occurs primarily in solids?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Convection",
-              "zh": ""
-            },
-            {
-              "en": "Radiation",
-              "zh": ""
-            },
-            {
-              "en": "Conduction",
-              "zh": ""
-            },
-            {
-              "en": "Evaporation",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why does a dull black surface become hotter than a shiny silver surface under sunlight?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "It has a larger surface area",
-              "zh": ""
-            },
-            {
-              "en": "It has a lower temperature initially",
-              "zh": ""
-            },
-            {
-              "en": "It reflects more light",
-              "zh": ""
-            },
-            {
-              "en": "It is a better absorber of radiation",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In convection heat transfer occurs through:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Electromagnetic waves",
-              "zh": ""
-            },
-            {
-              "en": "Movement of the fluid itself (bulk motion of molecules)",
-              "zh": ""
-            },
-            {
-              "en": "Direct molecular collisions in a stationary medium",
-              "zh": ""
-            },
-            {
-              "en": "Vacuum",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which colour surface is the best reflector of infrared radiation?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Dull black",
-              "zh": ""
-            },
-            {
-              "en": "Shiny silver",
-              "zh": ""
-            },
-            {
-              "en": "Dull white",
-              "zh": ""
-            },
-            {
-              "en": "Shiny black",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "What causes land breezes at night?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Land heats up faster than water",
-              "zh": ""
-            },
-            {
-              "en": "The Sun heats the land evenly",
-              "zh": ""
-            },
-            {
-              "en": "Land has a higher specific heat capacity than water",
-              "zh": ""
-            },
-            {
-              "en": "Water remains warmer than land so air rises over water and descends over land",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The relationship between Kelvin temperature \\(T\\) and Celsius temperature \\(\\theta\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(T = \\theta\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(T = 273 - \\theta\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(T = \\theta + 273\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(T = \\theta - 273\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Absolute zero (0 K) corresponds to a Celsius temperature of approximately:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(-100^\\circ\\text{C}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(273^\\circ\\text{C}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(-273^\\circ\\text{C}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(0^\\circ\\text{C}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The resistance \\(R\\) of a resistance thermometer varies with temperature \\(\\theta\\) (over its operating range) as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(R \\propto \\frac{1}{\\theta}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(R \\propto \\theta\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(R \\propto \\theta^2\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(R\\) is independent of \\(\\theta\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The column length \\(l\\) in a liquid-in-glass thermometer varies with temperature \\(\\theta\\) as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(l \\propto \\frac{1}{\\theta}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(l \\propto \\theta^2\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(l \\propto \\theta\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(l\\) is independent of \\(\\theta\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "To measure the temperature of a liquid, a thermometer is left in the liquid until its reading stops changing. This ensures the thermometer and the liquid",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "reach the same temperature",
-              "zh": ""
-            },
-            {
-              "en": "have the same mass",
-              "zh": ""
-            },
-            {
-              "en": "reach the same volume",
-              "zh": ""
-            },
-            {
-              "en": "stop losing heat",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "On the Celsius scale, the two fixed points are defined using the ice point and the steam point of",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "mercury",
-              "zh": ""
-            },
-            {
-              "en": "pure water",
-              "zh": ""
-            },
-            {
-              "en": "alcohol",
-              "zh": ""
-            },
-            {
-              "en": "salt water",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A room temperature of \\(25\\text{ °C}\\) is equal to",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(248\\text{ K}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(323\\text{ K}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(298\\text{ K}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(273\\text{ K}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The narrow bore of a liquid-in-glass thermometer is needed to make",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "the liquid expand more quickly",
-              "zh": ""
-            },
-            {
-              "en": "the thermometer easier to hold",
-              "zh": ""
-            },
-            {
-              "en": "the liquid freeze more slowly",
-              "zh": ""
-            },
-            {
-              "en": "the expansion of the liquid visible",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1A-1"
+          "topic": "1A-1",
+          "qid": "1A-q2"
         },
         {
           "title": "",
@@ -1271,11 +571,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "stem",
+              "en": "constriction",
               "zh": ""
             },
             {
-              "en": "constriction",
+              "en": "stem",
               "zh": ""
             },
             {
@@ -1283,13 +583,714 @@ window.PBA_THEME = {
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "1A-1"
+          "answer": 1,
+          "topic": "1A-1",
+          "qid": "1A-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "Wearing light-coloured clothes in summer helps us feel cooler because light colours are",
+            "en": "Absolute zero (0 K) corresponds to approximately",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0^\\circ\\text{C}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(-273^\\circ\\text{C}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(273^\\circ\\text{C}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(-100^\\circ\\text{C}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1A-1",
+          "qid": "1A-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Why can a thermocouple respond faster than a liquid-in-glass thermometer?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "It has a small heat capacity",
+              "zh": ""
+            },
+            {
+              "en": "It needs no electrical power",
+              "zh": ""
+            },
+            {
+              "en": "It uses a larger sensing element",
+              "zh": ""
+            },
+            {
+              "en": "It is cheaper to make",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1A-1",
+          "qid": "1A-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A gas is at \\(25\\text{ °C}\\). Which expression gives its temperature in kelvin?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(25 + 273\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(25 - 273\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(273 - 25\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(25 \\times 273\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1A-1",
+          "qid": "1A-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A gas is at \\(300\\text{ K}\\). Which expression gives its temperature in degrees Celsius?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(300 \\times 273\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(300 - 273\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(300 + 273\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(273 - 300\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1A-1",
+          "qid": "1A-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A liquid is heated from \\(20\\text{ °C}\\) to \\(75\\text{ °C}\\). Which expression gives the temperature rise in kelvin?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(75 - 20\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(273 + 75\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(20 + 75\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(273 - 20\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1A-1",
+          "qid": "1A-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A thermometer reading is \\(\\tfrac{1}{4}\\) of the way from the ice point (0 °C) to the steam point (100 °C). Which expression gives the temperature in °C?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(100 \\times \\tfrac{4}{1}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(100 \\div \\tfrac{1}{4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\tfrac{1}{4} \\div 100\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(100 \\times \\tfrac{1}{4}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1A-1",
+          "qid": "1A-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A gas at \\(27\\text{ °C}\\) is warmed to \\(54\\text{ °C}\\). Which expression gives the ratio of its final to initial absolute temperature?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{54}{27+273}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{54}{27}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{54+273}{27+273}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{54-273}{27-273}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1A-1",
+          "qid": "1A-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two objects are placed in contact and no heat flows between them. Which statement must be true?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "They have the same mass",
+              "zh": ""
+            },
+            {
+              "en": "They have the same internal energy",
+              "zh": ""
+            },
+            {
+              "en": "They have the same heat capacity",
+              "zh": ""
+            },
+            {
+              "en": "They have the same temperature",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1A-1",
+          "qid": "1A-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A thermometer is left in a liquid until its reading stops changing. This shows that the thermometer and the liquid",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "have the same volume",
+              "zh": ""
+            },
+            {
+              "en": "have stopped losing heat",
+              "zh": ""
+            },
+            {
+              "en": "have the same mass",
+              "zh": ""
+            },
+            {
+              "en": "have reached the same temperature",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1A-1",
+          "qid": "1A-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The average kinetic energy of the molecules of a gas doubles. Its absolute temperature",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1A-1",
+          "qid": "1A-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Why must gas-law calculations use the kelvin scale rather than the Celsius scale?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the Celsius degree is too large for the calculation",
+              "zh": ""
+            },
+            {
+              "en": "volume is proportional to absolute temperature",
+              "zh": ""
+            },
+            {
+              "en": "the kelvin scale is much easier to measure",
+              "zh": ""
+            },
+            {
+              "en": "the ice point is defined as 0 K on the scale",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1A-1",
+          "qid": "1A-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two objects are at the same temperature. They must also have the same",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "average molecular kinetic energy",
+              "zh": ""
+            },
+            {
+              "en": "total mass",
+              "zh": ""
+            },
+            {
+              "en": "total internal energy",
+              "zh": ""
+            },
+            {
+              "en": "total heat content",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1A-1",
+          "qid": "1A-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which of the following is the SI unit of temperature?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "degree Celsius (°C)",
+              "zh": ""
+            },
+            {
+              "en": "kelvin (K)",
+              "zh": ""
+            },
+            {
+              "en": "joule (J)",
+              "zh": ""
+            },
+            {
+              "en": "newton (N)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1A-1",
+          "qid": "1A-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "On the Celsius scale, the ice point and the steam point are taken as",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "100 °C and 0 °C",
+              "zh": ""
+            },
+            {
+              "en": "-273 °C and 0 °C",
+              "zh": ""
+            },
+            {
+              "en": "0 K and 273 K",
+              "zh": ""
+            },
+            {
+              "en": "0 °C and 100 °C",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1A-1",
+          "qid": "1A-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A temperature difference of 25 °C is equal to a temperature difference of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "298 K",
+              "zh": ""
+            },
+            {
+              "en": "273 K",
+              "zh": ""
+            },
+            {
+              "en": "25 K",
+              "zh": ""
+            },
+            {
+              "en": "-25 K",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1A-1",
+          "qid": "1A-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which expression gives a temperature of -73 °C in kelvin?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(273 + 73\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(73 - 273\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(273 - 73\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(-73 - 273\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1A-1",
+          "qid": "1A-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "On a thermometer, 0 °C is at the 5 cm mark and 100 °C at the 15 cm mark. Which expression gives the temperature at the 8 cm mark?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(100 \\times \\frac{8-5}{15-5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(100 \\times \\frac{15-5}{8-5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(100 \\times \\frac{8-5}{15}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(100 \\times \\frac{8}{15}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1A-1",
+          "qid": "1A-q20"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which surface is the best emitter of infrared radiation?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "dull white",
+              "zh": ""
+            },
+            {
+              "en": "shiny silver",
+              "zh": ""
+            },
+            {
+              "en": "shiny black",
+              "zh": ""
+            },
+            {
+              "en": "dull black",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1A-2",
+          "qid": "1A-q21"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which surface is the best reflector of infrared radiation?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "shiny silver",
+              "zh": ""
+            },
+            {
+              "en": "dull black",
+              "zh": ""
+            },
+            {
+              "en": "shiny black",
+              "zh": ""
+            },
+            {
+              "en": "dull white",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1A-2",
+          "qid": "1A-q22"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "How does thermal energy from the Sun reach the Earth?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "by both conduction and radiation",
+              "zh": ""
+            },
+            {
+              "en": "by conduction through space",
+              "zh": ""
+            },
+            {
+              "en": "by radiation only",
+              "zh": ""
+            },
+            {
+              "en": "by convection currents in space",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1A-2",
+          "qid": "1A-q23"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which method of heat transfer does NOT require a medium?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "convection",
+              "zh": ""
+            },
+            {
+              "en": "conduction",
+              "zh": ""
+            },
+            {
+              "en": "evaporation",
+              "zh": ""
+            },
+            {
+              "en": "radiation",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1A-2",
+          "qid": "1A-q24"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which method of heat transfer occurs mainly in solids?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "conduction",
+              "zh": ""
+            },
+            {
+              "en": "radiation",
+              "zh": ""
+            },
+            {
+              "en": "evaporation",
+              "zh": ""
+            },
+            {
+              "en": "convection",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1A-2",
+          "qid": "1A-q25"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The heating element of an electric kettle is fitted at the bottom. This mainly helps to heat the water by",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "evaporation",
+              "zh": ""
+            },
+            {
+              "en": "radiation",
+              "zh": ""
+            },
+            {
+              "en": "conduction through the base",
+              "zh": ""
+            },
+            {
+              "en": "convection",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1A-2",
+          "qid": "1A-q26"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The inner walls of a vacuum flask are silvered in order to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "prevent convection",
+              "zh": ""
+            },
+            {
+              "en": "stop conduction",
+              "zh": ""
+            },
+            {
+              "en": "reflect infrared radiation",
+              "zh": ""
+            },
+            {
+              "en": "increase heat capacity",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1A-2",
+          "qid": "1A-q27"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A metal spoon feels colder than a wooden spoon at the same room temperature because metal",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "conducts heat away from the hand faster",
+              "zh": ""
+            },
+            {
+              "en": "has a higher specific heat capacity",
+              "zh": ""
+            },
+            {
+              "en": "radiates less energy",
+              "zh": ""
+            },
+            {
+              "en": "is at a lower temperature",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1A-2",
+          "qid": "1A-q28"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Wearing light-coloured clothes in summer keeps us cooler mainly because light colours are",
             "zh": ""
           },
           "options": [
@@ -1298,7 +1299,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "good reflectors of thermal radiation",
+              "en": "good absorbers of radiation",
               "zh": ""
             },
             {
@@ -1306,12 +1307,321 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "good absorbers of radiation",
+              "en": "good reflectors of thermal radiation",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1A-2",
+          "qid": "1A-q29"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The vacuum between the double walls of a flask reduces heat transfer because it removes",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "evaporation",
+              "zh": ""
+            },
+            {
+              "en": "conduction and convection",
+              "zh": ""
+            },
+            {
+              "en": "radiation only",
+              "zh": ""
+            },
+            {
+              "en": "convection only",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "1A-2"
+          "topic": "1A-2",
+          "qid": "1A-q30"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Land breezes blow at night because",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "land heats up faster than water",
+              "zh": ""
+            },
+            {
+              "en": "the Sun heats land and sea equally",
+              "zh": ""
+            },
+            {
+              "en": "the sea stays warmer so air rises over the sea",
+              "zh": ""
+            },
+            {
+              "en": "land has a higher specific heat capacity",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1A-2",
+          "qid": "1A-q31"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In sunlight a dull black surface becomes hotter than a shiny silver surface because it",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "has a larger surface area",
+              "zh": ""
+            },
+            {
+              "en": "absorbs radiation better",
+              "zh": ""
+            },
+            {
+              "en": "has a lower initial temperature",
+              "zh": ""
+            },
+            {
+              "en": "reflects more light",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1A-2",
+          "qid": "1A-q32"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The temperature difference across a metal bar is doubled. The rate of heat conduction through the bar",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1A-2",
+          "qid": "1A-q33"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The surface area of a hot black body is doubled at the same temperature. The power it radiates",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1A-2",
+          "qid": "1A-q34"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two identical cans, one painted black and one painted white, are filled with hot water. The black can cools faster because",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "it has a smaller heat capacity",
+              "zh": ""
+            },
+            {
+              "en": "it conducts heat more slowly",
+              "zh": ""
+            },
+            {
+              "en": "it is a better emitter of radiation",
+              "zh": ""
+            },
+            {
+              "en": "it absorbs more radiation",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1A-2",
+          "qid": "1A-q35"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In which method of heat transfer do the particles themselves move from place to place?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "conduction",
+              "zh": ""
+            },
+            {
+              "en": "convection",
+              "zh": ""
+            },
+            {
+              "en": "radiation",
+              "zh": ""
+            },
+            {
+              "en": "evaporation",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1A-2",
+          "qid": "1A-q36"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A good absorber of thermal radiation is also a good",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "emitter",
+              "zh": ""
+            },
+            {
+              "en": "reflector",
+              "zh": ""
+            },
+            {
+              "en": "insulator",
+              "zh": ""
+            },
+            {
+              "en": "conductor",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1A-2",
+          "qid": "1A-q37"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Cooking pans are made of metal while their handles are made of plastic because",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "both are poor conductors of heat",
+              "zh": ""
+            },
+            {
+              "en": "metal is a poor conductor; plastic is a good conductor",
+              "zh": ""
+            },
+            {
+              "en": "both are good conductors of heat",
+              "zh": ""
+            },
+            {
+              "en": "metal is a good conductor; plastic is a poor conductor",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1A-2",
+          "qid": "1A-q38"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which change would increase the rate of heat loss from a hot object by radiation?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "making its surface shiny and silver",
+              "zh": ""
+            },
+            {
+              "en": "surrounding it with a vacuum",
+              "zh": ""
+            },
+            {
+              "en": "making its surface black and dull",
+              "zh": ""
+            },
+            {
+              "en": "lowering its temperature",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1A-2",
+          "qid": "1A-q39"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A shiny silver surface is a poor absorber of radiation. It is therefore also a poor",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "conductor",
+              "zh": ""
+            },
+            {
+              "en": "emitter",
+              "zh": ""
+            },
+            {
+              "en": "convector",
+              "zh": ""
+            },
+            {
+              "en": "insulator",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1A-2",
+          "qid": "1A-q40"
         }
       ]
     },
@@ -1371,731 +1681,674 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "What is heat in physics?",
+            "en": "In physics, heat is",
             "zh": ""
           },
           "options": [
             {
-              "en": "Energy required to raise temperature by 1°C",
+              "en": "energy transferred due to a temperature difference",
               "zh": ""
             },
             {
-              "en": "Total internal energy of a body",
+              "en": "the average kinetic energy of the molecules",
               "zh": ""
             },
             {
-              "en": "The average molecular kinetic energy alone",
+              "en": "the total internal energy of the body",
               "zh": ""
             },
             {
-              "en": "Energy transferred due to a temperature difference",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "What constitutes the internal energy of a body?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Kinetic energy of the body as a whole",
-              "zh": ""
-            },
-            {
-              "en": "Molecular kinetic energy only",
-              "zh": ""
-            },
-            {
-              "en": "Molecular kinetic energy + molecular potential energy",
-              "zh": ""
-            },
-            {
-              "en": "Intermolecular potential energy only",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why do coastal areas have milder climates than inland areas?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Water is a poor thermal conductor",
-              "zh": ""
-            },
-            {
-              "en": "Evaporation removes all energy from the air",
-              "zh": ""
-            },
-            {
-              "en": "Coastal areas receive less infrared radiation",
-              "zh": ""
-            },
-            {
-              "en": "Water has a high specific heat capacity",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "During boiling at constant pressure the temperature of the liquid:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Remains constant",
-              "zh": ""
-            },
-            {
-              "en": "Decreases slightly",
-              "zh": ""
-            },
-            {
-              "en": "Increases steadily",
-              "zh": ""
-            },
-            {
-              "en": "Fluctuates randomly",
+              "en": "the energy to raise the temperature by 1 °C",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "1B-2"
+          "topic": "1B-1",
+          "qid": "1B-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "During melting at a constant temperature latent heat is used to:",
+            "en": "The internal energy of a body is made up of",
             "zh": ""
           },
           "options": [
             {
-              "en": "Increase molecular speeds",
+              "en": "molecular kinetic plus potential energy",
               "zh": ""
             },
             {
-              "en": "Expand the substance against atmospheric pressure",
+              "en": "the kinetic energy of the body as a whole",
               "zh": ""
             },
             {
-              "en": "Overcome intermolecular forces",
+              "en": "the molecular kinetic energy alone",
               "zh": ""
             },
             {
-              "en": "Break covalent bonds within molecules",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why does a steam burn at 100°C cause more damage than boiling water at 100°C?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Latent heat is released when steam condenses on skin",
-              "zh": ""
-            },
-            {
-              "en": "Steam is actually hotter",
-              "zh": ""
-            },
-            {
-              "en": "Steam molecules move slower than water molecules",
-              "zh": ""
-            },
-            {
-              "en": "Steam has a higher specific heat capacity",
+              "en": "the intermolecular potential energy alone",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "1B-2"
+          "topic": "1B-1",
+          "qid": "1B-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "Which factor does NOT increase the rate of evaporation?",
+            "en": "The specific heat capacity of a substance is defined as the energy needed to",
             "zh": ""
           },
           "options": [
             {
-              "en": "Larger exposed surface area",
+              "en": "raise its total internal energy by 1 J",
               "zh": ""
             },
             {
-              "en": "Airflow across the surface",
+              "en": "melt 1 kg of it",
               "zh": ""
             },
             {
-              "en": "Higher liquid temperature",
+              "en": "raise 1 kg of it by 1 °C",
               "zh": ""
             },
             {
-              "en": "Greater depth of the liquid",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why does rubbing alcohol feel cool when applied to skin?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "It is stored at below room temperature",
-              "zh": ""
-            },
-            {
-              "en": "It absorbs latent heat from the skin as it evaporates",
-              "zh": ""
-            },
-            {
-              "en": "It destroys heat-sensing nerves in the skin",
-              "zh": ""
-            },
-            {
-              "en": "Its molecules condense and release cold",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When does heat transfer stop between a hot metal block and cold water?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "When the metal loses all its thermal energy",
-              "zh": ""
-            },
-            {
-              "en": "When the water starts to evaporate",
-              "zh": ""
-            },
-            {
-              "en": "When both reach the same temperature",
-              "zh": ""
-            },
-            {
-              "en": "When both have the same internal energy",
+              "en": "change its state at constant temperature",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "1B-1"
+          "topic": "1B-1",
+          "qid": "1B-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "The specific heat capacity of a substance is defined as:",
+            "en": "Which of these substances has the highest specific heat capacity?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Energy to raise 1 kg of the substance by 1°C",
+              "en": "lead",
               "zh": ""
             },
             {
-              "en": "Energy to melt 1 kg of the substance",
+              "en": "water",
               "zh": ""
             },
             {
-              "en": "Total internal energy of 1 kg of the substance",
+              "en": "iron",
               "zh": ""
             },
             {
-              "en": "Energy to change the substance state at constant temperature",
+              "en": "copper",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1B-1",
+          "qid": "1B-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The heat capacity of an object is defined as the energy needed to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "vaporise it completely",
+              "zh": ""
+            },
+            {
+              "en": "raise its temperature by 1 °C",
+              "zh": ""
+            },
+            {
+              "en": "raise 1 kg of it by 1 °C",
+              "zh": ""
+            },
+            {
+              "en": "melt it completely",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1B-1",
+          "qid": "1B-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 2 kg block absorbs 1000 J and its temperature rises by 5 °C. Which expression gives its specific heat capacity in J kg⁻¹ °C⁻¹?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{2 \\times 5}{1000}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(1000 \\times 2 \\times 5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{1000 \\times 2 \\times 5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1000}{2 \\times 5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1B-1",
+          "qid": "1B-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An electric heater of power 500 W runs for 60 s. Which expression gives the energy it supplies in J?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(500 \\times 60\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{500}{60}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{60}{500}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{500 \\times 60}\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "1B-1"
+          "topic": "1B-1",
+          "qid": "1B-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "Which has a higher specific heat capacity?",
+            "en": "A 0.5 kg object of specific heat capacity \\(400\\ \\text{J kg}^{-1}\\text{°C}^{-1}\\) rises by 10 °C. Which expression gives the energy absorbed in J?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Iron",
+              "en": "\\(\\frac{1}{0.5 \\times 400 \\times 10}\\)",
               "zh": ""
             },
             {
-              "en": "Copper",
+              "en": "\\(0.5 \\times 400 \\times 10\\)",
               "zh": ""
             },
             {
-              "en": "Lead",
+              "en": "\\(\\frac{0.5 \\times 400}{10}\\)",
               "zh": ""
             },
             {
-              "en": "Water",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Latent heat refers to energy transferred:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Only when temperature changes",
-              "zh": ""
-            },
-            {
-              "en": "At constant temperature during a change of state",
-              "zh": ""
-            },
-            {
-              "en": "When a gas expands isothermally",
-              "zh": ""
-            },
-            {
-              "en": "Only during chemical reactions",
+              "en": "\\(\\frac{400}{0.5 \\times 10}\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "1B-2"
+          "topic": "1B-1",
+          "qid": "1B-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "What is the cooling effect of evaporation due to?",
+            "en": "A heater supplies 2400 J to 0.2 kg of water (\\(c = 4200\\ \\text{J kg}^{-1}\\text{°C}^{-1}\\)). Which expression gives the temperature rise in °C?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Cold air mixing with the liquid",
+              "en": "\\(\\frac{2400}{0.2 \\times 4200}\\)",
               "zh": ""
             },
             {
-              "en": "The liquid absorbs cold from the surroundings",
+              "en": "\\(2400 \\times 0.2 \\times 4200\\)",
               "zh": ""
             },
             {
-              "en": "The surface area decreases during evaporation",
+              "en": "\\(\\frac{4200}{2400 \\times 0.2}\\)",
               "zh": ""
             },
             {
-              "en": "The most energetic molecules escape leaving less energetic ones behind",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When water freezes at 0°C it:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Releases latent heat to the surroundings",
-              "zh": ""
-            },
-            {
-              "en": "Neither absorbs nor releases energy",
-              "zh": ""
-            },
-            {
-              "en": "Absorbs latent heat from the surroundings",
-              "zh": ""
-            },
-            {
-              "en": "Increases its temperature",
+              "en": "\\(\\frac{0.2 \\times 4200}{2400}\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "1B-2"
+          "topic": "1B-1",
+          "qid": "1B-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "Which statement about internal energy is correct?",
+            "en": "Equal masses of aluminium (\\(c=900\\)) and copper (\\(c=390\\)) absorb the same energy. Which expression gives the ratio of the temperature rise of aluminium to that of copper?",
             "zh": ""
           },
           "options": [
             {
-              "en": "It depends on temperature only",
+              "en": "\\(\\frac{900}{390}\\)",
               "zh": ""
             },
             {
-              "en": "It is the same for all substances at the same temperature",
+              "en": "\\(\\frac{390}{900}\\)",
               "zh": ""
             },
             {
-              "en": "It depends on mass temperature and state",
+              "en": "\\(\\frac{1}{900}\\)",
               "zh": ""
             },
             {
-              "en": "It equals the kinetic energy of the body as a whole",
+              "en": "\\(900 \\times 390\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1B-1",
+          "qid": "1B-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For the same temperature rise, if the mass is doubled the energy needed",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "1B-1"
+          "topic": "1B-1",
+          "qid": "1B-q11"
         },
         {
           "title": "",
           "q": {
-            "en": "Heat capacity of an object is defined as:",
+            "en": "Two blocks of equal mass but different specific heat capacities absorb the same energy. The block with the larger specific heat capacity has a temperature rise that is",
             "zh": ""
           },
           "options": [
             {
-              "en": "Energy to raise 1 kg of the substance by 1°C",
+              "en": "larger",
               "zh": ""
             },
             {
-              "en": "Energy to raise the temperature of the whole object by 1°C",
+              "en": "zero",
               "zh": ""
             },
             {
-              "en": "Energy to melt the whole object",
+              "en": "the same",
               "zh": ""
             },
             {
-              "en": "Energy to vaporize the whole object",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "An increase in temperature of a solid means its molecules have:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Increased only potential energy",
-              "zh": ""
-            },
-            {
-              "en": "Increased only kinetic energy",
-              "zh": ""
-            },
-            {
-              "en": "Decreased total energy",
-              "zh": ""
-            },
-            {
-              "en": "No change in energy",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Latent heat of vaporization involves:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "An increase in the average kinetic energy of molecules",
-              "zh": ""
-            },
-            {
-              "en": "An increase in the intermolecular potential energy (molecules separated)",
-              "zh": ""
-            },
-            {
-              "en": "A decrease in temperature",
-              "zh": ""
-            },
-            {
-              "en": "Breaking of covalent bonds",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When a hot metal block is placed in cold water the final temperature depends on:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The shape of the container only",
-              "zh": ""
-            },
-            {
-              "en": "Only the metal's mass",
-              "zh": ""
-            },
-            {
-              "en": "Only the water's volume",
-              "zh": ""
-            },
-            {
-              "en": "Mass and specific heat capacities of both substances",
+              "en": "smaller",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "1B-1"
+          "topic": "1B-1",
+          "qid": "1B-q12"
         },
         {
           "title": "",
           "q": {
-            "en": "The specific latent heat of a substance is defined as:",
+            "en": "A heater runs for twice as long at the same power. The quantity that doubles is the",
             "zh": ""
           },
           "options": [
             {
-              "en": "Energy to raise 1 kg by 1°C",
+              "en": "energy delivered",
               "zh": ""
             },
             {
-              "en": "Energy per unit mass to change state at constant temperature",
+              "en": "resistance",
               "zh": ""
             },
             {
-              "en": "Total internal energy of 1 kg",
+              "en": "supply voltage",
               "zh": ""
             },
             {
-              "en": "Heat capacity divided by mass",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The heat energy \\(E\\) required to raise the temperature of a substance of mass \\(m\\) by \\(\\Delta T\\) is given by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(E = \\frac{m\\Delta T}{c}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = \\frac{c\\Delta T}{m}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = \\frac{mc}{\\Delta T}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = mc\\Delta T\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The energy needed to melt a solid of mass \\(m\\) at its melting point is given by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(E = \\frac{m}{l_f}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = mc\\Delta T\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = ml_f\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = ml_v\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The energy needed to vaporize a liquid of mass \\(m\\) at its boiling point is given by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(E = \\frac{m}{l_v}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = mc\\Delta T\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = ml_v\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = ml_f\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When hot and cold water are mixed in a well-insulated container, the heat lost by the hot water:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "is independent of the heat gained",
-              "zh": ""
-            },
-            {
-              "en": "is less than the heat gained by the cold water",
-              "zh": ""
-            },
-            {
-              "en": "is greater than the heat gained by the cold water",
-              "zh": ""
-            },
-            {
-              "en": "equals the heat gained by the cold water",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The electrical energy \\(E\\) delivered by a device of power \\(P\\) in time \\(t\\) is given by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(E = Pt\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = \\frac{t}{P}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = \\frac{P}{t}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = P + t\\)",
+              "en": "power rating",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "1B-1"
+          "topic": "1B-1",
+          "qid": "1B-q13"
         },
         {
           "title": "",
           "q": {
-            "en": "Two beakers of water, one hot and one cold, are mixed in an insulated container. Which quantity of the hot water equals that gained by the cold water?",
+            "en": "Coastal areas have milder climates than inland areas mainly because water has a",
             "zh": ""
           },
           "options": [
             {
-              "en": "The temperature change",
+              "en": "high boiling point",
               "zh": ""
             },
             {
-              "en": "The mass transferred",
+              "en": "low density",
               "zh": ""
             },
             {
-              "en": "The thermal energy lost",
+              "en": "high specific heat capacity",
               "zh": ""
             },
             {
-              "en": "The volume change",
+              "en": "low thermal conductivity",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "1B-1"
+          "topic": "1B-1",
+          "qid": "1B-q14"
         },
         {
           "title": "",
           "q": {
-            "en": "A substance with a large specific heat capacity needs a lot of energy to raise its temperature. This makes it useful as a",
+            "en": "When a hot metal block is placed in cold water, the final temperature depends on the",
             "zh": ""
           },
           "options": [
             {
-              "en": "conductor",
+              "en": "volume of the water only",
               "zh": ""
             },
             {
-              "en": "insulator",
+              "en": "shape of the container only",
               "zh": ""
             },
             {
-              "en": "fuel",
+              "en": "mass of the metal only",
               "zh": ""
             },
             {
-              "en": "coolant",
+              "en": "masses and specific heat capacities of both",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "1B-1"
+          "topic": "1B-1",
+          "qid": "1B-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The specific heat capacity of water is 4200 J kg⁻¹ °C⁻¹. This means that",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "4200 kg of water needs 1 J to rise by 1 °C",
+              "zh": ""
+            },
+            {
+              "en": "1 kg of water needs 1 J to rise by 4200 °C",
+              "zh": ""
+            },
+            {
+              "en": "1 kg of water needs 4200 J to rise by 1 °C",
+              "zh": ""
+            },
+            {
+              "en": "1 g of water needs 4200 J to rise by 1 °C",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1B-1",
+          "qid": "1B-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two metals have specific heat capacities of 900 and 300 J kg⁻¹ °C⁻¹. For equal masses and equal energy supplied, the 300 metal has a temperature rise that is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "one third as large",
+              "zh": ""
+            },
+            {
+              "en": "the same",
+              "zh": ""
+            },
+            {
+              "en": "three times as large",
+              "zh": ""
+            },
+            {
+              "en": "nine times as large",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1B-1",
+          "qid": "1B-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The energy needed to raise the temperature of a body depends on its mass, its temperature rise and its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "density",
+              "zh": ""
+            },
+            {
+              "en": "melting point",
+              "zh": ""
+            },
+            {
+              "en": "volume",
+              "zh": ""
+            },
+            {
+              "en": "specific heat capacity",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1B-1",
+          "qid": "1B-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "0.4 kg of a metal of specific heat capacity 500 J kg⁻¹ °C⁻¹ rises by 25 °C. Which expression gives the energy absorbed in J?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.4 \\times 500 \\div 25\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.4 \\times 500 \\times 25}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{500}{0.4 \\times 25}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.4 \\times 500 \\times 25\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1B-1",
+          "qid": "1B-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A heater of power P runs for a time t. Which expression gives the energy it supplies?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(P \\div t\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(P \\times t\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{t}{P}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{P \\times t}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1B-1",
+          "qid": "1B-q20"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "During boiling at constant pressure the temperature of the liquid",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "decreases steadily",
+              "zh": ""
+            },
+            {
+              "en": "remains constant",
+              "zh": ""
+            },
+            {
+              "en": "fluctuates randomly",
+              "zh": ""
+            },
+            {
+              "en": "increases steadily",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1B-2",
+          "qid": "1B-q21"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Latent heat is energy transferred",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "only during chemical reactions inside a body",
+              "zh": ""
+            },
+            {
+              "en": "when a gas expands while it is isothermal",
+              "zh": ""
+            },
+            {
+              "en": "at constant temperature during a change of state",
+              "zh": ""
+            },
+            {
+              "en": "only when the temperature of a body changes",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1B-2",
+          "qid": "1B-q22"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "During melting at a constant temperature the latent heat is used to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "expand the substance against atmospheric pressure",
+              "zh": ""
+            },
+            {
+              "en": "break covalent bonds within molecules",
+              "zh": ""
+            },
+            {
+              "en": "overcome intermolecular forces",
+              "zh": ""
+            },
+            {
+              "en": "increase the molecular speeds",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1B-2",
+          "qid": "1B-q23"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which process absorbs energy from the surroundings?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "solidification",
+              "zh": ""
+            },
+            {
+              "en": "evaporation",
+              "zh": ""
+            },
+            {
+              "en": "freezing",
+              "zh": ""
+            },
+            {
+              "en": "condensation",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1B-2",
+          "qid": "1B-q24"
         },
         {
           "title": "",
@@ -2104,10 +2357,6 @@ window.PBA_THEME = {
             "zh": ""
           },
           "options": [
-            {
-              "en": "a solid to a liquid",
-              "zh": ""
-            },
             {
               "en": "a liquid to a gas",
               "zh": ""
@@ -2119,47 +2368,193 @@ window.PBA_THEME = {
             {
               "en": "a liquid to a solid",
               "zh": ""
+            },
+            {
+              "en": "a solid to a liquid",
+              "zh": ""
             }
           ],
-          "answer": 0,
-          "topic": "1B-2"
+          "answer": 3,
+          "topic": "1B-2",
+          "qid": "1B-q25"
         },
         {
           "title": "",
           "q": {
-            "en": "Which process absorbs energy from the surroundings?",
+            "en": "0.5 kg of ice of specific latent heat of fusion \\(3.34 \\times 10^{5}\\ \\text{J kg}^{-1}\\) melts at 0 °C. Which expression gives the energy absorbed in J?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Freezing",
+              "en": "\\(\\frac{0.5}{3.34 \\times 10^{5}}\\)",
               "zh": ""
             },
             {
-              "en": "Evaporation",
+              "en": "\\(0.5 \\times 3.34 \\times 10^{5}\\)",
               "zh": ""
             },
             {
-              "en": "Condensation",
+              "en": "\\(\\frac{3.34 \\times 10^{5}}{0.5}\\)",
               "zh": ""
             },
             {
-              "en": "Solidification",
+              "en": "\\(\\frac{1}{0.5 \\times 3.34 \\times 10^{5}}\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "1B-2"
+          "topic": "1B-2",
+          "qid": "1B-q26"
         },
         {
           "title": "",
           "q": {
-            "en": "When the humidity of the air around a puddle of water increases, the rate of evaporation of the puddle",
+            "en": "A heater supplies 6000 J to melt ice of specific latent heat \\(3.34 \\times 10^{5}\\ \\text{J kg}^{-1}\\). Which expression gives the mass melted in kg?",
             "zh": ""
           },
           "options": [
             {
-              "en": "increases",
+              "en": "\\(\\frac{6000}{3.34 \\times 10^{5}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3.34 \\times 10^{5}}{6000}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6000}{0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(6000 \\times 3.34 \\times 10^{5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1B-2",
+          "qid": "1B-q27"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "0.2 kg of steam at 100 °C condenses. Which expression gives the energy released in J if the specific latent heat is \\(L\\)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(L - 0.2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.2}{L}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{L}{0.2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.2 \\times L\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1B-2",
+          "qid": "1B-q28"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 100 W heater melts 0.1 kg of ice in 334 s. Which expression gives the specific latent heat of fusion in J kg⁻¹?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{0.1}{100 \\times 334}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{100 \\times 334}{0.1}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{100}{334 \\times 0.1}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(100 \\times 334 \\times 0.1\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1B-2",
+          "qid": "1B-q29"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A heater supplies 5000 J to a liquid of specific latent heat \\(2.5 \\times 10^{5}\\ \\text{J kg}^{-1}\\). Which expression gives the mass vaporised in kg?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{5000}{2.5 \\times 10^{5}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(5000 \\times 2.5 \\times 10^{5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2.5 \\times 10^{5}}{5000}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{5000 \\times 2.5 \\times 10^{5}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1B-2",
+          "qid": "1B-q30"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the mass of liquid vaporised is doubled, the energy needed",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1B-2",
+          "qid": "1B-q31"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the humidity of the air around a puddle rises, the rate of evaporation",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "decreases",
               "zh": ""
             },
             {
@@ -2167,16 +2562,241 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "decreases",
+              "en": "increases",
               "zh": ""
             },
             {
-              "en": "becomes zero",
+              "en": "stops completely",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1B-2",
+          "qid": "1B-q32"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Steam at 100 °C causes a worse burn than water at 100 °C because steam",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "releases latent heat when it condenses on skin",
+              "zh": ""
+            },
+            {
+              "en": "moves much faster than water molecules",
+              "zh": ""
+            },
+            {
+              "en": "is actually at a higher temperature",
+              "zh": ""
+            },
+            {
+              "en": "has a much higher specific heat capacity",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1B-2",
+          "qid": "1B-q33"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Rubbing alcohol feels cool on the skin because it",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "destroys the temperature-sensing nerves in the skin",
+              "zh": ""
+            },
+            {
+              "en": "absorbs latent heat from the skin as it evaporates",
+              "zh": ""
+            },
+            {
+              "en": "condenses on the skin and releases latent heat",
+              "zh": ""
+            },
+            {
+              "en": "is stored at a temperature below that of the skin",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1B-2",
+          "qid": "1B-q34"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which factor does NOT increase the rate of evaporation?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a higher liquid temperature",
+              "zh": ""
+            },
+            {
+              "en": "a larger exposed surface area",
+              "zh": ""
+            },
+            {
+              "en": "a greater depth of liquid",
+              "zh": ""
+            },
+            {
+              "en": "airflow across the surface",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "1B-2"
+          "topic": "1B-2",
+          "qid": "1B-q35"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The specific latent heat of fusion of ice is the energy needed to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "raise 1 kg of ice by 1 °C",
+              "zh": ""
+            },
+            {
+              "en": "boil 1 kg of water at 100 °C",
+              "zh": ""
+            },
+            {
+              "en": "freeze 1 kg of water at 0 °C",
+              "zh": ""
+            },
+            {
+              "en": "melt 1 kg of ice at 0 °C",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1B-2",
+          "qid": "1B-q36"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The specific latent heat of vaporisation of water is the energy needed to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "raise 1 kg of water by 1 °C",
+              "zh": ""
+            },
+            {
+              "en": "condense 1 kg of steam at 100 °C",
+              "zh": ""
+            },
+            {
+              "en": "melt 1 kg of ice at 0 °C",
+              "zh": ""
+            },
+            {
+              "en": "vaporise 1 kg of water at 100 °C",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1B-2",
+          "qid": "1B-q37"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "During condensation, a substance",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "does not exchange energy",
+              "zh": ""
+            },
+            {
+              "en": "absorbs energy",
+              "zh": ""
+            },
+            {
+              "en": "releases energy",
+              "zh": ""
+            },
+            {
+              "en": "increases in temperature",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1B-2",
+          "qid": "1B-q38"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A heater of power 200 W melts ice for 50 s. Which expression gives the energy supplied in J?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{200}{50}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{50}{200}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{200 \\times 50}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(200 \\times 50\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1B-2",
+          "qid": "1B-q39"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A pure substance stays at a constant temperature during a change of state because the energy supplied is used to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "increase the average kinetic energy",
+              "zh": ""
+            },
+            {
+              "en": "raise the temperature",
+              "zh": ""
+            },
+            {
+              "en": "change the potential energy of the molecules",
+              "zh": ""
+            },
+            {
+              "en": "reduce the mass of the substance",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1B-2",
+          "qid": "1B-q40"
         }
       ]
     },
@@ -2236,218 +2856,30 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The graph of pressure P versus 1/V for an ideal gas at constant temperature is:",
+            "en": "In the equation \\(pV = nRT\\), what does \\(n\\) represent?",
             "zh": ""
           },
           "options": [
             {
-              "en": "A curve",
+              "en": "the number of moles of gas",
               "zh": ""
             },
             {
-              "en": "A horizontal line",
+              "en": "the number of atoms",
               "zh": ""
             },
             {
-              "en": "A straight line with negative slope",
+              "en": "the number of molecules per unit volume",
               "zh": ""
             },
             {
-              "en": "A straight line through the origin",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A graph of volume V against temperature T (in C) extrapolates to zero volume at:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "-273°C",
-              "zh": ""
-            },
-            {
-              "en": "0°C",
-              "zh": ""
-            },
-            {
-              "en": "100°C",
-              "zh": ""
-            },
-            {
-              "en": "+273°C",
+              "en": "the mass of the molecules",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "What happens to the air inside an open plastic bottle when it is heated?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The density of the air inside increases",
-              "zh": ""
-            },
-            {
-              "en": "The bottle expands greatly",
-              "zh": ""
-            },
-            {
-              "en": "The pressure inside increases significantly",
-              "zh": ""
-            },
-            {
-              "en": "Some of the air escapes",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A real gas behaves most like an ideal gas at:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Low pressure and high temperature",
-              "zh": ""
-            },
-            {
-              "en": "High pressure and low temperature",
-              "zh": ""
-            },
-            {
-              "en": "High pressure and high temperature",
-              "zh": ""
-            },
-            {
-              "en": "Low pressure and low temperature",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Boyle's law (fixed mass, constant temperature): the pressure \\(p\\) and volume \\(V\\) are related by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(p \\propto V\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(V \\propto T\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(p \\propto \\frac{1}{V}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(p \\propto T\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When the temperature of a gas increases at constant pressure its volume:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Decreases",
-              "zh": ""
-            },
-            {
-              "en": "Increases",
-              "zh": ""
-            },
-            {
-              "en": "Becomes zero",
-              "zh": ""
-            },
-            {
-              "en": "Stays the same",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "What does the \"n\" represent in \\(pV = nRT\\)?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Number of atoms",
-              "zh": ""
-            },
-            {
-              "en": "Number of molecules per unit volume",
-              "zh": ""
-            },
-            {
-              "en": "Mass of molecules",
-              "zh": ""
-            },
-            {
-              "en": "Number of moles of gas molecules",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "At constant temperature if the volume of an ideal gas is halved the pressure:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Doubles",
-              "zh": ""
-            },
-            {
-              "en": "Stays the same",
-              "zh": ""
-            },
-            {
-              "en": "Halves",
-              "zh": ""
-            },
-            {
-              "en": "Quarters",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "1C-1"
+          "topic": "1C-1",
+          "qid": "1C-q1"
         },
         {
           "title": "",
@@ -2461,7 +2893,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Pressure law",
+              "en": "the combined gas law",
               "zh": ""
             },
             {
@@ -2469,174 +2901,517 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Newton's law",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Charles' law (fixed mass, constant pressure): the volume \\(V\\) is related to temperature by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(V \\propto \\frac{1}{T}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(V \\propto \\frac{1}{p}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(V \\propto \\theta\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(V \\propto T\\)",
+              "en": "the pressure law",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "1C-1"
+          "topic": "1C-1",
+          "qid": "1C-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "The universal gas constant R has the same value for:",
+            "en": "A real gas behaves most like an ideal gas at",
             "zh": ""
           },
           "options": [
             {
-              "en": "Only Hydrogen",
+              "en": "high pressure and high temperature",
               "zh": ""
             },
             {
-              "en": "Only Helium",
+              "en": "low pressure and high temperature",
               "zh": ""
             },
             {
-              "en": "All ideal gases",
+              "en": "low pressure and low temperature",
               "zh": ""
             },
             {
-              "en": "Only gases at high pressure",
+              "en": "high pressure and low temperature",
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "1C-1"
+          "answer": 1,
+          "topic": "1C-1",
+          "qid": "1C-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "Pressure law (fixed mass, constant volume): the pressure \\(p\\) is related to temperature by:",
+            "en": "The universal gas constant \\(R\\) has the same value for",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(p \\propto \\frac{1}{T}\\)",
+              "en": "all ideal gases",
               "zh": ""
             },
             {
-              "en": "\\(p = V\\)",
+              "en": "hydrogen only",
               "zh": ""
             },
             {
-              "en": "\\(p \\not\\propto T\\)",
+              "en": "helium only",
               "zh": ""
             },
             {
-              "en": "\\(p \\propto T\\)",
+              "en": "gases at high pressure only",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1C-1",
+          "qid": "1C-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The graph of pressure \\(p\\) against \\(1/V\\) for an ideal gas at constant temperature is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a curve",
+              "zh": ""
+            },
+            {
+              "en": "a straight line through the origin",
+              "zh": ""
+            },
+            {
+              "en": "a horizontal line",
+              "zh": ""
+            },
+            {
+              "en": "a straight line with negative slope",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1C-1",
+          "qid": "1C-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A gas occupies \\(2\\ \\text{m}^3\\) at \\(1 \\times 10^{5}\\ \\text{Pa}\\). It is compressed to \\(0.5\\ \\text{m}^3\\) at constant temperature. Which expression gives the new pressure in Pa?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{0.5}{1 \\times 10^{5} \\times 2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(1 \\times 10^{5} \\times 2 \\times 0.5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(1 \\times 10^{5} \\times \\frac{0.5}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(1 \\times 10^{5} \\times \\frac{2}{0.5}\\)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "1C-1"
+          "topic": "1C-1",
+          "qid": "1C-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "The combined gas law \\(pV/T = \\text{constant}\\) is derived from:",
+            "en": "A gas occupies \\(1\\ \\text{m}^3\\) at 300 K and is heated to 600 K at constant pressure. Which expression gives the new volume in m³?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Only Charles' law",
+              "en": "\\(\\frac{1}{600 \\times 300}\\)",
               "zh": ""
             },
             {
-              "en": "All three Gas laws",
+              "en": "\\(600 \\times 300 \\times 1\\)",
               "zh": ""
             },
             {
-              "en": "Only Boyle's law",
+              "en": "\\(1 \\times \\frac{600}{300}\\)",
               "zh": ""
             },
             {
-              "en": "the ideal gas equation directly",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "An ideal gas at constant temperature expands to twice its original volume. Its pressure:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Doubles",
-              "zh": ""
-            },
-            {
-              "en": "Stays the same",
-              "zh": ""
-            },
-            {
-              "en": "Halves",
-              "zh": ""
-            },
-            {
-              "en": "Becomes zero",
+              "en": "\\(1 \\times \\frac{300}{600}\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "1C-1"
+          "topic": "1C-1",
+          "qid": "1C-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "The ideal gas equation for \\(n\\) moles at pressure \\(p\\), volume \\(V\\) and temperature \\(T\\) is:",
+            "en": "A gas at 100 kPa and 300 K is heated to 450 K at constant volume. Which expression gives the new pressure in kPa?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(pV = \\frac{nR}{T}\\)",
+              "en": "\\(100 \\times \\frac{300}{450}\\)",
               "zh": ""
             },
             {
-              "en": "\\(pV = nRT\\)",
+              "en": "\\(100 \\times 450 \\times 300\\)",
               "zh": ""
             },
             {
-              "en": "\\(VT = npR\\)",
+              "en": "\\(100 \\times \\frac{450}{300}\\)",
               "zh": ""
             },
             {
-              "en": "\\(pT = nRV\\)",
+              "en": "\\(\\frac{100}{450 \\times 300}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1C-1",
+          "qid": "1C-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A gas of 0.5 mol is at 300 K and \\(1 \\times 10^{5}\\ \\text{Pa}\\). Which expression gives its volume in m³? (\\(R = 8.3\\ \\text{J mol}^{-1}\\text{K}^{-1}\\))",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{0.5 \\times 8.3 \\times 300}{1 \\times 10^{5}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.5 \\times 8.3 \\times 300 \\times 1 \\times 10^{5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1 \\times 10^{5}}{0.5 \\times 8.3 \\times 300}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1 \\times 10^{5} \\times 0.5}{8.3 \\times 300}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1C-1",
+          "qid": "1C-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A fixed mass of gas is compressed to half its volume at constant temperature. Its pressure",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "quarters",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "stays the same",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1C-1",
+          "qid": "1C-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The absolute temperature of a gas is doubled at constant pressure. Its volume",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "1C-1"
+          "topic": "1C-1",
+          "qid": "1C-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The absolute temperature of a gas is doubled at constant volume. Its pressure",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1C-1",
+          "qid": "1C-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A fixed mass of gas expands to twice its volume at constant temperature. Its pressure",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "stays the same",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "becomes zero",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1C-1",
+          "qid": "1C-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Boyle's law applies when the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "temperature is constant",
+              "zh": ""
+            },
+            {
+              "en": "pressure is constant",
+              "zh": ""
+            },
+            {
+              "en": "volume is constant",
+              "zh": ""
+            },
+            {
+              "en": "mass is changing",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1C-1",
+          "qid": "1C-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Charles' law applies when the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "temperature is constant",
+              "zh": ""
+            },
+            {
+              "en": "volume is constant",
+              "zh": ""
+            },
+            {
+              "en": "pressure is constant",
+              "zh": ""
+            },
+            {
+              "en": "mass is changing",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1C-1",
+          "qid": "1C-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The pressure law applies when the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "temperature is constant",
+              "zh": ""
+            },
+            {
+              "en": "volume is constant",
+              "zh": ""
+            },
+            {
+              "en": "pressure is constant",
+              "zh": ""
+            },
+            {
+              "en": "mass is changing",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1C-1",
+          "qid": "1C-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For a fixed mass of ideal gas, the value of pV/T is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "proportional to the volume",
+              "zh": ""
+            },
+            {
+              "en": "constant",
+              "zh": ""
+            },
+            {
+              "en": "inversely proportional to n",
+              "zh": ""
+            },
+            {
+              "en": "equal to zero",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1C-1",
+          "qid": "1C-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A gas has pressure 2 × 10⁵ Pa and volume 3 × 10⁻³ m³. Which expression gives the value of pV in J?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{2 \\times 10^{5}}{3 \\times 10^{-3}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2 \\times 10^{5} \\times 3 \\times 10^{-3}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3 \\times 10^{-3}}{2 \\times 10^{5}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times 10^{5} \\times 3 \\times 10^{-3}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1C-1",
+          "qid": "1C-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A fixed mass of gas is at 300 K and 1 × 10⁵ Pa. It is heated to 400 K at constant volume. Which expression gives the new pressure in Pa?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(1 \\times 10^{5} \\times \\frac{300}{400}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{400}{1 \\times 10^{5} \\times 300}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(1 \\times 10^{5} \\times \\frac{400}{300}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(1 \\times 10^{5} \\times 300 \\times 400\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1C-1",
+          "qid": "1C-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The number of moles in a gas sample equals its mass divided by its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "volume",
+              "zh": ""
+            },
+            {
+              "en": "density",
+              "zh": ""
+            },
+            {
+              "en": "molar mass",
+              "zh": ""
+            },
+            {
+              "en": "Avogadro's number",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1C-1",
+          "qid": "1C-q20"
         }
       ]
     },
@@ -2696,336 +3471,128 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "For two different gases at the same temperature their molecules have:",
+            "en": "In the kinetic model, the collisions of gas molecules with the container walls are",
             "zh": ""
           },
           "options": [
             {
-              "en": "The same average kinetic energy",
+              "en": "perfectly elastic",
               "zh": ""
             },
             {
-              "en": "Different average kinetic energies",
+              "en": "perfectly inelastic",
               "zh": ""
             },
             {
-              "en": "The same average speed",
+              "en": "partially inelastic",
               "zh": ""
             },
             {
-              "en": "The same momentum",
+              "en": "completely random",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "1D-1"
+          "topic": "1D-1",
+          "qid": "1D-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "At the same temperature helium atoms move faster than oxygen molecules because:",
+            "en": "Kinetic theory explains gas pressure as being due to",
             "zh": ""
           },
           "options": [
             {
-              "en": "Helium atoms collide more often",
+              "en": "molecules vibrating in place",
               "zh": ""
             },
             {
-              "en": "Helium atoms have smaller mass",
+              "en": "molecules attracting the walls",
               "zh": ""
             },
             {
-              "en": "Helium gas has higher pressure",
+              "en": "molecules colliding with the walls",
               "zh": ""
             },
             {
-              "en": "Oxygen molecules are diatomic",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "At constant temperature when the volume of an ideal gas is halved the pressure doubles because:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Molecules move twice as fast",
-              "zh": ""
-            },
-            {
-              "en": "Each collision imparts twice as much force",
-              "zh": ""
-            },
-            {
-              "en": "The frequency of wall collisions doubles",
-              "zh": ""
-            },
-            {
-              "en": "Intermolecular forces increase",
+              "en": "the gas having a fixed volume",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "1D-1"
+          "topic": "1D-1",
+          "qid": "1D-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "At absolute zero the molecular motion of an ideal gas can be described as:",
+            "en": "In the kinetic model the volume of the gas molecules themselves is assumed to be",
             "zh": ""
           },
           "options": [
             {
-              "en": "Molecules still vibrate vigorously",
+              "en": "negligible compared with the container volume",
               "zh": ""
             },
             {
-              "en": "Molecules condense into a solid state",
+              "en": "the same as the volume in a liquid",
               "zh": ""
             },
             {
-              "en": "Molecules disintegrate into subatomic particles",
+              "en": "equal to the volume of the container",
               "zh": ""
             },
             {
-              "en": "Molecular kinetic energy approaches zero",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In the kinetic model of an ideal gas the collisions between gas molecules and the container walls are assumed to be:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Perfectly inelastic",
-              "zh": ""
-            },
-            {
-              "en": "Perfectly elastic",
-              "zh": ""
-            },
-            {
-              "en": "Partially inelastic",
-              "zh": ""
-            },
-            {
-              "en": "Completely random and non-uniform",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "According to kinetic theory increasing the temperature of a gas causes molecules to move:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "In a more orderly pattern",
-              "zh": ""
-            },
-            {
-              "en": "Faster on average",
-              "zh": ""
-            },
-            {
-              "en": "With unchanged speed",
-              "zh": ""
-            },
-            {
-              "en": "Slower on average",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The average kinetic energy of gas molecules depends only on:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The pressure of the gas",
-              "zh": ""
-            },
-            {
-              "en": "The volume of the gas",
-              "zh": ""
-            },
-            {
-              "en": "The temperature of the gas",
-              "zh": ""
-            },
-            {
-              "en": "The mass of the gas molecules",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which property is explained by the kinetic theory?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Gas pressure",
-              "zh": ""
-            },
-            {
-              "en": "Gas temperature",
-              "zh": ""
-            },
-            {
-              "en": "Gas volume",
-              "zh": ""
-            },
-            {
-              "en": "Gas mass",
+              "en": "exactly half the volume of the container",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "1D-1"
+          "topic": "1D-1",
+          "qid": "1D-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "The pressure \\(p\\) of an ideal gas is related to the root-mean-square speed \\(c_{\\text{rms}}\\) of its molecules by:",
+            "en": "In the kinetic model the intermolecular forces between gas molecules are assumed to be",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(p \\propto \\frac{1}{c_{\\text{rms}}^{2}}\\)",
+              "en": "negligible except during collisions",
               "zh": ""
             },
             {
-              "en": "\\(p \\propto c_{\\text{rms}}\\)",
+              "en": "strongly attractive at all separations",
               "zh": ""
             },
             {
-              "en": "\\(p \\propto c_{\\text{rms}}^{2}\\)",
+              "en": "strongly repulsive at all separations",
               "zh": ""
             },
             {
-              "en": "\\(p \\propto \\sqrt{c_{\\text{rms}}}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In the kinetic model of an ideal gas the volume of the individual gas molecules is assumed to be:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Equal to the container volume",
-              "zh": ""
-            },
-            {
-              "en": "Negligible compared to the container volume",
-              "zh": ""
-            },
-            {
-              "en": "Half the container volume",
-              "zh": ""
-            },
-            {
-              "en": "The same as for a liquid",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In the kinetic model of an ideal gas intermolecular forces between molecules are assumed to be:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Negligible except during collisions",
-              "zh": ""
-            },
-            {
-              "en": "Strongly attractive",
-              "zh": ""
-            },
-            {
-              "en": "Strongly repulsive",
-              "zh": ""
-            },
-            {
-              "en": "Always present even during collisions",
+              "en": "always present between the molecules",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "1D-1"
+          "topic": "1D-1",
+          "qid": "1D-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "The number of moles \\(n\\) of a substance containing \\(N\\) particles is related to the Avogadro constant \\(N_A\\) by:",
+            "en": "The average kinetic energy of gas molecules depends only on the",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(n = N + N_A\\)",
+              "en": "temperature",
               "zh": ""
             },
             {
-              "en": "\\(n = \\frac{N}{N_A}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(n = \\frac{N_A}{N}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(n = NN_A\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The average kinetic energy of the molecules of an ideal gas increases with its:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "pressure only",
+              "en": "volume",
               "zh": ""
             },
             {
@@ -3033,70 +3600,433 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "volume only",
-              "zh": ""
-            },
-            {
-              "en": "absolute temperature",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The root-mean-square speed \\(c_{\\text{rms}}\\) of gas molecules is related to the absolute temperature \\(T\\) by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(c_{\\text{rms}} \\propto \\sqrt{T}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(c_{\\text{rms}} \\propto T\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(c_{\\text{rms}} \\propto \\frac{1}{\\sqrt{T}}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(c_{\\text{rms}} \\propto T^2\\)",
+              "en": "pressure",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "1D-1"
+          "topic": "1D-1",
+          "qid": "1D-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "The number of moles \\(n\\) in a gas of mass \\(m\\) and molar mass \\(M\\) is given by:",
+            "en": "A gas sample contains \\(1.2 \\times 10^{24}\\) particles. Which expression gives the number of moles in mol? (\\(N_A = 6.0 \\times 10^{23}\\ \\text{mol}^{-1}\\))",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(n = \\frac{M}{m}\\)",
+              "en": "\\(1.2 \\times 10^{24} \\times 6.0 \\times 10^{23}\\)",
               "zh": ""
             },
             {
-              "en": "\\(n = m + M\\)",
+              "en": "\\(\\frac{1.2 \\times 10^{24}}{6.0 \\times 10^{23}}\\)",
               "zh": ""
             },
             {
-              "en": "\\(n = \\frac{m}{M}\\)",
+              "en": "\\(\\frac{1}{1.2 \\times 10^{24} \\times 6.0 \\times 10^{23}}\\)",
               "zh": ""
             },
             {
-              "en": "\\(n = mM\\)",
+              "en": "\\(\\frac{6.0 \\times 10^{23}}{1.2 \\times 10^{24}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1D-1",
+          "qid": "1D-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A gas sample has mass 8.8 g and molar mass \\(44\\ \\text{g mol}^{-1}\\). Which expression gives the number of moles in mol?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{44}{8.8}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(8.8 \\times 44\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{8.8 \\times 44}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{8.8}{44}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1D-1",
+          "qid": "1D-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A gas sample contains 2.0 mol. Which expression gives the number of molecules? (\\(N_A = 6.0 \\times 10^{23}\\ \\text{mol}^{-1}\\))",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{2.0}{6.0 \\times 10^{23}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2.0 \\times 6.0 \\times 10^{23}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.0 \\times 10^{23}}{2.0}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2.0 \\times 6.0 \\times 10^{23}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1D-1",
+          "qid": "1D-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A gas sample of mass 4.4 g contains \\(6.0 \\times 10^{22}\\) molecules. Which expression gives the mass of one molecule in g?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{4.4 \\times 6.0 \\times 10^{22}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.0 \\times 10^{22}}{4.4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{4.4}{6.0 \\times 10^{22}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(4.4 \\times 6.0 \\times 10^{22}\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "1D-1"
+          "topic": "1D-1",
+          "qid": "1D-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A gas contains \\(3.0 \\times 10^{22}\\) molecules, each of mass \\(5.0 \\times 10^{-26}\\) kg. Which expression gives the total mass in kg?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{5.0 \\times 10^{-26}}{3.0 \\times 10^{22}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{3.0 \\times 10^{22} \\times 5.0 \\times 10^{-26}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3.0 \\times 10^{22}}{5.0 \\times 10^{-26}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3.0 \\times 10^{22} \\times 5.0 \\times 10^{-26}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1D-1",
+          "qid": "1D-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The rms speed of the molecules of a gas is doubled at fixed volume. The pressure",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1D-1",
+          "qid": "1D-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The absolute temperature of a gas is quadrupled. The rms molecular speed",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1D-1",
+          "qid": "1D-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "At the same temperature, helium atoms move faster than oxygen molecules because helium atoms have",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "stronger bonds",
+              "zh": ""
+            },
+            {
+              "en": "more collisions",
+              "zh": ""
+            },
+            {
+              "en": "a smaller mass",
+              "zh": ""
+            },
+            {
+              "en": "a higher pressure",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1D-1",
+          "qid": "1D-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two different gases are at the same temperature. Their molecules have the same average",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "speed",
+              "zh": ""
+            },
+            {
+              "en": "mass",
+              "zh": ""
+            },
+            {
+              "en": "momentum",
+              "zh": ""
+            },
+            {
+              "en": "kinetic energy",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1D-1",
+          "qid": "1D-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The pressure of a fixed volume of gas in a sealed rigid container can be increased by",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "raising the temperature",
+              "zh": ""
+            },
+            {
+              "en": "waiting for the gas to settle",
+              "zh": ""
+            },
+            {
+              "en": "lowering the temperature",
+              "zh": ""
+            },
+            {
+              "en": "removing some gas",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1D-1",
+          "qid": "1D-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "At the same temperature, the rms speed of gas molecules is greater for a gas with a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "larger volume",
+              "zh": ""
+            },
+            {
+              "en": "larger molecular mass",
+              "zh": ""
+            },
+            {
+              "en": "smaller molecular mass",
+              "zh": ""
+            },
+            {
+              "en": "higher pressure",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1D-1",
+          "qid": "1D-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The pressure of a fixed volume of gas rises when its temperature rises because the molecules",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "hit the walls less often",
+              "zh": ""
+            },
+            {
+              "en": "hit the walls more often and harder",
+              "zh": ""
+            },
+            {
+              "en": "become heavier",
+              "zh": ""
+            },
+            {
+              "en": "become larger",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1D-1",
+          "qid": "1D-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A gas sample contains 3.0 × 10²³ molecules. Which expression gives the number of moles? (Nₐ = 6.0 × 10²³ mol⁻¹)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(3.0 \\times 10^{23} \\times 6.0 \\times 10^{23}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3.0 \\times 10^{23} \\div 6.0 \\times 10^{23}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.0 \\times 10^{23}}{3.0 \\times 10^{23}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{3.0 \\times 10^{23} \\times 6.0 \\times 10^{23}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1D-1",
+          "qid": "1D-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An ideal gas has pressure p and volume V at absolute temperature T. Which expression gives pV in terms of T?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{nR}{T}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(nRT\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(nR + T\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{RT}{n}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1D-1",
+          "qid": "1D-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A fixed mass of gas is heated at constant volume. The average speed of its molecules",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "stays the same",
+              "zh": ""
+            },
+            {
+              "en": "decreases",
+              "zh": ""
+            },
+            {
+              "en": "increases",
+              "zh": ""
+            },
+            {
+              "en": "becomes zero",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1D-1",
+          "qid": "1D-q20"
         }
       ]
     },
@@ -3156,407 +4086,562 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "On a velocity-time graph the gradient represents:",
+            "en": "Average speed is defined as",
             "zh": ""
           },
           "options": [
             {
-              "en": "Displacement",
+              "en": "final velocity minus initial velocity",
               "zh": ""
             },
             {
-              "en": "Impulse",
+              "en": "total displacement divided by total time",
               "zh": ""
             },
             {
-              "en": "Velocity",
+              "en": "total distance divided by total time",
               "zh": ""
             },
             {
-              "en": "Acceleration",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The area under a velocity-time graph represents:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Acceleration",
-              "zh": ""
-            },
-            {
-              "en": "Force",
-              "zh": ""
-            },
-            {
-              "en": "Displacement",
-              "zh": ""
-            },
-            {
-              "en": "Work done",
+              "en": "change in velocity divided by time",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "2A-1"
+          "topic": "2A-1",
+          "qid": "2A-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Speed is a scalar quantity because it has:",
+            "en": "The acceleration of a free-falling object near the Earth's surface, neglecting air resistance, is approximately",
             "zh": ""
           },
           "options": [
             {
-              "en": "Magnitude only",
+              "en": "\\(19.6\\ \\text{m s}^{-2}\\)",
               "zh": ""
             },
             {
-              "en": "Magnitude and direction",
+              "en": "\\(0\\ \\text{m s}^{-2}\\)",
               "zh": ""
             },
             {
-              "en": "Direction only",
+              "en": "\\(9.81\\ \\text{m s}^{-2}\\)",
               "zh": ""
             },
             {
-              "en": "No numerical value",
+              "en": "\\(5\\ \\text{m s}^{-2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2A-1",
+          "qid": "2A-q2"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which of the following is a scalar quantity?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "displacement",
+              "zh": ""
+            },
+            {
+              "en": "distance",
+              "zh": ""
+            },
+            {
+              "en": "velocity",
+              "zh": ""
+            },
+            {
+              "en": "acceleration",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2A-1",
+          "qid": "2A-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The slope of a displacement-time graph gives the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "velocity",
+              "zh": ""
+            },
+            {
+              "en": "force",
+              "zh": ""
+            },
+            {
+              "en": "acceleration",
+              "zh": ""
+            },
+            {
+              "en": "distance travelled",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "2A-1"
+          "topic": "2A-1",
+          "qid": "2A-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "Velocity is a vector quantity because it has:",
+            "en": "The area under a velocity-time graph gives the",
             "zh": ""
           },
           "options": [
             {
-              "en": "Magnitude only",
+              "en": "force",
               "zh": ""
             },
             {
-              "en": "Both magnitude and direction",
+              "en": "acceleration",
               "zh": ""
             },
             {
-              "en": "Neither magnitude nor direction",
+              "en": "displacement",
               "zh": ""
             },
             {
-              "en": "No direction",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The acceleration of a free-falling object near Earth's surface neglecting air resistance is approximately:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(0\\text{ m s}^{-2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(5\\text{ m s}^{-2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(9.81\\text{ m s}^{-2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(19.6\\text{ m s}^{-2}\\)",
+              "en": "average speed",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "2A-1"
+          "topic": "2A-1",
+          "qid": "2A-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "On an acceleration-time graph a horizontal line above the time axis indicates:",
+            "en": "A car travels 120 m in 8 s. Which expression gives its average speed in m/s?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Zero acceleration",
+              "en": "\\(\\frac{8}{120}\\)",
               "zh": ""
             },
             {
-              "en": "Constant negative acceleration",
+              "en": "\\(120 \\times 8\\)",
               "zh": ""
             },
             {
-              "en": "Increasing acceleration",
+              "en": "\\(\\frac{1}{120 \\times 8}\\)",
               "zh": ""
             },
             {
-              "en": "Constant positive acceleration",
+              "en": "\\(\\frac{120}{8}\\)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "2A-1"
+          "topic": "2A-1",
+          "qid": "2A-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "The gradient of a displacement-time graph gives:",
+            "en": "A car travels 150 m north and then 50 m south in 20 s. Which expression gives its average speed in m/s?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Acceleration",
+              "en": "\\(\\frac{150 + 50}{20}\\)",
               "zh": ""
             },
             {
-              "en": "Velocity",
+              "en": "\\(\\frac{150 - 50}{20}\\)",
               "zh": ""
             },
             {
-              "en": "Displacement",
+              "en": "\\(\\frac{20}{150 + 50}\\)",
               "zh": ""
             },
             {
-              "en": "Time",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In a vacuum two objects of different masses dropped from the same height:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The heavier one lands first",
-              "zh": ""
-            },
-            {
-              "en": "The lighter one lands first",
-              "zh": ""
-            },
-            {
-              "en": "Both land at the same time",
-              "zh": ""
-            },
-            {
-              "en": "Mass has no effect but air resistance does",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Average speed is defined as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Total displacement divided by total time",
-              "zh": ""
-            },
-            {
-              "en": "Total distance divided by total time",
-              "zh": ""
-            },
-            {
-              "en": "Change in velocity divided by time",
-              "zh": ""
-            },
-            {
-              "en": "Final velocity minus initial velocity",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Instantaneous speed is defined as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Speed at a particular instant in time",
-              "zh": ""
-            },
-            {
-              "en": "Total distance divided by total time",
-              "zh": ""
-            },
-            {
-              "en": "Change in speed divided by time",
-              "zh": ""
-            },
-            {
-              "en": "Average speed over a long time interval",
+              "en": "\\(150 + 50\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "2A-1"
+          "topic": "2A-1",
+          "qid": "2A-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "The stopping distance of a car is the sum of:",
+            "en": "An object accelerates from rest to 20 m/s in 4 s. Which expression gives its acceleration in m s⁻²?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Reaction time and speed",
+              "en": "\\(\\frac{1}{20 \\times 4}\\)",
               "zh": ""
             },
             {
-              "en": "Thinking distance and braking distance",
+              "en": "\\(\\frac{20}{4}\\)",
               "zh": ""
             },
             {
-              "en": "Acceleration and deceleration",
+              "en": "\\(\\frac{4}{20}\\)",
               "zh": ""
             },
             {
-              "en": "Speed and velocity",
+              "en": "\\(20 \\times 4\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "2A-1"
+          "topic": "2A-1",
+          "qid": "2A-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A curved line with increasing gradient on a displacement-time graph indicates:",
+            "en": "A ball is dropped from rest and falls for 3 s (\\(g = 9.81\\ \\text{m s}^{-2}\\)). Which expression gives its speed just before landing in m/s?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Object is at rest",
+              "en": "\\(\\frac{3}{9.81}\\)",
               "zh": ""
             },
             {
-              "en": "Constant velocity",
+              "en": "\\(9.81 \\times 3\\)",
               "zh": ""
             },
             {
-              "en": "Decreasing velocity (deceleration)",
+              "en": "\\(\\frac{1}{9.81 \\times 3}\\)",
               "zh": ""
             },
             {
-              "en": "Increasing velocity (acceleration)",
+              "en": "\\(\\frac{9.81}{3}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2A-1",
+          "qid": "2A-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A car slows from 30 m/s to 10 m/s in 5 s. Which expression gives its deceleration in m s⁻²?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{30 + 10}{5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{5}{30 - 10}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{30 - 10}{5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\((30 - 10) \\times 5\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2A-1",
+          "qid": "2A-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "From rest under constant acceleration, the time of travel is doubled. The final speed",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "2A-1"
+          "topic": "2A-1",
+          "qid": "2A-q11"
         },
         {
           "title": "",
           "q": {
-            "en": "For motion with constant acceleration \\(a\\), the final velocity \\(v\\) after time \\(t\\), starting from initial velocity \\(u\\), is given by:",
+            "en": "From rest under constant acceleration, the time of travel is doubled. The displacement",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(v = u - at\\)",
+              "en": "becomes four times",
               "zh": ""
             },
             {
-              "en": "\\(v = ut + \\frac{1}{2}at^2\\)",
+              "en": "halves",
               "zh": ""
             },
             {
-              "en": "\\(v = u + at\\)",
+              "en": "is unchanged",
               "zh": ""
             },
             {
-              "en": "\\(v = u + \\frac{1}{2}at^2\\)",
+              "en": "doubles",
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "2A-1"
+          "answer": 0,
+          "topic": "2A-1",
+          "qid": "2A-q12"
         },
         {
           "title": "",
           "q": {
-            "en": "Starting from rest with constant acceleration \\(a\\), the displacement \\(s\\) after time \\(t\\) is given by:",
+            "en": "A car's speed doubles while its deceleration stays the same. Its braking distance",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(s = at^2\\)",
+              "en": "doubles",
               "zh": ""
             },
             {
-              "en": "\\(s = at\\)",
+              "en": "becomes four times",
               "zh": ""
             },
             {
-              "en": "\\(s = \\frac{1}{2}at^2\\)",
+              "en": "halves",
               "zh": ""
             },
             {
-              "en": "\\(s = \\frac{1}{2}at\\)",
+              "en": "is unchanged",
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "2A-1"
+          "answer": 1,
+          "topic": "2A-1",
+          "qid": "2A-q13"
         },
         {
           "title": "",
           "q": {
-            "en": "For constant deceleration, the braking distance \\(s\\) when braking to rest from speed \\(v\\) is related to \\(v\\) by:",
+            "en": "A body moves with constant velocity. Which quantity is zero?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(s \\propto \\frac{1}{v}\\)",
+              "en": "displacement",
               "zh": ""
             },
             {
-              "en": "\\(s \\propto \\sqrt{v}\\)",
+              "en": "momentum",
               "zh": ""
             },
             {
-              "en": "\\(s \\propto v^2\\)",
+              "en": "acceleration",
               "zh": ""
             },
             {
-              "en": "\\(s \\propto v\\)",
+              "en": "speed",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "2A-1"
+          "topic": "2A-1",
+          "qid": "2A-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Compared with the magnitude of its displacement, the distance travelled by a moving body is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "always equal",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "always smaller",
+              "zh": ""
+            },
+            {
+              "en": "always greater than or equal",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2A-1",
+          "qid": "2A-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which of the following is a vector quantity?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "displacement",
+              "zh": ""
+            },
+            {
+              "en": "distance",
+              "zh": ""
+            },
+            {
+              "en": "speed",
+              "zh": ""
+            },
+            {
+              "en": "mass",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2A-1",
+          "qid": "2A-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The gradient of a velocity-time graph gives the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "displacement",
+              "zh": ""
+            },
+            {
+              "en": "force",
+              "zh": ""
+            },
+            {
+              "en": "distance travelled",
+              "zh": ""
+            },
+            {
+              "en": "acceleration",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2A-1",
+          "qid": "2A-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A body moves at constant speed but keeps changing direction. Its velocity",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is constant",
+              "zh": ""
+            },
+            {
+              "en": "changes",
+              "zh": ""
+            },
+            {
+              "en": "is zero",
+              "zh": ""
+            },
+            {
+              "en": "is a scalar",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2A-1",
+          "qid": "2A-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A car travels a total distance of 300 m in 15 s. Which expression gives its average speed in m/s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(300 \\times 15\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{300 \\times 15}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(15 \\div 300\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(300 \\div 15\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2A-1",
+          "qid": "2A-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An object moves in a straight line at constant velocity. Which quantity is definitely zero?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "acceleration",
+              "zh": ""
+            },
+            {
+              "en": "displacement",
+              "zh": ""
+            },
+            {
+              "en": "speed",
+              "zh": ""
+            },
+            {
+              "en": "momentum",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2A-1",
+          "qid": "2A-q20"
         }
       ]
     },
@@ -3616,716 +4701,598 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "When an object moves at constant velocity the net force acting on it is:",
+            "en": "A body moves with constant velocity. The resultant force acting on it is",
             "zh": ""
           },
           "options": [
             {
-              "en": "Greater than friction",
+              "en": "less than friction",
               "zh": ""
             },
             {
-              "en": "Equal to its weight",
+              "en": "zero",
               "zh": ""
             },
             {
-              "en": "Equal to zero",
+              "en": "greater than friction",
               "zh": ""
             },
             {
-              "en": "Less than friction",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "What is the reaction force to the Earth pulling down on a book resting on a table?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The book pulling up on the Earth",
-              "zh": ""
-            },
-            {
-              "en": "The book pushing down on the table",
-              "zh": ""
-            },
-            {
-              "en": "The Earth pushing up on the table",
-              "zh": ""
-            },
-            {
-              "en": "The table pushing up on the book",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When does a person feel heavier on a scale?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Moving upward at constant velocity",
-              "zh": ""
-            },
-            {
-              "en": "Moving upward and decelerating",
-              "zh": ""
-            },
-            {
-              "en": "Moving upward and accelerating",
-              "zh": ""
-            },
-            {
-              "en": "Moving downward at constant speed",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The direction of friction on a person's shoes when running forward without slipping is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Vertically upward",
-              "zh": ""
-            },
-            {
-              "en": "Backward",
-              "zh": ""
-            },
-            {
-              "en": "Forward",
-              "zh": ""
-            },
-            {
-              "en": "Downward",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A vehicle stopping with constant deceleration: the stopping time \\(t\\) is related to the initial speed \\(v_{0}\\) by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(t \\propto \\sqrt{v_{0}}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(t \\propto v_{0}^{2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(t \\propto v_{0}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(t \\not\\propto v_{0}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why is a door handle placed far from the hinges?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "To reduce friction at the hinges",
-              "zh": ""
-            },
-            {
-              "en": "To increase the force needed",
-              "zh": ""
-            },
-            {
-              "en": "To keep the center of gravity near the hinges",
-              "zh": ""
-            },
-            {
-              "en": "To maximize the moment arm and minimize the required force",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "For a rigid body in static equilibrium the sum of moments about any point must be:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Equal to the total weight",
-              "zh": ""
-            },
-            {
-              "en": "Equal to the total upward force",
-              "zh": ""
-            },
-            {
-              "en": "Zero",
-              "zh": ""
-            },
-            {
-              "en": "Equal to the total downward force",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why does a lower center of gravity increase a vehicle's stability?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "It reduces the total mass",
-              "zh": ""
-            },
-            {
-              "en": "It eliminates the normal reaction force",
-              "zh": ""
-            },
-            {
-              "en": "It increases the normal force on the top",
-              "zh": ""
-            },
-            {
-              "en": "It allows a greater tilt before the center of gravity moves outside the wheelbase",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Newton's first law states that an object remains at rest or in uniform motion unless:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "It is very massive",
-              "zh": ""
-            },
-            {
-              "en": "A net external force acts on it",
-              "zh": ""
-            },
-            {
-              "en": "Friction is present",
-              "zh": ""
-            },
-            {
-              "en": "Gravity is acting on it",
+              "en": "equal to its weight",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "2B-1"
+          "topic": "2B-1",
+          "qid": "2B-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Newton's second law can be expressed as:",
+            "en": "When a constant resultant force acts on a body, its acceleration is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(F = mv\\)",
+              "en": "independent of its mass",
               "zh": ""
             },
             {
-              "en": "\\(F = m/v\\)",
+              "en": "inversely proportional to its mass",
               "zh": ""
             },
             {
-              "en": "\\(F = ma\\)",
+              "en": "proportional to its velocity",
               "zh": ""
             },
             {
-              "en": "\\(F = mg\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Mass and weight differ in that:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Weight is measured in kg and mass in N",
-              "zh": ""
-            },
-            {
-              "en": "Mass is a force and weight is not",
-              "zh": ""
-            },
-            {
-              "en": "Mass varies with location but weight does not",
-              "zh": ""
-            },
-            {
-              "en": "Weight depends on gravity but mass does not",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Action and reaction forces in Newton's third law:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Always act on the same object",
-              "zh": ""
-            },
-            {
-              "en": "Always have the same direction",
-              "zh": ""
-            },
-            {
-              "en": "Are always of different magnitudes",
-              "zh": ""
-            },
-            {
-              "en": "Always act on different objects",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The moment of a force about a pivot is defined as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Force times distance from pivot",
-              "zh": ""
-            },
-            {
-              "en": "Force times perpendicular distance from pivot",
-              "zh": ""
-            },
-            {
-              "en": "Force divided by distance from pivot",
-              "zh": ""
-            },
-            {
-              "en": "Weight times lever arm",
+              "en": "directly proportional to its mass",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "2B-2"
+          "topic": "2B-1",
+          "qid": "2B-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "Inertia is the tendency of an object to:",
+            "en": "Newton's third law states that action and reaction forces are",
             "zh": ""
           },
           "options": [
             {
-              "en": "Accelerate without any force",
+              "en": "zero in a closed system",
               "zh": ""
             },
             {
-              "en": "Change its state of motion easily",
+              "en": "equal in magnitude and opposite in direction",
               "zh": ""
             },
             {
-              "en": "Always move at constant speed",
+              "en": "equal in magnitude and in the same direction",
               "zh": ""
             },
             {
-              "en": "Resist any change in its state of motion",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A couple is defined as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Two equal forces acting in the same direction",
-              "zh": ""
-            },
-            {
-              "en": "A single force and a pivot",
-              "zh": ""
-            },
-            {
-              "en": "Two equal parallel forces acting in opposite directions",
-              "zh": ""
-            },
-            {
-              "en": "Two unequal forces acting at different points",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The center of gravity of a uniform regular object is at its:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Surface",
-              "zh": ""
-            },
-            {
-              "en": "Geometric center",
-              "zh": ""
-            },
-            {
-              "en": "Bottom edge",
-              "zh": ""
-            },
-            {
-              "en": "Top surface",
+              "en": "unequal and opposite",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "2B-2"
+          "topic": "2B-1",
+          "qid": "2B-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "The normal reaction force from a surface acts:",
+            "en": "The inertia of a body depends on its",
             "zh": ""
           },
           "options": [
             {
-              "en": "Parallel to the surface",
+              "en": "mass",
               "zh": ""
             },
             {
-              "en": "In the direction of motion",
+              "en": "velocity",
               "zh": ""
             },
             {
-              "en": "Perpendicular to the surface",
+              "en": "shape",
               "zh": ""
             },
             {
-              "en": "In the direction of weight",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Friction is a force that:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Always opposes motion or the tendency of motion",
-              "zh": ""
-            },
-            {
-              "en": "Acts only on stationary objects",
-              "zh": ""
-            },
-            {
-              "en": "Always aids motion",
-              "zh": ""
-            },
-            {
-              "en": "Is independent of the nature of the surfaces",
+              "en": "weight",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "2B-1"
+          "topic": "2B-1",
+          "qid": "2B-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "The net force \\(F\\) on an object is related to its mass \\(m\\) and acceleration \\(a\\) by:",
+            "en": "The newton is the SI unit of",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(F = \\frac{a}{m}\\)",
+              "en": "power",
               "zh": ""
             },
             {
-              "en": "\\(F = \\frac{m}{a}\\)",
+              "en": "mass",
               "zh": ""
             },
             {
-              "en": "\\(F = ma^2\\)",
+              "en": "energy",
               "zh": ""
             },
             {
-              "en": "\\(F = ma\\)",
+              "en": "force",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "2B-1"
+          "topic": "2B-1",
+          "qid": "2B-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "The weight \\(W\\) of an object is related to its mass \\(m\\) and the gravitational field strength \\(g\\) by:",
+            "en": "A resultant force of 20 N acts on a 4 kg mass. Which expression gives the acceleration in m s⁻²?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(W = mg^2\\)",
+              "en": "\\(\\frac{4}{20}\\)",
               "zh": ""
             },
             {
-              "en": "\\(W = \\frac{m}{g}\\)",
+              "en": "\\(20 \\times 4\\)",
               "zh": ""
             },
             {
-              "en": "\\(W = \\frac{g}{m}\\)",
+              "en": "\\(\\frac{20}{4}\\)",
               "zh": ""
             },
             {
-              "en": "\\(W = mg\\)",
+              "en": "\\(\\frac{1}{20 \\times 4}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2B-1",
+          "qid": "2B-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 5 kg mass accelerates at \\(3\\ \\text{m s}^{-2}\\). Which expression gives the resultant force in N?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{5 \\times 3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3}{5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{5}{3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(5 \\times 3\\)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "2B-1"
+          "topic": "2B-1",
+          "qid": "2B-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "The moment of a force about a pivot is given by:",
+            "en": "A 1200 kg car decelerates at \\(2\\ \\text{m s}^{-2}\\). Which expression gives the resultant force on it in N?",
             "zh": ""
           },
           "options": [
             {
-              "en": "force \\(\\times\\) distance squared",
+              "en": "\\(\\frac{2}{1200}\\)",
               "zh": ""
             },
             {
-              "en": "force \\(\\div\\) perpendicular distance",
+              "en": "\\(\\frac{1}{1200 \\times 2}\\)",
               "zh": ""
             },
             {
-              "en": "force \\(\\times\\) perpendicular distance from the pivot",
+              "en": "\\(1200 \\times 2\\)",
               "zh": ""
             },
             {
-              "en": "perpendicular distance \\(\\div\\) force",
+              "en": "\\(\\frac{1200}{2}\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "2B-2"
+          "topic": "2B-1",
+          "qid": "2B-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "When a constant net force acts on a body, its acceleration:",
+            "en": "A resultant force of 30 N gives a body an acceleration of \\(6\\ \\text{m s}^{-2}\\). Which expression gives its mass in kg?",
             "zh": ""
           },
           "options": [
             {
-              "en": "depends only on its velocity",
+              "en": "\\(30 \\times 6\\)",
               "zh": ""
             },
             {
-              "en": "is independent of its mass",
+              "en": "\\(\\frac{6}{30}\\)",
               "zh": ""
             },
             {
-              "en": "is inversely proportional to its mass",
+              "en": "\\(\\frac{1}{30 \\times 6}\\)",
               "zh": ""
             },
             {
-              "en": "is directly proportional to its mass",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "For an object in equilibrium under the action of moments, the principle of moments states:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "moments are always equal to forces",
-              "zh": ""
-            },
-            {
-              "en": "the sum of all forces is always zero",
-              "zh": ""
-            },
-            {
-              "en": "the sum of clockwise moments equals the sum of anticlockwise moments",
-              "zh": ""
-            },
-            {
-              "en": "the larger force always produces the larger moment",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The moment of a force about a pivot is calculated from the force and",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "the mass of the object",
-              "zh": ""
-            },
-            {
-              "en": "the length of the whole object",
-              "zh": ""
-            },
-            {
-              "en": "the speed of the object",
-              "zh": ""
-            },
-            {
-              "en": "the perpendicular distance from the pivot",
+              "en": "\\(\\frac{30}{6}\\)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "2B-2"
+          "topic": "2B-1",
+          "qid": "2B-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A spanner with a longer handle makes it easier to loosen a tight nut because it",
+            "en": "A 2 kg object changes its velocity by 6 m/s in 3 s. Which expression gives the resultant force on it in N?",
             "zh": ""
           },
           "options": [
             {
-              "en": "increases the perpendicular distance of the force",
+              "en": "\\(\\frac{2 \\times 6}{3}\\)",
               "zh": ""
             },
             {
-              "en": "increases the applied force",
+              "en": "\\(\\frac{2 \\times 3}{6}\\)",
               "zh": ""
             },
             {
-              "en": "reduces the weight of the spanner",
+              "en": "\\(\\frac{6}{2 \\times 3}\\)",
               "zh": ""
             },
             {
-              "en": "increases the friction on the nut",
+              "en": "\\(2 \\times 6 \\times 3\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "2B-2"
+          "topic": "2B-1",
+          "qid": "2B-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "A see-saw is balanced when the moments about its pivot are",
+            "en": "For a fixed resultant force, if the mass is doubled the acceleration",
             "zh": ""
           },
           "options": [
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2B-1",
+          "qid": "2B-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For a fixed mass, if the resultant force doubles the acceleration",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2B-1",
+          "qid": "2B-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A book rests on a table. The reaction to the weight of the book is the force",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the book exerts on the Earth",
+              "zh": ""
+            },
+            {
+              "en": "the Earth exerts on the table",
+              "zh": ""
+            },
+            {
+              "en": "the table exerts on the book",
+              "zh": ""
+            },
+            {
+              "en": "the book exerts on the table",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2B-1",
+          "qid": "2B-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Mass and weight are different because weight",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is measured in kilograms",
+              "zh": ""
+            },
+            {
+              "en": "is a scalar quantity",
+              "zh": ""
+            },
+            {
+              "en": "depends on the gravitational field strength",
+              "zh": ""
+            },
+            {
+              "en": "is the same everywhere in the universe",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2B-1",
+          "qid": "2B-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The mass of a body is a measure of its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "weight",
+              "zh": ""
+            },
+            {
+              "en": "acceleration",
+              "zh": ""
+            },
+            {
+              "en": "inertia",
+              "zh": ""
+            },
+            {
+              "en": "force",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2B-1",
+          "qid": "2B-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For every action there is an equal and opposite reaction. These two forces act",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "on the same body",
+              "zh": ""
+            },
+            {
+              "en": "only when the body is at rest",
+              "zh": ""
+            },
             {
               "en": "in the same direction",
               "zh": ""
             },
             {
-              "en": "equal in opposite directions",
-              "zh": ""
-            },
-            {
-              "en": "both zero",
-              "zh": ""
-            },
-            {
-              "en": "unequal but opposite",
+              "en": "on different bodies",
               "zh": ""
             }
           ],
-          "answer": 1,
-          "topic": "2B-2"
+          "answer": 3,
+          "topic": "2B-1",
+          "qid": "2B-q16"
         },
         {
           "title": "",
           "q": {
-            "en": "Which unit is used to measure the moment of a force?",
+            "en": "A resultant force of 12 N acts on a 3 kg mass. Which expression gives the acceleration in m/s²?",
             "zh": ""
           },
           "options": [
             {
+              "en": "\\(12 \\times 3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{12 \\times 3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3 \\div 12\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(12 \\div 3\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2B-1",
+          "qid": "2B-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which of the following is the SI unit of force?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "newton",
+              "zh": ""
+            },
+            {
               "en": "joule",
               "zh": ""
             },
+            {
+              "en": "watt",
+              "zh": ""
+            },
+            {
+              "en": "pascal",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2B-1",
+          "qid": "2B-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The weight of a body equals its mass multiplied by the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "speed",
+              "zh": ""
+            },
+            {
+              "en": "density",
+              "zh": ""
+            },
+            {
+              "en": "gravitational field strength",
+              "zh": ""
+            },
+            {
+              "en": "volume",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2B-1",
+          "qid": "2B-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 2 kg mass and a 5 kg mass are each acted on by the same resultant force. The acceleration of the 2 kg mass is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the same as that of the 5 kg mass",
+              "zh": ""
+            },
+            {
+              "en": "2.5 times that of the 5 kg mass",
+              "zh": ""
+            },
+            {
+              "en": "0.4 times that of the 5 kg mass",
+              "zh": ""
+            },
+            {
+              "en": "5 times that of the 5 kg mass",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2B-1",
+          "qid": "2B-q20"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The moment of a force measures its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "energy of motion",
+              "zh": ""
+            },
+            {
+              "en": "rate of doing work",
+              "zh": ""
+            },
+            {
+              "en": "change of momentum",
+              "zh": ""
+            },
+            {
+              "en": "turning effect about a pivot",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2B-2",
+          "qid": "2B-q21"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The SI unit of the moment of a force is the",
+            "zh": ""
+          },
+          "options": [
             {
               "en": "watt",
               "zh": ""
@@ -4337,91 +5304,519 @@ window.PBA_THEME = {
             {
               "en": "pascal",
               "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "To open a door with the least effort, the force should be applied",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "near the hinges",
-              "zh": ""
             },
             {
-              "en": "at the middle of the door",
-              "zh": ""
-            },
-            {
-              "en": "along the top edge of the door",
-              "zh": ""
-            },
-            {
-              "en": "far from the hinges",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A uniform metre rule balances at its centre because its weight acts through its",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "centre of gravity",
-              "zh": ""
-            },
-            {
-              "en": "end",
-              "zh": ""
-            },
-            {
-              "en": "edge",
-              "zh": ""
-            },
-            {
-              "en": "upper surface",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When a body is in equilibrium, the sum of the clockwise moments about any point",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "exceeds the anticlockwise moments",
-              "zh": ""
-            },
-            {
-              "en": "equals the sum of the anticlockwise moments",
-              "zh": ""
-            },
-            {
-              "en": "is less than the anticlockwise moments",
-              "zh": ""
-            },
-            {
-              "en": "is always zero",
+              "en": "joule",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "2B-2"
+          "topic": "2B-2",
+          "qid": "2B-q22"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The moment of a force about a pivot is calculated from the force and the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "length of the whole object",
+              "zh": ""
+            },
+            {
+              "en": "speed of the object",
+              "zh": ""
+            },
+            {
+              "en": "perpendicular distance from the pivot",
+              "zh": ""
+            },
+            {
+              "en": "mass of the object",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2B-2",
+          "qid": "2B-q23"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For a body in equilibrium, the sum of the clockwise moments about any pivot equals the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "sum of the anticlockwise moments",
+              "zh": ""
+            },
+            {
+              "en": "net force on the body",
+              "zh": ""
+            },
+            {
+              "en": "kinetic energy of the body",
+              "zh": ""
+            },
+            {
+              "en": "total weight of the body",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2B-2",
+          "qid": "2B-q24"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The centre of gravity of a uniform metre rule is at its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "100 cm end",
+              "zh": ""
+            },
+            {
+              "en": "50 cm mark",
+              "zh": ""
+            },
+            {
+              "en": "0 cm end",
+              "zh": ""
+            },
+            {
+              "en": "25 cm mark",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2B-2",
+          "qid": "2B-q25"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A force of 20 N acts at right angles to a spanner 0.3 m from the nut. Which expression gives the moment in N m?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{20 \\times 0.3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(20 \\times 0.3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{20}{0.3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.3}{20}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2B-2",
+          "qid": "2B-q26"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A uniform metre rule is balanced with a 4 N weight 30 cm from the pivot. Which expression gives the moment of this weight in N m?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(4 \\times 0.3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(4 \\times 30\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.3}{4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{4}{0.3}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2B-2",
+          "qid": "2B-q27"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 6 N weight 0.25 m from a pivot balances a 3 N weight on the other side at distance \\(d\\). Which expression gives \\(d\\) in m?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{3 \\times 0.25}{6}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(6 \\times 0.25 \\times 3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6 \\times 0.25}{3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6}{3 \\times 0.25}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2B-2",
+          "qid": "2B-q28"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A lever has an effort of 50 N at 0.6 m from the pivot and a load at 20 cm from the pivot. Which expression gives the load in N?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{50 \\times 0.6}{0.2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{50 \\times 0.6}{20}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{50 \\times 0.2}{0.6}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{50}{0.6 \\times 0.2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2B-2",
+          "qid": "2B-q29"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two workers push a bar with equal forces \\(F\\) at perpendicular distances \\(d_1\\) and \\(d_2\\) on the same side of a pivot. Which expression gives the total moment in N m?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{F}{d_1 d_2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(F(d_1 - d_2)\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(F(d_1 + d_2)\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(F d_1 d_2\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2B-2",
+          "qid": "2B-q30"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For a fixed force, if its perpendicular distance from the pivot is increased the moment",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "becomes zero",
+              "zh": ""
+            },
+            {
+              "en": "decreases",
+              "zh": ""
+            },
+            {
+              "en": "increases",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2B-2",
+          "qid": "2B-q31"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A body is in rotational equilibrium. The resultant moment on it is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "equal to its weight",
+              "zh": ""
+            },
+            {
+              "en": "clockwise only",
+              "zh": ""
+            },
+            {
+              "en": "maximum",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2B-2",
+          "qid": "2B-q32"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "On a balanced see-saw, moving a fixed load further from the pivot means the effort needed",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes zero",
+              "zh": ""
+            },
+            {
+              "en": "stays the same",
+              "zh": ""
+            },
+            {
+              "en": "decreases",
+              "zh": ""
+            },
+            {
+              "en": "increases",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2B-2",
+          "qid": "2B-q33"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The weight of a body may be taken to act at a single point called its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "pivot",
+              "zh": ""
+            },
+            {
+              "en": "fulcrum of mass",
+              "zh": ""
+            },
+            {
+              "en": "centre of pressure",
+              "zh": ""
+            },
+            {
+              "en": "centre of gravity",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2B-2",
+          "qid": "2B-q34"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A uniform metre rule is pivoted at its centre. A weight is hung at the 20 cm mark. To balance it, an equal weight must be hung at the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "80 cm mark",
+              "zh": ""
+            },
+            {
+              "en": "50 cm mark",
+              "zh": ""
+            },
+            {
+              "en": "20 cm mark",
+              "zh": ""
+            },
+            {
+              "en": "100 cm mark",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2B-2",
+          "qid": "2B-q35"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A body is in equilibrium when both the resultant force and the resultant moment are",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "maximum",
+              "zh": ""
+            },
+            {
+              "en": "equal to its weight",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "in the same direction",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2B-2",
+          "qid": "2B-q36"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The moment of a force is measured in",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "joule",
+              "zh": ""
+            },
+            {
+              "en": "newton metre",
+              "zh": ""
+            },
+            {
+              "en": "newton",
+              "zh": ""
+            },
+            {
+              "en": "watt",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2B-2",
+          "qid": "2B-q37"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A force of 12 N acts at a perpendicular distance of 0.5 m from a pivot. Which expression gives the moment in N m?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(12 \\times 0.5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(12 \\div 0.5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.5 \\div 12\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{12 \\times 0.5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2B-2",
+          "qid": "2B-q38"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For a body in rotational equilibrium, the total clockwise moment is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "greater than the total anticlockwise moment",
+              "zh": ""
+            },
+            {
+              "en": "equal to the total anticlockwise moment",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "equal to its weight",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2B-2",
+          "qid": "2B-q39"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Moving the load of a lever further from the pivot, for the same effort, increases the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "efficiency",
+              "zh": ""
+            },
+            {
+              "en": "distance moved by the load",
+              "zh": ""
+            },
+            {
+              "en": "weight of the load",
+              "zh": ""
+            },
+            {
+              "en": "moment",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2B-2",
+          "qid": "2B-q40"
         }
       ]
     },
@@ -4481,731 +5876,590 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which force does zero work in an ideal pendulum swing?",
+            "en": "Work done is defined as the product of force and",
             "zh": ""
           },
           "options": [
             {
-              "en": "Net force on the bob",
+              "en": "the acceleration produced in the object by the force",
               "zh": ""
             },
             {
-              "en": "Weight of the bob",
+              "en": "the distance moved in the direction of the force",
               "zh": ""
             },
             {
-              "en": "Air resistance",
+              "en": "the velocity gained by the object during the push",
               "zh": ""
             },
             {
-              "en": "Tension in the string",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When air resistance is present during a fall:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Gravitational PE lost equals KE gained",
-              "zh": ""
-            },
-            {
-              "en": "Gravitational PE lost is greater than KE gained",
-              "zh": ""
-            },
-            {
-              "en": "Gravitational PE lost is less than KE gained",
-              "zh": ""
-            },
-            {
-              "en": "KE gained equals zero",
+              "en": "the time for which the force acts on the object",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "2C-1"
+          "topic": "2C-1",
+          "qid": "2C-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Work done is defined as the product of force and:",
+            "en": "The SI unit of work and energy is the",
             "zh": ""
           },
           "options": [
             {
-              "en": "Time",
+              "en": "watt",
               "zh": ""
             },
             {
-              "en": "Acceleration",
+              "en": "joule",
               "zh": ""
             },
             {
-              "en": "Velocity",
+              "en": "newton",
               "zh": ""
             },
             {
-              "en": "Distance moved in the direction of the force",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Gravitational potential energy is energy stored in an object due to its:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Speed",
-              "zh": ""
-            },
-            {
-              "en": "Position in a gravitational field",
-              "zh": ""
-            },
-            {
-              "en": "Temperature",
-              "zh": ""
-            },
-            {
-              "en": "Mass only",
+              "en": "pascal",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "2C-1"
+          "topic": "2C-1",
+          "qid": "2C-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "Kinetic energy is the energy an object possesses due to its:",
+            "en": "The SI unit of power is the",
             "zh": ""
           },
           "options": [
             {
-              "en": "Height",
+              "en": "newton",
               "zh": ""
             },
             {
-              "en": "Mass only",
+              "en": "volt",
               "zh": ""
             },
             {
-              "en": "Temperature",
+              "en": "joule",
               "zh": ""
             },
             {
-              "en": "Motion",
+              "en": "watt",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "2C-1"
+          "topic": "2C-1",
+          "qid": "2C-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "In a perfectly inelastic collision which quantity is always conserved?",
+            "en": "Power is defined as",
             "zh": ""
           },
           "options": [
             {
-              "en": "Kinetic energy only",
+              "en": "the rate of change of momentum",
               "zh": ""
             },
             {
-              "en": "Neither kinetic energy nor momentum",
+              "en": "energy stored in a body",
               "zh": ""
             },
             {
-              "en": "Momentum only",
+              "en": "work done per unit time",
               "zh": ""
             },
             {
-              "en": "Both kinetic energy and momentum",
+              "en": "force multiplied by distance",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "2C-2"
+          "topic": "2C-1",
+          "qid": "2C-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "The law of conservation of energy states that energy can neither be:",
+            "en": "Kinetic energy is the energy possessed by a body because of its",
             "zh": ""
           },
           "options": [
             {
-              "en": "Stored nor released",
+              "en": "motion",
               "zh": ""
             },
             {
-              "en": "Seen nor touched",
+              "en": "position",
               "zh": ""
             },
             {
-              "en": "Measured nor calculated",
+              "en": "temperature",
               "zh": ""
             },
             {
-              "en": "Created nor destroyed",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The area under a force-time graph represents:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Change in momentum (impulse)",
-              "zh": ""
-            },
-            {
-              "en": "Work done",
-              "zh": ""
-            },
-            {
-              "en": "Kinetic energy",
-              "zh": ""
-            },
-            {
-              "en": "Acceleration",
+              "en": "charge",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "2C-2"
+          "topic": "2C-1",
+          "qid": "2C-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "At the top of a projectile's trajectory neglecting air resistance:",
+            "en": "A force of 50 N moves an object 4 m in the direction of the force. Which expression gives the work done in J?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Velocity is zero and acceleration is zero",
+              "en": "\\(\\frac{4}{50}\\)",
               "zh": ""
             },
             {
-              "en": "Vertical velocity is zero but horizontal velocity remains",
+              "en": "\\(\\frac{1}{50 \\times 4}\\)",
               "zh": ""
             },
             {
-              "en": "Both horizontal and vertical velocities are zero",
+              "en": "\\(\\frac{50}{4}\\)",
               "zh": ""
             },
             {
-              "en": "Acceleration becomes zero",
+              "en": "\\(50 \\times 4\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2C-1",
+          "qid": "2C-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 2 kg mass moves at 3 m/s. Which expression gives its kinetic energy in J?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2 \\times 3^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times 3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2} \\times 2 \\times 3^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2} \\times 2 \\times 3\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2C-1",
+          "qid": "2C-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 5 kg mass is lifted 2 m (\\(g = 9.81\\ \\text{m s}^{-2}\\)). Which expression gives the gravitational potential energy gained in J?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{2} \\times 5 \\times 9.81\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{5 \\times 9.81}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(5 \\times 9.81 \\times 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{5 \\times 9.81 \\times 2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2C-1",
+          "qid": "2C-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A machine does 600 J of work in 20 s. Which expression gives its power in W?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{600 \\times 20}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{20}{600}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(600 \\times 20\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{600}{20}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2C-1",
+          "qid": "2C-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 60 W lamp is switched on for 120 s. Which expression gives the energy transferred in J?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{120}{60}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(60 \\times 120\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{60 \\times 120}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{60}{120}\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "2C-3"
+          "topic": "2C-1",
+          "qid": "2C-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "How does air resistance affect a projectile?",
+            "en": "If the mass of a moving body doubles at the same speed, its kinetic energy",
             "zh": ""
           },
           "options": [
             {
-              "en": "Lower maximum height and shorter range",
+              "en": "halves",
               "zh": ""
             },
             {
-              "en": "Higher maximum height and longer range",
+              "en": "doubles",
               "zh": ""
             },
             {
-              "en": "Longer range with same maximum height",
+              "en": "is unchanged",
               "zh": ""
             },
             {
-              "en": "No effect on trajectory",
+              "en": "becomes four times",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2C-1",
+          "qid": "2C-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the speed of a body doubles at constant mass, its kinetic energy",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "halves",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "2C-3"
+          "topic": "2C-1",
+          "qid": "2C-q12"
         },
         {
           "title": "",
           "q": {
-            "en": "The impulse experienced by an object equals:",
+            "en": "A constant force acts through twice the distance. The work done",
             "zh": ""
           },
           "options": [
             {
-              "en": "Its change in kinetic energy",
+              "en": "is unchanged",
               "zh": ""
             },
             {
-              "en": "Its change in velocity",
+              "en": "doubles",
               "zh": ""
             },
             {
-              "en": "Its change in momentum",
+              "en": "halves",
               "zh": ""
             },
             {
-              "en": "The work done on it",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Projectile motion can be analyzed by separating it into:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Upward motion and downward motion",
-              "zh": ""
-            },
-            {
-              "en": "Horizontal (constant velocity) and vertical (constant acceleration) components",
-              "zh": ""
-            },
-            {
-              "en": "Before and after the highest point",
-              "zh": ""
-            },
-            {
-              "en": "Fast and slow portions of the path",
+              "en": "becomes four times",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "2C-3"
+          "topic": "2C-1",
+          "qid": "2C-q13"
         },
         {
           "title": "",
           "q": {
-            "en": "Power is defined as:",
+            "en": "A machine lifts a load at a constant speed. Its useful power depends on the weight of the load and its",
             "zh": ""
           },
           "options": [
             {
-              "en": "Velocity times time",
+              "en": "temperature",
               "zh": ""
             },
             {
-              "en": "Work divided by distance",
+              "en": "mass",
               "zh": ""
             },
             {
-              "en": "Force times distance",
+              "en": "acceleration",
               "zh": ""
             },
             {
-              "en": "Energy transferred or work done per unit time",
+              "en": "speed",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "2C-1"
+          "topic": "2C-1",
+          "qid": "2C-q14"
         },
         {
           "title": "",
           "q": {
-            "en": "When a moving object doubles its speed its kinetic energy becomes:",
+            "en": "As a ball falls freely, energy is converted from",
             "zh": ""
           },
           "options": [
             {
-              "en": "Half",
+              "en": "potential to kinetic",
               "zh": ""
             },
             {
-              "en": "Four times",
+              "en": "kinetic to chemical",
               "zh": ""
             },
             {
-              "en": "Double",
+              "en": "kinetic to potential",
               "zh": ""
             },
             {
-              "en": "Unchanged",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Momentum is defined as the product of:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Force and time",
-              "zh": ""
-            },
-            {
-              "en": "Mass and acceleration",
-              "zh": ""
-            },
-            {
-              "en": "Mass and velocity",
-              "zh": ""
-            },
-            {
-              "en": "Force and distance",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In an elastic collision:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Neither momentum nor kinetic energy is conserved",
-              "zh": ""
-            },
-            {
-              "en": "Only kinetic energy is conserved",
-              "zh": ""
-            },
-            {
-              "en": "Only momentum is conserved",
-              "zh": ""
-            },
-            {
-              "en": "Both momentum and kinetic energy are conserved",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The work done by a force is zero when the force is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Parallel to displacement",
-              "zh": ""
-            },
-            {
-              "en": "At 45° to displacement",
-              "zh": ""
-            },
-            {
-              "en": "Opposite to displacement",
-              "zh": ""
-            },
-            {
-              "en": "Perpendicular to displacement",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When friction is present in a mechanical system total mechanical energy:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Is conserved",
-              "zh": ""
-            },
-            {
-              "en": "Increases",
-              "zh": ""
-            },
-            {
-              "en": "Is not conserved (some is converted to thermal energy)",
-              "zh": ""
-            },
-            {
-              "en": "Remains constant but KE changes",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In an explosion the two fragments fly apart in:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The same direction",
-              "zh": ""
-            },
-            {
-              "en": "Opposite directions with equal magnitude of momentum",
-              "zh": ""
-            },
-            {
-              "en": "Random directions",
-              "zh": ""
-            },
-            {
-              "en": "The direction of the heavier fragment only",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "An elastic collision is one in which:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Both momentum and kinetic energy are conserved",
-              "zh": ""
-            },
-            {
-              "en": "Objects stick together after the collision",
-              "zh": ""
-            },
-            {
-              "en": "Only momentum is conserved but KE is not",
-              "zh": ""
-            },
-            {
-              "en": "Only kinetic energy is conserved but momentum is not",
+              "en": "chemical to kinetic",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "2C-2"
+          "topic": "2C-1",
+          "qid": "2C-q15"
         },
         {
           "title": "",
           "q": {
-            "en": "The maximum horizontal range of a projectile on level ground (no air resistance) is achieved at a launch angle of:",
+            "en": "Which of the following is the SI unit of energy?",
             "zh": ""
           },
           "options": [
             {
-              "en": "45°",
+              "en": "watt",
               "zh": ""
             },
             {
-              "en": "60°",
+              "en": "newton",
               "zh": ""
             },
             {
-              "en": "30°",
+              "en": "joule",
               "zh": ""
             },
             {
-              "en": "90°",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The kinetic energy \\(E_k\\) of an object of mass \\(m\\) moving at speed \\(v\\) is given by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(E_k = mv^2\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E_k = \\frac{1}{2}mv\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E_k = \\frac{1}{2}m^2v\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E_k = \\frac{1}{2}mv^2\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The gravitational potential energy gained by an object of mass \\(m\\) raised through a height \\(h\\) in a gravitational field \\(g\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(E_p = mgh\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E_p = \\frac{m}{gh}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E_p = \\frac{mgh}{2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E_p = mgh^2\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The work done by a constant force \\(F\\) moving an object through distance \\(d\\) in the direction of the force is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(W = \\frac{d}{F}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(W = F + d\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(W = Fd\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(W = \\frac{F}{d}\\)",
+              "en": "pascal",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "2C-1"
+          "topic": "2C-1",
+          "qid": "2C-q16"
         },
         {
           "title": "",
           "q": {
-            "en": "The momentum \\(p\\) of an object of mass \\(m\\) moving at velocity \\(v\\) is:",
+            "en": "Power is the rate of",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(p = \\frac{1}{2}mv\\)",
+              "en": "doing work",
               "zh": ""
             },
             {
-              "en": "\\(p = \\frac{m}{v}\\)",
+              "en": "change of momentum",
               "zh": ""
             },
             {
-              "en": "\\(p = mv^2\\)",
+              "en": "change of velocity",
               "zh": ""
             },
             {
-              "en": "\\(p = mv\\)",
+              "en": "change of force",
               "zh": ""
             }
           ],
-          "answer": 3,
-          "topic": "2C-2"
+          "answer": 0,
+          "topic": "2C-1",
+          "qid": "2C-q17"
         },
         {
           "title": "",
           "q": {
-            "en": "The average power \\(P\\) of a device is defined as:",
+            "en": "A body of mass 4 kg moves at 5 m/s. Which expression gives its kinetic energy in J?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(P = Wt\\)",
+              "en": "\\(4 \\times 5\\)",
               "zh": ""
             },
             {
-              "en": "\\(P = \\frac{W}{t}\\)",
+              "en": "\\(\\frac{1}{2} \\times 4 \\times 5\\)",
               "zh": ""
             },
             {
-              "en": "\\(P = W + t\\)",
+              "en": "\\(\\frac{1}{2} \\times 4 \\times 5^{2}\\)",
               "zh": ""
             },
             {
-              "en": "\\(P = \\frac{t}{W}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A machine lifts a load at a constant speed. The work done on the load is equal to the",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "mass of the load times the time taken",
-              "zh": ""
-            },
-            {
-              "en": "force times the speed",
-              "zh": ""
-            },
-            {
-              "en": "weight of the load times the height raised",
-              "zh": ""
-            },
-            {
-              "en": "power times the distance",
+              "en": "\\(4 \\times 5^{2}\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "2C-1"
+          "topic": "2C-1",
+          "qid": "2C-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A force of 30 N moves an object 5 m in the direction of the force. Which expression gives the work done in J?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(30 \\div 5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{30 \\times 5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(5 \\div 30\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(30 \\times 5\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2C-1",
+          "qid": "2C-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "As a body falls freely, its potential energy",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "decreases and its kinetic energy increases",
+              "zh": ""
+            },
+            {
+              "en": "increases and its kinetic energy decreases",
+              "zh": ""
+            },
+            {
+              "en": "and kinetic energy both increase",
+              "zh": ""
+            },
+            {
+              "en": "and kinetic energy both stay constant",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2C-1",
+          "qid": "2C-q20"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Momentum is defined as the product of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "mass and velocity",
+              "zh": ""
+            },
+            {
+              "en": "mass and acceleration",
+              "zh": ""
+            },
+            {
+              "en": "force and time",
+              "zh": ""
+            },
+            {
+              "en": "force and distance",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2C-2",
+          "qid": "2C-q21"
         },
         {
           "title": "",
@@ -5215,92 +6469,375 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "\\(N\\text{ s}^{-1}\\)",
+              "en": "\\(\\text{N s}^{-1}\\)",
               "zh": ""
             },
             {
-              "en": "\\(kg\\text{ m}^{-1}\\text{ s}^{-1}\\)",
+              "en": "\\(\\text{kg m}^{-1}\\text{s}^{-1}\\)",
               "zh": ""
             },
             {
-              "en": "\\(J\\text{ s}^{-1}\\)",
+              "en": "\\(\\text{kg m s}^{-1}\\)",
               "zh": ""
             },
             {
-              "en": "\\(kg\\text{ m s}^{-1}\\)",
+              "en": "\\(\\text{J s}^{-1}\\)",
               "zh": ""
             }
           ],
-          "answer": 3,
-          "topic": "2C-2"
+          "answer": 2,
+          "topic": "2C-2",
+          "qid": "2C-q22"
         },
         {
           "title": "",
           "q": {
-            "en": "A force acting on a body over a period of time changes the body's",
+            "en": "Impulse is equal to the",
             "zh": ""
           },
           "options": [
             {
-              "en": "momentum",
+              "en": "work done on the body",
               "zh": ""
             },
             {
-              "en": "mass",
+              "en": "change in momentum",
               "zh": ""
             },
             {
-              "en": "weight",
+              "en": "power delivered to the body",
               "zh": ""
             },
             {
-              "en": "density",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In a collision, the total momentum of the two colliding bodies is conserved provided that",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "the collision is elastic",
-              "zh": ""
-            },
-            {
-              "en": "no external force acts on them",
-              "zh": ""
-            },
-            {
-              "en": "the bodies have equal mass",
-              "zh": ""
-            },
-            {
-              "en": "the bodies stick together",
+              "en": "change in kinetic energy",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "2C-2"
+          "topic": "2C-2",
+          "qid": "2C-q23"
         },
         {
           "title": "",
           "q": {
-            "en": "A moving object collides with and sticks to a stationary object. Compared with the moving object before the collision, the combined object afterwards has",
+            "en": "Momentum is",
             "zh": ""
           },
           "options": [
             {
-              "en": "more momentum",
+              "en": "a scalar quantity",
               "zh": ""
             },
             {
+              "en": "a vector quantity",
+              "zh": ""
+            },
+            {
+              "en": "the same as kinetic energy",
+              "zh": ""
+            },
+            {
+              "en": "measured in newtons",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2C-2",
+          "qid": "2C-q24"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a closed system with no external resultant force, the total momentum",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "always increases",
+              "zh": ""
+            },
+            {
+              "en": "always decreases",
+              "zh": ""
+            },
+            {
+              "en": "is conserved",
+              "zh": ""
+            },
+            {
+              "en": "becomes zero",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2C-2",
+          "qid": "2C-q25"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 2 kg ball moves at 5 m/s. Which expression gives its momentum in kg m s⁻¹?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2 \\times 5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{5}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2} \\times 2 \\times 5^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2}{5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2C-2",
+          "qid": "2C-q26"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A force of 100 N acts for 0.2 s. Which expression gives the impulse in N s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{0.2}{100}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{100}{0.2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(100 \\times 0.2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{100 \\times 0.2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2C-2",
+          "qid": "2C-q27"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 0.5 kg ball changes its velocity from 4 m/s to -4 m/s. Which expression gives the change in momentum in kg m s⁻¹?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{4 - (-4)}{0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.5 \\times (4 - 4)\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.5 \\times (4 + (-4))\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.5 \\times (4 - (-4))\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2C-2",
+          "qid": "2C-q28"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 1500 kg car moving at 20 m/s stops in 5 s. Which expression gives the average braking force in N?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1500 \\times 20}{5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{20}{1500 \\times 5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(1500 \\times 20 \\times 5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1500 \\times 5}{20}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2C-2",
+          "qid": "2C-q29"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two coupled masses 2 kg and 3 kg move together at 4 m/s. Which expression gives their total momentum in kg m s⁻¹?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\((3 - 2) \\times 4\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times 3 \\times 4\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2 + 3}{4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\((2 + 3) \\times 4\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2C-2",
+          "qid": "2C-q30"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the speed of a body doubles at constant mass, its momentum",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2C-2",
+          "qid": "2C-q31"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the speed of a body doubles at constant mass, its kinetic energy becomes",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "twice as large",
+              "zh": ""
+            },
+            {
+              "en": "unchanged",
+              "zh": ""
+            },
+            {
+              "en": "half as large",
+              "zh": ""
+            },
+            {
+              "en": "four times as large",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2C-2",
+          "qid": "2C-q32"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "During a collision the total momentum is conserved provided there is no external",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "energy loss",
+              "zh": ""
+            },
+            {
+              "en": "heat produced",
+              "zh": ""
+            },
+            {
+              "en": "friction only",
+              "zh": ""
+            },
+            {
+              "en": "resultant force",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2C-2",
+          "qid": "2C-q33"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An airbag increases the time of a collision for the same change in momentum, so the force on the passenger",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "decreases",
+              "zh": ""
+            },
+            {
+              "en": "becomes zero",
+              "zh": ""
+            },
+            {
+              "en": "increases",
+              "zh": ""
+            },
+            {
+              "en": "stays the same",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2C-2",
+          "qid": "2C-q34"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two cars, one twice as heavy as the other, move at the same speed. The heavier car has",
+            "zh": ""
+          },
+          "options": [
+            {
               "en": "less momentum",
+              "zh": ""
+            },
+            {
+              "en": "greater momentum",
               "zh": ""
             },
             {
@@ -5312,94 +6849,42 @@ window.PBA_THEME = {
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "2C-2"
+          "answer": 1,
+          "topic": "2C-2",
+          "qid": "2C-q35"
         },
         {
           "title": "",
           "q": {
-            "en": "Which of the following is conserved in ALL types of collision?",
+            "en": "A force of 20 N acts for 3 s. Which expression gives the impulse in N s?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Kinetic energy",
+              "en": "\\(20 \\div 3\\)",
               "zh": ""
             },
             {
-              "en": "Speed",
+              "en": "\\(20 \\times 3\\)",
               "zh": ""
             },
             {
-              "en": "Potential energy",
+              "en": "\\(3 \\div 20\\)",
               "zh": ""
             },
             {
-              "en": "Momentum",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "To reduce the impact force on a driver in a crash, cars are designed with crumple zones that",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "increase the stopping time",
-              "zh": ""
-            },
-            {
-              "en": "decrease the stopping time",
-              "zh": ""
-            },
-            {
-              "en": "increase the change in momentum",
-              "zh": ""
-            },
-            {
-              "en": "decrease the mass",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A stationary object explodes into two fragments. The two fragments move apart with",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "equal speed in the same direction",
-              "zh": ""
-            },
-            {
-              "en": "equal momentum in opposite directions",
-              "zh": ""
-            },
-            {
-              "en": "equal kinetic energy",
-              "zh": ""
-            },
-            {
-              "en": "equal mass",
+              "en": "\\(\\frac{1}{20 \\times 3}\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "2C-2"
+          "topic": "2C-2",
+          "qid": "2C-q36"
         },
         {
           "title": "",
           "q": {
-            "en": "A ball is thrown horizontally from a cliff. Neglecting air resistance, its horizontal velocity",
+            "en": "In a collision between two bodies in an isolated system, the total momentum",
             "zh": ""
           },
           "options": [
@@ -5408,11 +6893,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "decreases",
+              "en": "is conserved",
               "zh": ""
             },
             {
-              "en": "stays constant",
+              "en": "decreases",
               "zh": ""
             },
             {
@@ -5420,205 +6905,105 @@ window.PBA_THEME = {
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "2C-3"
+          "answer": 1,
+          "topic": "2C-2",
+          "qid": "2C-q37"
         },
         {
           "title": "",
           "q": {
-            "en": "The path followed by a projectile in the absence of air resistance is a",
+            "en": "A body of mass 3 kg moves at 4 m/s. Which expression gives its momentum in kg m/s?",
             "zh": ""
           },
           "options": [
             {
-              "en": "circle",
+              "en": "\\(3 \\times 4\\)",
               "zh": ""
             },
             {
-              "en": "straight line",
+              "en": "\\(4 \\div 3\\)",
               "zh": ""
             },
             {
-              "en": "hyperbola",
+              "en": "\\(3 \\div 4\\)",
               "zh": ""
             },
             {
-              "en": "parabola",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "For a projectile, the vertical motion is affected by",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "gravity only",
-              "zh": ""
-            },
-            {
-              "en": "air resistance only",
-              "zh": ""
-            },
-            {
-              "en": "neither gravity nor air resistance",
-              "zh": ""
-            },
-            {
-              "en": "gravity and horizontal speed",
+              "en": "\\(\\frac{1}{2} \\times 3 \\times 4^{2}\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "2C-3"
+          "topic": "2C-2",
+          "qid": "2C-q38"
         },
         {
           "title": "",
           "q": {
-            "en": "Two balls are dropped from the same height, one is released and the other is thrown horizontally. Neglecting air resistance, they hit the ground",
+            "en": "A 0.2 kg ball hits a wall at 5 m/s and rebounds at 3 m/s. Which expression gives the magnitude of its change in momentum in kg m/s?",
             "zh": ""
           },
           "options": [
             {
-              "en": "at different times depending on mass",
+              "en": "\\(0.2 \\times (5 - 3)\\)",
               "zh": ""
             },
             {
-              "en": "at the same time",
+              "en": "\\(\\frac{5 + 3}{0.2}\\)",
               "zh": ""
             },
             {
-              "en": "the thrown one first",
+              "en": "\\(0.2 \\times (5 + 3)\\)",
               "zh": ""
             },
             {
-              "en": "the released one first",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A projectile is launched at an angle above the horizontal. At the highest point of its flight, its vertical velocity is",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "at its maximum",
-              "zh": ""
-            },
-            {
-              "en": "equal to the horizontal velocity",
-              "zh": ""
-            },
-            {
-              "en": "zero",
-              "zh": ""
-            },
-            {
-              "en": "negative",
+              "en": "\\(0.2 \\times 5 + 3\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "2C-3"
+          "topic": "2C-2",
+          "qid": "2C-q39"
         },
         {
           "title": "",
           "q": {
-            "en": "Neglecting air resistance, the horizontal acceleration of a projectile is",
+            "en": "A 4 kg body changes velocity from +3 m/s to -3 m/s. Which expression gives the magnitude of its change in momentum in kg m/s?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(9.81\\text{ m s}^{-2}\\)",
+              "en": "\\(\\frac{3 - (-3)}{4}\\)",
               "zh": ""
             },
             {
-              "en": "constant but not zero",
+              "en": "\\(4 \\times (3 + (-3))\\)",
               "zh": ""
             },
             {
-              "en": "decreasing",
+              "en": "\\(4 \\times (3 - (-3))\\)",
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "\\(4 \\times 3\\)",
               "zh": ""
             }
           ],
-          "answer": 3,
-          "topic": "2C-3"
+          "answer": 2,
+          "topic": "2C-2",
+          "qid": "2C-q40"
         },
         {
           "title": "",
           "q": {
-            "en": "Increasing the launch angle of a projectile from \\(30^\\circ\\) to \\(60^\\circ\\) (with the same speed) makes the time of flight",
+            "en": "For maximum horizontal range on level ground, a projectile should be launched at",
             "zh": ""
           },
           "options": [
             {
-              "en": "longer",
+              "en": "\\(45^\\circ\\)",
               "zh": ""
             },
-            {
-              "en": "shorter",
-              "zh": ""
-            },
-            {
-              "en": "the same",
-              "zh": ""
-            },
-            {
-              "en": "zero",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A stone is thrown vertically upwards. Neglecting air resistance, the time to reach the highest point",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "is greater than the time to fall back",
-              "zh": ""
-            },
-            {
-              "en": "equals the time to fall back",
-              "zh": ""
-            },
-            {
-              "en": "is less than the time to fall back",
-              "zh": ""
-            },
-            {
-              "en": "depends on the mass",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "For maximum horizontal range on level ground (neglecting air resistance), a projectile should be launched at",
-            "zh": ""
-          },
-          "options": [
             {
               "en": "\\(0^\\circ\\)",
               "zh": ""
@@ -5628,53 +7013,51 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "\\(45^\\circ\\)",
-              "zh": ""
-            },
-            {
               "en": "\\(60^\\circ\\)",
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "2C-3"
+          "answer": 0,
+          "topic": "2C-3",
+          "qid": "2C-q41"
         },
         {
           "title": "",
           "q": {
-            "en": "A ball is projected upwards at an angle. During its flight, its horizontal velocity",
+            "en": "The horizontal motion of a projectile has an acceleration of",
             "zh": ""
           },
           "options": [
             {
-              "en": "decreases then increases",
+              "en": "g downwards",
               "zh": ""
             },
             {
-              "en": "increases then decreases",
+              "en": "g upwards",
               "zh": ""
             },
             {
-              "en": "is always zero",
+              "en": "2g downwards",
               "zh": ""
             },
             {
-              "en": "stays constant",
+              "en": "zero",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "2C-3"
+          "topic": "2C-3",
+          "qid": "2C-q42"
         },
         {
           "title": "",
           "q": {
-            "en": "The vertical acceleration of a projectile in flight (neglecting air resistance) is",
+            "en": "The vertical motion of a projectile has an acceleration of",
             "zh": ""
           },
           "options": [
             {
-              "en": "always equal to g downwards",
+              "en": "g downwards",
               "zh": ""
             },
             {
@@ -5686,12 +7069,489 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "changing with height",
+              "en": "2g downwards",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "2C-3"
+          "topic": "2C-3",
+          "qid": "2C-q43"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The horizontal and vertical motions of a projectile are",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "in the same direction",
+              "zh": ""
+            },
+            {
+              "en": "independent of each other",
+              "zh": ""
+            },
+            {
+              "en": "both accelerated by g",
+              "zh": ""
+            },
+            {
+              "en": "always equal",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2C-3",
+          "qid": "2C-q44"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Neglecting air resistance, the horizontal velocity of a projectile",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "remains constant",
+              "zh": ""
+            },
+            {
+              "en": "increases steadily",
+              "zh": ""
+            },
+            {
+              "en": "decreases steadily",
+              "zh": ""
+            },
+            {
+              "en": "becomes zero at the top",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2C-3",
+          "qid": "2C-q45"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ball is projected horizontally at 15 m/s from a 20 m high cliff (\\(g = 9.81\\ \\text{m s}^{-2}\\)). Which expression gives the time to reach the ground in s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{20}{15}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2 \\times 20}{9.81}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\sqrt{\\frac{20}{9.81}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\sqrt{\\frac{2 \\times 20}{9.81}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2C-3",
+          "qid": "2C-q46"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A projectile is launched at 20 m/s at 30° to the horizontal. Which expression gives its horizontal velocity component in m/s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{20}{\\cos 30^\\circ}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(20\\cos 30^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(20\\sin 30^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(20\\tan 30^\\circ\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2C-3",
+          "qid": "2C-q47"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A projectile is launched at 20 m/s at 30° to the horizontal. Which expression gives its vertical velocity component in m/s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(20\\tan 30^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{20}{\\sin 30^\\circ}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(20\\cos 30^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(20\\sin 30^\\circ\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2C-3",
+          "qid": "2C-q48"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ball thrown horizontally at 12 m/s falls for 2 s. Which expression gives the horizontal distance travelled in m?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{2} \\times 9.81 \\times 2^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(12 \\times 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(12 \\times 2^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{12}{2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2C-3",
+          "qid": "2C-q49"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ball falls from rest for 2 s (\\(g = 9.81\\ \\text{m s}^{-2}\\)). Which expression gives the vertical distance fallen in m?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{2} \\times 9.81 \\times 2^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2} \\times 9.81 \\times 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(9.81 \\times 2^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(9.81 \\times 2\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2C-3",
+          "qid": "2C-q50"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "At the highest point of its flight the vertical velocity of a projectile is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "maximum",
+              "zh": ""
+            },
+            {
+              "en": "equal to its horizontal velocity",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "g",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2C-3",
+          "qid": "2C-q51"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "At the highest point of its flight the acceleration of a projectile is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a maximum",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "g downwards",
+              "zh": ""
+            },
+            {
+              "en": "g upwards",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2C-3",
+          "qid": "2C-q52"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "On level ground, which launch angle gives the same range as 30°?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(90^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(40^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(60^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(50^\\circ\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2C-3",
+          "qid": "2C-q53"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The time of flight of a projectile depends on the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "mass of the projectile",
+              "zh": ""
+            },
+            {
+              "en": "horizontal component of velocity",
+              "zh": ""
+            },
+            {
+              "en": "vertical component of velocity",
+              "zh": ""
+            },
+            {
+              "en": "shape of the projectile",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2C-3",
+          "qid": "2C-q54"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Between 30° and 45°, increasing the launch angle (same speed) makes the horizontal range",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "increase",
+              "zh": ""
+            },
+            {
+              "en": "become zero",
+              "zh": ""
+            },
+            {
+              "en": "decrease",
+              "zh": ""
+            },
+            {
+              "en": "stay the same",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2C-3",
+          "qid": "2C-q55"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Neglecting air resistance, the horizontal acceleration of a projectile is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "g downwards",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "g upwards",
+              "zh": ""
+            },
+            {
+              "en": "2g downwards",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2C-3",
+          "qid": "2C-q56"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Neglecting air resistance, the vertical acceleration of a projectile is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "2g downwards",
+              "zh": ""
+            },
+            {
+              "en": "g upwards",
+              "zh": ""
+            },
+            {
+              "en": "g downwards",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2C-3",
+          "qid": "2C-q57"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For maximum horizontal range on level ground, the launch angle should be",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "30°",
+              "zh": ""
+            },
+            {
+              "en": "45°",
+              "zh": ""
+            },
+            {
+              "en": "60°",
+              "zh": ""
+            },
+            {
+              "en": "90°",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2C-3",
+          "qid": "2C-q58"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A stone is thrown horizontally from a cliff. Which quantity stays constant during the flight?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "vertical velocity",
+              "zh": ""
+            },
+            {
+              "en": "speed",
+              "zh": ""
+            },
+            {
+              "en": "horizontal velocity",
+              "zh": ""
+            },
+            {
+              "en": "kinetic energy",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2C-3",
+          "qid": "2C-q59"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A projectile is dropped from rest and falls a vertical height h. Which expression gives the time of fall?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{h}{g}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2h}{g}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\sqrt{\\frac{h}{g}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\sqrt{\\frac{2h}{g}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2C-3",
+          "qid": "2C-q60"
         }
       ]
     },
@@ -5751,95 +7611,486 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "In uniform circular motion the velocity vector:",
+            "en": "In uniform circular motion the velocity vector",
             "zh": ""
           },
           "options": [
             {
-              "en": "Is constant in both magnitude and direction",
+              "en": "is zero throughout",
               "zh": ""
             },
             {
-              "en": "Changes only in magnitude",
+              "en": "changes only in direction",
               "zh": ""
             },
             {
-              "en": "Changes only in direction",
+              "en": "is constant in both magnitude and direction",
               "zh": ""
             },
             {
-              "en": "Is zero throughout",
+              "en": "changes only in magnitude",
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "2D-1"
+          "answer": 1,
+          "topic": "2D-1",
+          "qid": "2D-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "The direction of centripetal acceleration in uniform circular motion is:",
+            "en": "Angular velocity is measured in",
             "zh": ""
           },
           "options": [
             {
-              "en": "Tangential to the circle",
+              "en": "\\(\\text{m s}^{-2}\\)",
               "zh": ""
             },
             {
-              "en": "Radially outward",
+              "en": "\\(\\text{m s}^{-1}\\)",
               "zh": ""
             },
             {
-              "en": "Radially inward (toward the center)",
+              "en": "\\(\\text{rad s}^{-1}\\)",
               "zh": ""
             },
             {
-              "en": "Opposite to the direction of motion",
+              "en": "Hz",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "2D-1"
+          "topic": "2D-1",
+          "qid": "2D-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "Uniform circular motion: the centripetal force \\(F\\) is related to the speed \\(v\\) by:",
+            "en": "An object in uniform circular motion has constant",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(F \\propto v\\)",
+              "en": "speed",
               "zh": ""
             },
             {
-              "en": "\\(F \\propto \\sqrt{v}\\)",
+              "en": "velocity",
               "zh": ""
             },
             {
-              "en": "\\(F \\propto v^{2}\\)",
+              "en": "net force direction",
               "zh": ""
             },
             {
-              "en": "\\(F \\propto \\frac{1}{v}\\)",
+              "en": "acceleration direction",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2D-1",
+          "qid": "2D-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The period \\(T\\) and frequency \\(f\\) of circular motion are related by",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(T = 2\\pi f\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(T = \\frac{2\\pi}{f}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(T = \\frac{1}{f}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(T = f\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "2D-1"
+          "topic": "2D-1",
+          "qid": "2D-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "What provides the centripetal force for an Earth satellite in circular orbit?",
+            "en": "The angular velocity \\(\\omega\\) and period \\(T\\) of circular motion are related by",
             "zh": ""
           },
           "options": [
             {
-              "en": "Its thrusters",
+              "en": "\\(\\omega = \\frac{1}{T}\\)",
               "zh": ""
             },
+            {
+              "en": "\\(\\omega = 2\\pi T\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\omega = T\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\omega = \\frac{2\\pi}{T}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2D-1",
+          "qid": "2D-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wheel completes one revolution every 0.5 s. Which expression gives its frequency in Hz?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2\\pi \\times \\frac{1}{0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.5}{2\\pi}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2\\pi \\times 0.5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2D-1",
+          "qid": "2D-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wheel completes one revolution every 0.5 s. Which expression gives its angular velocity in rad/s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2\\pi \\times 0.5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.5}{2\\pi}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2\\pi}{0.5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2D-1",
+          "qid": "2D-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A body moves in a circle of radius 2 m at speed 4 m/s. Which expression gives its centripetal acceleration in m s⁻²?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{4}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{4^{2}}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(4 \\times 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2}{4^{2}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2D-1",
+          "qid": "2D-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A body of mass 3 kg moves at 4 m/s in a circle of radius 2 m. Which expression gives the centripetal force in N?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{3 \\times 4}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3 \\times 4^{2}}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3 \\times 2}{4^{2}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3 \\times 4^{2} \\times 2\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2D-1",
+          "qid": "2D-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A body moves in a circle of radius \\(r\\) at angular velocity \\(\\omega\\). Which expression gives its linear speed in m/s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\omega r\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{r}{\\omega}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\omega^{2} r\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{\\omega}{r}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2D-1",
+          "qid": "2D-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the radius of circular motion doubles at the same speed, the centripetal force",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2D-1",
+          "qid": "2D-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the speed of circular motion doubles at the same radius, the centripetal force",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2D-1",
+          "qid": "2D-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In uniform circular motion the acceleration is directed",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "away from the centre",
+              "zh": ""
+            },
+            {
+              "en": "towards the centre",
+              "zh": ""
+            },
+            {
+              "en": "opposite to the velocity",
+              "zh": ""
+            },
+            {
+              "en": "along the velocity",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2D-1",
+          "qid": "2D-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the period of circular motion halves, the angular velocity",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2D-1",
+          "qid": "2D-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In uniform circular motion, the speed is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "always increasing",
+              "zh": ""
+            },
+            {
+              "en": "and the velocity both constant",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "constant but the velocity changes",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2D-1",
+          "qid": "2D-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A body moves in a circle of radius r at speed v. Which expression gives its centripetal acceleration?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{v}{r}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(v r\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{v^{2}}{r}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(v^{2} r\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2D-1",
+          "qid": "2D-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wheel completes one revolution in 0.4 s. Which expression gives its frequency in Hz?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.4\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.4 \\div 2\\pi\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2\\pi \\times 0.4\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(1 \\div 0.4\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2D-1",
+          "qid": "2D-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A satellite orbits the Earth in a circle. Its centripetal force is provided by the",
+            "zh": ""
+          },
+          "options": [
             {
               "en": "Earth's gravitational pull",
               "zh": ""
@@ -5849,714 +8100,633 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Atmospheric drag",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "For a given speed doubling the radius of a circular path makes the centripetal acceleration:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Halve",
+              "en": "satellite's thrusters",
               "zh": ""
             },
             {
-              "en": "A quarter",
-              "zh": ""
-            },
-            {
-              "en": "Four times",
-              "zh": ""
-            },
-            {
-              "en": "Double",
+              "en": "atmospheric drag",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "2D-1"
+          "topic": "2D-1",
+          "qid": "2D-q18"
         },
         {
           "title": "",
           "q": {
-            "en": "The gravitational force \\(F\\) between two point masses is related to their separation \\(r\\) by:",
+            "en": "In uniform circular motion, the centripetal force on the body is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(F \\propto \\frac{1}{r}\\)",
+              "en": "zero",
               "zh": ""
             },
             {
-              "en": "\\(F \\propto \\frac{1}{r^{3}}\\)",
+              "en": "constant in both magnitude and direction",
               "zh": ""
             },
             {
-              "en": "\\(F \\propto r\\)",
+              "en": "constant in magnitude but changes direction",
               "zh": ""
             },
             {
-              "en": "\\(F \\propto \\frac{1}{r^{2}}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "If both the mass and radius of a planet double the surface gravity becomes:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Double",
-              "zh": ""
-            },
-            {
-              "en": "Unchanged",
-              "zh": ""
-            },
-            {
-              "en": "Four times",
-              "zh": ""
-            },
-            {
-              "en": "Halve",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The orbital speed of a satellite in a circular orbit depends on:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Satellite mass only",
-              "zh": ""
-            },
-            {
-              "en": "Central body mass and orbital radius",
-              "zh": ""
-            },
-            {
-              "en": "Satellite mass and orbital radius",
-              "zh": ""
-            },
-            {
-              "en": "Central body mass only",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Newton's law of universal gravitation: the force \\(F\\) is proportional to:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(F \\propto \\frac{m_{1}m_{2}}{r}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F \\propto \\frac{m_{1} + m_{2}}{r}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F \\propto \\frac{m_{1}m_{2}}{r^{2}}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F \\propto \\frac{r^{2}}{m_{1}m_{2}}\\)",
+              "en": "along the velocity",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "2D-2"
+          "topic": "2D-1",
+          "qid": "2D-q19"
         },
         {
           "title": "",
           "q": {
-            "en": "For a conical pendulum what provides the centripetal force?",
+            "en": "A body moves in a circle of radius 2 m at an angular velocity of 3 rad/s. Which expression gives its linear speed in m/s?",
             "zh": ""
           },
           "options": [
             {
-              "en": "The tension in the string alone",
+              "en": "\\(3 \\times 2\\)",
               "zh": ""
             },
             {
-              "en": "The resultant of tension and weight",
+              "en": "\\(3 \\div 2\\)",
               "zh": ""
             },
             {
-              "en": "The weight of the bob",
+              "en": "\\(3^{2} \\times 2\\)",
               "zh": ""
             },
             {
-              "en": "The horizontal component of the tension",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "On a frictionless banked curve the centripetal force comes from:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Normal force only",
-              "zh": ""
-            },
-            {
-              "en": "Weight only",
-              "zh": ""
-            },
-            {
-              "en": "Horizontal component of the normal force",
-              "zh": ""
-            },
-            {
-              "en": "Static friction",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In uniform circular motion, if the speed is kept constant but the radius is doubled, the period of revolution:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Halves",
-              "zh": ""
-            },
-            {
-              "en": "Doubles",
-              "zh": ""
-            },
-            {
-              "en": "Stays the same",
-              "zh": ""
-            },
-            {
-              "en": "Quarters",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "An object moving in uniform circular motion has constant:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Velocity",
-              "zh": ""
-            },
-            {
-              "en": "Speed",
-              "zh": ""
-            },
-            {
-              "en": "Acceleration",
-              "zh": ""
-            },
-            {
-              "en": "Net force direction",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The period of a satellite in circular orbit:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Depends only on satellite mass",
-              "zh": ""
-            },
-            {
-              "en": "Decreases with orbital radius",
-              "zh": ""
-            },
-            {
-              "en": "Is independent of orbital radius",
-              "zh": ""
-            },
-            {
-              "en": "Increases with orbital radius",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Weightlessness in an orbiting spacecraft occurs because:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "There is no gravity in space",
-              "zh": ""
-            },
-            {
-              "en": "The spacecraft counteracts gravity",
-              "zh": ""
-            },
-            {
-              "en": "They are beyond Earth's gravity",
-              "zh": ""
-            },
-            {
-              "en": "The spacecraft and astronaut are both in free fall",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Angular velocity omega is measured in:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\text{ m s}\\)^{-1}",
-              "zh": ""
-            },
-            {
-              "en": "Hz",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\text{ m s}\\)^{-2}",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\text{ rad s}\\)^{-1}",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The linear speed v of an object in circular motion is related to angular velocity and radius r by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(v = \\omega/r\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(v = \\omega r\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(v = \\omega r^{2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(v = \\omega + r\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The period T of an object in uniform circular motion is the time for:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The object to stop",
-              "zh": ""
-            },
-            {
-              "en": "Half a revolution",
-              "zh": ""
-            },
-            {
-              "en": "One complete revolution",
-              "zh": ""
-            },
-            {
-              "en": "The speed to double",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A geostationary satellite appears stationary because its orbital period equals:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "1 hour",
-              "zh": ""
-            },
-            {
-              "en": "12 hours",
-              "zh": ""
-            },
-            {
-              "en": "24 hours (Earth's rotation period)",
-              "zh": ""
-            },
-            {
-              "en": "365 days",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Gravitational field strength g is measured in:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\text{ kg N}^{-1}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\text{ N kg}^{-1}\\) (equivalent to \\(\\text{ m s}^{-2}\\))",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\text{ N m}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\text{ kg m}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The centripetal acceleration \\(a\\) of uniform circular motion is related to the speed \\(v\\) and radius \\(r\\) by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(a = vr\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(a = \\frac{v}{r}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(a = \\frac{r}{v^2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(a = \\frac{v^2}{r}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The centripetal force \\(F\\) on an object of mass \\(m\\) moving at speed \\(v\\) in a circle of radius \\(r\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(F = \\frac{mv^2}{r}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F = mvr\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F = \\frac{mr}{v^2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F = \\frac{mv}{r}\\)",
+              "en": "\\(2 \\div 3\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "2D-1"
+          "topic": "2D-1",
+          "qid": "2D-q20"
         },
         {
           "title": "",
           "q": {
-            "en": "The angular speed \\(\\omega\\) of an object completing one revolution in period \\(T\\) is:",
+            "en": "Gravitational field strength \\(g\\) is measured in",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\omega = \\frac{1}{2\\pi T}\\)",
+              "en": "\\(\\text{kg N}^{-1}\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\omega = \\frac{2\\pi}{T}\\)",
+              "en": "\\(\\text{N kg}^{-1}\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\omega = \\frac{T}{2\\pi}\\)",
+              "en": "\\(\\text{N m}\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\omega = 2\\pi T\\)",
+              "en": "\\(\\text{kg m}\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "2D-1"
+          "topic": "2D-2",
+          "qid": "2D-q21"
         },
         {
           "title": "",
           "q": {
-            "en": "The linear speed \\(v\\) of a point at radius \\(r\\) rotating with angular speed \\(\\omega\\) is:",
+            "en": "Newton's law of gravitation says the force between two masses depends on the product of the masses and the",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(v = \\frac{r}{\\omega}\\)",
+              "en": "square of the distance between them",
               "zh": ""
             },
             {
-              "en": "\\(v = \\frac{\\omega}{r}\\)",
+              "en": "distance between them",
               "zh": ""
             },
             {
-              "en": "\\(v = \\omega r\\)",
+              "en": "sum of the masses",
               "zh": ""
             },
             {
-              "en": "\\(v = \\omega r^2\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The gravitational field strength \\(g\\) at distance \\(r\\) from the centre of a mass \\(M\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(g = \\frac{GM}{r}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(g = \\frac{r^2}{GM}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(g = GMr^2\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(g = \\frac{GM}{r^2}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The gravitational force between two objects increases when",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "their separation increases",
-              "zh": ""
-            },
-            {
-              "en": "their separation decreases",
-              "zh": ""
-            },
-            {
-              "en": "one mass decreases",
-              "zh": ""
-            },
-            {
-              "en": "both are in water",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "An astronaut in a spacecraft orbiting Earth appears weightless because the astronaut and spacecraft are",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "beyond the Earth's gravity",
-              "zh": ""
-            },
-            {
-              "en": "moving at constant speed",
-              "zh": ""
-            },
-            {
-              "en": "both in free fall together",
-              "zh": ""
-            },
-            {
-              "en": "in a vacuum",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The gravitational field strength on the surface of a planet depends on its mass and",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "temperature",
-              "zh": ""
-            },
-            {
-              "en": "rotation speed",
-              "zh": ""
-            },
-            {
-              "en": "distance from the Sun",
-              "zh": ""
-            },
-            {
-              "en": "radius",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "If the distance between two masses is doubled, the gravitational force between them becomes",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "one quarter as large",
-              "zh": ""
-            },
-            {
-              "en": "twice as large",
-              "zh": ""
-            },
-            {
-              "en": "half as large",
-              "zh": ""
-            },
-            {
-              "en": "four times as large",
+              "en": "cube of the distance between them",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "2D-2"
+          "topic": "2D-2",
+          "qid": "2D-q22"
         },
         {
           "title": "",
           "q": {
-            "en": "The weight of an object on the Moon is smaller than on Earth because the Moon has a",
+            "en": "The gravitational field strength on the Moon's surface is smaller than on Earth's because the Moon has",
             "zh": ""
           },
           "options": [
             {
-              "en": "smaller radius",
+              "en": "a smaller radius only",
               "zh": ""
             },
             {
-              "en": "smaller gravitational field strength",
+              "en": "its greater distance from the Sun",
               "zh": ""
             },
             {
-              "en": "lower temperature",
+              "en": "a smaller mass",
               "zh": ""
             },
             {
-              "en": "thinner atmosphere",
+              "en": "a lower atmospheric pressure",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2D-2",
+          "qid": "2D-q23"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Weight is the force of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "friction on a mass",
+              "zh": ""
+            },
+            {
+              "en": "gravity acting on a mass",
+              "zh": ""
+            },
+            {
+              "en": "air resistance on a mass",
+              "zh": ""
+            },
+            {
+              "en": "the Earth on a mass",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "2D-2"
+          "topic": "2D-2",
+          "qid": "2D-q24"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Mass differs from weight because mass is a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "measure of gravitational field strength",
+              "zh": ""
+            },
+            {
+              "en": "force measured in newtons",
+              "zh": ""
+            },
+            {
+              "en": "vector that depends on gravity",
+              "zh": ""
+            },
+            {
+              "en": "scalar that does not change with location",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2D-2",
+          "qid": "2D-q25"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two point masses of 2 kg and 3 kg are separated by 5 m. Which expression gives the gravitational force between them in N?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(G \\times 2 \\times 3 \\times 5^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{G \\times 2 \\times 3}{5^{3}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{G \\times 2 \\times 3}{5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{G \\times 2 \\times 3}{5^{2}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2D-2",
+          "qid": "2D-q26"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The gravitational force between two point masses is proportional to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{r}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{r^{2}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(r\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(r^{2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2D-2",
+          "qid": "2D-q27"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 60 kg person stands on Earth (\\(g = 9.81\\ \\text{N kg}^{-1}\\)). Which expression gives their weight in N?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(60 \\times 9.81\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{9.81}{60}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{60}{9.81}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{60 \\times 9.81}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2D-2",
+          "qid": "2D-q28"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A planet has mass \\(6 \\times 10^{24}\\) kg and radius \\(6.4 \\times 10^{6}\\) m. Which expression gives the gravitational field strength at its surface in N kg⁻¹?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{G \\times (6.4 \\times 10^{6})^{2}}{6 \\times 10^{24}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(G \\times 6 \\times 10^{24} \\times (6.4 \\times 10^{6})^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{G \\times 6 \\times 10^{24}}{6.4 \\times 10^{6}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{G \\times 6 \\times 10^{24}}{(6.4 \\times 10^{6})^{2}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2D-2",
+          "qid": "2D-q29"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The distance between two masses is doubled. Which expression gives the new gravitational force in terms of the original force \\(F\\)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(4F\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{F}{4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{F}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2F\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2D-2",
+          "qid": "2D-q30"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the separation of two masses is doubled, the gravitational force between them",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes one quarter",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2D-2",
+          "qid": "2D-q31"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If one of two attracting masses is doubled while their separation stays the same, the gravitational force",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2D-2",
+          "qid": "2D-q32"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A satellite in a higher circular orbit has an orbital speed that is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "smaller",
+              "zh": ""
+            },
+            {
+              "en": "larger",
+              "zh": ""
+            },
+            {
+              "en": "the same",
+              "zh": ""
+            },
+            {
+              "en": "infinite",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2D-2",
+          "qid": "2D-q33"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Far from a planet, the gravitational field strength decreases with",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "no change",
+              "zh": ""
+            },
+            {
+              "en": "distance",
+              "zh": ""
+            },
+            {
+              "en": "distance squared",
+              "zh": ""
+            },
+            {
+              "en": "distance cubed",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2D-2",
+          "qid": "2D-q34"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Mass is a measure of the amount of matter and is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a vector that depends on location",
+              "zh": ""
+            },
+            {
+              "en": "a force measured in newtons",
+              "zh": ""
+            },
+            {
+              "en": "a scalar that does not change with location",
+              "zh": ""
+            },
+            {
+              "en": "the same as weight",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2D-2",
+          "qid": "2D-q35"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which of the following is the SI unit of gravitational field strength?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "N",
+              "zh": ""
+            },
+            {
+              "en": "N m",
+              "zh": ""
+            },
+            {
+              "en": "kg N⁻¹",
+              "zh": ""
+            },
+            {
+              "en": "N kg⁻¹",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2D-2",
+          "qid": "2D-q36"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 50 kg student stands on the Earth (g = 9.81 N kg⁻¹). Which expression gives the student's weight in N?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(9.81 \\div 50\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(50 \\div 9.81\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{50 \\times 9.81}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(50 \\times 9.81\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2D-2",
+          "qid": "2D-q37"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the distance between two masses is doubled, the gravitational force becomes",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "one quarter",
+              "zh": ""
+            },
+            {
+              "en": "half",
+              "zh": ""
+            },
+            {
+              "en": "double",
+              "zh": ""
+            },
+            {
+              "en": "four times",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2D-2",
+          "qid": "2D-q38"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A satellite in a higher circular orbit has an orbital period that is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "shorter",
+              "zh": ""
+            },
+            {
+              "en": "the same",
+              "zh": ""
+            },
+            {
+              "en": "longer",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2D-2",
+          "qid": "2D-q39"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A planet has twice the mass of the Earth and the same radius. The gravitational field strength on its surface is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "half that on Earth",
+              "zh": ""
+            },
+            {
+              "en": "the same as on Earth",
+              "zh": ""
+            },
+            {
+              "en": "twice that on Earth",
+              "zh": ""
+            },
+            {
+              "en": "four times that on Earth",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2D-2",
+          "qid": "2D-q40"
         }
       ]
     },
@@ -6616,853 +8786,40 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "When light reflects from a smooth surface the angle of incidence equals:",
+            "en": "The law of reflection states that the angle of incidence is",
             "zh": ""
           },
           "options": [
             {
-              "en": "Zero",
+              "en": "always 90°",
               "zh": ""
             },
             {
-              "en": "Half the angle of reflection",
+              "en": "equal to the angle of reflection",
               "zh": ""
             },
             {
-              "en": "Twice the angle of reflection",
+              "en": "greater than the angle of reflection",
               "zh": ""
             },
             {
-              "en": "The angle of reflection",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A plane mirror forms an image that is always:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Real and inverted",
-              "zh": ""
-            },
-            {
-              "en": "Virtual and upright",
-              "zh": ""
-            },
-            {
-              "en": "Real and upright",
-              "zh": ""
-            },
-            {
-              "en": "Real and magnified",
+              "en": "less than the angle of reflection",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "3A-1"
+          "topic": "3A-1",
+          "qid": "3A-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "To see a full-length image of yourself in a plane mirror you need a mirror that is at least:",
+            "en": "Angles of incidence and reflection are measured from the",
             "zh": ""
           },
           "options": [
             {
-              "en": "Half your height",
-              "zh": ""
-            },
-            {
-              "en": "Twice your height",
-              "zh": ""
-            },
-            {
-              "en": "Your full height",
-              "zh": ""
-            },
-            {
-              "en": "Independent of your distance from the mirror",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When light travels from air into glass its:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Speed increases and it bends toward the normal",
-              "zh": ""
-            },
-            {
-              "en": "Speed decreases and it bends toward the normal",
-              "zh": ""
-            },
-            {
-              "en": "Speed increases and it bends away from the normal",
-              "zh": ""
-            },
-            {
-              "en": "Speed decreases and it bends away from the normal",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Total internal reflection can occur when light travels from:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Air to glass",
-              "zh": ""
-            },
-            {
-              "en": "A vacuum to any medium at any angle",
-              "zh": ""
-            },
-            {
-              "en": "Air to water at a small angle",
-              "zh": ""
-            },
-            {
-              "en": "Glass to air",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A converging lens is also called a:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Convex lens",
-              "zh": ""
-            },
-            {
-              "en": "Diverging lens",
-              "zh": ""
-            },
-            {
-              "en": "Concave lens",
-              "zh": ""
-            },
-            {
-              "en": "Planar lens",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3A-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A diverging lens always produces an image that is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Virtual upright and diminished",
-              "zh": ""
-            },
-            {
-              "en": "Real and magnified",
-              "zh": ""
-            },
-            {
-              "en": "Virtual upright and magnified",
-              "zh": ""
-            },
-            {
-              "en": "Real and inverted",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3A-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When an object is placed between the focal point and a converging lens the image is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Real inverted and diminished",
-              "zh": ""
-            },
-            {
-              "en": "Real upright and magnified",
-              "zh": ""
-            },
-            {
-              "en": "Virtual upright and magnified",
-              "zh": ""
-            },
-            {
-              "en": "No image is formed",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3A-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The unit of refractive index is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\text{ m s}\\)^{-1}",
-              "zh": ""
-            },
-            {
-              "en": "Lumen",
-              "zh": ""
-            },
-            {
-              "en": "Dioptre",
-              "zh": ""
-            },
-            {
-              "en": "No unit (dimensionless)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Snell's law relates the angles of incidence and refraction to:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The speeds of light in the two media",
-              "zh": ""
-            },
-            {
-              "en": "The brightness of light",
-              "zh": ""
-            },
-            {
-              "en": "The frequencies of light",
-              "zh": ""
-            },
-            {
-              "en": "The wavelengths of light",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The critical angle is the angle of incidence for which the angle of refraction is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "45°",
-              "zh": ""
-            },
-            {
-              "en": "0°",
-              "zh": ""
-            },
-            {
-              "en": "90°",
-              "zh": ""
-            },
-            {
-              "en": "180°",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When light passes through a prism white light splits into colours because:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Different colours have different speeds in glass",
-              "zh": ""
-            },
-            {
-              "en": "Different colours have different wavelengths in vacuum",
-              "zh": ""
-            },
-            {
-              "en": "The prism absorbs some colours",
-              "zh": ""
-            },
-            {
-              "en": "Light reflects inside the prism",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "If half of a converging lens is covered the image becomes:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Top half missing",
-              "zh": ""
-            },
-            {
-              "en": "Bottom half missing",
-              "zh": ""
-            },
-            {
-              "en": "Full image but dimmer",
-              "zh": ""
-            },
-            {
-              "en": "Completely blurred",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3A-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A magnifying glass is a converging lens with the object placed:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Inside the focal length F",
-              "zh": ""
-            },
-            {
-              "en": "Beyond 2F",
-              "zh": ""
-            },
-            {
-              "en": "Between F and 2F",
-              "zh": ""
-            },
-            {
-              "en": "At 2F",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3A-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The focal length of a lens is the distance from the lens to:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The object",
-              "zh": ""
-            },
-            {
-              "en": "The image",
-              "zh": ""
-            },
-            {
-              "en": "The principal focus",
-              "zh": ""
-            },
-            {
-              "en": "The optical center",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3A-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A real image is one that can be:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Never formed by a converging lens",
-              "zh": ""
-            },
-            {
-              "en": "Seen only by looking into the lens",
-              "zh": ""
-            },
-            {
-              "en": "Seen only as a virtual image behind the lens",
-              "zh": ""
-            },
-            {
-              "en": "Projected onto a screen",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The image formed by a plane mirror is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Real and in front of the mirror",
-              "zh": ""
-            },
-            {
-              "en": "Not visible to the naked eye",
-              "zh": ""
-            },
-            {
-              "en": "Virtual and appears to be behind the mirror",
-              "zh": ""
-            },
-            {
-              "en": "Real and appears the same distance behind the mirror",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When an object is placed at the center of curvature (2F) of a converging lens the image is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Virtual upright and magnified",
-              "zh": ""
-            },
-            {
-              "en": "Real inverted and same size as the object",
-              "zh": ""
-            },
-            {
-              "en": "Real inverted and diminished",
-              "zh": ""
-            },
-            {
-              "en": "Virtual inverted and magnified",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3A-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A mirage is caused by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Reflection of light by water",
-              "zh": ""
-            },
-            {
-              "en": "Refraction of light through air layers of different temperatures",
-              "zh": ""
-            },
-            {
-              "en": "Diffraction of light by dust particles",
-              "zh": ""
-            },
-            {
-              "en": "Polarization of sunlight",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When light travels from glass to air at an angle greater than the critical angle:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "It undergoes total internal reflection",
-              "zh": ""
-            },
-            {
-              "en": "It passes through unchanged",
-              "zh": ""
-            },
-            {
-              "en": "It is completely absorbed",
-              "zh": ""
-            },
-            {
-              "en": "It refracts into the air",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Snell's law gives the refractive index \\(n\\) of a medium in terms of the angle of incidence \\(i\\) and angle of refraction \\(r\\) as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(n = \\frac{i}{r}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(n = \\frac{\\sin r}{\\sin i}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(n = \\sin i \\times \\sin r\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(n = \\frac{\\sin i}{\\sin r}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The refractive index \\(n\\) of a medium is related to the speed of light in vacuum \\(c\\) and its speed in the medium \\(v\\) by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(n = c - v\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(n = \\frac{c}{v}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(n = cv\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(n = \\frac{v}{c}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The lens equation relating focal length \\(f\\), object distance \\(u\\) and image distance \\(v\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(f = u + v\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(f = uv\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{1}{f} = \\frac{1}{u} + \\frac{1}{v}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{1}{f} = \\frac{1}{u} - \\frac{1}{v}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3A-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The magnification \\(m\\) of an image formed by a lens is given by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(m = \\frac{u}{v}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(m = u - v\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(m = \\frac{v}{u}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(m = uv\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3A-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The critical angle \\(C\\) of a medium of refractive index \\(n\\) is given by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\sin C = n\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\sin C = \\frac{1}{n}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\sin C = \\frac{n}{2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\cos C = \\frac{1}{n}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A ray of light hits a plane mirror at an angle of incidence of \\(30^\\circ\\). The angle of reflection is",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(60^\\circ\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(90^\\circ\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(30^\\circ\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(15^\\circ\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The magnification of the image formed by a plane mirror is",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "less than 1",
-              "zh": ""
-            },
-            {
-              "en": "greater than 1",
-              "zh": ""
-            },
-            {
-              "en": "negative",
-              "zh": ""
-            },
-            {
-              "en": "equal to 1",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A person stands \\(2\\text{ m}\\) in front of a plane mirror. The distance between the person and the image is",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(4\\text{ m}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(2\\text{ m}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(1\\text{ m}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(8\\text{ m}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A plane mirror forms an image that is the same size as the object because the object and image are",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "on the same side of the mirror",
-              "zh": ""
-            },
-            {
-              "en": "at equal distances from the mirror",
-              "zh": ""
-            },
-            {
-              "en": "both real",
-              "zh": ""
-            },
-            {
-              "en": "both inverted",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The word AMBULANCE is written backwards on the front of an ambulance so that drivers can read it correctly",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "from behind",
-              "zh": ""
-            },
-            {
-              "en": "at night",
-              "zh": ""
-            },
-            {
-              "en": "in their rear-view mirror",
-              "zh": ""
-            },
-            {
-              "en": "from far away",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When you raise your right hand in front of a plane mirror, the image appears to raise its",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "right hand",
-              "zh": ""
-            },
-            {
-              "en": "both hands",
-              "zh": ""
-            },
-            {
-              "en": "neither hand",
-              "zh": ""
-            },
-            {
-              "en": "left hand",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The angle of incidence is measured between the incident ray and the",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "normal",
-              "zh": ""
-            },
-            {
-              "en": "mirror surface",
+              "en": "incident ray",
               "zh": ""
             },
             {
@@ -7470,125 +8827,890 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "horizontal",
+              "en": "mirror surface",
+              "zh": ""
+            },
+            {
+              "en": "normal",
               "zh": ""
             }
           ],
-          "answer": 0,
-          "topic": "3A-1"
+          "answer": 3,
+          "topic": "3A-1",
+          "qid": "3A-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "A light ray strikes a mirror perpendicularly. The angle of reflection is",
+            "en": "The image formed by a plane mirror is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(90^\\circ\\)",
+              "en": "real and diminished",
               "zh": ""
             },
             {
-              "en": "\\(0^\\circ\\)",
+              "en": "virtual and diminished",
               "zh": ""
             },
             {
-              "en": "\\(45^\\circ\\)",
+              "en": "real and enlarged",
               "zh": ""
             },
             {
-              "en": "\\(180^\\circ\\)",
+              "en": "virtual and the same size",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-1",
+          "qid": "3A-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For a plane mirror the distance of the image behind the mirror is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "half the object distance",
+              "zh": ""
+            },
+            {
+              "en": "equal to the object distance",
+              "zh": ""
+            },
+            {
+              "en": "twice the object distance",
+              "zh": ""
+            },
+            {
+              "en": "zero",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "3A-1"
+          "topic": "3A-1",
+          "qid": "3A-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "Compared with a rough surface, a smooth surface produces a clearer image because it reflects light",
+            "en": "A periscope uses",
             "zh": ""
           },
           "options": [
             {
-              "en": "irregularly",
+              "en": "a glass prism only",
               "zh": ""
             },
             {
-              "en": "without changing direction",
+              "en": "a single convex lens",
               "zh": ""
             },
             {
-              "en": "regularly",
+              "en": "two concave mirrors",
               "zh": ""
             },
             {
-              "en": "with no reflection",
+              "en": "two plane mirrors",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-1",
+          "qid": "3A-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ray strikes a plane mirror at 30° to the normal. Which expression gives the angle between the incident and reflected rays in degrees?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(30^\\circ \\div 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(30^\\circ \\times 30^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times 30^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2 \\times 30^\\circ}\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "3A-1"
+          "topic": "3A-1",
+          "qid": "3A-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "A periscope uses two plane mirrors to let a person see over an obstacle. Each mirror turns the light through",
+            "en": "A ray strikes a plane mirror at 20° to the mirror surface. Which expression gives the angle of reflection in degrees?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(45^\\circ\\)",
+              "en": "\\(90^\\circ - 20^\\circ\\)",
               "zh": ""
             },
             {
-              "en": "\\(180^\\circ\\)",
+              "en": "\\(20^\\circ\\)",
               "zh": ""
             },
+            {
+              "en": "\\(90^\\circ + 20^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times 20^\\circ\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-1",
+          "qid": "3A-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A person stands 2 m in front of a plane mirror. Which expression gives the distance between the person and the image in m?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{2 \\times 2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2}{2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3A-1",
+          "qid": "3A-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ray has an angle of incidence \\(i\\). Which expression gives the angle between the incident ray and the reflected ray in degrees?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(180^\\circ - i\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(i\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(90^\\circ - i\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2i\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-1",
+          "qid": "3A-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Light travels to a plane mirror a distance \\(d\\) away and reflects back to its source. Which expression gives the total path length in terms of \\(d\\)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{d}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2d\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(d\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(4d\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3A-1",
+          "qid": "3A-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ray hits a plane mirror at 30° incidence. The angle of reflection is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(30^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(15^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(60^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(90^\\circ\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-1",
+          "qid": "3A-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Each plane mirror in a periscope turns the light through",
+            "zh": ""
+          },
+          "options": [
             {
               "en": "\\(360^\\circ\\)",
               "zh": ""
             },
             {
+              "en": "\\(45^\\circ\\)",
+              "zh": ""
+            },
+            {
               "en": "\\(90^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(180^\\circ\\)",
               "zh": ""
             }
           ],
-          "answer": 3,
-          "topic": "3A-1"
+          "answer": 2,
+          "topic": "3A-1",
+          "qid": "3A-q12"
         },
         {
           "title": "",
           "q": {
-            "en": "A straw in a glass of water appears bent at the water surface because light is",
+            "en": "A plane mirror is rotated through 10°. The reflected ray turns through",
             "zh": ""
           },
           "options": [
             {
-              "en": "refracted at the surface",
+              "en": "\\(5^\\circ\\)",
               "zh": ""
             },
             {
-              "en": "reflected at the surface",
+              "en": "\\(10^\\circ\\)",
               "zh": ""
             },
             {
-              "en": "absorbed by the water",
+              "en": "\\(20^\\circ\\)",
               "zh": ""
             },
             {
-              "en": "scattered by the glass",
+              "en": "\\(40^\\circ\\)",
               "zh": ""
             }
           ],
-          "answer": 0,
-          "topic": "3A-2"
+          "answer": 2,
+          "topic": "3A-1",
+          "qid": "3A-q13"
         },
         {
           "title": "",
           "q": {
-            "en": "When light passes from air into water, its speed",
+            "en": "The image in a plane mirror is laterally inverted, which means",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "top and bottom are interchanged",
+              "zh": ""
+            },
+            {
+              "en": "the image is upside down",
+              "zh": ""
+            },
+            {
+              "en": "the image is magnified",
+              "zh": ""
+            },
+            {
+              "en": "left and right are interchanged",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-1",
+          "qid": "3A-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A plane mirror always forms an image that is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "virtual and upright",
+              "zh": ""
+            },
+            {
+              "en": "real and upright",
+              "zh": ""
+            },
+            {
+              "en": "virtual and inverted",
+              "zh": ""
+            },
+            {
+              "en": "real and inverted",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-1",
+          "qid": "3A-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ray of light strikes a plane mirror at 40° to the normal. Which expression gives the angle between the incident and reflected rays?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2 \\times 40^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(40^\\circ \\div 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(90^\\circ - 40^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(90^\\circ + 40^\\circ\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-1",
+          "qid": "3A-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An object is placed 30 cm in front of a plane mirror. Which expression gives the distance between the object and its image in cm?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2 \\times 30\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{30}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(30\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(30^{2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-1",
+          "qid": "3A-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A periscope uses two plane mirrors set at",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "30° to the tube",
+              "zh": ""
+            },
+            {
+              "en": "45° to the tube",
+              "zh": ""
+            },
+            {
+              "en": "60° to the tube",
+              "zh": ""
+            },
+            {
+              "en": "90° to the tube",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3A-1",
+          "qid": "3A-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "As an object moves away from a plane mirror, the size of its image",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "gets smaller",
+              "zh": ""
+            },
+            {
+              "en": "gets larger",
+              "zh": ""
+            },
+            {
+              "en": "stays the same",
+              "zh": ""
+            },
+            {
+              "en": "first grows then shrinks",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3A-1",
+          "qid": "3A-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The angle of reflection is equal to the angle of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "refraction",
+              "zh": ""
+            },
+            {
+              "en": "incidence",
+              "zh": ""
+            },
+            {
+              "en": "diffraction",
+              "zh": ""
+            },
+            {
+              "en": "deviation",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3A-1",
+          "qid": "3A-q20"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The refractive index of a material has",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the unit degree",
+              "zh": ""
+            },
+            {
+              "en": "no unit (it is dimensionless)",
+              "zh": ""
+            },
+            {
+              "en": "the unit kg",
+              "zh": ""
+            },
+            {
+              "en": "the unit \\(\\text{m s}^{-1}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3A-2",
+          "qid": "3A-q21"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Refraction occurs because light changes its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "speed",
+              "zh": ""
+            },
+            {
+              "en": "frequency",
+              "zh": ""
+            },
+            {
+              "en": "wavelength only",
+              "zh": ""
+            },
+            {
+              "en": "amplitude",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-2",
+          "qid": "3A-q22"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "When light passes from air into glass (a denser medium) it bends",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "away from the normal",
+              "zh": ""
+            },
+            {
+              "en": "back on itself",
+              "zh": ""
+            },
+            {
+              "en": "along the normal",
+              "zh": ""
+            },
+            {
+              "en": "towards the normal",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-2",
+          "qid": "3A-q23"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Total internal reflection can only occur when light travels from",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "one vacuum into another",
+              "zh": ""
+            },
+            {
+              "en": "a less dense to a denser medium",
+              "zh": ""
+            },
+            {
+              "en": "a denser to a less dense medium",
+              "zh": ""
+            },
+            {
+              "en": "a vacuum into glass",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3A-2",
+          "qid": "3A-q24"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The refractive index of a medium is defined as the ratio of the speed of light in a vacuum to its speed in the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "air only",
+              "zh": ""
+            },
+            {
+              "en": "medium",
+              "zh": ""
+            },
+            {
+              "en": "vacuum",
+              "zh": ""
+            },
+            {
+              "en": "mirror",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3A-2",
+          "qid": "3A-q25"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Light travels at \\(3.0 \\times 10^{8}\\) m/s in a vacuum and \\(2.0 \\times 10^{8}\\) m/s in a medium. Which expression gives the refractive index of the medium (dimensionless)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{3.0 \\times 10^{8} \\times 2.0 \\times 10^{8}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2.0 \\times 10^{8}}{3.0 \\times 10^{8}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3.0 \\times 10^{8} \\times 2.0 \\times 10^{8}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3.0 \\times 10^{8}}{2.0 \\times 10^{8}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-2",
+          "qid": "3A-q26"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The refractive index of glass is 1.5. Which expression gives the speed of light in the glass in terms of \\(c\\)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{1.5 c}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{c}{1.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(1.5 c\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1.5}{c}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3A-2",
+          "qid": "3A-q27"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ray passes from air into glass with angle of incidence 45° and angle of refraction 28°. Which expression gives the refractive index of the glass (dimensionless)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{\\sin 45^\\circ}{\\sin 28^\\circ}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{\\cos 45^\\circ}{\\cos 28^\\circ}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\sin 45^\\circ \\times \\sin 28^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{\\sin 28^\\circ}{\\sin 45^\\circ}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-2",
+          "qid": "3A-q28"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The refractive index of a medium is 1.5. Which expression gives its critical angle \\(C\\) in degrees?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\sin^{-1}\\!\\left(\\frac{1}{1.5}\\right)\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{\\sin^{-1} 1.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\cos^{-1}\\!\\left(\\frac{1}{1.5}\\right)\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\sin^{-1}(1.5)\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-2",
+          "qid": "3A-q29"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Light passes from medium 1 (\\(n_1 = 1.5\\)) into medium 2 (\\(n_2 = 1.0\\)) with angle of incidence 30°. Which expression gives \\(\\sin r\\)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1.5 \\sin 30^\\circ}{1.0}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1.0 \\sin 30^\\circ}{1.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(1.5 \\times 1.0 \\times \\sin 30^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{\\sin 30^\\circ}{1.5 \\times 1.0}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-2",
+          "qid": "3A-q30"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Light bends towards the normal when it enters a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "less dense medium",
+              "zh": ""
+            },
+            {
+              "en": "vacuum",
+              "zh": ""
+            },
+            {
+              "en": "denser medium",
+              "zh": ""
+            },
+            {
+              "en": "mirror",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3A-2",
+          "qid": "3A-q31"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Total internal reflection can occur only when the angle of incidence is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "smaller than the critical angle",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "equal to the critical angle",
+              "zh": ""
+            },
+            {
+              "en": "greater than the critical angle",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-2",
+          "qid": "3A-q32"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the refractive index of a medium increases, its critical angle",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "stays the same",
+              "zh": ""
+            },
+            {
+              "en": "becomes 90°",
+              "zh": ""
+            },
+            {
+              "en": "increases",
+              "zh": ""
+            },
+            {
+              "en": "decreases",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-2",
+          "qid": "3A-q33"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "When light travels from air into water, its frequency",
             "zh": ""
           },
           "options": [
@@ -7597,7 +9719,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "decreases",
+              "en": "becomes zero",
               "zh": ""
             },
             {
@@ -7605,134 +9727,471 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "becomes zero",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3A-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The refractive index of a medium is the ratio of the speed of light in vacuum to the speed of light in the medium. It is always",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "less than 1",
-              "zh": ""
-            },
-            {
-              "en": "equal to 0",
-              "zh": ""
-            },
-            {
-              "en": "equal to 1 or greater",
-              "zh": ""
-            },
-            {
-              "en": "less than 0",
+              "en": "decreases",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "3A-2"
+          "topic": "3A-2",
+          "qid": "3A-q34"
         },
         {
           "title": "",
           "q": {
-            "en": "A light ray passes from air into glass at an angle. The ray bends towards the normal because light travels",
+            "en": "A swimming pool looks shallower than it really is because light from the bottom",
             "zh": ""
           },
           "options": [
             {
-              "en": "faster in glass",
+              "en": "reflects off the water surface before reaching the eye",
               "zh": ""
             },
             {
-              "en": "at the same speed in glass",
+              "en": "is completely absorbed by the water before reaching the eye",
               "zh": ""
             },
             {
-              "en": "only in glass",
+              "en": "refracts away from the normal at the water surface",
               "zh": ""
             },
             {
-              "en": "slower in glass",
+              "en": "travels in a straight line from the bottom to the eye",
               "zh": ""
             }
           ],
-          "answer": 3,
-          "topic": "3A-2"
+          "answer": 2,
+          "topic": "3A-2",
+          "qid": "3A-q35"
         },
         {
           "title": "",
           "q": {
-            "en": "A convex lens is thicker at the",
+            "en": "The refractive index of a material is defined as the ratio of the speed of light in a vacuum to its speed in the",
             "zh": ""
           },
           "options": [
             {
-              "en": "centre than at the edge",
+              "en": "air",
               "zh": ""
             },
             {
-              "en": "edge than at the centre",
+              "en": "medium",
               "zh": ""
             },
             {
-              "en": "top than at the bottom",
+              "en": "mirror",
               "zh": ""
             },
             {
-              "en": "left than at the right",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3A-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A camera uses a convex lens to form a real image that is",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "magnified and upright",
-              "zh": ""
-            },
-            {
-              "en": "diminished and inverted",
-              "zh": ""
-            },
-            {
-              "en": "magnified and inverted",
-              "zh": ""
-            },
-            {
-              "en": "diminished and upright",
+              "en": "vacuum",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "3A-3"
+          "topic": "3A-2",
+          "qid": "3A-q36"
         },
         {
           "title": "",
           "q": {
-            "en": "When a distant object is viewed through a convex lens used as a magnifying glass, the object must be placed",
+            "en": "Light travels from air into glass. As it enters the glass, its speed",
             "zh": ""
           },
           "options": [
             {
-              "en": "at the focal point",
+              "en": "increases",
               "zh": ""
             },
             {
-              "en": "beyond twice the focal length",
+              "en": "becomes zero",
+              "zh": ""
+            },
+            {
+              "en": "stays the same",
+              "zh": ""
+            },
+            {
+              "en": "decreases",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-2",
+          "qid": "3A-q37"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ray passes from glass (n = 1.5) into air. Which expression gives the critical angle C?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\sin^{-1}(1.5)\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\cos^{-1}(1.5)\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\sin^{-1}\\!\\left(\\frac{1}{1.5}\\right)\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{\\sin^{-1} 1.5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3A-2",
+          "qid": "3A-q38"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The critical angle of a medium is 42°. Which expression gives its refractive index?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{\\sin 42^\\circ}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\sin 42^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\cos 42^\\circ\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\tan 42^\\circ\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-2",
+          "qid": "3A-q39"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Light passes from air into a transparent medium and bends towards the normal. This means the medium is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "less dense than air",
+              "zh": ""
+            },
+            {
+              "en": "denser than air",
+              "zh": ""
+            },
+            {
+              "en": "a vacuum",
+              "zh": ""
+            },
+            {
+              "en": "opaque",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3A-2",
+          "qid": "3A-q40"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A converging lens is also called a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "convex lens",
+              "zh": ""
+            },
+            {
+              "en": "cylindrical lens",
+              "zh": ""
+            },
+            {
+              "en": "plane lens",
+              "zh": ""
+            },
+            {
+              "en": "concave lens",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-3",
+          "qid": "3A-q41"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A diverging lens is also called a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "convex lens",
+              "zh": ""
+            },
+            {
+              "en": "plane lens",
+              "zh": ""
+            },
+            {
+              "en": "magnifying lens",
+              "zh": ""
+            },
+            {
+              "en": "concave lens",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-3",
+          "qid": "3A-q42"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The focal length of a lens is the distance from the lens to its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "principal focus",
+              "zh": ""
+            },
+            {
+              "en": "centre",
+              "zh": ""
+            },
+            {
+              "en": "object",
+              "zh": ""
+            },
+            {
+              "en": "edge",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-3",
+          "qid": "3A-q43"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A real image formed by a convex lens is always",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "virtual",
+              "zh": ""
+            },
+            {
+              "en": "magnified",
+              "zh": ""
+            },
+            {
+              "en": "inverted",
+              "zh": ""
+            },
+            {
+              "en": "upright",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3A-3",
+          "qid": "3A-q44"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The power of a lens is measured in",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "newtons",
+              "zh": ""
+            },
+            {
+              "en": "joules",
+              "zh": ""
+            },
+            {
+              "en": "lumens",
+              "zh": ""
+            },
+            {
+              "en": "dioptres",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-3",
+          "qid": "3A-q45"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An object is 30 cm from a converging lens and its image is 60 cm away. Which expression gives \\(1/f\\) in cm⁻¹?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{30 + 60}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{30} + \\frac{1}{60}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{30} - \\frac{1}{60}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(30 \\times 60\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3A-3",
+          "qid": "3A-q46"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A lens forms a real image with object distance 20 cm and image distance 30 cm. Which expression gives its focal length \\(f\\) in cm?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(20 + 30\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{20 \\times 30}{20 + 30}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{\\frac{1}{20} + \\frac{1}{30}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{20} + \\frac{1}{30}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3A-3",
+          "qid": "3A-q47"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A lens has a focal length of 0.5 m. Which expression gives its power in dioptres?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.5^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.5}{1}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-3",
+          "qid": "3A-q48"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An image is 60 cm from a lens and the object is 20 cm from it. Which expression gives the magnification?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(60 \\times 20\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{60}{20}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(60 - 20\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{20}{60}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3A-3",
+          "qid": "3A-q49"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A convex lens has focal length 0.4 m. Which expression gives its power in dioptres?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.4^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.4\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times 0.4\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3A-3",
+          "qid": "3A-q50"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A convex lens forms a virtual image when the object is placed",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "beyond 2f",
               "zh": ""
             },
             {
@@ -7740,26 +10199,27 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
+              "en": "between f and 2f",
+              "zh": ""
+            },
+            {
               "en": "at infinity",
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "3A-3"
+          "answer": 1,
+          "topic": "3A-3",
+          "qid": "3A-q51"
         },
         {
           "title": "",
           "q": {
-            "en": "A concave lens always produces an image that is",
+            "en": "A diverging (concave) lens always forms an image that is",
             "zh": ""
           },
           "options": [
             {
-              "en": "real and magnified",
-              "zh": ""
-            },
-            {
-              "en": "real and diminished",
+              "en": "virtual and diminished",
               "zh": ""
             },
             {
@@ -7767,66 +10227,241 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "virtual and diminished",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3A-3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which lens can be used to correct short-sightedness?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "A concave lens",
+              "en": "real and inverted",
               "zh": ""
             },
             {
-              "en": "A convex lens",
-              "zh": ""
-            },
-            {
-              "en": "A plane lens",
-              "zh": ""
-            },
-            {
-              "en": "Any thick lens",
+              "en": "real and magnified",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "3A-3"
+          "topic": "3A-3",
+          "qid": "3A-q52"
         },
         {
           "title": "",
           "q": {
-            "en": "The distance from a lens to its principal focus is called the",
+            "en": "A convex lens forms a real image. If the object is moved closer to the lens (still beyond f), the image",
             "zh": ""
           },
           "options": [
             {
-              "en": "image distance",
+              "en": "moves further away and gets larger",
               "zh": ""
             },
             {
-              "en": "focal length",
+              "en": "stays in place",
               "zh": ""
             },
             {
-              "en": "object distance",
+              "en": "disappears",
               "zh": ""
             },
             {
-              "en": "aperture",
+              "en": "moves closer and gets smaller",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-3",
+          "qid": "3A-q53"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the power of a lens increases, its focal length",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "increases",
+              "zh": ""
+            },
+            {
+              "en": "becomes zero",
+              "zh": ""
+            },
+            {
+              "en": "stays the same",
+              "zh": ""
+            },
+            {
+              "en": "decreases",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-3",
+          "qid": "3A-q54"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For a magnifying glass, the object must be placed",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "beyond 2f",
+              "zh": ""
+            },
+            {
+              "en": "at 2f",
+              "zh": ""
+            },
+            {
+              "en": "between f and 2f",
+              "zh": ""
+            },
+            {
+              "en": "inside the focal length",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-3",
+          "qid": "3A-q55"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An object is placed 60 cm from a convex lens of focal length 20 cm. The image is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "real, inverted and magnified",
+              "zh": ""
+            },
+            {
+              "en": "real, inverted and the same size",
+              "zh": ""
+            },
+            {
+              "en": "real, inverted and diminished",
+              "zh": ""
+            },
+            {
+              "en": "virtual and magnified",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3A-3",
+          "qid": "3A-q56"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which type of lens is used to correct long-sightedness?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "diverging lens",
+              "zh": ""
+            },
+            {
+              "en": "concave lens",
+              "zh": ""
+            },
+            {
+              "en": "plane lens",
+              "zh": ""
+            },
+            {
+              "en": "convex lens",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-3",
+          "qid": "3A-q57"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An object is placed at the principal focus of a convex lens. The image is formed",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "at the principal focus on the other side",
+              "zh": ""
+            },
+            {
+              "en": "at the lens",
+              "zh": ""
+            },
+            {
+              "en": "at infinity",
+              "zh": ""
+            },
+            {
+              "en": "at twice the focal length",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3A-3",
+          "qid": "3A-q58"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The magnification of a lens is the ratio of the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "object distance to the image distance",
+              "zh": ""
+            },
+            {
+              "en": "image distance to the object distance",
+              "zh": ""
+            },
+            {
+              "en": "focal length to the object distance",
+              "zh": ""
+            },
+            {
+              "en": "image distance to the focal length",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "3A-3"
+          "topic": "3A-3",
+          "qid": "3A-q59"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which of the following can form a real image?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a plane mirror",
+              "zh": ""
+            },
+            {
+              "en": "a concave lens",
+              "zh": ""
+            },
+            {
+              "en": "a convex lens",
+              "zh": ""
+            },
+            {
+              "en": "a diverging lens",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3A-3",
+          "qid": "3A-q60"
         }
       ]
     },
@@ -7886,664 +10521,324 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A transverse wave is one in which particle oscillations are:",
+            "en": "The amplitude of a wave is the maximum",
             "zh": ""
           },
           "options": [
             {
-              "en": "Parallel to the direction of wave travel",
+              "en": "speed of the particles at the centre of the wave",
               "zh": ""
             },
             {
-              "en": "Only longitudinal",
+              "en": "frequency with which the particles oscillate",
               "zh": ""
             },
             {
-              "en": "Perpendicular to the direction of wave travel",
+              "en": "displacement of a particle from its equilibrium position",
               "zh": ""
             },
             {
-              "en": "In a circular motion",
+              "en": "distance between one crest and the next",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "3B-1"
+          "topic": "3B-1",
+          "qid": "3B-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "A longitudinal wave is one in which particle oscillations are:",
+            "en": "The wavelength of a wave is the distance between",
             "zh": ""
           },
           "options": [
             {
-              "en": "Perpendicular to the direction of wave travel",
+              "en": "two nodes",
               "zh": ""
             },
             {
-              "en": "Parallel to the direction of wave travel",
+              "en": "a crest and the next trough",
               "zh": ""
             },
             {
-              "en": "In a circular motion",
+              "en": "two successive crests",
               "zh": ""
             },
             {
-              "en": "Only transverse",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Waves transfer:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Neither matter nor energy",
-              "zh": ""
-            },
-            {
-              "en": "Matter without transferring energy",
-              "zh": ""
-            },
-            {
-              "en": "Both matter and energy",
-              "zh": ""
-            },
-            {
-              "en": "Energy without transferring matter",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Diffraction is most noticeable when the wavelength is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Approximately equal to the opening size",
-              "zh": ""
-            },
-            {
-              "en": "Much smaller than the opening size",
-              "zh": ""
-            },
-            {
-              "en": "Much larger than the frequency",
-              "zh": ""
-            },
-            {
-              "en": "Irrelevant to the opening size",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Constructive interference occurs when the path difference between two waves is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "An odd number of half-wavelengths",
-              "zh": ""
-            },
-            {
-              "en": "Random",
-              "zh": ""
-            },
-            {
-              "en": "A quarter wavelength",
-              "zh": ""
-            },
-            {
-              "en": "An integer number of wavelengths",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Destructive interference occurs when the path difference is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "An integer number of wavelengths",
-              "zh": ""
-            },
-            {
-              "en": "An odd number of half-wavelengths",
-              "zh": ""
-            },
-            {
-              "en": "One wavelength",
-              "zh": ""
-            },
-            {
-              "en": "Zero",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Two waves are coherent if they have:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The same wavelength",
-              "zh": ""
-            },
-            {
-              "en": "The same frequency and a constant phase difference",
-              "zh": ""
-            },
-            {
-              "en": "The same amplitude",
-              "zh": ""
-            },
-            {
-              "en": "The same speed only",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A wave pulse reflecting from a fixed end becomes:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Inverted (180° phase change)",
-              "zh": ""
-            },
-            {
-              "en": "Upright (same orientation)",
-              "zh": ""
-            },
-            {
-              "en": "Absorbed",
-              "zh": ""
-            },
-            {
-              "en": "Faster",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A standing wave is formed when two waves of the same frequency travel in:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The same direction",
-              "zh": ""
-            },
-            {
-              "en": "Random directions",
-              "zh": ""
-            },
-            {
-              "en": "Perpendicular directions",
-              "zh": ""
-            },
-            {
-              "en": "Opposite directions",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The distance between two adjacent nodes in a standing wave is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "One wavelength",
-              "zh": ""
-            },
-            {
-              "en": "Half a wavelength",
-              "zh": ""
-            },
-            {
-              "en": "One quarter of a wavelength",
-              "zh": ""
-            },
-            {
-              "en": "Two wavelengths",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When water waves enter shallower water they:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Speed up and bend away from normal",
-              "zh": ""
-            },
-            {
-              "en": "Keep the same wavelength but change frequency",
-              "zh": ""
-            },
-            {
-              "en": "Slow down and bend toward normal",
-              "zh": ""
-            },
-            {
-              "en": "Keep the same speed but change wavelength",
+              "en": "the source and the observer",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "3B-2"
+          "topic": "3B-1",
+          "qid": "3B-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "Only transverse waves can be:",
+            "en": "The frequency of a wave is the number of",
             "zh": ""
           },
           "options": [
             {
-              "en": "Reflected",
+              "en": "crests contained in one metre of the wave",
               "zh": ""
             },
             {
-              "en": "Refracted",
+              "en": "seconds needed to complete one cycle",
               "zh": ""
             },
             {
-              "en": "Polarized",
+              "en": "metres travelled by the wave each second",
               "zh": ""
             },
             {
-              "en": "Diffracted",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The frequency of a wave is determined by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The medium",
-              "zh": ""
-            },
-            {
-              "en": "The wavelength",
-              "zh": ""
-            },
-            {
-              "en": "The source of the wave",
-              "zh": ""
-            },
-            {
-              "en": "The amplitude",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The period of a wave is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The reciprocal of the frequency",
-              "zh": ""
-            },
-            {
-              "en": "The reciprocal of the wavelength",
-              "zh": ""
-            },
-            {
-              "en": "Equal to the amplitude",
-              "zh": ""
-            },
-            {
-              "en": "Half the wavelength",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Nodal lines in a two-source interference pattern are locations where:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Waves arrive in phase producing maximum amplitude",
-              "zh": ""
-            },
-            {
-              "en": "Waves arrive out of phase producing zero amplitude",
-              "zh": ""
-            },
-            {
-              "en": "Waves are refracted",
-              "zh": ""
-            },
-            {
-              "en": "Waves increase in speed",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The amplitude of a wave is defined as the maximum:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Speed of particles",
-              "zh": ""
-            },
-            {
-              "en": "Displacement of particles from their equilibrium position",
-              "zh": ""
-            },
-            {
-              "en": "Frequency of oscillation",
-              "zh": ""
-            },
-            {
-              "en": "Wavelength of the wave",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The wavelength of a wave is the distance between:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "A crest and a trough",
-              "zh": ""
-            },
-            {
-              "en": "A node and an antinode",
-              "zh": ""
-            },
-            {
-              "en": "Two consecutive points with the same phase (e.g. two consecutive crests)",
-              "zh": ""
-            },
-            {
-              "en": "Two particles at maximum displacement",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The wave equation relating speed v frequency f and wavelength is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(v = f\\lambda\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(v = f + \\lambda\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(v = f/\\lambda\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(v = \\lambda/f\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The principle of superposition states that when two waves overlap the total displacement is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The sum of their individual displacements",
-              "zh": ""
-            },
-            {
-              "en": "The difference of their wavelengths",
-              "zh": ""
-            },
-            {
-              "en": "The average of their amplitudes",
-              "zh": ""
-            },
-            {
-              "en": "The product of their frequencies",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When two waves are 180° out of phase their interference is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Always constructive",
-              "zh": ""
-            },
-            {
-              "en": "Always destructive (if amplitudes are equal they cancel)",
-              "zh": ""
-            },
-            {
-              "en": "Neither constructive nor destructive",
-              "zh": ""
-            },
-            {
-              "en": "Impossible",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The frequency \\(f\\) of a wave is related to its period \\(T\\) by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(f = T^2\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(f = T\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(f = 2T\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(f = \\frac{1}{T}\\)",
+              "en": "complete cycles passing a point each second",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "3B-1"
+          "topic": "3B-1",
+          "qid": "3B-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "The speed \\(v\\) of a wave is related to its frequency \\(f\\) and wavelength \\(\\lambda\\) by:",
+            "en": "The period \\(T\\) and frequency \\(f\\) of a wave are related by",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(v = \\frac{\\lambda}{f}\\)",
+              "en": "\\(T = 2\\pi f\\)",
               "zh": ""
             },
             {
-              "en": "\\(v = f + \\lambda\\)",
+              "en": "\\(T = \\frac{1}{f}\\)",
               "zh": ""
             },
             {
-              "en": "\\(v = \\frac{f}{\\lambda}\\)",
+              "en": "\\(T = f^{2}\\)",
               "zh": ""
             },
             {
-              "en": "\\(v = f\\lambda\\)",
+              "en": "\\(T = f\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3B-1",
+          "qid": "3B-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The speed of a wave is given by",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "frequency \\(+\\) wavelength",
+              "zh": ""
+            },
+            {
+              "en": "wavelength \\(\\div\\) frequency",
+              "zh": ""
+            },
+            {
+              "en": "frequency \\(\\div\\) wavelength",
+              "zh": ""
+            },
+            {
+              "en": "frequency \\(\\times\\) wavelength",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "3B-1"
+          "topic": "3B-1",
+          "qid": "3B-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "As a wave enters a medium where it travels more slowly, its wavelength:",
+            "en": "A wave has frequency 50 Hz and wavelength 0.2 m. Which expression gives its speed in m/s?",
             "zh": ""
           },
           "options": [
+            {
+              "en": "\\(0.2 \\div 50\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{50 \\times 0.2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(50 \\times 0.2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(50 \\div 0.2\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3B-1",
+          "qid": "3B-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wave has period 0.02 s. Which expression gives its frequency in Hz?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.02\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times 0.02\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.02}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.02^{2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3B-1",
+          "qid": "3B-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wave travels at 340 m/s with frequency 500 Hz. Which expression gives its wavelength in m?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(340 \\times 500\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{340}{500}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{500}{340}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{340 \\times 500}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3B-1",
+          "qid": "3B-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wave of speed 340 m/s has a wavelength of 0.5 m. Which expression gives its frequency in Hz?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{340 \\times 0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{340}{0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(340 \\times 0.5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.5}{340}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3B-1",
+          "qid": "3B-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wave has frequency 60 Hz. Which expression gives its period in s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(60^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(60\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2\\pi \\times 60\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{60}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3B-1",
+          "qid": "3B-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the frequency of a wave doubles while its speed stays the same, its wavelength",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
             {
               "en": "doubles",
               "zh": ""
             },
             {
-              "en": "increases",
-              "zh": ""
-            },
-            {
-              "en": "decreases",
-              "zh": ""
-            },
-            {
-              "en": "stays the same",
+              "en": "halves",
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "3B-1"
+          "answer": 3,
+          "topic": "3B-1",
+          "qid": "3B-q11"
         },
         {
           "title": "",
           "q": {
-            "en": "A wave has a period \\(T\\). The number of complete cycles passing a point per second is:",
+            "en": "Water waves travelling into shallow water keep a constant",
             "zh": ""
           },
           "options": [
-            {
-              "en": "\\(\\frac{2}{T}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{1}{T}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(T\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(T^2\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Water waves slow down when they reach shallow water. The quantity that stays constant as they change speed is the:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "frequency",
-              "zh": ""
-            },
             {
               "en": "wave speed",
+              "zh": ""
+            },
+            {
+              "en": "frequency",
               "zh": ""
             },
             {
@@ -8555,16 +10850,189 @@ window.PBA_THEME = {
               "zh": ""
             }
           ],
-          "answer": 0,
-          "topic": "3B-1"
+          "answer": 1,
+          "topic": "3B-1",
+          "qid": "3B-q12"
         },
         {
           "title": "",
           "q": {
-            "en": "A wave transfers energy from one place to another without transferring",
+            "en": "The speed of a wave in a given medium is determined by the",
             "zh": ""
           },
           "options": [
+            {
+              "en": "amplitude of the wave",
+              "zh": ""
+            },
+            {
+              "en": "properties of the medium",
+              "zh": ""
+            },
+            {
+              "en": "frequency of the source",
+              "zh": ""
+            },
+            {
+              "en": "wavelength of the wave",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3B-1",
+          "qid": "3B-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two waves travel at the same speed. Compared with the lower-frequency wave, the higher-frequency wave has a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "greater speed",
+              "zh": ""
+            },
+            {
+              "en": "longer wavelength",
+              "zh": ""
+            },
+            {
+              "en": "shorter wavelength",
+              "zh": ""
+            },
+            {
+              "en": "larger amplitude",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3B-1",
+          "qid": "3B-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The loudness of a sound wave depends mainly on its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "speed",
+              "zh": ""
+            },
+            {
+              "en": "frequency",
+              "zh": ""
+            },
+            {
+              "en": "wavelength",
+              "zh": ""
+            },
+            {
+              "en": "amplitude",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3B-1",
+          "qid": "3B-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wave has frequency 25 Hz. Which expression gives its period in s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{25}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(25\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2\\pi \\times 25\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(25^{2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3B-1",
+          "qid": "3B-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wave travels at 20 m/s with frequency 5 Hz. Which expression gives its wavelength in m?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{20}{5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(20 \\times 5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{5}{20}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{20 \\times 5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3B-1",
+          "qid": "3B-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The period of a wave is 0.05 s. Which expression gives its frequency in Hz?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{0.05}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.05\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2\\pi \\times 0.05\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.05^{2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3B-1",
+          "qid": "3B-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The energy carried by a wave depends mainly on its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "amplitude",
+              "zh": ""
+            },
             {
               "en": "frequency",
               "zh": ""
@@ -8574,84 +11042,279 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "matter",
-              "zh": ""
-            },
-            {
               "en": "wavelength",
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "3B-1"
+          "answer": 0,
+          "topic": "3B-1",
+          "qid": "3B-q19"
         },
         {
           "title": "",
           "q": {
-            "en": "The frequency of a wave is the number of complete waves passing a point in",
+            "en": "A wave has speed v and frequency f. Which expression gives its wavelength?",
             "zh": ""
           },
           "options": [
             {
-              "en": "one metre",
+              "en": "\\(\\frac{v}{f}\\)",
               "zh": ""
             },
             {
-              "en": "one wavelength",
+              "en": "\\(v f\\)",
               "zh": ""
             },
             {
-              "en": "one period",
+              "en": "\\(\\frac{f}{v}\\)",
               "zh": ""
             },
             {
-              "en": "one second",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Sound waves spread out when they pass through a doorway. This is an example of",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "diffraction",
-              "zh": ""
-            },
-            {
-              "en": "reflection",
-              "zh": ""
-            },
-            {
-              "en": "refraction",
-              "zh": ""
-            },
-            {
-              "en": "interference",
+              "en": "\\(\\frac{1}{v f}\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "3B-2"
+          "topic": "3B-1",
+          "qid": "3B-q20"
         },
         {
           "title": "",
           "q": {
-            "en": "Two loudspeakers playing the same note can produce loud and quiet regions due to",
+            "en": "A standing wave is formed when two waves of the same frequency travel in",
             "zh": ""
           },
           "options": [
             {
-              "en": "refraction",
+              "en": "random directions",
               "zh": ""
             },
             {
-              "en": "interference",
+              "en": "perpendicular directions",
+              "zh": ""
+            },
+            {
+              "en": "opposite directions",
+              "zh": ""
+            },
+            {
+              "en": "the same direction",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3B-2",
+          "qid": "3B-q21"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Reflection of a wave occurs when the wave meets",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "another wave only",
+              "zh": ""
+            },
+            {
+              "en": "a boundary between two media",
+              "zh": ""
+            },
+            {
+              "en": "a point source",
+              "zh": ""
+            },
+            {
+              "en": "a vacuum",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3B-2",
+          "qid": "3B-q22"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Refraction of a wave occurs when the wave changes its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "wavelength",
+              "zh": ""
+            },
+            {
+              "en": "frequency",
+              "zh": ""
+            },
+            {
+              "en": "speed",
+              "zh": ""
+            },
+            {
+              "en": "amplitude",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3B-2",
+          "qid": "3B-q23"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Diffraction of a wave is most noticeable when the gap is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "much larger than the wavelength",
+              "zh": ""
+            },
+            {
+              "en": "comparable to the wavelength",
+              "zh": ""
+            },
+            {
+              "en": "much smaller than the amplitude",
+              "zh": ""
+            },
+            {
+              "en": "any size",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3B-2",
+          "qid": "3B-q24"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Interference of two waves produces regions of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "only reinforcement",
+              "zh": ""
+            },
+            {
+              "en": "reinforcement and cancellation",
+              "zh": ""
+            },
+            {
+              "en": "only cancellation",
+              "zh": ""
+            },
+            {
+              "en": "reflection only",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3B-2",
+          "qid": "3B-q25"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two waves, each of amplitude \\(A\\), meet exactly in phase. Which expression gives the resultant amplitude?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{A}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2A\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(A\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3B-2",
+          "qid": "3B-q26"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two waves, each of amplitude \\(A\\), meet exactly out of phase. Which expression gives the resultant amplitude?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{A}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(A\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2A\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3B-2",
+          "qid": "3B-q27"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A stationary wave has 3 loops on a string of length \\(L\\) fixed at both ends. Which expression gives the wavelength in terms of \\(L\\)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(3L\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3L}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2L}{3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{L}{3}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3B-2",
+          "qid": "3B-q28"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Sound of wavelength about 1 m passes through a doorway about 1 m wide. Which phenomenon is most noticeable?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "polarisation",
+              "zh": ""
+            },
+            {
+              "en": "reflection",
               "zh": ""
             },
             {
@@ -8659,22 +11322,83 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "reflection",
+              "en": "total internal reflection",
               "zh": ""
             }
           ],
-          "answer": 1,
-          "topic": "3B-2"
+          "answer": 2,
+          "topic": "3B-2",
+          "qid": "3B-q29"
         },
         {
           "title": "",
           "q": {
-            "en": "Water waves pass through a gap that is wider than the wavelength. The amount of diffraction is",
+            "en": "At a point equidistant from two loudspeakers emitting the same frequency in phase, a loud sound is heard because of",
             "zh": ""
           },
           "options": [
             {
-              "en": "large",
+              "en": "constructive interference",
+              "zh": ""
+            },
+            {
+              "en": "refraction",
+              "zh": ""
+            },
+            {
+              "en": "destructive interference",
+              "zh": ""
+            },
+            {
+              "en": "reflection",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3B-2",
+          "qid": "3B-q30"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Diffraction of a wave through a gap becomes more noticeable when the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "frequency increases",
+              "zh": ""
+            },
+            {
+              "en": "wavelength decreases relative to the gap",
+              "zh": ""
+            },
+            {
+              "en": "amplitude increases",
+              "zh": ""
+            },
+            {
+              "en": "wavelength increases relative to the gap",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3B-2",
+          "qid": "3B-q31"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "At a node of a stationary wave the displacement is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "equal to the amplitude",
+              "zh": ""
+            },
+            {
+              "en": "maximum",
               "zh": ""
             },
             {
@@ -8682,16 +11406,237 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "small",
-              "zh": ""
-            },
-            {
-              "en": "maximum",
+              "en": "twice the amplitude",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "3B-2"
+          "topic": "3B-2",
+          "qid": "3B-q32"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Water waves change direction on entering water of a different depth because their",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "frequency changes",
+              "zh": ""
+            },
+            {
+              "en": "speed changes",
+              "zh": ""
+            },
+            {
+              "en": "wavelength stays constant",
+              "zh": ""
+            },
+            {
+              "en": "amplitude changes",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3B-2",
+          "qid": "3B-q33"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Reflection of a wave at a fixed boundary produces a reflected wave that is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "in phase with the incident wave",
+              "zh": ""
+            },
+            {
+              "en": "of larger amplitude always",
+              "zh": ""
+            },
+            {
+              "en": "of different frequency",
+              "zh": ""
+            },
+            {
+              "en": "inverted relative to the incident wave",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3B-2",
+          "qid": "3B-q34"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a stationary wave, the points that always have maximum amplitude are called",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "antinodes",
+              "zh": ""
+            },
+            {
+              "en": "nodes",
+              "zh": ""
+            },
+            {
+              "en": "crests",
+              "zh": ""
+            },
+            {
+              "en": "troughs",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3B-2",
+          "qid": "3B-q35"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two loudspeakers emit sound waves of the same frequency. At a point where the waves arrive exactly out of phase, the sound is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "quietest",
+              "zh": ""
+            },
+            {
+              "en": "loudest",
+              "zh": ""
+            },
+            {
+              "en": "unchanged",
+              "zh": ""
+            },
+            {
+              "en": "of higher frequency",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3B-2",
+          "qid": "3B-q36"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The spreading of a wave as it passes through a narrow gap is called",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "reflection",
+              "zh": ""
+            },
+            {
+              "en": "refraction",
+              "zh": ""
+            },
+            {
+              "en": "interference",
+              "zh": ""
+            },
+            {
+              "en": "diffraction",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3B-2",
+          "qid": "3B-q37"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For a stationary wave on a string fixed at both ends, the distance between a node and the next antinode is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "one wavelength",
+              "zh": ""
+            },
+            {
+              "en": "half a wavelength",
+              "zh": ""
+            },
+            {
+              "en": "twice the wavelength",
+              "zh": ""
+            },
+            {
+              "en": "a quarter of a wavelength",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3B-2",
+          "qid": "3B-q38"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The distance between two successive nodes of a stationary wave is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "half a wavelength",
+              "zh": ""
+            },
+            {
+              "en": "one wavelength",
+              "zh": ""
+            },
+            {
+              "en": "twice the wavelength",
+              "zh": ""
+            },
+            {
+              "en": "a quarter of a wavelength",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3B-2",
+          "qid": "3B-q39"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A string of length L is fixed at both ends and vibrates in its fundamental mode. Its wavelength is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2L\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(L\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{L}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(4L\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3B-2",
+          "qid": "3B-q40"
         }
       ]
     },
@@ -8751,196 +11696,35 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "All electromagnetic waves in a vacuum travel at:",
+            "en": "All electromagnetic waves in a vacuum travel at",
             "zh": ""
           },
           "options": [
             {
-              "en": "Different speeds depending on frequency",
+              "en": "a speed that is practically zero in a vacuum",
               "zh": ""
             },
             {
-              "en": "The same speed c (approximately \\(3.0 \\times 10^{8} \\text{ m s\\)^{-1})",
+              "en": "the same speed as sound travelling in air",
               "zh": ""
             },
             {
-              "en": "Zero speed",
+              "en": "speeds that depend strongly on their frequency",
               "zh": ""
             },
             {
-              "en": "Variable speed depending on amplitude",
+              "en": "a speed of about \\(3 \\times 10^{8}\\ \\text{m s}^{-1}\\)",
               "zh": ""
             }
           ],
-          "answer": 1,
-          "topic": "3C-1"
+          "answer": 3,
+          "topic": "3C-1",
+          "qid": "3C-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Which of the following correctly orders types of EM radiation from shortest to longest wavelength?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "X-ray UV Visible Infrared Radio Microwave",
-              "zh": ""
-            },
-            {
-              "en": "Radio Microwave Infrared Visible UV X-ray",
-              "zh": ""
-            },
-            {
-              "en": "Gamma X-ray UV Visible Infrared Microwave Radio",
-              "zh": ""
-            },
-            {
-              "en": "UV X-ray Gamma Visible Radio Microwave",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Light demonstrates its wave nature through:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The photoelectric effect",
-              "zh": ""
-            },
-            {
-              "en": "Interference and diffraction",
-              "zh": ""
-            },
-            {
-              "en": "Compton scattering",
-              "zh": ""
-            },
-            {
-              "en": "Blackbody radiation",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Sound waves are examples of:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Transverse waves",
-              "zh": ""
-            },
-            {
-              "en": "Longitudinal waves",
-              "zh": ""
-            },
-            {
-              "en": "Electromagnetic waves",
-              "zh": ""
-            },
-            {
-              "en": "Surface waves",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In Young's double slit experiment the central fringe is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Dark",
-              "zh": ""
-            },
-            {
-              "en": "Coloured (red at centre)",
-              "zh": ""
-            },
-            {
-              "en": "Bright",
-              "zh": ""
-            },
-            {
-              "en": "Missing",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In a diffraction grating pattern increasing the number of slits makes bright fringes:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Narrower sharper and brighter",
-              "zh": ""
-            },
-            {
-              "en": "Disappear",
-              "zh": ""
-            },
-            {
-              "en": "Unchanged in appearance",
-              "zh": ""
-            },
-            {
-              "en": "Wider and dimmer",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which colour of visible light diffracts the most through a diffraction grating?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Violet",
-              "zh": ""
-            },
-            {
-              "en": "Blue",
-              "zh": ""
-            },
-            {
-              "en": "Red",
-              "zh": ""
-            },
-            {
-              "en": "Green",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The wavelength of visible light ranges approximately from:",
+            "en": "The wavelength of visible light ranges approximately from",
             "zh": ""
           },
           "options": [
@@ -8949,7 +11733,427 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
+              "en": "400 nm to 700 nm",
+              "zh": ""
+            },
+            {
               "en": "1 mm to 1 m",
+              "zh": ""
+            },
+            {
+              "en": "100 nm to 200 nm",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3C-1",
+          "qid": "3C-q2"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which electromagnetic wave has the shortest wavelength?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "infrared",
+              "zh": ""
+            },
+            {
+              "en": "radio waves",
+              "zh": ""
+            },
+            {
+              "en": "microwaves",
+              "zh": ""
+            },
+            {
+              "en": "gamma rays",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3C-1",
+          "qid": "3C-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Light is an example of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a mechanical wave",
+              "zh": ""
+            },
+            {
+              "en": "a longitudinal wave",
+              "zh": ""
+            },
+            {
+              "en": "a transverse wave",
+              "zh": ""
+            },
+            {
+              "en": "a sound wave",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3C-1",
+          "qid": "3C-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The speed of light in a vacuum is approximately",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(3 \\times 10^{10}\\ \\text{m s}^{-1}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3 \\times 10^{8}\\ \\text{m s}^{-1}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3 \\times 10^{6}\\ \\text{m s}^{-1}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(340\\ \\text{m s}^{-1}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3C-1",
+          "qid": "3C-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Light of wavelength 500 nm travels at \\(3 \\times 10^{8}\\ \\text{m s}^{-1}\\). Which expression gives its frequency in Hz?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{3 \\times 10^{8} \\times 500 \\times 10^{-9}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3 \\times 10^{8} \\times 500 \\times 10^{-9}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{500 \\times 10^{-9}}{3 \\times 10^{8}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3 \\times 10^{8}}{500 \\times 10^{-9}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3C-1",
+          "qid": "3C-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Light has frequency \\(5.0 \\times 10^{14}\\) Hz and wavelength \\(6.0 \\times 10^{-7}\\) m. Which expression gives its speed in m/s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(5.0 \\times 10^{14} \\times 6.0 \\times 10^{-7}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{5.0 \\times 10^{14} \\times 6.0 \\times 10^{-7}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{5.0 \\times 10^{14}}{6.0 \\times 10^{-7}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.0 \\times 10^{-7}}{5.0 \\times 10^{14}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3C-1",
+          "qid": "3C-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wavelength of 600 nm is expressed in metres as",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{600}{10^{9}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(600 \\times 10^{9}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(600 \\times 10^{-6}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(600 \\times 10^{-9}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3C-1",
+          "qid": "3C-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Light travels at \\(3 \\times 10^{8}\\ \\text{m s}^{-1}\\). Which expression gives the time to travel 3 m in s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{3}{3 \\times 10^{8}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3 \\times 10^{8}}{3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{3 \\times 3 \\times 10^{8}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3 \\times 3 \\times 10^{8}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3C-1",
+          "qid": "3C-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A radio wave has frequency \\(1.0 \\times 10^{8}\\) Hz. Which expression gives its wavelength in m? (\\(c = 3.0 \\times 10^{8}\\) m/s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1.0 \\times 10^{8}}{3.0 \\times 10^{8}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3.0 \\times 10^{8} \\times 1.0 \\times 10^{8}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3.0 \\times 10^{8}}{1.0 \\times 10^{8}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{3.0 \\times 10^{8} \\times 1.0 \\times 10^{8}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3C-1",
+          "qid": "3C-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a vacuum, all electromagnetic waves have the same",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "speed",
+              "zh": ""
+            },
+            {
+              "en": "wavelength",
+              "zh": ""
+            },
+            {
+              "en": "energy",
+              "zh": ""
+            },
+            {
+              "en": "frequency",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3C-1",
+          "qid": "3C-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "As the frequency of electromagnetic radiation increases, its wavelength",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes zero",
+              "zh": ""
+            },
+            {
+              "en": "decreases",
+              "zh": ""
+            },
+            {
+              "en": "increases",
+              "zh": ""
+            },
+            {
+              "en": "stays the same",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3C-1",
+          "qid": "3C-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Compared with red light, blue light has",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a longer wavelength and higher frequency",
+              "zh": ""
+            },
+            {
+              "en": "the same wavelength",
+              "zh": ""
+            },
+            {
+              "en": "a shorter wavelength and higher frequency",
+              "zh": ""
+            },
+            {
+              "en": "a longer wavelength and lower frequency",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3C-1",
+          "qid": "3C-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "When light passes from air into glass, its frequency",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes zero",
+              "zh": ""
+            },
+            {
+              "en": "stays the same",
+              "zh": ""
+            },
+            {
+              "en": "increases",
+              "zh": ""
+            },
+            {
+              "en": "decreases",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3C-1",
+          "qid": "3C-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which list is in order of increasing wavelength?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "radio, infrared, visible, ultraviolet",
+              "zh": ""
+            },
+            {
+              "en": "visible, infrared, ultraviolet, gamma",
+              "zh": ""
+            },
+            {
+              "en": "gamma, ultraviolet, visible, infrared",
+              "zh": ""
+            },
+            {
+              "en": "infrared, gamma, visible, ultraviolet",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3C-1",
+          "qid": "3C-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which electromagnetic wave has the longest wavelength?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "radio waves",
+              "zh": ""
+            },
+            {
+              "en": "visible light",
+              "zh": ""
+            },
+            {
+              "en": "gamma rays",
+              "zh": ""
+            },
+            {
+              "en": "ultraviolet",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3C-1",
+          "qid": "3C-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The wavelength of visible light is roughly",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "1 mm to 1 m",
+              "zh": ""
+            },
+            {
+              "en": "1000 nm to 2000 nm",
               "zh": ""
             },
             {
@@ -8962,417 +12166,461 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "3C-1"
+          "topic": "3C-1",
+          "qid": "3C-q17"
         },
         {
           "title": "",
           "q": {
-            "en": "For a diffraction grating the maximum diffraction order is limited by:",
+            "en": "Light has frequency 6.0 × 10¹⁴ Hz and travels at 3.0 × 10⁸ m/s. Which expression gives its wavelength in m?",
             "zh": ""
           },
           "options": [
             {
-              "en": "The brightness of the light",
+              "en": "\\(6.0 \\times 10^{14} \\times 3.0 \\times 10^{8}\\)",
               "zh": ""
             },
             {
-              "en": "Sin \\(\\theta\\) cannot exceed 1",
+              "en": "\\(\\frac{6.0 \\times 10^{14}}{3.0 \\times 10^{8}}\\)",
               "zh": ""
             },
             {
-              "en": "The slit spacing",
+              "en": "\\(\\frac{3.0 \\times 10^{8}}{6.0 \\times 10^{14}}\\)",
               "zh": ""
             },
             {
-              "en": "The slit width",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Sound cannot travel through:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Air",
-              "zh": ""
-            },
-            {
-              "en": "Water",
-              "zh": ""
-            },
-            {
-              "en": "Vacuum",
-              "zh": ""
-            },
-            {
-              "en": "Steel",
+              "en": "\\(\\frac{1}{6.0 \\times 10^{14} \\times 3.0 \\times 10^{8}}\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "3C-2"
+          "topic": "3C-1",
+          "qid": "3C-q18"
         },
         {
           "title": "",
           "q": {
-            "en": "The pitch of a sound is determined by its:",
+            "en": "Which list shows visible light in order of increasing frequency?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Amplitude",
+              "en": "violet, blue, green, red",
               "zh": ""
             },
             {
-              "en": "Frequency",
+              "en": "red, green, blue, violet",
               "zh": ""
             },
             {
-              "en": "Wavelength",
+              "en": "blue, red, violet, green",
               "zh": ""
             },
             {
-              "en": "Speed",
+              "en": "green, violet, red, blue",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "3C-2"
+          "topic": "3C-1",
+          "qid": "3C-q19"
         },
         {
           "title": "",
           "q": {
-            "en": "The loudness of a sound is related to its:",
+            "en": "Which electromagnetic wave has a frequency just below that of visible light?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Amplitude",
+              "en": "infrared",
               "zh": ""
             },
             {
-              "en": "Frequency",
+              "en": "ultraviolet",
               "zh": ""
             },
             {
-              "en": "Wavelength",
+              "en": "X-rays",
               "zh": ""
             },
             {
-              "en": "Speed",
+              "en": "gamma rays",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "3C-2"
+          "topic": "3C-1",
+          "qid": "3C-q20"
         },
         {
           "title": "",
           "q": {
-            "en": "Noise is different from a musical note mainly because:",
+            "en": "Sound waves are",
             "zh": ""
           },
           "options": [
             {
-              "en": "Noise has higher frequency",
+              "en": "transverse waves",
               "zh": ""
             },
             {
-              "en": "Noise does not have a well-defined frequency (irregular waveform)",
+              "en": "electromagnetic waves",
               "zh": ""
             },
             {
-              "en": "Noise travels slower",
+              "en": "surface waves",
               "zh": ""
             },
             {
-              "en": "Noise is always louder",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Infrared radiation is primarily associated with:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Ionizing atoms",
-              "zh": ""
-            },
-            {
-              "en": "Heat transfer",
-              "zh": ""
-            },
-            {
-              "en": "Chemical reactions",
-              "zh": ""
-            },
-            {
-              "en": "Radio communication",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Ultraviolet radiation can cause:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Radio interference",
-              "zh": ""
-            },
-            {
-              "en": "Magnetic field changes",
-              "zh": ""
-            },
-            {
-              "en": "Increased conductivity in metals",
-              "zh": ""
-            },
-            {
-              "en": "Sunburn and skin cancer",
+              "en": "longitudinal waves",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "3C-1"
+          "topic": "3C-2",
+          "qid": "3C-q21"
         },
         {
           "title": "",
           "q": {
-            "en": "In Young's double-slit experiment increasing the slit separation a results in:",
+            "en": "The speed of sound in air at room temperature is approximately",
             "zh": ""
           },
           "options": [
             {
-              "en": "Wider fringe spacing",
+              "en": "\\(1\\ \\text{m s}^{-1}\\)",
               "zh": ""
             },
             {
-              "en": "Narrower fringe spacing",
+              "en": "\\(3000\\ \\text{m s}^{-1}\\)",
               "zh": ""
             },
             {
-              "en": "No change in fringe spacing",
+              "en": "\\(3 \\times 10^{8}\\ \\text{m s}^{-1}\\)",
               "zh": ""
             },
             {
-              "en": "More bright fringes",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The speed of sound in air at room temperature is approximately:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(3 \\times 10^{8} \\text{ m s\\)^{-1}",
-              "zh": ""
-            },
-            {
-              "en": "\\(3000 \\(\\text{ km h}\\)\\)^{-1} only",
-              "zh": ""
-            },
-            {
-              "en": "\\(1 \\(\\text{ m s}\\)\\)^{-1}",
-              "zh": ""
-            },
-            {
-              "en": "\\(340 \\(\\text{ m s}\\)\\)^{-1}",
+              "en": "\\(340\\ \\text{m s}^{-1}\\)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "3C-2"
+          "topic": "3C-2",
+          "qid": "3C-q22"
         },
         {
           "title": "",
           "q": {
-            "en": "In Young's double-slit experiment, the fringe spacing \\(x\\) is related to the wavelength \\(\\lambda\\), slit separation \\(a\\) and screen distance \\(D\\) by:",
+            "en": "Sound cannot travel through",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(x = \\frac{\\lambda D}{a}\\)",
+              "en": "a liquid",
               "zh": ""
             },
             {
-              "en": "\\(x = \\frac{aD}{\\lambda}\\)",
+              "en": "a gas",
               "zh": ""
             },
             {
-              "en": "\\(x = \\frac{\\lambda a}{D}\\)",
+              "en": "a solid",
               "zh": ""
             },
-            {
-              "en": "\\(x = \\lambda aD\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In Young's double-slit experiment, the fringe spacing \\(x\\) varies with the wavelength \\(\\lambda\\) as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(x \\propto \\frac{1}{\\lambda}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(x \\propto \\frac{1}{\\lambda^2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(x \\propto \\lambda^2\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(x \\propto \\lambda\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "For a diffraction grating of slit separation \\(d\\), the condition for a bright fringe of order \\(n\\) and wavelength \\(\\lambda\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(d = n\\lambda\\sin\\theta\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\sin\\theta = n\\lambda d\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(d\\sin\\theta = n\\lambda\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(d\\cos\\theta = n\\lambda\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The greatest possible diffraction order \\(n_{\\max}\\) for a grating of slit separation \\(d\\) and wavelength \\(\\lambda\\) is the largest integer \\(n\\) satisfying:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(n \\le d\\lambda\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(n\\lambda \\ge d\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(n\\lambda \\le d\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(n \\le \\lambda\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The speed of sound in air depends on the:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "loudness of the sound",
-              "zh": ""
-            },
-            {
-              "en": "pitch of the sound",
-              "zh": ""
-            },
-            {
-              "en": "amplitude of the wave",
-              "zh": ""
-            },
-            {
-              "en": "medium and its temperature",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Sound travels fastest in",
-            "zh": ""
-          },
-          "options": [
             {
               "en": "a vacuum",
               "zh": ""
-            },
-            {
-              "en": "air",
-              "zh": ""
-            },
-            {
-              "en": "water",
-              "zh": ""
-            },
-            {
-              "en": "steel",
-              "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "3C-2"
+          "topic": "3C-2",
+          "qid": "3C-q23"
         },
         {
           "title": "",
           "q": {
-            "en": "A sound with a higher pitch has a higher",
+            "en": "The pitch of a sound is determined by its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "speed",
+              "zh": ""
+            },
+            {
+              "en": "frequency",
+              "zh": ""
+            },
+            {
+              "en": "amplitude",
+              "zh": ""
+            },
+            {
+              "en": "loudness",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3C-2",
+          "qid": "3C-q24"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An echo returns from a wall 340 m away after 2 s. Which expression gives the speed of sound in m/s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{2}{340}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{340}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2 \\times 340}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(340 \\times 2\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3C-2",
+          "qid": "3C-q25"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A sound wave has frequency 500 Hz and speed 340 m/s. Which expression gives its wavelength in m?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{340}{500}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{340 \\times 500}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{500}{340}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(500 \\times 340\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3C-2",
+          "qid": "3C-q26"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A sound wave has frequency 250 Hz. Which expression gives its period in s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2\\pi \\times 250\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(250^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(250\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{250}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3C-2",
+          "qid": "3C-q27"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Sound travels at 340 m/s. Which expression gives the time to travel 170 m in s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{170}{340}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(340 \\times 170\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{340}{170}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{340 \\times 170}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3C-2",
+          "qid": "3C-q28"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A sound wave has wavelength 0.68 m and speed 340 m/s. Which expression gives its frequency in Hz?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{340 \\times 0.68}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.68}{340}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.68 \\times 340\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{340}{0.68}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3C-2",
+          "qid": "3C-q29"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Sound is a longitudinal wave, so its particles vibrate",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "perpendicular to the direction of travel",
+              "zh": ""
+            },
+            {
+              "en": "parallel to the direction of travel",
+              "zh": ""
+            },
+            {
+              "en": "in random directions",
+              "zh": ""
+            },
+            {
+              "en": "not at all",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3C-2",
+          "qid": "3C-q30"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "As a sound wave travels from air into water, its frequency",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "stays the same",
+              "zh": ""
+            },
+            {
+              "en": "increases",
+              "zh": ""
+            },
+            {
+              "en": "decreases",
+              "zh": ""
+            },
+            {
+              "en": "becomes zero",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3C-2",
+          "qid": "3C-q31"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An echo is produced by the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "reflection of sound",
+              "zh": ""
+            },
+            {
+              "en": "absorption of sound",
+              "zh": ""
+            },
+            {
+              "en": "refraction of sound",
+              "zh": ""
+            },
+            {
+              "en": "diffraction of sound",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3C-2",
+          "qid": "3C-q32"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For a given material, sound travels fastest in the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "gas",
+              "zh": ""
+            },
+            {
+              "en": "solid",
+              "zh": ""
+            },
+            {
+              "en": "liquid",
+              "zh": ""
+            },
+            {
+              "en": "vacuum",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3C-2",
+          "qid": "3C-q33"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The loudness of a sound depends mainly on its",
             "zh": ""
           },
           "options": [
@@ -9393,170 +12641,177 @@ window.PBA_THEME = {
               "zh": ""
             }
           ],
-          "answer": 0,
-          "topic": "3C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The loudness of a sound increases when its",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "frequency increases",
-              "zh": ""
-            },
-            {
-              "en": "amplitude increases",
-              "zh": ""
-            },
-            {
-              "en": "wavelength increases",
-              "zh": ""
-            },
-            {
-              "en": "speed increases",
-              "zh": ""
-            }
-          ],
           "answer": 1,
-          "topic": "3C-2"
+          "topic": "3C-2",
+          "qid": "3C-q34"
         },
         {
           "title": "",
           "q": {
-            "en": "Sound cannot travel through a vacuum because it is",
+            "en": "A sound wave has frequency 400 Hz and speed 340 m/s. Which expression gives its wavelength in m?",
             "zh": ""
           },
           "options": [
             {
-              "en": "a transverse wave",
+              "en": "\\(\\frac{340}{400}\\)",
               "zh": ""
             },
             {
-              "en": "an electromagnetic wave",
+              "en": "\\(400 \\times 340\\)",
               "zh": ""
             },
             {
-              "en": "a wave that needs a medium",
+              "en": "\\(\\frac{400}{340}\\)",
               "zh": ""
             },
             {
-              "en": "a very slow wave",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "3C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Ultrasound has a frequency that is",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "below \\(20\\text{ Hz}\\)",
-              "zh": ""
-            },
-            {
-              "en": "between \\(20\\text{ Hz}\\) and \\(20\\,000\\text{ Hz}\\)",
-              "zh": ""
-            },
-            {
-              "en": "exactly \\(20\\text{ Hz}\\)",
-              "zh": ""
-            },
-            {
-              "en": "above \\(20\\,000\\text{ Hz}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The human ear can normally hear sounds with frequencies between about",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(20\\text{ Hz}\\) and \\(20\\,000\\text{ Hz}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(1\\text{ Hz}\\) and \\(10\\text{ Hz}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(20\\,000\\text{ Hz}\\) and \\(40\\,000\\text{ Hz}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(0\\text{ Hz}\\) and \\(20\\text{ Hz}\\)",
+              "en": "\\(\\frac{1}{340 \\times 400}\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "3C-2"
+          "topic": "3C-2",
+          "qid": "3C-q35"
         },
         {
           "title": "",
           "q": {
-            "en": "An echo is produced when sound is",
+            "en": "An echo returns from a wall 170 m away after 1 s. Which expression gives the speed of sound in m/s?",
             "zh": ""
           },
           "options": [
             {
-              "en": "refracted",
+              "en": "\\(\\frac{170}{1}\\)",
               "zh": ""
             },
             {
-              "en": "reflected",
+              "en": "\\(\\frac{1}{2 \\times 170}\\)",
               "zh": ""
             },
             {
-              "en": "diffracted",
+              "en": "\\(\\frac{2 \\times 170}{1}\\)",
               "zh": ""
             },
             {
-              "en": "absorbed",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Bats use ultrasound to locate objects by",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "seeing the objects",
-              "zh": ""
-            },
-            {
-              "en": "smelling the objects",
-              "zh": ""
-            },
-            {
-              "en": "detecting the echo of the sound",
-              "zh": ""
-            },
-            {
-              "en": "feeling vibrations",
+              "en": "\\(2 \\times 170 \\times 1\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "3C-2"
+          "topic": "3C-2",
+          "qid": "3C-q36"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An echo is heard 0.4 s after a short clap in front of a wall. Which expression gives the distance to the wall in m? (speed of sound = 340 m/s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(340 \\times 0.4\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{340}{0.4 \\times 2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{340 \\times 0.4}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.4}{340}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3C-2",
+          "qid": "3C-q37"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two sound waves have the same frequency but different amplitudes. They differ in",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "pitch",
+              "zh": ""
+            },
+            {
+              "en": "speed",
+              "zh": ""
+            },
+            {
+              "en": "loudness",
+              "zh": ""
+            },
+            {
+              "en": "wavelength",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3C-2",
+          "qid": "3C-q38"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Sound waves travel through air by",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the air particles travelling from the source to the listener",
+              "zh": ""
+            },
+            {
+              "en": "electromagnetic radiation",
+              "zh": ""
+            },
+            {
+              "en": "vibrations passing from particle to particle",
+              "zh": ""
+            },
+            {
+              "en": "a vacuum",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3C-2",
+          "qid": "3C-q39"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which of the following can diffract around an obstacle?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "only light waves",
+              "zh": ""
+            },
+            {
+              "en": "all types of wave",
+              "zh": ""
+            },
+            {
+              "en": "only water waves",
+              "zh": ""
+            },
+            {
+              "en": "only sound waves",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3C-2",
+          "qid": "3C-q40"
         }
       ]
     },
@@ -9616,407 +12871,562 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "There are two types of electric charge called:",
+            "en": "The SI unit of electric charge is the",
             "zh": ""
           },
           "options": [
             {
-              "en": "North and South",
+              "en": "volt",
               "zh": ""
             },
             {
-              "en": "East and West",
+              "en": "ohm",
               "zh": ""
             },
             {
-              "en": "Positive and negative",
+              "en": "coulomb",
               "zh": ""
             },
             {
-              "en": "Alpha and beta",
+              "en": "ampere",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "4A-1"
+          "topic": "4A-1",
+          "qid": "4A-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Like charges:",
+            "en": "Like charges repel each other and unlike charges",
             "zh": ""
           },
           "options": [
             {
-              "en": "Attract each other",
+              "en": "become neutral",
               "zh": ""
             },
             {
-              "en": "Have no force between them",
+              "en": "attract each other",
               "zh": ""
             },
             {
-              "en": "Repel each other",
+              "en": "also repel",
               "zh": ""
             },
             {
-              "en": "Neutralize each other",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Unlike charges:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Attract each other",
-              "zh": ""
-            },
-            {
-              "en": "Have no force between them",
-              "zh": ""
-            },
-            {
-              "en": "Repel each other",
-              "zh": ""
-            },
-            {
-              "en": "Annihilate each other",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Coulomb's law: the electrostatic force \\(F\\) between two point charges is inversely proportional to:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(F \\propto \\frac{1}{r}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F \\propto \\frac{1}{\\sqrt{r}}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F \\propto \\frac{1}{r^{3}}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F \\propto \\frac{1}{r^{2}}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "If the distance between two point charges is doubled the electrostatic force becomes:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "One quarter",
-              "zh": ""
-            },
-            {
-              "en": "One half",
-              "zh": ""
-            },
-            {
-              "en": "One eighth",
-              "zh": ""
-            },
-            {
-              "en": "Twice as large",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Electric field lines by convention point from:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "East to West",
-              "zh": ""
-            },
-            {
-              "en": "Negative to positive",
-              "zh": ""
-            },
-            {
-              "en": "Positive to negative",
-              "zh": ""
-            },
-            {
-              "en": "High potential to low potential only",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which statement about electric field lines is FALSE?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "They start on positive charges and end on negative charges",
-              "zh": ""
-            },
-            {
-              "en": "Field lines can intersect each other",
-              "zh": ""
-            },
-            {
-              "en": "Their density indicates field strength",
-              "zh": ""
-            },
-            {
-              "en": "They are perpendicular to conductor surfaces at equilibrium",
+              "en": "have no effect on each other",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "4A-1"
+          "topic": "4A-1",
+          "qid": "4A-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "When a positively charged rod is brought near an isolated neutral metal sphere the sphere is:",
+            "en": "When a plastic rod is charged by friction, it gains or loses",
             "zh": ""
           },
           "options": [
             {
-              "en": "Attracted to the rod",
+              "en": "atoms",
               "zh": ""
             },
             {
-              "en": "Repelled by the rod",
+              "en": "electrons",
               "zh": ""
             },
             {
-              "en": "Unaffected",
+              "en": "neutrons",
               "zh": ""
             },
             {
-              "en": "Heated by the rod",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The electric field inside a charged conductor at electrostatic equilibrium is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Maximum at the center",
-              "zh": ""
-            },
-            {
-              "en": "Uniform and nonzero",
-              "zh": ""
-            },
-            {
-              "en": "Zero",
-              "zh": ""
-            },
-            {
-              "en": "Equal to the surface field",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When a neutral metal sphere is charged by induction using a positive rod and then earthed the sphere acquires a net:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Zero charge",
-              "zh": ""
-            },
-            {
-              "en": "Positive charge",
-              "zh": ""
-            },
-            {
-              "en": "Negative charge",
-              "zh": ""
-            },
-            {
-              "en": "Alternating charge",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "An electron moving horizontally into a region of downward uniform electric field will experience a force directed:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Upward",
-              "zh": ""
-            },
-            {
-              "en": "Downward",
-              "zh": ""
-            },
-            {
-              "en": "Horizontally",
-              "zh": ""
-            },
-            {
-              "en": "Zero (no force)",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The SI unit of electric charge is the:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Volt (V)",
-              "zh": ""
-            },
-            {
-              "en": "Ohm (Ω)",
-              "zh": ""
-            },
-            {
-              "en": "Ampere (A)",
-              "zh": ""
-            },
-            {
-              "en": "Coulomb (C)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Electric potential difference between two points is defined as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Current per unit area",
-              "zh": ""
-            },
-            {
-              "en": "Force per unit charge",
-              "zh": ""
-            },
-            {
-              "en": "Charge per unit time",
-              "zh": ""
-            },
-            {
-              "en": "Energy transferred per unit charge",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The electric field strength \\(E\\) at a point is defined as the force \\(F\\) acting per unit charge \\(Q\\):",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(E = \\frac{F}{Q^2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = \\frac{F}{Q}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = \\frac{Q}{F}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(E = FQ\\)",
+              "en": "protons",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "4A-1"
+          "topic": "4A-1",
+          "qid": "4A-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "The electric current \\(I\\) is defined as the rate of flow of charge \\(Q\\) in time \\(t\\):",
+            "en": "Outside a positive point charge, the electric field lines point",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(I = Qt\\)",
+              "en": "towards the charge",
               "zh": ""
             },
             {
-              "en": "\\(I = \\frac{Q}{t}\\)",
+              "en": "in circles around the charge",
               "zh": ""
             },
             {
-              "en": "\\(I = \\frac{t}{Q}\\)",
+              "en": "randomly",
               "zh": ""
             },
             {
-              "en": "\\(I = \\frac{Q}{t^2}\\)",
+              "en": "away from the charge",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4A-1",
+          "qid": "4A-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Coulomb's law states that the force between two point charges is proportional to the product of the charges and",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "inversely proportional to the square of the distance",
+              "zh": ""
+            },
+            {
+              "en": "the square of the distance between them",
+              "zh": ""
+            },
+            {
+              "en": "independent of the distance",
+              "zh": ""
+            },
+            {
+              "en": "the distance between them",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4A-1",
+          "qid": "4A-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two point charges of \\(2.0 \\times 10^{-6}\\) C and \\(3.0 \\times 10^{-6}\\) C are 0.5 m apart. Which expression gives the force between them in N? (\\(k = 9.0 \\times 10^{9}\\))",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(9.0 \\times 10^{9} \\times 2.0 \\times 10^{-6} \\times 3.0 \\times 10^{-6} \\times 0.5^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{9.0 \\times 10^{9}}{2.0 \\times 10^{-6} \\times 3.0 \\times 10^{-6} \\times 0.5^{2}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{9.0 \\times 10^{9} \\times 2.0 \\times 10^{-6} \\times 3.0 \\times 10^{-6}}{0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{9.0 \\times 10^{9} \\times 2.0 \\times 10^{-6} \\times 3.0 \\times 10^{-6}}{0.5^{2}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4A-1",
+          "qid": "4A-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The electrostatic force between two point charges is proportional to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(r^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{r^{2}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{r}\\)",
+              "zh": ""
+            },
+            {
+              "en": "the distance \\(r\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "4A-1"
+          "topic": "4A-1",
+          "qid": "4A-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A charge of \\(2 \\times 10^{-6}\\ \\text{C}\\) experiences a force of 0.02 N. Which expression gives the electric field strength in N/C?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{0.02 \\times 2 \\times 10^{-6}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.02 \\times 2 \\times 10^{-6}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2 \\times 10^{-6}}{0.02}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.02}{2 \\times 10^{-6}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4A-1",
+          "qid": "4A-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two point charges are separated by distance \\(r\\). The distance is then halved. Which expression gives the new force in terms of the original force \\(F\\)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(4F\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2F\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{F}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{F}{4}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4A-1",
+          "qid": "4A-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two charges of \\(1 \\times 10^{-6}\\ \\text{C}\\) each are 10 cm apart. Which expression gives the force between them in N? (\\(k = 9 \\times 10^{9}\\))",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(9 \\times 10^{9} \\times (1 \\times 10^{-6})^{2} \\times 0.1^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{9 \\times 10^{9} \\times (1 \\times 10^{-6})^{2}}{0.1^{2}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{9 \\times 10^{9}}{(1 \\times 10^{-6})^{2} \\times 0.1^{2}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{9 \\times 10^{9} \\times (1 \\times 10^{-6})^{2}}{10^{2}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4A-1",
+          "qid": "4A-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the separation of two point charges is doubled, the force between them",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes one quarter",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4A-1",
+          "qid": "4A-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If one of two point charges is doubled while their separation stays the same, the force between them",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4A-1",
+          "qid": "4A-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A charged rod attracts a small uncharged piece of paper because the paper",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes polarised by induction",
+              "zh": ""
+            },
+            {
+              "en": "has the opposite charge",
+              "zh": ""
+            },
+            {
+              "en": "gains electrons from the rod",
+              "zh": ""
+            },
+            {
+              "en": "is a conductor",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4A-1",
+          "qid": "4A-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The electric field strength due to a point charge decreases with distance \\(r\\) as",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(r^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{r}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(r\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{r^{2}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4A-1",
+          "qid": "4A-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two positively charged objects are brought near each other. They will",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "not interact",
+              "zh": ""
+            },
+            {
+              "en": "become neutral",
+              "zh": ""
+            },
+            {
+              "en": "repel",
+              "zh": ""
+            },
+            {
+              "en": "attract",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4A-1",
+          "qid": "4A-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two point charges are separated by a distance r. If r is halved, the force between them becomes",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "half",
+              "zh": ""
+            },
+            {
+              "en": "double",
+              "zh": ""
+            },
+            {
+              "en": "four times",
+              "zh": ""
+            },
+            {
+              "en": "one quarter",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4A-1",
+          "qid": "4A-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A charge of 3 × 10⁻⁶ C experiences a force of 0.03 N. Which expression gives the electric field strength in N/C?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.03 \\times 3 \\times 10^{-6}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3 \\times 10^{-6}}{0.03}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.03}{3 \\times 10^{-6}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.03 \\times 3 \\times 10^{-6}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4A-1",
+          "qid": "4A-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The electric field lines around an isolated negative point charge point",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "in circles around the charge",
+              "zh": ""
+            },
+            {
+              "en": "away from the charge",
+              "zh": ""
+            },
+            {
+              "en": "towards the charge",
+              "zh": ""
+            },
+            {
+              "en": "randomly",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4A-1",
+          "qid": "4A-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Coulomb's law states that the force between two point charges is inversely proportional to the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "square of the distance between them",
+              "zh": ""
+            },
+            {
+              "en": "distance between them",
+              "zh": ""
+            },
+            {
+              "en": "product of the charges",
+              "zh": ""
+            },
+            {
+              "en": "sum of the charges",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4A-1",
+          "qid": "4A-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A charge of 5 × 10⁻⁶ C is placed in an electric field of strength 2 × 10⁴ N/C. Which expression gives the force on it in N?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{5 \\times 10^{-6}}{2 \\times 10^{4}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{5 \\times 10^{-6} \\times 2 \\times 10^{4}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2 \\times 10^{4}}{5 \\times 10^{-6}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(5 \\times 10^{-6} \\times 2 \\times 10^{4}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4A-1",
+          "qid": "4A-q20"
         }
       ]
     },
@@ -10076,660 +13486,44 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Electric current is defined as:",
+            "en": "Electric current is defined as the",
             "zh": ""
           },
           "options": [
             {
-              "en": "Energy transferred per unit time",
+              "en": "power per unit charge",
               "zh": ""
             },
             {
-              "en": "Rate of flow of electric charge",
+              "en": "energy transferred per unit time",
               "zh": ""
             },
             {
-              "en": "Voltage per unit resistance",
+              "en": "voltage per unit resistance",
               "zh": ""
             },
             {
-              "en": "Power per unit charge",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The conventional direction of electric current is the direction of flow of:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Electrons",
-              "zh": ""
-            },
-            {
-              "en": "Positive charges",
-              "zh": ""
-            },
-            {
-              "en": "Negative ions",
-              "zh": ""
-            },
-            {
-              "en": "Neutrons",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The SI unit of resistance is the:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Ohm (Ω)",
-              "zh": ""
-            },
-            {
-              "en": "Volt (V)",
-              "zh": ""
-            },
-            {
-              "en": "Watt (W)",
-              "zh": ""
-            },
-            {
-              "en": "Ampere (A)",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When identical resistors are connected in series their total resistance:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Decreases",
-              "zh": ""
-            },
-            {
-              "en": "Becomes zero",
-              "zh": ""
-            },
-            {
-              "en": "Stays the same",
-              "zh": ""
-            },
-            {
-              "en": "Increases",
+              "en": "rate of flow of electric charge",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "4B-1"
+          "topic": "4B-1",
+          "qid": "4B-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Electromotive force (e.m.f.) is defined as:",
+            "en": "The SI unit of resistance is the",
             "zh": ""
           },
           "options": [
             {
-              "en": "The voltage across a resistor",
+              "en": "ohm",
               "zh": ""
             },
             {
-              "en": "Energy supplied by the source per unit charge",
-              "zh": ""
-            },
-            {
-              "en": "Energy lost in the circuit",
-              "zh": ""
-            },
-            {
-              "en": "The current flowing in the circuit",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "As a load resistance increases the terminal voltage of a battery:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Stays the same",
-              "zh": ""
-            },
-            {
-              "en": "Decreases",
-              "zh": ""
-            },
-            {
-              "en": "Becomes zero",
-              "zh": ""
-            },
-            {
-              "en": "Increases",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why are switches and fuses placed in the live wire?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "To disconnect the appliance from high voltage when open or blown",
-              "zh": ""
-            },
-            {
-              "en": "To reduce power consumption",
-              "zh": ""
-            },
-            {
-              "en": "The live wire is easier to access",
-              "zh": ""
-            },
-            {
-              "en": "The live wire carries more current",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which of the following appliances does NOT require an earth wire?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "A metal-cased electric heater",
-              "zh": ""
-            },
-            {
-              "en": "A double-insulated hand-held hairdryer",
-              "zh": ""
-            },
-            {
-              "en": "An electric kettle with a metal body",
-              "zh": ""
-            },
-            {
-              "en": "An electric oven with a metal casing",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Ring main circuits are preferred over radial circuits because:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "They use fewer cables",
-              "zh": ""
-            },
-            {
-              "en": "Two paths allow thinner cables to carry the same current",
-              "zh": ""
-            },
-            {
-              "en": "They prevent short circuits",
-              "zh": ""
-            },
-            {
-              "en": "They double the voltage",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Electrical energy consumed by an appliance depends on:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Voltage only",
-              "zh": ""
-            },
-            {
-              "en": "Resistance of the wires",
-              "zh": ""
-            },
-            {
-              "en": "Power rating and time of use",
-              "zh": ""
-            },
-            {
-              "en": "Current only",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "4B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When more light shines on an LDR (light-dependent resistor) its resistance:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Increases",
-              "zh": ""
-            },
-            {
-              "en": "Decreases",
-              "zh": ""
-            },
-            {
-              "en": "Stays the same",
-              "zh": ""
-            },
-            {
-              "en": "Becomes infinite",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In a circuit a voltmeter should be connected in:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Parallel with the component",
-              "zh": ""
-            },
-            {
-              "en": "Series with the component",
-              "zh": ""
-            },
-            {
-              "en": "Any configuration",
-              "zh": ""
-            },
-            {
-              "en": "Either series or parallel",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "An ammeter should be connected in:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Outside the circuit entirely",
-              "zh": ""
-            },
-            {
-              "en": "Parallel with the circuit element",
-              "zh": ""
-            },
-            {
-              "en": "Any configuration",
-              "zh": ""
-            },
-            {
-              "en": "Series with the circuit element",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When a battery is short-circuited the current is limited only by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The internal resistance of the battery",
-              "zh": ""
-            },
-            {
-              "en": "The external load resistance",
-              "zh": ""
-            },
-            {
-              "en": "The length of the wires",
-              "zh": ""
-            },
-            {
-              "en": "The ambient temperature",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The power rating of an electrical appliance indicates:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The current through it",
-              "zh": ""
-            },
-            {
-              "en": "The rate at which it consumes electrical energy under normal operation",
-              "zh": ""
-            },
-            {
-              "en": "The voltage across it",
-              "zh": ""
-            },
-            {
-              "en": "Its internal resistance",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A fuse melts when the current through it:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Drops to zero",
-              "zh": ""
-            },
-            {
-              "en": "Exceeds the fuse's rated value",
-              "zh": ""
-            },
-            {
-              "en": "Equals exactly the rated value",
-              "zh": ""
-            },
-            {
-              "en": "Is constant for a long time",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Ohm's law relates the voltage \\(V\\), current \\(I\\) and resistance \\(R\\) of a conductor by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(V = IR\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(V = \\frac{I}{R}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(V = \\frac{R}{I}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(V = IR^2\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The electrical power \\(P\\) delivered at a voltage \\(V\\) and current \\(I\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(P = \\frac{I}{V}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(P = \\frac{V}{I}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(P = V + I\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(P = VI\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The power dissipated in a resistor of resistance \\(R\\) carrying current \\(I\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(P = \\frac{I}{R}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(P = IR\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(P = I^2R\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(P = \\frac{I^2}{R}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Two resistors connected in series: the equivalent resistance is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "the product of the resistances",
-              "zh": ""
-            },
-            {
-              "en": "the reciprocal of the sum of the resistances",
-              "zh": ""
-            },
-            {
-              "en": "less than either resistance",
-              "zh": ""
-            },
-            {
-              "en": "the sum of the individual resistances",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Two resistors connected in parallel: the equivalent resistance is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "equal to the larger resistance",
-              "zh": ""
-            },
-            {
-              "en": "greater than the largest resistance",
-              "zh": ""
-            },
-            {
-              "en": "less than the smallest individual resistance",
-              "zh": ""
-            },
-            {
-              "en": "the sum of the resistances",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The earth wire of an appliance is connected to its",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "live wire",
-              "zh": ""
-            },
-            {
-              "en": "neutral wire",
-              "zh": ""
-            },
-            {
-              "en": "fuse",
-              "zh": ""
-            },
-            {
-              "en": "metal case",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A fuse is connected to the live wire so that when it blows, the appliance",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "is isolated from the high voltage",
-              "zh": ""
-            },
-            {
-              "en": "loses its earth connection",
-              "zh": ""
-            },
-            {
-              "en": "draws more current",
-              "zh": ""
-            },
-            {
-              "en": "gets hotter",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The mains supply in Hong Kong has a voltage of",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(110\\text{ V}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(220\\text{ V}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(380\\text{ V}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(12\\text{ V}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The unit used by electricity companies to charge for energy is the",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "watt",
+              "en": "volt",
               "zh": ""
             },
             {
@@ -10737,48 +13531,998 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "kilowatt-hour",
-              "zh": ""
-            },
-            {
-              "en": "volt",
+              "en": "watt",
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "4B-2"
+          "answer": 0,
+          "topic": "4B-1",
+          "qid": "4B-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "Appliances with a plastic casing often do not need an earth wire because plastic is",
+            "en": "An ammeter is connected into a circuit in",
             "zh": ""
           },
           "options": [
             {
-              "en": "a good conductor",
+              "en": "parallel with the component",
               "zh": ""
             },
             {
-              "en": "magnetic",
+              "en": "series with the component",
               "zh": ""
             },
             {
-              "en": "a semiconductor",
+              "en": "either way",
               "zh": ""
             },
             {
-              "en": "an insulator",
+              "en": "place of the battery",
               "zh": ""
             }
           ],
-          "answer": 3,
-          "topic": "4B-2"
+          "answer": 1,
+          "topic": "4B-1",
+          "qid": "4B-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "The live wire of a mains circuit is usually coloured",
+            "en": "A voltmeter is connected into a circuit in",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "series with the component",
+              "zh": ""
+            },
+            {
+              "en": "either way",
+              "zh": ""
+            },
+            {
+              "en": "parallel with the component",
+              "zh": ""
+            },
+            {
+              "en": "place of the battery",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4B-1",
+          "qid": "4B-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Ohm's law states that, at constant temperature, the current through a conductor is proportional to the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "charge stored",
+              "zh": ""
+            },
+            {
+              "en": "resistance",
+              "zh": ""
+            },
+            {
+              "en": "voltage across it",
+              "zh": ""
+            },
+            {
+              "en": "power dissipated",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4B-1",
+          "qid": "4B-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A current of 2 A flows for 5 s. Which expression gives the charge transferred in C?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2 \\times 5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{5}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2 \\times 5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2}{5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4B-1",
+          "qid": "4B-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A charge of 12 C flows past a point in 4 s. Which expression gives the current in A?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{4}{12}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(12 \\times 4\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{12}{4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{12 \\times 4}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4B-1",
+          "qid": "4B-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A resistor of 5 Ω carries a current of 2 A. Which expression gives the voltage across it in V?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{5 \\times 2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(5 \\times 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{5}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2}{5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4B-1",
+          "qid": "4B-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 12 V supply drives a current of 3 A through a resistor. Which expression gives its resistance in Ω?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{12}{3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{12 \\times 3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3}{12}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(12 \\times 3\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4B-1",
+          "qid": "4B-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A current of 2 A flows through a 6 Ω resistor. Which expression gives the power dissipated in W?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2^{2} \\times 6\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(6^{2} \\times 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times 6\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2^{2}}{6}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4B-1",
+          "qid": "4B-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the resistance of a component doubles at constant voltage, the current",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4B-1",
+          "qid": "4B-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the voltage across a fixed resistor doubles, the current",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4B-1",
+          "qid": "4B-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a series circuit, the current is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "the same at all points",
+              "zh": ""
+            },
+            {
+              "en": "largest across the largest resistor",
+              "zh": ""
+            },
+            {
+              "en": "different in each component",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4B-1",
+          "qid": "4B-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a parallel circuit, the voltage across each branch is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "inversely proportional to resistance",
+              "zh": ""
+            },
+            {
+              "en": "the same",
+              "zh": ""
+            },
+            {
+              "en": "different",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4B-1",
+          "qid": "4B-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Adding another resistor in parallel with an existing one makes the total resistance",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "increase",
+              "zh": ""
+            },
+            {
+              "en": "stay the same",
+              "zh": ""
+            },
+            {
+              "en": "become zero",
+              "zh": ""
+            },
+            {
+              "en": "decrease",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4B-1",
+          "qid": "4B-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A current of 4 A flows through a 3 Ω resistor. Which expression gives the voltage across it in V?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(4 \\div 3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3 \\div 4\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{4 \\times 3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(4 \\times 3\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4B-1",
+          "qid": "4B-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which of these is the correct unit of electric current?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "volt",
+              "zh": ""
+            },
+            {
+              "en": "ohm",
+              "zh": ""
+            },
+            {
+              "en": "ampere",
+              "zh": ""
+            },
+            {
+              "en": "coulomb",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4B-1",
+          "qid": "4B-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A voltmeter is used to measure the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "potential difference across a component",
+              "zh": ""
+            },
+            {
+              "en": "current through a component",
+              "zh": ""
+            },
+            {
+              "en": "resistance of a component",
+              "zh": ""
+            },
+            {
+              "en": "charge stored in a component",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4B-1",
+          "qid": "4B-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two resistors of 6 Ω and 3 Ω are connected in parallel. Which expression gives their combined resistance in Ω?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(6 + 3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{6} + \\frac{1}{3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(6 \\times 3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6 \\times 3}{6 + 3}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4B-1",
+          "qid": "4B-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which component allows current to flow in only one direction?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a resistor",
+              "zh": ""
+            },
+            {
+              "en": "a fuse",
+              "zh": ""
+            },
+            {
+              "en": "a capacitor",
+              "zh": ""
+            },
+            {
+              "en": "a diode",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4B-1",
+          "qid": "4B-q20"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The frequency of the mains electricity supply in Hong Kong is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "50 Hz",
+              "zh": ""
+            },
+            {
+              "en": "200 Hz",
+              "zh": ""
+            },
+            {
+              "en": "10 Hz",
+              "zh": ""
+            },
+            {
+              "en": "100 Hz",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4B-2",
+          "qid": "4B-q21"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a three-pin plug the earth wire is connected to the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "fuse only",
+              "zh": ""
+            },
+            {
+              "en": "metal case of the appliance",
+              "zh": ""
+            },
+            {
+              "en": "live terminal",
+              "zh": ""
+            },
+            {
+              "en": "neutral terminal",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4B-2",
+          "qid": "4B-q22"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The purpose of the earth wire is to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "protect the user if the live wire touches the case",
+              "zh": ""
+            },
+            {
+              "en": "carry the working current to the appliance",
+              "zh": ""
+            },
+            {
+              "en": "reduce the current drawn by the appliance",
+              "zh": ""
+            },
+            {
+              "en": "increase the voltage supplied to the appliance",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4B-2",
+          "qid": "4B-q23"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A fuse is connected in the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "neutral wire",
+              "zh": ""
+            },
+            {
+              "en": "earth wire",
+              "zh": ""
+            },
+            {
+              "en": "case of the appliance",
+              "zh": ""
+            },
+            {
+              "en": "live wire",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4B-2",
+          "qid": "4B-q24"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A fuse is designed to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "store electric charge to protect the appliance",
+              "zh": ""
+            },
+            {
+              "en": "reduce the voltage across the appliance",
+              "zh": ""
+            },
+            {
+              "en": "increase the current in the circuit when needed",
+              "zh": ""
+            },
+            {
+              "en": "melt and break the circuit if the current is too large",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4B-2",
+          "qid": "4B-q25"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An appliance draws 5 A from the 220 V mains. Which expression gives its power in W?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(220 \\times 5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{220}{5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{5}{220}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{220 \\times 5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4B-2",
+          "qid": "4B-q26"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 2200 W heater runs on 220 V. Which expression gives the current it draws in A?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{2200 \\times 220}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2200 \\times 220\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2200}{220}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{220}{2200}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4B-2",
+          "qid": "4B-q27"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 1 kW appliance runs for 2 hours. Which expression gives the energy used in kWh?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(1 + 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(1000 \\times 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(1 \\times 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4B-2",
+          "qid": "4B-q28"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 3 kW appliance operates on 220 V. Which expression gives the current it draws in A?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(3000 \\times 220\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3000}{220}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{3000 \\times 220}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{220}{3000}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4B-2",
+          "qid": "4B-q29"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An appliance draws 3 A at 220 V for 10 s. Which expression gives the energy transferred in J?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{220}{3 \\times 10}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(220 \\times 3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(220 \\times 3 \\times 10\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{220 \\times 3 \\times 10}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4B-2",
+          "qid": "4B-q30"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If too many appliances are connected to one socket, the total current",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "decreases and the fuse is safe",
+              "zh": ""
+            },
+            {
+              "en": "stays the same",
+              "zh": ""
+            },
+            {
+              "en": "increases and may blow the fuse",
+              "zh": ""
+            },
+            {
+              "en": "becomes zero",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4B-2",
+          "qid": "4B-q31"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ring main circuit is preferred over a radial circuit because it",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "doubles the voltage supplied to each socket",
+              "zh": ""
+            },
+            {
+              "en": "allows thinner cables to carry the current",
+              "zh": ""
+            },
+            {
+              "en": "uses fewer cables than a radial circuit",
+              "zh": ""
+            },
+            {
+              "en": "prevents any short circuits from happening",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4B-2",
+          "qid": "4B-q32"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The fuse should be placed in the live wire so that, when it melts, the appliance",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "keeps working normally without any danger",
+              "zh": ""
+            },
+            {
+              "en": "becomes charged up with static electricity",
+              "zh": ""
+            },
+            {
+              "en": "stays at a high voltage even after the fault",
+              "zh": ""
+            },
+            {
+              "en": "is disconnected from the high-voltage live wire",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4B-2",
+          "qid": "4B-q33"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A larger current flows through a fuse than its rating. The fuse will",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "store the extra charge",
+              "zh": ""
+            },
+            {
+              "en": "melt and break the circuit",
+              "zh": ""
+            },
+            {
+              "en": "lower the voltage",
+              "zh": ""
+            },
+            {
+              "en": "get brighter",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4B-2",
+          "qid": "4B-q34"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 5 A fuse is unsuitable for a 2000 W appliance on 220 V because the normal current is about",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "9 A",
+              "zh": ""
+            },
+            {
+              "en": "0.1 A",
+              "zh": ""
+            },
+            {
+              "en": "5 A",
+              "zh": ""
+            },
+            {
+              "en": "220 A",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4B-2",
+          "qid": "4B-q35"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An appliance draws 4 A from the 220 V mains. Which expression gives its power in W?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(220 \\times 4\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{220}{4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{4}{220}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{220 \\times 4}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4B-2",
+          "qid": "4B-q36"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A 2200 W appliance operates on 220 V. Which expression gives the current it draws in A?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2200 \\times 220\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{220}{2200}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2200 \\times 220}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2200}{220}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4B-2",
+          "qid": "4B-q37"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a mains cable, the earth wire is usually coloured",
             "zh": ""
           },
           "options": [
@@ -10787,11 +14531,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "blue",
+              "en": "green and yellow",
               "zh": ""
             },
             {
-              "en": "green and yellow",
+              "en": "blue",
               "zh": ""
             },
             {
@@ -10799,20 +14543,17 @@ window.PBA_THEME = {
               "zh": ""
             }
           ],
-          "answer": 0,
-          "topic": "4B-2"
+          "answer": 1,
+          "topic": "4B-2",
+          "qid": "4B-q38"
         },
         {
           "title": "",
           "q": {
-            "en": "The neutral wire of a mains circuit is usually coloured",
+            "en": "The live wire in a mains cable is usually coloured",
             "zh": ""
           },
           "options": [
-            {
-              "en": "brown",
-              "zh": ""
-            },
             {
               "en": "blue",
               "zh": ""
@@ -10822,66 +14563,45 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "red",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4B-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The rating of a fuse in a plug should be",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "much higher than the normal operating current",
+              "en": "brown",
               "zh": ""
             },
             {
-              "en": "much lower than the normal operating current",
-              "zh": ""
-            },
-            {
-              "en": "just above the normal operating current",
-              "zh": ""
-            },
-            {
-              "en": "equal to the mains voltage",
+              "en": "white",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "4B-2"
+          "topic": "4B-2",
+          "qid": "4B-q39"
         },
         {
           "title": "",
           "q": {
-            "en": "The electrical energy used by an appliance can be found by multiplying its power by",
+            "en": "An appliance is marked '220 V, 1000 W'. Which expression gives its resistance in Ω when operating normally?",
             "zh": ""
           },
           "options": [
             {
-              "en": "the current",
+              "en": "\\(1000 \\times 220\\)",
               "zh": ""
             },
             {
-              "en": "the voltage",
+              "en": "\\(\\frac{1000}{220}\\)",
               "zh": ""
             },
             {
-              "en": "its resistance",
+              "en": "\\(\\frac{1000}{220^{2}}\\)",
               "zh": ""
             },
             {
-              "en": "the time it is used",
+              "en": "\\(\\frac{220^{2}}{1000}\\)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "4B-2"
+          "topic": "4B-2",
+          "qid": "4B-q40"
         }
       ]
     },
@@ -10941,736 +14661,7 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The magnetic field lines around a straight current-carrying wire form:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Straight radial lines",
-              "zh": ""
-            },
-            {
-              "en": "Parallel lines along the wire",
-              "zh": ""
-            },
-            {
-              "en": "Spiral patterns",
-              "zh": ""
-            },
-            {
-              "en": "Concentric circles around the wire",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The direction of the magnetic field around a straight wire can be determined using:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Fleming's left-hand rule",
-              "zh": ""
-            },
-            {
-              "en": "The right-hand grip rule",
-              "zh": ""
-            },
-            {
-              "en": "Lenz's law",
-              "zh": ""
-            },
-            {
-              "en": "Faraday's law",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The magnetic field inside a long current-carrying solenoid is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Uniform and parallel to the axis",
-              "zh": ""
-            },
-            {
-              "en": "Radially outward",
-              "zh": ""
-            },
-            {
-              "en": "Zero",
-              "zh": ""
-            },
-            {
-              "en": "Circular around the turns",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The strength of a solenoid's magnetic field is increased by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Using a copper core instead of iron",
-              "zh": ""
-            },
-            {
-              "en": "Increasing the number of turns per unit length",
-              "zh": ""
-            },
-            {
-              "en": "Decreasing the current",
-              "zh": ""
-            },
-            {
-              "en": "Stretching the solenoid",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Two parallel wires carrying currents in opposite directions:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Attract each other",
-              "zh": ""
-            },
-            {
-              "en": "Produce no magnetic field",
-              "zh": ""
-            },
-            {
-              "en": "No force acts between them",
-              "zh": ""
-            },
-            {
-              "en": "Repel each other",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The magnetic force on a current-carrying wire is zero when the wire is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Perpendicular to the magnetic field",
-              "zh": ""
-            },
-            {
-              "en": "At 45° to the magnetic field",
-              "zh": ""
-            },
-            {
-              "en": "Any orientation with current flowing",
-              "zh": ""
-            },
-            {
-              "en": "Parallel to the magnetic field",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Fleming's left-hand rule is used to determine the direction of:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Magnetic force on a current-carrying conductor",
-              "zh": ""
-            },
-            {
-              "en": "Induced e.m.f.",
-              "zh": ""
-            },
-            {
-              "en": "Induced current",
-              "zh": ""
-            },
-            {
-              "en": "Magnetic field direction",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A charged particle moving perpendicular to a uniform magnetic field follows:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "A straight path",
-              "zh": ""
-            },
-            {
-              "en": "A circular path",
-              "zh": ""
-            },
-            {
-              "en": "A parabolic path",
-              "zh": ""
-            },
-            {
-              "en": "An elliptical path",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In a uniform perpendicular magnetic field the speed of a charged particle is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Fluctuating",
-              "zh": ""
-            },
-            {
-              "en": "Constant",
-              "zh": ""
-            },
-            {
-              "en": "Continuously decreasing",
-              "zh": ""
-            },
-            {
-              "en": "Continuously increasing",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The magnetic force on a moving charge in a magnetic field is zero when the charge moves:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Perpendicular to the field",
-              "zh": ""
-            },
-            {
-              "en": "At 45° to the field",
-              "zh": ""
-            },
-            {
-              "en": "Parallel to the field",
-              "zh": ""
-            },
-            {
-              "en": "In any direction in a uniform field",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "4C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Electrostatic and magnetic forces differ in that:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Magnetic force always does work",
-              "zh": ""
-            },
-            {
-              "en": "Both act on stationary and moving charges",
-              "zh": ""
-            },
-            {
-              "en": "Both do work on charges",
-              "zh": ""
-            },
-            {
-              "en": "Electrostatic acts on both stationary and moving charges but magnetic acts only on moving charges",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The unit of magnetic flux density is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Weber (Wb)",
-              "zh": ""
-            },
-            {
-              "en": "Tesla (T)",
-              "zh": ""
-            },
-            {
-              "en": "Henry (H)",
-              "zh": ""
-            },
-            {
-              "en": "Farad (F)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A compass needle aligns with a magnetic field because:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "It interacts with gravity",
-              "zh": ""
-            },
-            {
-              "en": "It is electrically charged",
-              "zh": ""
-            },
-            {
-              "en": "It contains a current-carrying coil",
-              "zh": ""
-            },
-            {
-              "en": "It is a small permanent magnet with its own north and south poles",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The right-hand grip rule for a solenoid states that the curled fingers indicate:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Current direction",
-              "zh": ""
-            },
-            {
-              "en": "Magnetic field direction",
-              "zh": ""
-            },
-            {
-              "en": "Force direction",
-              "zh": ""
-            },
-            {
-              "en": "Voltage polarity",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Increasing current through a solenoid while keeping turns constant:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Decreases the magnetic field strength",
-              "zh": ""
-            },
-            {
-              "en": "Keeps magnetic field strength unchanged",
-              "zh": ""
-            },
-            {
-              "en": "Increases magnetic field strength",
-              "zh": ""
-            },
-            {
-              "en": "Reverses the field direction",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "An electromagnet consists of a:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Permanent magnet with a soft iron core",
-              "zh": ""
-            },
-            {
-              "en": "Current-carrying coil wound around a soft iron core",
-              "zh": ""
-            },
-            {
-              "en": "Copper rod only",
-              "zh": ""
-            },
-            {
-              "en": "Plastic rod wrapped with wire",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A DC motor converts:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Mechanical energy to electrical energy",
-              "zh": ""
-            },
-            {
-              "en": "Electrical energy to mechanical energy",
-              "zh": ""
-            },
-            {
-              "en": "Heat energy to electrical energy",
-              "zh": ""
-            },
-            {
-              "en": "Light energy to mechanical energy",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The split-ring commutator in a DC motor reverses the current direction every half-cycle so that:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The motor stops",
-              "zh": ""
-            },
-            {
-              "en": "The coil does not rotate",
-              "zh": ""
-            },
-            {
-              "en": "The magnetic field reverses",
-              "zh": ""
-            },
-            {
-              "en": "The torque on the coil always acts in the same direction of rotation",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which rule determines the direction of force on a current-carrying conductor in a magnetic field?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Right-hand grip rule",
-              "zh": ""
-            },
-            {
-              "en": "Fleming's left-hand rule",
-              "zh": ""
-            },
-            {
-              "en": "Lenz's law",
-              "zh": ""
-            },
-            {
-              "en": "Faraday's law",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Magnetic field lines always form:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Closed loops (north to south outside south to north inside a magnet)",
-              "zh": ""
-            },
-            {
-              "en": "Radial lines outward only",
-              "zh": ""
-            },
-            {
-              "en": "Straight lines only",
-              "zh": ""
-            },
-            {
-              "en": "Concentric squares",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The magnetic force \\(F\\) on a wire of length \\(l\\) carrying current \\(I\\) perpendicular to a magnetic field \\(B\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(F = \\frac{BI}{l}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F = BIl\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F = \\frac{BIl}{2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F = BIl^2\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The magnetic force \\(F\\) on a charge \\(Q\\) moving at speed \\(v\\) perpendicular to a magnetic field \\(B\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(F = \\frac{BQ}{v}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F = BQv\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F = \\frac{Bv}{Q}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F = BQv^2\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The magnetic flux density \\(B\\) at distance \\(r\\) from a long straight wire carrying current \\(I\\) varies as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(B \\propto \\frac{I}{r^2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(B \\propto Ir\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(B \\propto \\frac{1}{Ir}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(B \\propto \\frac{I}{r}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The magnetic flux density \\(B\\) inside a long solenoid with \\(n\\) turns per unit length carrying current \\(I\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(B = \\frac{\\mu_0 I}{n}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(B = \\mu_0 nI\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(B = \\mu_0 n^2 I\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(B = \\frac{\\mu_0 n}{I}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The radius \\(r\\) of the circular path of a particle of mass \\(m\\), charge \\(Q\\) and speed \\(v\\) moving perpendicular to a magnetic field \\(B\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(r = \\frac{mQ}{vB}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(r = \\frac{mv}{QB}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(r = \\frac{QB}{mv}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(r = \\frac{mv^2}{QB}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4C-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A magnet has two poles called the",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "north and south poles",
-              "zh": ""
-            },
-            {
-              "en": "east and west poles",
-              "zh": ""
-            },
-            {
-              "en": "live and neutral poles",
-              "zh": ""
-            },
-            {
-              "en": "positive and negative poles",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The region around a magnet where a magnetic force can be felt is called its",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "electric field",
-              "zh": ""
-            },
-            {
-              "en": "magnetic field",
-              "zh": ""
-            },
-            {
-              "en": "force field",
-              "zh": ""
-            },
-            {
-              "en": "energy field",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A current-carrying wire placed in a magnetic field experiences a force. The direction of this force can be found using",
+            "en": "The direction of the magnetic field around a straight current-carrying wire is found using",
             "zh": ""
           },
           "options": [
@@ -11679,74 +14670,1113 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Ohm's law",
+              "en": "Lenz's law",
+              "zh": ""
+            },
+            {
+              "en": "Faraday's law",
               "zh": ""
             },
             {
               "en": "Fleming's left-hand rule",
               "zh": ""
-            },
-            {
-              "en": "Lenz's law",
-              "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "4C-2"
+          "answer": 0,
+          "topic": "4C-1",
+          "qid": "4C-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "In an electric motor, the split-ring commutator is used to",
+            "en": "The SI unit of magnetic flux density is the",
             "zh": ""
           },
           "options": [
             {
-              "en": "increase the magnetic field",
+              "en": "weber",
               "zh": ""
             },
             {
-              "en": "reduce friction",
+              "en": "farad",
               "zh": ""
             },
             {
-              "en": "store energy",
+              "en": "henry",
               "zh": ""
             },
             {
-              "en": "reverse the current every half turn",
+              "en": "tesla",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "4C-2"
+          "topic": "4C-1",
+          "qid": "4C-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "Two straight parallel wires carrying currents in the same direction",
+            "en": "Outside a magnet, the magnetic field lines run from",
             "zh": ""
           },
           "options": [
+            {
+              "en": "the centre outwards only",
+              "zh": ""
+            },
+            {
+              "en": "north to south",
+              "zh": ""
+            },
+            {
+              "en": "south to north",
+              "zh": ""
+            },
+            {
+              "en": "east to west",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4C-1",
+          "qid": "4C-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Like magnetic poles repel each other and unlike poles",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "have no effect",
+              "zh": ""
+            },
             {
               "en": "attract each other",
               "zh": ""
             },
             {
-              "en": "repel each other",
+              "en": "also repel",
               "zh": ""
             },
             {
-              "en": "have no effect on each other",
+              "en": "become neutral",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4C-1",
+          "qid": "4C-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A current-carrying solenoid produces a magnetic field similar to that of a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "straight wire",
               "zh": ""
             },
             {
-              "en": "melt",
+              "en": "single charge",
+              "zh": ""
+            },
+            {
+              "en": "uniform field everywhere",
+              "zh": ""
+            },
+            {
+              "en": "bar magnet",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4C-1",
+          "qid": "4C-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A straight wire of length 0.25 m carries 2 A at right angles to a 0.6 T field. Which expression gives the force on it in N?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.6 \\times 2 \\times 0.25\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.6 \\times 2 \\times 0.25}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.6 \\times 2}{0.25}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2 \\times 0.25}{0.6}\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "4C-2"
+          "topic": "4C-1",
+          "qid": "4C-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A charge of \\(2 \\times 10^{-6}\\) C moves at 300 m/s perpendicular to a 0.4 T field. Which expression gives the force on it in N?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.4 \\times 2 \\times 10^{-6} \\times 300\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.4 \\times 2 \\times 10^{-6} \\times 300}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{300}{0.4 \\times 2 \\times 10^{-6}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.4 \\times 2 \\times 10^{-6}}{300}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4C-1",
+          "qid": "4C-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wire of length 0.2 m carries 3 A at right angles to a 0.5 T field. Which expression gives the force on it in N?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{0.5 \\times 3}{0.2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.5 \\times 3 \\times 0.2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.5 \\times 3 \\times 0.2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3 \\times 0.2}{0.5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4C-1",
+          "qid": "4C-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The force on a current-carrying conductor in a magnetic field is largest when the conductor is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "along the field lines",
+              "zh": ""
+            },
+            {
+              "en": "at 45° to the field",
+              "zh": ""
+            },
+            {
+              "en": "perpendicular to the field",
+              "zh": ""
+            },
+            {
+              "en": "parallel to the field",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4C-1",
+          "qid": "4C-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The magnetic field strength at the centre of a solenoid increases with",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the material of the connecting wire",
+              "zh": ""
+            },
+            {
+              "en": "the resistance and length of the connecting wire",
+              "zh": ""
+            },
+            {
+              "en": "the number of turns per unit length and the current",
+              "zh": ""
+            },
+            {
+              "en": "the length and diameter of the solenoid",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4C-1",
+          "qid": "4C-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the current through a straight wire doubles, the magnetic field strength at a fixed nearby point",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4C-1",
+          "qid": "4C-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The magnetic field strength around a long straight wire decreases with",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the current",
+              "zh": ""
+            },
+            {
+              "en": "the number of turns",
+              "zh": ""
+            },
+            {
+              "en": "distance from the wire",
+              "zh": ""
+            },
+            {
+              "en": "the charge",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4C-1",
+          "qid": "4C-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Reversing the direction of the current in a wire reverses the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "charge of the electrons",
+              "zh": ""
+            },
+            {
+              "en": "direction of the magnetic field",
+              "zh": ""
+            },
+            {
+              "en": "resistance of the wire",
+              "zh": ""
+            },
+            {
+              "en": "magnitude of the field",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4C-1",
+          "qid": "4C-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A magnetic field can be produced by",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a moving charge or a current",
+              "zh": ""
+            },
+            {
+              "en": "a stationary charge",
+              "zh": ""
+            },
+            {
+              "en": "a neutral insulator at rest",
+              "zh": ""
+            },
+            {
+              "en": "a vacuum",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4C-1",
+          "qid": "4C-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Increasing the current through a solenoid while keeping the turns constant",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "increases the field strength",
+              "zh": ""
+            },
+            {
+              "en": "keeps the field strength unchanged",
+              "zh": ""
+            },
+            {
+              "en": "decreases the field strength",
+              "zh": ""
+            },
+            {
+              "en": "reverses the field direction",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4C-1",
+          "qid": "4C-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The magnetic field around a long straight current-carrying wire consists of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "straight lines parallel to the wire",
+              "zh": ""
+            },
+            {
+              "en": "a uniform field",
+              "zh": ""
+            },
+            {
+              "en": "radial lines from the wire",
+              "zh": ""
+            },
+            {
+              "en": "circles around the wire",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4C-1",
+          "qid": "4C-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The magnetic field inside a current-carrying solenoid is strongest",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "at the ends",
+              "zh": ""
+            },
+            {
+              "en": "at the connecting wires",
+              "zh": ""
+            },
+            {
+              "en": "outside the coil",
+              "zh": ""
+            },
+            {
+              "en": "at the centre",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4C-1",
+          "qid": "4C-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The magnetic field lines inside a solenoid are",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "widely spaced and weak",
+              "zh": ""
+            },
+            {
+              "en": "directed radially outwards",
+              "zh": ""
+            },
+            {
+              "en": "circular around the axis",
+              "zh": ""
+            },
+            {
+              "en": "parallel straight lines and uniform",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4C-1",
+          "qid": "4C-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A magnetic field is produced around a wire only when the wire",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is at rest",
+              "zh": ""
+            },
+            {
+              "en": "is made of copper",
+              "zh": ""
+            },
+            {
+              "en": "carries a current",
+              "zh": ""
+            },
+            {
+              "en": "is earthed",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4C-1",
+          "qid": "4C-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The strength of the magnetic field at a distance r from a long straight wire is proportional to the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "distance r",
+              "zh": ""
+            },
+            {
+              "en": "square of the current",
+              "zh": ""
+            },
+            {
+              "en": "current",
+              "zh": ""
+            },
+            {
+              "en": "square of the distance",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4C-1",
+          "qid": "4C-q20"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Fleming's left-hand rule gives the direction of which quantity?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the induced current in a moving coil",
+              "zh": ""
+            },
+            {
+              "en": "the electric field near a point charge",
+              "zh": ""
+            },
+            {
+              "en": "the magnetic flux through a surface",
+              "zh": ""
+            },
+            {
+              "en": "the force on a current-carrying conductor",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4C-2",
+          "qid": "4C-q21"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A charged particle moving parallel to a magnetic field experiences",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a force opposite its motion",
+              "zh": ""
+            },
+            {
+              "en": "maximum force",
+              "zh": ""
+            },
+            {
+              "en": "no force",
+              "zh": ""
+            },
+            {
+              "en": "a force along its motion",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4C-2",
+          "qid": "4C-q22"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A charged particle moving perpendicular to a uniform magnetic field follows a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "parabolic path",
+              "zh": ""
+            },
+            {
+              "en": "circular path",
+              "zh": ""
+            },
+            {
+              "en": "straight path",
+              "zh": ""
+            },
+            {
+              "en": "elliptical path",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4C-2",
+          "qid": "4C-q23"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In Fleming's left-hand rule, the first finger represents the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "magnetic field",
+              "zh": ""
+            },
+            {
+              "en": "current",
+              "zh": ""
+            },
+            {
+              "en": "charge",
+              "zh": ""
+            },
+            {
+              "en": "force",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4C-2",
+          "qid": "4C-q24"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The motor effect is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the heating effect of a current in a resistor",
+              "zh": ""
+            },
+            {
+              "en": "the charge stored on the plates of a capacitor",
+              "zh": ""
+            },
+            {
+              "en": "the induced emf in a coil moving through a field",
+              "zh": ""
+            },
+            {
+              "en": "the force on a current-carrying conductor in a magnetic field",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4C-2",
+          "qid": "4C-q25"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wire of length 0.4 m carries 5 A perpendicular to a 0.3 T field. Which expression gives the force on it in N?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.3 \\times 5 \\times 0.4\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.3 \\times 5 \\times 0.4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{5 \\times 0.4}{0.3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.3 \\times 5}{0.4}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4C-2",
+          "qid": "4C-q26"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A particle of mass \\(2 \\times 10^{-26}\\) kg and charge \\(1.6 \\times 10^{-19}\\) C moves at \\(3 \\times 10^{5}\\) m/s perpendicular to a 0.5 T field. Which expression gives the radius of its path in m?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{0.5 \\times 1.6 \\times 10^{-19}}{2 \\times 10^{-26} \\times 3 \\times 10^{5}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2 \\times 10^{-26} \\times 3 \\times 10^{5}}{1.6 \\times 10^{-19}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times 10^{-26} \\times 3 \\times 10^{5} \\times 0.5 \\times 1.6 \\times 10^{-19}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2 \\times 10^{-26} \\times 3 \\times 10^{5}}{0.5 \\times 1.6 \\times 10^{-19}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4C-2",
+          "qid": "4C-q27"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A force of 0.6 N acts on a wire of length 0.5 m carrying 4 A perpendicular to a magnetic field. Which expression gives the field \\(B\\) in T?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.6 \\times 4 \\times 0.5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.6}{4 \\times 0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{4 \\times 0.5}{0.6}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.6 \\times 4 \\times 0.5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4C-2",
+          "qid": "4C-q28"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A motor coil has 200 turns and an area of 15 cm². It carries a current of 4 A in a field of 0.02 T. Which expression gives the turning effect in N m?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(200 \\times 0.0015 \\times 4 \\div 0.02\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(200 \\times 0.0015 \\times 4 \\times 0.02\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(200 \\times 15 \\times 4 \\times 0.02\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{200 \\times 4 \\times 0.02}{0.0015}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4C-2",
+          "qid": "4C-q29"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wire of length 0.5 m carries 4 A at 90° to a 0.2 T field. Which expression gives the force on it in N?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.2 \\times 4 \\times 0.5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.2 \\times 4 \\times 0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{4 \\times 0.5}{0.2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.2 \\times 4}{0.5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4C-2",
+          "qid": "4C-q30"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the current through a conductor in a magnetic field doubles, the force on it",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4C-2",
+          "qid": "4C-q31"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A current-carrying wire placed parallel to a magnetic field experiences a force of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "twice the maximum",
+              "zh": ""
+            },
+            {
+              "en": "half the maximum",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "maximum value",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4C-2",
+          "qid": "4C-q32"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Increasing the number of turns in a motor coil (same current and field)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "reverses the rotation",
+              "zh": ""
+            },
+            {
+              "en": "decreases the turning effect",
+              "zh": ""
+            },
+            {
+              "en": "has no effect",
+              "zh": ""
+            },
+            {
+              "en": "increases the turning effect",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4C-2",
+          "qid": "4C-q33"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A charged particle enters a magnetic field parallel to the field lines. Its path is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a parabola",
+              "zh": ""
+            },
+            {
+              "en": "a spiral",
+              "zh": ""
+            },
+            {
+              "en": "a straight line",
+              "zh": ""
+            },
+            {
+              "en": "a circle",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4C-2",
+          "qid": "4C-q34"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Fleming's left-hand rule gives the direction of the force on a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "magnet at rest",
+              "zh": ""
+            },
+            {
+              "en": "stationary charge",
+              "zh": ""
+            },
+            {
+              "en": "current-carrying conductor",
+              "zh": ""
+            },
+            {
+              "en": "magnetic pole",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4C-2",
+          "qid": "4C-q35"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wire of length 0.5 m carries 4 A perpendicular to a 0.2 T field. Which expression gives the force on it in N?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{4 \\times 0.5}{0.2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.2 \\times 4}{0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.2 \\times 4 \\times 0.5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.2 \\times 4 \\times 0.5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4C-2",
+          "qid": "4C-q36"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The force on a current-carrying conductor is greatest when the conductor is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "perpendicular to the field",
+              "zh": ""
+            },
+            {
+              "en": "parallel to the field",
+              "zh": ""
+            },
+            {
+              "en": "at 45° to the field",
+              "zh": ""
+            },
+            {
+              "en": "along the field lines",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4C-2",
+          "qid": "4C-q37"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A current-carrying coil placed in a magnetic field experiences a turning effect. This is the principle of the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "capacitor",
+              "zh": ""
+            },
+            {
+              "en": "generator",
+              "zh": ""
+            },
+            {
+              "en": "transformer",
+              "zh": ""
+            },
+            {
+              "en": "electric motor",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4C-2",
+          "qid": "4C-q38"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In Fleming's left-hand rule, the second finger represents the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "magnetic field",
+              "zh": ""
+            },
+            {
+              "en": "current",
+              "zh": ""
+            },
+            {
+              "en": "force",
+              "zh": ""
+            },
+            {
+              "en": "charge",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4C-2",
+          "qid": "4C-q39"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The SI unit of the force on a current-carrying conductor is the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "joule",
+              "zh": ""
+            },
+            {
+              "en": "newton",
+              "zh": ""
+            },
+            {
+              "en": "tesla",
+              "zh": ""
+            },
+            {
+              "en": "weber",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4C-2",
+          "qid": "4C-q40"
         }
       ]
     },
@@ -11806,128 +15836,524 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Electromagnetic induction occurs when:",
+            "en": "The SI unit of magnetic flux is the",
             "zh": ""
           },
           "options": [
             {
-              "en": "A conductor moves parallel to a magnetic field",
+              "en": "volt",
               "zh": ""
             },
             {
-              "en": "There is a change in magnetic flux through a circuit",
+              "en": "tesla",
               "zh": ""
             },
             {
-              "en": "A steady current flows in a wire",
+              "en": "henry",
               "zh": ""
             },
             {
-              "en": "The circuit resistance is constant",
+              "en": "weber",
               "zh": ""
             }
           ],
-          "answer": 1,
-          "topic": "4D-1"
+          "answer": 3,
+          "topic": "4D-1",
+          "qid": "4D-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Lenz's law states that the direction of the induced current:",
+            "en": "Electromagnetic induction is the production of an emf by a",
             "zh": ""
           },
           "options": [
             {
-              "en": "Is random",
+              "en": "changing magnetic field",
               "zh": ""
             },
             {
-              "en": "Opposes the change in magnetic flux that produced it",
+              "en": "fixed charge",
               "zh": ""
             },
             {
-              "en": "Supports the change that produced it",
+              "en": "steady magnetic field",
               "zh": ""
             },
             {
-              "en": "Is always clockwise",
+              "en": "steady current",
               "zh": ""
             }
           ],
-          "answer": 1,
-          "topic": "4D-1"
+          "answer": 0,
+          "topic": "4D-1",
+          "qid": "4D-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "Faraday's law: the induced e.m.f. \\(\\varepsilon\\) is proportional to:",
+            "en": "Lenz's law states that the induced current always",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\varepsilon \\propto \\Phi\\)",
+              "en": "opposes the change producing it",
               "zh": ""
             },
             {
-              "en": "\\(\\varepsilon \\propto Q\\)",
+              "en": "is in the same direction as the field",
               "zh": ""
             },
             {
-              "en": "\\(\\varepsilon \\propto \\frac{\\Delta \\Phi}{\\Delta t}\\)",
+              "en": "has no effect",
               "zh": ""
             },
             {
-              "en": "\\(\\varepsilon \\propto R\\)",
+              "en": "increases the change producing it",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4D-1",
+          "qid": "4D-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The magnitude of the induced emf depends on the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "size of the coil only",
+              "zh": ""
+            },
+            {
+              "en": "resistance of the coil only",
+              "zh": ""
+            },
+            {
+              "en": "steady value of the flux",
+              "zh": ""
+            },
+            {
+              "en": "rate of change of magnetic flux linkage",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4D-1",
+          "qid": "4D-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A generator converts",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "light into current",
+              "zh": ""
+            },
+            {
+              "en": "mechanical energy into electrical energy",
+              "zh": ""
+            },
+            {
+              "en": "electrical energy into mechanical energy",
+              "zh": ""
+            },
+            {
+              "en": "chemical energy into heat",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4D-1",
+          "qid": "4D-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A coil of 50 turns has its magnetic flux changing by 0.02 Wb in 0.5 s. Which expression gives the induced emf in V?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{50 \\times 0.5}{0.02}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(50 \\times 0.02 \\times 0.5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.02}{50 \\times 0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{50 \\times 0.02}{0.5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4D-1",
+          "qid": "4D-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The magnetic flux through a single-turn coil changes by 0.03 Wb in 0.6 s. Which expression gives the induced emf in V?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.03 \\times 0.6\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.03}{0.6}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.6}{0.03}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.03 \\times 0.6}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4D-1",
+          "qid": "4D-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A coil of 200 turns and area 0.01 m² lies in a field changing at 0.5 T/s. Which expression gives the induced emf in V?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{200 \\times 0.01 \\times 0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{200 \\times 0.01}{0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(200 \\times 0.01 \\times 0.5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.5}{200 \\times 0.01}\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "4D-1"
+          "topic": "4D-1",
+          "qid": "4D-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "The SI unit of magnetic flux is:",
+            "en": "A conductor of length 0.5 m moves at 4 m/s perpendicular to a 0.2 T field. Which expression gives the induced emf in V?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Tesla (T)",
+              "en": "\\(\\frac{4}{0.2 \\times 0.5}\\)",
               "zh": ""
             },
             {
-              "en": "Weber (Wb)",
+              "en": "\\(\\frac{1}{0.2 \\times 0.5 \\times 4}\\)",
               "zh": ""
             },
             {
-              "en": "Henry (H)",
+              "en": "\\(0.2 \\times 0.5 \\times 4\\)",
               "zh": ""
             },
             {
-              "en": "Volt (V)",
+              "en": "\\(\\frac{0.2 \\times 0.5}{4}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4D-1",
+          "qid": "4D-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The flux linkage of a coil changes from 0 to 0.05 Wb in 0.1 s. Which expression gives the induced emf in V?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.05 \\times 0.1\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.1}{0.05}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.05 \\times 0.1}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.05}{0.1}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4D-1",
+          "qid": "4D-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the rate of change of magnetic flux doubles, the induced emf",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4D-1",
+          "qid": "4D-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Lenz's law is a consequence of the conservation of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "energy",
+              "zh": ""
+            },
+            {
+              "en": "momentum",
+              "zh": ""
+            },
+            {
+              "en": "mass",
+              "zh": ""
+            },
+            {
+              "en": "charge",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4D-1",
+          "qid": "4D-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An emf is induced in a coil only when the magnetic flux through it",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is at a maximum",
+              "zh": ""
+            },
+            {
+              "en": "is constant",
+              "zh": ""
+            },
+            {
+              "en": "changes",
+              "zh": ""
+            },
+            {
+              "en": "is zero",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4D-1",
+          "qid": "4D-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Increasing the number of turns of a coil, for the same flux change, makes the induced emf",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the same",
+              "zh": ""
+            },
+            {
+              "en": "larger",
+              "zh": ""
+            },
+            {
+              "en": "smaller",
+              "zh": ""
+            },
+            {
+              "en": "zero",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "4D-1"
+          "topic": "4D-1",
+          "qid": "4D-q14"
         },
         {
           "title": "",
           "q": {
-            "en": "A transformer works on the principle of:",
+            "en": "A transformer works on the principle of",
             "zh": ""
           },
           "options": [
             {
-              "en": "Electromagnetic induction",
-              "zh": ""
-            },
-            {
-              "en": "Ampere's law",
-              "zh": ""
-            },
-            {
               "en": "Coulomb's law",
+              "zh": ""
+            },
+            {
+              "en": "electromagnetic induction",
+              "zh": ""
+            },
+            {
+              "en": "Ohm's law",
+              "zh": ""
+            },
+            {
+              "en": "electrostatic induction",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4D-1",
+          "qid": "4D-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The magnetic flux through a single-turn coil changes by 0.06 Wb in 0.3 s. Which expression gives the induced emf in V?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.06 \\times 0.3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.3}{0.06}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.06}{0.3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.06 \\times 0.3}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4D-1",
+          "qid": "4D-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The magnetic flux through a coil is the product of the magnetic flux density and the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "current in the coil",
+              "zh": ""
+            },
+            {
+              "en": "area of the coil perpendicular to the field",
+              "zh": ""
+            },
+            {
+              "en": "number of turns",
+              "zh": ""
+            },
+            {
+              "en": "length of the wire",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4D-1",
+          "qid": "4D-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A coil of 100 turns has a flux change of 0.2 Wb in 4 s. Which expression gives the induced emf in V?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{100 \\times 0.2}{4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.2}{4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{4}{100 \\times 0.2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(100 \\times 0.2 \\times 4\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4D-1",
+          "qid": "4D-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The direction of an induced current is given by",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "Lenz's law",
+              "zh": ""
+            },
+            {
+              "en": "the right-hand grip rule",
+              "zh": ""
+            },
+            {
+              "en": "Fleming's left-hand rule",
               "zh": ""
             },
             {
@@ -11936,655 +16362,64 @@ window.PBA_THEME = {
             }
           ],
           "answer": 0,
-          "topic": "4D-2"
+          "topic": "4D-1",
+          "qid": "4D-q19"
         },
         {
           "title": "",
           "q": {
-            "en": "A step-up transformer has:",
+            "en": "An emf is induced in a straight conductor that is moved through a magnetic field because the conductor",
             "zh": ""
           },
           "options": [
             {
-              "en": "More primary turns than secondary turns",
+              "en": "gains charge",
               "zh": ""
             },
             {
-              "en": "Fewer primary turns than secondary turns",
+              "en": "heats up",
               "zh": ""
             },
             {
-              "en": "Equal turns on both coils",
+              "en": "experiences a change in magnetic flux",
               "zh": ""
             },
             {
-              "en": "No core",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When DC voltage is applied to the primary of a transformer:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The secondary voltage is higher",
-              "zh": ""
-            },
-            {
-              "en": "The secondary output is zero in steady state",
-              "zh": ""
-            },
-            {
-              "en": "The secondary voltage fluctuates",
-              "zh": ""
-            },
-            {
-              "en": "The transformer burns out",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why are transformer cores laminated?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "To reduce the primary coil resistance",
-              "zh": ""
-            },
-            {
-              "en": "To reduce eddy current losses",
-              "zh": ""
-            },
-            {
-              "en": "To increase magnetic flux leakage",
-              "zh": ""
-            },
-            {
-              "en": "To increase the weight",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why is electrical power transmitted at high voltage?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "To reduce cable resistance",
-              "zh": ""
-            },
-            {
-              "en": "To convert AC to DC",
-              "zh": ""
-            },
-            {
-              "en": "To increase energy propagation speed",
-              "zh": ""
-            },
-            {
-              "en": "To reduce current and therefore reduce I square R losses",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In an ideal transformer when the secondary voltage is stepped up the secondary current:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Is higher than the primary current",
-              "zh": ""
-            },
-            {
-              "en": "Equals the primary current",
-              "zh": ""
-            },
-            {
-              "en": "Cannot be determined",
-              "zh": ""
-            },
-            {
-              "en": "Is lower than the primary current",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The heating power \\(P\\) in a resistor is proportional to:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(P \\propto I^{2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(P \\propto I\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(P \\propto V\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(P \\propto \\frac{1}{I}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which of the following is NOT a typical energy loss mechanism in a transformer?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Hysteresis losses",
-              "zh": ""
-            },
-            {
-              "en": "Electrostatic discharge between coils",
-              "zh": ""
-            },
-            {
-              "en": "Eddy currents in the core",
-              "zh": ""
-            },
-            {
-              "en": "Copper losses (I square R)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "An AC generator is also called:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "A motor",
-              "zh": ""
-            },
-            {
-              "en": "A transformer",
-              "zh": ""
-            },
-            {
-              "en": "An alternator",
-              "zh": ""
-            },
-            {
-              "en": "A rectifier",
+              "en": "becomes magnetic",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "4D-1"
+          "topic": "4D-1",
+          "qid": "4D-q20"
         },
         {
           "title": "",
           "q": {
-            "en": "Motional e.m.f. is induced across a conductor when it moves:",
+            "en": "A step-up transformer has",
             "zh": ""
           },
           "options": [
             {
-              "en": "Parallel to the magnetic field",
+              "en": "equal turns on both coils",
               "zh": ""
             },
             {
-              "en": "At any angle inside a uniform field with no flux change",
+              "en": "no core",
               "zh": ""
             },
             {
-              "en": "Perpendicular to the magnetic field",
+              "en": "more primary turns than secondary turns",
               "zh": ""
             },
             {
-              "en": "Outside the magnetic field",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "4D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Lenz's law is a consequence of:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Newton's second law",
-              "zh": ""
-            },
-            {
-              "en": "Conservation of charge",
-              "zh": ""
-            },
-            {
-              "en": "Conservation of energy",
-              "zh": ""
-            },
-            {
-              "en": "Conservation of mass",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "4D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The magnitude of induced emf in a coil increases when:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The coil is stationary in a uniform magnetic field",
-              "zh": ""
-            },
-            {
-              "en": "The coil has fewer turns",
-              "zh": ""
-            },
-            {
-              "en": "The resistance of the coil increases",
-              "zh": ""
-            },
-            {
-              "en": "The rate of change of magnetic flux through the coil increases",
+              "en": "fewer primary turns than secondary turns",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "4D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The main difference between AC and DC is that AC:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Always flows in one direction",
-              "zh": ""
-            },
-            {
-              "en": "Periodically reverses its direction of flow",
-              "zh": ""
-            },
-            {
-              "en": "Has a constant magnitude at all times",
-              "zh": ""
-            },
-            {
-              "en": "Cannot be used in any circuit",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The RMS (root mean square) value of an alternating current is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The equivalent DC value that produces the same heating effect",
-              "zh": ""
-            },
-            {
-              "en": "The average value over a full cycle",
-              "zh": ""
-            },
-            {
-              "en": "Zero at all times",
-              "zh": ""
-            },
-            {
-              "en": "The peak value",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Eddy currents are induced currents that circulate within:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The bulk of a conducting material when it experiences changing magnetic flux",
-              "zh": ""
-            },
-            {
-              "en": "Thin wires only",
-              "zh": ""
-            },
-            {
-              "en": "Air gaps",
-              "zh": ""
-            },
-            {
-              "en": "Insulating materials",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The mains AC frequency in Hong Kong is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "50 Hz",
-              "zh": ""
-            },
-            {
-              "en": "10 Hz",
-              "zh": ""
-            },
-            {
-              "en": "100 Hz",
-              "zh": ""
-            },
-            {
-              "en": "200 Hz",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Faraday's law: the magnitude of the induced e.m.f. \\(\\varepsilon\\) in a coil of \\(N\\) turns when the magnetic flux changes by \\(\\Delta\\Phi\\) in time \\(\\Delta t\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\varepsilon = N\\frac{\\Delta t}{\\Delta\\Phi}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\varepsilon = N\\frac{\\Delta\\Phi}{\\Delta t}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\varepsilon = N\\Phi\\Delta t\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\varepsilon = \\frac{\\Delta\\Phi}{N\\Delta t}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "For an ideal transformer, the relationship between the primary and secondary voltages (\\(V_p, V_s\\)) and number of turns (\\(N_p, N_s\\)) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(V_p V_s = N_p N_s\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(V_p = V_s\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{V_p}{V_s} = \\frac{N_s}{N_p}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{V_p}{V_s} = \\frac{N_p}{N_s}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The motional e.m.f. induced across a conductor of length \\(l\\) moving at speed \\(v\\) perpendicular to a magnetic field \\(B\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\varepsilon = Bl^2 v\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\varepsilon = \\frac{Bl}{v}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\varepsilon = \\frac{Bv}{l}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\varepsilon = Blv\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The power lost in a transmission cable of resistance \\(R\\) carrying current \\(I\\) is proportional to:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(I\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(I^2\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{1}{I}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\sqrt{I}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The r.m.s. value of an alternating voltage of peak value \\(V_0\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(V_0\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{V_0}{\\sqrt{2}}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{V_0}{2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(V_0\\sqrt{2}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "An electric current is induced in a coil when there is a change in the",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "temperature of the coil",
-              "zh": ""
-            },
-            {
-              "en": "magnetic flux through the coil",
-              "zh": ""
-            },
-            {
-              "en": "length of the coil",
-              "zh": ""
-            },
-            {
-              "en": "colour of the coil",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "4D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A generator converts mechanical energy into",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "heat energy",
-              "zh": ""
-            },
-            {
-              "en": "light energy",
-              "zh": ""
-            },
-            {
-              "en": "electrical energy",
-              "zh": ""
-            },
-            {
-              "en": "sound energy",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "4D-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A transformer that increases the voltage is called a",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "step-down transformer",
-              "zh": ""
-            },
-            {
-              "en": "rectifier",
-              "zh": ""
-            },
-            {
-              "en": "inverter",
-              "zh": ""
-            },
-            {
-              "en": "step-up transformer",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "4D-2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Electricity is transmitted at high voltage in order to",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "reduce the current in the cables",
-              "zh": ""
-            },
-            {
-              "en": "increase the current in the cables",
-              "zh": ""
-            },
-            {
-              "en": "reduce the resistance of the cables",
-              "zh": ""
-            },
-            {
-              "en": "increase the power loss",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "4D-2"
+          "topic": "4D-2",
+          "qid": "4D-q21"
         },
         {
           "title": "",
@@ -12598,20 +16433,525 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "alternating current",
-              "zh": ""
-            },
-            {
               "en": "a battery",
               "zh": ""
             },
             {
               "en": "a steady magnetic field",
               "zh": ""
+            },
+            {
+              "en": "alternating current",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4D-2",
+          "qid": "4D-q22"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The core of a transformer is laminated in order to reduce",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the primary resistance",
+              "zh": ""
+            },
+            {
+              "en": "eddy current losses",
+              "zh": ""
+            },
+            {
+              "en": "magnetic flux linkage",
+              "zh": ""
+            },
+            {
+              "en": "the weight",
+              "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "4D-2"
+          "topic": "4D-2",
+          "qid": "4D-q23"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A transformer that decreases the voltage is called a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "rectifier",
+              "zh": ""
+            },
+            {
+              "en": "step-down transformer",
+              "zh": ""
+            },
+            {
+              "en": "step-up transformer",
+              "zh": ""
+            },
+            {
+              "en": "inverter",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4D-2",
+          "qid": "4D-q24"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A transformer has 500 primary turns and 50 secondary turns. The primary voltage is 220 V. Which expression gives the secondary voltage in V?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{220}{500 \\times 50}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(220 \\times \\frac{500}{50}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(220 \\times \\frac{50}{500}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(220 \\times 500 \\times 50\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4D-2",
+          "qid": "4D-q25"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A transformer steps 220 V down to 11 V. Which expression gives the turns ratio \\(N_p / N_s\\)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{220}{11}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{11}{220}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(220 \\times 11\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(220 - 11\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4D-2",
+          "qid": "4D-q26"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A current of 5 A flows through a transmission cable of resistance 4 Ω. Which expression gives the power lost in W?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{5^{2}}{4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(5^{2} \\times 4\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{5^{2} \\times 4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(5 \\times 4\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4D-2",
+          "qid": "4D-q27"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A cable of resistance 2 Ω carries a current of 10 A. Which expression gives the power lost in W?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(10 \\times 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(10^{2} \\times 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{10^{2} \\times 2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{10^{2}}{2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4D-2",
+          "qid": "4D-q28"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For an ideal transformer the secondary voltage is 10 times the primary voltage. Which expression gives the secondary current in terms of the primary current \\(I_p\\)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{I_p}{10}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(I_p + 10\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{10}{I_p}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(10 I_p\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4D-2",
+          "qid": "4D-q29"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Electricity is transmitted at high voltage in order to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "increase the power loss",
+              "zh": ""
+            },
+            {
+              "en": "increase the current in the cables",
+              "zh": ""
+            },
+            {
+              "en": "reduce the current and hence the power loss",
+              "zh": ""
+            },
+            {
+              "en": "reduce the resistance of the cables",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4D-2",
+          "qid": "4D-q30"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the transmission voltage is increased ten times for the same power, the power loss in the cable becomes",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "100 times",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{10}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{100}\\)",
+              "zh": ""
+            },
+            {
+              "en": "10 times",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4D-2",
+          "qid": "4D-q31"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The power lost in a transmission cable is proportional to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{I}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\sqrt{I}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(I^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(I\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4D-2",
+          "qid": "4D-q32"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A step-down transformer has",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "equal turns",
+              "zh": ""
+            },
+            {
+              "en": "more secondary turns than primary turns",
+              "zh": ""
+            },
+            {
+              "en": "more primary turns than secondary turns",
+              "zh": ""
+            },
+            {
+              "en": "no core",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4D-2",
+          "qid": "4D-q33"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Laminating the core of a transformer reduces energy loss due to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "flux leakage",
+              "zh": ""
+            },
+            {
+              "en": "magnetic hysteresis",
+              "zh": ""
+            },
+            {
+              "en": "the resistance of the windings",
+              "zh": ""
+            },
+            {
+              "en": "eddy currents",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4D-2",
+          "qid": "4D-q34"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A transformer has 400 primary turns and 40 secondary turns. The primary voltage is 220 V. Which expression gives the secondary voltage in V?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(220 \\times \\frac{400}{40}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(220 \\times 400 \\times 40\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{220}{400 \\times 40}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(220 \\times \\frac{40}{400}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4D-2",
+          "qid": "4D-q35"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A cable of resistance 5 Ω carries a current of 2 A. Which expression gives the power lost in W?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2^{2} \\times 5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times 5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2^{2}}{5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2^{2} \\times 5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4D-2",
+          "qid": "4D-q36"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A step-down transformer changes 240 V to 12 V. Which expression gives the ratio Ns/Np?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{20}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(20\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(12\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(240\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4D-2",
+          "qid": "4D-q37"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A transformer is used mainly to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "change the frequency of an AC supply",
+              "zh": ""
+            },
+            {
+              "en": "store electrical energy",
+              "zh": ""
+            },
+            {
+              "en": "change AC into DC",
+              "zh": ""
+            },
+            {
+              "en": "change the voltage of an AC supply",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4D-2",
+          "qid": "4D-q38"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An ideal transformer has a primary current of 2 A and a secondary current of 8 A. Which expression gives Np/Ns?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(8 \\div 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\div 8\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times 8\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2 \\times 8}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4D-2",
+          "qid": "4D-q39"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For an ideal transformer, the power in the secondary coil is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "greater than in the primary",
+              "zh": ""
+            },
+            {
+              "en": "equal to the power in the primary",
+              "zh": ""
+            },
+            {
+              "en": "less than in the primary",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4D-2",
+          "qid": "4D-q40"
         }
       ]
     },
@@ -12665,407 +17005,562 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "What is the defining property of ionizing radiation?",
+            "en": "Alpha particles are",
             "zh": ""
           },
           "options": [
             {
-              "en": "It is always electromagnetic",
+              "en": "electrons",
               "zh": ""
             },
             {
-              "en": "It always consists of positively charged particles",
+              "en": "high-energy photons",
               "zh": ""
             },
             {
-              "en": "It has enough photon energy to remove electrons from atoms",
+              "en": "neutrons",
               "zh": ""
             },
             {
-              "en": "It travels slower than light",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "5A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Rank alpha beta and gamma radiation by decreasing ionizing power (most to least):",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Gamma then Beta then Alpha",
-              "zh": ""
-            },
-            {
-              "en": "Alpha then Beta then Gamma",
-              "zh": ""
-            },
-            {
-              "en": "Beta then Alpha then Gamma",
-              "zh": ""
-            },
-            {
-              "en": "Alpha then Gamma then Beta",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "5A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which type of radiation has the greatest penetrating power?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Alpha",
-              "zh": ""
-            },
-            {
-              "en": "Beta",
-              "zh": ""
-            },
-            {
-              "en": "Gamma",
-              "zh": ""
-            },
-            {
-              "en": "All three have equal penetrating power",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "5A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In an electric field alpha particles are deflected:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Upward (opposite to field direction)",
-              "zh": ""
-            },
-            {
-              "en": "In the direction of the field",
-              "zh": ""
-            },
-            {
-              "en": "Toward the negative plate",
-              "zh": ""
-            },
-            {
-              "en": "Toward the positive plate",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "5A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which electromagnetic radiation can ionize atoms?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Ultraviolet radiation (far UV)",
-              "zh": ""
-            },
-            {
-              "en": "Radio waves",
-              "zh": ""
-            },
-            {
-              "en": "Infrared radiation",
-              "zh": ""
-            },
-            {
-              "en": "Microwaves",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "5A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "How does a Geiger-Muller tube detect radiation?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Thermionic emission from a heated filament",
-              "zh": ""
-            },
-            {
-              "en": "Ionization of low-pressure gas producing detectable current pulses",
-              "zh": ""
-            },
-            {
-              "en": "Total internal reflection of sparks",
-              "zh": ""
-            },
-            {
-              "en": "Radiation-induced magnetism moving a pointer",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "5A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The principles for reducing external radiation exposure are:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Use non-conducting gloves and increase time",
-              "zh": ""
-            },
-            {
-              "en": "Increase source strength decrease distance and use shielding",
-              "zh": ""
-            },
-            {
-              "en": "Minimize exposure time maximize distance and use shielding",
-              "zh": ""
-            },
-            {
-              "en": "Work in the dark and use insulating clothes",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "5A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Alpha particles are:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Helium nuclei",
-              "zh": ""
-            },
-            {
-              "en": "Electrons",
-              "zh": ""
-            },
-            {
-              "en": "High-energy photons",
-              "zh": ""
-            },
-            {
-              "en": "Neutrons",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "5A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Beta particles are:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Helium nuclei",
-              "zh": ""
-            },
-            {
-              "en": "Fast-moving electrons or positrons",
-              "zh": ""
-            },
-            {
-              "en": "High-energy photons",
-              "zh": ""
-            },
-            {
-              "en": "Protons",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "5A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Gamma rays are:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Helium nuclei",
-              "zh": ""
-            },
-            {
-              "en": "Electrons",
-              "zh": ""
-            },
-            {
-              "en": "High-energy electromagnetic photons",
-              "zh": ""
-            },
-            {
-              "en": "Neutrons",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "5A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which radiation is NOT deflected by electric or magnetic fields?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Alpha",
-              "zh": ""
-            },
-            {
-              "en": "Beta",
-              "zh": ""
-            },
-            {
-              "en": "All are equally deflected",
-              "zh": ""
-            },
-            {
-              "en": "Gamma",
+              "en": "helium nuclei",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "5A-1"
+          "topic": "5A-1",
+          "qid": "5A-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Which radiation has the shortest range in air?",
+            "en": "Beta particles are",
             "zh": ""
           },
           "options": [
             {
-              "en": "Beta",
+              "en": "helium nuclei",
               "zh": ""
             },
             {
-              "en": "Alpha",
+              "en": "protons",
               "zh": ""
             },
             {
-              "en": "Gamma",
+              "en": "high-energy photons",
               "zh": ""
             },
             {
-              "en": "All have the same range",
+              "en": "fast-moving electrons",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "5A-1",
+          "qid": "5A-q2"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Gamma radiation is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a stream of helium nuclei",
+              "zh": ""
+            },
+            {
+              "en": "high-energy electromagnetic radiation",
+              "zh": ""
+            },
+            {
+              "en": "a stream of electrons",
+              "zh": ""
+            },
+            {
+              "en": "a stream of neutrons",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "5A-1"
+          "topic": "5A-1",
+          "qid": "5A-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "Background radiation comes from:",
+            "en": "Which type of radiation is the most penetrating?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Human-made sources only",
+              "en": "all the same",
               "zh": ""
             },
             {
-              "en": "Natural sources only",
+              "en": "gamma",
               "zh": ""
             },
             {
-              "en": "Both natural and artificial sources",
+              "en": "beta",
               "zh": ""
             },
             {
-              "en": "Outer space only",
+              "en": "alpha",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "5A-1",
+          "qid": "5A-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which type of radiation is the most ionising?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "gamma",
+              "zh": ""
+            },
+            {
+              "en": "beta",
+              "zh": ""
+            },
+            {
+              "en": "alpha",
+              "zh": ""
+            },
+            {
+              "en": "all the same",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "5A-1"
+          "topic": "5A-1",
+          "qid": "5A-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "Cloud chamber tracks show alpha particles as:",
+            "en": "A source emits 6000 particles in 2 minutes. Which expression gives the count rate per second?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Thick straight tracks",
+              "en": "\\(6000 \\times 2\\)",
               "zh": ""
             },
             {
-              "en": "Thin faint tracks",
+              "en": "\\(\\frac{6000}{120}\\)",
               "zh": ""
             },
             {
-              "en": "Zigzag tracks",
+              "en": "\\(\\frac{120}{6000}\\)",
               "zh": ""
             },
             {
-              "en": "No tracks at all",
+              "en": "\\(6000 \\times 120\\)",
               "zh": ""
             }
           ],
-          "answer": 0,
-          "topic": "5A-1"
+          "answer": 1,
+          "topic": "5A-1",
+          "qid": "5A-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "In a magnetic field charged particles are deflected because:",
+            "en": "A Geiger counter records 120 counts in 20 s. Which expression gives the average count rate in counts/s?",
             "zh": ""
           },
           "options": [
             {
-              "en": "The magnetic force acts perpendicular to their velocity",
+              "en": "\\(\\frac{120}{20}\\)",
               "zh": ""
             },
             {
-              "en": "Gravity is stronger",
+              "en": "\\(\\frac{1}{120 \\times 20}\\)",
               "zh": ""
             },
             {
-              "en": "They lose mass",
+              "en": "\\(\\frac{20}{120}\\)",
               "zh": ""
             },
             {
-              "en": "They become neutral",
+              "en": "\\(120 \\times 20\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "5A-1"
+          "topic": "5A-1",
+          "qid": "5A-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A source gives a count rate of 200 counts/s, of which 40 counts/s is background. Which expression gives the corrected count rate in counts/s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(200 + 40\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(200 \\times 40\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(200 - 40\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{200}{40}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "5A-1",
+          "qid": "5A-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A radioactive source of initial count rate \\(R\\) has a half-life of 5 minutes. Which expression gives its count rate after 15 minutes?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{R}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{R}{3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(R \\times 3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{R}{2^{3}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "5A-1",
+          "qid": "5A-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A source emits 900 particles in 3 minutes. Which expression gives the count rate per minute?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{900}{3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(900 \\times 3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3}{900}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(900 + 3\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "5A-1",
+          "qid": "5A-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Background radiation comes from",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "only nuclear power stations and their waste",
+              "zh": ""
+            },
+            {
+              "en": "only medical X-rays taken in hospitals",
+              "zh": ""
+            },
+            {
+              "en": "only the Sun's light reaching the Earth",
+              "zh": ""
+            },
+            {
+              "en": "natural sources such as cosmic rays, rocks and radon",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "5A-1",
+          "qid": "5A-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Radioactive emissions are dangerous to living things mainly because they",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "ionise atoms in living cells",
+              "zh": ""
+            },
+            {
+              "en": "are hot",
+              "zh": ""
+            },
+            {
+              "en": "are electrically neutral",
+              "zh": ""
+            },
+            {
+              "en": "travel slowly",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "5A-1",
+          "qid": "5A-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Compared with beta particles, alpha particles are",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "less penetrating and more ionising",
+              "zh": ""
+            },
+            {
+              "en": "more penetrating and less ionising",
+              "zh": ""
+            },
+            {
+              "en": "less penetrating and less ionising",
+              "zh": ""
+            },
+            {
+              "en": "more penetrating and more ionising",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "5A-1",
+          "qid": "5A-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which radiation is stopped by a sheet of paper?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "gamma",
+              "zh": ""
+            },
+            {
+              "en": "beta",
+              "zh": ""
+            },
+            {
+              "en": "alpha",
+              "zh": ""
+            },
+            {
+              "en": "X-rays",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "5A-1",
+          "qid": "5A-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which radiation requires several centimetres of lead to be stopped?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "gamma",
+              "zh": ""
+            },
+            {
+              "en": "beta",
+              "zh": ""
+            },
+            {
+              "en": "alpha",
+              "zh": ""
+            },
+            {
+              "en": "infrared",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "5A-1",
+          "qid": "5A-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Compared with alpha particles, beta particles are",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "less penetrating and less ionising",
+              "zh": ""
+            },
+            {
+              "en": "more penetrating and more ionising",
+              "zh": ""
+            },
+            {
+              "en": "more penetrating and less ionising",
+              "zh": ""
+            },
+            {
+              "en": "less penetrating and more ionising",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "5A-1",
+          "qid": "5A-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A source gives a count rate of 500 counts/s, of which 50 counts/s is background. Which expression gives the corrected count rate in counts/s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(500 + 50\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(500 - 50\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(500 \\times 50\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{500}{50}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "5A-1",
+          "qid": "5A-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Alpha, beta and gamma radiation can all be detected by a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "thermometer",
+              "zh": ""
+            },
+            {
+              "en": "barometer",
+              "zh": ""
+            },
+            {
+              "en": "voltmeter",
+              "zh": ""
+            },
+            {
+              "en": "Geiger-Müller tube",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "5A-1",
+          "qid": "5A-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The count rate of a source is measured with and without the source present. This corrects for",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "dead time of the counter",
+              "zh": ""
+            },
+            {
+              "en": "background radiation",
+              "zh": ""
+            },
+            {
+              "en": "absorption by the counter",
+              "zh": ""
+            },
+            {
+              "en": "the mass of the source",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "5A-1",
+          "qid": "5A-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Gamma radiation is used in medicine mainly because it",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is highly ionising",
+              "zh": ""
+            },
+            {
+              "en": "has a large mass",
+              "zh": ""
+            },
+            {
+              "en": "can penetrate tissue",
+              "zh": ""
+            },
+            {
+              "en": "carries a charge",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "5A-1",
+          "qid": "5A-q20"
         }
       ]
     },
@@ -13119,407 +17614,562 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "After one half-life the fraction of original radioactive nuclei remaining is:",
+            "en": "The SI unit of radioactivity (activity) is the",
             "zh": ""
           },
           "options": [
             {
-              "en": "One half",
+              "en": "curie",
               "zh": ""
             },
             {
-              "en": "Three quarters",
+              "en": "becquerel",
               "zh": ""
             },
             {
-              "en": "One quarter",
+              "en": "gray",
               "zh": ""
             },
             {
-              "en": "One eighth",
+              "en": "sievert",
               "zh": ""
             }
           ],
-          "answer": 0,
-          "topic": "5B-1"
+          "answer": 1,
+          "topic": "5B-1",
+          "qid": "5B-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "If the decay constant of a radioactive substance triples the half-life:",
+            "en": "The half-life of a radioactive isotope is the time taken for",
             "zh": ""
           },
           "options": [
             {
-              "en": "Triples",
+              "en": "the temperature to fall by half",
               "zh": ""
             },
             {
-              "en": "Doubles",
+              "en": "half of the radioactive nuclei to decay",
               "zh": ""
             },
             {
-              "en": "Stays the same",
+              "en": "the sample to disappear completely",
               "zh": ""
             },
             {
-              "en": "Becomes one-third",
+              "en": "the mass to double",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "5B-1",
+          "qid": "5B-q2"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Radioactive decay is described as a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "chemical reaction",
+              "zh": ""
+            },
+            {
+              "en": "reversible process",
+              "zh": ""
+            },
+            {
+              "en": "random and spontaneous process",
+              "zh": ""
+            },
+            {
+              "en": "predictable process for each nucleus",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "5B-1",
+          "qid": "5B-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "When a nucleus emits an alpha particle its atomic number decreases by",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "2",
+              "zh": ""
+            },
+            {
+              "en": "4",
+              "zh": ""
+            },
+            {
+              "en": "0",
+              "zh": ""
+            },
+            {
+              "en": "1",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "5B-1",
+          "qid": "5B-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "When a nucleus emits a beta particle its atomic number",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "decreases by 1",
+              "zh": ""
+            },
+            {
+              "en": "decreases by 2",
+              "zh": ""
+            },
+            {
+              "en": "increases by 1",
+              "zh": ""
+            },
+            {
+              "en": "stays the same",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "5B-1",
+          "qid": "5B-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A sample has an activity of 64 Bq and a half-life of 2 s. Which expression gives its activity after 6 s in Bq?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(64 \\times 3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{64}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{64}{2^{3}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{64}{3}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "5B-1",
+          "qid": "5B-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The half-life of a source is \\(T\\). Which expression gives the fraction remaining after 3 half-lives?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\left(\\frac{1}{2}\\right)^{3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2^{3}} \\times 3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3 \\times \\frac{1}{2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "5B-1",
+          "qid": "5B-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A source of half-life 5 hours has an initial count rate of 800 per minute. Which expression gives its count rate after 20 hours?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{800}{4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{800}{2^{4}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(800 \\times 4\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{800}{2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "5B-1",
+          "qid": "5B-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which expression gives the fraction of radioactive nuclei remaining after 2 half-lives?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2} + 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times \\frac{1}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\left(\\frac{1}{2}\\right)^{2}\\)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "5B-1"
+          "topic": "5B-1",
+          "qid": "5B-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "The activity of a radioactive sample:",
+            "en": "A count rate falls from 120 to 15 in 21 days. Which expression gives the half-life in days?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Remains constant",
+              "en": "\\(21 \\times 3\\)",
               "zh": ""
             },
             {
-              "en": "Decreases linearly over time",
+              "en": "\\(\\frac{120}{21}\\)",
               "zh": ""
             },
             {
-              "en": "Decreases exponentially over time",
+              "en": "\\(\\frac{21}{3}\\)",
               "zh": ""
             },
             {
-              "en": "Increases exponentially over time",
+              "en": "\\(\\frac{21}{2}\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "5B-1"
+          "topic": "5B-1",
+          "qid": "5B-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "The half-life of a radioactive isotope is defined as the time for:",
+            "en": "If the decay constant of a radioactive substance triples, its half-life",
             "zh": ""
           },
           "options": [
             {
-              "en": "The sample to completely disappear",
+              "en": "stays the same",
               "zh": ""
             },
             {
-              "en": "The temperature to drop by half",
+              "en": "triples",
               "zh": ""
             },
             {
-              "en": "The mass to halve",
+              "en": "doubles",
               "zh": ""
             },
             {
-              "en": "Half of the radioactive nuclei to decay",
+              "en": "becomes one third",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "5B-1"
+          "topic": "5B-1",
+          "qid": "5B-q11"
         },
         {
           "title": "",
           "q": {
-            "en": "An alpha particle is identical to:",
+            "en": "A larger sample of the same radioactive isotope has a half-life that is",
             "zh": ""
           },
           "options": [
             {
-              "en": "A hydrogen nucleus",
+              "en": "the same",
               "zh": ""
             },
             {
-              "en": "A helium nucleus",
+              "en": "shorter",
               "zh": ""
             },
             {
-              "en": "A carbon nucleus",
+              "en": "infinite",
               "zh": ""
             },
             {
-              "en": "A lithium nucleus",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "5B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The penetrating power of beta particles compared to alpha particles is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Greater",
-              "zh": ""
-            },
-            {
-              "en": "Zero",
-              "zh": ""
-            },
-            {
-              "en": "Equal",
-              "zh": ""
-            },
-            {
-              "en": "Weaker",
+              "en": "longer",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "5B-1"
+          "topic": "5B-1",
+          "qid": "5B-q12"
         },
         {
           "title": "",
           "q": {
-            "en": "Nuclei with too many neutrons relative to protons tend to undergo:",
+            "en": "The number of undecayed nuclei in a source halves every",
             "zh": ""
           },
           "options": [
             {
-              "en": "Beta-minus decay",
+              "en": "double half-life",
               "zh": ""
             },
             {
-              "en": "Alpha decay",
+              "en": "second",
               "zh": ""
             },
             {
-              "en": "Gamma decay",
+              "en": "minute",
               "zh": ""
             },
             {
-              "en": "Nuclear fission",
+              "en": "half-life",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "5B-1",
+          "qid": "5B-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Radioactive decay is spontaneous, which means it",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is not affected by external conditions",
+              "zh": ""
+            },
+            {
+              "en": "depends on pressure",
+              "zh": ""
+            },
+            {
+              "en": "can be speeded up by heating",
+              "zh": ""
+            },
+            {
+              "en": "stops in the dark",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "5B-1"
+          "topic": "5B-1",
+          "qid": "5B-q14"
         },
         {
           "title": "",
           "q": {
-            "en": "The majority of alpha particles in Rutherford's scattering experiment passed through gold foil with little deflection. This showed that:",
+            "en": "Which expression gives the fraction of radioactive nuclei remaining after 3 half-lives?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Atoms are mostly empty space",
+              "en": "\\(\\frac{1}{3}\\)",
               "zh": ""
             },
             {
-              "en": "Gold atoms are very large",
+              "en": "\\(\\left(\\frac{1}{2}\\right)^{3}\\)",
               "zh": ""
             },
             {
-              "en": "Electrons orbit in fixed shells",
+              "en": "\\(3 \\times \\frac{1}{2}\\)",
               "zh": ""
             },
             {
-              "en": "The nucleus is very dense",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "5B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In terms of atomic notation Z is the:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Atomic mass number",
-              "zh": ""
-            },
-            {
-              "en": "Atomic number (number of protons)",
-              "zh": ""
-            },
-            {
-              "en": "Number of neutrons",
-              "zh": ""
-            },
-            {
-              "en": "Number of electrons plus protons",
+              "en": "\\(\\frac{1}{2} + 3\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "5B-1"
+          "topic": "5B-1",
+          "qid": "5B-q15"
         },
         {
           "title": "",
           "q": {
-            "en": "The SI unit of radioactivity (activity) is:",
+            "en": "A source of half-life 2 hours has an initial count rate of 320 counts/min. Which expression gives its count rate after 6 hours?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Curie (Ci)",
+              "en": "\\(\\frac{320}{3}\\)",
               "zh": ""
             },
             {
-              "en": "Becquerel (Bq)",
+              "en": "\\(320 \\times 2^{3}\\)",
               "zh": ""
             },
             {
-              "en": "Gray (Gy)",
+              "en": "\\(\\frac{320}{2^{3}}\\)",
               "zh": ""
             },
             {
-              "en": "Sievert (Sv)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "5B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Radioactive iodine-131 is used medically as a tracer to study the:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Lungs",
-              "zh": ""
-            },
-            {
-              "en": "Liver",
-              "zh": ""
-            },
-            {
-              "en": "Thyroid gland",
-              "zh": ""
-            },
-            {
-              "en": "Heart",
+              "en": "\\(320 - 3\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "5B-1"
+          "topic": "5B-1",
+          "qid": "5B-q16"
         },
         {
           "title": "",
           "q": {
-            "en": "The half-life \\(t_{1/2}\\) of a radioactive substance is related to its decay constant \\(k\\) by:",
+            "en": "Which of the following is a use of a radioactive isotope?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(t_{1/2} = \\frac{\\ln 2}{k}\\)",
+              "en": "refrigerating food",
               "zh": ""
             },
             {
-              "en": "\\(t_{1/2} = \\frac{1}{k}\\)",
+              "en": "producing light in a bulb",
               "zh": ""
             },
             {
-              "en": "\\(t_{1/2} = k\\ln 2\\)",
+              "en": "storing electrical energy",
               "zh": ""
             },
             {
-              "en": "\\(t_{1/2} = \\frac{k}{\\ln 2}\\)",
+              "en": "sterilising medical equipment",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "5B-1",
+          "qid": "5B-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which quantities are unchanged when a radioactive nucleus emits a gamma ray?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the atomic number, mass number and charge",
+              "zh": ""
+            },
+            {
+              "en": "only the mass number",
+              "zh": ""
+            },
+            {
+              "en": "only the atomic number",
+              "zh": ""
+            },
+            {
+              "en": "the energy of the nucleus",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "5B-1"
+          "topic": "5B-1",
+          "qid": "5B-q18"
         },
         {
           "title": "",
           "q": {
-            "en": "The number of undecayed nuclei \\(N\\) remaining after \\(n\\) half-lives, starting from \\(N_0\\), is:",
+            "en": "Beta radiation can pass through a few millimetres of aluminium but is stopped by",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(N = \\frac{N_0}{n}\\)",
+              "en": "a sheet of paper",
               "zh": ""
             },
             {
-              "en": "\\(N = N_0\\left(\\frac{1}{2}\\right)^{1/n}\\)",
+              "en": "several centimetres of lead",
               "zh": ""
             },
             {
-              "en": "\\(N = N_0\\left(\\frac{1}{2}\\right)^n\\)",
+              "en": "air",
               "zh": ""
             },
             {
-              "en": "\\(N = N_0(2)^n\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "5B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The activity \\(A\\) of a radioactive sample is related to the number of undecayed nuclei \\(N\\) and the decay constant \\(k\\) by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(A = \\frac{k}{N}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(A = kN\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(A = k + N\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(A = \\frac{N}{k}\\)",
+              "en": "a vacuum",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "5B-1"
+          "topic": "5B-1",
+          "qid": "5B-q19"
         },
         {
           "title": "",
           "q": {
-            "en": "The activity \\(A\\) of a radioactive sample after \\(n\\) half-lives is related to the initial activity \\(A_0\\) by:",
+            "en": "A radioactive source should be handled with tongs mainly to",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(A = \\frac{A_0}{n}\\)",
+              "en": "avoid heating the source",
               "zh": ""
             },
             {
-              "en": "\\(A = A_0\\left(\\frac{1}{2}\\right)^n\\)",
+              "en": "keep it dry",
               "zh": ""
             },
             {
-              "en": "\\(A = A_0(2)^n\\)",
+              "en": "prevent it becoming magnetic",
               "zh": ""
             },
             {
-              "en": "\\(A = A_0\\left(\\frac{1}{2}\\right)^{1/n}\\)",
+              "en": "reduce exposure to ionising radiation",
               "zh": ""
             }
           ],
-          "answer": 1,
-          "topic": "5B-1"
+          "answer": 3,
+          "topic": "5B-1",
+          "qid": "5B-q20"
         }
       ]
     },
@@ -13573,196 +18223,7 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "In a nuclear reaction the mass of the products is slightly less than the mass of the reactants because:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Conservation of mass is always exact",
-              "zh": ""
-            },
-            {
-              "en": "Energy was absorbed",
-              "zh": ""
-            },
-            {
-              "en": "The reaction was incomplete",
-              "zh": ""
-            },
-            {
-              "en": "Some mass is converted into energy (\\(E = mc^{2}\\))",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "5C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which nucleus has the highest binding energy per nucleon?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Hydrogen-2",
-              "zh": ""
-            },
-            {
-              "en": "Uranium-235",
-              "zh": ""
-            },
-            {
-              "en": "Helium-4",
-              "zh": ""
-            },
-            {
-              "en": "Iron-56",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "5C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Nuclear fission is the process of:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Combining light nuclei",
-              "zh": ""
-            },
-            {
-              "en": "Spontaneous electron emission",
-              "zh": ""
-            },
-            {
-              "en": "Gamma ray emission",
-              "zh": ""
-            },
-            {
-              "en": "Splitting a heavy nucleus into lighter nuclei",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "5C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Nuclear fusion is the process of:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Splitting a heavy nucleus",
-              "zh": ""
-            },
-            {
-              "en": "Emitting an alpha particle",
-              "zh": ""
-            },
-            {
-              "en": "Combining light nuclei to form a heavier nucleus",
-              "zh": ""
-            },
-            {
-              "en": "Neutron capture by a nucleus",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "5C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In nuclear fusion, light nuclei combine to form a heavier nucleus because:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Products have lower binding energy per nucleon",
-              "zh": ""
-            },
-            {
-              "en": "Nucleons are destroyed in the process",
-              "zh": ""
-            },
-            {
-              "en": "Products have higher binding energy per nucleon, releasing energy",
-              "zh": ""
-            },
-            {
-              "en": "Electrons are released to trigger the reaction",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "5C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "What particle released in nuclear fission can trigger further fission events in a chain reaction?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Gamma rays",
-              "zh": ""
-            },
-            {
-              "en": "Beta particles",
-              "zh": ""
-            },
-            {
-              "en": "Neutrons",
-              "zh": ""
-            },
-            {
-              "en": "Alpha particles",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "5C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The energy source of the Sun is primarily:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Nuclear fusion",
-              "zh": ""
-            },
-            {
-              "en": "Chemical combustion",
-              "zh": ""
-            },
-            {
-              "en": "Nuclear fission",
-              "zh": ""
-            },
-            {
-              "en": "Gravitational contraction",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "5C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Einstein's mass-energy equivalence is expressed as:",
+            "en": "Einstein's mass-energy equivalence is expressed as",
             "zh": ""
           },
           "options": [
@@ -13771,7 +18232,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "\\(E = mc\\)",
+              "en": "\\(E = mgh\\)",
               "zh": ""
             },
             {
@@ -13779,201 +18240,545 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "\\(E = mgh\\)",
+              "en": "\\(E = mc\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "5C-1"
+          "topic": "5C-1",
+          "qid": "5C-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "In the equation \\(\\Delta E = \\Delta m c^{2}\\), c represents:",
+            "en": "In nuclear fission",
             "zh": ""
           },
           "options": [
             {
-              "en": "The specific heat capacity",
+              "en": "an electron is emitted",
               "zh": ""
             },
             {
-              "en": "The speed of light in a vacuum",
+              "en": "a photon is absorbed",
               "zh": ""
             },
             {
-              "en": "The charge of an electron",
+              "en": "light nuclei combine",
               "zh": ""
             },
             {
-              "en": "The Coulomb constant",
+              "en": "a heavy nucleus splits",
               "zh": ""
             }
           ],
-          "answer": 1,
-          "topic": "5C-1"
+          "answer": 3,
+          "topic": "5C-1",
+          "qid": "5C-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "Subcriticality in a nuclear reactor means:",
+            "en": "In nuclear fusion",
             "zh": ""
           },
           "options": [
             {
-              "en": "The chain reaction is decreasing (dying out)",
+              "en": "a heavy nucleus splits",
               "zh": ""
             },
             {
-              "en": "The reactor is at full power",
+              "en": "an alpha particle is emitted",
               "zh": ""
             },
             {
-              "en": "The chain reaction is self-sustaining",
+              "en": "a neutron decays",
               "zh": ""
             },
             {
-              "en": "The moderator has been removed",
+              "en": "light nuclei combine",
               "zh": ""
             }
           ],
-          "answer": 0,
-          "topic": "5C-1"
+          "answer": 3,
+          "topic": "5C-1",
+          "qid": "5C-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "A major challenge with nuclear fission power plants is:",
+            "en": "The energy released in a nuclear reaction comes from",
             "zh": ""
           },
           "options": [
             {
-              "en": "They require no fuel",
+              "en": "a gain in total mass",
               "zh": ""
             },
             {
-              "en": "They produce too little energy",
+              "en": "the temperature rise only",
               "zh": ""
             },
             {
-              "en": "Safe long-term disposal of radioactive waste",
+              "en": "a loss of mass (mass defect)",
               "zh": ""
             },
             {
-              "en": "They operate without any shielding",
+              "en": "the electric charge",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "5C-1"
+          "topic": "5C-1",
+          "qid": "5C-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "The fuel most commonly used in nuclear fission reactors is:",
+            "en": "Which particle released in fission can trigger further fission events in a chain reaction?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Hydrogen-2",
+              "en": "neutrons",
               "zh": ""
             },
             {
-              "en": "Uranium-235",
+              "en": "beta particles",
               "zh": ""
             },
             {
-              "en": "Iron-56",
+              "en": "gamma rays",
               "zh": ""
             },
             {
-              "en": "Helium-4",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "5C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The energy released when a mass defect of \\(\\Delta m\\) u occurs in a nuclear reaction is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\Delta E = 931\\Delta m\\ \\text{MeV}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\Delta E = (931 + \\Delta m)\\ \\text{MeV}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\Delta E = 931\\Delta m^2\\ \\text{MeV}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\Delta E = \\frac{931}{\\Delta m}\\ \\text{MeV}\\)",
+              "en": "alpha particles",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "5C-1"
+          "topic": "5C-1",
+          "qid": "5C-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "In a nuclear fission reaction, the total mass of the products is:",
+            "en": "A mass defect of 0.02 u occurs in a nuclear reaction. Which expression gives the energy released in MeV?",
             "zh": ""
           },
           "options": [
             {
-              "en": "greater than the total mass of the reactants",
+              "en": "\\(\\frac{931}{0.02}\\)",
               "zh": ""
             },
             {
-              "en": "unrelated to the mass of the reactants",
+              "en": "\\(931 \\times 0.02^{2}\\)",
               "zh": ""
             },
             {
-              "en": "slightly less than the total mass of the reactants",
+              "en": "\\(931 \\times 0.02\\)",
               "zh": ""
             },
             {
-              "en": "equal to the total mass of the reactants",
+              "en": "\\(\\frac{1}{931 \\times 0.02}\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "5C-1"
+          "topic": "5C-1",
+          "qid": "5C-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "The binding energy of a nucleus:",
+            "en": "A mass defect of \\(\\Delta m\\) kg occurs in a nuclear reaction. Which expression gives the energy released in J?",
             "zh": ""
           },
           "options": [
             {
-              "en": "is zero for stable nuclei",
+              "en": "\\(\\frac{\\Delta m}{c^{2}}\\)",
               "zh": ""
             },
             {
-              "en": "is released when the nucleus is formed from its nucleons",
+              "en": "\\(\\Delta m c^{2}\\)",
               "zh": ""
             },
             {
-              "en": "equals the mass of the nucleus",
+              "en": "\\(\\frac{1}{2} \\Delta m c^{2}\\)",
               "zh": ""
             },
             {
-              "en": "is the energy needed to ionize the nucleus",
+              "en": "\\(\\Delta m c\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "5C-1"
+          "topic": "5C-1",
+          "qid": "5C-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A nucleus loses 0.1 u of mass. Which expression gives the energy released in MeV?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(931 \\times 0.1\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(931 \\times 0.1^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{931}{0.1}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(931 + 0.1\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "5C-1",
+          "qid": "5C-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A mass of 0.002 kg is converted into energy. Which expression gives the energy released in J? (\\(c = 3 \\times 10^{8}\\) m/s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{0.002}{(3 \\times 10^{8})^{2}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.002 \\times (3 \\times 10^{8})^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.002 \\times (3 \\times 10^{8})^{2}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.002 \\times (3 \\times 10^{8})\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "5C-1",
+          "qid": "5C-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The binding energy of a nucleus is the energy needed to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "raise its temperature until the nucleus melts",
+              "zh": ""
+            },
+            {
+              "en": "separate it completely into its individual nucleons",
+              "zh": ""
+            },
+            {
+              "en": "excite all of its orbital electrons to higher levels",
+              "zh": ""
+            },
+            {
+              "en": "add an extra neutron to the nucleus",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "5C-1",
+          "qid": "5C-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a chain reaction, each fission releases neutrons that",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "are absorbed by electrons",
+              "zh": ""
+            },
+            {
+              "en": "cause further fission events",
+              "zh": ""
+            },
+            {
+              "en": "reduce the energy released",
+              "zh": ""
+            },
+            {
+              "en": "stop further fission",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "5C-1",
+          "qid": "5C-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Energy is released in fission because the total mass of the products is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "less than the original",
+              "zh": ""
+            },
+            {
+              "en": "greater than the original",
+              "zh": ""
+            },
+            {
+              "en": "the same as the original",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "5C-1",
+          "qid": "5C-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The role of a moderator in a nuclear reactor is to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "increase the neutron speed",
+              "zh": ""
+            },
+            {
+              "en": "absorb neutrons completely",
+              "zh": ""
+            },
+            {
+              "en": "reflect the neutrons out",
+              "zh": ""
+            },
+            {
+              "en": "slow down the neutrons",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "5C-1",
+          "qid": "5C-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Control rods in a nuclear reactor are used to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "produce fresh neutrons for the chain reaction",
+              "zh": ""
+            },
+            {
+              "en": "cool the core without affecting the reaction",
+              "zh": ""
+            },
+            {
+              "en": "absorb neutrons and control the reaction rate",
+              "zh": ""
+            },
+            {
+              "en": "speed up the chain reaction in the core",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "5C-1",
+          "qid": "5C-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Fusion releases energy when light nuclei combine because the products have",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "more protons",
+              "zh": ""
+            },
+            {
+              "en": "more charge",
+              "zh": ""
+            },
+            {
+              "en": "less mass than the reactants",
+              "zh": ""
+            },
+            {
+              "en": "more mass than the reactants",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "5C-1",
+          "qid": "5C-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The main advantage of nuclear power over burning fossil fuels is that nuclear power",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is completely safe",
+              "zh": ""
+            },
+            {
+              "en": "produces no greenhouse gases during operation",
+              "zh": ""
+            },
+            {
+              "en": "uses a renewable fuel",
+              "zh": ""
+            },
+            {
+              "en": "produces no radioactive waste",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "5C-1",
+          "qid": "5C-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Control rods in a nuclear reactor are usually made of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "lead",
+              "zh": ""
+            },
+            {
+              "en": "uranium",
+              "zh": ""
+            },
+            {
+              "en": "copper",
+              "zh": ""
+            },
+            {
+              "en": "boron",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "5C-1",
+          "qid": "5C-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which of the following is a product of the fission of a heavy nucleus?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "two lighter nuclei and neutrons",
+              "zh": ""
+            },
+            {
+              "en": "two heavier nuclei",
+              "zh": ""
+            },
+            {
+              "en": "only electrons",
+              "zh": ""
+            },
+            {
+              "en": "only gamma rays",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "5C-1",
+          "qid": "5C-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a nuclear power station, the energy released in fission is finally used to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "produce light directly",
+              "zh": ""
+            },
+            {
+              "en": "charge batteries",
+              "zh": ""
+            },
+            {
+              "en": "produce steam that drives turbines",
+              "zh": ""
+            },
+            {
+              "en": "heat the reactor walls",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "5C-1",
+          "qid": "5C-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The binding energy of a nucleus is the energy released when",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the nucleus is heated",
+              "zh": ""
+            },
+            {
+              "en": "the nucleus splits into atoms",
+              "zh": ""
+            },
+            {
+              "en": "an electron is removed",
+              "zh": ""
+            },
+            {
+              "en": "its nucleons combine to form the nucleus",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "5C-1",
+          "qid": "5C-q20"
         }
       ]
     },
@@ -14033,407 +18838,562 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The photoelectric effect provides evidence that light behaves as:",
+            "en": "The photoelectric effect provides evidence that light behaves as",
             "zh": ""
           },
           "options": [
             {
-              "en": "A stream of particles (photons)",
+              "en": "a mechanical wave",
               "zh": ""
             },
             {
-              "en": "A longitudinal wave",
+              "en": "a continuous wave only",
               "zh": ""
             },
             {
-              "en": "A mechanical wave",
+              "en": "a longitudinal wave",
               "zh": ""
             },
             {
-              "en": "A continuous wave only",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E2A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "If the frequency of incident light is below the threshold frequency of a metal:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The work function decreases",
-              "zh": ""
-            },
-            {
-              "en": "More electrons are emitted",
-              "zh": ""
-            },
-            {
-              "en": "Electrons are emitted with higher kinetic energy",
-              "zh": ""
-            },
-            {
-              "en": "No photoelectrons are emitted regardless of intensity",
+              "en": "a stream of particles (photons)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E2A-1"
+          "topic": "E2A-1",
+          "qid": "E2A-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Increasing the intensity (brightness) of light above the threshold frequency increases:",
+            "en": "The work function of a metal is the minimum energy needed to",
             "zh": ""
           },
           "options": [
             {
-              "en": "The maximum kinetic energy of emitted electrons",
+              "en": "break a covalent bond within the metal",
               "zh": ""
             },
             {
-              "en": "The number of photoelectrons emitted per second",
+              "en": "release an electron from the metal surface",
               "zh": ""
             },
             {
-              "en": "The work function of the metal",
+              "en": "excite an atom to a higher energy level",
               "zh": ""
             },
             {
-              "en": "The threshold frequency",
+              "en": "raise the temperature until the metal melts",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E2A-1"
+          "topic": "E2A-1",
+          "qid": "E2A-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "The stopping potential in a photoelectric experiment measures:",
+            "en": "Below the threshold frequency, no photoelectrons are emitted regardless of the light's",
             "zh": ""
           },
           "options": [
             {
-              "en": "The maximum kinetic energy of the emitted electrons",
+              "en": "duration of illumination",
               "zh": ""
             },
             {
-              "en": "The frequency of the incident light",
+              "en": "wavelength",
               "zh": ""
             },
             {
-              "en": "The intensity of the incident light",
+              "en": "intensity",
               "zh": ""
             },
             {
-              "en": "The work function of the metal",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E2A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "If the wavelength of incident light is halved (frequency doubled) for a given metal above threshold the maximum KE of photoelectrons:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Stays the same",
-              "zh": ""
-            },
-            {
-              "en": "Becomes equal to the work function",
-              "zh": ""
-            },
-            {
-              "en": "Decreases to zero",
-              "zh": ""
-            },
-            {
-              "en": "Increases",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E2A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The threshold frequency f0 of a metal relates to the work function \\(\\phi\\) by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\phi = h/f_{0}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\phi = mv\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\phi = \\frac{1}{2}mv^{2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\phi = hf_{0}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E2A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In the photoelectric effect, electrons are emitted from a metal surface:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Only after a measurable time delay from illumination",
-              "zh": ""
-            },
-            {
-              "en": "Only when the light intensity exceeds a certain value regardless of frequency",
-              "zh": ""
-            },
-            {
-              "en": "At a rate independent of the light intensity",
-              "zh": ""
-            },
-            {
-              "en": "Immediately when the incident light frequency exceeds the threshold frequency",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E2A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In the photoelectric equation \\(KE_{\\text{max}} = hf - \\phi\\), the term \\(hf\\) represents:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Work function of the metal",
-              "zh": ""
-            },
-            {
-              "en": "Stopping potential",
-              "zh": ""
-            },
-            {
-              "en": "Kinetic energy of an emitted electron",
-              "zh": ""
-            },
-            {
-              "en": "Energy of a single incident photon",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E2A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A brighter light source of the same frequency produces:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "More photoelectrons with the same maximum KE",
-              "zh": ""
-            },
-            {
-              "en": "Photoelectrons with higher KE",
-              "zh": ""
-            },
-            {
-              "en": "No change in photoelectric current",
-              "zh": ""
-            },
-            {
-              "en": "Fewer photoelectrons with higher KE",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E2A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The photoelectric effect demonstrates that energy in light is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Quantized (packets of energy hf)",
-              "zh": ""
-            },
-            {
-              "en": "Purely kinetic",
-              "zh": ""
-            },
-            {
-              "en": "Continuous",
-              "zh": ""
-            },
-            {
-              "en": "Electric in nature",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E2A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A photon has momentum given by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(p = h/\\lambda\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(p = hf\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(p = mc^{2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(p = mv\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E2A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In the photoelectric equation \\(KE_{\\text{max}} = hf - \\phi\\), if the incident frequency \\(f\\) equals the threshold frequency \\(f_0\\), then \\(KE_{\\text{max}}\\) equals:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "h",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\phi\\)",
-              "zh": ""
-            },
-            {
-              "en": "Zero",
-              "zh": ""
-            },
-            {
-              "en": "hf",
+              "en": "distance from the source",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E2A-1"
+          "topic": "E2A-1",
+          "qid": "E2A-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "The energy \\(E\\) of a photon is related to its frequency \\(f\\) by:",
+            "en": "Photoelectrons are emitted from a metal surface",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\(E = hf\\)\\)",
+              "en": "after a long delay",
               "zh": ""
             },
             {
-              "en": "\\(E = \\frac{f}{h}\\)",
+              "en": "only in darkness",
               "zh": ""
             },
             {
-              "en": "\\(\\(E = hf\\)^2\\)",
+              "en": "almost instantaneously",
               "zh": ""
             },
             {
-              "en": "\\(E = \\frac{h}{f}\\)",
+              "en": "only when heated",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E2A-1",
+          "qid": "E2A-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The energy of a photon of frequency \\(f\\) is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(h f^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{f}{h}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{h}{f}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(h f\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E2A-1",
+          "qid": "E2A-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A metal has work function \\(3.2 \\times 10^{-19}\\) J. Which expression gives its threshold frequency in Hz? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{3.2 \\times 10^{-19}}{6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34}}{3.2 \\times 10^{-19}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{3.2 \\times 10^{-19} \\times 6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3.2 \\times 10^{-19} \\times 6.6 \\times 10^{-34}\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E2A-1"
+          "topic": "E2A-1",
+          "qid": "E2A-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "The energy \\(E\\) of a photon of wavelength \\(\\lambda\\) is:",
+            "en": "Light of frequency \\(1.0 \\times 10^{15}\\) Hz strikes a metal of work function \\(3.2 \\times 10^{-19}\\) J. Which expression gives the maximum kinetic energy of the photoelectrons in J? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(E = \\frac{\\lambda}{hc}\\)",
+              "en": "\\(6.6 \\times 10^{-34} \\times 1.0 \\times 10^{15} + 3.2 \\times 10^{-19}\\)",
               "zh": ""
             },
             {
-              "en": "\\(E = \\frac{hc}{\\lambda}\\)",
+              "en": "\\(6.6 \\times 10^{-34} \\times 1.0 \\times 10^{15} - 3.2 \\times 10^{-19}\\)",
               "zh": ""
             },
             {
-              "en": "\\(E = hc\\lambda\\)",
+              "en": "\\(3.2 \\times 10^{-19} - 6.6 \\times 10^{-34} \\times 1.0 \\times 10^{15}\\)",
               "zh": ""
             },
             {
-              "en": "\\(E = \\frac{h\\lambda}{c}\\)",
+              "en": "\\(6.6 \\times 10^{-34} \\times 1.0 \\times 10^{15}\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E2A-1"
+          "topic": "E2A-1",
+          "qid": "E2A-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "In the photoelectric effect, the maximum kinetic energy of the emitted electrons is:",
+            "en": "A photon has frequency \\(5 \\times 10^{14}\\) Hz. Which expression gives its energy in J? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(KE_{\\max} = hf + \\phi\\)",
+              "en": "\\(\\frac{5 \\times 10^{14}}{6.6 \\times 10^{-34}}\\)",
               "zh": ""
             },
             {
-              "en": "\\(KE_{\\max} = \\phi - hf\\)",
+              "en": "\\(6.6 \\times 10^{-34} \\times (5 \\times 10^{14})^{2}\\)",
               "zh": ""
             },
             {
-              "en": "\\(KE_{\\max} = hf - \\phi\\)",
+              "en": "\\(\\frac{6.6 \\times 10^{-34}}{5 \\times 10^{14}}\\)",
               "zh": ""
             },
             {
-              "en": "\\(KE_{\\max} = hf\\)",
+              "en": "\\(6.6 \\times 10^{-34} \\times 5 \\times 10^{14}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E2A-1",
+          "qid": "E2A-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Light of frequency \\(8 \\times 10^{14}\\) Hz strikes a metal of work function \\(2.0 \\times 10^{-19}\\) J. Which expression gives the maximum kinetic energy of the photoelectrons in J? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2.0 \\times 10^{-19} - 6.6 \\times 10^{-34} \\times 8 \\times 10^{14}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34} \\times 8 \\times 10^{14}}{2.0 \\times 10^{-19}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(6.6 \\times 10^{-34} \\times 8 \\times 10^{14} + 2.0 \\times 10^{-19}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(6.6 \\times 10^{-34} \\times 8 \\times 10^{14} - 2.0 \\times 10^{-19}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E2A-1",
+          "qid": "E2A-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A photon has energy \\(4.0 \\times 10^{-19}\\) J. Which expression gives its momentum in kg m/s? (\\(c = 3.0 \\times 10^{8}\\) m/s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{4.0 \\times 10^{-19}}{3.0 \\times 10^{8}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3.0 \\times 10^{8}}{4.0 \\times 10^{-19}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{4.0 \\times 10^{-19} \\times 3.0 \\times 10^{8}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(4.0 \\times 10^{-19} \\times 3.0 \\times 10^{8}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E2A-1",
+          "qid": "E2A-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the frequency of the incident light is below the threshold frequency of a metal",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "no photoelectrons are emitted regardless of intensity",
+              "zh": ""
+            },
+            {
+              "en": "the work function decreases",
+              "zh": ""
+            },
+            {
+              "en": "more electrons are emitted",
+              "zh": ""
+            },
+            {
+              "en": "electrons are emitted with higher kinetic energy",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E2A-1",
+          "qid": "E2A-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Increasing the intensity of light (of frequency above threshold) increases the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "maximum kinetic energy of the electrons",
+              "zh": ""
+            },
+            {
+              "en": "number of photoelectrons emitted per second",
+              "zh": ""
+            },
+            {
+              "en": "work function of the metal",
+              "zh": ""
+            },
+            {
+              "en": "threshold frequency",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E2A-1",
+          "qid": "E2A-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Increasing the frequency of light (above threshold) increases the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "wavelength of the light",
+              "zh": ""
+            },
+            {
+              "en": "maximum kinetic energy of the photoelectrons",
+              "zh": ""
+            },
+            {
+              "en": "number of photoelectrons emitted",
+              "zh": ""
+            },
+            {
+              "en": "work function of the metal",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E2A-1",
+          "qid": "E2A-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The threshold frequency is the minimum frequency needed to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "break the metal apart",
+              "zh": ""
+            },
+            {
+              "en": "ionise the metal",
+              "zh": ""
+            },
+            {
+              "en": "emit photoelectrons from the metal",
+              "zh": ""
+            },
+            {
+              "en": "heat the metal",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E2A-1"
+          "topic": "E2A-1",
+          "qid": "E2A-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Photoelectrons are emitted almost instantaneously because",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "light travels fast",
+              "zh": ""
+            },
+            {
+              "en": "electrons are already free",
+              "zh": ""
+            },
+            {
+              "en": "one photon is absorbed by one electron",
+              "zh": ""
+            },
+            {
+              "en": "the metal is heated quickly",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E2A-1",
+          "qid": "E2A-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A photon has energy 5.0 × 10⁻¹⁹ J. Which expression gives its frequency in Hz? (h = 6.6 × 10⁻³⁴ J s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{5.0 \\times 10^{-19}}{6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(5.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34}}{5.0 \\times 10^{-19}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{5.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E2A-1",
+          "qid": "E2A-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The stopping potential in a photoelectric experiment is a measure of the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "number of photoelectrons emitted",
+              "zh": ""
+            },
+            {
+              "en": "maximum kinetic energy of the photoelectrons",
+              "zh": ""
+            },
+            {
+              "en": "work function of the metal",
+              "zh": ""
+            },
+            {
+              "en": "intensity of the incident light",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E2A-1",
+          "qid": "E2A-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The threshold frequency of a metal depends on the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "intensity of the incident light",
+              "zh": ""
+            },
+            {
+              "en": "speed of the incident light",
+              "zh": ""
+            },
+            {
+              "en": "work function of the metal",
+              "zh": ""
+            },
+            {
+              "en": "angle of incidence",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E2A-1",
+          "qid": "E2A-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A photon has energy 2.0 × 10⁻¹⁹ J. Which expression gives its frequency in Hz? (h = 6.6 × 10⁻³⁴ J s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{2.0 \\times 10^{-19}}{6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34}}{2.0 \\times 10^{-19}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E2A-1",
+          "qid": "E2A-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A metal has work function 4.0 × 10⁻¹⁹ J. Which expression gives its threshold frequency? (h = 6.6 × 10⁻³⁴ J s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(4.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{4.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34}}{4.0 \\times 10^{-19}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{4.0 \\times 10^{-19}}{6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E2A-1",
+          "qid": "E2A-q20"
         }
       ]
     },
@@ -14493,245 +19453,366 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "According to Bohr's model electrons can only occupy:",
+            "en": "According to Bohr's model, electrons can only occupy",
             "zh": ""
           },
           "options": [
             {
-              "en": "Any orbit at any radius",
+              "en": "certain allowed orbits (quantized levels)",
               "zh": ""
             },
             {
-              "en": "Certain allowed orbits (quantized energy levels)",
+              "en": "random positions spread around the nucleus",
               "zh": ""
             },
             {
-              "en": "The lowest possible orbit always",
+              "en": "any orbit at any radius they choose",
               "zh": ""
             },
             {
-              "en": "Random positions around the nucleus",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E2B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In Bohr's model a photon is emitted when an electron:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Moves from a higher to a lower energy level",
-              "zh": ""
-            },
-            {
-              "en": "Moves to a higher energy level",
-              "zh": ""
-            },
-            {
-              "en": "Remains in the same orbit",
-              "zh": ""
-            },
-            {
-              "en": "Leaves the atom completely",
+              "en": "the lowest orbit and no other orbit at all",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E2B-1"
+          "topic": "E2B-1",
+          "qid": "E2B-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Line emission spectra provide evidence that:",
+            "en": "In Bohr's model a photon is emitted when an electron",
             "zh": ""
           },
           "options": [
             {
-              "en": "Electrons in atoms occupy discrete quantized energy levels",
+              "en": "moves from a higher to a lower energy level",
               "zh": ""
             },
             {
-              "en": "Light is a longitudinal wave",
+              "en": "jumps upward to a higher energy level",
               "zh": ""
             },
             {
-              "en": "Atoms have no internal structure",
+              "en": "stays in the same orbit without changing",
               "zh": ""
             },
             {
-              "en": "Electrons orbit continuously without changing energy",
+              "en": "is completely removed from the atom",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E2B-1"
+          "topic": "E2B-1",
+          "qid": "E2B-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "The ionization energy of a hydrogen atom in its ground state is approximately:",
+            "en": "The ionization energy of a hydrogen atom in its ground state is approximately",
             "zh": ""
           },
           "options": [
-            {
-              "en": "1.5 eV",
-              "zh": ""
-            },
             {
               "en": "10.2 eV",
               "zh": ""
             },
             {
-              "en": "13.6 eV",
+              "en": "1.5 eV",
               "zh": ""
             },
             {
               "en": "0 eV",
               "zh": ""
+            },
+            {
+              "en": "13.6 eV",
+              "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "E2B-1"
+          "answer": 3,
+          "topic": "E2B-1",
+          "qid": "E2B-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "As the principal quantum number n increases the energy levels in hydrogen:",
+            "en": "Line emission spectra provide evidence that electrons in atoms occupy",
             "zh": ""
           },
           "options": [
             {
-              "en": "Become closer together",
+              "en": "only the ground state",
               "zh": ""
             },
             {
-              "en": "Become farther apart",
+              "en": "no defined energy",
               "zh": ""
             },
             {
-              "en": "Stay equally spaced",
+              "en": "a continuous range of energies",
               "zh": ""
             },
             {
-              "en": "Disappear",
+              "en": "discrete quantized energy levels",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E2B-1",
+          "qid": "E2B-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In Bohr's model the ground state refers to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "an excited state above the ground level",
+              "zh": ""
+            },
+            {
+              "en": "the ionized state of the hydrogen atom",
+              "zh": ""
+            },
+            {
+              "en": "the lowest energy level (\\(n = 1\\))",
+              "zh": ""
+            },
+            {
+              "en": "the highest energy level of the atom",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E2B-1",
+          "qid": "E2B-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An electron falls from \\(-1.5\\) eV to \\(-3.4\\) eV. Which expression gives the energy of the emitted photon in eV?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(-1.5 - (-3.4)\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(-3.4 - (-1.5)\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(-1.5 + (-3.4)\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\((-1.5) \\times (-3.4)\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E2B-1"
+          "topic": "E2B-1",
+          "qid": "E2B-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "A continuous spectrum is produced by:",
+            "en": "An electron is excited from \\(-13.6\\) eV to \\(-3.4\\) eV. Which expression gives the energy absorbed in eV?",
             "zh": ""
           },
           "options": [
             {
-              "en": "A hot low-density gas",
+              "en": "\\((-3.4) \\times (-13.6)\\)",
               "zh": ""
             },
             {
-              "en": "A hot dense solid or liquid",
+              "en": "\\(-13.6 - (-3.4)\\)",
               "zh": ""
             },
             {
-              "en": "A cool low-density gas",
+              "en": "\\(-3.4 - (-13.6)\\)",
               "zh": ""
             },
             {
-              "en": "A single isolated atom",
+              "en": "\\(-3.4 + (-13.6)\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E2B-1",
+          "qid": "E2B-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An emitted photon has energy \\(3.0 \\times 10^{-19}\\) J. Which expression gives its frequency in Hz? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34}}{3.0 \\times 10^{-19}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{3.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3.0 \\times 10^{-19}}{6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E2B-1",
+          "qid": "E2B-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A photon has wavelength \\(5.0 \\times 10^{-7}\\) m. Which expression gives its energy in J? (\\(h = 6.6 \\times 10^{-34}\\) J s, \\(c = 3.0 \\times 10^{8}\\) m/s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34} \\times 5.0 \\times 10^{-7}}{3.0 \\times 10^{8}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34} \\times 3.0 \\times 10^{8}}{5.0 \\times 10^{-7}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{5.0 \\times 10^{-7}}{6.6 \\times 10^{-34} \\times 3.0 \\times 10^{8}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(6.6 \\times 10^{-34} \\times 3.0 \\times 10^{8} \\times 5.0 \\times 10^{-7}\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E2B-1"
+          "topic": "E2B-1",
+          "qid": "E2B-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "Rutherford's model of the atom could NOT explain:",
+            "en": "The ionization energy of hydrogen is 13.6 eV. Which expression gives this energy in J? (1 eV = \\(1.6 \\times 10^{-19}\\) J)",
             "zh": ""
           },
           "options": [
             {
-              "en": "The existence of the nucleus",
+              "en": "\\(\\frac{1}{13.6 \\times 1.6 \\times 10^{-19}}\\)",
               "zh": ""
             },
             {
-              "en": "The positive charge of the nucleus",
+              "en": "\\(\\frac{13.6}{1.6 \\times 10^{-19}}\\)",
               "zh": ""
             },
             {
-              "en": "The discrete line spectra of atoms",
+              "en": "\\(\\frac{1.6 \\times 10^{-19}}{13.6}\\)",
               "zh": ""
             },
             {
-              "en": "Alpha particle deflection",
+              "en": "\\(13.6 \\times 1.6 \\times 10^{-19}\\)",
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "E2B-1"
+          "answer": 3,
+          "topic": "E2B-1",
+          "qid": "E2B-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "In Bohr's model the ground state refers to:",
+            "en": "As the principal quantum number \\(n\\) increases, the energy levels in hydrogen",
             "zh": ""
           },
           "options": [
             {
-              "en": "The ionized state",
+              "en": "become closer together",
               "zh": ""
             },
             {
-              "en": "The highest energy level",
+              "en": "disappear",
               "zh": ""
             },
             {
-              "en": "The lowest energy level (\\(n = 1\\))",
+              "en": "become farther apart",
               "zh": ""
             },
             {
-              "en": "An excited state",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E2B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "An absorption spectrum appears as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Dark lines on a continuous background",
-              "zh": ""
-            },
-            {
-              "en": "Bright lines on a dark background",
-              "zh": ""
-            },
-            {
-              "en": "A uniform band of colours",
-              "zh": ""
-            },
-            {
-              "en": "A series of bright patches",
+              "en": "stay equally spaced",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E2B-1"
+          "topic": "E2B-1",
+          "qid": "E2B-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Rutherford's model of the atom could NOT explain",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the existence of the nucleus",
+              "zh": ""
+            },
+            {
+              "en": "the positive charge of the nucleus",
+              "zh": ""
+            },
+            {
+              "en": "alpha particle deflection",
+              "zh": ""
+            },
+            {
+              "en": "the discrete line spectra of atoms",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E2B-1",
+          "qid": "E2B-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An absorption spectrum appears as",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "bright coloured lines on a dark background",
+              "zh": ""
+            },
+            {
+              "en": "dark lines on a continuous bright background",
+              "zh": ""
+            },
+            {
+              "en": "a uniform continuous band of colours",
+              "zh": ""
+            },
+            {
+              "en": "a single isolated bright line of colour",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E2B-1",
+          "qid": "E2B-q13"
         },
         {
           "title": "",
@@ -14741,159 +19822,193 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "A hot solid filament",
+              "en": "the photosphere of the Sun",
               "zh": ""
             },
             {
-              "en": "The Sun's photosphere",
+              "en": "molten iron in a furnace",
               "zh": ""
             },
             {
-              "en": "A hot low-pressure gas discharge tube",
+              "en": "a hot solid filament in a light bulb",
               "zh": ""
             },
             {
-              "en": "Molten iron",
+              "en": "a hot low-pressure gas discharge tube",
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "E2B-1"
+          "answer": 3,
+          "topic": "E2B-1",
+          "qid": "E2B-q14"
         },
         {
           "title": "",
           "q": {
-            "en": "The energy of an emitted photon when an electron transitions from level a to level b is given by:",
+            "en": "Ionization differs from excitation because the electron",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(E_b - E_a\\)",
+              "en": "moves only up to the level \\(n = 2\\)",
               "zh": ""
             },
             {
-              "en": "\\(E_a + E_b\\)",
+              "en": "emits a photon and loses energy",
               "zh": ""
             },
             {
-              "en": "\\(E_a - E_b\\)",
+              "en": "becomes completely free from the atom",
               "zh": ""
             },
             {
-              "en": "\\(h/E_a\\)",
+              "en": "remains in the ground state throughout",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E2B-1"
+          "topic": "E2B-1",
+          "qid": "E2B-q15"
         },
         {
           "title": "",
           "q": {
-            "en": "In Bohr's model of the hydrogen atom, when an electron moves from n = 3 to n = 2, the atom:",
+            "en": "The ground state energy of a hydrogen atom is -13.6 eV. The energy needed to ionise it from the ground state is",
             "zh": ""
           },
           "options": [
             {
-              "en": "Absorbs a photon",
+              "en": "-13.6 eV",
               "zh": ""
             },
             {
-              "en": "Emits a photon",
+              "en": "13.6 eV",
               "zh": ""
             },
             {
-              "en": "Neither absorbs nor emits energy",
+              "en": "0 eV",
               "zh": ""
             },
             {
-              "en": "Becomes ionized",
+              "en": "27.2 eV",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E2B-1"
+          "topic": "E2B-1",
+          "qid": "E2B-q16"
         },
         {
           "title": "",
           "q": {
-            "en": "According to Bohr's model, the allowed electron orbits are those with quantized:",
+            "en": "When an electron in a hydrogen atom moves from n = 3 to n = 1, the atom",
             "zh": ""
           },
           "options": [
             {
-              "en": "Mass",
+              "en": "absorbs a photon",
               "zh": ""
             },
             {
-              "en": "Speed",
+              "en": "emits a photon",
               "zh": ""
             },
             {
-              "en": "Angular momentum",
+              "en": "emits a neutron",
               "zh": ""
             },
             {
-              "en": "Electric charge",
+              "en": "stays unchanged",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E2B-1",
+          "qid": "E2B-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The line spectrum of an element is produced when electrons",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "move within the nucleus",
+              "zh": ""
+            },
+            {
+              "en": "are at rest",
+              "zh": ""
+            },
+            {
+              "en": "jump between energy levels",
+              "zh": ""
+            },
+            {
+              "en": "leave the atom permanently",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E2B-1"
+          "topic": "E2B-1",
+          "qid": "E2B-q18"
         },
         {
           "title": "",
           "q": {
-            "en": "Ionization differs from excitation because the electron:",
+            "en": "An electron is excited from -13.6 eV to -1.5 eV. Which expression gives the energy absorbed in eV?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Becomes completely free from the atom",
+              "en": "\\(-1.5 - (-13.6)\\)",
               "zh": ""
             },
             {
-              "en": "Emits a photon",
+              "en": "\\(-13.6 - (-1.5)\\)",
               "zh": ""
             },
             {
-              "en": "Remains in the ground state",
+              "en": "\\(-1.5 + (-13.6)\\)",
               "zh": ""
             },
             {
-              "en": "Moves only to n=2",
+              "en": "\\((-1.5) \\times (-13.6)\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E2B-1"
+          "topic": "E2B-1",
+          "qid": "E2B-q19"
         },
         {
           "title": "",
           "q": {
-            "en": "As the principal quantum number \\(n\\) of the electron in a hydrogen atom increases, the spacing between adjacent energy levels:",
+            "en": "A line emission spectrum consists of",
             "zh": ""
           },
           "options": [
             {
-              "en": "stays constant",
+              "en": "a continuous band of all colours",
               "zh": ""
             },
             {
-              "en": "becomes positive",
+              "en": "bright lines on a dark background",
               "zh": ""
             },
             {
-              "en": "decreases",
+              "en": "dark lines on a bright background",
               "zh": ""
             },
             {
-              "en": "increases",
+              "en": "a single white line",
               "zh": ""
             }
           ],
-          "answer": 2,
-          "topic": "E2B-1"
+          "answer": 1,
+          "topic": "E2B-1",
+          "qid": "E2B-q20"
         }
       ]
     },
@@ -14947,88 +20062,35 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The de Broglie wavelength \\(\\lambda\\) of a particle is inversely proportional to its:",
+            "en": "The de Broglie wavelength of a particle is given by",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\lambda \\propto q\\)",
+              "en": "\\(\\lambda = \\frac{h}{p}\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\lambda \\propto \\frac{1}{p}\\)",
+              "en": "\\(\\lambda = \\frac{p}{h}\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\lambda \\propto a\\)",
+              "en": "\\(\\lambda = h + p\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\lambda \\propto \\frac{1}{E_{k}}\\)",
+              "en": "\\(\\lambda = h p\\)",
               "zh": ""
             }
           ],
-          "answer": 1,
-          "topic": "E2C-1"
+          "answer": 0,
+          "topic": "E2C-1",
+          "qid": "E2C-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Which phenomenon provides evidence for the wave nature of electrons?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Photoelectric effect",
-              "zh": ""
-            },
-            {
-              "en": "Field emission",
-              "zh": ""
-            },
-            {
-              "en": "Electron diffraction",
-              "zh": ""
-            },
-            {
-              "en": "Compton scattering",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Scanning tunneling microscopes (STM) operate based on:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Total internal reflection",
-              "zh": ""
-            },
-            {
-              "en": "Photoelectric emission",
-              "zh": ""
-            },
-            {
-              "en": "Electrons tunneling through a vacuum gap",
-              "zh": ""
-            },
-            {
-              "en": "Alpha particle scattering",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "One nanometer (1 nm) equals:",
+            "en": "One nanometre (1 nm) equals",
             "zh": ""
           },
           "options": [
@@ -15050,206 +20112,242 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "E2C-1"
+          "topic": "E2C-1",
+          "qid": "E2C-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "A nanoparticle is typically defined as a particle with dimensions in the range of:",
+            "en": "Matter waves show that particles can behave as",
             "zh": ""
           },
           "options": [
             {
-              "en": "100 nm to 1 micron",
+              "en": "purely as particles",
               "zh": ""
             },
             {
-              "en": "1 mm to 1 cm",
+              "en": "waves",
               "zh": ""
             },
             {
-              "en": "1 micron to 1 mm",
+              "en": "energy only",
               "zh": ""
             },
             {
-              "en": "1 nm to 100 nm",
+              "en": "fields only",
               "zh": ""
             }
           ],
-          "answer": 3,
-          "topic": "E2C-1"
+          "answer": 1,
+          "topic": "E2C-1",
+          "qid": "E2C-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "Nanotubes are cylindrical nanostructures made of:",
+            "en": "Electron diffraction provides evidence for the",
             "zh": ""
           },
           "options": [
             {
-              "en": "Silicon atoms",
+              "en": "wave nature of electrons",
               "zh": ""
             },
             {
-              "en": "Gold atoms",
+              "en": "mass of the electron",
               "zh": ""
             },
             {
-              "en": "Carbon atoms",
+              "en": "particle nature of light",
               "zh": ""
             },
             {
-              "en": "Oxygen atoms",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Carbon nanotubes have potential applications in:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Strong lightweight materials electronics and drug delivery",
-              "zh": ""
-            },
-            {
-              "en": "Generating electricity from heat",
-              "zh": ""
-            },
-            {
-              "en": "Cooking food only",
-              "zh": ""
-            },
-            {
-              "en": "Producing nuclear energy",
+              "en": "charge of the electron",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E2C-1"
+          "topic": "E2C-1",
+          "qid": "E2C-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "Quantum dots are semiconductor nanoparticles that:",
+            "en": "As the momentum of a particle increases, its de Broglie wavelength",
             "zh": ""
           },
           "options": [
             {
-              "en": "Always emit the same colour regardless of size",
+              "en": "increases",
               "zh": ""
             },
             {
-              "en": "Are used for structural support only",
+              "en": "stays the same",
               "zh": ""
             },
             {
-              "en": "Emit different colours depending on their size (quantum confinement)",
+              "en": "becomes infinite",
               "zh": ""
             },
             {
-              "en": "Only absorb light",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Atomic Force Microscopy (AFM) uses:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "A very fine probe tip to feel the surface of a sample (like a record player needle)",
-              "zh": ""
-            },
-            {
-              "en": "X-rays",
-              "zh": ""
-            },
-            {
-              "en": "Sound waves",
-              "zh": ""
-            },
-            {
-              "en": "Electron beams",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Nanoparticles of titanium dioxide are used in sunscreens because they:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Reflect visible light only",
-              "zh": ""
-            },
-            {
-              "en": "Absorb infrared radiation",
-              "zh": ""
-            },
-            {
-              "en": "Absorb and scatter UV radiation without appearing white on the skin",
-              "zh": ""
-            },
-            {
-              "en": "Emit visible light",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The de Broglie wavelength \\(\\lambda\\) of a particle of momentum \\(p\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\lambda = hp\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\lambda = \\frac{p}{h}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\lambda = \\frac{h}{p^2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\lambda = \\frac{h}{p}\\)",
+              "en": "decreases",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E2C-1"
+          "topic": "E2C-1",
+          "qid": "E2C-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "As the wavelength of an electron increases, its momentum:",
+            "en": "A particle has momentum \\(2.0 \\times 10^{-24}\\) kg m/s. Which expression gives its de Broglie wavelength in m? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
             "zh": ""
           },
           "options": [
             {
-              "en": "doubles",
+              "en": "\\(\\frac{1}{6.6 \\times 10^{-34} \\times 2.0 \\times 10^{-24}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(6.6 \\times 10^{-34} \\times 2.0 \\times 10^{-24}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34}}{2.0 \\times 10^{-24}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2.0 \\times 10^{-24}}{6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E2C-1",
+          "qid": "E2C-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An electron of mass \\(9.1 \\times 10^{-31}\\) kg moves at \\(2.0 \\times 10^{6}\\) m/s. Which expression gives its de Broglie wavelength in m? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(6.6 \\times 10^{-34} \\times 9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34}}{9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{6.6 \\times 10^{-34} \\times 9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}}{6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E2C-1",
+          "qid": "E2C-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wavelength of 5 nm is expressed in metres as",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(5 \\times 10^{-6}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(5 \\times 10^{-3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(5 \\times 10^{9}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(5 \\times 10^{-9}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E2C-1",
+          "qid": "E2C-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An electron of mass \\(9.1 \\times 10^{-31}\\) kg has kinetic energy \\(1.0 \\times 10^{-18}\\) J. Which expression gives its momentum in kg m/s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\sqrt{2 \\times 9.1 \\times 10^{-31} \\times 1.0 \\times 10^{-18}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times 9.1 \\times 10^{-31} \\times 1.0 \\times 10^{-18}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{9.1 \\times 10^{-31}}{1.0 \\times 10^{-18}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\sqrt{\\frac{9.1 \\times 10^{-31}}{1.0 \\times 10^{-18}}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E2C-1",
+          "qid": "E2C-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A photon has wavelength \\(5.0 \\times 10^{-7}\\) m. Which expression gives its momentum in kg m/s? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{6.6 \\times 10^{-34} \\times 5.0 \\times 10^{-7}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(6.6 \\times 10^{-34} \\times 5.0 \\times 10^{-7}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34}}{5.0 \\times 10^{-7}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{5.0 \\times 10^{-7}}{6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E2C-1",
+          "qid": "E2C-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If a particle's momentum increases, its de Broglie wavelength",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes infinite",
               "zh": ""
             },
             {
@@ -15257,97 +20355,269 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "decreases",
-              "zh": ""
-            },
-            {
               "en": "stays the same",
               "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The Rayleigh criterion: the minimum resolvable angle \\(\\theta\\) of a circular aperture of diameter \\(d\\) for wavelength \\(\\lambda\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\theta = \\frac{\\lambda}{1.22d}\\)",
-              "zh": ""
             },
             {
-              "en": "\\(\\theta = \\frac{0.61\\lambda}{d}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\theta = \\frac{1.22\\lambda}{d}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\theta = \\frac{1.22d}{\\lambda}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The de Broglie wavelength of an electron accelerated through a potential difference \\(V\\) is proportional to:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\frac{1}{V^2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{1}{\\sqrt{V}}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{1}{V}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\sqrt{V}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E2C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The kinetic energy of an electron of momentum \\(p\\) and mass \\(m_e\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(KE = \\frac{p^2}{m_e}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(KE = \\frac{2m_e}{p^2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(KE = \\frac{p}{2m_e}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(KE = \\frac{p^2}{2m_e}\\)",
+              "en": "decreases",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E2C-1"
+          "topic": "E2C-1",
+          "qid": "E2C-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "At the same speed, a heavier particle has a de Broglie wavelength that is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the same",
+              "zh": ""
+            },
+            {
+              "en": "infinite",
+              "zh": ""
+            },
+            {
+              "en": "longer",
+              "zh": ""
+            },
+            {
+              "en": "shorter",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E2C-1",
+          "qid": "E2C-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An electron microscope can resolve very small details because high-speed electrons have a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "large charge",
+              "zh": ""
+            },
+            {
+              "en": "short de Broglie wavelength",
+              "zh": ""
+            },
+            {
+              "en": "long de Broglie wavelength",
+              "zh": ""
+            },
+            {
+              "en": "large mass",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E2C-1",
+          "qid": "E2C-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An electron of mass 9.1 × 10⁻³¹ kg moves at 2.0 × 10⁶ m/s. Which expression gives its de Broglie wavelength in m? (h = 6.6 × 10⁻³⁴ J s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(6.6 \\times 10^{-34} \\times 9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}}{6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34}}{9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{6.6 \\times 10^{-34} \\times 9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E2C-1",
+          "qid": "E2C-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A photon has wavelength 4.0 × 10⁻⁷ m. Which expression gives its momentum in kg m/s? (h = 6.6 × 10⁻³⁴ J s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(6.6 \\times 10^{-34} \\times 4.0 \\times 10^{-7}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34}}{4.0 \\times 10^{-7}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{4.0 \\times 10^{-7}}{6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{6.6 \\times 10^{-34} \\times 4.0 \\times 10^{-7}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E2C-1",
+          "qid": "E2C-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An electron and a proton have the same speed. Compared with the electron, the proton's de Broglie wavelength is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "shorter",
+              "zh": ""
+            },
+            {
+              "en": "longer",
+              "zh": ""
+            },
+            {
+              "en": "the same",
+              "zh": ""
+            },
+            {
+              "en": "infinite",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E2C-1",
+          "qid": "E2C-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Matter waves are significant only for",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "large moving objects",
+              "zh": ""
+            },
+            {
+              "en": "charged particles at rest",
+              "zh": ""
+            },
+            {
+              "en": "stationary objects",
+              "zh": ""
+            },
+            {
+              "en": "very small particles such as electrons",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E2C-1",
+          "qid": "E2C-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The de Broglie wavelength of an electron is 1.0 × 10⁻¹⁰ m. Which expression gives its momentum in kg m/s? (h = 6.6 × 10⁻³⁴ J s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(6.6 \\times 10^{-34} \\times 1.0 \\times 10^{-10}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1.0 \\times 10^{-10}}{6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34}}{1.0 \\times 10^{-10}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{6.6 \\times 10^{-34} \\times 1.0 \\times 10^{-10}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E2C-1",
+          "qid": "E2C-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A particle of mass 2.0 × 10⁻³⁰ kg has a de Broglie wavelength of 3.0 × 10⁻¹⁰ m. Which expression gives its speed in m/s? (h = 6.6 × 10⁻³⁴ J s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(6.6 \\times 10^{-34} \\times 2.0 \\times 10^{-30} \\times 3.0 \\times 10^{-10}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2.0 \\times 10^{-30} \\times 3.0 \\times 10^{-10}}{6.6 \\times 10^{-34}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{6.6 \\times 10^{-34}}{2.0 \\times 10^{-30} \\times 3.0 \\times 10^{-10}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{6.6 \\times 10^{-34} \\times 2.0 \\times 10^{-30} \\times 3.0 \\times 10^{-10}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E2C-1",
+          "qid": "E2C-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Nanotechnology deals with structures of size about",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "1 nm to 100 nm",
+              "zh": ""
+            },
+            {
+              "en": "1 mm to 1 cm",
+              "zh": ""
+            },
+            {
+              "en": "1 m to 10 m",
+              "zh": ""
+            },
+            {
+              "en": "1 μm to 1 mm",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E2C-1",
+          "qid": "E2C-q20"
         }
       ]
     },
@@ -15401,196 +20671,91 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Kepler's first law states that planets move in:",
+            "en": "Kepler's first law states that the planets move in",
             "zh": ""
           },
           "options": [
             {
-              "en": "Elliptical orbits with the Sun at one focus",
+              "en": "straight lines",
               "zh": ""
             },
             {
-              "en": "Straight lines",
+              "en": "spirals",
               "zh": ""
             },
             {
-              "en": "Parabolic paths",
+              "en": "ellipses with the Sun at one focus",
               "zh": ""
             },
             {
-              "en": "Perfect circles with the Sun at the center",
+              "en": "perfect circles",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E1A-1",
+          "qid": "E1A-q1"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Kepler's second law states that a line from the Sun to a planet sweeps out equal",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "speeds in equal times",
+              "zh": ""
+            },
+            {
+              "en": "angles in equal times",
+              "zh": ""
+            },
+            {
+              "en": "areas in equal times",
+              "zh": ""
+            },
+            {
+              "en": "distances in equal times",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E1A-1",
+          "qid": "E1A-q2"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Kepler's third law states that the square of the orbital period is proportional to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the cube of the orbital radius",
+              "zh": ""
+            },
+            {
+              "en": "the orbital radius",
+              "zh": ""
+            },
+            {
+              "en": "the square of the orbital radius",
+              "zh": ""
+            },
+            {
+              "en": "the inverse of the orbital radius",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E1A-1"
+          "topic": "E1A-1",
+          "qid": "E1A-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "Kepler's third law: the orbital period \\(T\\) and the semi-major axis \\(a\\) are related by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(T^{2} \\propto a\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(T^{2} \\propto a^{2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(T^{2} \\propto a^{3}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(T^{2} \\propto v\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "What provides the centripetal force keeping a satellite in orbit around Earth?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Atmospheric drag",
-              "zh": ""
-            },
-            {
-              "en": "Earth's magnetic field",
-              "zh": ""
-            },
-            {
-              "en": "Satellite thrusters",
-              "zh": ""
-            },
-            {
-              "en": "Earth's gravitational pull",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Geostationary satellites remain fixed above a point on Earth's:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "North or South Pole",
-              "zh": ""
-            },
-            {
-              "en": "Prime Meridian",
-              "zh": ""
-            },
-            {
-              "en": "Tropic of Cancer",
-              "zh": ""
-            },
-            {
-              "en": "Equator",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why do astronauts on the ISS feel weightless?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The ISS rotates to cancel gravity",
-              "zh": ""
-            },
-            {
-              "en": "There is no gravity in space",
-              "zh": ""
-            },
-            {
-              "en": "They are beyond Earth's gravity",
-              "zh": ""
-            },
-            {
-              "en": "They and the ISS are both in free fall together",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Newton's law of universal gravitation: the force \\(F\\) depends on the distance \\(r\\) as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(F \\propto \\frac{1}{r}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F \\propto \\frac{1}{r^{3}}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F \\propto \\frac{1}{r^{2}}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(F \\propto r\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The gravitational field strength at a point is defined as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Energy per unit mass",
-              "zh": ""
-            },
-            {
-              "en": "Force per unit mass on a small test mass",
-              "zh": ""
-            },
-            {
-              "en": "Force per unit charge",
-              "zh": ""
-            },
-            {
-              "en": "Mass per unit volume",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Geostationary satellites have an orbital period of:",
+            "en": "A geostationary satellite has an orbital period of about",
             "zh": ""
           },
           "options": [
@@ -15599,11 +20764,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "1 hour",
+              "en": "12 hours",
               "zh": ""
             },
             {
-              "en": "12 hours",
+              "en": "1 hour",
               "zh": ""
             },
             {
@@ -15612,196 +20777,456 @@ window.PBA_THEME = {
             }
           ],
           "answer": 0,
-          "topic": "E1A-1"
+          "topic": "E1A-1",
+          "qid": "E1A-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "Heliocentric model of the solar system places:",
+            "en": "In a circular orbit, the gravitational force on a satellite acts as its",
             "zh": ""
           },
           "options": [
             {
-              "en": "Earth at the center",
+              "en": "centrifugal force",
               "zh": ""
             },
             {
-              "en": "The Moon at the center",
+              "en": "contact force",
               "zh": ""
             },
             {
-              "en": "The Sun at the center",
+              "en": "normal force",
               "zh": ""
             },
             {
-              "en": "Jupiter at the center",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E1A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Geocentric model of the universe places:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The Sun at the center",
-              "zh": ""
-            },
-            {
-              "en": "The Milky Way at the center",
-              "zh": ""
-            },
-            {
-              "en": "The Moon at the center",
-              "zh": ""
-            },
-            {
-              "en": "Earth at the center",
+              "en": "centripetal force",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E1A-1"
+          "topic": "E1A-1",
+          "qid": "E1A-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "Galileo's telescopic observations provided evidence supporting:",
+            "en": "A planet orbits at radius \\(4 \\times 10^{11}\\) m with period \\(2 \\times 10^{7}\\) s. Which expression gives \\(T^{2}/r^{3}\\)?",
             "zh": ""
           },
           "options": [
             {
-              "en": "The geocentric model",
+              "en": "\\((2 \\times 10^{7})^{2} \\times (4 \\times 10^{11})^{3}\\)",
               "zh": ""
             },
             {
-              "en": "The heliocentric model",
+              "en": "\\(\\frac{(2 \\times 10^{7})^{3}}{(4 \\times 10^{11})^{2}}\\)",
               "zh": ""
             },
             {
-              "en": "The flat Earth theory",
+              "en": "\\(\\frac{2 \\times 10^{7}}{4 \\times 10^{11}}\\)",
               "zh": ""
             },
             {
-              "en": "Newton's laws of motion",
+              "en": "\\(\\frac{(2 \\times 10^{7})^{2}}{(4 \\times 10^{11})^{3}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E1A-1",
+          "qid": "E1A-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A satellite orbits in a circle of radius \\(7 \\times 10^{6}\\) m at a speed of 7500 m/s. Which expression gives its period in s?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{2\\pi \\times 7 \\times 10^{6} \\times 7500}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2\\pi \\times 7 \\times 10^{6}}{7500}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2\\pi \\times 7 \\times 10^{6} \\times 7500\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{7500}{2\\pi \\times 7 \\times 10^{6}}\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E1A-1"
+          "topic": "E1A-1",
+          "qid": "E1A-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "The orbital period of a satellite depends on:",
+            "en": "One planet's orbital radius is 4 times that of another. Which expression gives the ratio of their orbital periods \\(T_2/T_1\\)?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Satellite mass only",
+              "en": "\\(\\sqrt{4}\\)",
               "zh": ""
             },
             {
-              "en": "Central body mass only",
+              "en": "\\(4\\)",
               "zh": ""
             },
             {
-              "en": "Central body mass and orbital radius",
+              "en": "\\(\\sqrt{4^{3}}\\)",
               "zh": ""
             },
             {
-              "en": "Satellite radius",
+              "en": "\\(4^{3}\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E1A-1"
+          "topic": "E1A-1",
+          "qid": "E1A-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A satellite in a low Earth orbit travels:",
+            "en": "A satellite orbits at 7500 m/s in a circle of radius \\(7 \\times 10^{6}\\) m. Which expression gives its centripetal acceleration in m s⁻²?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Slower than a geostationary satellite",
+              "en": "\\(\\frac{7500}{7 \\times 10^{6}}\\)",
               "zh": ""
             },
             {
-              "en": "At the same speed as a geostationary satellite",
+              "en": "\\(\\frac{7 \\times 10^{6}}{7500^{2}}\\)",
               "zh": ""
             },
             {
-              "en": "Faster than a geostationary satellite",
+              "en": "\\(7500^{2} \\times 7 \\times 10^{6}\\)",
               "zh": ""
             },
             {
-              "en": "At the same speed as a car",
+              "en": "\\(\\frac{7500^{2}}{7 \\times 10^{6}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E1A-1",
+          "qid": "E1A-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A geostationary satellite has a period of 24 h. Which expression gives its angular velocity in rad per hour?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{24}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{24}{2\\pi}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2\\pi}{24}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2\\pi \\times 24\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E1A-1"
+          "topic": "E1A-1",
+          "qid": "E1A-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "The gravitational field strength \\(g\\) at a distance \\(r\\) from the centre of a planet of mass \\(M\\) varies as:",
+            "en": "If a planet's orbital radius becomes 4 times larger, its period becomes about",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(g \\propto \\frac{1}{r^2}\\)",
+              "en": "4 times",
               "zh": ""
             },
             {
-              "en": "\\(g \\propto \\frac{1}{r}\\)",
+              "en": "16 times",
               "zh": ""
             },
             {
-              "en": "\\(g \\propto r^2\\)",
+              "en": "2 times",
               "zh": ""
             },
             {
-              "en": "\\(g \\propto r\\)",
+              "en": "8 times",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E1A-1",
+          "qid": "E1A-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A planet moves fastest in its orbit when it is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "closest to the Sun",
+              "zh": ""
+            },
+            {
+              "en": "farthest from the Sun",
+              "zh": ""
+            },
+            {
+              "en": "always the same speed",
+              "zh": ""
+            },
+            {
+              "en": "at its average distance",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E1A-1"
+          "topic": "E1A-1",
+          "qid": "E1A-q12"
         },
         {
           "title": "",
           "q": {
-            "en": "The orbital speed \\(v\\) of a satellite in a circular orbit of radius \\(r\\) around a mass \\(M\\) is:",
+            "en": "As the orbital radius of a satellite increases, its orbital speed",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(v = \\frac{\\sqrt{GM}}{r}\\)",
+              "en": "stays the same",
               "zh": ""
             },
             {
-              "en": "\\(v = \\frac{GM}{r}\\)",
+              "en": "decreases",
               "zh": ""
             },
             {
-              "en": "\\(v = \\sqrt{\\frac{GM}{r}}\\)",
+              "en": "increases",
               "zh": ""
             },
             {
-              "en": "\\(v = \\sqrt{GMr}\\)",
+              "en": "becomes zero",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E1A-1",
+          "qid": "E1A-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A geostationary satellite appears fixed above one point on the Earth because its period equals the Earth's",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "rotation period",
+              "zh": ""
+            },
+            {
+              "en": "distance from the Sun",
+              "zh": ""
+            },
+            {
+              "en": "radius",
+              "zh": ""
+            },
+            {
+              "en": "orbital period",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E1A-1",
+          "qid": "E1A-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A satellite in a circular orbit has its mass doubled. Its orbital period",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "stays the same",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E1A-1"
+          "topic": "E1A-1",
+          "qid": "E1A-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A planet orbits the Sun. The gravitational force on the planet is directed",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "along the planet's velocity",
+              "zh": ""
+            },
+            {
+              "en": "towards the Sun",
+              "zh": ""
+            },
+            {
+              "en": "away from the Sun",
+              "zh": ""
+            },
+            {
+              "en": "tangential to the orbit",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E1A-1",
+          "qid": "E1A-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The centripetal acceleration of a satellite in a circular orbit is directed",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "along its velocity",
+              "zh": ""
+            },
+            {
+              "en": "away from the Earth",
+              "zh": ""
+            },
+            {
+              "en": "tangential to the orbit",
+              "zh": ""
+            },
+            {
+              "en": "towards the Earth",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E1A-1",
+          "qid": "E1A-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A satellite's orbital radius is r and its period is T. The value of T²/r³ is the same for",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "only that satellite",
+              "zh": ""
+            },
+            {
+              "en": "all satellites orbiting the same planet",
+              "zh": ""
+            },
+            {
+              "en": "all satellites in the Solar System",
+              "zh": ""
+            },
+            {
+              "en": "satellites of different planets",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E1A-1",
+          "qid": "E1A-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An astronaut in orbit feels weightless mainly because",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "there is no gravity in space",
+              "zh": ""
+            },
+            {
+              "en": "the astronaut and spacecraft are both in free fall",
+              "zh": ""
+            },
+            {
+              "en": "the spacesuit cancels gravity",
+              "zh": ""
+            },
+            {
+              "en": "the spacecraft is beyond the Earth's gravity",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E1A-1",
+          "qid": "E1A-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If a satellite's orbital radius becomes nine times larger, its period becomes",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "27 times larger",
+              "zh": ""
+            },
+            {
+              "en": "9 times larger",
+              "zh": ""
+            },
+            {
+              "en": "3 times larger",
+              "zh": ""
+            },
+            {
+              "en": "81 times larger",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E1A-1",
+          "qid": "E1A-q20"
         }
       ]
     },
@@ -15855,70 +21280,124 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Stellar parallax is used to measure:",
+            "en": "A light-year is a unit of",
             "zh": ""
           },
           "options": [
             {
-              "en": "Distance to nearby stars",
+              "en": "mass",
               "zh": ""
             },
             {
-              "en": "Luminosity of a star",
+              "en": "distance",
               "zh": ""
             },
             {
-              "en": "Surface temperature of a star",
+              "en": "brightness",
               "zh": ""
             },
             {
-              "en": "Chemical composition of a star",
+              "en": "time",
               "zh": ""
             }
           ],
-          "answer": 0,
-          "topic": "E1B-1"
+          "answer": 1,
+          "topic": "E1B-1",
+          "qid": "E1B-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "The unit parsec (pc) is a unit of:",
+            "en": "The parsec is a unit of",
             "zh": ""
           },
           "options": [
             {
-              "en": "Distance",
+              "en": "temperature",
               "zh": ""
             },
             {
-              "en": "Time",
+              "en": "time",
               "zh": ""
             },
             {
-              "en": "Mass",
+              "en": "distance",
               "zh": ""
             },
             {
-              "en": "Brightness",
+              "en": "mass",
               "zh": ""
             }
           ],
-          "answer": 0,
-          "topic": "E1B-1"
+          "answer": 2,
+          "topic": "E1B-1",
+          "qid": "E1B-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "The absolute magnitude of a star is its apparent magnitude if placed at:",
+            "en": "The luminosity of a star is its total",
             "zh": ""
           },
           "options": [
             {
-              "en": "10 parsecs",
+              "en": "surface area of the star",
               "zh": ""
             },
             {
-              "en": "1 AU",
+              "en": "apparent brightness as seen from Earth",
+              "zh": ""
+            },
+            {
+              "en": "mass of the star",
+              "zh": ""
+            },
+            {
+              "en": "power radiated into space",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E1B-1",
+          "qid": "E1B-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The apparent brightness of a star decreases with the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "cube of the distance",
+              "zh": ""
+            },
+            {
+              "en": "square of the distance",
+              "zh": ""
+            },
+            {
+              "en": "distance",
+              "zh": ""
+            },
+            {
+              "en": "distance only",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E1B-1",
+          "qid": "E1B-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "One parsec is approximately equal to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "3.26 light-years",
               "zh": ""
             },
             {
@@ -15926,336 +21405,437 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "100 parsecs",
+              "en": "206 light-years",
+              "zh": ""
+            },
+            {
+              "en": "10 light-years",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E1B-1"
+          "topic": "E1B-1",
+          "qid": "E1B-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "The apparent magnitude scale is such that a difference of 5 magnitudes corresponds to a brightness ratio of:",
+            "en": "A star of luminosity \\(4 \\times 10^{26}\\) W is at a distance of \\(2 \\times 10^{17}\\) m. Which expression gives its apparent brightness in W m⁻²?",
             "zh": ""
           },
           "options": [
             {
-              "en": "5",
+              "en": "\\(\\frac{4\\pi (2 \\times 10^{17})^{2}}{4 \\times 10^{26}}\\)",
               "zh": ""
             },
             {
-              "en": "10",
+              "en": "\\(4 \\times 10^{26} \\times 4\\pi (2 \\times 10^{17})^{2}\\)",
               "zh": ""
             },
             {
-              "en": "100",
+              "en": "\\(\\frac{4 \\times 10^{26}}{4\\pi (2 \\times 10^{17})}\\)",
               "zh": ""
             },
             {
-              "en": "1000",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A Hertzsprung-Russell (H-R) diagram plots:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Luminosity vs. surface temperature of stars",
-              "zh": ""
-            },
-            {
-              "en": "Distance vs. brightness of stars",
-              "zh": ""
-            },
-            {
-              "en": "Mass vs. age of stars",
-              "zh": ""
-            },
-            {
-              "en": "Radius vs. gravitational field strength of stars",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The spectral class sequence from hottest to coolest is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "O B A F G K M",
-              "zh": ""
-            },
-            {
-              "en": "G K M F A B O",
-              "zh": ""
-            },
-            {
-              "en": "A B C D E F G",
-              "zh": ""
-            },
-            {
-              "en": "M K G F A B O",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A light-year is defined as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The brightness of the Sun",
-              "zh": ""
-            },
-            {
-              "en": "The time light takes to reach Earth from the Sun",
-              "zh": ""
-            },
-            {
-              "en": "The orbital period of Earth",
-              "zh": ""
-            },
-            {
-              "en": "The distance light travels in one Earth year",
+              "en": "\\(\\frac{4 \\times 10^{26}}{4\\pi (2 \\times 10^{17})^{2}}\\)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E1B-1"
+          "topic": "E1B-1",
+          "qid": "E1B-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "Astronomical Unit (AU) is defined as the average distance between:",
+            "en": "How far does light travel in one year? Which expression gives the distance in m? (\\(c = 3.0 \\times 10^{8}\\) m/s, 1 year = \\(3.15 \\times 10^{7}\\) s)",
             "zh": ""
           },
           "options": [
             {
-              "en": "Earth and the Moon",
+              "en": "\\(\\frac{3.15 \\times 10^{7}}{3.0 \\times 10^{8}}\\)",
               "zh": ""
             },
             {
-              "en": "The Sun and the nearest star",
+              "en": "\\(\\frac{1}{3.0 \\times 10^{8} \\times 3.15 \\times 10^{7}}\\)",
               "zh": ""
             },
             {
-              "en": "Earth and the Sun",
+              "en": "\\(3.0 \\times 10^{8} \\times 3.15 \\times 10^{7}\\)",
               "zh": ""
             },
             {
-              "en": "The Milky Way and Andromeda",
+              "en": "\\(\\frac{3.0 \\times 10^{8}}{3.15 \\times 10^{7}}\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E1B-1"
+          "topic": "E1B-1",
+          "qid": "E1B-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "The colour of a star indicates its:",
+            "en": "Two stars have the same luminosity but one is twice as far away. Which expression gives the ratio of the brightness of the nearer to the farther star?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Mass",
+              "en": "\\(2^{2}\\)",
               "zh": ""
             },
             {
-              "en": "Surface temperature",
+              "en": "\\(2^{3}\\)",
               "zh": ""
             },
             {
-              "en": "Distance",
+              "en": "\\(2\\)",
               "zh": ""
             },
             {
-              "en": "Age",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Main sequence stars generate energy by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Nuclear fission",
-              "zh": ""
-            },
-            {
-              "en": "Nuclear fusion of hydrogen into helium",
-              "zh": ""
-            },
-            {
-              "en": "Chemical burning",
-              "zh": ""
-            },
-            {
-              "en": "Gravitational contraction",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Cosmic Microwave Background radiation is evidence for:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The existence of dark matter",
-              "zh": ""
-            },
-            {
-              "en": "Nuclear fusion in stars",
-              "zh": ""
-            },
-            {
-              "en": "The Big Bang theory",
-              "zh": ""
-            },
-            {
-              "en": "The formation of black holes",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Parallax measurements use the apparent shift of a nearby star against background stars as Earth:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Rotates on its axis",
-              "zh": ""
-            },
-            {
-              "en": "Precesses on its axis",
-              "zh": ""
-            },
-            {
-              "en": "Moves through the galaxy",
-              "zh": ""
-            },
-            {
-              "en": "Orbits the Sun",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "On the H-R diagram most stars (including the Sun) lie along the:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Main sequence",
-              "zh": ""
-            },
-            {
-              "en": "Red giant region",
-              "zh": ""
-            },
-            {
-              "en": "Supergiant region",
-              "zh": ""
-            },
-            {
-              "en": "White dwarf region",
+              "en": "\\(\\frac{1}{2}\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E1B-1"
+          "topic": "E1B-1",
+          "qid": "E1B-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "The Universe contains billions of galaxies each containing:",
+            "en": "A star has apparent brightness \\(2 \\times 10^{-8}\\) W m⁻² at a distance of \\(5 \\times 10^{17}\\) m. Which expression gives its luminosity in W?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Only one star",
+              "en": "\\(\\frac{2 \\times 10^{-8}}{4\\pi (5 \\times 10^{17})^{2}}\\)",
               "zh": ""
             },
             {
-              "en": "Only dust",
+              "en": "\\(4\\pi (5 \\times 10^{17})^{2} \\times 2 \\times 10^{-8}\\)",
               "zh": ""
             },
             {
-              "en": "Only planets",
+              "en": "\\(\\frac{4\\pi (5 \\times 10^{17})^{2}}{2 \\times 10^{-8}}\\)",
               "zh": ""
             },
             {
-              "en": "Billions of stars",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E1B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Wien's displacement law: the peak wavelength \\(\\lambda_{\\max}\\) of a blackbody is related to its temperature \\(T\\) by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\lambda_{\\max} \\propto T^2\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\lambda_{\\max} \\propto \\frac{1}{T}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\lambda_{\\max} \\propto T\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\lambda_{\\max} \\propto \\frac{1}{T^2}\\)",
+              "en": "\\(4\\pi (5 \\times 10^{17}) \\times 2 \\times 10^{-8}\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E1B-1"
+          "topic": "E1B-1",
+          "qid": "E1B-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If a star is 3 times farther away, its apparent brightness is multiplied by",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{3^{2}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E1B-1",
+          "qid": "E1B-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the distance to a star doubles, its apparent brightness",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "rises to four times its original value",
+              "zh": ""
+            },
+            {
+              "en": "rises to twice its original value",
+              "zh": ""
+            },
+            {
+              "en": "stays the same as its original value",
+              "zh": ""
+            },
+            {
+              "en": "falls to one quarter of its value",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E1B-1",
+          "qid": "E1B-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The apparent brightness of a star is proportional to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{d^{2}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(d^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{d}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(d\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E1B-1",
+          "qid": "E1B-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The luminosity of a star mainly depends on its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "distance from the Earth",
+              "zh": ""
+            },
+            {
+              "en": "apparent magnitude and distance",
+              "zh": ""
+            },
+            {
+              "en": "radius and surface temperature",
+              "zh": ""
+            },
+            {
+              "en": "strength of its magnetic field",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E1B-1",
+          "qid": "E1B-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "On the apparent magnitude scale, a smaller magnitude number means a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "fainter star",
+              "zh": ""
+            },
+            {
+              "en": "hotter star",
+              "zh": ""
+            },
+            {
+              "en": "brighter star",
+              "zh": ""
+            },
+            {
+              "en": "larger star",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E1B-1",
+          "qid": "E1B-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two stars appear equally bright, but one is more luminous. That star must be",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "much farther away from the Earth",
+              "zh": ""
+            },
+            {
+              "en": "much closer to the Earth",
+              "zh": ""
+            },
+            {
+              "en": "much smaller in physical size",
+              "zh": ""
+            },
+            {
+              "en": "much hotter at its surface",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E1B-1",
+          "qid": "E1B-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two stars have the same luminosity but one is three times as far away. Which expression gives the ratio of the brightness of the nearer to the farther star?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(3\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(3^{3}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{3}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E1B-1",
+          "qid": "E1B-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two stars have the same luminosity. The one with the lower surface temperature must have a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "smaller radius",
+              "zh": ""
+            },
+            {
+              "en": "greater distance from Earth",
+              "zh": ""
+            },
+            {
+              "en": "larger radius",
+              "zh": ""
+            },
+            {
+              "en": "smaller mass",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E1B-1",
+          "qid": "E1B-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The apparent magnitude of a star is a measure of its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "radius",
+              "zh": ""
+            },
+            {
+              "en": "luminosity",
+              "zh": ""
+            },
+            {
+              "en": "distance",
+              "zh": ""
+            },
+            {
+              "en": "apparent brightness",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E1B-1",
+          "qid": "E1B-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A star appears very bright in the night sky. This means it is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "necessarily very luminous",
+              "zh": ""
+            },
+            {
+              "en": "necessarily very massive",
+              "zh": ""
+            },
+            {
+              "en": "necessarily very close",
+              "zh": ""
+            },
+            {
+              "en": "either very luminous or relatively close",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E1B-1",
+          "qid": "E1B-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The distance to a nearby star can be found from its parallax angle p (in arcseconds) using d =",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{p}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(p\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{p}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2p\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E1B-1",
+          "qid": "E1B-q20"
         }
       ]
     },
@@ -16309,358 +21889,119 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The Doppler effect describes the change in observed frequency due to:",
+            "en": "The Doppler effect is the change in an observed wave's",
             "zh": ""
           },
           "options": [
             {
-              "en": "The temperature of the source",
+              "en": "speed due to the medium",
               "zh": ""
             },
             {
-              "en": "Relative motion between source and observer",
+              "en": "amplitude due to distance",
               "zh": ""
             },
             {
-              "en": "The brightness of the source",
+              "en": "frequency due to relative motion",
               "zh": ""
             },
             {
-              "en": "The size of the source",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "What does the redshift observed from distant galaxies indicate?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Galaxies are cooling down",
-              "zh": ""
-            },
-            {
-              "en": "Galaxies are moving toward us",
-              "zh": ""
-            },
-            {
-              "en": "Galaxies are moving away from us",
-              "zh": ""
-            },
-            {
-              "en": "Galaxies are shrinking",
+              "en": "wavelength due to the medium",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E1C-1"
+          "topic": "E1C-1",
+          "qid": "E1C-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Hubble's law: the recession speed \\(v\\) of a galaxy is proportional to its:",
+            "en": "A light source moving away from an observer produces a",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(v \\propto d\\)",
+              "en": "dimming only",
               "zh": ""
             },
             {
-              "en": "\\(v \\propto L\\)",
+              "en": "blueshift",
               "zh": ""
             },
             {
-              "en": "\\(v \\propto m\\)",
+              "en": "brightening",
               "zh": ""
             },
             {
-              "en": "\\(v \\propto R\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "If a galaxy is moving toward Earth the observed spectrum would be:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Blueshifted",
-              "zh": ""
-            },
-            {
-              "en": "Redshifted",
-              "zh": ""
-            },
-            {
-              "en": "No shift observed",
-              "zh": ""
-            },
-            {
-              "en": "Invisible",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The expansion of the universe was first evidenced by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Measuring the redshift of distant galaxies",
-              "zh": ""
-            },
-            {
-              "en": "Observing black holes",
-              "zh": ""
-            },
-            {
-              "en": "Counting the number of planets",
-              "zh": ""
-            },
-            {
-              "en": "Studying the Moon's orbit",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Blueshift occurs when a light source moves:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Perpendicular to the observer",
-              "zh": ""
-            },
-            {
-              "en": "In a circular path around the observer",
-              "zh": ""
-            },
-            {
-              "en": "Away from the observer",
-              "zh": ""
-            },
-            {
-              "en": "Toward the observer",
+              "en": "redshift",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E1C-1"
+          "topic": "E1C-1",
+          "qid": "E1C-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "The Big Bang theory describes the universe as:",
+            "en": "The redshift of distant galaxies shows that they are",
             "zh": ""
           },
           "options": [
             {
-              "en": "Static and unchanging",
+              "en": "stationary",
               "zh": ""
             },
             {
-              "en": "Expanding from an initially hot dense state",
+              "en": "rotating",
               "zh": ""
             },
             {
-              "en": "Cyclically expanding and contracting",
+              "en": "moving away from us",
               "zh": ""
             },
             {
-              "en": "Being pulled by a central black hole",
+              "en": "moving towards us",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E1C-1",
+          "qid": "E1C-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Hubble's law states that the recession velocity of a galaxy is proportional to its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "luminosity",
+              "zh": ""
+            },
+            {
+              "en": "distance",
+              "zh": ""
+            },
+            {
+              "en": "temperature",
+              "zh": ""
+            },
+            {
+              "en": "mass",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E1C-1"
+          "topic": "E1C-1",
+          "qid": "E1C-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "The redshift of a galaxy is defined as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Frequency minus wavelength",
-              "zh": ""
-            },
-            {
-              "en": "Wavelength times speed of light",
-              "zh": ""
-            },
-            {
-              "en": "Change in wavelength divided by original wavelength",
-              "zh": ""
-            },
-            {
-              "en": "Original wavelength divided by change in wavelength",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In astronomy the Doppler effect is used to measure:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Luminosity only",
-              "zh": ""
-            },
-            {
-              "en": "Star temperature only",
-              "zh": ""
-            },
-            {
-              "en": "Absolute magnitude",
-              "zh": ""
-            },
-            {
-              "en": "Radial velocity of celestial objects",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Binary star systems can be detected using:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Changes in brightness only",
-              "zh": ""
-            },
-            {
-              "en": "Periodic Doppler shifts in spectral lines",
-              "zh": ""
-            },
-            {
-              "en": "Stellar parallax only",
-              "zh": ""
-            },
-            {
-              "en": "Colour changes only",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The recession of distant galaxies implies that the universe is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Static",
-              "zh": ""
-            },
-            {
-              "en": "Contracting",
-              "zh": ""
-            },
-            {
-              "en": "Expanding",
-              "zh": ""
-            },
-            {
-              "en": "Oscillating",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Dark energy is hypothesized to explain:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The existence of dark matter",
-              "zh": ""
-            },
-            {
-              "en": "The slowing down of universal expansion",
-              "zh": ""
-            },
-            {
-              "en": "The formation of black holes",
-              "zh": ""
-            },
-            {
-              "en": "The accelerating expansion of the universe",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Galaxy rotation curves that don't match the visible mass distribution provide evidence for:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Dark energy",
-              "zh": ""
-            },
-            {
-              "en": "Neutron stars",
-              "zh": ""
-            },
-            {
-              "en": "Dark matter",
-              "zh": ""
-            },
-            {
-              "en": "Black holes",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E1C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The cosmic microwave background radiation has a temperature of approximately:",
+            "en": "The cosmic microwave background radiation has a temperature of approximately",
             "zh": ""
           },
           "options": [
@@ -16669,11 +22010,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "2.7 K",
+              "en": "300 K",
               "zh": ""
             },
             {
-              "en": "300 K",
+              "en": "2.7 K",
               "zh": ""
             },
             {
@@ -16681,35 +22022,429 @@ window.PBA_THEME = {
               "zh": ""
             }
           ],
-          "answer": 1,
-          "topic": "E1C-1"
+          "answer": 2,
+          "topic": "E1C-1",
+          "qid": "E1C-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "Hubble's law: the distance \\(d\\) to a galaxy receding at velocity \\(v\\) is given by:",
+            "en": "A galaxy's spectral line shifts from 490 nm to 500 nm. Which expression gives the redshift \\(z\\)?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(d = \\frac{H_0}{v}\\)",
+              "en": "\\(\\frac{500 - 490}{490}\\)",
               "zh": ""
             },
             {
-              "en": "\\(d = \\frac{v}{H_0^2}\\)",
+              "en": "\\(\\frac{490}{500 - 490}\\)",
               "zh": ""
             },
             {
-              "en": "\\(d = vH_0\\)",
+              "en": "\\(\\frac{500 - 490}{500}\\)",
               "zh": ""
             },
             {
-              "en": "\\(d = \\frac{v}{H_0}\\)",
+              "en": "\\(\\frac{490}{500}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E1C-1",
+          "qid": "E1C-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A galaxy recedes at \\(2.0 \\times 10^{4}\\) km/s. Which expression gives its distance in Mpc? (\\(H_0 = 70\\) km/s per Mpc)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2.0 \\times 10^{4} \\times 70\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{70}{2.0 \\times 10^{4}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2.0 \\times 10^{4}}{70}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2.0 \\times 10^{4} \\times 70}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E1C-1",
+          "qid": "E1C-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A galaxy has a redshift of 0.02. Which expression gives its recession velocity in m/s? (\\(c = 3.0 \\times 10^{8}\\) m/s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{0.02 \\times 3.0 \\times 10^{8}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.02 \\times 3.0 \\times 10^{8}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3.0 \\times 10^{8}}{0.02}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.02}{3.0 \\times 10^{8}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E1C-1",
+          "qid": "E1C-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A spectral line at 600 nm shifts to 606 nm. Which expression gives the redshift?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{606 - 600}{606}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(606 - 600\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{600}{606}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{606 - 600}{600}\\)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E1C-1"
+          "topic": "E1C-1",
+          "qid": "E1C-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The redshift of a galaxy is defined as the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "original wavelength divided by the change",
+              "zh": ""
+            },
+            {
+              "en": "wavelength multiplied by the speed of light",
+              "zh": ""
+            },
+            {
+              "en": "frequency divided by the wavelength",
+              "zh": ""
+            },
+            {
+              "en": "change in wavelength divided by the original wavelength",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E1C-1",
+          "qid": "E1C-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If a galaxy is 3 times farther away, its recession speed is about",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "unchanged",
+              "zh": ""
+            },
+            {
+              "en": "3 times smaller",
+              "zh": ""
+            },
+            {
+              "en": "9 times larger",
+              "zh": ""
+            },
+            {
+              "en": "3 times larger",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E1C-1",
+          "qid": "E1C-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The cosmic microwave background radiation is evidence that the early universe was",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "cold and empty",
+              "zh": ""
+            },
+            {
+              "en": "stationary",
+              "zh": ""
+            },
+            {
+              "en": "hot and dense",
+              "zh": ""
+            },
+            {
+              "en": "made only of stars",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E1C-1",
+          "qid": "E1C-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Hubble's law provides evidence that the universe is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "expanding",
+              "zh": ""
+            },
+            {
+              "en": "contracting",
+              "zh": ""
+            },
+            {
+              "en": "rotating",
+              "zh": ""
+            },
+            {
+              "en": "static",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E1C-1",
+          "qid": "E1C-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A star moving towards an observer shows a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "larger amplitude",
+              "zh": ""
+            },
+            {
+              "en": "blueshift",
+              "zh": ""
+            },
+            {
+              "en": "redshift",
+              "zh": ""
+            },
+            {
+              "en": "zero Doppler shift",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E1C-1",
+          "qid": "E1C-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A galaxy has a redshift of 0.01. Which expression gives its recession velocity in m/s? (c = 3.0 × 10⁸ m/s)",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.01 \\times 3.0 \\times 10^{8}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.01}{3.0 \\times 10^{8}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3.0 \\times 10^{8}}{0.01}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.01 \\times 3.0 \\times 10^{8}}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E1C-1",
+          "qid": "E1C-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The cosmic microwave background radiation was produced",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "by stars in the early universe",
+              "zh": ""
+            },
+            {
+              "en": "by distant galaxies today",
+              "zh": ""
+            },
+            {
+              "en": "by the Sun",
+              "zh": ""
+            },
+            {
+              "en": "shortly after the Big Bang",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E1C-1",
+          "qid": "E1C-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The redshift z of a galaxy is defined as the fractional change in",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "speed",
+              "zh": ""
+            },
+            {
+              "en": "wavelength",
+              "zh": ""
+            },
+            {
+              "en": "amplitude",
+              "zh": ""
+            },
+            {
+              "en": "brightness",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E1C-1",
+          "qid": "E1C-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For a fixed Hubble constant, a galaxy twice as far away recedes at",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "twice the speed",
+              "zh": ""
+            },
+            {
+              "en": "the same speed",
+              "zh": ""
+            },
+            {
+              "en": "half the speed",
+              "zh": ""
+            },
+            {
+              "en": "four times the speed",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E1C-1",
+          "qid": "E1C-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The Big Bang model describes the origin of the universe from",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a cold, empty void",
+              "zh": ""
+            },
+            {
+              "en": "a very hot, dense state",
+              "zh": ""
+            },
+            {
+              "en": "a giant star",
+              "zh": ""
+            },
+            {
+              "en": "a black hole",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E1C-1",
+          "qid": "E1C-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Evidence for the expansion of the universe comes from",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the redshift of distant galaxies",
+              "zh": ""
+            },
+            {
+              "en": "the colour of nearby stars",
+              "zh": ""
+            },
+            {
+              "en": "the orbit of the Moon",
+              "zh": ""
+            },
+            {
+              "en": "the temperature of the Sun",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E1C-1",
+          "qid": "E1C-q20"
         }
       ]
     },
@@ -16763,407 +22498,562 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The SI unit of luminous flux is:",
+            "en": "The SI unit of luminous flux is the",
             "zh": ""
           },
           "options": [
             {
-              "en": "Lumen (lm)",
+              "en": "lumen (lm)",
               "zh": ""
             },
             {
-              "en": "Candela (cd)",
+              "en": "candela (cd)",
               "zh": ""
             },
             {
-              "en": "Lux (lx)",
+              "en": "lux (lx)",
               "zh": ""
             },
             {
-              "en": "Watt (W)",
+              "en": "watt (W)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E3A-1"
+          "topic": "E3A-1",
+          "qid": "E3A-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "The unit of illuminance is:",
+            "en": "The SI unit of illuminance is the",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\text{ lm W}^{-1}\\)",
+              "en": "lux (lm m\\(^{-2}\\))",
               "zh": ""
             },
             {
-              "en": "Joule (J)",
+              "en": "lumen (lm)",
               "zh": ""
             },
             {
-              "en": "\\(\\text{ W m}^{-2}\\)",
+              "en": "watt (W)",
               "zh": ""
             },
             {
-              "en": "\\(\\text{ lm m}^{-2}\\) (lux)",
+              "en": "candela (cd)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E3A-1",
+          "qid": "E3A-q2"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The efficiency of an appliance is defined as the ratio of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "total energy to useful energy",
+              "zh": ""
+            },
+            {
+              "en": "useful output power to total input power",
+              "zh": ""
+            },
+            {
+              "en": "input power to useful output power",
+              "zh": ""
+            },
+            {
+              "en": "power to time",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E3A-1",
+          "qid": "E3A-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A tungsten filament can operate at a high temperature because tungsten has a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "very high melting point",
+              "zh": ""
+            },
+            {
+              "en": "low resistance",
+              "zh": ""
+            },
+            {
+              "en": "high resistance",
+              "zh": ""
+            },
+            {
+              "en": "low melting point",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E3A-1",
+          "qid": "E3A-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The power rating of a lamp is measured in",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "lumens",
+              "zh": ""
+            },
+            {
+              "en": "watts",
+              "zh": ""
+            },
+            {
+              "en": "lux",
+              "zh": ""
+            },
+            {
+              "en": "joules",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E3A-1",
+          "qid": "E3A-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A lamp emits a luminous flux of 900 lm with a power input of 60 W. Which expression gives its luminous efficacy in lm/W?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{60}{900}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{900}{60}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{900 \\times 60}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(900 \\times 60\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E3A-1",
+          "qid": "E3A-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An appliance has a useful output of 120 J for an input of 200 J. Which expression gives its efficiency?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(120 \\times 200\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(200 - 120\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{200}{120}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{120}{200}\\)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E3A-1"
+          "topic": "E3A-1",
+          "qid": "E3A-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "The illuminance \\(E\\) from a point source is related to the distance \\(d\\) by:",
+            "en": "A lamp of power 100 W produces a luminous flux of 1200 lm. Which expression gives its luminous efficacy in lm/W?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(E \\propto d\\)",
+              "en": "\\(\\frac{1}{1200 \\times 100}\\)",
               "zh": ""
             },
             {
-              "en": "\\(E \\propto d^{2}\\)",
+              "en": "\\(\\frac{100}{1200}\\)",
               "zh": ""
             },
             {
-              "en": "\\(E \\not\\propto d\\)",
+              "en": "\\(1200 \\times 100\\)",
               "zh": ""
             },
             {
-              "en": "\\(E \\propto \\frac{1}{d^{2}}\\)",
+              "en": "\\(\\frac{1200}{100}\\)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E3A-1"
+          "topic": "E3A-1",
+          "qid": "E3A-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "Light output that is visible to the human eye is measured in:",
+            "en": "An appliance has an input of 500 W and a useful output of 300 W. Which expression gives its efficiency as a percentage?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Watts",
+              "en": "\\(\\frac{300}{500} \\times 100\\%\\)",
               "zh": ""
             },
             {
-              "en": "Lux",
+              "en": "\\(300 \\times 500 \\times 100\\%\\)",
               "zh": ""
             },
             {
-              "en": "Lumens",
+              "en": "\\(\\frac{500}{300} \\times 100\\%\\)",
               "zh": ""
             },
             {
-              "en": "Amperes",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Candela (cd) is the SI base unit of:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Illuminance",
-              "zh": ""
-            },
-            {
-              "en": "Luminous intensity",
-              "zh": ""
-            },
-            {
-              "en": "Luminous flux",
-              "zh": ""
-            },
-            {
-              "en": "Luminous efficacy",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "An induction cooker heats a pan by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Direct heat conduction from a hot plate",
-              "zh": ""
-            },
-            {
-              "en": "Microwaves absorbed by the pan",
-              "zh": ""
-            },
-            {
-              "en": "Eddy currents induced in the ferromagnetic pan base",
-              "zh": ""
-            },
-            {
-              "en": "Infrared radiation from a heating element",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The final energy efficiency of an appliance is defined as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Input power divided by output power",
-              "zh": ""
-            },
-            {
-              "en": "Operating cost divided by time",
-              "zh": ""
-            },
-            {
-              "en": "Useful output energy divided by input energy",
-              "zh": ""
-            },
-            {
-              "en": "Total energy consumed",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When the distance from a point light source doubles the illuminance becomes:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "One quarter",
-              "zh": ""
-            },
-            {
-              "en": "Half",
-              "zh": ""
-            },
-            {
-              "en": "One eighth",
-              "zh": ""
-            },
-            {
-              "en": "Double",
+              "en": "\\((500 - 300) \\times 100\\%\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E3A-1"
+          "topic": "E3A-1",
+          "qid": "E3A-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A halogen lamp is a type of incandescent lamp that:",
+            "en": "A 2 kW heater runs for 3 hours. Which expression gives the energy used in kWh?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Uses no filament",
+              "en": "\\(2 + 3\\)",
               "zh": ""
             },
             {
-              "en": "Uses LEDs",
+              "en": "\\(2000 \\times 3\\)",
               "zh": ""
             },
             {
-              "en": "Contains halogen gas to recycle evaporated tungsten back onto the filament",
+              "en": "\\(\\frac{2}{3}\\)",
               "zh": ""
             },
             {
-              "en": "Operates without electricity",
+              "en": "\\(2 \\times 3\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E3A-1",
+          "qid": "E3A-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The luminous efficacy of a lamp is defined as the ratio of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "power input to luminous flux",
+              "zh": ""
+            },
+            {
+              "en": "luminous flux to illuminance",
+              "zh": ""
+            },
+            {
+              "en": "luminous flux to power input",
+              "zh": ""
+            },
+            {
+              "en": "power to voltage",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E3A-1"
+          "topic": "E3A-1",
+          "qid": "E3A-q11"
         },
         {
           "title": "",
           "q": {
-            "en": "The tungsten filament in a bulb operates at a high temperature because:",
+            "en": "The efficiency of a real appliance is always",
             "zh": ""
           },
           "options": [
             {
-              "en": "Tungsten has a low melting point",
+              "en": "zero",
               "zh": ""
             },
             {
-              "en": "Tungsten has a very high melting point (about 3422°C)",
+              "en": "less than 100%",
               "zh": ""
             },
             {
-              "en": "It is a poor conductor",
+              "en": "greater than 100%",
               "zh": ""
             },
             {
-              "en": "It has a low resistance",
+              "en": "equal to 100%",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E3A-1"
+          "topic": "E3A-1",
+          "qid": "E3A-q12"
         },
         {
           "title": "",
           "q": {
-            "en": "The illuminance \\(E\\) on a surface is the luminous flux \\(\\Phi\\) per unit area \\(A\\):",
+            "en": "An LED is more efficient than a filament lamp mainly because it produces less",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(E = \\frac{\\Phi}{A}\\)",
+              "en": "current",
               "zh": ""
             },
             {
-              "en": "\\(E = \\frac{A}{\\Phi}\\)",
+              "en": "ultraviolet radiation",
               "zh": ""
             },
             {
-              "en": "\\(E = \\Phi A\\)",
+              "en": "heat",
               "zh": ""
             },
             {
-              "en": "\\(E = \\frac{\\Phi}{A^2}\\)",
+              "en": "light",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E3A-1",
+          "qid": "E3A-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If a lamp's power is doubled while its luminous flux stays the same, its luminous efficacy",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "stays the same",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E3A-1",
+          "qid": "E3A-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Energy-saving lamps convert a larger fraction of electrical energy into",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "light",
+              "zh": ""
+            },
+            {
+              "en": "magnetic energy",
+              "zh": ""
+            },
+            {
+              "en": "heat",
+              "zh": ""
+            },
+            {
+              "en": "sound",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E3A-1"
+          "topic": "E3A-1",
+          "qid": "E3A-q15"
         },
         {
           "title": "",
           "q": {
-            "en": "The illuminance from a point source emitting total luminous flux \\(\\Phi\\) at distance \\(r\\) is:",
+            "en": "The efficiency of an appliance is the ratio of",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(E = \\frac{\\Phi}{4\\pi r}\\)",
+              "en": "input power to useful output power",
               "zh": ""
             },
             {
-              "en": "\\(E = \\frac{\\Phi}{4\\pi r^2}\\)",
+              "en": "power to time",
               "zh": ""
             },
             {
-              "en": "\\(E = \\frac{\\Phi}{4\\pi r^3}\\)",
+              "en": "total energy to useful energy",
               "zh": ""
             },
             {
-              "en": "\\(E = \\frac{4\\pi r^2}{\\Phi}\\)",
+              "en": "useful output power to total input power",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E3A-1",
+          "qid": "E3A-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An appliance has a useful output of 150 J for an input of 500 J. Which expression gives its efficiency?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{500}{150}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(150 \\times 500\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{150}{500}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(500 - 150\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E3A-1",
+          "qid": "E3A-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A lamp of power 50 W produces a luminous flux of 800 lm. Which expression gives its luminous efficacy in lm/W?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{50}{800}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(800 \\times 50\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{800}{50}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{800 \\times 50}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E3A-1",
+          "qid": "E3A-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Energy-saving lamps are more efficient than filament lamps because they convert a larger fraction of the electrical energy into",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "heat",
+              "zh": ""
+            },
+            {
+              "en": "magnetic energy",
+              "zh": ""
+            },
+            {
+              "en": "sound",
+              "zh": ""
+            },
+            {
+              "en": "light",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E3A-1",
+          "qid": "E3A-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which of the following lighting devices is the most energy-efficient?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "incandescent filament lamp",
+              "zh": ""
+            },
+            {
+              "en": "LED lamp",
+              "zh": ""
+            },
+            {
+              "en": "halogen lamp",
+              "zh": ""
+            },
+            {
+              "en": "fluorescent tube",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The luminous efficacy \\(\\eta\\) of a lamp is defined as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\eta = \\frac{\\Phi}{P^2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\eta = \\Phi P\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\eta = \\frac{\\Phi}{P}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\eta = \\frac{P}{\\Phi}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A lamp with a higher luminous efficacy:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "produces less light for the same power",
-              "zh": ""
-            },
-            {
-              "en": "is always dimmer",
-              "zh": ""
-            },
-            {
-              "en": "produces more luminous flux per watt of power",
-              "zh": ""
-            },
-            {
-              "en": "uses more power for the same light",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E3A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The efficiency of an appliance is defined as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\frac{\\text{total input power}}{\\text{useful output power}} \\times 100\\%\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\text{useful output power} + \\text{input power}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{\\text{useful output power}}{\\text{total input power}} \\times 100\\%\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\text{useful output power} - \\text{input power}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E3A-1"
+          "topic": "E3A-1",
+          "qid": "E3A-q20"
         }
       ]
     },
@@ -17217,407 +23107,562 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The rate of heat conduction \\(\\frac{Q}{t}\\) through a slab is inversely proportional to its:",
+            "en": "The coefficient of performance (COP) of a refrigerator is defined as",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{Q}{t} \\propto A\\)",
+              "en": "\\(\\frac{Q_c}{W^{2}}\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{Q}{t} \\propto \\frac{1}{d}\\)",
+              "en": "\\(Q_c W\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{Q}{t} \\propto k\\)",
+              "en": "\\(\\frac{W}{Q_c}\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{Q}{t} \\propto \\Delta T\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A material with a high thermal U-value is a:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Good insulator",
-              "zh": ""
-            },
-            {
-              "en": "Good conductor of heat",
-              "zh": ""
-            },
-            {
-              "en": "Perfect vacuum",
-              "zh": ""
-            },
-            {
-              "en": "Strong structural material",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which of the following reduces the OTTV of a building?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Larger windows on west-facing walls",
-              "zh": ""
-            },
-            {
-              "en": "Applying solar control films on windows",
-              "zh": ""
-            },
-            {
-              "en": "Decreasing wall insulation",
-              "zh": ""
-            },
-            {
-              "en": "Using darker external wall colours",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A hybrid vehicle uses both:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Diesel and petrol engines",
-              "zh": ""
-            },
-            {
-              "en": "A conventional engine and an electric motor",
-              "zh": ""
-            },
-            {
-              "en": "Battery and hydrogen fuel cell",
-              "zh": ""
-            },
-            {
-              "en": "Solar and wind power",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Heat pumps can transfer heat from a cooler place to a warmer place by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Violating the second law of thermodynamics",
-              "zh": ""
-            },
-            {
-              "en": "Using gravity only",
-              "zh": ""
-            },
-            {
-              "en": "Using mechanical work to drive the heat transfer",
-              "zh": ""
-            },
-            {
-              "en": "Operating without any energy input",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The Energy Efficiency Labelling Scheme (EELS) in Hong Kong classifies appliances into:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "3 grades",
-              "zh": ""
-            },
-            {
-              "en": "20 grades",
-              "zh": ""
-            },
-            {
-              "en": "5 grades",
-              "zh": ""
-            },
-            {
-              "en": "10 grades",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "On an energy label Grade 1 indicates:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The least efficient appliance",
-              "zh": ""
-            },
-            {
-              "en": "Average efficiency",
-              "zh": ""
-            },
-            {
-              "en": "No efficiency information given",
-              "zh": ""
-            },
-            {
-              "en": "The most efficient appliance",
+              "en": "\\(\\frac{Q_c}{W}\\)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E3B-1"
+          "topic": "E3B-1",
+          "qid": "E3B-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Conduction in building materials follows \\(Q/t = kA(T_{\\text{hot}} - T_{\\text{cold}})/d\\). What does d represent?",
+            "en": "The rate of heat conduction through a material increases when its thermal conductivity",
             "zh": ""
           },
           "options": [
             {
-              "en": "The thermal conductivity",
+              "en": "stays the same",
               "zh": ""
             },
             {
-              "en": "The density of the material",
+              "en": "becomes zero",
               "zh": ""
             },
             {
-              "en": "The thickness of the material",
+              "en": "decreases",
               "zh": ""
             },
             {
-              "en": "The temperature difference",
+              "en": "increases",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E3B-1",
+          "qid": "E3B-q2"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Double glazing reduces heat loss mainly by trapping air to reduce",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the temperature difference",
+              "zh": ""
+            },
+            {
+              "en": "evaporation",
+              "zh": ""
+            },
+            {
+              "en": "conduction and convection",
+              "zh": ""
+            },
+            {
+              "en": "radiation",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E3B-1"
+          "topic": "E3B-1",
+          "qid": "E3B-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "Thermal insulation materials have:",
+            "en": "Cavity wall insulation reduces heat loss by",
             "zh": ""
           },
           "options": [
             {
-              "en": "Low U-values",
+              "en": "filling the cavity to reduce convection",
               "zh": ""
             },
             {
-              "en": "High U-values",
+              "en": "increasing convection in the cavity",
               "zh": ""
             },
             {
-              "en": "Zero mass",
+              "en": "increasing the temperature difference",
               "zh": ""
             },
             {
-              "en": "High density",
+              "en": "making the wall thinner",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E3B-1"
+          "topic": "E3B-1",
+          "qid": "E3B-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "The R-value is a measure of thermal resistance; a higher R-value means:",
+            "en": "A vacuum between two panes of glass reduces heat loss by removing",
             "zh": ""
           },
           "options": [
             {
-              "en": "Better heat conduction",
+              "en": "light",
               "zh": ""
             },
             {
-              "en": "The material is denser",
+              "en": "radiation only",
               "zh": ""
             },
             {
-              "en": "The material is thinner",
+              "en": "the temperature difference",
               "zh": ""
             },
             {
-              "en": "Better thermal insulation",
+              "en": "conduction and convection",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E3B-1"
+          "topic": "E3B-1",
+          "qid": "E3B-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "Regenerative braking in electric and hybrid vehicles recovers energy that would otherwise be lost as:",
+            "en": "A slab has thermal conductivity \\(0.5\\ \\text{W m}^{-1}\\text{K}^{-1}\\), area \\(2\\ \\text{m}^2\\), thickness \\(0.1\\ \\text{m}\\) and temperature difference 20 K. Which expression gives the rate of heat conduction in W?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Light",
+              "en": "\\(\\frac{0.5 \\times 2 \\times 0.1}{20}\\)",
               "zh": ""
             },
             {
-              "en": "Heat during braking",
+              "en": "\\(\\frac{0.5 \\times 2 \\times 20}{0.1}\\)",
               "zh": ""
             },
             {
-              "en": "Sound",
+              "en": "\\(\\frac{0.5 \\times 0.1}{2 \\times 20}\\)",
               "zh": ""
             },
             {
-              "en": "Vibration",
+              "en": "\\(0.5 \\times 2 \\times 20 \\times 0.1\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E3B-1"
+          "topic": "E3B-1",
+          "qid": "E3B-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "Good building orientation for passive solar design in Hong Kong involves:",
+            "en": "A refrigerator extracts 400 J from the cold space using 100 J of work. Which expression gives its COP?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Black-painted walls",
+              "en": "\\(\\frac{400}{100}\\)",
               "zh": ""
             },
             {
-              "en": "Large west-facing windows for afternoon sun",
+              "en": "\\(\\frac{100}{400}\\)",
               "zh": ""
             },
             {
-              "en": "No windows at all",
+              "en": "\\(400 \\times 100\\)",
               "zh": ""
             },
             {
-              "en": "Adequate shading on south and west facades",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E3B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The coefficient of performance (COP) of a refrigerator is defined as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(COP = \\frac{Q_c}{W}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(COP = \\frac{Q_c}{W^2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(COP = \\frac{W}{Q_c}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(COP = Q_cW\\)",
+              "en": "\\(\\frac{1}{400 \\times 100}\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E3B-1"
+          "topic": "E3B-1",
+          "qid": "E3B-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "The rate of heat conduction through a slab of thermal conductivity \\(k\\), area \\(A\\), thickness \\(d\\) and temperature difference \\(\\Delta T\\) is:",
+            "en": "A refrigerator has a COP of 4 and its compressor does 100 J of work. Which expression gives the energy extracted from the cold space in J?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{Q}{t} = \\frac{d}{kA\\Delta T}\\)",
+              "en": "\\(\\frac{1}{4 \\times 100}\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{Q}{t} = \\frac{k\\Delta T}{Ad}\\)",
+              "en": "\\(\\frac{100}{4}\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{Q}{t} = \\frac{kA\\Delta T}{d}\\)",
+              "en": "\\(4 \\times 100\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{Q}{t} = \\frac{kAd}{\\Delta T}\\)",
+              "en": "\\(\\frac{4}{100}\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E3B-1"
+          "topic": "E3B-1",
+          "qid": "E3B-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "The U-value of a building material is related to its thermal conductivity \\(k\\) and thickness \\(d\\) by:",
+            "en": "A wall loses 2000 W, has area 20 m², thickness 0.2 m and conductivity 0.5. Which expression gives the temperature difference in K?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(U = \\frac{d}{k}\\)",
+              "en": "\\(2000 \\times 0.5 \\times 20 \\times 0.2\\)",
               "zh": ""
             },
             {
-              "en": "\\(U = kd\\)",
+              "en": "\\(\\frac{2000 \\times 0.5}{20 \\times 0.2}\\)",
               "zh": ""
             },
             {
-              "en": "\\(U = \\frac{k}{d}\\)",
+              "en": "\\(\\frac{0.5 \\times 20}{2000 \\times 0.2}\\)",
               "zh": ""
             },
             {
-              "en": "\\(U = \\frac{k}{d^2}\\)",
+              "en": "\\(\\frac{2000 \\times 0.2}{0.5 \\times 20}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E3B-1",
+          "qid": "E3B-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A window has U-value \\(2.0\\ \\text{W m}^{-2}\\text{K}^{-1}\\), area \\(1.5\\ \\text{m}^2\\) and temperature difference 10 K. Which expression gives the rate of heat loss in W?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{2.0 \\times 1.5}{10}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2.0 \\times 1.5 \\times 10\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2.0 \\times 1.5 \\times 10}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2.0 \\times 10}{1.5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E3B-1",
+          "qid": "E3B-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the temperature difference across a wall doubles, the rate of heat loss through it",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is unchanged",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "doubles",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E3B-1",
+          "qid": "E3B-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the thickness of an insulating layer doubles (same other conditions), the rate of conduction",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "becomes four times",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            },
+            {
+              "en": "is unchanged",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E3B-1"
+          "topic": "E3B-1",
+          "qid": "E3B-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The COP of a refrigerator is the ratio of the heat extracted to the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "work done on it",
+              "zh": ""
+            },
+            {
+              "en": "mass of coolant",
+              "zh": ""
+            },
+            {
+              "en": "temperature difference",
+              "zh": ""
+            },
+            {
+              "en": "heat rejected",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E3B-1",
+          "qid": "E3B-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Double glazing reduces heat loss mainly because the trapped air",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is a poor conductor and suppresses convection",
+              "zh": ""
+            },
+            {
+              "en": "absorbs heat from the room and stores it",
+              "zh": ""
+            },
+            {
+              "en": "is a good conductor of heat across the gap",
+              "zh": ""
+            },
+            {
+              "en": "reflects radiation back into the room",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E3B-1",
+          "qid": "E3B-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Building insulation helps mainly to reduce the energy needed for",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "cooking",
+              "zh": ""
+            },
+            {
+              "en": "heating",
+              "zh": ""
+            },
+            {
+              "en": "ventilation fans",
+              "zh": ""
+            },
+            {
+              "en": "lighting",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E3B-1",
+          "qid": "E3B-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The coefficient of performance (COP) of a refrigerator is the ratio of the heat extracted to the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "work done on it",
+              "zh": ""
+            },
+            {
+              "en": "heat rejected",
+              "zh": ""
+            },
+            {
+              "en": "temperature difference",
+              "zh": ""
+            },
+            {
+              "en": "mass of coolant",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E3B-1",
+          "qid": "E3B-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A window has U-value 2.0 W m⁻² K⁻¹, area 2.0 m² and a temperature difference of 10 K. Which expression gives the rate of heat loss in W?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{2.0 \\times 2.0}{10}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2.0 \\times 2.0 \\times 10\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2.0 \\times 10}{2.0}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{2.0 \\times 2.0 \\times 10}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E3B-1",
+          "qid": "E3B-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A refrigerator extracts 300 J from the cold space using 150 J of work. Which expression gives its COP?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{150}{300}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(300 \\times 150\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{300}{150}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{300 \\times 150}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E3B-1",
+          "qid": "E3B-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The U-value of a material is a measure of its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "thermal conductivity",
+              "zh": ""
+            },
+            {
+              "en": "rate of heat loss per unit area per unit temperature difference",
+              "zh": ""
+            },
+            {
+              "en": "heat capacity",
+              "zh": ""
+            },
+            {
+              "en": "density",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E3B-1",
+          "qid": "E3B-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Adding loft insulation mainly reduces heat loss by reducing",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "convection",
+              "zh": ""
+            },
+            {
+              "en": "radiation",
+              "zh": ""
+            },
+            {
+              "en": "conduction",
+              "zh": ""
+            },
+            {
+              "en": "evaporation",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E3B-1",
+          "qid": "E3B-q20"
         }
       ]
     },
@@ -17671,16 +23716,12 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The power \\(P\\) of a wind turbine is proportional to wind speed raised to the power \\(n\\). \\(n =\\):",
+            "en": "The power output of a wind turbine is proportional to the wind speed raised to the power",
             "zh": ""
           },
           "options": [
             {
-              "en": "4",
-              "zh": ""
-            },
-            {
-              "en": "2",
+              "en": "3",
               "zh": ""
             },
             {
@@ -17688,390 +23729,549 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "3",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The Betz limit states that the maximum theoretical efficiency of a wind turbine is approximately:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "59%",
+              "en": "2",
               "zh": ""
             },
             {
-              "en": "10%",
-              "zh": ""
-            },
-            {
-              "en": "33%",
-              "zh": ""
-            },
-            {
-              "en": "99%",
+              "en": "-3",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E3C-1"
+          "topic": "E3C-1",
+          "qid": "E3C-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Typical efficiency of commercial silicon solar panels is approximately:",
+            "en": "In a hydroelectric power station, the main energy conversion is",
             "zh": ""
           },
           "options": [
             {
-              "en": "1-5%",
+              "en": "nuclear energy to thermal energy to electrical energy",
               "zh": ""
             },
             {
-              "en": "50-60%",
+              "en": "chemical energy to thermal energy to electrical energy",
               "zh": ""
             },
             {
-              "en": "15-25%",
+              "en": "gravitational potential energy to kinetic energy to electrical energy",
               "zh": ""
             },
             {
-              "en": "90-100%",
+              "en": "electrical energy to gravitational potential energy",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E3C-1"
+          "topic": "E3C-1",
+          "qid": "E3C-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "Which type of energy source is classified as renewable?",
+            "en": "Which of these is a renewable energy source?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Coal",
+              "en": "oil",
               "zh": ""
             },
             {
-              "en": "Natural gas",
+              "en": "wind",
               "zh": ""
             },
             {
-              "en": "Solar energy",
+              "en": "natural gas",
               "zh": ""
             },
             {
-              "en": "Nuclear fission",
+              "en": "coal",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E3C-1",
+          "qid": "E3C-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Fossil fuels are described as non-renewable because they",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "are gases",
+              "zh": ""
+            },
+            {
+              "en": "burn slowly",
+              "zh": ""
+            },
+            {
+              "en": "produce no energy",
+              "zh": ""
+            },
+            {
+              "en": "take millions of years to form",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E3C-1",
+          "qid": "E3C-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The overall efficiency of a power station is the ratio of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "useful electrical output to total energy input",
+              "zh": ""
+            },
+            {
+              "en": "electrical power output to the time taken",
+              "zh": ""
+            },
+            {
+              "en": "energy stored to the mass of fuel burned",
+              "zh": ""
+            },
+            {
+              "en": "total energy input to useful electrical output",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E3C-1",
+          "qid": "E3C-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A wind turbine's power \\(P\\) is proportional to \\(v^{3}\\). If the wind speed doubles, which expression gives the new power in terms of \\(P\\)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2P\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{P}{2^{3}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2^{3} P\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2^{2} P\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E3C-1"
+          "topic": "E3C-1",
+          "qid": "E3C-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "A control rod in a fission reactor typically contains a material that:",
+            "en": "A power station has an energy input of 1000 MJ and an output of 400 MJ. Which expression gives its efficiency?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Generates steam",
+              "en": "\\(1000 \\times 400\\)",
               "zh": ""
             },
             {
-              "en": "Speeds up neutrons",
+              "en": "\\(1000 - 400\\)",
               "zh": ""
             },
             {
-              "en": "Reflects gamma rays",
+              "en": "\\(\\frac{1000}{400}\\)",
               "zh": ""
             },
             {
-              "en": "Absorbs neutrons",
+              "en": "\\(\\frac{400}{1000}\\)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E3C-1"
+          "topic": "E3C-1",
+          "qid": "E3C-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "The carbon footprint of a renewable energy source during operation is typically:",
+            "en": "A wind turbine has blades of radius 30 m. Which expression gives the area swept by the blades in m²?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Close to zero or very low",
+              "en": "\\(4\\pi \\times 30^{2}\\)",
               "zh": ""
             },
             {
-              "en": "Much higher than fossil fuels",
+              "en": "\\(\\frac{\\pi \\times 30^{2}}{2}\\)",
               "zh": ""
             },
             {
-              "en": "The same as fossil fuels",
+              "en": "\\(\\pi \\times 30^{2}\\)",
               "zh": ""
             },
             {
-              "en": "Higher than nuclear power",
+              "en": "\\(2\\pi \\times 30\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E3C-1",
+          "qid": "E3C-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A solar panel of area \\(2.0\\ \\text{m}^2\\) receives irradiance \\(800\\ \\text{W m}^{-2}\\). Which expression gives the power it receives in W?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(800 \\times 2.0\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{2.0}{800}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{800 \\times 2.0}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{800}{2.0}\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E3C-1"
+          "topic": "E3C-1",
+          "qid": "E3C-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "Wave power converts the energy of:",
+            "en": "A hydroelectric plant converts 600 MJ of input energy with an efficiency of 0.4. Which expression gives the electrical output in MJ?",
             "zh": ""
           },
           "options": [
             {
-              "en": "Sunlight into heat",
+              "en": "\\(0.4 \\times 600\\)",
               "zh": ""
             },
             {
-              "en": "Ocean waves (wind-driven) into electricity",
+              "en": "\\(\\frac{600}{0.4}\\)",
               "zh": ""
             },
             {
-              "en": "Geothermal heat into electricity",
+              "en": "\\(\\frac{0.4}{600}\\)",
               "zh": ""
             },
             {
-              "en": "Tides into electricity",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Burning fossil fuels releases CO2 which contributes to:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Ozone layer depletion",
-              "zh": ""
-            },
-            {
-              "en": "The enhanced greenhouse effect and global warming",
-              "zh": ""
-            },
-            {
-              "en": "Acid rain only",
-              "zh": ""
-            },
-            {
-              "en": "Radioactive contamination",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A smart grid is an electricity network that:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Uses only one power source",
-              "zh": ""
-            },
-            {
-              "en": "Uses digital technology to monitor and manage two-way electricity flow",
-              "zh": ""
-            },
-            {
-              "en": "Has no storage capability",
-              "zh": ""
-            },
-            {
-              "en": "Only uses coal power",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "One major challenge of solar and wind energy is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "They produce too much energy",
-              "zh": ""
-            },
-            {
-              "en": "They are too expensive to install",
-              "zh": ""
-            },
-            {
-              "en": "They produce CO2",
-              "zh": ""
-            },
-            {
-              "en": "Their intermittent nature (they depend on weather and time of day)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The power \\(P\\) of a hydroelectric plant in which mass \\(m\\) of water falls through height \\(h\\) in time \\(t\\) is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(P = \\frac{mh}{gt}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(P = \\frac{mgt}{h}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(P = mght\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(P = \\frac{mgh}{t}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The power output of a wind turbine is proportional to the wind speed raised to the power:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(3\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(2\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(-3\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(1\\)",
+              "en": "\\(\\frac{1}{0.4 \\times 600}\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E3C-1"
+          "topic": "E3C-1",
+          "qid": "E3C-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "The output power of a solar panel is related to the incident solar intensity \\(I\\), panel area \\(A\\) and efficiency \\(\\eta\\) by:",
+            "en": "If the wind speed doubles, the power output of a wind turbine becomes about",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(P = \\frac{IA}{\\eta}\\)",
+              "en": "8 times",
               "zh": ""
             },
             {
-              "en": "\\(P = \\frac{I\\eta}{A}\\)",
+              "en": "4 times",
               "zh": ""
             },
             {
-              "en": "\\(P = \\frac{A\\eta}{I}\\)",
+              "en": "unchanged",
               "zh": ""
             },
             {
-              "en": "\\(P = IA\\eta\\)",
+              "en": "2 times",
               "zh": ""
             }
           ],
-          "answer": 3,
-          "topic": "E3C-1"
+          "answer": 0,
+          "topic": "E3C-1",
+          "qid": "E3C-q11"
         },
         {
           "title": "",
           "q": {
-            "en": "The binding energy per nucleon of a nucleus is a measure of its:",
+            "en": "Which of the following is a major environmental problem caused by burning fossil fuels?",
             "zh": ""
           },
           "options": [
             {
-              "en": "electric charge",
+              "en": "release of large amounts of helium",
               "zh": ""
             },
             {
-              "en": "mass number",
+              "en": "release of greenhouse gases such as carbon dioxide",
               "zh": ""
             },
             {
-              "en": "radioactivity",
+              "en": "production of radioactive waste",
               "zh": ""
             },
             {
-              "en": "stability",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E3C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "If the wind speed at a wind turbine doubles, the power output becomes about:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "4 times the original",
-              "zh": ""
-            },
-            {
-              "en": "8 times the original",
-              "zh": ""
-            },
-            {
-              "en": "2 times the original",
-              "zh": ""
-            },
-            {
-              "en": "16 times the original",
+              "en": "depletion of atmospheric oxygen completely",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E3C-1"
+          "topic": "E3C-1",
+          "qid": "E3C-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The overall efficiency of a power station is always",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "exactly 100%",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "greater than 100%",
+              "zh": ""
+            },
+            {
+              "en": "less than 100%",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E3C-1",
+          "qid": "E3C-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Wind power is intermittent mainly because it depends on the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "height of the tower",
+              "zh": ""
+            },
+            {
+              "en": "efficiency of the generator",
+              "zh": ""
+            },
+            {
+              "en": "weather and wind speed",
+              "zh": ""
+            },
+            {
+              "en": "cost of the turbines",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E3C-1",
+          "qid": "E3C-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which energy source produces electricity without burning fuel?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "coal-fired power station",
+              "zh": ""
+            },
+            {
+              "en": "natural gas plant",
+              "zh": ""
+            },
+            {
+              "en": "diesel generator",
+              "zh": ""
+            },
+            {
+              "en": "hydroelectric dam",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E3C-1",
+          "qid": "E3C-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which of the following is a renewable energy source?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "coal",
+              "zh": ""
+            },
+            {
+              "en": "oil",
+              "zh": ""
+            },
+            {
+              "en": "wind",
+              "zh": ""
+            },
+            {
+              "en": "natural gas",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E3C-1",
+          "qid": "E3C-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A power station has an energy input of 800 MJ and an electrical output of 320 MJ. Which expression gives its efficiency?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{800}{320}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{320}{800}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(800 - 320\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(800 \\times 320\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E3C-1",
+          "qid": "E3C-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A solar panel of area 3.0 m² receives irradiance 600 W m⁻². Which expression gives the power it receives in W?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{600}{3.0}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(600 \\times 3.0\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{3.0}{600}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{600 \\times 3.0}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E3C-1",
+          "qid": "E3C-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which of the following is a renewable energy source that produces no greenhouse gases during use?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "coal",
+              "zh": ""
+            },
+            {
+              "en": "natural gas",
+              "zh": ""
+            },
+            {
+              "en": "diesel",
+              "zh": ""
+            },
+            {
+              "en": "solar",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E3C-1",
+          "qid": "E3C-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which of the following is a non-renewable energy source?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "wind",
+              "zh": ""
+            },
+            {
+              "en": "nuclear fuel",
+              "zh": ""
+            },
+            {
+              "en": "solar",
+              "zh": ""
+            },
+            {
+              "en": "hydroelectric",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E3C-1",
+          "qid": "E3C-q20"
         }
       ]
     },
@@ -18125,407 +24325,562 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which type of lens corrects myopia (short-sightedness)?",
+            "en": "The power of a lens in dioptres is defined as",
             "zh": ""
           },
           "options": [
             {
-              "en": "Concave (diverging) lens",
+              "en": "\\(f\\)",
               "zh": ""
             },
-            {
-              "en": "Cylindrical lens",
-              "zh": ""
-            },
-            {
-              "en": "Bifocal lens",
-              "zh": ""
-            },
-            {
-              "en": "Convex (converging) lens",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which lens corrects hypermetropia (long-sightedness)?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Concave (diverging) lens",
-              "zh": ""
-            },
-            {
-              "en": "Bifocal lens",
-              "zh": ""
-            },
-            {
-              "en": "Convex (converging) lens",
-              "zh": ""
-            },
-            {
-              "en": "Cylindrical lens",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The power of a lens in dioptres (D) is defined as:",
-            "zh": ""
-          },
-          "options": [
             {
               "en": "\\(1/f\\)",
               "zh": ""
             },
             {
-              "en": "Focal length in metres",
+              "en": "\\(f^{2}\\)",
               "zh": ""
             },
             {
-              "en": "Focal length squared in metres",
-              "zh": ""
-            },
-            {
-              "en": "Distance from object to lens",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In endoscopy light is guided through optical fibres by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Dispersion",
-              "zh": ""
-            },
-            {
-              "en": "Total internal reflection",
-              "zh": ""
-            },
-            {
-              "en": "Diffraction",
-              "zh": ""
-            },
-            {
-              "en": "Polarization",
+              "en": "\\(2f\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E4A-1"
+          "topic": "E4A-1",
+          "qid": "E4A-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "The unit of lens power is:",
+            "en": "The unit of the power of a lens is the",
             "zh": ""
           },
           "options": [
             {
-              "en": "Decibel (dB)",
+              "en": "lumen (lm)",
               "zh": ""
             },
             {
-              "en": "Lumen (lm)",
+              "en": "decibel (dB)",
               "zh": ""
             },
             {
-              "en": "Dioptre (D)",
+              "en": "lux (lx)",
               "zh": ""
             },
             {
-              "en": "Lux (lx)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Rods in the retina are responsible for:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Focusing on near objects",
-              "zh": ""
-            },
-            {
-              "en": "Colour vision in bright light",
-              "zh": ""
-            },
-            {
-              "en": "Detecting fine detail",
-              "zh": ""
-            },
-            {
-              "en": "Vision in dim light (black and white)",
+              "en": "dioptre (D)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E4A-1"
+          "topic": "E4A-1",
+          "qid": "E4A-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "The far point of a normal eye is:",
+            "en": "Short-sightedness (myopia) is corrected using a",
             "zh": ""
           },
           "options": [
             {
-              "en": "At 25 cm",
+              "en": "bifocal lens",
               "zh": ""
             },
             {
-              "en": "At 100 cm",
+              "en": "concave (diverging) lens",
               "zh": ""
             },
             {
-              "en": "At infinity",
+              "en": "convex (converging) lens",
               "zh": ""
             },
             {
-              "en": "At 10 cm",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In a normal eye the image is focused on the:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Cornea",
-              "zh": ""
-            },
-            {
-              "en": "Pupil",
-              "zh": ""
-            },
-            {
-              "en": "Retina",
-              "zh": ""
-            },
-            {
-              "en": "Optic nerve",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E4A-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The blind spot in the eye is where:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Rods are most dense",
-              "zh": ""
-            },
-            {
-              "en": "The optic nerve leaves the retina (no photoreceptors)",
-              "zh": ""
-            },
-            {
-              "en": "The lens focuses light",
-              "zh": ""
-            },
-            {
-              "en": "Cones are most dense",
+              "en": "cylindrical lens",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E4A-1"
+          "topic": "E4A-1",
+          "qid": "E4A-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "Binocular vision (using two eyes) provides:",
+            "en": "Long-sightedness (hypermetropia) is corrected using a",
             "zh": ""
           },
           "options": [
             {
-              "en": "Only a wider field of view",
+              "en": "plane mirror",
               "zh": ""
             },
             {
-              "en": "Only colour vision",
+              "en": "prism",
               "zh": ""
             },
             {
-              "en": "Depth perception (stereopsis)",
+              "en": "convex (converging) lens",
               "zh": ""
             },
             {
-              "en": "Protection from bright light",
+              "en": "concave (diverging) lens",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E4A-1"
+          "topic": "E4A-1",
+          "qid": "E4A-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "The power \\(P\\) of a lens of focal length \\(f\\) (in metres) is:",
+            "en": "The near point of a normal human eye is about",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(P = f\\)",
+              "en": "25 cm",
               "zh": ""
             },
             {
-              "en": "\\(P = \\frac{f}{2}\\)",
+              "en": "2.5 m",
               "zh": ""
             },
             {
-              "en": "\\(P = \\frac{1}{f}\\)",
+              "en": "infinity",
               "zh": ""
             },
             {
-              "en": "\\(P = \\frac{1}{f^2}\\)",
+              "en": "2.5 cm",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E4A-1",
+          "qid": "E4A-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A camera lens has focal length 50 mm. Which expression gives its power in dioptres?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1}{0.05}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(50\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{50}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.05\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E4A-1",
+          "qid": "E4A-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A lens has a power of 4 D. Which expression gives its focal length in metres?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(2 \\times 4\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(4\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(4^{2}\\)",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E4A-1"
+          "topic": "E4A-1",
+          "qid": "E4A-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A converging lens has positive power, while a diverging lens has:",
+            "en": "A lens has a focal length of 0.2 m. Which expression gives its power in dioptres?",
             "zh": ""
           },
           "options": [
             {
-              "en": "infinite power",
+              "en": "\\(2 \\times 0.2\\)",
               "zh": ""
             },
             {
-              "en": "negative power",
+              "en": "\\(0.2^{2}\\)",
               "zh": ""
             },
+            {
+              "en": "\\(0.2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E4A-1",
+          "qid": "E4A-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two thin lenses in contact have powers \\(P_1\\) and \\(P_2\\). Which expression gives the combined power in dioptres?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{P_1}{P_2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(P_1 P_2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(P_1 + P_2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(P_1 - P_2\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E4A-1",
+          "qid": "E4A-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A lens has a focal length of 0.25 m. Which expression gives its power in dioptres?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(0.25\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.25^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.25}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{0.25}{1}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E4A-1",
+          "qid": "E4A-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A diverging lens has",
+            "zh": ""
+          },
+          "options": [
             {
               "en": "zero power",
               "zh": ""
             },
             {
-              "en": "positive power",
+              "en": "a negative focal length and negative power",
+              "zh": ""
+            },
+            {
+              "en": "a positive focal length and positive power",
+              "zh": ""
+            },
+            {
+              "en": "a positive focal length and negative power",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E4A-1"
+          "topic": "E4A-1",
+          "qid": "E4A-q11"
         },
         {
           "title": "",
           "q": {
-            "en": "When two thin lenses are placed in contact, the total power is:",
+            "en": "If the focal length of a lens is halved, its power",
             "zh": ""
           },
           "options": [
             {
-              "en": "the product of the individual powers",
+              "en": "halves",
               "zh": ""
             },
             {
-              "en": "the difference of the individual powers",
+              "en": "stays the same",
               "zh": ""
             },
             {
-              "en": "the sum of the individual powers",
+              "en": "doubles",
               "zh": ""
             },
             {
-              "en": "the average of the individual powers",
+              "en": "becomes four times",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E4A-1"
+          "topic": "E4A-1",
+          "qid": "E4A-q12"
         },
         {
           "title": "",
           "q": {
-            "en": "To reduce the minimum resolvable angle of the eye (improve its resolution), the pupil should be:",
+            "en": "A short-sighted person has difficulty focusing on",
             "zh": ""
           },
           "options": [
             {
-              "en": "larger",
+              "en": "small objects",
               "zh": ""
             },
             {
-              "en": "removed",
+              "en": "near objects",
               "zh": ""
             },
             {
-              "en": "smaller",
+              "en": "objects in bright light",
               "zh": ""
             },
             {
-              "en": "kept the same size",
+              "en": "distant objects",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E4A-1",
+          "qid": "E4A-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The far point of a short-sighted eye is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "at infinity",
+              "zh": ""
+            },
+            {
+              "en": "at the retina",
+              "zh": ""
+            },
+            {
+              "en": "at the near point",
+              "zh": ""
+            },
+            {
+              "en": "closer than infinity",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E4A-1",
+          "qid": "E4A-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two lenses in contact combine such that the total power is the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "sum of the powers",
+              "zh": ""
+            },
+            {
+              "en": "product of the powers",
+              "zh": ""
+            },
+            {
+              "en": "average of the powers",
+              "zh": ""
+            },
+            {
+              "en": "difference of the powers",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E4A-1"
+          "topic": "E4A-1",
+          "qid": "E4A-q15"
         },
         {
           "title": "",
           "q": {
-            "en": "A myopic (short-sighted) eye is corrected with:",
+            "en": "A convex lens of power +2.0 D and a concave lens of power -0.5 D are in contact. Their combined power is",
             "zh": ""
           },
           "options": [
             {
-              "en": "a prism",
+              "en": "4.0 D",
               "zh": ""
             },
             {
-              "en": "a diverging lens",
+              "en": "2.5 D",
               "zh": ""
             },
             {
-              "en": "no lens",
+              "en": "-1.0 D",
               "zh": ""
             },
             {
-              "en": "a converging lens",
+              "en": "1.5 D",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E4A-1",
+          "qid": "E4A-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The far point of a normal eye is at",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "infinity",
+              "zh": ""
+            },
+            {
+              "en": "25 cm",
+              "zh": ""
+            },
+            {
+              "en": "the retina",
+              "zh": ""
+            },
+            {
+              "en": "0.5 m",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E4A-1",
+          "qid": "E4A-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A long-sighted person has difficulty focusing on",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "near objects",
+              "zh": ""
+            },
+            {
+              "en": "distant objects",
+              "zh": ""
+            },
+            {
+              "en": "bright objects",
+              "zh": ""
+            },
+            {
+              "en": "moving objects",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E4A-1",
+          "qid": "E4A-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A camera lens has a power of 20 D. Which expression gives its focal length in metres?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(20\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{20}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 \\times 20\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(20^{2}\\)",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E4A-1"
+          "topic": "E4A-1",
+          "qid": "E4A-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The dioptre, the unit of the power of a lens, is equal to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(m\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(m^{-1}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(m^{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(N m\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E4A-1",
+          "qid": "E4A-q20"
         }
       ]
     },
@@ -18579,307 +24934,126 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The unit of sound intensity level is:",
+            "en": "Ultrasound refers to sound waves with frequency",
             "zh": ""
           },
           "options": [
             {
-              "en": "Hertz (Hz)",
+              "en": "between 20 Hz and 20 kHz",
               "zh": ""
             },
             {
-              "en": "Pascal (Pa)",
+              "en": "above 20 kHz",
               "zh": ""
             },
             {
-              "en": "Decibel (dB)",
+              "en": "exactly 1 kHz",
               "zh": ""
             },
             {
-              "en": "Watt (W)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A tenfold increase in sound intensity corresponds to an increase in sound intensity level of:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "3 dB",
-              "zh": ""
-            },
-            {
-              "en": "20 dB",
-              "zh": ""
-            },
-            {
-              "en": "6 dB",
-              "zh": ""
-            },
-            {
-              "en": "10 dB",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which frequencies typically deteriorate first with age-related hearing loss?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Low-frequency sounds (under 500 Hz)",
-              "zh": ""
-            },
-            {
-              "en": "High-frequency sounds (over 10000 Hz)",
-              "zh": ""
-            },
-            {
-              "en": "Mid-frequency speech sounds",
-              "zh": ""
-            },
-            {
-              "en": "Infrasound",
+              "en": "below 20 Hz",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E4B-1"
+          "topic": "E4B-1",
+          "qid": "E4B-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "Noise-induced hearing loss is commonly caused by:",
+            "en": "Infrasound refers to sound waves with frequency",
             "zh": ""
           },
           "options": [
             {
-              "en": "Prolonged exposure to high-intensity sounds",
+              "en": "between 20 Hz and 20 kHz",
               "zh": ""
             },
             {
-              "en": "Short exposure to low-frequency sounds",
+              "en": "below 20 Hz",
               "zh": ""
             },
             {
-              "en": "Prolonged exposure to very quiet sounds",
+              "en": "above 20 kHz",
               "zh": ""
             },
             {
-              "en": "Lack of ear cleaning",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The eardrum (tympanic membrane) converts sound waves into:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Electrical signals",
-              "zh": ""
-            },
-            {
-              "en": "Mechanical vibrations",
-              "zh": ""
-            },
-            {
-              "en": "Chemical signals",
-              "zh": ""
-            },
-            {
-              "en": "Light pulses",
+              "en": "exactly 1000 Hz",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E4B-1"
+          "topic": "E4B-1",
+          "qid": "E4B-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "Ultrasound refers to sound waves with frequency:",
+            "en": "The unit of sound intensity level is the",
             "zh": ""
           },
           "options": [
             {
-              "en": "Below 20 Hz",
+              "en": "watt (W)",
               "zh": ""
             },
             {
-              "en": "Between 20 Hz and 20 kHz",
+              "en": "hertz (Hz)",
               "zh": ""
             },
             {
-              "en": "Above 20 kHz",
+              "en": "pascal (Pa)",
               "zh": ""
             },
             {
-              "en": "Exactly 1 kHz",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Infrasound refers to sound waves with frequency:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Between 20 Hz and 20 kHz",
-              "zh": ""
-            },
-            {
-              "en": "Above 20 kHz",
-              "zh": ""
-            },
-            {
-              "en": "Below 20 Hz",
-              "zh": ""
-            },
-            {
-              "en": "Exactly 1000 Hz",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The pitch of a sound is primarily determined by its:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Amplitude",
-              "zh": ""
-            },
-            {
-              "en": "Speed",
-              "zh": ""
-            },
-            {
-              "en": "Frequency",
-              "zh": ""
-            },
-            {
-              "en": "Wavelength",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The loudness of a sound is related to its:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Frequency",
-              "zh": ""
-            },
-            {
-              "en": "Speed",
-              "zh": ""
-            },
-            {
-              "en": "Wavelength",
-              "zh": ""
-            },
-            {
-              "en": "Amplitude",
+              "en": "decibel (dB)",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E4B-1"
+          "topic": "E4B-1",
+          "qid": "E4B-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "Which part of the ear converts sound waves into mechanical vibrations?",
+            "en": "The range of human hearing is about",
             "zh": ""
           },
           "options": [
             {
-              "en": "Cochlea",
+              "en": "200 Hz to 2 kHz",
               "zh": ""
             },
             {
-              "en": "Pinna",
+              "en": "2 Hz to 2 kHz",
               "zh": ""
             },
             {
-              "en": "Auditory nerve",
+              "en": "20 Hz to 20 kHz",
               "zh": ""
             },
             {
-              "en": "Eardrum (tympanic membrane)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E4B-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Prolonged exposure to noise levels above approximately 85 dB can cause:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Improved hearing",
-              "zh": ""
-            },
-            {
-              "en": "Temporary deafness that always recovers",
-              "zh": ""
-            },
-            {
-              "en": "Permanent hearing damage",
-              "zh": ""
-            },
-            {
-              "en": "No effect",
+              "en": "20 kHz to 200 kHz",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E4B-1"
+          "topic": "E4B-1",
+          "qid": "E4B-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "The sound intensity level \\(L\\) in decibels is defined as:",
+            "en": "The sound intensity level \\(L\\) in decibels is defined as",
             "zh": ""
           },
           "options": [
+            {
+              "en": "\\(L = 10\\frac{I}{I_0}\\)",
+              "zh": ""
+            },
             {
               "en": "\\(L = 10\\log_{10}\\frac{I}{I_0}\\)",
               "zh": ""
@@ -18891,95 +25065,431 @@ window.PBA_THEME = {
             {
               "en": "\\(L = \\log_{10}\\frac{I}{I_0}\\)",
               "zh": ""
-            },
-            {
-              "en": "\\(L = 10\\frac{I}{I_0}\\)",
-              "zh": ""
             }
           ],
-          "answer": 0,
-          "topic": "E4B-1"
+          "answer": 1,
+          "topic": "E4B-1",
+          "qid": "E4B-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "If the sound intensity is increased by a factor of 100, the sound intensity level increases by:",
+            "en": "A sound has intensity \\(1 \\times 10^{-8}\\ \\text{W m}^{-2}\\). Which expression gives its intensity level in dB? (\\(I_0 = 1 \\times 10^{-12}\\ \\text{W m}^{-2}\\))",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(20\\ \\text{dB}\\)",
+              "en": "\\(10\\log_{10}\\frac{1 \\times 10^{-8}}{1 \\times 10^{-12}}\\)",
               "zh": ""
             },
             {
-              "en": "\\(10\\ \\text{dB}\\)",
+              "en": "\\(10\\log_{10}\\frac{1 \\times 10^{-12}}{1 \\times 10^{-8}}\\)",
               "zh": ""
             },
             {
-              "en": "\\(3\\ \\text{dB}\\)",
+              "en": "\\(10 \\times \\frac{1 \\times 10^{-8}}{1 \\times 10^{-12}}\\)",
               "zh": ""
             },
             {
-              "en": "\\(100\\ \\text{dB}\\)",
+              "en": "\\(\\log_{10}\\frac{1 \\times 10^{-8}}{1 \\times 10^{-12}}\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E4B-1"
+          "topic": "E4B-1",
+          "qid": "E4B-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "Two identical sound sources together produce a sound level that is:",
+            "en": "The intensity of a sound is multiplied by 10. Its sound intensity level increases by (in dB)",
             "zh": ""
           },
           "options": [
             {
-              "en": "about \\(3\\ \\text{dB}\\) higher than one source",
+              "en": "100 dB",
               "zh": ""
             },
             {
-              "en": "twice the level of one source",
+              "en": "10 dB",
               "zh": ""
             },
             {
-              "en": "\\(10\\ \\text{dB}\\) higher than one source",
+              "en": "1 dB",
               "zh": ""
             },
             {
-              "en": "the same as one source",
+              "en": "2 dB",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E4B-1",
+          "qid": "E4B-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A sound has intensity \\(1 \\times 10^{-5}\\ \\text{W m}^{-2}\\). Which expression gives its intensity level in dB? (\\(I_0 = 1 \\times 10^{-12}\\ \\text{W m}^{-2}\\))",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(10\\log_{10}\\frac{1 \\times 10^{-5}}{1 \\times 10^{-12}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\log_{10}\\frac{1 \\times 10^{-5}}{1 \\times 10^{-12}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(10 \\times \\frac{1 \\times 10^{-5}}{1 \\times 10^{-12}}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(10\\log_{10}\\frac{1 \\times 10^{-12}}{1 \\times 10^{-5}}\\)",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E4B-1"
+          "topic": "E4B-1",
+          "qid": "E4B-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "Sound intensity is measured in:",
+            "en": "The frequency ratio between two notes one octave apart is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\text{W}\\)",
+              "en": "\\(2\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\text{dB}\\)",
+              "en": "\\(100\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\text{Hz}\\)",
+              "en": "\\(\\frac{1}{2}\\)",
               "zh": ""
             },
             {
-              "en": "\\(\\text{W m}^{-2}\\)",
+              "en": "\\(10\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E4B-1",
+          "qid": "E4B-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A sound has intensity five times the reference \\(I_0\\). Which expression gives its level in dB?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(10 \\times 5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{5}{10}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(10\\log_{10}5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(5\\log_{10}10\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E4B-1",
+          "qid": "E4B-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which frequencies typically deteriorate first with age-related hearing loss?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "mid-frequency speech sounds",
+              "zh": ""
+            },
+            {
+              "en": "infrasound",
+              "zh": ""
+            },
+            {
+              "en": "high-frequency sounds (over 10000 Hz)",
+              "zh": ""
+            },
+            {
+              "en": "low-frequency sounds (under 500 Hz)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E4B-1",
+          "qid": "E4B-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Prolonged exposure to noise above about 85 dB can cause",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "improved hearing",
+              "zh": ""
+            },
+            {
+              "en": "no effect",
+              "zh": ""
+            },
+            {
+              "en": "permanent hearing damage",
+              "zh": ""
+            },
+            {
+              "en": "temporary deafness that always recovers",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E4B-1",
+          "qid": "E4B-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "As the intensity of a sound increases, its intensity level in dB",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "stays constant",
+              "zh": ""
+            },
+            {
+              "en": "increases logarithmically",
+              "zh": ""
+            },
+            {
+              "en": "increases linearly",
+              "zh": ""
+            },
+            {
+              "en": "decreases",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E4B-1",
+          "qid": "E4B-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The human ear is most sensitive to frequencies around",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "1–4 kHz",
+              "zh": ""
+            },
+            {
+              "en": "100 Hz",
+              "zh": ""
+            },
+            {
+              "en": "20 kHz",
+              "zh": ""
+            },
+            {
+              "en": "20 Hz",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E4B-1",
+          "qid": "E4B-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The intensity of a sound is multiplied by 100. Its intensity level increases by",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "1 dB",
+              "zh": ""
+            },
+            {
+              "en": "2 dB",
+              "zh": ""
+            },
+            {
+              "en": "10 dB",
+              "zh": ""
+            },
+            {
+              "en": "20 dB",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E4B-1"
+          "topic": "E4B-1",
+          "qid": "E4B-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Bats use ultrasound for navigation because ultrasound",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "travels faster than audible sound",
+              "zh": ""
+            },
+            {
+              "en": "has a very long wavelength",
+              "zh": ""
+            },
+            {
+              "en": "travels through a vacuum",
+              "zh": ""
+            },
+            {
+              "en": "can be reflected by small objects",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E4B-1",
+          "qid": "E4B-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A sound of 60 dB has an intensity how many times that of a sound of 30 dB?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "1000",
+              "zh": ""
+            },
+            {
+              "en": "30",
+              "zh": ""
+            },
+            {
+              "en": "2",
+              "zh": ""
+            },
+            {
+              "en": "100",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E4B-1",
+          "qid": "E4B-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two sounds have intensities in the ratio 1 : 100. Their intensity levels differ by",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "10 dB",
+              "zh": ""
+            },
+            {
+              "en": "2 dB",
+              "zh": ""
+            },
+            {
+              "en": "100 dB",
+              "zh": ""
+            },
+            {
+              "en": "20 dB",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E4B-1",
+          "qid": "E4B-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two sounds differ in intensity level by 30 dB. The ratio of their intensities is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "3",
+              "zh": ""
+            },
+            {
+              "en": "30",
+              "zh": ""
+            },
+            {
+              "en": "100",
+              "zh": ""
+            },
+            {
+              "en": "1000",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E4B-1",
+          "qid": "E4B-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The intensity of a sound is doubled. Its intensity level increases by about",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "10 dB",
+              "zh": ""
+            },
+            {
+              "en": "6 dB",
+              "zh": ""
+            },
+            {
+              "en": "3 dB",
+              "zh": ""
+            },
+            {
+              "en": "20 dB",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E4B-1",
+          "qid": "E4B-q20"
         }
       ]
     },
@@ -19033,14 +25543,290 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "After passing through one half-value thickness, the intensity of an X-ray beam becomes:",
+            "en": "The half-value thickness (HVL) of a material is related to its linear attenuation coefficient \\(\\mu\\) by",
             "zh": ""
           },
           "options": [
             {
-              "en": "an eighth of its initial value",
+              "en": "\\(HVL = \\frac{\\mu}{\\ln 2}\\)",
               "zh": ""
             },
+            {
+              "en": "\\(HVL = \\mu \\ln 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(HVL = \\frac{1}{\\mu}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(HVL = \\frac{\\ln 2}{\\mu}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E4C-1",
+          "qid": "E4C-q1"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "As X-rays pass through a material, their intensity",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "stays the same",
+              "zh": ""
+            },
+            {
+              "en": "decreases",
+              "zh": ""
+            },
+            {
+              "en": "increases",
+              "zh": ""
+            },
+            {
+              "en": "becomes zero instantly",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E4C-1",
+          "qid": "E4C-q2"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The intensity of an X-ray beam as it passes through material decreases",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "exponentially",
+              "zh": ""
+            },
+            {
+              "en": "quadratically",
+              "zh": ""
+            },
+            {
+              "en": "not at all",
+              "zh": ""
+            },
+            {
+              "en": "linearly",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E4C-1",
+          "qid": "E4C-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Ultrasound imaging uses",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "X-rays",
+              "zh": ""
+            },
+            {
+              "en": "radio waves",
+              "zh": ""
+            },
+            {
+              "en": "high-frequency sound waves",
+              "zh": ""
+            },
+            {
+              "en": "gamma rays",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E4C-1",
+          "qid": "E4C-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The acoustic impedance \\(Z\\) of a medium is defined as",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\rho + c\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\rho c\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{\\rho}{c}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{c}{\\rho}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E4C-1",
+          "qid": "E4C-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A material has linear attenuation coefficient \\(0.2\\ \\text{cm}^{-1}\\). Which expression gives its half-value thickness in cm?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{0.2}{\\ln 2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.2 \\times \\ln 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{\\ln 2}{0.2}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E4C-1",
+          "qid": "E4C-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An X-ray beam of initial intensity \\(I_0\\) passes through 0.5 cm of material of attenuation coefficient \\(0.4\\ \\text{cm}^{-1}\\). Which expression gives the transmitted intensity in terms of \\(I_0\\)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(I_0 \\times 0.4 \\times 0.5\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(I_0 e^{0.4 \\times 0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{I_0}{0.4 \\times 0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(I_0 e^{-0.4 \\times 0.5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E4C-1",
+          "qid": "E4C-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An X-ray beam passes through one half-value thickness. Which expression gives the transmitted intensity in terms of the initial intensity \\(I_0\\)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{I_0}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(I_0\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{I_0}{4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 I_0\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E4C-1",
+          "qid": "E4C-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A medium has density \\(1000\\ \\text{kg m}^{-3}\\) and sound speed 1500 m/s. Which expression gives its acoustic impedance \\(Z\\) in kg m⁻² s⁻¹?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{1500}{1000}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{1000 \\times 1500}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1000}{1500}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(1000 \\times 1500\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "E4C-1",
+          "qid": "E4C-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An X-ray beam passes through two half-value thicknesses. Which expression gives the transmitted intensity in terms of the initial intensity \\(I_0\\)?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{I_0}{4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2 I_0\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{I_0}{2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{I_0}{8}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E4C-1",
+          "qid": "E4C-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "After passing through one half-value thickness, the intensity of an X-ray beam becomes",
+            "zh": ""
+          },
+          "options": [
             {
               "en": "half of its initial value",
               "zh": ""
@@ -19052,388 +25838,267 @@ window.PBA_THEME = {
             {
               "en": "a quarter of its initial value",
               "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Ultrasound reflection at tissue boundaries occurs mainly due to differences in:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Temperature of tissues",
-              "zh": ""
             },
             {
-              "en": "Radioactivity of tissues",
-              "zh": ""
-            },
-            {
-              "en": "Acoustic impedance (Z) between tissues",
-              "zh": ""
-            },
-            {
-              "en": "Specific heat capacity of tissues",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Acoustic impedance Z of a medium is defined as:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Z = density divided by speed of sound",
-              "zh": ""
-            },
-            {
-              "en": "Z = density times speed of sound",
-              "zh": ""
-            },
-            {
-              "en": "Z = speed of sound divided by density",
-              "zh": ""
-            },
-            {
-              "en": "Z = density + speed of sound",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "E4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The attenuation of ultrasound in tissue:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Increases with increasing ultrasound frequency",
-              "zh": ""
-            },
-            {
-              "en": "Decreases with increasing ultrasound frequency",
-              "zh": ""
-            },
-            {
-              "en": "Is independent of frequency",
-              "zh": ""
-            },
-            {
-              "en": "Is highest at very low frequencies",
+              "en": "an eighth of its initial value",
               "zh": ""
             }
           ],
           "answer": 0,
-          "topic": "E4C-1"
+          "topic": "E4C-1",
+          "qid": "E4C-q11"
         },
         {
           "title": "",
           "q": {
-            "en": "An A-scan in ultrasound displays:",
+            "en": "If a medium's density doubles while the sound speed is unchanged, its acoustic impedance \\(Z\\)",
             "zh": ""
           },
           "options": [
             {
-              "en": "A 2D cross-sectional image",
+              "en": "halves",
               "zh": ""
             },
             {
-              "en": "A graph of echo amplitude versus time (depth)",
+              "en": "doubles",
               "zh": ""
             },
             {
-              "en": "A 3D volumetric image",
+              "en": "is unchanged",
               "zh": ""
             },
             {
-              "en": "A real-time video of the organ",
+              "en": "becomes four times",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E4C-1"
+          "topic": "E4C-1",
+          "qid": "E4C-q12"
         },
         {
           "title": "",
           "q": {
-            "en": "X-rays and gamma rays are both:",
+            "en": "Ultrasound imaging is preferred over X-rays for scanning a fetus because it",
             "zh": ""
           },
           "options": [
             {
-              "en": "Charged particles",
+              "en": "uses visible light instead of sound",
               "zh": ""
             },
             {
-              "en": "Alpha radiation",
+              "en": "is much cheaper to carry out in hospital",
               "zh": ""
             },
             {
-              "en": "Ionizing electromagnetic radiation",
+              "en": "does not use ionising radiation",
               "zh": ""
             },
             {
-              "en": "Non-ionizing radiation",
+              "en": "produces a much louder signal",
               "zh": ""
             }
           ],
           "answer": 2,
-          "topic": "E4C-1"
+          "topic": "E4C-1",
+          "qid": "E4C-q13"
         },
         {
           "title": "",
           "q": {
-            "en": "The linear attenuation coefficient \\(\\mu\\) of a material depends on:",
+            "en": "A material with a lower attenuation coefficient absorbs",
             "zh": ""
           },
           "options": [
             {
-              "en": "Only the colour of the material",
+              "en": "no X-rays",
               "zh": ""
             },
             {
-              "en": "Only the thickness of the material",
+              "en": "less X-rays",
               "zh": ""
             },
             {
-              "en": "Only the speed of X-rays",
+              "en": "more X-rays",
               "zh": ""
             },
             {
-              "en": "The material's density and the X-ray energy",
+              "en": "all X-rays",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "E4C-1",
+          "qid": "E4C-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two materials have attenuation coefficients \\(\\mu_1 > \\mu_2\\). The material with \\(\\mu_1\\) has a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "larger half-value thickness",
+              "zh": ""
+            },
+            {
+              "en": "zero half-value thickness",
+              "zh": ""
+            },
+            {
+              "en": "infinite half-value thickness",
+              "zh": ""
+            },
+            {
+              "en": "smaller half-value thickness",
               "zh": ""
             }
           ],
           "answer": 3,
-          "topic": "E4C-1"
+          "topic": "E4C-1",
+          "qid": "E4C-q15"
         },
         {
           "title": "",
           "q": {
-            "en": "Doppler ultrasound can be used to measure:",
+            "en": "The intensity of an X-ray beam is reduced to half after passing through 3 mm of a material. Its half-value thickness is",
             "zh": ""
           },
           "options": [
             {
-              "en": "Temperature of tissues",
+              "en": "1.5 mm",
               "zh": ""
             },
             {
-              "en": "Blood flow velocity (by detecting frequency shift of reflected ultrasound)",
+              "en": "6 mm",
               "zh": ""
             },
             {
-              "en": "Bone density",
+              "en": "3 mm",
               "zh": ""
             },
             {
-              "en": "Lung capacity",
+              "en": "9 mm",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E4C-1",
+          "qid": "E4C-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "At a boundary between two media, ultrasound is reflected most strongly when their acoustic impedances",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "are very different",
+              "zh": ""
+            },
+            {
+              "en": "are equal",
+              "zh": ""
+            },
+            {
+              "en": "are both zero",
+              "zh": ""
+            },
+            {
+              "en": "are both infinite",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "E4C-1",
+          "qid": "E4C-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A material has a linear attenuation coefficient of 0.5 cm⁻¹. Which expression gives its half-value thickness in cm?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(\\frac{0.5}{\\ln 2}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(0.5 \\ln 2\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{\\ln 2}{0.5}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(\\frac{1}{0.5}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E4C-1",
+          "qid": "E4C-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A material has a half-value thickness of 2 cm. What thickness reduces the intensity to one quarter?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "1 cm",
+              "zh": ""
+            },
+            {
+              "en": "2 cm",
+              "zh": ""
+            },
+            {
+              "en": "4 cm",
+              "zh": ""
+            },
+            {
+              "en": "8 cm",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "E4C-1",
+          "qid": "E4C-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "X-rays are useful in medical imaging because they",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "are not ionising",
+              "zh": ""
+            },
+            {
+              "en": "pass through soft tissue but are absorbed more by bone",
+              "zh": ""
+            },
+            {
+              "en": "travel at the speed of sound",
+              "zh": ""
+            },
+            {
+              "en": "are reflected by bone",
               "zh": ""
             }
           ],
           "answer": 1,
-          "topic": "E4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Medical endoscopes use bundles of optical fibres each transmitting:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "A small portion of the image via total internal reflection",
-              "zh": ""
-            },
-            {
-              "en": "Radio signals",
-              "zh": ""
-            },
-            {
-              "en": "Sound waves",
-              "zh": ""
-            },
-            {
-              "en": "Electrical signals",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Ultrasound image resolution improves with:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Increasing frequency (shorter wavelength gives finer detail)",
-              "zh": ""
-            },
-            {
-              "en": "Decreasing frequency",
-              "zh": ""
-            },
-            {
-              "en": "Larger transducer size only",
-              "zh": ""
-            },
-            {
-              "en": "No coupling gel",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The half-value thickness (HVL) of a material is related to its linear attenuation coefficient \\(\\mu\\) by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(HVL = \\frac{\\mu}{\\ln 2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(HVL = \\mu\\ln 2\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(HVL = \\frac{\\ln 2}{\\mu}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(HVL = \\frac{1}{\\mu}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The intensity \\(I\\) of an X-ray beam after passing through thickness \\(x\\) is related to the initial intensity \\(I_0\\) and the HVL by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(I = I_0\\left(\\frac{1}{2}\\right)^{HVL/x}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(I = I_0\\frac{x}{HVL}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(I = I_0\\left(\\frac{1}{2}\\right)^{x/HVL}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(I = I_0(2)^{x/HVL}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A material with a larger linear attenuation coefficient \\(\\mu\\):",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "attenuates X-rays less strongly",
-              "zh": ""
-            },
-            {
-              "en": "emits more X-rays",
-              "zh": ""
-            },
-            {
-              "en": "has no effect on X-rays",
-              "zh": ""
-            },
-            {
-              "en": "attenuates X-rays more strongly",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "E4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The acoustic impedance \\(Z\\) of a medium is related to its density \\(\\rho\\) and the speed of sound \\(c\\) in it by:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(Z = \\frac{c}{\\rho}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(Z = \\rho c^2\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(Z = \\rho c\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(Z = \\frac{\\rho}{c}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "E4C-1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "After two half-value thicknesses, the fraction of the original X-ray intensity remaining is:",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "one quarter",
-              "zh": ""
-            },
-            {
-              "en": "unchanged",
-              "zh": ""
-            },
-            {
-              "en": "one eighth",
-              "zh": ""
-            },
-            {
-              "en": "one half",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "E4C-1"
+          "topic": "E4C-1",
+          "qid": "E4C-q20"
         }
       ]
     }

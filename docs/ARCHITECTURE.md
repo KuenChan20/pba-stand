@@ -19,7 +19,7 @@
   │ Pages (主站) │    │  (後端服務)     │    │  (試題庫)        │
   │ Vercel (備援)│    │                │    │                 │
   │              │    │ auth.users     │    │ questions tab   │
-  │ index.html   │◄──►│ public.results │    │ (645 題)         │
+  │ index.html   │◄──►│ public.results │    │ (860 題)         │
    │ app.js       │    │ public.user_   │    │                 │
    │ supabase.js  │    │   profiles     │◄───│ gviz public API │
    │ theme.js     │    │                │    │ (公開讀取)        │
@@ -328,7 +328,7 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 
 **Key change 關鍵變更**: `data/scientists_data.js` and `data/scientists_history.js` are no longer loaded (directory removed). Their content has been merged into `js/theme.js` along with all configuration previously spread across `index.html`, `app.js`, `supabase.js`, and `gas-sync.js`. The engine files now contain zero hardcoded subject content — they read everything from `window.PBA_THEME`.
 
-**Note**: The built-in question bank in `js/theme.js` (its own 645 questions) is the offline fallback. It is **not** a subset or mirror of the cloud bank and is expected to diverge; the cloud bank (Google Sheet `questions` tab) overrides it at runtime. A physically offline/blocked client therefore sees different questions (and answer keys). See §10.
+**Note**: The built-in question bank in `js/theme.js` (860 questions, synced with the cloud bank since v6.19) is the offline fallback. The cloud bank (Google Sheet `questions` tab) overrides it at runtime; the built-in copy now mirrors it (same questions, answer keys and `question_id`s) so a physically offline/blocked client sees the same content. Keep both in sync via `data/_sync_theme.py` after any bank change. See §10.
 
 ---
 
@@ -472,9 +472,9 @@ else                        → GasSync.leaderboard(50)
 ### 10. Question Bank 試題庫
 
 **Source 來源**: Google Sheet `1xAeTNrN10WW8yKIIcy-Lv7PEHvBwYRyQtD75jaRtw2w`, tab `questions`
-**Content 內容 (v6.13)**: 645 questions = 43 topics × 15. Master copy to import: `docs/questions_v2.csv`.
-**Question types 題型 (v6.14)**: each topic has three tiers of 5 — **Tier 1 記憶** (core definitions, must-know constants, fundamental units, key facts), **Tier 2 情境應用** (a concise scenario with given values; the options are candidate LaTeX **expressions** for the target quantity — students choose *how* to calculate; **no numeric answer**), **Tier 3 進階推理** (「若 X 改變，Y 如何變」 scaling/reasoning). There are deliberately **no numeric-answer calculation MCQs** (game pace). LaTeX is rendered by KaTeX at battle time (`renderMathInElement` on `#bt-question` / `#bt-options`).
-**Tier 2 design rules (v6.14)**: (1) the stem **states the unit of the required answer** (e.g. `in J`, `in eV`, `in MeV`, `in N m`, `in m s⁻¹`); (2) where possible a **unit-conversion trap** is embedded (cm↔m, cm²↔m², g↔kg, min↔s, mA↔A, nm↔m, °C↔K, eV↔J); (3) for questions whose answer is a pure product or quotient, distractors are other products/quotients or reciprocals — **no meaningless `+`/`−` distractors** (only genuinely additive quantities such as Δp, ΔT, ΔE, `F(d₁+d₂)`, `T=θ+273` keep them); (4) all forms of "identify the symbolic formula" were converted to numeric scenarios. Answer positions are balanced A–D per topic; option lengths are kept comparable to reduce test-wiseness cues.
+**Content 內容 (v6.19)**: 860 questions = 43 topics × 20. Master copy to import: `docs/questions_v2.csv` (same content embedded as the offline fallback in `js/theme.js`).
+**Question types 題型 (v6.19)**: each topic has 20 questions, **concept-first** (definitions, units, key facts, short stems) plus single-step calculation items whose options are candidate LaTeX **expressions** for the target quantity — students choose *how* to combine the numbers, **no numeric answer** (e.g. `600 × 20` vs `600 ÷ 20`). There are deliberately **no numeric-answer calculation MCQs** (game pace). LaTeX is rendered by KaTeX at battle time (`renderMathInElement` on `#bt-question` / `#bt-options`).
+**Distractor design rules (v6.19)**: for calculation items, distractors stay within the same operation family — reciprocal, wrong numerator/denominator, missing/extra square, or a **unit-conversion trap** (cm↔m, cm²↔m², g↔kg, min↔s, mA↔A, nm↔m, °C↔K, eV↔J) — **no absurd fillers and no `+`/`−` substitutes for ×/÷**. Concept items use genuine misconceptions only (no `colour…`-style fillers). Answer positions are balanced **A–D (5 each per topic)** and option lengths are kept comparable (measured unique-longest-answer ≈ 26%, i.e. no test-wiseness cue).
 **Columns**: `scientist_id | question | opt_a | opt_b | opt_c | opt_d | answer | topic | question_id`
 **question_id** (v6.3): teacher‑assigned per‑question key (`1A-q1 … E4C-q15`, unique per scientist). Read by `gas-sync.js` (col 9) → `normalizeCloudBank` carries `qid`; built‑in theme questions without one get a stable `T:<sid>:<hash>` fallback so they still aggregate.
 
@@ -502,7 +502,7 @@ Internal:  {scientist_id: [{q: {en,zh}, options: [{en,zh}], answer: 0-3}]}
 
 **Fallback chain 備援鏈**:
 1. Cloud question bank (Google Sheet gviz) — primary 主力
-2. Built‑in questions (`js/theme.js`, its own 645-question bank, **not** a mirror of the cloud bank) — last resort 最終備援. Divergence is by design (cloud overrides at runtime); update both if wording must match.
+2. Built‑in questions (`js/theme.js`, its own 860-question bank, **synced with the cloud bank since v6.19**) — last resort 最終備援. Cloud overrides at runtime; the built-in copy mirrors it (same questions/answers/`question_id`s), so an offline client sees the same content. Re-sync with `data/_sync_theme.py` after any bank change.
 
 **Skill interaction 技能互動**: The Hand (eliminate two wrong options) applies to **all** questions — the bank contains no numeric-answer calculation MCQs, so no type detection is needed. King Crimson adds 8s elapsed (v6.2 fixed late‑cast time‑reset: `qStart -= 8000/timeScale` instead of resetting to 8s). The World pauses 6s (v6.2: unified from 10s; pause excluded from elapsed via `qStart += pauseDur` on resume). Made in Heaven sets timeScale=2 (timer runs at 2× speed) and multiplies both outgoing and incoming damage by 1.5 — persists for the entire battle. The World (pause timer 6s, no answer correction), D4C (swap question), and Bite the Dust (re‑start timer) work as before.
 
@@ -656,6 +656,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v6.16 | Sep 27 2026 | **Ball Run 重設計（實時張力）**：終點 120→**60 KM**（全路線統一）、時限 300→**120 秒**；玩家自動跑 0.42→**飄移 0.05 km/s**（前進主要靠答題）；答對 +4 KM + 連打 (combo−1)×2（上限 +10）；新增**快答 +1 KM**（≤6 秒）；答錯**唔後退**，改為連打歸零 + **踉蹌 2 秒鎖答**；AI 更準（0.96→0.75、18% 唔答、答對 +3 KM），速度經離線 Monte Carlo 調校（base 0.18）；新增**對手差距顯示**（▲落後 / ▼領先）+ 被超前紅閃；Golden +12→**+8**。`RUN_*` 常數更新；`index.html` 加 `#race-gap`、計時器 2:00；`css` 加 `.race-gap` / `.race-console.stumbling`。Bump `app.js?v=56`、`style.css?v=51`。`GAME_DESIGN.txt` §11 重寫。 |
 | v6.17 | Sep 27 2026 | **Ball Run 路線擴充 + 開場音效修正**：路線由 5 → **9**（Zone 1–5 + 進階 E1–E4），全部 60 KM；路線卡圖用該領域最後一位科學家（1D/2D/3C/4D/5C/E1C/E2C/E3C/E4C）。修正 v6.16 開場誤播 `fail1`（muda muda）：`initRace()` 補重設 `prevRank`／`stumbleUntil`／`qStart`，超前提示加 **1.5 秒開賽寬限**；入場音效由合成 `open` 改為 `ball_run_start`（ball run_dojyaaa）。Bump `app.js?v=57`。`GAME_DESIGN.txt` §11 更新。 |
 | v6.18 | Oct 3 2026 | **私隱修正（Supabase lockdown）**：`results` / `question_attempts` / `user_profiles` 移除 `using(true)` 公開讀取 → 只讀自己 + 教師（`pba_is_teacher()`，名單改存 DB 表 `public.pba_teachers`；`theme.supabase.teachers` 只控 UI）；anon 撤銷表權限。排行榜改 security definer RPC `pba_leaderboard` / `pba_leaderboard_run`（只回暱稱 + 分數，**無 email**；老師**包括**在排行榜）。寫入加 `pba_identity_guard` trigger（強制 `user_id`/`email` = 登入者 + 學校域名）。`supabase.js` 兩個排行榜函數改 `sb.rpc()`，刪 `_maskEmail`；`app.js` 移除 `em` 遮罩 fallback（`_lbMask` 保留給教師後台）。SQL：`supabase/migration_v4_privacy.sql`（Part 0/A → 部署前端 → Part B/C；內附 rollback；內容見附錄）。Bump `supabase.js?v=13`、`app.js?v=58`。 |
+| v6.19 | Oct 7 2026 | **題庫 v3（清概念 + 離線同步）**：43 課題 × **20 題 = 860**（原 645）。新增/改寫：換走課程外 Betz limit ×2（改 DSE 能源題）、去重 33 條（語意重複，非只字面）、修答案/用語錯（`-73 °C`、`2C-q30` 自相矛盾、`4C-q16/q20` 雙冠詞）、清弱干擾項（`colour…` 等）。計算題一律公式選項（同族錯誤：倒數、分子分母掉轉、漏平方、單位換算），無 `+/-` 冒充乘除。答案 A–D 每課題各 5；唯一最長選項＝正解 26%（無長度偏誤）。**離線題庫 `js/theme.js` 首次與雲端同步**：30 個 `characters[].questions` 重生成為 860 題（含 `qid`），`titles[].check` 函數保留；`docs/questions_v2.csv` 更新為 860 題。KaTeX 1398 片段零錯誤、headless 渲染 375/1280px 零溢出、抽 30 題計算題覆核全對。Bump `theme.js?v=18`。 |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 
@@ -1139,7 +1140,7 @@ where tgname = 'pba_identity_guard';
 
 | 內容 Content | 存在哪裡 Where it lives | 你能否修改 Can you edit? |
 |-------------|----------------------|:--:|
-| 題目 Questions (645題) | Google Sheet `questions` 分頁 | ✅ Yes 是 — 直接編輯即時生效 |
+| 題目 Questions (860題) | Google Sheet `questions` 分頁 | ✅ Yes 是 — 直接編輯即時生效 |
 | 學生成績 Scores | Supabase `results` 表 | ✅ Yes — Supabase 後台可查看 / 修改 |
 | 學生暱稱 Nicknames | Supabase `user_profiles` 表 | ✅ Yes — 學生自行輸入 |
 | 排行榜 Leaderboard | Supabase 自動計算 | ❌ No — 全自動 |
