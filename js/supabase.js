@@ -94,7 +94,7 @@
       _log('signInWithGoogle starting');
       return sb.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: window.location.origin, queryParams: { access_type: 'offline', prompt: 'consent' } }
+        options: { redirectTo: window.location.origin, queryParams: { access_type: 'offline', prompt: 'consent', hd: (ALLOWED_DOMAIN || '@lstyoungkhl.edu.hk').replace(/^@/, '') } }
       }).then(function (r) {
         return { error: r.error ? String(r.error.message || r.error) : null };
       }).catch(function (e) {
