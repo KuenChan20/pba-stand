@@ -2959,8 +2959,7 @@ function requireSchoolLogin(opts){
   opts = opts || {};
   if (!(window.SupabaseAuth && SupabaseAuth.isConfigured)) return true;
   if (SupabaseAuth.user) return true;
-  const domain = SupabaseAuth.allowedDomain || '@lstyoungkhl.edu.hk';
-  showSsoNotice('<b>需要學校帳號登入 Login required</b><br>僅限 <b>'+esc(domain)+'</b> 學校帳號登入後才能繼續。');
+  showSsoNotice('<b>此帳號非本校域名。請使用學校帳號（@lstyoungkhl.edu.hk）重新登入。</b><br>Login required');
   if (opts.enterHomeAfter){
     try { sessionStorage.setItem(ENTER_HOME_KEY, '1'); } catch (e) {}
   }
@@ -3034,7 +3033,7 @@ function initSupabaseAuth(){
       authBtn.classList.add('domain-denied');
       authBtn.innerHTML = '<span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span>';
       authBtn.title = '只允許 '+SupabaseAuth.allowedDomain+' 帳號登入';
-      showSsoNotice('<b>登入被拒 Access denied</b><br>只限 <b>'+esc(SupabaseAuth.allowedDomain)+'</b> 學校帳號登入。');
+      showSsoNotice('<b>此帳號非本校域名。請使用學校帳號（@lstyoungkhl.edu.hk）重新登入。</b><br>Access denied');
       setTimeout(() => SupabaseAuth.clearBlocked(), 5000);
       clearCloudBanner();
       return;
@@ -3071,7 +3070,7 @@ function initSupabaseAuth(){
       /* Only bounce + notice on real mid-session logout (not INITIAL_SESSION null on title) */
       if (currentScreen !== 'title'){
         showScreen('title');
-        showSsoNotice('<b>已登出 Signed out</b><br>請以學校帳號 <b>'+esc(SupabaseAuth.allowedDomain||'@lstyoungkhl.edu.hk')+'</b> 重新登入後繼續。');
+        showSsoNotice('<b>此帳號非本校域名。請使用學校帳號（@lstyoungkhl.edu.hk）重新登入。</b><br>Signed out');
       }
     }
   });
