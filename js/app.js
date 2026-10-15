@@ -987,6 +987,10 @@ const SCREENS = ['title','home','adv','routes','zone','battle','race','dex','not
 let currentScreen = 'title';
 let lbRefreshTimer = null;
 function showScreen(name){
+  if (name !== 'title' && window.SupabaseAuth && SupabaseAuth.isConfigured && !SupabaseAuth.user){
+    requireSchoolLogin({ promptSignIn: false });
+    name = 'title';
+  }
   currentScreen = name;
   SCREENS.forEach(n => $('#screen-'+n).classList.toggle('active', n === name));
   $('#home-btn').style.display = (name === 'title' || name === 'battle' || name === 'race') ? 'none' : 'inline-flex';
@@ -2948,7 +2952,23 @@ function renderRecords(){
 }
 
 /* ============================== SUPABASE AUTH (kept) ============================== */
+const ENTER_HOME_KEY = 'pba_enter_home_after_login';
 let ssoNoticeTimer = null;
+/** School-login gate. Returns true if allowed to leave title / use app. */
+function requireSchoolLogin(opts){
+  opts = opts || {};
+  if (!(window.SupabaseAuth && SupabaseAuth.isConfigured)) return true;
+  if (SupabaseAuth.user) return true;
+  const domain = SupabaseAuth.allowedDomain || '@lstyoungkhl.edu.hk';
+  showSsoNotice('<b>需要學校帳號登入 Login required</b><br>僅限 <b>'+esc(domain)+'</b> 學校帳號登入後才能繼續。');
+  if (opts.enterHomeAfter){
+    try { sessionStorage.setItem(ENTER_HOME_KEY, '1'); } catch (e) {}
+  }
+  if (opts.promptSignIn !== false){
+    SupabaseAuth.signInWithGoogle();
+  }
+  return false;
+}
 function showSsoNotice(html, sticky){
   const el = $('#sso-notice');
   el.innerHTML = html;
@@ -3034,13 +3054,25 @@ function initSupabaseAuth(){
         }).catch(function(){});
       }
       refreshCloudBanner();
+      var _enterHome = false;
+      try { _enterHome = sessionStorage.getItem(ENTER_HOME_KEY) === '1'; if (_enterHome) sessionStorage.removeItem(ENTER_HOME_KEY); } catch (e) {}
+      if (_enterHome && currentScreen === 'title'){
+        startBGMDeferred();
+        showScreen('home');
+      }
     } else {
       authBtn.classList.remove('logged-in');
       authBtn.innerHTML = I.user;
       authBtn.title = '登入 ('+SupabaseAuth.allowedDomain+')';
       try { sessionStorage.removeItem(SKIP_CLOUD_KEY); } catch (e) {}
+      try { sessionStorage.removeItem(ENTER_HOME_KEY); } catch (e) {}
       clearCloudBannerCache();
       clearCloudBanner();
+      /* Only bounce + notice on real mid-session logout (not INITIAL_SESSION null on title) */
+      if (currentScreen !== 'title'){
+        showScreen('title');
+        showSsoNotice('<b>已登出 Signed out</b><br>請以學校帳號 <b>'+esc(SupabaseAuth.allowedDomain||'@lstyoungkhl.edu.hk')+'</b> 重新登入後繼續。');
+      }
     }
   });
 }
@@ -3048,21 +3080,28 @@ function initSupabaseAuth(){
 /* ============================== GLOBAL EVENTS ============================== */
 function bindGlobal(){
   bindConfirmModal();
-  $('#btn-start').onclick = () => { startBGMDeferred(); playSfx('start_run', .42); showScreen('home'); };
+  $('#btn-start').onclick = () => {
+    startBGMDeferred();
+    playSfx('start_run', .42);
+    if (!requireSchoolLogin({ enterHomeAfter: true })) return;
+    showScreen('home');
+  };
   $('#home-btn').onclick = () => {
     const btn = $('#home-btn');
     btn.classList.add('home-btn-flash');
     setTimeout(() => btn.classList.remove('home-btn-flash'), 250);
     playSound('click');
+    /* From home → title is allowed (logged-in users); other targets need school login */
+    if (currentScreen !== 'home' && !requireSchoolLogin()) return;
     try { goHome('home'); } catch(e) { showError('HOME:'+e.message); try { showScreen('home'); } catch(e2){} }
   };
   $('#music-mute').onclick = toggleMute;
   $('#music-next').onclick = nextTrack;
-  const _ma = $('#menu-adventure'); if(_ma) _ma.onclick = () => { playSfx('adventure', .42); openDomainSelect(); };
-  const _mr = $('#menu-run'); if(_mr) _mr.onclick = () => { playSfx('ball_run_start', .42); openBallRun(); };
-  const _md = $('#menu-dex'); if(_md) _md.onclick = () => { playSound('open'); showScreen('dex'); };
-  const _mn = $('#menu-notes'); if(_mn) _mn.onclick = () => { playSound('open'); showScreen('notes'); };
-  const _mrec = $('#menu-records'); if(_mrec) _mrec.onclick = () => { playSound('open'); showScreen('records'); };
+  const _ma = $('#menu-adventure'); if(_ma) _ma.onclick = () => { if (!requireSchoolLogin()) return; playSfx('adventure', .42); openDomainSelect(); };
+  const _mr = $('#menu-run'); if(_mr) _mr.onclick = () => { if (!requireSchoolLogin()) return; playSfx('ball_run_start', .42); openBallRun(); };
+  const _md = $('#menu-dex'); if(_md) _md.onclick = () => { if (!requireSchoolLogin()) return; playSound('open'); showScreen('dex'); };
+  const _mn = $('#menu-notes'); if(_mn) _mn.onclick = () => { if (!requireSchoolLogin()) return; playSound('open'); showScreen('notes'); };
+  const _mrec = $('#menu-records'); if(_mrec) _mrec.onclick = () => { if (!requireSchoolLogin()) return; playSound('open'); showScreen('records'); };
   ['menu-adventure','menu-run','menu-dex','menu-notes','menu-records'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -3071,21 +3110,21 @@ function bindGlobal(){
   });
   // dashboard摘要卡（新）
   const _da = $('#dash-adv'); if(_da){
-    _da.addEventListener('click', ()=>{ playSfx('adventure', .42); openDomainSelect(); });
+    _da.addEventListener('click', ()=>{ if (!requireSchoolLogin()) return; playSfx('adventure', .42); openDomainSelect(); });
     _da.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); _da.click(); }});
     _da.addEventListener('mouseenter', ()=>playSound('hover'));
-    const _dac = $('#dash-adv-cta'); if(_dac) _dac.addEventListener('click', e=>{ e.stopPropagation(); playSfx('adventure', .42); openDomainSelect(); });
+    const _dac = $('#dash-adv-cta'); if(_dac) _dac.addEventListener('click', e=>{ e.stopPropagation(); if (!requireSchoolLogin()) return; playSfx('adventure', .42); openDomainSelect(); });
   }
   const _dr = $('#dash-run'); if(_dr){
-    _dr.addEventListener('click', ()=>{ playSfx('ball_run_start', .42); openBallRun(); });
+    _dr.addEventListener('click', ()=>{ if (!requireSchoolLogin()) return; playSfx('ball_run_start', .42); openBallRun(); });
     _dr.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); _dr.click(); }});
     _dr.addEventListener('mouseenter', ()=>playSound('hover'));
-    const _drc = $('#dash-run-cta'); if(_drc) _drc.addEventListener('click', e=>{ e.stopPropagation(); playSfx('ball_run_start', .42); openBallRun(); });
+    const _drc = $('#dash-run-cta'); if(_drc) _drc.addEventListener('click', e=>{ e.stopPropagation(); if (!requireSchoolLogin()) return; playSfx('ball_run_start', .42); openBallRun(); });
   }
   [['dash-mini-dex','dex'],['dash-mini-notes','notes'],['dash-mini-records','records']].forEach(([id, scr])=>{
     const el = document.getElementById(id);
     if(!el) return;
-    el.addEventListener('click', ()=>{ playSound('open'); showScreen(scr); });
+    el.addEventListener('click', ()=>{ if (!requireSchoolLogin()) return; playSound('open'); showScreen(scr); });
     el.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); }});
     el.addEventListener('mouseenter', ()=>playSound('hover'));
   });
@@ -3094,6 +3133,7 @@ function bindGlobal(){
     btn.addEventListener('click',()=>{
       const tab = btn.dataset.tab;
       if (currentScreen==='battle' || currentScreen==='race') return;
+      if (!requireSchoolLogin()) return;
       playSound('click');
       if(navigator.vibrate) try{navigator.vibrate(8)}catch(e){}
       if(tab==='home') showScreen('home');
@@ -3150,6 +3190,7 @@ function bindGlobal(){
       if (!(ae2 && (ae2.tagName==='INPUT'||ae2.tagName==='TEXTAREA'))){
         const tabKeys = { '1':'home','2':'adventure','3':'run','4':'dex','5':'records' };
         if (tabKeys[e.key]){
+          if (!requireSchoolLogin()) return;
           const t = tabKeys[e.key];
           if(t==='home') showScreen('home');
           else if(t==='adventure') openDomainSelect();

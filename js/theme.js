@@ -8,8 +8,8 @@ window.PBA_THEME = {
     "taglineZh": "以物理知識，擊破科學家替身使者。",
     "taglineDesc": "在限時對決、競速與複習任務中，練熟九大物理領域。",
     "evidenceLine": "9 大領域｜30 位科學家替身｜戰鬥、競速與重點筆記",
-    "startBtn": "開始第一場物理對決",
-    "startBtnSub": "",
+    "startBtn": "登入開始物理對決",
+    "startBtnSub": "僅限學校帳號 @lstyoungkhl.edu.hk 登入",
     "windowTitle": "Physics Bizarre Adventure"
   },
   "supabase": {
