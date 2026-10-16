@@ -98,8 +98,8 @@ img{user-select:none;-webkit-user-drag:none}
 /* ================= TITLE SCREEN ================= */
 #screen-title{display:none;position:fixed;inset:0;z-index:30;overflow:hidden}
 #screen-title.active{display:flex;align-items:center;justify-content:center;text-align:center}
-.title-bg{position:absolute;inset:0;background:url('../img/backgrounds/large/background_front.webp') center/cover no-repeat;filter:brightness(1)}
-.title-bg-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(26,26,36,.42) 0%,rgba(26,26,36,.68) 55%,rgba(26,26,36,.84) 100%),linear-gradient(rgba(26,26,36,.22),rgba(26,26,36,.36))}
+.title-bg{position:absolute;inset:0;background:url('../img/backgrounds/large/background_front.webp') center/cover no-repeat;filter:brightness(.62) saturate(.75) blur(1.5px);transform:scale(1.03)}
+.title-bg-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(26,26,36,.62) 0%,rgba(26,26,36,.76) 55%,rgba(26,26,36,.88) 100%),linear-gradient(rgba(26,26,36,.28),rgba(26,26,36,.40))}
 .title-content{position:relative;z-index:2;padding:2rem;max-width:860px}
 .title-star{width:74px;height:74px;margin:0 auto 1rem;animation:starPulse 2.4s ease-in-out infinite}
 .title-star svg{width:100%;height:100%;fill:var(--gold-light);filter:drop-shadow(0 0 8px rgba(240,208,96,.35))}
