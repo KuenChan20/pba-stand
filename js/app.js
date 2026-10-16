@@ -163,10 +163,7 @@ function titleSaveFromCloud(summary){
   var defeated = {};
   var ids = summary.scientistIds || [];
   for (var i = 0; i < ids.length; i++) defeated[ids[i]] = { cleared: true };
-  var achv = [];
-  if (summary.victories > 0) achv.push('first_win');
-  if (summary.sRanks > 0) achv.push('first_s');
-  return { defeated: defeated, achv: achv, level: summary.level, bestCombo: summary.bestCombo };
+  return { defeated: defeated, achv: achievementsFromCloud(summary), level: summary.level, bestCombo: summary.bestCombo };
 }
 function showingCloudBanner(){
   return !!(cloudView && window.SupabaseAuth && SupabaseAuth.user && !cloudHydrateSkipped());
@@ -329,6 +326,56 @@ function playerTitle(src){
 /* ============================== ACHIEVEMENTS ============================== */
 const ACHV = T.achievements || [];
 let toastQueue = [], toastBusy = false;
+/* 純顯示：由雲端橫幅摘要推成就，不寫入 pba_save_v2。空摘要 → 全鎖。 */
+function achievementsFromCloud(summary){
+  var out = [];
+  if (!summary || typeof summary !== 'object') return out;
+  var have = {};
+  function add(id){
+    if (!id || have[id]) return;
+    if (!ACHV.some(function (a) { return a.id === id; })) return;
+    have[id] = 1;
+    out.push(id);
+  }
+  var ids = Array.isArray(summary.scientistIds) ? summary.scientistIds : [];
+  var idSet = {};
+  for (var i = 0; i < ids.length; i++) idSet[ids[i]] = 1;
+  var dex = ids.length;
+  if ((summary.victories || 0) >= 1) add('first_win');
+  if ((summary.sRanks || 0) >= 1) add('first_s');
+  if ((summary.bestCombo || 0) >= 5) add('combo5');
+  if (dex >= 15) add('half_dex');
+  if (scientists.length > 0 && dex >= scientists.length) add('full_dex');
+  var advIds = [];
+  var advCleared = 0;
+  for (var zi = 0; zi < ZONES.length; zi++) {
+    var zid = ZONES[zi].id;
+    var list = scientistsInZone(zid);
+    var cleared = list.length > 0 && list.every(function (s) { return !!idSet[s.id]; });
+    if (cleared) add('clear_' + zid);
+    if (String(zid).charAt(0) === 'E') {
+      advIds.push(zid);
+      if (cleared) advCleared++;
+    }
+  }
+  if (advIds.length && advCleared === advIds.length) add('clear_adv');
+  if ((summary.level || 0) >= 5) add('level_5');
+  if ((summary.level || 0) >= 10) add('level_10');
+  if ((summary.runRaces || 0) >= 1) {
+    add('run_first');
+    /* results 沒有衝線旗標；有上傳的競速列即視同 run_clear（含時間到） */
+    add('run_clear');
+  }
+  if ((summary.runWins || 0) >= 1) add('run_win');
+  if (summary.runBestRank != null && summary.runBestRank <= 3) add('run_podium');
+  if ((summary.runBestCombo || 0) >= 10) add('run_combo10');
+  /* run_spin / run_perfect 不在 results，雲端檢視維持鎖定 */
+  return out;
+}
+function displayedAchvIds(){
+  if (showingCloudBanner()) return achievementsFromCloud(cloudView);
+  return save.achv || [];
+}
 function unlockAchv(id){
   if (save.achv.includes(id)) return;
   save.achv.push(id); persist();
@@ -1057,8 +1104,9 @@ function renderHome(){
   if (_md) _md.textContent = _isNew ? '擊破第一位對手，即可解鎖圖鑑' : _dc + ' / ' + scientists.length + ' COLLECTED';
   const _mn = $('#menu-notes-desc');
   if (_mn) _mn.textContent = '戰前要點整理 · 隨時可讀';
+  const achvShown = displayedAchvIds();
   const _mr = $('#menu-records-desc');
-  if (_mr) _mr.textContent = save.achv.length + ' / ' + ACHV.length + ' ACHIEVEMENTS';
+  if (_mr) _mr.textContent = achvShown.length + ' / ' + ACHV.length + ' ACHIEVEMENTS';
   const runDesc = $('#menu-run-desc');
   if (runDesc){
     runDesc.textContent = (!m.runRaces) ? '挑選第一條賽道 — 尚未完成任何競速' : 'RACES: '+m.runRaces+' · BEST: '+(m.runBestRank ? '#'+m.runBestRank : '—')+' · WINs: '+m.runWins;
@@ -1088,7 +1136,7 @@ function renderHome(){
   const dexNum = $('#dash-dex-num');
   if (dexNum) dexNum.textContent = _dc + ' / ' + scientists.length;
   const recNum = $('#dash-records-num');
-  if (recNum) recNum.textContent = save.achv.length + ' / ' + ACHV.length;
+  if (recNum) recNum.textContent = achvShown.length + ' / ' + ACHV.length;
 }
 
 /* ============================== MAP ============================== */
@@ -2927,8 +2975,9 @@ function renderRecords(){
     [m.bestCombo,'最高連打 COMBO'], [m.sRank,'S 評價 S RANKS'], [m.dexNum+'/'+scientists.length,'圖鑑 DEX'],
     [m.runRaces,'競速 RACES'], [m.runWins,'奪冠 WINS'], [m.runBestRank?'#'+m.runBestRank:'—','最佳名次 BEST'], [m.runBestCombo,'競速連打 COMBO'],
   ].map(x => '<div class="rs-item"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+  const achvShown = displayedAchvIds();
   $('#achv-grid').innerHTML = (lastPersistFailed ? '<div class="lb-me off" style="margin-bottom:1rem">⚠ 本機儲存異常 — 切換頁面後戰績可能遺失。請確認瀏覽器未使用私密模式。</div>' : '') + ACHV.map(a => {
-    const un = save.achv.includes(a.id);
+    const un = achvShown.indexOf(a.id) >= 0;
     return '<div class="achv-card '+(un?'unlocked':'locked')+'"><div class="achv-icon">'+I[a.icon]+'</div>'+
       '<div><div class="achv-name">'+a.name+' ‧ '+a.zh+'</div><div class="achv-desc">'+a.desc+'</div></div></div>';
   }).join('');

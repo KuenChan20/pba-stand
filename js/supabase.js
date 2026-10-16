@@ -25,6 +25,7 @@
 
   /* ==================== SupabaseAuth ==================== */
   var _user = null, _ready = false, _isBlocked = false, _listeners = [], _nicknameCache = {};
+  var _nameRepair = {}, _nickGen = 0;
 
   var NAME_MAX = 48;
   /* Google 傳來的顯示名稱(如 6D 16 LIU TSZ CHUNG MATTHEW 廖梓聰)→ 自訂欄位 → email 前綴 */
@@ -36,15 +37,115 @@
     var email = u.email || '';
     return email ? email.split('@')[0] : '';
   }
-  /* 舊客戶端 trim 後切 12 或 20 字。切點若落在空格，存檔再 trim 會少一字，仍視為那一次自動截斷並還原全名（上限 48）。其他自訂暱稱保留。 */
+  /* 存檔若是 Google 全名的較短前綴（含舊客戶端 trim 後切 12 或 20 字，切在空格會少一字），還原全名（上限 48）。不是前綴的自訂暱稱保留。 */
   function _preferDisplayName(stored, u) {
     var google = _googleName(u);
     var s = String(stored || '').trim().slice(0, NAME_MAX);
     if (!s) return google;
     if (!google || s === google) return s;
-    if (google.indexOf(s) === 0 && google.length > s.length &&
-        (google.slice(0, 20).trim() === s || google.slice(0, 12).trim() === s)) return google;
+    if (google.indexOf(s) === 0 && s.length < google.length) return google;
     return s;
+  }
+  /* 空、比 Google 全名短、或為其截斷前綴 → 要改成這次登入採用的名稱。 */
+  function _nickNeedsRepair(nick, full) {
+    var t = nick == null ? '' : String(nick).trim();
+    if (!full) return !t;
+    if (t === full) return false;
+    if (!t) return true;
+    if (t.length < full.length) return true;
+    if (full.indexOf(t) === 0 && t.length < full.length) return true;
+    return false;
+  }
+  function _cachedName(u) {
+    return (u && _nicknameCache[u.id]) || _googleName(u);
+  }
+  function _updateNicknameChunks(uid, ids, resolved) {
+    var i = 0;
+    function next() {
+      if (i >= ids.length) return Promise.resolve();
+      var chunk = ids.slice(i, i + 80);
+      i += chunk.length;
+      return sb.from('results').update({ nickname: resolved }).eq('user_id', uid).in('id', chunk).select('id')
+        .then(function (res) {
+          if (res.error) {
+            console.warn('Supabase nickname backfill update failed:', res.error);
+            return;
+          }
+          var n = (res.data && res.data.length) || 0;
+          if (n < chunk.length) {
+            console.warn('Supabase nickname backfill updated ' + n + ' of ' + chunk.length + ' rows');
+            if (n === 0) return;
+          }
+          return next();
+        })
+        .catch(function (e) { console.warn('Supabase nickname backfill update failed:', e); });
+    }
+    return next();
+  }
+  function _backfillResultNicknames(uid, full, resolved) {
+    if (!uid || !resolved) return Promise.resolve();
+    return sb.from('results').select('id,nickname').eq('user_id', uid)
+      .order('created_at', { ascending: false }).limit(5000)
+      .then(function (res) {
+        if (res.error) {
+          console.warn('Supabase nickname backfill read failed:', res.error);
+          return;
+        }
+        var ids = [];
+        var rows = res.data || [];
+        for (var i = 0; i < rows.length; i++) {
+          var nick = rows[i] && rows[i].nickname;
+          if (_nickNeedsRepair(nick, full) && String(nick == null ? '' : nick).trim() !== resolved && rows[i].id != null)
+            ids.push(rows[i].id);
+        }
+        if (!ids.length) return;
+        return _updateNicknameChunks(uid, ids, resolved);
+      })
+      .catch(function (e) { console.warn('Supabase nickname backfill failed:', e); });
+  }
+  /* 登入後把截斷的 profile 還原並寫回；results 舊列盡力更新。不阻擋登入。 */
+  function _ensureLoginName(u) {
+    if (!u || !u.id) return Promise.resolve('');
+    if (_nameRepair[u.id]) return _nameRepair[u.id];
+    var genAtStart = _nickGen;
+    var full = _googleName(u);
+    var job = sb.from('user_profiles').select('display_name').eq('user_id', u.id).maybeSingle()
+      .then(function (res) {
+        if (genAtStart !== _nickGen) return _cachedName(u);
+        if (res.error) {
+          console.warn('Supabase profile name read failed:', res.error);
+          if (_user && _user.id === u.id && !_nicknameCache[u.id]) _nicknameCache[u.id] = full;
+          return _cachedName(u);
+        }
+        var stored = res.data ? res.data.display_name : '';
+        var resolved = _preferDisplayName(stored, u) || full;
+        if (_user && _user.id === u.id) _nicknameCache[u.id] = resolved;
+        var profileP = Promise.resolve();
+        if (resolved && String(stored || '').trim() !== resolved) {
+          profileP = sb.from('user_profiles').upsert(
+            { user_id: u.id, display_name: resolved },
+            { onConflict: 'user_id' }
+          ).then(function (up) {
+            if (up.error) console.warn('Supabase profile name upsert failed:', up.error);
+          }).catch(function (e) { console.warn('Supabase profile name upsert failed:', e); });
+        }
+        return Promise.all([profileP, _backfillResultNicknames(u.id, full, resolved)]).then(function () {
+          return (_user && _user.id === u.id) ? _cachedName(u) : resolved;
+        });
+      })
+      .catch(function (e) {
+        console.warn('Supabase name repair failed:', e);
+        delete _nameRepair[u.id];
+        if (_user && _user.id === u.id && !_nicknameCache[u.id]) _nicknameCache[u.id] = full;
+        return _cachedName(u);
+      });
+    _nameRepair[u.id] = job;
+    return job;
+  }
+  function _nameForInsert(u) {
+    var pending = u && _nameRepair[u.id];
+    if (pending) return pending.then(function () { return _cachedName(u); }, function () { return _cachedName(u); });
+    return Promise.resolve(_cachedName(u));
   }
 
   /* debug 日誌僅在網址帶 ?debug=1 時輸出,且永不記錄 token/session/email */
@@ -75,6 +176,7 @@
     if (u && !_checkDomain(u)) return;
     _user = u;
     _ready = true;
+    if (u) _ensureLoginName(u);
     _emit(u);
   });
 
@@ -86,7 +188,7 @@
     if (u && !_checkDomain(u)) { _ready = true; return; }
     _user = u;
     _ready = true;
-    if (u) _emit(u);
+    if (u) { _ensureLoginName(u); _emit(u); }
   }).catch(function (e) { _log('getSession error', e); _ready = true; });
 
   window.SupabaseAuth = {
@@ -116,6 +218,9 @@
 
     signOut: function () {
       _user = null;
+      _nicknameCache = {};
+      _nameRepair = {};
+      _nickGen++;
       sb.auth.signOut().catch(function () {});
     },
 
@@ -181,20 +286,21 @@
       var u = _user;
       if (!u) return;
       var email = u.email || '';
-      var nickname = _nicknameCache[u.id] || _googleName(u);
-      sb.from('results').insert({
-        user_id: u.id,
-        email: email,
-        nickname: nickname,
-        scientist_id: String(scientistId || ''),
-        zone: Number(zone) || 0,
-        score: Number(score) || 0,
-        total: Number(total) || 0,
-        rank: String(rank || 'C'),
-        max_combo: Number(maxCombo) || 0,
-        level: Number(level) || 1,
+      _nameForInsert(u).then(function (nickname) {
+        return sb.from('results').insert({
+          user_id: u.id,
+          email: email,
+          nickname: nickname,
+          scientist_id: String(scientistId || ''),
+          zone: Number(zone) || 0,
+          score: Number(score) || 0,
+          total: Number(total) || 0,
+          rank: String(rank || 'C'),
+          max_combo: Number(maxCombo) || 0,
+          level: Number(level) || 1,
+        });
       }).then(function (res) {
-        if (res.error) console.warn('Supabase insert error:', res.error);
+        if (res && res.error) console.warn('Supabase insert error:', res.error);
       }).catch(function (e) {
         console.warn('Supabase insert failed:', e);
       });
@@ -204,20 +310,21 @@
       var u = _user;
       if (!u) return;
       var email = u.email || '';
-      var nickname = _nicknameCache[u.id] || _googleName(u);
-      sb.from('results').insert({
-        user_id: u.id,
-        email: email,
-        nickname: nickname,
-        scientist_id: 'RUN',
-        zone: 0,
-        score: Number(score) || 0,
-        total: Number(total) || 0,
-        rank: String(rank || ''),
-        max_combo: Number(maxCombo) || 0,
-        level: Number(level) || 1,
+      _nameForInsert(u).then(function (nickname) {
+        return sb.from('results').insert({
+          user_id: u.id,
+          email: email,
+          nickname: nickname,
+          scientist_id: 'RUN',
+          zone: 0,
+          score: Number(score) || 0,
+          total: Number(total) || 0,
+          rank: String(rank || ''),
+          max_combo: Number(maxCombo) || 0,
+          level: Number(level) || 1,
+        });
       }).then(function (res) {
-        if (res.error) console.warn('Supabase insert error:', res.error);
+        if (res && res.error) console.warn('Supabase insert error:', res.error);
       }).catch(function (e) {
         console.warn('Supabase insert failed:', e);
       });
@@ -283,18 +390,9 @@
       var u = _user;
       if (!u) return Promise.resolve('');
       var uid = u.id;
+      if (_nameRepair[uid]) return _nameRepair[uid].then(function () { return _cachedName(u); });
       if (_nicknameCache[uid]) return Promise.resolve(_nicknameCache[uid]);
-      return sb.from('user_profiles').select('display_name').eq('user_id', uid).maybeSingle()
-        .then(function (res) {
-          var name = _preferDisplayName(res.data && res.data.display_name, u);
-          _nicknameCache[uid] = name;
-          _log('getNickname', name);
-          return name;
-        }).catch(function () {
-          var fallback = _preferDisplayName('', u);
-          _nicknameCache[uid] = fallback;
-          return fallback;
-        });
+      return _ensureLoginName(u);
     },
 
     saveNickname: function (name) {
@@ -302,6 +400,7 @@
       if (!u) return;
       var v = String(name || '').trim().slice(0, NAME_MAX);
       if (!v) return;
+      _nickGen++;
       _nicknameCache[u.id] = v;
       _log('saveNickname', v);
       sb.from('user_profiles').upsert({ user_id: u.id, display_name: v }, { onConflict: 'user_id' })
