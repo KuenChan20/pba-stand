@@ -412,9 +412,10 @@ Both paths run in parallel if both tokens exist. Usually only Supabase path runs
 sb.rpc('pba_leaderboard', { p_limit })          sb.rpc('pba_leaderboard_run', { p_limit })
     │  (security definer, authenticated school account only; anon → permission denied)
     ├─ Group results by lower(email) (RUN rows excluded / RUN rows only)
-    ├─ Nickname = newest non‑empty results.nickname
-    │    Client writes up to 48 chars (v6.21). The deployed RPC still
-    │    `left(..., 20)` (appendix A.6 / A.7); that SQL was not changed.
+    ├─ Nickname = newest non‑empty results.nickname (no left(20) on the live
+    │    function; blank nickname falls back to user_profiles.display_name).
+    │    Client writes up to 48 chars. Appendix A.6 / A.7 still show the older
+    │    left(..., 20) SQL; that text was not re-applied by v6.22.
     ├─ Quiz sort: score DESC → S count DESC → battles ASC
     ├─ Run sort:  wins DESC → score DESC → best rank ASC → battles ASC
     ├─ Return top N (in_top) + caller's own row (is_me) — columns:
@@ -449,17 +450,24 @@ else                        → GasSync.leaderboard(50)
 
 **Storage**: `public.user_profiles.display_name` (Supabase table)
 **Memory cache**: `_nicknameCache{user_id}` (in‑memory, lost on page refresh)
-**Default** (v6.21): Google `user_metadata.full_name → name → email prefix`, **48** chars max (was 20, before that 12). Auth button, leaderboard placeholder, `#nick-input` (`maxlength=48`), and new `results` rows all use it. If `user_profiles.display_name` equals the old 12- or 20-character slice of that Google name (a cut that landed on a space still matches after trim), the client shows and caches the longer name. Other custom nicknames stay. Already-stored rows are not backfilled; the next quiz/run insert writes the longer `results.nickname`. The leaderboard RPC still returns `left(nickname, 20)` until a future SQL change — `renderLeaderboard()` substitutes `getNickname()` on the signed-in row only. `.lb-table td` wraps (`overflow-wrap` / `white-space: normal`).
+**Default** (v6.22): Google `user_metadata.full_name → name → display_name → email prefix`, **48** chars max. Auth button, leaderboard placeholder, `#nick-input` (`maxlength=48`), and new `results` rows all use the resolved name. On a successful school login, `_ensureLoginName()` (does not block the auth event):
+1. Resolve that Google name (`_googleName`, trim, max 48).
+2. If `user_profiles.display_name` is empty **or any strict prefix** of that Google name (the old 12- and 20-character slices, including a cut that landed on a space and was trimmed, are prefixes), replace it with the full Google name. A custom nickname that is **not** a prefix is kept.
+3. Upsert `user_profiles.display_name` to that resolved name when it differs from the stored value.
+4. Best-effort: load this user's `results` (newest 5000, `user_id = auth.uid()`) and update rows whose `nickname` is null/blank, shorter than the Google name, or a truncated prefix of it, setting `nickname` to the resolved name. Failures `console.warn` and do not block login. New quiz/run inserts wait for this repair when it is in flight, then write `_nicknameCache`.
 
-**Read 讀取** (`SupabaseAPI.getNickname()`, `supabase.js:123`):
-1. Check memory cache → return if found
-2. Query `user_profiles` via `maybeSingle()` → cache result
-3. On query failure → cache Google display name as fallback
+`.lb-table td` wraps. `renderLeaderboard()` still substitutes `getNickname()` on the signed-in quiz row. The live `pba_leaderboard` returns the newest non-empty `results.nickname` with **no** `left(20)` (it falls back to `user_profiles.display_name` only when that nickname is blank). As of v6.22 the `authenticated` role has **no UPDATE grant** and **no UPDATE policy** on `public.results` (SELECT + INSERT only), so step 4 warns and changes 0 rows until a future grant/policy. This PR does not add that SQL. Until then, the leaderboard name for other viewers stays the newest stored nickname; the next insert after login writes the resolved name, which becomes that newest nickname.
 
-**Write 寫入** (`SupabaseAPI.saveNickname(name)`, `supabase.js:141`):
-1. Trim to 48 chars max (was 20; `#nick-input maxlength=48`)
-2. Update memory cache immediately
-3. Upsert `user_profiles` (fire‑and‑forget)
+**Read 讀取** (`SupabaseAPI.getNickname()`):
+1. If a login repair is in flight, wait for it, then return the cache (so a nickname saved mid-repair is not overwritten by the stale read)
+2. Else return the memory cache
+3. Else start the repair above
+
+**Write 寫入** (`SupabaseAPI.saveNickname(name)`):
+1. Trim to 48 chars max (`#nick-input maxlength=48`)
+2. Bump a generation counter so an in-flight repair does not upsert the old name back
+3. Update memory cache immediately
+4. Upsert `user_profiles` (fire‑and‑forget)
 
 **Aggregation rule** (v6.2): leaderboard `select` includes `created_at`; per‑email nickname = newest row's nickname, so a fresh upload auto‑renames old `s2xxxxx` rows.
 
@@ -564,11 +572,29 @@ Engine files contain **zero hardcoded subject content**.
 
 **Contents 內容**: level, xp, wins, battles, defeated[], achievements[], bestCombo, totalCorrect, totalWrong, run stats, etc.
 
-**Cloud banner 雲端橫幅** (v6.21): 登入（`SupabaseAuth.onAuthChange`）後，`SupabaseAPI.myProgress()` 讀取該 `user_id` 的 `results`（最多 5000 列）。只要這次查詢有摘要（含「沒有戰績」的空摘要），`bannerModel()` 的首頁玩家橫幅與 Records 統計條就用雲端數字，**即使本機 `pba_save_v2` 已有進度**。查詢失敗（回傳 `null`）才沿用快取，沒有快取才退回本機。不覆寫存檔。未登入只用本機。登出清掉橫幅。重置存檔且仍登入時，這個分頁仍暫停雲端橫幅（`pba_skip_cloud_hydrate`），直到登出再登入。
+**Cloud banner 雲端橫幅** (v6.22): 登入（`SupabaseAuth.onAuthChange`）後，`SupabaseAPI.myProgress()` 讀取該 `user_id` 的 `results`（最多 5000 列）。只要這次查詢有摘要（含「沒有戰績」的空摘要），`bannerModel()` 的首頁玩家橫幅與 Records 統計條就用雲端數字，**即使本機 `pba_save_v2` 已有進度**。同一條件（`showingCloudBanner()`：已登入、`cloudView` 已套用、本分頁未跳過雲端）下，首頁成就計數（`#dash-records-num`、`#menu-records-desc`）與 Records 成就格改走 `achievementsFromCloud(cloudView)`，**不讀** `save.achv`，也**不把雲端成就寫回**本機存檔。空摘要 → 成就全鎖。查詢失敗（回傳 `null`）才沿用快取，沒有快取才退回本機（成就亦然）。未登入只用本機 `save.achv`。登出清掉橫幅。重置存檔且仍登入時，這個分頁仍暫停雲端橫幅（`pba_skip_cloud_hydrate`），直到登出再登入。對戰中的 `unlockAchv` 仍只寫本機並彈 toast。
 
-可還原的欄位：`level` = 最高 `level`；經驗條用原本的 XP 介面、數值為 0（雲端沒有 XP，不捏造，畫面上也不加說明）；玩家橫幅「擊破」與 Records 圖鑑 = 曾出現的非 RUN `scientist_id` 人數；S 評價 = `rank === 'S'` 的列數；最高連打 = 非 RUN 的最大 `max_combo`；稱號用這些科學家 id 估計。Records 勝場／總戰鬥 = 非 RUN 列數；命中率 ≈ `sum(score)/sum(total)`；競速 = `scientist_id === 'RUN'`（奪冠 `rank === '1'`，最佳名次取最小正整數）。介面文案與版面與本機存檔相同，不標「雲端」、不加還原說明。課題地圖、圖鑑頁、成就格、血量與升級曲線仍只用本機存檔。首頁領域卡的擊破進度條與下一目標也仍讀本機 `defeated`。
+可還原的欄位：`level` = 最高 `level`；經驗條用原本的 XP 介面、數值為 0（雲端沒有 XP，不捏造，畫面上也不加說明）；玩家橫幅「擊破」與 Records 圖鑑 = 曾出現的非 RUN `scientist_id` 人數；S 評價 = `rank === 'S'` 的列數；最高連打 = 非 RUN 的最大 `max_combo`；稱號用這些科學家 id 估計（`titleSave.achv` 與成就格同一份雲端清單）。Records 勝場／總戰鬥 = 非 RUN 列數；命中率 ≈ `sum(score)/sum(total)`；競速 = `scientist_id === 'RUN'`（奪冠 `rank === '1'`，最佳名次取最小正整數）。成就對照（只在 `theme.achievements` 有該 id 時點亮）：
 
-**Important**: 完整遊戲存檔仍只在瀏覽器。已登入時，首頁玩家橫幅與 Records 統計條跟雲端帳號。課題地圖、圖鑑頁、成就與 EXP 條仍只用本機（雲端沒有 XP，條維持 0）。清除瀏覽器資料會清掉本機存檔；已上傳的 `results` 還在。
+| id | 雲端條件 |
+|---|---|
+| `first_win` | `victories >= 1` |
+| `first_s` | `sRanks >= 1` |
+| `combo5` | `bestCombo >= 5` |
+| `half_dex` / `full_dex` | `scientistIds.length` ≥ 15 / ≥ 科學家人數 |
+| `clear_<zoneId>` | 該領域每位科學家的 id 都在 `scientistIds`（與 `zoneCleared` 同一想法；雲端把任何非 RUN 成績列當成已擊破，不含課題是否全部完成） |
+| `clear_adv` | 全部進階領域（id 以 `E` 開頭）都已如上清除 |
+| `level_5` / `level_10` | `level` ≥ 5 / ≥ 10 |
+| `run_first` | `runRaces >= 1` |
+| `run_win` | `runWins >= 1` |
+| `run_podium` | `runBestRank != null && runBestRank <= 3` |
+| `run_combo10` | `runBestCombo >= 10` |
+| `run_clear` | `runRaces >= 1`（`results` 沒有衝線旗標；時間到的賽事也算） |
+| `run_spin` / `run_perfect` | **不能**從現有列推出（沒有黃金回旋次數、沒有零失誤旗標）。雲端檢視維持鎖定。本機對戰仍可 `unlockAchv`。 |
+
+`clear_adv` 本機 `checkMilestones` 沒有解鎖點（領域迴圈只會解 `clear_<zoneId>`，而進階領域 id 是 `E1`…不是 `adv`）。雲端格在進階領域科學家都出現在 `scientistIds` 時仍會顯示已解鎖。介面文案與版面與本機存檔相同，不標「雲端」、不加還原說明。課題地圖、圖鑑頁、血量與升級曲線仍只用本機存檔。首頁領域卡的擊破進度條與下一目標也仍讀本機 `defeated`。
+
+**Important**: 完整遊戲存檔仍只在瀏覽器。已登入且雲端橫幅有效時，首頁玩家橫幅、Records 統計條、成就計數與成就格跟該帳號的 `results`。課題地圖、圖鑑頁與 EXP 條仍只用本機（雲端沒有 XP，條維持 0）。清除瀏覽器資料會清掉本機存檔；已上傳的 `results` 還在。
 
 ---
 
@@ -663,6 +689,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v6.19 | Oct 7 2026 | **題庫 v3（清概念 + 離線同步）**：43 課題 × **20 題 = 860**（原 645）。新增/改寫：換走課程外 Betz limit ×2（改 DSE 能源題）、去重 33 條（語意重複，非只字面）、修答案/用語錯（`-73 °C`、`2C-q30` 自相矛盾、`4C-q16/q20` 雙冠詞）、清弱干擾項（`colour…` 等）。計算題一律公式選項（同族錯誤：倒數、分子分母掉轉、漏平方、單位換算），無 `+/-` 冒充乘除。答案 A–D 每課題各 5；唯一最長選項＝正解 26%（無長度偏誤）。**離線題庫 `js/theme.js` 首次與雲端同步**：30 個 `characters[].questions` 重生成為 860 題（含 `qid`），`titles[].check` 函數保留；`docs/questions_v2.csv` 更新為 860 題。KaTeX 1398 片段零錯誤、headless 渲染 375/1280px 零溢出、抽 30 題計算題覆核全對。Bump `theme.js?v=18`。 |
 | v6.20 | Oct 15 2026 | **Title school-login full gate**: title CTA →「登入開始物理對決」+ subtitle「僅限學校帳號 @lstyoungkhl.edu.hk 登入」; `requireSchoolLogin` gates `#btn-start` and all navigation off title (home/adventure/ball run/dex/notes/records/tabs/keyboard); `showScreen` rejects non-title without school session; logout mid-session forces `title` + notice; OAuth return may enter home via `sessionStorage` flag. Theme injector applies `startBtn`/`startBtnSub`. Bump `theme.js?v=19`, `app.js?v=59`. |
 | v6.21 | Oct 16 2026 | **Login toast, cloud stats, names, brighter UI**: `requireSchoolLogin` no longer toasts when simply signed out (starts Google sign-in, or stays quiet if `promptSignIn === false`). Domain-denied copy stays on the `isBlocked` path only; mid-session logout says 「已登出…」. Logged-in `bannerModel()` (home banner + Records stat strip) prefers `myProgress` even when local save has progress; achievements grid stays local. Display/save name cap 20→48 (`supabase.js` `_googleName`/`saveNickname`, `app.js` auth button / nick editor). A stored 12- or 20-char prefix of the Google name unwraps for display and the next result insert. No SQL migration: `pba_leaderboard` / `pba_leaderboard_run` still `left(..., 20)`. `.lb-table td` wraps. Dark theme lifted (`--obsidian*`, `--text`, `--text-dim`, quiz panel/option contrast, softer purple/gold glows). Bump `style.css?v=52`, `supabase.js?v=15`, `app.js?v=61`. |
+| v6.22 | Oct 16 2026 | **Cloud achievements + own-name repair**: while `showingCloudBanner()`, the Records grid and home achievement counts (`#dash-records-num`, `#menu-records-desc`) use `achievementsFromCloud(summary)` instead of `save.achv`. Empty cloud locks every card. Not logged in keeps local `save.achv`. Nothing is written back into `pba_save_v2`. `run_spin` and `run_perfect` stay locked on the cloud view (not stored on `results`). `run_clear` follows `runRaces >= 1` because a finish-line flag is not stored. Login restores a profile `display_name` that is any strict prefix of the Google name (max 48), upserts `user_profiles`, and best-effort updates this user's blank / shorter / prefix `results.nickname` rows. `authenticated` currently has no UPDATE grant on `results`, so that update warns and does not change rows; new inserts still use the resolved cache. Bump `supabase.js?v=16`, `app.js?v=62`. |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 
