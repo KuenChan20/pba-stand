@@ -65,8 +65,9 @@
 │       ▼                                                │
 │  UI update: auth button shows nickname               │
 │  Pre‑load nickname from user_profiles                 │
-│  If local save is empty → hydrate home banner from   │
-│  this user's results (display only; save untouched)  │
+│  If logged in with a myProgress summary → home /     │
+│  Records bannerModel follows that account (display   │
+│  only; local save untouched). Logged out → local.    │
 └───────────────────────────────────────────────────────┘
 
 ┌─ BATTLE 戰鬥 ─────────────────────────────────────────┐
@@ -339,6 +340,7 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 - `initAuth()` → `initSupabaseAuth()` (bypasses GAS path entirely when Supabase is configured)
 - Popup OAuth via `sb.auth.signInWithOAuth(provider: 'google', redirectTo: window.location.origin)`
 - Domain whitelist: `@lstyoungkhl.edu.hk` — non‑matching accounts are blocked, signed out, UI shows 「Access denied」
+- `requireSchoolLogin()` (v6.21): if nobody is signed in, it does **not** toast. It calls `signInWithGoogle()` unless `opts.promptSignIn === false`, may set `pba_enter_home_after_login`, and returns false. The 「此帳號非本校域名…」 toast is only the `isBlocked` path (`Access denied`). A mid-session sign-out still returns to the title with 「已登出。請使用學校帳號（@lstyoungkhl.edu.hk）重新登入。」 and does not say 「非本校域名」.
 - Session restored on page load via `sb.auth.getSession()` (reads Supabase's stored session from browser)
 - Logout (v6.2): clicking the auth button while signed in opens a styled `#modal-confirm` (登出 LOGOUT) — sign-out only on confirm, matching the retreat/drop-out/reset confirm UX. Native `confirm()/alert()` no longer used anywhere.
 
@@ -410,7 +412,9 @@ Both paths run in parallel if both tokens exist. Usually only Supabase path runs
 sb.rpc('pba_leaderboard', { p_limit })          sb.rpc('pba_leaderboard_run', { p_limit })
     │  (security definer, authenticated school account only; anon → permission denied)
     ├─ Group results by lower(email) (RUN rows excluded / RUN rows only)
-    ├─ Nickname = newest non‑empty results.nickname (max 20 chars)
+    ├─ Nickname = newest non‑empty results.nickname
+    │    Client writes up to 48 chars (v6.21). The deployed RPC still
+    │    `left(..., 20)` (appendix A.6 / A.7); that SQL was not changed.
     ├─ Quiz sort: score DESC → S count DESC → battles ASC
     ├─ Run sort:  wins DESC → score DESC → best rank ASC → battles ASC
     ├─ Return top N (in_top) + caller's own row (is_me) — columns:
@@ -445,7 +449,7 @@ else                        → GasSync.leaderboard(50)
 
 **Storage**: `public.user_profiles.display_name` (Supabase table)
 **Memory cache**: `_nicknameCache{user_id}` (in‑memory, lost on page refresh)
-**Default** (v6.2): Google `user_metadata.full_name → name → email prefix`, 20 chars max (was 12). Auth button, leaderboard placeholder, and new `results` rows all use it. One‑shot backfill of old `s2xxxxx` rows was done via SQL joining `auth.users` metadata (see version history).
+**Default** (v6.21): Google `user_metadata.full_name → name → email prefix`, **48** chars max (was 20, before that 12). Auth button, leaderboard placeholder, `#nick-input` (`maxlength=48`), and new `results` rows all use it. If `user_profiles.display_name` equals the old 12- or 20-character slice of that Google name (a cut that landed on a space still matches after trim), the client shows and caches the longer name. Other custom nicknames stay. Already-stored rows are not backfilled; the next quiz/run insert writes the longer `results.nickname`. The leaderboard RPC still returns `left(nickname, 20)` until a future SQL change — `renderLeaderboard()` substitutes `getNickname()` on the signed-in row only. `.lb-table td` wraps (`overflow-wrap` / `white-space: normal`).
 
 **Read 讀取** (`SupabaseAPI.getNickname()`, `supabase.js:123`):
 1. Check memory cache → return if found
@@ -453,7 +457,7 @@ else                        → GasSync.leaderboard(50)
 3. On query failure → cache Google display name as fallback
 
 **Write 寫入** (`SupabaseAPI.saveNickname(name)`, `supabase.js:141`):
-1. Trim to 20 chars max (was 12; `#nick-input maxlength=20`)
+1. Trim to 48 chars max (was 20; `#nick-input maxlength=48`)
 2. Update memory cache immediately
 3. Upsert `user_profiles` (fire‑and‑forget)
 
@@ -549,7 +553,7 @@ Engine files contain **zero hardcoded subject content**.
 **Storage 存儲位置**:
 - `localStorage['pba_save_v2']` — primary（遊戲存檔；雲端橫幅**不會**寫入這支 key）
 - `sessionStorage['pba_save_sess_v2']` — secondary (survives tab crashes but not browser restart)
-- `localStorage['pba_cloud_banner_v1']` — 顯示快取（`{userId, summary}`），只在本機存檔沒有進度時用來先畫橫幅，登出即刪
+- `localStorage['pba_cloud_banner_v1']` — 顯示快取（`{userId, summary}`），登入後用來先畫該帳號的橫幅，登出即刪
 
 **Load 讀取** (`loadSave()`, `app.js`):
 - Reads both save stores, picks the one with higher `battles` count (more recent progress)
@@ -560,11 +564,11 @@ Engine files contain **zero hardcoded subject content**.
 
 **Contents 內容**: level, xp, wins, battles, defeated[], achievements[], bestCombo, totalCorrect, totalWrong, run stats, etc.
 
-**Cloud banner 雲端橫幅** (v6.8): 登入（`SupabaseAuth.onAuthChange`）後，若本機存檔沒有實際進度（等級 1、0 XP、0 場、沒有擊破、沒有競速），`SupabaseAPI.myProgress()` 讀取該 `user_id` 的 `results`（最多 5000 列）並彙總到首頁玩家橫幅與 Records 同一組數字。本機已有進度時**完全不採用**雲端數字，也不覆寫存檔。登出清掉橫幅，回到純本機。重置存檔且仍登入時，這個分頁會暫停還原，直到登出再登入。
+**Cloud banner 雲端橫幅** (v6.21): 登入（`SupabaseAuth.onAuthChange`）後，`SupabaseAPI.myProgress()` 讀取該 `user_id` 的 `results`（最多 5000 列）。只要這次查詢有摘要（含「沒有戰績」的空摘要），`bannerModel()` 的首頁玩家橫幅與 Records 統計條就用雲端數字，**即使本機 `pba_save_v2` 已有進度**。查詢失敗（回傳 `null`）才沿用快取，沒有快取才退回本機。不覆寫存檔。未登入只用本機。登出清掉橫幅。重置存檔且仍登入時，這個分頁仍暫停雲端橫幅（`pba_skip_cloud_hydrate`），直到登出再登入。
 
-可還原的欄位：`level` = 最高 `level`；經驗條用原本的 XP 介面、數值為 0（雲端沒有 XP，不捏造，畫面上也不加說明）；首頁「擊破」= 曾出現的非 RUN `scientist_id` 人數；S 評價 = `rank === 'S'` 的列數；最高連打 = 非 RUN 的最大 `max_combo`；稱號用這些科學家 id 估計。Records 勝場／總戰鬥 = 非 RUN 列數；命中率 ≈ `sum(score)/sum(total)`；競速 = `scientist_id === 'RUN'`（奪冠 `rank === '1'`，最佳名次取最小正整數）。介面文案與版面與本機存檔相同，不標「雲端」、不加還原說明。課題地圖、圖鑑頁、成就、血量與之後的升級曲線仍只用本機存檔。
+可還原的欄位：`level` = 最高 `level`；經驗條用原本的 XP 介面、數值為 0（雲端沒有 XP，不捏造，畫面上也不加說明）；玩家橫幅「擊破」與 Records 圖鑑 = 曾出現的非 RUN `scientist_id` 人數；S 評價 = `rank === 'S'` 的列數；最高連打 = 非 RUN 的最大 `max_combo`；稱號用這些科學家 id 估計。Records 勝場／總戰鬥 = 非 RUN 列數；命中率 ≈ `sum(score)/sum(total)`；競速 = `scientist_id === 'RUN'`（奪冠 `rank === '1'`，最佳名次取最小正整數）。介面文案與版面與本機存檔相同，不標「雲端」、不加還原說明。課題地圖、圖鑑頁、成就格、血量與升級曲線仍只用本機存檔。首頁領域卡的擊破進度條與下一目標也仍讀本機 `defeated`。
 
-**Important**: 完整遊戲存檔仍只在瀏覽器。換裝置登入後看得到雲端戰績摘要，但地圖進度與 EXP 不會跟著走。清除瀏覽器資料會清掉本機存檔；已上傳的 `results` 還在。
+**Important**: 完整遊戲存檔仍只在瀏覽器。已登入時，首頁玩家橫幅與 Records 統計條跟雲端帳號。課題地圖、圖鑑頁、成就與 EXP 條仍只用本機（雲端沒有 XP，條維持 0）。清除瀏覽器資料會清掉本機存檔；已上傳的 `results` 還在。
 
 ---
 
@@ -658,6 +662,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v6.18 | Oct 3 2026 | **私隱修正（Supabase lockdown）**：`results` / `question_attempts` / `user_profiles` 移除 `using(true)` 公開讀取 → 只讀自己 + 教師（`pba_is_teacher()`，名單改存 DB 表 `public.pba_teachers`；`theme.supabase.teachers` 只控 UI）；anon 撤銷表權限。排行榜改 security definer RPC `pba_leaderboard` / `pba_leaderboard_run`（只回暱稱 + 分數，**無 email**；老師**包括**在排行榜）。寫入加 `pba_identity_guard` trigger（強制 `user_id`/`email` = 登入者 + 學校域名）。`supabase.js` 兩個排行榜函數改 `sb.rpc()`，刪 `_maskEmail`；`app.js` 移除 `em` 遮罩 fallback（`_lbMask` 保留給教師後台）。SQL：`supabase/migration_v4_privacy.sql`（Part 0/A → 部署前端 → Part B/C；內附 rollback；內容見附錄）。Bump `supabase.js?v=13`、`app.js?v=58`。 |
 | v6.19 | Oct 7 2026 | **題庫 v3（清概念 + 離線同步）**：43 課題 × **20 題 = 860**（原 645）。新增/改寫：換走課程外 Betz limit ×2（改 DSE 能源題）、去重 33 條（語意重複，非只字面）、修答案/用語錯（`-73 °C`、`2C-q30` 自相矛盾、`4C-q16/q20` 雙冠詞）、清弱干擾項（`colour…` 等）。計算題一律公式選項（同族錯誤：倒數、分子分母掉轉、漏平方、單位換算），無 `+/-` 冒充乘除。答案 A–D 每課題各 5；唯一最長選項＝正解 26%（無長度偏誤）。**離線題庫 `js/theme.js` 首次與雲端同步**：30 個 `characters[].questions` 重生成為 860 題（含 `qid`），`titles[].check` 函數保留；`docs/questions_v2.csv` 更新為 860 題。KaTeX 1398 片段零錯誤、headless 渲染 375/1280px 零溢出、抽 30 題計算題覆核全對。Bump `theme.js?v=18`。 |
 | v6.20 | Oct 15 2026 | **Title school-login full gate**: title CTA →「登入開始物理對決」+ subtitle「僅限學校帳號 @lstyoungkhl.edu.hk 登入」; `requireSchoolLogin` gates `#btn-start` and all navigation off title (home/adventure/ball run/dex/notes/records/tabs/keyboard); `showScreen` rejects non-title without school session; logout mid-session forces `title` + notice; OAuth return may enter home via `sessionStorage` flag. Theme injector applies `startBtn`/`startBtnSub`. Bump `theme.js?v=19`, `app.js?v=59`. |
+| v6.21 | Oct 16 2026 | **Login toast, cloud stats, names, brighter UI**: `requireSchoolLogin` no longer toasts when simply signed out (starts Google sign-in, or stays quiet if `promptSignIn === false`). Domain-denied copy stays on the `isBlocked` path only; mid-session logout says 「已登出…」. Logged-in `bannerModel()` (home banner + Records stat strip) prefers `myProgress` even when local save has progress; achievements grid stays local. Display/save name cap 20→48 (`supabase.js` `_googleName`/`saveNickname`, `app.js` auth button / nick editor). A stored 12- or 20-char prefix of the Google name unwraps for display and the next result insert. No SQL migration: `pba_leaderboard` / `pba_leaderboard_run` still `left(..., 20)`. `.lb-table td` wraps. Dark theme lifted (`--obsidian*`, `--text`, `--text-dim`, quiz panel/option contrast, softer purple/gold glows). Bump `style.css?v=52`, `supabase.js?v=15`, `app.js?v=61`. |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 

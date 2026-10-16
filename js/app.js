@@ -128,26 +128,11 @@ function persist(){
   lastPersistFailed = !ok;
 }
 
-/* 雲端橫幅：只在本機沒有實際進度時顯示，絕不寫入 pba_save_v2 */
+/* 雲端橫幅：已登入且有 myProgress 摘要時，首頁／Records 的 bannerModel 跟該帳號；未登入才用本機。絕不寫入 pba_save_v2 */
 const CLOUD_BANNER_KEY = 'pba_cloud_banner_v1';
 const SKIP_CLOUD_KEY = 'pba_skip_cloud_hydrate';
 let cloudView = null;
 let cloudLoadGen = 0;
-function localHasProgress(s){
-  if (!s) return false;
-  if ((s.level || 1) > 1) return true;
-  if ((s.xp || 0) > 0) return true;
-  if ((s.battles || 0) > 0) return true;
-  if ((s.wins || 0) > 0) return true;
-  if ((s.bestCombo || 0) > 0) return true;
-  if ((s.totalCorrect || 0) > 0 || (s.totalWrong || 0) > 0) return true;
-  if (s.defeated && Object.keys(s.defeated).length > 0) return true;
-  if ((s.runRaces || 0) > 0 || (s.runWins || 0) > 0 || (s.runBestCombo || 0) > 0) return true;
-  if (s.runBestRank != null) return true;
-  if (s.runState) return true;
-  if (s.routeRanks && Object.keys(s.routeRanks).length > 0) return true;
-  return false;
-}
 function cloudHydrateSkipped(){
   try { return sessionStorage.getItem(SKIP_CLOUD_KEY) === '1'; } catch (e) { return false; }
 }
@@ -184,7 +169,7 @@ function titleSaveFromCloud(summary){
   return { defeated: defeated, achv: achv, level: summary.level, bestCombo: summary.bestCombo };
 }
 function showingCloudBanner(){
-  return !!(cloudView && cloudView.hasData && !cloudHydrateSkipped() && !localHasProgress(save));
+  return !!(cloudView && window.SupabaseAuth && SupabaseAuth.user && !cloudHydrateSkipped());
 }
 function bannerModel(){
   if (showingCloudBanner()) {
@@ -219,7 +204,6 @@ function readCloudBannerCache(userId){
   } catch (e) { return null; }
 }
 function writeCloudBannerCache(userId, summary){
-  if (localHasProgress(save)) return;
   try {
     localStorage.setItem(CLOUD_BANNER_KEY, JSON.stringify({ userId: userId, summary: summary }));
   } catch (e) {}
@@ -228,9 +212,12 @@ function clearCloudBannerCache(){
   try { localStorage.removeItem(CLOUD_BANNER_KEY); } catch (e) {}
 }
 function applyCloudBanner(summary){
-  if (cloudHydrateSkipped() || localHasProgress(save)) { cloudView = null; return false; }
+  if (cloudHydrateSkipped() || !(window.SupabaseAuth && SupabaseAuth.user)) {
+    cloudView = null;
+    return false;
+  }
   var norm = normalizeCloudSummary(summary);
-  if (!norm || !norm.hasData) { cloudView = null; return false; }
+  if (!norm) { cloudView = null; return false; }
   cloudView = norm;
   return true;
 }
@@ -248,28 +235,27 @@ function refreshCloudBanner(){
     if (!(window.SupabaseAuth && SupabaseAuth.user)) clearCloudBanner();
     return;
   }
-  if (cloudHydrateSkipped() || localHasProgress(save)) {
+  if (cloudHydrateSkipped()) {
     cloudView = null;
     paintProgressSurfaces();
     return;
   }
   var uid = SupabaseAuth.user.id;
   var cached = readCloudBannerCache(uid);
-  if (cached && cached.hasData) applyCloudBanner(cached);
+  if (cached) applyCloudBanner(cached);
   paintProgressSurfaces();
   var gen = ++cloudLoadGen;
   SupabaseAPI.myProgress().then(function (summary) {
     if (gen !== cloudLoadGen) return;
     if (!(SupabaseAuth.user && SupabaseAuth.user.id === uid)) return;
-    if (cloudHydrateSkipped() || localHasProgress(save)) {
+    if (cloudHydrateSkipped()) {
       cloudView = null;
       paintProgressSurfaces();
       return;
     }
     if (!summary) return;
     applyCloudBanner(summary);
-    if (summary.hasData) writeCloudBannerCache(uid, summary);
-    else clearCloudBannerCache();
+    writeCloudBannerCache(uid, summary);
     paintProgressSurfaces();
   }).catch(function () {});
 }
@@ -2752,7 +2738,7 @@ async function renderLeaderboard(){
   const su = (window.SupabaseAuth && SupabaseAuth.isConfigured && SupabaseAuth.user);
   const u = su ? su.email : null;
   var sbNick = '';
-  if (u && su){ var _md = su.user_metadata || {}; sbNick = String(_md.full_name || _md.name || '').trim().slice(0, 20) || u.split('@')[0]; }
+  if (u && su){ var _md = su.user_metadata || {}; sbNick = String(_md.full_name || _md.name || '').trim().slice(0, 48) || u.split('@')[0]; }
   if (su && window.SupabaseAPI) {
     try { sbNick = await SupabaseAPI.getNickname(); } catch (e) {}
   }
@@ -2805,7 +2791,7 @@ function bindLeaderboard(){
     const rawName = $('#nick-input').value;
     var v = '';
     if (window.SupabaseAuth && SupabaseAuth.isConfigured && SupabaseAuth.user && window.SupabaseAPI){
-      var sbName = String(rawName || '').trim().slice(0, 20);
+      var sbName = String(rawName || '').trim().slice(0, 48);
       if (sbName){ SupabaseAPI.saveNickname(sbName); v = sbName; }
     }
     if (v){ $('#nick-saved').textContent = '已儲存 ✓ 之後上傳的成績將使用「'+esc(v)+'」'; playSound('click'); }
@@ -2959,7 +2945,6 @@ function requireSchoolLogin(opts){
   opts = opts || {};
   if (!(window.SupabaseAuth && SupabaseAuth.isConfigured)) return true;
   if (SupabaseAuth.user) return true;
-  showSsoNotice('<b>此帳號非本校域名。請使用學校帳號（@lstyoungkhl.edu.hk）重新登入。</b><br>Login required');
   if (opts.enterHomeAfter){
     try { sessionStorage.setItem(ENTER_HOME_KEY, '1'); } catch (e) {}
   }
@@ -3043,7 +3028,7 @@ function initSupabaseAuth(){
       hideSsoNotice();
       authBtn.classList.add('logged-in');
       var _amd = user.user_metadata || {};
-      var _anm = String(_amd.full_name || _amd.name || '').trim().slice(0, 20) || user.email.split('@')[0];
+      var _anm = String(_amd.full_name || _amd.name || '').trim().slice(0, 48) || user.email.split('@')[0];
       authBtn.innerHTML = I.user + '<span style="font-size:.72rem">'+esc(_anm)+'</span>';
       authBtn.title = '登出 '+user.email;
       if (window.SupabaseAPI) {
@@ -3070,7 +3055,7 @@ function initSupabaseAuth(){
       /* Only bounce + notice on real mid-session logout (not INITIAL_SESSION null on title) */
       if (currentScreen !== 'title'){
         showScreen('title');
-        showSsoNotice('<b>此帳號非本校域名。請使用學校帳號（@lstyoungkhl.edu.hk）重新登入。</b><br>Signed out');
+        showSsoNotice('<b>已登出。請使用學校帳號（@lstyoungkhl.edu.hk）重新登入。</b><br>Signed out');
       }
     }
   });

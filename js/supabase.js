@@ -26,14 +26,25 @@
   /* ==================== SupabaseAuth ==================== */
   var _user = null, _ready = false, _isBlocked = false, _listeners = [], _nicknameCache = {};
 
-  /* Google 傳來的顯示名稱(如 CHAN TAT MAN 1A 01)→ 自訂欄位 → email 前綴 */
+  var NAME_MAX = 48;
+  /* Google 傳來的顯示名稱(如 6D 16 LIU TSZ CHUNG MATTHEW 廖梓聰)→ 自訂欄位 → email 前綴 */
   function _googleName(u) {
     if (!u) return '';
     var md = u.user_metadata || {};
     var n = md.full_name || md.name || md.display_name || '';
-    if (n) return String(n).trim().slice(0, 20);
+    if (n) return String(n).trim().slice(0, NAME_MAX);
     var email = u.email || '';
     return email ? email.split('@')[0] : '';
+  }
+  /* 舊客戶端 trim 後切 12 或 20 字。切點若落在空格，存檔再 trim 會少一字，仍視為那一次自動截斷並還原全名（上限 48）。其他自訂暱稱保留。 */
+  function _preferDisplayName(stored, u) {
+    var google = _googleName(u);
+    var s = String(stored || '').trim().slice(0, NAME_MAX);
+    if (!s) return google;
+    if (!google || s === google) return s;
+    if (google.indexOf(s) === 0 && google.length > s.length &&
+        (google.slice(0, 20).trim() === s || google.slice(0, 12).trim() === s)) return google;
+    return s;
   }
 
   /* debug 日誌僅在網址帶 ?debug=1 時輸出,且永不記錄 token/session/email */
@@ -275,12 +286,12 @@
       if (_nicknameCache[uid]) return Promise.resolve(_nicknameCache[uid]);
       return sb.from('user_profiles').select('display_name').eq('user_id', uid).maybeSingle()
         .then(function (res) {
-          var name = (res.data && res.data.display_name) || _googleName(u);
+          var name = _preferDisplayName(res.data && res.data.display_name, u);
           _nicknameCache[uid] = name;
           _log('getNickname', name);
           return name;
         }).catch(function () {
-          var fallback = _googleName(u);
+          var fallback = _preferDisplayName('', u);
           _nicknameCache[uid] = fallback;
           return fallback;
         });
@@ -289,7 +300,7 @@
     saveNickname: function (name) {
       var u = _user;
       if (!u) return;
-      var v = String(name || '').trim().slice(0, 20);
+      var v = String(name || '').trim().slice(0, NAME_MAX);
       if (!v) return;
       _nicknameCache[u.id] = v;
       _log('saveNickname', v);
