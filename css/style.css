@@ -155,7 +155,7 @@ img{user-select:none;-webkit-user-drag:none}
 
 .menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.3rem}
 .menu-card{position:relative;border-radius:14px;border:1px solid rgba(201,168,76,.18);background:linear-gradient(150deg,rgba(18,18,26,.88),rgba(13,13,22,.88));padding:1.7rem 1.6rem;cursor:pointer;overflow:hidden;transition:all .25s cubic-bezier(.25,.46,.45,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.menu-card::before{content:'';position:absolute;inset:0;background-size:cover;background-position:center;opacity:.10;z-index:0;pointer-events:none;border-radius:inherit;filter:saturate(.85)}
+.menu-card::before{content:'';position:absolute;inset:0;background-size:cover;background-position:center;opacity:.28;z-index:0;pointer-events:none;border-radius:inherit;filter:saturate(.85)}
 .menu-card>*{position:relative;z-index:1}
 #menu-adventure::before{background-image:url(../img/backgrounds/small/background_adventure.webp);background-position:center 35%}
 #menu-dex::before{background-image:url("../img/backgrounds/small/background_stand%20dex.webp")}
@@ -266,10 +266,10 @@ img{user-select:none;-webkit-user-drag:none}
 .quiz-progress .dot.wrong{background:var(--red);border-color:var(--red);box-shadow:0 0 7px var(--red)}
 .quiz-progress .dot.current{background:var(--gold);border-color:var(--gold);box-shadow:0 0 7px var(--gold);animation:dotPulse 1s ease infinite}
 @keyframes dotPulse{50%{transform:scale(1.25)}}
-.quiz-question{font-size:clamp(.98rem,2vw,1.18rem);line-height:1.7;text-align:center;margin-bottom:.9rem;min-height:2.4em;color:#fff8ec}
+.quiz-question{font-size:clamp(1.16rem,2.4vw,1.36rem);line-height:1.7;text-align:center;margin-bottom:.9rem;min-height:2.4em;color:#fff8ec}
 .q-topic{display:inline-block;font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:2px;color:#e4c6ff;border:1px solid rgba(196,150,255,.55);border-radius:4px;padding:.12rem .55rem;margin-bottom:.45rem;text-shadow:none}
 .quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
-.quiz-option{position:relative;padding:.7rem .9rem .7rem 2.6rem;border-radius:8px;border:1px solid rgba(232,204,130,.5);background:rgba(255,248,230,.09);color:var(--text);font-family:'Noto Serif TC',serif;font-size:.95rem;text-align:left;transition:all .18s;min-height:52px;line-height:1.55}
+.quiz-option{position:relative;padding:.7rem .9rem .7rem 2.6rem;border-radius:8px;border:1px solid rgba(232,204,130,.5);background:rgba(255,248,230,.09);color:var(--text);font-family:'Noto Serif TC',serif;font-size:1.12rem;text-align:left;transition:all .18s;min-height:54px;line-height:1.55}
 .quiz-option .opt-key{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);width:1.5rem;height:1.5rem;border:1px solid var(--gold-dark);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:.72rem;color:var(--gold);transition:all .18s}
 @media (hover:hover) and (pointer:fine){
   .quiz-option:hover:not(:disabled){background:rgba(201,168,76,.1);border-color:var(--gold);transform:translateY(-2px)}
@@ -774,9 +774,9 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
   .battle-round{padding-top:.4rem!important}
   .battle-console{width:min(96%,760px);padding:.85rem 1.1rem .95rem;margin-top:.3rem}
   .quiz-progress{margin-bottom:.55rem}
-  .quiz-question{font-size:1.02rem;margin-bottom:.65rem;min-height:2.3em}
+  .quiz-question{font-size:1.22rem;margin-bottom:.65rem;min-height:2.4em}
   .quiz-options{grid-template-columns:1fr 1fr!important;gap:.55rem}
-  .quiz-option{min-height:46px;font-size:.9rem;padding:.55rem .7rem .55rem 2.3rem}
+  .quiz-option{min-height:52px;font-size:1.08rem;padding:.6rem .75rem .6rem 2.4rem}
   .player-hud{padding:.55rem 1rem .8rem!important;flex-wrap:nowrap!important}
   .skill-bar{flex-wrap:nowrap!important}
   .img-expand-btn{display:flex!important}
@@ -787,7 +787,13 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
   .lane-rail{height:30px}
   .race-console{width:min(740px,94%);padding:.8rem 1.2rem .85rem;margin:.25rem auto .55rem}
   .run-retreat{margin:.05rem auto .8rem}
+  #run-question.quiz-question{font-size:1.26rem}
+  #run-options .quiz-option{font-size:1.16rem;min-height:54px}
 }
+/* Ball Run：題幹／選項再大少少（課堂距離較遠） */
+#run-question.quiz-question{font-size:clamp(1.22rem,2.6vw,1.4rem)}
+#run-options .quiz-option{font-size:1.16rem;min-height:56px}
+
 
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
@@ -857,7 +863,7 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
 /* ================= HOME DASHBOARD (摘要) ================= */
 .dash-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem;margin-bottom:1.2rem}
 .dash-card{position:relative;border-radius:14px;border:1px solid rgba(201,168,76,.18);overflow:hidden;min-height:190px;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s;background:var(--obsidian2)}
-.dash-card-bg{position:absolute;inset:0;opacity:.14;background-size:cover;background-position:center;filter:saturate(.9)}
+.dash-card-bg{position:absolute;inset:0;opacity:.30;background-size:cover;background-position:center;filter:saturate(.9)}
 .dash-adv .dash-card-bg{background-image:url("../img/backgrounds/small/background_adventure.webp");background-position:center 35%}
 .dash-run .dash-card-bg{background-image:url("../img/backgrounds/small/background_ball%20run.webp");background-position:center 20%}
 .dash-card-body{position:relative;z-index:1;padding:1.2rem 1.3rem}

@@ -429,12 +429,42 @@ function warmSfx(keys){
   });
 }
 const BATTLE_SFX = ['hit1','hit2','hit3','fail1','fail2','fail3','win','lose','retreat','d4c','kc','th','tw','btd','mih'];
+const BGM_VOL = 0.22;
+const BGM_DUCK_VOL = 0.05;
+let bgmDuckTimer = null;
+let bgmPendingSwitch = null; /* 特效播完後再切 BGM */
+function restoreBgmVolume(){
+  try{
+    const bgm = $('#bgm');
+    if (bgm && bgmPlaying) bgm.volume = BGM_VOL;
+  }catch(e){}
+}
+function flushPendingBgm(){
+  const fn = bgmPendingSwitch;
+  bgmPendingSwitch = null;
+  if (fn){ try{ fn(); }catch(e){} }
+}
+/* 特效播緊時壓低 BGM；播完還原，並執行排隊中的曲目切換 */
+function duckBgmForSfx(key){
+  const ms = Math.max(400, Math.round((SFX_DUR[key] || 1.2) * 1000) + 120);
+  try{
+    const bgm = $('#bgm');
+    if (bgm && bgmPlaying) bgm.volume = BGM_DUCK_VOL;
+  }catch(e){}
+  if (bgmDuckTimer) clearTimeout(bgmDuckTimer);
+  bgmDuckTimer = setTimeout(() => {
+    bgmDuckTimer = null;
+    restoreBgmVolume();
+    flushPendingBgm();
+  }, ms);
+}
 function playSfx(key, vol){
   try{
     const orig = SFX_POOL[key]; if (!orig) return;
     const a = orig;
     a.currentTime = 0;
     a.volume = Math.min(1, vol || 0.5);
+    duckBgmForSfx(key);
     const p = a.play();
     if (p) p.catch(() => {});
   }catch(e){}
@@ -461,6 +491,8 @@ const SFX_DUR = {
   tw: 7.08, th: 1.78, kc: 3.34, d4c: 6.24, btd: 3.74, mih: 8.66, golden_spin: 2.04,
   hit1: 0.97, hit2: 4.23, hit3: 5.62,
   fail1: 4.02, fail2: 3.11, fail3: 2.93,
+  ball_run_start: 1.70, win: 10.97, lose: 2.64, retreat: 4.57,
+  adventure: 2.25, start: 2.32,
 };
 function sfxMs(key, buf){ return ((SFX_DUR[key] || 0) * 1000) + (buf === undefined ? 400 : buf); }
 function gifFX(entry, side, box){
@@ -853,7 +885,7 @@ function armBGMRetry(){
 function startBGM(){
   cancelDeferredBGM();
   if (bgmPlaying) return;
-  const bgm = $('#bgm'); bgm.volume = 0.22;
+  const bgm = $('#bgm'); bgm.volume = BGM_VOL;
   /* 每次登入隨機選曲(避開上次播放的曲目) */
   let last = -1;
   try { last = parseInt(localStorage.getItem('pba_last_bgm_v2') || '-1', 10); } catch (e) {}
@@ -876,7 +908,7 @@ function toggleMute(){
   const bgm = $('#bgm');
   if (bgmPlaying){ bgm.pause(); bgmPlaying = false; updateMusicBtn(); return; }
   if (bgmTrack < 0) bgmTrack = 0;
-  bgm.src = bgmTracks[bgmTrack]; bgm.volume = 0.22; bgm.load();
+  bgm.src = bgmTracks[bgmTrack]; bgm.volume = BGM_VOL; bgm.load();
   const p = bgm.play();
   if (p !== undefined) p.then(() => { bgmPlaying = true; updateMusicBtn(); }).catch(() => {});
 }
@@ -885,15 +917,20 @@ function nextTrack(){
   const bgm = $('#bgm');
   if (bgmTrack < 0) bgmTrack = 0;
   bgmTrack = (bgmTrack + 1) % BGM_NORMAL_COUNT;
-  bgm.src = bgmTracks[bgmTrack]; bgm.volume = 0.22; bgm.load();
+  bgm.src = bgmTracks[bgmTrack]; bgm.volume = BGM_VOL; bgm.load();
   const p = bgm.play();
   if (p !== undefined) p.then(() => { bgmPlaying = true; updateMusicBtn(); }).catch(() => {});
 }
 /* 直接切換到指定曲目(BALL RUN 專屬 BGM 等) */
 function playBGMAt(idx){
   if (idx < 0 || idx >= bgmTracks.length || !bgmPlaying) return;
+  /* 特效音播緊：等特效完先切曲，避免 dojyaaa／勝利曲同 BGM 撞聲 */
+  if (bgmDuckTimer){
+    bgmPendingSwitch = () => playBGMAt(idx);
+    return;
+  }
   const bgm = $('#bgm');
-  bgmTrack = idx; bgm.src = bgmTracks[idx]; bgm.volume = 0.22; bgm.load();
+  bgmTrack = idx; bgm.src = bgmTracks[idx]; bgm.volume = BGM_VOL; bgm.load();
   const p = bgm.play();
   if (p !== undefined) p.then(() => { bgmPlaying = true; updateMusicBtn(); }).catch(() => {});
 }
@@ -3131,7 +3168,7 @@ function bindGlobal(){
   $('#music-mute').onclick = toggleMute;
   $('#music-next').onclick = nextTrack;
   const _ma = $('#menu-adventure'); if(_ma) _ma.onclick = () => { if (!requireSchoolLogin()) return; playSfx('adventure', .42); openDomainSelect(); };
-  const _mr = $('#menu-run'); if(_mr) _mr.onclick = () => { if (!requireSchoolLogin()) return; playSfx('ball_run_start', .42); openBallRun(); };
+  const _mr = $('#menu-run'); if(_mr) _mr.onclick = () => { if (!requireSchoolLogin()) return; openBallRun(); };
   const _md = $('#menu-dex'); if(_md) _md.onclick = () => { if (!requireSchoolLogin()) return; playSound('open'); showScreen('dex'); };
   const _mn = $('#menu-notes'); if(_mn) _mn.onclick = () => { if (!requireSchoolLogin()) return; playSound('open'); showScreen('notes'); };
   const _mrec = $('#menu-records'); if(_mrec) _mrec.onclick = () => { if (!requireSchoolLogin()) return; playSound('open'); showScreen('records'); };
@@ -3149,10 +3186,10 @@ function bindGlobal(){
     const _dac = $('#dash-adv-cta'); if(_dac) _dac.addEventListener('click', e=>{ e.stopPropagation(); if (!requireSchoolLogin()) return; playSfx('adventure', .42); openDomainSelect(); });
   }
   const _dr = $('#dash-run'); if(_dr){
-    _dr.addEventListener('click', ()=>{ if (!requireSchoolLogin()) return; playSfx('ball_run_start', .42); openBallRun(); });
+    _dr.addEventListener('click', ()=>{ if (!requireSchoolLogin()) return; openBallRun(); });
     _dr.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); _dr.click(); }});
     _dr.addEventListener('mouseenter', ()=>playSound('hover'));
-    const _drc = $('#dash-run-cta'); if(_drc) _drc.addEventListener('click', e=>{ e.stopPropagation(); if (!requireSchoolLogin()) return; playSfx('ball_run_start', .42); openBallRun(); });
+    const _drc = $('#dash-run-cta'); if(_drc) _drc.addEventListener('click', e=>{ e.stopPropagation(); if (!requireSchoolLogin()) return; openBallRun(); });
   }
   [['dash-mini-dex','dex'],['dash-mini-notes','notes'],['dash-mini-records','records']].forEach(([id, scr])=>{
     const el = document.getElementById(id);
@@ -3171,7 +3208,7 @@ function bindGlobal(){
       if(navigator.vibrate) try{navigator.vibrate(8)}catch(e){}
       if(tab==='home') showScreen('home');
       else if(tab==='adventure'){ if(currentScreen!=='zone') openDomainSelect(); else playSound('click'); }
-      else if(tab==='run'){ playSfx('ball_run_start', .42); openBallRun(); }
+      else if(tab==='run'){ openBallRun(); }
       else if(tab==='dex'){ showScreen('dex'); }
       else if(tab==='records'){ showScreen('records'); }
     });
@@ -3227,7 +3264,7 @@ function bindGlobal(){
           const t = tabKeys[e.key];
           if(t==='home') showScreen('home');
           else if(t==='adventure') openDomainSelect();
-          else if(t==='run'){ playSfx('ball_run_start', .42); openBallRun(); }
+          else if(t==='run'){ openBallRun(); }
           else if(t==='dex') showScreen('dex');
           else if(t==='records') showScreen('records');
           return;
@@ -3275,7 +3312,7 @@ document.addEventListener('visibilitychange', function(){
     if (menaceTimer){ clearInterval(menaceTimer); menaceTimer = null; }
     stopSkillBgRotation();
   } else {
-    if (bgmPlaying){ const bgm = $('#bgm'); bgm.volume = 0.22; bgm.play().catch(()=>{}); }
+    if (bgmPlaying){ const bgm = $('#bgm'); bgm.volume = BGM_VOL; bgm.play().catch(()=>{}); }
     startIdleMenace();
     if (currentScreen === 'battle' && !BT.over) battleMenaceLoop();
   }
