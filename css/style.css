@@ -864,6 +864,13 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
 .dash-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem;margin-bottom:1.2rem}
 .dash-card{position:relative;border-radius:14px;border:1px solid rgba(201,168,76,.18);overflow:hidden;min-height:190px;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s;background:var(--obsidian2)}
 .dash-card-bg{position:absolute;inset:0;opacity:.30;background-size:cover;background-position:center;filter:saturate(.9)}
+/* 領域進度 / 競速戰績：面板改淺，加一層淡金罩，字比較浮。底圖只留淡影。 */
+.dash-adv,
+.dash-run{background:#484260}
+.dash-adv .dash-card-bg,
+.dash-run .dash-card-bg{opacity:.16}
+.dash-adv::after,
+.dash-run::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:rgba(255,244,220,.10)}
 .dash-adv .dash-card-bg{background-image:url("../img/backgrounds/small/background_adventure.webp");background-position:center 35%}
 .dash-run .dash-card-bg{background-image:url("../img/backgrounds/small/background_ball%20run.webp");background-position:center 20%}
 .dash-card-body{position:relative;z-index:1;padding:1.2rem 1.3rem}
