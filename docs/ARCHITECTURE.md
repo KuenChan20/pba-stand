@@ -691,6 +691,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v6.21 | Oct 16 2026 | **Login toast, cloud stats, names, brighter UI**: `requireSchoolLogin` no longer toasts when simply signed out (starts Google sign-in, or stays quiet if `promptSignIn === false`). Domain-denied copy stays on the `isBlocked` path only; mid-session logout says 「已登出…」. Logged-in `bannerModel()` (home banner + Records stat strip) prefers `myProgress` even when local save has progress; achievements grid stays local. Display/save name cap 20→48 (`supabase.js` `_googleName`/`saveNickname`, `app.js` auth button / nick editor). A stored 12- or 20-char prefix of the Google name unwraps for display and the next result insert. No SQL migration: `pba_leaderboard` / `pba_leaderboard_run` still `left(..., 20)`. `.lb-table td` wraps. Dark theme lifted (`--obsidian*`, `--text`, `--text-dim`, quiz panel/option contrast, softer purple/gold glows). Bump `style.css?v=52`, `supabase.js?v=15`, `app.js?v=61`. |
 | v6.22 | Oct 16 2026 | **Cloud achievements + own-name repair**: while `showingCloudBanner()`, the Records grid and home achievement counts (`#dash-records-num`, `#menu-records-desc`) use `achievementsFromCloud(summary)` instead of `save.achv`. Empty cloud locks every card. Not logged in keeps local `save.achv`. Nothing is written back into `pba_save_v2`. `run_spin` and `run_perfect` stay locked on the cloud view (not stored on `results`). `run_clear` follows `runRaces >= 1` because a finish-line flag is not stored. Login restores a profile `display_name` that is any strict prefix of the Google name (max 48), upserts `user_profiles`, and best-effort updates this user's blank / shorter / prefix `results.nickname` rows. `authenticated` currently has no UPDATE grant on `results`, so that update warns and does not change rows; new inserts still use the resolved cache. Bump `supabase.js?v=16`, `app.js?v=62`. |
 | v6.24 | Oct 29 2026 | **Home card veil + stand heading**: 首頁兩張大卡（`.dash-adv` 領域進度、`.dash-run` 競速戰績）面板由近黑改為較淺的 `#484260`，底圖 opacity `.16`，再加淡金罩 `rgba(255,244,220,.10)`（只這兩張的 `::after`），讓金字／白字浮在較亮的面上。圖鑑／筆記／成就小卡維持 `.14`。技能選擇標題「選擇你的戰術能力」→「選擇你的替身能力」（`index.html` `#modal-skill`）。Bump `style.css?v=58`。 |
+| unreleased | repo, flag off | **Ball Run 聯機程式入庫，預設關閉；SQL 未套用**：見 §19。`theme.supabase.ballRunOnline` 係 `false`，網站即使更新靜態檔仍走單人 vs AI。題幹／選項字級約細 12%，`style.css?v=60`。正式資料庫未執行 `sql/pbr_setup.sql`。 |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 
@@ -702,6 +703,35 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 3. **學生進度 PROGRESS** — per email: battle count (excl. RUN), S count, distinct‑scientist coverage n/30.
 
 **Data start**: activity/progress show full history immediately; wrong‑question board accumulates only from v6.3 battles onward (old battles stored score totals only, not per‑question).
+
+### 19. Ball Run online 同學聯機（未發布）
+
+**狀態：** 程式已在 repo。`theme.supabase.ballRunOnline` 係 `false`，所以 Ball Run 仍然直接進入現有單人 vs AI。`sql/pbr_setup.sql` **未**在正式 Supabase 執行。靜態站更新不會自動開聯機。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
+
+**開關與入口：** `js/pbr-online.js` 只有在旗標為 `true` 時才包住 `openBallRun`。開啟後，Ball Run 先選「單人 vs AI」或「同學聯機」。單人呼叫原本的 `openBallRun`。聯機畫面是新的 `#screen-pbr` / `#screen-pbr-race`，不改 `#screen-race` 的單機 DOM。
+
+**伺服器：** 權威邏輯在未暴露 schema `pba_pbr` 的 security definer 函數。`public.pba_pbr_*` 只是 security invoker 轉發。表有 RLS、沒有 policy（預設拒絕），而且沒有把表權限給 `anon` / `authenticated`。授權只用 `auth.uid()` 同現有 `public.pba_is_school()`，不用 `user_metadata` 做授權。顯示名先取 JWT `user_metadata` 的姓名，含 `@` 就改顯示「賽手」。頭像只接受無 `@` 的 `https` URL。廣播不放題目答案，RPC 回給會員的快照亦沒有 `answer`。
+
+**房間：** 房號 6 位（去掉 0/1/I/O）。入座鎖住房列，座位 1–6 有 unique。第七人回 `pbr:room_full`。同一 `auth.uid` 在同一房再入會回到原座。開賽前房主離開，由剩餘最小座位接任；開賽後比賽繼續，新房主只負責再賽或解散。未就緒的人在「至少兩名就緒」的同一個交易裡被移出；如果就緒不足 2 人，開賽失敗而且**不會**先把人移走。倒數 3 秒，比賽 120 秒，終點 60 km，漂移 0.05 km/s 用伺服器時鐘。答對 +4、連打 (combo−1)×2 上限 +10、6 秒內快答 +1、黃金回旋 3 次且下一題答對 +8、答錯不扣距離但鎖 2 秒。先被伺服器確認到達 60 km 的人是冠軍，時鐘繼續，直到其餘人都完結或 120 秒。DNF / 中途退出不能當冠軍。同距離而且伺服器時間戳與序號都相同先並列。聯機結果只寫 `pba_pbr.results`，不寫 `public.results`，不解鎖課程。
+
+**題目：** 每位就緒會員上傳完整題文、選項同答案。伺服器比較 canonical JSON，再自己洗題序同選項，雜湊由伺服器對已存內容計算。客戶端如果本機題庫對不上，仍然只渲染伺服器快照，不會偷偷改用本機洗牌。公開 Google Sheet 仍然讀得到答案；伺服器只能阻止偽造分數，不能阻止查題庫。
+
+**即時：** 客戶端只用 `private: true` 的頻道 `pbr:<room uuid>`。收訊 policy 只准 `broadcast` / `presence`，寫入 policy 只准 `presence`。比賽廣播由 `realtime.send(..., private => true)` 在 definer 函數裡發出。客戶端收到 broadcast **唔會**把 payload 當官方狀態，只會再叫 `pba_pbr_state`。斷線同漏事件靠這次 RPC 加序號補回。動畫用同一條漂移公式在客戶端插值。
+
+**清理：** 冇 `pg_cron`，亦冇其他排程。`sweep_limited()` 只在 `create` / `join` / `state` 呢啲 RPC 入面順便跑，每次最多 8 間房。冇請求就唔會刪。所以 10 分鐘、15 分鐘、24 小時都係「有人呼叫 API 先至有機會清理」，唔係保證到時清除。
+
+**這個 repo 見到的 Supabase 專案**只有 `https://rfmzuojgofcmjbestzfn.supabase.co`。這裡沒有 e-Phy 的 project id。沒有打開 e-Phy repo，亦沒有查帳戶，所以**不能**證實係咪共用同一個 project。如果共用，Realtime 配額要合併計算。
+
+**手動 SQL：** 完整腳本係已追蹤的 `sql/pbr_setup.sql` 同 `sql/pbr_rollback.sql`（`supabase/` 仍然 gitignore，所以不把腳本放進去）。回滾只刪 `pba_pbr` 同 `public.pba_pbr_*`，以及兩條名為 `pba_pbr_realtime_*` 的 Realtime policy。
+
+**同規劃不完全一樣的地方：**
+
+1. security definer 放在未暴露 schema，而不是把 definer RPC 直接放在 `public`。
+2. 就緒人數不足 2 時拒絕開賽，不先解除座位。
+3. 快照用完後按同一次序循環（`attempt % 題數`），不再洗一次，避免每人題序分叉。
+4. 過期清理只係機會式：有 RPC 先會跑 `sweep_limited()`。冇排程，所以唔可以話保證 24 小時清除。清到的時候會連提交同房內結果一併刪，短過「約 30 日」建議。
+5. 沒有 Edge Function。題目一致性靠各就緒客戶端上傳全文，而不是伺服器自己讀 Google Sheet。
+6. 官方文件寫私人頻道的 RLS 要喺專案關掉 “Allow public access” 先會強制執行。呢個開關係成個 Supabase project 的，可能影響同一個 project 裡其他用公開 Realtime 的程式（e-Phy 未核實）。**唔好**為咗呢個功能而要求關掉。私人頻道加 RLS policy 先係呢個功能自己的控制。開關保持現狀；如果日後要關，要另外評估，而家未證明其他 app 唔受影響。本機冇跑到 Supabase Realtime websocket，所以「外人入唔到 hosted 私人頻道」仍然未在真服務上驗證。本機有一個 `realtime.messages` fixture，用同一條 policy 表達式拒絕外人、拒絕客戶端寫 broadcast。
 
 ### Appendix — migration_v3.sql (recorded here because `supabase/` never enters git)
 

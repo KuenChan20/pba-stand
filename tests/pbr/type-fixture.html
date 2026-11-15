@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FIXTURE question type sizes — not a live race</title>
+  <link rel="stylesheet" href="../../css/style.css?v=60">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    .fix-banner{position:sticky;top:0;z-index:90;background:#5c2a12;color:#fff;text-align:center;padding:.55rem .8rem;font-weight:700}
+    .fix-label{font-family:'Cinzel',serif;letter-spacing:.12em;color:#f0d060;margin:.8rem 0 .3rem;font-size:.8rem}
+    body{padding:0 0 2rem}
+    .screen{display:block;min-height:0;padding:1rem}
+  </style>
+</head>
+<body>
+  <p class="fix-banner">FIXTURE — 本地字級樣本，不是真對戰、不是真聯機。題目是寫死的。</p>
+  <section class="screen" id="battle-sample">
+    <p class="fix-label">領域對戰 DOMAIN BATTLE</p>
+    <div class="battle-console panel">
+      <div class="quiz-question" id="bt-question">A long stem about heat transfer through a classroom window on an ordinary iPad: 若室外氣溫下降，玻璃兩側溫差增大，傳導率不變，哪一項描述單位時間通過窗的熱量最準確？</div>
+      <div class="quiz-options" id="bt-options">
+        <button class="quiz-option" type="button"><span class="opt-key">1</span>熱量與溫差成正比，亦與窗面積成正比</button>
+        <button class="quiz-option" type="button"><span class="opt-key">2</span>\( \dfrac{kA(T_1-T_2)}{d} \)</button>
+        <button class="quiz-option" type="button"><span class="opt-key">3</span>只有溫度較高的一側分子平均動能 \( \frac{3}{2}kT \) 會改變，面積與厚度都不影響</button>
+        <button class="quiz-option" type="button"><span class="opt-key">4</span>\( E = mc^{2} \)</button>
+      </div>
+    </div>
+  </section>
+  <section class="screen" id="run-sample">
+    <p class="fix-label">單人競速 BALL RUN SOLO</p>
+    <div class="race-console panel">
+      <div class="quiz-question" id="run-question">Steel Ball Run stem: 一輛車以 \( v = 12\,\mathrm{m\,s^{-1}} \) 行駛，在 \( t = 4.0\,\mathrm{s} \) 內勻加速至 \( 20\,\mathrm{m\,s^{-1}} \)。平均加速度的大小是多少？</div>
+      <div class="quiz-options" id="run-options">
+        <button class="quiz-option" type="button"><span class="opt-key">1</span>\( 2.0\,\mathrm{m\,s^{-2}} \)</button>
+        <button class="quiz-option" type="button"><span class="opt-key">2</span>\( \dfrac{20-12}{4.0} \)</button>
+        <button class="quiz-option" type="button"><span class="opt-key">3</span>加速度等於末速除以時間，所以是 \( 5.0\,\mathrm{m\,s^{-2}} \)，與初速無關</button>
+        <button class="quiz-option" type="button"><span class="opt-key">4</span>很長的選項：若把單位由 m s⁻¹ 誤寫成 km h⁻¹ 再直接相減，數值會看起來大很多，但這不是加速度的定義</button>
+      </div>
+    </div>
+  </section>
+  <section class="screen" id="pbr-sample">
+    <p class="fix-label">聯機競速 ONLINE BALL RUN — 靜態樣本，不是已連接的房間</p>
+    <div class="race-console panel">
+      <div class="quiz-question" id="pbr-question">Online sample uses the same race type scale: \( F = \dfrac{Gm_1m_2}{r^{2}} \)。若距離變成原來的兩倍，引力變成多少？</div>
+      <div class="quiz-options" id="pbr-options">
+        <button class="quiz-option" type="button"><span class="opt-key">1</span>四分之一</button>
+        <button class="quiz-option" type="button"><span class="opt-key">2</span>\( \frac{1}{4}F \)</button>
+        <button class="quiz-option" type="button"><span class="opt-key">3</span>一半，因為平方只作用於其中一個質量</button>
+        <button class="quiz-option" type="button"><span class="opt-key">4</span>兩倍，因為分子與分母同時按距離放大</button>
+      </div>
+    </div>
+  </section>
+  <pre id="type-report"></pre>
+  <script>
+    function measure(id) {
+      var el = document.getElementById(id);
+      var cs = getComputedStyle(el);
+      var katex = el.querySelector('.katex');
+      var kcs = katex ? getComputedStyle(katex) : null;
+      return {
+        id: id,
+        fontSize: cs.fontSize,
+        lineHeight: cs.lineHeight,
+        minHeight: cs.minHeight,
+        padding: cs.padding,
+        client: el.clientWidth + 'x' + el.clientHeight,
+        scroll: el.scrollWidth + 'x' + el.scrollHeight,
+        overflowX: el.scrollWidth > el.clientWidth + 1,
+        overflowY: el.scrollHeight > el.clientHeight + 1,
+        katex: kcs ? kcs.fontSize : ''
+      };
+    }
+    function paint() {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+      var ids = ['bt-question','bt-options','run-question','run-options','pbr-question','pbr-options'];
+      var rows = [{ root: getComputedStyle(document.documentElement).fontSize, w: innerWidth, h: innerHeight }];
+      ids.forEach(function (id) {
+        var node = document.getElementById(id);
+        if (node.classList.contains('quiz-options')) {
+          node.querySelectorAll('.quiz-option').forEach(function (btn, i) {
+            var cs = getComputedStyle(btn);
+            var katex = btn.querySelector('.katex');
+            rows.push({
+              id: id + '[' + i + ']',
+              fontSize: cs.fontSize,
+              minHeight: cs.minHeight,
+              pad: cs.paddingTop + ' ' + cs.paddingRight + ' ' + cs.paddingBottom + ' ' + cs.paddingLeft,
+              clientH: btn.clientHeight,
+              scrollH: btn.scrollHeight,
+              clip: btn.scrollHeight > btn.clientHeight + 2 || btn.scrollWidth > btn.clientWidth + 2,
+              katex: katex ? getComputedStyle(katex).fontSize : ''
+            });
+          });
+        } else {
+          rows.push(measure(id));
+        }
+      });
+      document.getElementById('type-report').textContent = JSON.stringify(rows);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+    else paint();
+  </script>
+</body>
+</html>

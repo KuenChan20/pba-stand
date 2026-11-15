@@ -266,10 +266,10 @@ img{user-select:none;-webkit-user-drag:none}
 .quiz-progress .dot.wrong{background:var(--red);border-color:var(--red);box-shadow:0 0 7px var(--red)}
 .quiz-progress .dot.current{background:var(--gold);border-color:var(--gold);box-shadow:0 0 7px var(--gold);animation:dotPulse 1s ease infinite}
 @keyframes dotPulse{50%{transform:scale(1.25)}}
-.quiz-question{font-size:clamp(1.16rem,2.4vw,1.36rem);line-height:1.7;text-align:center;margin-bottom:.9rem;min-height:2.4em;color:#fff8ec}
+.quiz-question{font-size:clamp(1.02rem,2.1vw,1.2rem);line-height:1.7;text-align:center;margin-bottom:.9rem;min-height:2.4em;color:#fff8ec}
 .q-topic{display:inline-block;font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:2px;color:#e4c6ff;border:1px solid rgba(196,150,255,.55);border-radius:4px;padding:.12rem .55rem;margin-bottom:.45rem;text-shadow:none}
 .quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
-.quiz-option{position:relative;padding:.7rem .9rem .7rem 2.6rem;border-radius:8px;border:1px solid rgba(232,204,130,.5);background:rgba(255,248,230,.09);color:var(--text);font-family:'Noto Serif TC',serif;font-size:1.12rem;text-align:left;transition:all .18s;min-height:54px;line-height:1.55}
+.quiz-option{position:relative;padding:.7rem .9rem .7rem 2.6rem;border-radius:8px;border:1px solid rgba(232,204,130,.5);background:rgba(255,248,230,.09);color:var(--text);font-family:'Noto Serif TC',serif;font-size:1rem;text-align:left;transition:all .18s;min-height:54px;line-height:1.55}
 .quiz-option .opt-key{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);width:1.5rem;height:1.5rem;border:1px solid var(--gold-dark);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:.72rem;color:var(--gold);transition:all .18s}
 @media (hover:hover) and (pointer:fine){
   .quiz-option:hover:not(:disabled){background:rgba(201,168,76,.1);border-color:var(--gold);transform:translateY(-2px)}
@@ -774,9 +774,9 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
   .battle-round{padding-top:.4rem!important}
   .battle-console{width:min(96%,760px);padding:.85rem 1.1rem .95rem;margin-top:.3rem}
   .quiz-progress{margin-bottom:.55rem}
-  .quiz-question{font-size:1.22rem;margin-bottom:.65rem;min-height:2.4em}
+  .quiz-question{font-size:1.07rem;margin-bottom:.65rem;min-height:2.4em}
   .quiz-options{grid-template-columns:1fr 1fr!important;gap:.55rem}
-  .quiz-option{min-height:52px;font-size:1.08rem;padding:.6rem .75rem .6rem 2.4rem}
+  .quiz-option{min-height:52px;font-size:.95rem;padding:.6rem .75rem .6rem 2.4rem}
   .player-hud{padding:.55rem 1rem .8rem!important;flex-wrap:nowrap!important}
   .skill-bar{flex-wrap:nowrap!important}
   .img-expand-btn{display:flex!important}
@@ -787,12 +787,10 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
   .lane-rail{height:30px}
   .race-console{width:min(740px,94%);padding:.8rem 1.2rem .85rem;margin:.25rem auto .55rem}
   .run-retreat{margin:.05rem auto .8rem}
-  #run-question.quiz-question{font-size:1.26rem}
-  #run-options .quiz-option{font-size:1.16rem;min-height:54px}
 }
-/* Ball Run：題幹／選項再大少少（課堂距離較遠） */
-#run-question.quiz-question{font-size:clamp(1.22rem,2.6vw,1.4rem)}
-#run-options .quiz-option{font-size:1.16rem;min-height:56px}
+/* Ball Run 題幹／選項略大於領域對戰，比上一版細約 12%。字級放在媒體查詢之後，避免被平板全屏規則蓋過。min-height 不變。 */
+#run-question.quiz-question{font-size:clamp(1.07rem,2.3vw,1.23rem)}
+#run-options .quiz-option{font-size:1.02rem;min-height:56px}
 
 
 @media(prefers-reduced-motion:reduce){
@@ -1057,3 +1055,30 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
 .disclaimer{margin-top:2.8rem;padding:.6rem 1rem;font-size:.70rem;line-height:1.35;color:var(--text-dim);text-align:center;border-top:1px solid rgba(201,168,76,.15);max-width:480px;margin-left:auto;margin-right:auto}
 .disclaimer p{margin:.15rem 0}
 .disclaimer em{font-style:italic}
+
+/* Ball Run online. Hidden unless theme.supabase.ballRunOnline is true. */
+.pbr-choice,.pbr-lobby-actions{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;margin:1.2rem 0}
+.pbr-choice .big-cta,.pbr-lobby-actions .big-cta,.pbr-join-form .big-cta{min-height:56px;min-width:12rem}
+.pbr-note,.pbr-join-form p{text-align:center;color:var(--text-dim);font-size:.95rem;line-height:1.45}
+.pbr-code{font-family:'Cinzel',serif;font-size:clamp(2.4rem,8vw,4rem);letter-spacing:.35em;text-align:center;color:var(--gold-light);margin:.4rem 0}
+.pbr-join-form{display:flex;flex-direction:column;align-items:center;gap:.7rem;margin:1rem auto;max-width:28rem}
+.pbr-join-form label{font-family:'Cinzel',serif;letter-spacing:.2em}
+.pbr-join-form input{width:100%;max-width:22rem;min-height:64px;font-size:2rem;letter-spacing:.4em;text-align:center;text-transform:uppercase;border-radius:12px;border:2px solid var(--gold);background:rgba(10,10,16,.72);color:var(--gold-light)}
+.pbr-join-form input:focus-visible,.pbr-choice .big-cta:focus-visible,.pbr-lobby-actions .big-cta:focus-visible{outline:3px solid var(--gold-light);outline-offset:3px}
+.pbr-seats,.pbr-results{display:flex;flex-direction:column;gap:.55rem;margin:1rem auto;max-width:40rem}
+.pbr-seat,.pbr-result{display:flex;align-items:center;gap:.75rem;min-height:56px;padding:.45rem .7rem;border:1px solid rgba(201,168,76,.28);border-radius:12px;background:rgba(20,18,28,.55)}
+.pbr-seat.you,.pbr-result.you{border-color:var(--gold-light)}
+.pbr-seat b,.pbr-result b{display:block}
+.pbr-seat span,.pbr-result span{color:var(--text-dim);font-size:.85rem}
+.pbr-face{width:44px;height:44px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#2a2418;color:var(--gold-light);font-weight:700;flex:0 0 44px}
+.pbr-face img,.pbr-avatar{width:100%;height:100%;object-fit:cover;display:block}
+#pbr-track .run-face{width:34px;height:34px}
+#pbr-question.quiz-question{font-size:clamp(1.07rem,2.3vw,1.23rem)}
+#pbr-options .quiz-option{font-size:1.02rem;min-height:56px}
+.pbr-count{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(6,6,10,.72);z-index:5}
+.pbr-count b{font-family:'Cinzel',serif;font-size:8rem;color:var(--gold-light);line-height:1}
+#screen-pbr-race{position:relative}
+@media (max-width:860px){
+  .pbr-choice,.pbr-lobby-actions{flex-direction:column;align-items:stretch}
+  .pbr-choice .big-cta,.pbr-lobby-actions .big-cta{width:100%}
+}

@@ -18,7 +18,7 @@
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" defer></script>
 <link rel="preload" href="fonts/NotoSerifTC-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=58">
+<link rel="stylesheet" href="css/style.css?v=60">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -305,6 +305,87 @@
   </div>
 </section>
 
+<!-- ======================= BALL RUN ONLINE (flag-gated) ======================= -->
+<section id="screen-pbr" class="screen">
+  <div class="wrap" id="pbr-mode">
+    <button class="back-btn" id="pbr-mode-back" type="button">返回 HOME</button>
+    <h2 class="screen-title">BALL RUN<span class="screen-title-zh">選擇比賽方式</span></h2>
+    <p class="screen-sub">單人對科學家，或者同班同學一齊跑同一條路線</p>
+    <div class="pbr-choice">
+      <button class="big-cta" id="pbr-pick-solo" type="button">單人 vs AI</button>
+      <button class="big-cta alt" id="pbr-pick-online" type="button">同學聯機</button>
+    </div>
+    <p class="pbr-note" id="pbr-flag-note"></p>
+  </div>
+  <div class="wrap" id="pbr-join" hidden>
+    <button class="back-btn" id="pbr-join-back" type="button">返回</button>
+    <h2 class="screen-title">JOIN<span class="screen-title-zh">輸入房號</span></h2>
+    <p class="screen-sub">問房主唸出 6 位房號。房滿 6 人（包括房主）就不能再入。</p>
+    <form id="pbr-join-form" class="pbr-join-form">
+      <label for="pbr-code">房號</label>
+      <input id="pbr-code" name="code" maxlength="6" minlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" inputmode="text" enterkeyhint="go" aria-describedby="pbr-code-hint" required>
+      <p id="pbr-code-hint">只用 A–Z 同 2–9，沒有 0、1、I、O。</p>
+      <button class="big-cta" type="submit">加入房間</button>
+    </form>
+    <button class="big-cta small alt" id="pbr-go-create" type="button">我要做房主</button>
+  </div>
+  <div class="wrap" id="pbr-routes" hidden>
+    <button class="back-btn" id="pbr-routes-back" type="button">返回</button>
+    <h2 class="screen-title">ROUTE<span class="screen-title-zh">先選路線再開房</span></h2>
+    <p class="screen-sub">全房用同一條現有領域路線。開賽時由伺服器鎖定題目次序。</p>
+    <div class="route-grid" id="pbr-route-grid"></div>
+  </div>
+  <div class="wrap" id="pbr-lobby" hidden>
+    <button class="back-btn" id="pbr-lobby-leave" type="button">離開房間</button>
+    <h2 class="screen-title">ROOM<span class="screen-title-zh" id="pbr-lobby-route">聯機房</span></h2>
+    <p class="pbr-code" id="pbr-room-code" aria-live="polite">------</p>
+    <p class="screen-sub" id="pbr-seat-count">座位 1 / 6</p>
+    <div class="pbr-seats" id="pbr-seats"></div>
+    <div class="pbr-lobby-actions">
+      <button class="big-cta" id="pbr-ready" type="button">就緒</button>
+      <button class="big-cta alt" id="pbr-start" type="button">開賽</button>
+    </div>
+    <p class="pbr-note" id="pbr-lobby-note"></p>
+  </div>
+  <div class="wrap" id="pbr-results" hidden>
+    <h2 class="screen-title">RESULT<span class="screen-title-zh">呢間房嘅名次</span></h2>
+    <p class="screen-sub">只係呢場嘅結果。唔會計入單機排行榜，亦唔會解鎖課程。</p>
+    <div class="pbr-results" id="pbr-results-list"></div>
+    <div class="pbr-lobby-actions">
+      <button class="big-cta" id="pbr-rematch" type="button" hidden>同路線再賽</button>
+      <button class="big-cta alt" id="pbr-dismiss" type="button" hidden>解散房間</button>
+      <button class="big-cta small alt" id="pbr-results-leave" type="button">離開</button>
+    </div>
+  </div>
+</section>
+<section id="screen-pbr-race" class="screen">
+  <div class="race-arena" id="pbr-arena">
+    <div class="race-bg" aria-hidden="true"></div>
+    <div class="race-topbar">
+      <div class="race-stage" id="pbr-stage"></div>
+      <div class="race-timer" id="pbr-timer">2:00</div>
+      <div class="race-rank-badge" id="pbr-rank-badge"><b id="pbr-rank">–</b><span>POS</span></div>
+      <div class="race-gap" id="pbr-gap"></div>
+    </div>
+    <div class="race-track" id="pbr-track"></div>
+    <div class="race-console panel" id="pbr-console">
+      <div class="race-hud">
+        <div class="race-qnum" id="pbr-qnum"></div>
+        <div class="run-combo" id="pbr-combo"><span class="run-combo-num" id="pbr-combo-num">0</span><span class="run-combo-label">COMBO 連打</span></div>
+        <button class="golden-spin-btn" id="pbr-golden" type="button">GOLDEN SPIN ×<b id="pbr-golden-left">3</b></button>
+      </div>
+      <div class="quiz-question" id="pbr-question"></div>
+      <div class="quiz-options" id="pbr-options"></div>
+      <div class="quiz-verdict" id="pbr-verdict" aria-live="assertive"></div>
+    </div>
+    <button class="retreat-btn run-retreat" id="pbr-dropout" type="button">放棄退出 DROP OUT</button>
+  </div>
+  <div class="pbr-count" id="pbr-countdown" hidden>
+    <p>準備</p>
+    <b id="pbr-count-num">3</b>
+  </div>
+</section>
+
 <!-- ======================= STEEL BALL RUN ======================= -->
 <section id="screen-race" class="screen">
   <div class="race-arena" id="race-arena">
@@ -574,7 +655,7 @@
 <!-- ======================= SSO NOTICE ======================= -->
 <div id="sso-notice" style="display:none" role="alert"></div>
 
-<script src="js/theme.js?v=20"></script>
+<script src="js/theme.js?v=21"></script>
 <script>
 /* 從 theme.js 注入動態 UI 文字 */
 (function(){
@@ -597,8 +678,10 @@
 </script>
 <!-- Supabase 主力認證 + 成績儲存 + 排行榜 (本地 vendored) -->
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
-<script src="js/supabase.js?v=16"></script>
+<script src="js/supabase.js?v=17"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=63"></script>
+<script src="js/app.js?v=64"></script>
+<script src="js/pbr-logic.js?v=1"></script>
+<script src="js/pbr-online.js?v=1"></script>
 </body>
 </html>
