@@ -10,6 +10,9 @@ assert.strictEqual(L.scoreCorrect(8, 9, false), 14);
 assert.strictEqual(L.displayKm(10, 1000, 5000, null, null), 10.2);
 assert.strictEqual(L.displayKm(10, 1000, 9000, 5000, null), 10.2);
 assert.strictEqual(L.displayKm(10, 1000, 9000, 5000, 60), 60);
+assert.strictEqual(L.botKm(0.508, 0.3, 10), 5.2014);
+assert.strictEqual(L.botKm(0.508, 0.3, 0), 0);
+assert.strictEqual(L.botKm(0.508, 0.3, -4), 0);
 
 assert.strictEqual(L.initials('廖梓聰'), '廖');
 assert.strictEqual(L.initials('LEE YAN'), 'LY');

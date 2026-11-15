@@ -149,5 +149,20 @@ select * from (
           or has_table_privilege('anon', c.oid, 'delete')
         )
     ) then 'ok' else 'anon_grant' end
+  union all
+  select 300, 'upgrade', 'bot_fill_column',
+    case when exists (
+      select 1 from information_schema.columns
+      where table_schema = 'pba_pbr' and table_name = 'rooms' and column_name = 'bot_fill'
+    ) then 'ok' else 'missing' end
+  union all
+  select 310, 'upgrade', 'bots_table',
+    case when to_regclass('pba_pbr.bots') is not null then 'ok' else 'missing' end
+  union all
+  select 320, 'upgrade', 'bot_fill_rpc',
+    case when to_regprocedure('public.pba_pbr_bot_fill(boolean)') is not null
+      and has_function_privilege('authenticated', 'public.pba_pbr_bot_fill(boolean)', 'execute')
+      and not has_function_privilege('anon', 'public.pba_pbr_bot_fill(boolean)', 'execute')
+      then 'ok' else 'missing' end
 ) checks
 order by ord;

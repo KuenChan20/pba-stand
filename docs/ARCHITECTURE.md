@@ -697,6 +697,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | unreleased | packaging | **靜態站不提供 sql/、tests/、密鑰**：`.vercelignore` 排除這些路徑，`vercel.json` 以終止式 HTTP 404 擋在檔案系統之前（沒有改寫到 `index.html`）。`tools/deploy_pages.sh` 改為允許清單，被排除的目錄只放 `404.html`。`wrangler pages deploy` 不讀 `.assetsignore`。`ballRunOnline` 仍是 `false`。 |
 | unreleased | realtime split | **私人頻道授權不等於關掉 Allow public access**：`private: true` 的 join 會查 `realtime.messages` RLS；該開關只禁止公開頻道。套用前 catalog 已核對 `pba_is_school()`、`pba_pbr` 未建、`realtime.messages` RLS 已開且 0 policy，以及 `public` 既有 `rooms` 等表。新增只讀 `sql/pbr_preflight.sql`。 |
 | unreleased | flag on | **打開同學聯機入口**：`theme.supabase.ballRunOnline` 改為 `true`，`theme.js?v=22`。正式 SQL 已由人手套用，不再執行 setup，不改 Realtime 設定或 Exposed schemas。`sql/` 同 `tests/` 仍被 `.vercelignore` 同 Pages 允許清單排除。 |
+| unreleased | bot fill | **電腦補位**：大廳房主開關「電腦補位」，預設開。2–5 位真人開賽後由伺服器鎖定科學家電腦補到 6 人；6 位真人沒有電腦。進度是開賽時鎖定的確定性公式。房號改為 4 位數字，未關閉的房不共用房號。見 `sql/pbr_bot_fill_upgrade.sql`。模式按鈕改為「單人模式」「聯機模式」。`style.css?v=61`、`pbr-online.js?v=3`、`pbr-logic.js?v=2`。 |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 
@@ -711,13 +712,13 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 ### 19. Ball Run online 同學聯機（未發布）
 
-**狀態：** `theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=22`）。Ball Run 會先選單人 vs AI 或同學聯機。正式 SQL 已由人手套用並核對函數本體；不要再執行 `sql/pbr_setup.sql`。靜態站仍然不提供 `sql/` 或 `tests/`。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
+**狀態：** `theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=22`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已由人手套用。電腦補位的增量是 `sql/pbr_bot_fill_upgrade.sql`，這次沒有在正式庫執行。靜態站仍然不提供 `sql/` 或 `tests/`。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
 
-**開關與入口：** `js/pbr-online.js` 只有在旗標為 `true` 時才包住 `openBallRun`。開啟後，Ball Run 先選「單人 vs AI」或「同學聯機」。單人呼叫原本的 `openBallRun`。聯機畫面是新的 `#screen-pbr` / `#screen-pbr-race`，不改 `#screen-race` 的單機 DOM。
+**開關與入口：** `js/pbr-online.js` 只有在旗標為 `true` 時才包住 `openBallRun`。模式名稱是「單人模式」同「聯機模式」。單人呼叫原本的 `openBallRun`。聯機畫面是新的 `#screen-pbr` / `#screen-pbr-race`，不改 `#screen-race` 的單機 DOM。
 
 **伺服器：** 權威邏輯在未暴露 schema `pba_pbr` 的 security definer 函數。`public.pba_pbr_*` 只是 security invoker 轉發。表有 RLS、沒有 policy（預設拒絕），而且沒有把表權限給 `anon` / `authenticated`。授權只用 `auth.uid()` 同現有 `public.pba_is_school()`，不用 `user_metadata` 做授權。顯示名先取 JWT `user_metadata` 的姓名，含 `@` 就改顯示「賽手」。頭像只接受無 `@` 的 `https` URL。廣播不放題目答案，RPC 回給會員的快照亦沒有 `answer`。
 
-**房間：** 房號 6 位（去掉 0/1/I/O）。入座鎖住房列，座位 1–6 有 unique。第七人回 `pbr:room_full`。同一 `auth.uid` 在同一房再入會回到原座。開賽前房主離開，由剩餘最小座位接任；開賽後比賽繼續，新房主只負責再賽或解散。未就緒的人在「至少兩名就緒」的同一個交易裡被移出；如果就緒不足 2 人，開賽失敗而且**不會**先把人移走。倒數 3 秒，比賽 120 秒，終點 60 km，漂移 0.05 km/s 用伺服器時鐘。答對 +4、連打 (combo−1)×2 上限 +10、6 秒內快答 +1、黃金回旋 3 次且下一題答對 +8、答錯不扣距離但鎖 2 秒。先被伺服器確認到達 60 km 的人是冠軍，時鐘繼續，直到其餘人都完結或 120 秒。DNF / 中途退出不能當冠軍。同距離而且伺服器時間戳與序號都相同先並列。聯機結果只寫 `pba_pbr.results`，不寫 `public.results`，不解鎖課程。
+**房間：** 房號是 4 位數字（0000–9999）。還在開的房不會共用房號；已關閉的房號可以再發。10000 個都在用時開房會回 `pbr:code_exhausted`，不會改寫別人的房。舊的 6 位英數房號會被拒，不會誤入另一間房。入座鎖住房列，真人座位 1–6 有 unique。第七位真人回 `pbr:room_full`。電腦補位不寫入 `seats`，所以不會擋住真人。同一 `auth.uid` 在同一房再入會回到原座。房主在大廳可以關「電腦補位」（預設開）。2–5 位真人開賽時，伺服器鎖定最多補到 6 人的科學家電腦；6 位真人就沒有電腦。電腦名單、速度同相位在開賽時寫入 `pba_pbr.bots`，之後距離只由 `bot_km(pace, phase, 經過秒數)` 決定，重複 tick、重新整理或房主離開都不會各算各的，也不會把斷線的真人改成電腦。電腦不寫 `pba_pbr.results`，不用 `auth.uid`，也不佔 Realtime presence。已上線的舊頁面會忽略不認識的 JSON 欄位；電腦名字本身帶「 · 電腦」。要顯示開關同四位房號，客戶端要載入 `pbr-online.js?v=3`。開賽前房主離開，由剩餘最小座位接任；開賽後比賽繼續，新房主只負責再賽或解散。未就緒的人在「至少兩名就緒」的同一個交易裡被移出；如果就緒不足 2 人，開賽失敗而且**不會**先把人移走。倒數 3 秒，比賽 120 秒，終點 60 km，漂移 0.05 km/s 用伺服器時鐘。答對 +4、連打 (combo−1)×2 上限 +10、6 秒內快答 +1、黃金回旋 3 次且下一題答對 +8、答錯不扣距離但鎖 2 秒。先被伺服器確認到達 60 km 的人是冠軍，時鐘繼續，直到其餘人都完結或 120 秒。DNF / 中途退出不能當冠軍。同距離而且伺服器時間戳與序號都相同先並列。聯機結果只寫 `pba_pbr.results`，不寫 `public.results`，不解鎖課程。
 
 **題目：** 每位就緒會員上傳完整題文、選項同答案。伺服器比較 canonical JSON，再自己洗題序同選項，雜湊由伺服器對已存內容計算。客戶端如果本機題庫對不上，仍然只渲染伺服器快照，不會偷偷改用本機洗牌。公開 Google Sheet 仍然讀得到答案；伺服器只能阻止偽造分數，不能阻止查題庫。
 

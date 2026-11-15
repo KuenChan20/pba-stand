@@ -190,14 +190,15 @@ sheets: {
 
 ## Ball Run 聯機（SQL 已套用，入口打開）
 
-`theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=22`）。Ball Run 會先選單人 vs AI 或同學聯機。正式 SQL 已在 SQL Editor 執行並核對過函數本體。不要再跑 `sql/pbr_setup.sql`，不要改 Realtime 的 “Allow public access”，不要把 `pba_pbr` 加進 Exposed schemas。
+`theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=22`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已在 SQL Editor 執行。電腦補位要另外貼上 `sql/pbr_bot_fill_upgrade.sql`，不要再跑完整 setup，不要改 Realtime 的 “Allow public access”，不要把 `pba_pbr` 加進 Exposed schemas。
 
 1. 用 Supabase SQL Editor，以 postgres 身份先跑 `sql/pbr_preflight.sql` 的 BEFORE 段。它只讀 catalog，不讀學生列。通過後才貼上並執行 `sql/pbr_setup.sql`。腳本要求現有的 `public.pba_is_school()`，不會改寫該函數，亦不會改 `results` / `question_attempts` / `user_profiles` 的 policy，也不會動 `public.rooms` / `players` / `matches` / `answers` / `bot_matches`。
 2. **不要**把 schema `pba_pbr` 加進 Exposed schemas。
 3. 腳本只會**新增** `pba_pbr_realtime_recv`（收 broadcast / presence）同 `pba_pbr_realtime_presence`（只准 presence 寫入）。客戶端不能發比賽 broadcast。**不要**改 Realtime 的 “Allow public access”。這個開關只決定還能不能開**公開**頻道：開著時，公開頻道不做 policy check；關掉時，沒有 `private: true` 的 join 會被拒（`PrivateOnly`），而且改設定會踢走現有 Realtime 連線。`private: true` 的 join 不論開關開或關，都會查 `realtime.messages` 的 RLS。PBR 只用私人頻道，所以不需要為了授權而去關這個專案級開關。
 4. e-Phy 現時網站沒有 Supabase、沒有 Realtime。它的說明寫舊表 `ephy_attempts` / `ephy_quiz_results` 留在同一個 PBA 專案而且不要動。Preflight 只報告這兩張表在不在，不讀列。Realtime 配額仍是整個 project 共用。
 5. 畫面開關已經是 `true`。CSP 已預留 `wss://*.supabase.co`（`_headers` 同 `vercel.json`）。過期房只會在有人呼叫 create / join / state 時順便清理，沒有 cron，不是保證到時刪。
-6. 要拆除：貼上 `sql/pbr_rollback.sql`。它只刪 `pba_pbr`、`public.pba_pbr_*`，同上面兩條 Realtime policy。
+6. 要拆除整套聯機：貼上 `sql/pbr_rollback.sql`。它只刪 `pba_pbr`、`public.pba_pbr_*`，同上面兩條 Realtime policy。
+7. 電腦補位和四位數字房號是同一個增量：在已經跑過 setup 的正式庫貼上 `sql/pbr_bot_fill_upgrade.sql`（可重複執行）。不要再跑完整 setup。它加 `rooms.bot_fill`、`pba_pbr.bots`，把房號改成 4 位數字，並只對未關閉的房保持房號唯一。舊的 6 位房號會被拒。要拆除這部分：貼上 `sql/pbr_bot_fill_rollback.sql`。不要改 Realtime 設定或 Exposed schemas。
 
 本機驗證用獨立資料庫 `pba_pbr_test`，見 `tests/pbr/`。那些測試不是正式多帳號、iPad 或 Wi‑Fi 驗收。`sql/` 同 `tests/` 留在 git，不會進 Vercel 或 Pages 的靜態檔；這兩個前綴在 `vercel.json` 直接回 HTTP 404。
 

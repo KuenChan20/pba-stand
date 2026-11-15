@@ -23,5 +23,6 @@ drop function if exists public.pba_pbr_submit(integer, integer, uuid, boolean);
 drop function if exists public.pba_pbr_state();
 drop function if exists public.pba_pbr_rematch();
 drop function if exists public.pba_pbr_dismiss();
+drop function if exists public.pba_pbr_bot_fill(boolean);
 
 drop schema if exists pba_pbr cascade;

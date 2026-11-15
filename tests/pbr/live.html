@@ -119,7 +119,7 @@
       document.querySelector('#pbr-route-grid button').click();
       await wait(400);
       var code = document.getElementById('pbr-room-code').textContent.trim();
-      step('room code', /^[A-Z2-9]{6}$/.test(code));
+      step('room code', /^[0-9]{4}$/.test(code));
       step('route label', document.getElementById('pbr-lobby-route').textContent.indexOf('熱') >= 0);
       var peer = await fetch('/peer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code }) }).then(function (r) { return r.json(); });
       step('peer joined', peer.data && peer.data.room && peer.data.room.seat_count === 2);
