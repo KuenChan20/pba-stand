@@ -18,7 +18,7 @@
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" defer></script>
 <link rel="preload" href="fonts/NotoSerifTC-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=60">
+<link rel="stylesheet" href="css/style.css?v=61">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -310,17 +310,17 @@
   <div class="wrap" id="pbr-mode">
     <button class="back-btn" id="pbr-mode-back" type="button">返回 HOME</button>
     <h2 class="screen-title">BALL RUN<span class="screen-title-zh">選擇比賽方式</span></h2>
-    <p class="screen-sub">單人對科學家，或者同班同學一齊跑同一條路線</p>
+    <p class="screen-sub">一個人跑，或者同班同學一齊跑同一條路線</p>
     <div class="pbr-choice">
-      <button class="big-cta" id="pbr-pick-solo" type="button">單人 vs AI</button>
-      <button class="big-cta alt" id="pbr-pick-online" type="button">同學聯機</button>
+      <button class="big-cta" id="pbr-pick-solo" type="button">單人模式</button>
+      <button class="big-cta alt" id="pbr-pick-online" type="button">聯機模式</button>
     </div>
     <p class="pbr-note" id="pbr-flag-note"></p>
   </div>
   <div class="wrap" id="pbr-join" hidden>
     <button class="back-btn" id="pbr-join-back" type="button">返回</button>
     <h2 class="screen-title">JOIN<span class="screen-title-zh">輸入房號</span></h2>
-    <p class="screen-sub">問房主唸出 6 位房號。房滿 6 人（包括房主）就不能再入。</p>
+    <p class="screen-sub">問房主唸出 6 位房號。真人滿 6 人（包括房主）就不能再入。</p>
     <form id="pbr-join-form" class="pbr-join-form">
       <label for="pbr-code">房號</label>
       <input id="pbr-code" name="code" maxlength="6" minlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" inputmode="text" enterkeyhint="go" aria-describedby="pbr-code-hint" required>
@@ -339,8 +339,13 @@
     <button class="back-btn" id="pbr-lobby-leave" type="button">離開房間</button>
     <h2 class="screen-title">ROOM<span class="screen-title-zh" id="pbr-lobby-route">聯機房</span></h2>
     <p class="pbr-code" id="pbr-room-code" aria-live="polite">------</p>
-    <p class="screen-sub" id="pbr-seat-count">座位 1 / 6</p>
+    <p class="screen-sub" id="pbr-seat-count">真人 1 / 6</p>
+    <label class="pbr-fill" id="pbr-fill-label" for="pbr-bot-fill">
+      <input id="pbr-bot-fill" type="checkbox" switch checked>
+      電腦補位
+    </label>
     <div class="pbr-seats" id="pbr-seats"></div>
+    <div class="pbr-seats" id="pbr-computers"></div>
     <div class="pbr-lobby-actions">
       <button class="big-cta" id="pbr-ready" type="button">就緒</button>
       <button class="big-cta alt" id="pbr-start" type="button">開賽</button>
@@ -681,7 +686,7 @@
 <script src="js/supabase.js?v=17"></script>
 <script src="js/gas-sync.js?v=9"></script>
 <script src="js/app.js?v=64"></script>
-<script src="js/pbr-logic.js?v=1"></script>
-<script src="js/pbr-online.js?v=1"></script>
+<script src="js/pbr-logic.js?v=2"></script>
+<script src="js/pbr-online.js?v=2"></script>
 </body>
 </html>

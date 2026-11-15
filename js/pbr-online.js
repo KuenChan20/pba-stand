@@ -59,9 +59,9 @@
     not_found: '找不到這間房，或者已經關閉。',
     not_in_room: '你已經不在房間裡。',
     not_racing: '而家未可以作答。',
-    backend: '聯機後端未安裝。可以繼續單人 vs AI。',
+    backend: '聯機後端未安裝。可以繼續單人模式。',
     bad_route: '這條路線不能用來開房。',
-    unknown: '聯機暫時失敗。可以返回單人 vs AI。'
+    unknown: '聯機暫時失敗。可以返回單人模式。'
   };
 
   function sb() {
@@ -203,6 +203,10 @@
   function runnerKm(r) {
     if (!state || !state.race || !r) return 0;
     if (r.status && r.status !== 'racing') return Number(r.distance_km) || 0;
+    if (r.bot) {
+      var elapsed = (serverNow() - parseTime(state.race.starts_at)) / 1000;
+      return L.botKm(r.pace, r.phase, elapsed);
+    }
     return L.displayKm(Number(r.scored_km) || 0, parseTime(state.race.starts_at), serverNow(), parseTime(state.race.ends_at), null);
   }
 
@@ -277,6 +281,7 @@
 
   function renderSeats() {
     var seats = (state && state.seats) || [];
+    var computers = (state && state.room && state.room.computers) || [];
     var html = seats.map(function (s) {
       var you = s.user_id === uid() || s.self;
       return '<div class="pbr-seat' + (you ? ' you' : '') + '">' +
@@ -286,6 +291,22 @@
     }).join('');
     var box = $('pbr-seats');
     if (box) { box.innerHTML = html; bindAvatars(box); }
+    var bots = computers.map(function (c) {
+      return '<div class="pbr-seat bot">' +
+        '<div class="pbr-face">' + faceHTML(c.display_name, null) + '</div>' +
+        '<div><b>' + esc(c.display_name || '電腦') + '</b><span>電腦 · 不佔真人座位</span></div></div>';
+    }).join('');
+    var botBox = $('pbr-computers');
+    if (botBox) { botBox.innerHTML = bots; bindAvatars(botBox); }
+    var count = $('pbr-seat-count');
+    if (count && state && state.room) {
+      count.textContent = '真人 ' + (state.room.human_count || seats.length) + ' / 6';
+    }
+    var fill = $('pbr-bot-fill');
+    var fillLabel = $('pbr-fill-label');
+    var host = state && state.room && state.room.you_host && state.room.status === 'lobby';
+    if (fillLabel) fillLabel.hidden = !host;
+    if (fill && host) fill.checked = state.room.bot_fill !== false;
   }
 
   function renderRace() {
@@ -299,9 +320,9 @@
       var mine = r.user_id === uid() || r.self;
       var km = runnerKm(r);
       var pct = Math.max(0, Math.min(100, km / L.GOAL * 100));
-      return '<div class="lane' + (mine ? ' lane-you' : '') + '">' +
-        '<div class="lane-info"><div class="lane-name">' + esc(r.display_name || '賽手') + (mine ? ' · 你' : '') + '</div>' +
-        '<div class="lane-sub">' + (r.status === 'dnf' || r.status === 'quit' ? 'DNF' : ('COMBO ' + (r.combo || 0))) + '</div></div>' +
+      return '<div class="lane' + (mine ? ' lane-you' : '') + (r.bot ? ' lane-bot' : '') + '">' +
+        '<div class="lane-info"><div class="lane-name">' + esc(r.display_name || '賽手') + (mine ? ' · 你' : '') + (r.bot ? ' <span class="pbr-cpu">電腦</span>' : '') + '</div>' +
+        '<div class="lane-sub">' + (r.bot ? '電腦' : (r.status === 'dnf' || r.status === 'quit' ? 'DNF' : ('COMBO ' + (r.combo || 0)))) + '</div></div>' +
         '<div class="lane-rail"><div class="rail-line"></div><div class="finish-flag"></div>' +
         '<div class="lane-runner" style="left:' + pct.toFixed(1) + '%"><div class="run-face">' + faceHTML(r.display_name, r.avatar_url) + '</div></div></div>' +
         '<div class="lane-dist">' + Math.round(km) + ' KM</div></div>';
@@ -353,7 +374,7 @@
       var label = (r.status === 'dnf' || r.status === 'quit') ? 'DNF' : (r.tied ? '並列 #' + r.place : '#' + (r.place || '–'));
       if (r.champion) label = '冠軍 #' + r.place;
       return '<div class="pbr-result' + (mine ? ' you' : '') + '"><div class="pbr-face">' + faceHTML(r.display_name, r.avatar_url) + '</div>' +
-        '<div><b>' + esc(r.display_name || '賽手') + (mine ? ' · 你' : '') + '</b><span>' + esc(label) +
+        '<div><b>' + esc(r.display_name || '賽手') + (mine ? ' · 你' : '') + (r.bot ? ' <span class="pbr-cpu">電腦</span>' : '') + '</b><span>' + esc(label) +
         ' · ' + (Number(r.distance_km) || 0).toFixed(1) + ' KM · 答對 ' + (r.correct_n || 0) + ' · 連打 ' + (r.max_combo || 0) + '</span></div></div>';
     }).join('');
     bindAvatars($('pbr-results-list'));
@@ -501,6 +522,11 @@
     $('pbr-start').addEventListener('click', function () {
       uploadBank().then(function () { return rpc('pba_pbr_start'); }).then(after).catch(fail);
     });
+    if ($('pbr-bot-fill')) {
+      $('pbr-bot-fill').addEventListener('change', function () {
+        rpc('pba_pbr_bot_fill', { p_on: $('pbr-bot-fill').checked }).then(after).catch(fail);
+      });
+    }
     $('pbr-lobby-leave').addEventListener('click', function () {
       rpc('pba_pbr_leave').then(function () { state = null; show('mode'); }).catch(fail);
     });

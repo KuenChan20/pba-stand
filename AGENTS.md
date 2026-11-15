@@ -31,7 +31,7 @@ Static SPA (`index.html` + `js/app.js` + `js/theme.js`) + Supabase (Google OAuth
 ## Gotchas
 - **`js/theme.js` is JS, not JSON** — contains real functions (`titles[].check`), never reformat to JSON. LaTeX needs doubled backslashes (`\\(`).
 - **`SFX_DUR` in `js/app.js`** = ffprobe durations; after mp3 change: `ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 <file>`.
-- **Ball Run:** 5-min race via `raceTick()` interval; tune `RUN_*` constants.
+- **Ball Run:** 120s / 60 km via `raceTick()`; tune `RUN_*` constants. Online computer fill is `sql/pbr_bot_fill_upgrade.sql` (not applied here); bots are server rows in `pba_pbr.bots`, not human seats.
 - **Cloudflare deploy:** `wrangler pages deploy .` leaks `docs/` `data/` (`client_secret_*.json`) `gas/` `supabase/` `tools/*.py` `sql/` `tests/` — use `tools/deploy_pages.sh` (allowlist copy to `.pages_staging/` + `404.html` stubs in excluded directories). Do not treat `.assetsignore` as a Pages filter.
 - **Pages quirks:** `pba-stand.pages.dev` 308 without `-L` (`curl -sL`). A top-level `404.html` is the not-found page; check status and body. Status 200 with the game index or the 404 page is not proof a removed file is still readable, and status 200 with SQL text means it is.
 - **Supabase:** `supabase/*.sql` run manually in Dashboard SQL Editor, no CLI.

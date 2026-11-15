@@ -318,7 +318,14 @@ begin
   select answer_idx into ans from pba_pbr.snapshot_items where race_id = race and ord = (n % 4);
   perform pbr_test.as_user(2);
   v := public.pba_pbr_submit(n, ans, '55555555-5555-4555-8555-555555555555', false);
-  perform pbr_test.ok(v #>> '{room,status}' = 'results', 'race ends when everyone finishes');
+  perform pbr_test.ok(v #>> '{room,status}' = 'racing', 'computers still running keep the race open');
+  perform pbr_test.reset();
+  update pba_pbr.bots
+     set finish_at = clock_timestamp()
+   where race_id = race and status = 'racing';
+  perform pbr_test.as_user(2);
+  v := public.pba_pbr_state();
+  perform pbr_test.ok(v #>> '{room,status}' = 'results', 'race ends when humans and computers are done');
   perform pbr_test.reset();
   perform pbr_test.ok((select place = 1 and champion from pba_pbr.runners where race_id = race and user_id = pbr_test.uid(1)), 'first server finish is champion');
   perform pbr_test.ok((select place = 2 and not champion from pba_pbr.runners where race_id = race and user_id = pbr_test.uid(2)), 'later finish is second');
@@ -412,6 +419,7 @@ begin
   perform public.pba_pbr_ready(true);
   perform pbr_test.as_user(22);
   perform public.pba_pbr_ready(true);
+  perform public.pba_pbr_bot_fill(false);
   v := public.pba_pbr_start();
   race2 := (v #>> '{race,id}')::uuid;
   perform pbr_test.reset();
@@ -486,6 +494,7 @@ begin
   perform public.pba_pbr_ready(true);
   perform pbr_test.as_user(29);
   perform public.pba_pbr_ready(true);
+  perform public.pba_pbr_bot_fill(false);
   v := public.pba_pbr_start();
   race := (v #>> '{race,id}')::uuid;
   perform pbr_test.reset();

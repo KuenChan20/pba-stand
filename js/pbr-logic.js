@@ -166,6 +166,19 @@
     });
   }
 
+  function botKm(pace, phase, elapsed) {
+    var t = Number(elapsed);
+    var speed = Number(pace);
+    var ph = Number(phase);
+    var omega, raw;
+    if (!(t > 0) || !(speed > 0)) return 0;
+    omega = 2 * Math.PI / 8;
+    raw = speed * (t + (0.15 / omega) * (Math.cos(ph) - Math.cos(omega * t + ph)));
+    if (raw < 0) raw = 0;
+    if (raw > 60) raw = 60;
+    return Math.round(raw * 10000) / 10000;
+  }
+
   function broadcastHint(payload) {
     return {
       applyState: false,
@@ -185,6 +198,7 @@
     safeAvatar: safeAvatar,
     scoreCorrect: scoreCorrect,
     displayKm: displayKm,
+    botKm: botKm,
     placeRunners: placeRunners,
     broadcastHint: broadcastHint
   };
