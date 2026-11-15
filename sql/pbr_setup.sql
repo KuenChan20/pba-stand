@@ -1,8 +1,18 @@
--- Ball Run online (PBR) — manual setup. NOT applied to production by this change.
--- Run in the Supabase SQL Editor as postgres, after public.pba_is_school() already exists.
+-- Ball Run online (PBR) — manual setup. The user runs this in the Supabase SQL Editor.
+-- This file does not change Realtime Settings and does not replace public.pba_is_school().
+-- Run sql/pbr_preflight.sql first. It only reads the catalog.
 -- Do not add schema pba_pbr to Exposed schemas.
 -- Do not put the service_role key in the browser.
 -- Rollback: sql/pbr_rollback.sql
+--
+-- Private-channel authorization is separate from the project switch
+-- "Allow public access". Leave that switch as it is. A private:true join
+-- checks realtime.messages RLS whether or not public channels are also allowed.
+-- Turning the switch off only rejects joins that are not private, and the
+-- dashboard reconnects every Realtime client when the setting changes.
+--
+-- Tables live in pba_pbr, not public. Hosted public already has rooms,
+-- players, matches, answers, and bot_matches; this script does not touch them.
 --
 -- Safer than the planning sketch: security definer functions stay in unexposed
 -- schema pba_pbr. public wrappers are security invoker and only forward the call.

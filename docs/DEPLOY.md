@@ -188,15 +188,15 @@ sheets: {
 
 ---
 
-## Ball Run 聯機（程式已入庫，SQL 未套用，開關關閉）
+## Ball Run 聯機（SQL 已套用，入口打開）
 
-`theme.supabase.ballRunOnline` 係 `false`。靜態站可以更新，學生仍然只見單人 vs AI。下面的 SQL **尚未**在正式 Supabase 執行，Realtime 的專案級開關亦未改。
+`theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=22`）。Ball Run 會先選單人 vs AI 或同學聯機。正式 SQL 已在 SQL Editor 執行並核對過函數本體。不要再跑 `sql/pbr_setup.sql`，不要改 Realtime 的 “Allow public access”，不要把 `pba_pbr` 加進 Exposed schemas。
 
-1. 用 Supabase SQL Editor，以 postgres 身份先貼上並執行 `sql/pbr_setup.sql`。它要求現有的 `public.pba_is_school()`，不會改寫該函數，亦不會改 `results` / `question_attempts` / `user_profiles` 的 policy。
+1. 用 Supabase SQL Editor，以 postgres 身份先跑 `sql/pbr_preflight.sql` 的 BEFORE 段。它只讀 catalog，不讀學生列。通過後才貼上並執行 `sql/pbr_setup.sql`。腳本要求現有的 `public.pba_is_school()`，不會改寫該函數，亦不會改 `results` / `question_attempts` / `user_profiles` 的 policy，也不會動 `public.rooms` / `players` / `matches` / `answers` / `bot_matches`。
 2. **不要**把 schema `pba_pbr` 加進 Exposed schemas。
-3. 腳本只會**新增** `pba_pbr_realtime_recv`（收 broadcast / presence）同 `pba_pbr_realtime_presence`（只准 presence 寫入）。客戶端不能發比賽 broadcast。**不要**為了這個功能去關 Realtime 的 “Allow public access”。那是整個 project 的開關；官方文件說私人頻道的 RLS 要關了它才會強制執行，但關掉可能影響同一個 project 上其他公開 Realtime 用途。e-Phy 是否共用這個 project 仍未核實，所以這個開關留待另一次評估，現在不要改。
-4. 確認這個 Supabase project 係咪同時畀 e-Phy 用。這個 repo 只見 `https://rfmzuojgofcmjbestzfn.supabase.co`，沒有 e-Phy 的 project id。共用的話 Realtime 配額要一齊計。
-5. 想開放畫面時，先確認 SQL 已在正式資料庫跑完，再把 `js/theme.js` 的 `ballRunOnline` 改成 `true` 並再部署。CSP 已預留 `wss://*.supabase.co`（`_headers` 同 `vercel.json`）。現在旗標仍是 `false`。過期房只會在有人呼叫 create / join / state 時順便清理，沒有 cron，不是到時自動刪。
+3. 腳本只會**新增** `pba_pbr_realtime_recv`（收 broadcast / presence）同 `pba_pbr_realtime_presence`（只准 presence 寫入）。客戶端不能發比賽 broadcast。**不要**改 Realtime 的 “Allow public access”。這個開關只決定還能不能開**公開**頻道：開著時，公開頻道不做 policy check；關掉時，沒有 `private: true` 的 join 會被拒（`PrivateOnly`），而且改設定會踢走現有 Realtime 連線。`private: true` 的 join 不論開關開或關，都會查 `realtime.messages` 的 RLS。PBR 只用私人頻道，所以不需要為了授權而去關這個專案級開關。
+4. e-Phy 現時網站沒有 Supabase、沒有 Realtime。它的說明寫舊表 `ephy_attempts` / `ephy_quiz_results` 留在同一個 PBA 專案而且不要動。Preflight 只報告這兩張表在不在，不讀列。Realtime 配額仍是整個 project 共用。
+5. 畫面開關已經是 `true`。CSP 已預留 `wss://*.supabase.co`（`_headers` 同 `vercel.json`）。過期房只會在有人呼叫 create / join / state 時順便清理，沒有 cron，不是保證到時刪。
 6. 要拆除：貼上 `sql/pbr_rollback.sql`。它只刪 `pba_pbr`、`public.pba_pbr_*`，同上面兩條 Realtime policy。
 
 本機驗證用獨立資料庫 `pba_pbr_test`，見 `tests/pbr/`。那些測試不是正式多帳號、iPad 或 Wi‑Fi 驗收。`sql/` 同 `tests/` 留在 git，不會進 Vercel 或 Pages 的靜態檔；這兩個前綴在 `vercel.json` 直接回 HTTP 404。

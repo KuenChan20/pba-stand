@@ -79,12 +79,8 @@ for file in "${required[@]}"; do
     exit 1
   fi
 done
-if ! grep -q '"ballRunOnline": false' "$stage/js/theme.js"; then
-  echo "ballRunOnline must stay false" >&2
-  exit 1
-fi
-if grep -q '"ballRunOnline": true' "$stage/js/theme.js"; then
-  echo "ballRunOnline must stay false" >&2
+if ! grep -q '"ballRunOnline": true' "$stage/js/theme.js"; then
+  echo "ballRunOnline must be true in the staged theme" >&2
   exit 1
 fi
 

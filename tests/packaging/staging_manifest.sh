@@ -80,9 +80,9 @@ if grep -E '(^|/)\.env($|\.)|(^|/)client_secret|AGENTS\.md|\.sql$|\.pem$|student
   exit 1
 fi
 
-grep -q '"ballRunOnline": false' "$tmp/src/.pages_staging/js/theme.js"
-if grep -q '"ballRunOnline": true' "$tmp/src/.pages_staging/js/theme.js"; then
-  echo "flag flipped in staging" >&2
+grep -q '"ballRunOnline": true' "$tmp/src/.pages_staging/js/theme.js"
+if grep -q '"ballRunOnline": false' "$tmp/src/.pages_staging/js/theme.js"; then
+  echo "staged theme flag is false" >&2
   exit 1
 fi
 if grep -R -n -E 'CREATE TABLE|client_secret|SECRET=' "$tmp/src/.pages_staging/sql" "$tmp/src/.pages_staging/tests" "$tmp/src/.pages_staging/docs" "$tmp/src/.pages_staging/data"; then
