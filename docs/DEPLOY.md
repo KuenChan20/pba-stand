@@ -188,6 +188,19 @@ sheets: {
 
 ---
 
+## Ball Run 聯機（程式已入庫，SQL 未套用，開關關閉）
+
+`theme.supabase.ballRunOnline` 係 `false`。靜態站可以更新，學生仍然只見單人 vs AI。下面的 SQL **尚未**在正式 Supabase 執行，Realtime 的專案級開關亦未改。
+
+1. 用 Supabase SQL Editor，以 postgres 身份先貼上並執行 `sql/pbr_setup.sql`。它要求現有的 `public.pba_is_school()`，不會改寫該函數，亦不會改 `results` / `question_attempts` / `user_profiles` 的 policy。
+2. **不要**把 schema `pba_pbr` 加進 Exposed schemas。
+3. 腳本只會**新增** `pba_pbr_realtime_recv`（收 broadcast / presence）同 `pba_pbr_realtime_presence`（只准 presence 寫入）。客戶端不能發比賽 broadcast。**不要**為了這個功能去關 Realtime 的 “Allow public access”。那是整個 project 的開關；官方文件說私人頻道的 RLS 要關了它才會強制執行，但關掉可能影響同一個 project 上其他公開 Realtime 用途。e-Phy 是否共用這個 project 仍未核實，所以這個開關留待另一次評估，現在不要改。
+4. 確認這個 Supabase project 係咪同時畀 e-Phy 用。這個 repo 只見 `https://rfmzuojgofcmjbestzfn.supabase.co`，沒有 e-Phy 的 project id。共用的話 Realtime 配額要一齊計。
+5. 想開放畫面時，先確認 SQL 已在正式資料庫跑完，再把 `js/theme.js` 的 `ballRunOnline` 改成 `true` 並再部署。CSP 已預留 `wss://*.supabase.co`（`_headers` 同 `vercel.json`）。現在旗標仍是 `false`。過期房只會在有人呼叫 create / join / state 時順便清理，沒有 cron，不是到時自動刪。
+6. 要拆除：貼上 `sql/pbr_rollback.sql`。它只刪 `pba_pbr`、`public.pba_pbr_*`，同上面兩條 Realtime policy。
+
+本機驗證用獨立資料庫 `pba_pbr_test`，見 `tests/pbr/`。那些測試不是正式多帳號、iPad 或 Wi‑Fi 驗收。
+
 ## 附錄：舊版 GAS 架構（已停用，僅供歷史參考）
 
 v5 之前，後端是兩支 Google Apps Script：`Code1_Auth.gs`（SSO 登入閘道）與 `Code2_Store.gs`（成績/題庫/排行榜）。**現已全面由 Supabase 取代，不需要再部署任何 Apps Script**；`gas/` 資料夾保留僅供參考，不回檔也無需改動。

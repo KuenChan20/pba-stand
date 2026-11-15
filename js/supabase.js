@@ -197,6 +197,8 @@
     get user() { return _user; },
     get ready() { return _ready; },
     get isBlocked() { return _isBlocked; },
+    /* Same browser client for Ball Run online RPCs and private Realtime. No service key. */
+    get client() { return sb; },
     /* 只控制 UI 顯示;DB 權限(v6.18)改由 public.pba_teachers + pba_is_teacher() 決定 */
     isTeacher: function (email) {
       var e = String(email || (_user && _user.email) || '').toLowerCase();

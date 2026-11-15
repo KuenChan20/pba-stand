@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>PBR live local harness</title>
+  <link rel="stylesheet" href="/css/style.css?v=60">
+</head>
+<body>
+  <p id="live-log" style="color:#fff;background:#222;padding:.4rem">starting</p>
+  <section id="screen-pbr" class="screen">
+    <div class="wrap" id="pbr-mode">
+      <button id="pbr-mode-back" type="button">back</button>
+      <button id="pbr-pick-solo" type="button">solo</button>
+      <button id="pbr-pick-online" type="button">online</button>
+      <p id="pbr-flag-note"></p>
+    </div>
+    <div class="wrap" id="pbr-join" hidden>
+      <button id="pbr-join-back" type="button">back</button>
+      <form id="pbr-join-form"><input id="pbr-code"><button type="submit">join</button></form>
+      <button id="pbr-go-create" type="button">create</button>
+    </div>
+    <div class="wrap" id="pbr-routes" hidden>
+      <button id="pbr-routes-back" type="button">back</button>
+      <div id="pbr-route-grid"></div>
+    </div>
+    <div class="wrap" id="pbr-lobby" hidden>
+      <button id="pbr-lobby-leave" type="button">leave</button>
+      <span id="pbr-lobby-route"></span>
+      <p id="pbr-room-code"></p>
+      <p id="pbr-seat-count"></p>
+      <div id="pbr-seats"></div>
+      <button id="pbr-ready" type="button">ready</button>
+      <button id="pbr-start" type="button">start</button>
+      <p id="pbr-lobby-note"></p>
+    </div>
+    <div class="wrap" id="pbr-results" hidden>
+      <div id="pbr-results-list"></div>
+      <button id="pbr-rematch" type="button" hidden>rematch</button>
+      <button id="pbr-dismiss" type="button" hidden>dismiss</button>
+      <button id="pbr-results-leave" type="button">leave</button>
+    </div>
+  </section>
+  <section id="screen-pbr-race" class="screen">
+    <div id="pbr-stage"></div>
+    <div id="pbr-timer"></div>
+    <b id="pbr-rank">–</b>
+    <div id="pbr-track"></div>
+    <div id="pbr-qnum"></div>
+    <span id="pbr-combo-num">0</span>
+    <button id="pbr-golden" type="button">golden <b id="pbr-golden-left">3</b></button>
+    <div id="pbr-question"></div>
+    <div id="pbr-options"></div>
+    <div id="pbr-verdict"></div>
+    <button id="pbr-dropout" type="button">drop</button>
+    <div id="pbr-countdown" hidden><b id="pbr-count-num">3</b></div>
+  </section>
+  <script>
+    window.PBA_THEME = { supabase: { ballRunOnline: true } };
+    window.__auths = [];
+    window.__token = 'token-v1';
+    window.__handlers = {};
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    var currentScreen = 'home';
+    function showScreen(name) {
+      currentScreen = name;
+      document.querySelectorAll('.screen').forEach(function (el) {
+        el.classList.toggle('active', el.id === 'screen-' + name);
+      });
+    }
+    window.PBARunBridge = {
+      getRoutes: function () { return [{ zone: '1', en: 'Heat and Gases', zh: '熱和氣體', color: '#e74c3c', sids: ['S'] }]; },
+      getScientists: function () {
+        return [{ id: 'S', questions: [{ q: { en: 'What?' }, options: [{ en: 'a' }, { en: 'b' }, { en: 'c' }, { en: 'd' }], answer: 1, qid: 'q1' }] }];
+      },
+      getBank: function () { return {}; }
+    };
+    window.SupabaseAuth = {
+      user: { id: '00000000-0000-4000-8000-000000000201' },
+      client: {
+        auth: { getSession: function () { return Promise.resolve({ data: { session: { access_token: window.__token } } }); } },
+        realtime: { setAuth: function (token) { window.__auths.push(token); return Promise.resolve(); } },
+        rpc: function (name, args) {
+          return fetch('/rpc', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ user: 201, fn: name, args: args || {} }) })
+            .then(function (r) { return r.json(); });
+        },
+        channel: function (name, opts) {
+          var ch = {
+            topic: 'realtime:' + name,
+            config: opts,
+            isPrivate: !!(opts && opts.config && opts.config.private),
+            on: function (kind, _filter, fn) { window.__handlers[kind] = fn; return ch; },
+            subscribe: function (cb) { if (cb) cb('SUBSCRIBED'); return ch; },
+            track: function () { return Promise.resolve(); }
+          };
+          window.__channel = ch;
+          return ch;
+        },
+        removeChannel: function () {}
+      }
+    };
+  </script>
+  <script src="/js/pbr-logic.js?v=1"></script>
+  <script src="/js/pbr-online.js?v=1"></script>
+  <script>
+    function log(t) { document.getElementById('live-log').textContent = t; }
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    async function run() {
+      var report = { ok: false, steps: [] };
+      function step(name, cond) {
+        report.steps.push(name + ':' + (cond ? 'ok' : 'fail'));
+        if (!cond) throw new Error(name);
+      }
+      await fetch('/reset', { method: 'POST' });
+      PBROnline.openMode();
+      document.getElementById('pbr-pick-online').click();
+      document.getElementById('pbr-go-create').click();
+      document.querySelector('#pbr-route-grid button').click();
+      await wait(400);
+      var code = document.getElementById('pbr-room-code').textContent.trim();
+      step('room code', /^[A-Z2-9]{6}$/.test(code));
+      step('route label', document.getElementById('pbr-lobby-route').textContent.indexOf('熱') >= 0);
+      var peer = await fetch('/peer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code }) }).then(function (r) { return r.json(); });
+      step('peer joined', peer.data && peer.data.room && peer.data.room.seat_count === 2);
+      document.getElementById('pbr-ready').click();
+      await wait(200);
+      document.getElementById('pbr-start').click();
+      await wait(500);
+      if (!(window.__channel && window.__channel.isPrivate === true)) {
+        throw new Error('private channel ' + JSON.stringify({
+          has: !!window.__channel,
+          priv: window.__channel && window.__channel.isPrivate,
+          topic: window.__channel && window.__channel.topic
+        }));
+      }
+      report.steps.push('private channel:ok');
+      step('auth token pushed', window.__auths.indexOf('token-v1') >= 0);
+      await fetch('/warp', { method: 'POST' });
+      await PBROnline.onVisible();
+      await wait(300);
+      var ans = await fetch('/answer').then(function (r) { return r.json(); });
+      document.querySelector('#pbr-options button[data-i="' + ans.choice + '"]').click();
+      await wait(400);
+      step('server score shown', document.getElementById('pbr-qnum').textContent.indexOf('5 / 60') >= 0);
+      var forged = 'FORGED-999-KM';
+      window.__handlers.broadcast({ payload: { seq: 999, runners: [{ distance_km: 999, display_name: forged }] } });
+      step('forged broadcast ignored', document.getElementById('pbr-track').textContent.indexOf(forged) < 0 && document.getElementById('pbr-qnum').textContent.indexOf('999') < 0);
+      await fetch('/peer-answer', { method: 'POST' });
+      await PBROnline.onVisible();
+      await wait(300);
+      step('missed answer recovered', document.getElementById('pbr-track').textContent.indexOf('Racer 202') >= 0);
+      window.__token = 'token-v2';
+      await PBROnline.onVisible();
+      step('token refresh', window.__auths.indexOf('token-v2') >= 0);
+      await fetch('/stale', { method: 'POST' });
+      await PBROnline.onVisible();
+      await wait(300);
+      step('grace dnf', document.getElementById('pbr-track').textContent.indexOf('DNF') >= 0);
+      report.ok = true;
+      log(JSON.stringify(report));
+      await fetch('/done', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(report) });
+    }
+    function start() {
+      run().catch(function (err) {
+      var grid = document.getElementById('pbr-route-grid');
+      var report = {
+        ok: false,
+        error: String(err && err.message || err),
+        enabled: !!(window.PBROnline && PBROnline.enabled),
+        screen: document.getElementById('screen-pbr') && document.getElementById('screen-pbr').className,
+        grid: grid ? grid.innerHTML.slice(0, 300) : null,
+        body: document.body.innerText.slice(0, 500)
+      };
+      log(report.error);
+      fetch('/done', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(report) });
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+  </script>
+</body>
+</html>

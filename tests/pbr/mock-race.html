@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MOCK Ball Run race fixture</title>
+  <link rel="stylesheet" href="../../css/style.css?v=60">
+  <style>
+    .mock-banner{position:sticky;top:0;z-index:80;background:#7a1f1f;color:#fff;text-align:center;padding:.7rem 1rem;font-weight:700}
+    body{background:#100e16}
+    #screen-pbr-race{display:block}
+  </style>
+</head>
+<body>
+  <p class="mock-banner">MOCK LOCAL FIXTURE — 賽道畫面是寫死的，不是真聯機</p>
+  <section id="screen-pbr-race" class="screen active">
+    <div class="race-arena">
+      <div class="race-topbar">
+        <div class="race-stage">ONLINE HEAT AND GASES · 60 KM</div>
+        <div class="race-timer">1:12</div>
+        <div class="race-rank-badge"><b>2</b><span>POS</span></div>
+      </div>
+      <div class="race-track" id="pbr-track">
+        <div class="lane lane-you"><div class="lane-info"><div class="lane-name">陳大文 · 你</div><div class="lane-sub">COMBO 3</div></div><div class="lane-rail"><div class="rail-line"></div><div class="finish-flag"></div><div class="lane-runner" style="left:42%"><div class="run-face"><span class="pbr-initials">你</span></div></div></div><div class="lane-dist">25 KM</div></div>
+        <div class="lane"><div class="lane-info"><div class="lane-name">LEE YAN</div><div class="lane-sub">COMBO 1</div></div><div class="lane-rail"><div class="rail-line"></div><div class="finish-flag"></div><div class="lane-runner" style="left:55%"><div class="run-face"><span class="pbr-initials">LY</span></div></div></div><div class="lane-dist">33 KM</div></div>
+        <div class="lane"><div class="lane-info"><div class="lane-name">黃小明</div><div class="lane-sub">COMBO 0</div></div><div class="lane-rail"><div class="rail-line"></div><div class="finish-flag"></div><div class="lane-runner" style="left:18%"><div class="run-face"><span class="pbr-initials">黃</span></div></div></div><div class="lane-dist">11 KM</div></div>
+      </div>
+      <div class="race-console panel">
+        <div class="quiz-question" id="pbr-question">What does temperature measure?</div>
+        <div class="quiz-options" id="pbr-options">
+          <button class="quiz-option" type="button"><span class="opt-key">1</span>heat flowing into a body</button>
+          <button class="quiz-option" type="button"><span class="opt-key">2</span>average random kinetic energy of molecules</button>
+          <button class="quiz-option" type="button"><span class="opt-key">3</span>potential energy between molecules</button>
+          <button class="quiz-option" type="button"><span class="opt-key">4</span>thermal energy stored in a body</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

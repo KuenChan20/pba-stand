@@ -1053,24 +1053,26 @@ function spawnFloatingEqs(){
 }
 
 /* ============================== ROUTER ============================== */
-const SCREENS = ['title','home','adv','routes','zone','battle','race','dex','notes','records'];
+const SCREENS = ['title','home','adv','routes','zone','battle','race','pbr','pbr-race','dex','notes','records'];
 let currentScreen = 'title';
 let lbRefreshTimer = null;
 function showScreen(name){
+  var leavingPbr = (currentScreen === 'pbr' || currentScreen === 'pbr-race') && name !== 'pbr' && name !== 'pbr-race';
+  if (leavingPbr && window.PBROnline && PBROnline.onLeaveScreen) PBROnline.onLeaveScreen();
   if (name !== 'title' && window.SupabaseAuth && SupabaseAuth.isConfigured && !SupabaseAuth.user){
     requireSchoolLogin({ promptSignIn: false });
     name = 'title';
   }
   currentScreen = name;
   SCREENS.forEach(n => $('#screen-'+n).classList.toggle('active', n === name));
-  $('#home-btn').style.display = (name === 'title' || name === 'battle' || name === 'race') ? 'none' : 'inline-flex';
+  $('#home-btn').style.display = (name === 'title' || name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'inline-flex';
   const topRight = $('.top-right-btns');
-  if (topRight) topRight.style.display = (name === 'battle' || name === 'race') ? 'none' : 'flex';
+  if (topRight) topRight.style.display = (name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'flex';
   window.scrollTo({top:0});
   if (lbRefreshTimer) { clearInterval(lbRefreshTimer); lbRefreshTimer = null; }
   /* show bg-eq-layer only on home/zone; hide during battle for focus */
   $('#bg-eq-layer').style.display = (name === 'home' || name === 'zone') ? '' : 'none';
-  document.body.classList.toggle('in-battle', name === 'battle' || name === 'race');
+  document.body.classList.toggle('in-battle', name === 'battle' || name === 'race' || name === 'pbr-race');
   document.body.classList.toggle('is-title', name === 'title');
   syncBottomTab(name);
   try {
@@ -1087,7 +1089,7 @@ function showScreen(name){
 }
 /* bottom tab sync */
 function syncBottomTab(screen){
-  const map = { home:'home', adv:'adventure', routes:'run', zone:'adventure', battle:'adventure', race:'run', dex:'dex', records:'records', notes:'home' };
+  const map = { home:'home', adv:'adventure', routes:'run', zone:'adventure', battle:'adventure', race:'run', pbr:'run', 'pbr-race':'run', dex:'dex', records:'records', notes:'home' };
   const tab = map[screen] || '';
   $$('#bottom-tab .tab-btn').forEach(b=>{
     const on = b.dataset.tab === tab;
@@ -3202,7 +3204,7 @@ function bindGlobal(){
   $$('#bottom-tab .tab-btn').forEach(btn=>{
     btn.addEventListener('click',()=>{
       const tab = btn.dataset.tab;
-      if (currentScreen==='battle' || currentScreen==='race') return;
+      if (currentScreen==='battle' || currentScreen==='race' || currentScreen==='pbr-race') return;
       if (!requireSchoolLogin()) return;
       playSound('click');
       if(navigator.vibrate) try{navigator.vibrate(8)}catch(e){}
@@ -3242,12 +3244,12 @@ function bindGlobal(){
       if ($('#modal-route').style.display !== 'none'){ closeRouteSelect(); return; }
       if ($('#modal-domain').style.display !== 'none'){ closeDomainSelect(); return; }
       if (currentScreen === 'battle'){ openTutorial(null,true); return; }
-      if (currentScreen === 'race') return;
+      if (currentScreen === 'race' || currentScreen === 'pbr-race') return;
       if (currentScreen !== 'title' && currentScreen !== 'home') goHome();
       return;
     }
     /* H = 回到首頁(輸入文字時不觸發) */
-    if ((e.key === 'h' || e.key === 'H') && currentScreen !== 'battle' && currentScreen !== 'race' && currentScreen !== 'title'){
+    if ((e.key === 'h' || e.key === 'H') && currentScreen !== 'battle' && currentScreen !== 'race' && currentScreen !== 'pbr-race' && currentScreen !== 'title'){
       const ae = document.activeElement;
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
       goHome();
@@ -3255,7 +3257,7 @@ function bindGlobal(){
     }
     if (currentScreen === 'title' && e.key === 'Enter'){ $('#btn-start').click(); return; }
     /* 1-5 quick tab switch (outside battle/race) */
-    if (currentScreen !== 'battle' && currentScreen !== 'race' && currentScreen !== 'title'){
+    if (currentScreen !== 'battle' && currentScreen !== 'race' && currentScreen !== 'pbr-race' && currentScreen !== 'title'){
       const ae2 = document.activeElement;
       if (!(ae2 && (ae2.tagName==='INPUT'||ae2.tagName==='TEXTAREA'))){
         const tabKeys = { '1':'home','2':'adventure','3':'run','4':'dex','5':'records' };
@@ -3277,6 +3279,10 @@ function bindGlobal(){
         const btn = $$('#bt-options .quiz-option')[n-1];
         if (btn) btn.click();
       }
+    }
+    if (currentScreen === 'pbr-race' && window.PBROnline && PBROnline.onDigit){
+      const pn = parseInt(e.key, 10);
+      if (pn >= 1 && pn <= 4) PBROnline.onDigit(pn);
     }
     if (currentScreen === 'race' && !RUN_STATE.answered && !RUN_STATE.over && !RUN_STATE.busy){
       const n = parseInt(e.key, 10);
@@ -3315,5 +3321,11 @@ document.addEventListener('visibilitychange', function(){
     if (bgmPlaying){ const bgm = $('#bgm'); bgm.volume = BGM_VOL; bgm.play().catch(()=>{}); }
     startIdleMenace();
     if (currentScreen === 'battle' && !BT.over) battleMenaceLoop();
+    if (window.PBROnline && PBROnline.onVisible) PBROnline.onVisible();
   }
 });
+window.PBARunBridge = {
+  getRoutes: function () { return RUN_ROUTES; },
+  getBank: function () { return QUESTION_BANK; },
+  getScientists: function () { return scientists; }
+};

@@ -1,0 +1,191 @@
+/* Ball Run online — pure rules shared by the browser and node tests.
+   Solo race code does not call this file. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.PBRLogic = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  var ROUTE_IDS = { '1': 1, '2': 1, '3': 1, '4': 1, '5': 1, E1: 1, E2: 1, E3: 1, E4: 1 };
+  var DRIFT = 0.05;
+  var GOAL = 60;
+
+  function qidFallback(sid, text) {
+    var h = 5381;
+    var s = String(sid || '') + '|' + String(text || '');
+    var i;
+    for (i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return 'T:' + sid + ':' + (h >>> 0).toString(36);
+  }
+
+  function textOf(q) {
+    if (!q) return '';
+    if (typeof q.q === 'string') return q.q;
+    if (q.q && (q.q.en || q.q.zh)) return q.q.en || q.q.zh;
+    if (typeof q.prompt === 'string') return q.prompt;
+    return '';
+  }
+
+  function optionsOf(q) {
+    var src = q.options || q.opts || [];
+    var out = [];
+    var i, o;
+    for (i = 0; i < src.length; i++) {
+      o = src[i];
+      if (typeof o === 'string') out.push(o);
+      else if (o && (o.en || o.zh)) out.push(o.en || o.zh);
+      else out.push('');
+    }
+    return out;
+  }
+
+  function collectRouteBank(route, scientists, questionBank) {
+    var pool = [];
+    var seen = {};
+    var sids = (route && route.sids) || [];
+    var si, sid, s, cloud, src, qi, x, prompt, opts, qid, base, answer;
+    for (si = 0; si < sids.length; si++) {
+      sid = sids[si];
+      s = null;
+      for (var i = 0; i < (scientists || []).length; i++) {
+        if (scientists[i].id === sid) { s = scientists[i]; break; }
+      }
+      cloud = (questionBank && questionBank[sid]) || [];
+      src = cloud.length ? cloud : (s && s.questions) || [];
+      for (qi = 0; qi < src.length; qi++) {
+        x = src[qi] || {};
+        prompt = String(textOf(x) || '').trim();
+        opts = optionsOf(x).map(function (o) { return String(o || '').trim(); });
+        answer = Number(x.answer);
+        if (!prompt || opts.length !== 4 || opts.some(function (o) { return !o; })) continue;
+        if (!(answer >= 0 && answer <= 3)) continue;
+        base = String(x.qid || '').trim() || qidFallback(sid, prompt);
+        qid = seen[base] ? (base + '#' + seen[base]) : base;
+        seen[base] = (seen[base] || 0) + 1;
+        pool.push({ qid: qid, prompt: prompt, options: opts, answer: answer });
+      }
+    }
+    return pool;
+  }
+
+  function questionsAgree(local, remote) {
+    var byId = {};
+    var i, item, other, a, b;
+    if (!remote || !remote.length) return { ok: false, reason: 'empty' };
+    for (i = 0; i < remote.length; i++) {
+      item = remote[i] || {};
+      if (Object.prototype.hasOwnProperty.call(item, 'answer') || Object.prototype.hasOwnProperty.call(item, 'answer_idx')) {
+        return { ok: false, reason: 'answer_leaked' };
+      }
+    }
+    for (i = 0; i < (local || []).length; i++) byId[local[i].qid] = local[i];
+    if (remote.length !== (local || []).length) return { ok: false, reason: 'count' };
+    for (i = 0; i < remote.length; i++) {
+      item = remote[i] || {};
+      other = byId[item.qid];
+      if (!other) return { ok: false, reason: 'qid' };
+      if (String(item.prompt || '').trim() !== String(other.prompt || '').trim()) return { ok: false, reason: 'prompt' };
+      a = (item.options || []).map(String).slice().sort();
+      b = (other.options || []).map(String).slice().sort();
+      if (a.length !== 4 || a.join('\n') !== b.join('\n')) return { ok: false, reason: 'options' };
+    }
+    return { ok: true, reason: '' };
+  }
+
+  function initials(name) {
+    var s = String(name || '').trim();
+    var parts;
+    if (!s || s.indexOf('@') >= 0) return '賽';
+    if (/[\u3400-\u9fff]/.test(s) && !/[A-Za-z]/.test(s)) return s.slice(0, 1);
+    parts = s.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+    return s.slice(0, 2).toUpperCase();
+  }
+
+  function safeAvatar(url) {
+    var u = String(url || '');
+    if (!/^https:\/\/[^\s"'<>]+$/i.test(u)) return '';
+    if (u.length > 400 || u.indexOf('@') >= 0) return '';
+    return u;
+  }
+
+  function scoreCorrect(comboAfter, elapsedSec, golden) {
+    var bonus = Math.min(Math.max(comboAfter - 1, 0) * 2, 10);
+    return 4 + bonus + (elapsedSec <= 6 ? 1 : 0) + (golden ? 8 : 0);
+  }
+
+  function displayKm(scored, startsAtMs, nowMs, endsAtMs, frozen) {
+    var end, elapsed;
+    if (frozen != null && frozen !== '') return Number(frozen);
+    if (!startsAtMs) return Number(scored) || 0;
+    end = endsAtMs == null ? nowMs : Math.min(nowMs, endsAtMs);
+    elapsed = Math.max(0, (end - startsAtMs) / 1000);
+    return Math.round(((Number(scored) || 0) + DRIFT * elapsed) * 10000) / 10000;
+  }
+
+  function bucketOf(outcome) {
+    if (outcome === 'finished') return 0;
+    if (outcome === 'dnf' || outcome === 'quit') return 2;
+    return 1;
+  }
+
+  function sameKey(a, b) {
+    if (bucketOf(a.outcome) !== bucketOf(b.outcome)) return false;
+    if (bucketOf(a.outcome) === 0) return a.finishAt === b.finishAt && a.finishSeq === b.finishSeq;
+    return a.distance === b.distance && a.eventAt === b.eventAt && a.eventSeq === b.eventSeq;
+  }
+
+  function placeRunners(rows) {
+    var sorted = (rows || []).slice().sort(function (a, b) {
+      var ba = bucketOf(a.outcome), bb = bucketOf(b.outcome);
+      if (ba !== bb) return ba - bb;
+      if (ba === 0) {
+        if (a.finishAt !== b.finishAt) return a.finishAt < b.finishAt ? -1 : 1;
+        return (a.finishSeq || 0) - (b.finishSeq || 0);
+      }
+      if (a.distance !== b.distance) return b.distance - a.distance;
+      if (a.eventAt !== b.eventAt) return a.eventAt < b.eventAt ? -1 : 1;
+      return (a.eventSeq || 0) - (b.eventSeq || 0);
+    });
+    var places = [];
+    var i, place, peers;
+    for (i = 0; i < sorted.length; i++) {
+      if (i > 0 && sameKey(sorted[i], sorted[i - 1])) place = places[i - 1];
+      else place = i + 1;
+      places.push(place);
+    }
+    return sorted.map(function (row, idx) {
+      peers = 0;
+      for (i = 0; i < places.length; i++) if (places[i] === places[idx]) peers++;
+      return {
+        id: row.id,
+        place: places[idx],
+        tied: peers > 1,
+        champion: places[idx] === 1 && bucketOf(row.outcome) < 2,
+        outcome: row.outcome
+      };
+    });
+  }
+
+  function broadcastHint(payload) {
+    return {
+      applyState: false,
+      refresh: true,
+      seq: payload && payload.seq
+    };
+  }
+
+  return {
+    ROUTE_IDS: ROUTE_IDS,
+    DRIFT: DRIFT,
+    GOAL: GOAL,
+    qidFallback: qidFallback,
+    collectRouteBank: collectRouteBank,
+    questionsAgree: questionsAgree,
+    initials: initials,
+    safeAvatar: safeAvatar,
+    scoreCorrect: scoreCorrect,
+    displayKm: displayKm,
+    placeRunners: placeRunners,
+    broadcastHint: broadcastHint
+  };
+});
