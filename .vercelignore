@@ -1,4 +1,5 @@
-# 不上傳至 Pages 部署的檔案（與 .gitignore 同步）
+# 不上傳至 Vercel 部署的檔案。Vercel 有 .vercelignore 時不以 .gitignore 代替。
+# Cloudflare Pages 不讀這個檔；Pages 只上傳 tools/deploy_pages.sh 的允許清單。
 gas/
 supabase/
 data/
@@ -17,3 +18,23 @@ demo/
 img/icon/icon.png
 # BGM hosted on Cloudflare Pages only (Vercel hotlinks pages.dev)
 audio/bgm/
+
+# Repo internals and Ball Run setup. Kept in git, never on the static host.
+sql/
+tests/
+AGENTS.md
+.env
+.env.*
+*.env
+**/.env
+**/.env.*
+**/*.sql
+**/*.pem
+**/*.key
+**/*.log
+**/*.diff
+.pages_staging/
+.wrangler/
+.deploy/
+.git/
+.github/

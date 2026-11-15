@@ -1,4 +1,55 @@
 {
+  "routes": [
+    {
+      "src": "/(?:[sS][qQ][lL]|[tT][eE][sS][tT][sS]|[dD][oO][cC][sS]|[dD][aA][tT][aA]|[gG][aA][sS]|[sS][uU][pP][aA][bB][aA][sS][eE]|[tT][oO][oO][lL][sS]|[dD][eE][mM][oO])(?:/.*)?",
+      "status": 404,
+      "headers": {
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Robots-Tag": "noindex"
+      }
+    },
+    {
+      "src": "/audio/bgm(?:/.*)?",
+      "status": 404,
+      "headers": {
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff"
+      }
+    },
+    {
+      "src": "/(?:.*/)?\\.env(?:\\..*)?",
+      "status": 404,
+      "headers": {
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff"
+      }
+    },
+    {
+      "src": "/(?:.*/)?client_secret[^/]*",
+      "status": 404,
+      "headers": {
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff"
+      }
+    },
+    {
+      "src": "/(?:.*/)?[^/]+\\.(?:[sS][qQ][lL]|[pP][eE][mM]|[kK][eE][yY]|[lL][oO][gG]|[dD][iI][fF][fF])$",
+      "status": 404,
+      "headers": {
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff"
+      }
+    },
+    {
+      "src": "/[aA][gG][eE][nN][tT][sS]\\.[mM][dD]",
+      "status": 404,
+      "headers": {
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff"
+      }
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

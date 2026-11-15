@@ -82,7 +82,7 @@ sheets: {
 
 > 不要把 GitHub 接到 Cloudflare Pages，除非 build command 就是 `tools/deploy_pages.sh` 這套 staging。wrangler **不吃** `.vercelignore`。
 
-> ⚠️ **重要**：`wrangler pages deploy .` 會把整個資料夾上傳，包括 `docs/`、`data/`（含舊版 GAS `client_secret_*.json`）、`tools/`、`gas/`、`supabase/`、`*.py` — **wrangler 不支援任何 ignore 檔**（`.gitignore` / `.vercelignore` / `.assetsignore` 全部無效）。必須使用 `tools/deploy_pages.sh`：它會 rsync 出只含部署檔案的暫存目錄，並為被排除的本機目錄建立 404 佔位檔（防止 Cloudflare 邊緣快取殘留舊內容）。
+> ⚠️ **重要**：`wrangler pages deploy .` 會把整個資料夾上傳，包括 `docs/`、`data/`（含舊版 GAS `client_secret_*.json`）、`tools/`、`gas/`、`supabase/`、`sql/`、`tests/`、`.env*`、`*.py`。Pages 的上傳器**不讀** `.gitignore`、`.vercelignore`、`.assetsignore`（`.assetsignore` 只適用於 Workers static assets）。必須使用 `tools/deploy_pages.sh`：它把允許清單（`index.html`、`404.html`、`css/`、`js/`、`img/`、`fonts/`、`audio/` 含本機 BGM、`_headers`、robots/sitemap/manifest）複製到 `.pages_staging/`，再在 `docs/` `data/` `gas/` `supabase/` `tools/` `demo/` `sql/` `tests/` 只放 `404.html`。腳本在呼叫 wrangler 前會拒絕暫存區裡的 `.sql`、`.env`、`client_secret*`。若 pull 被本機舊的 `tools/deploy_pages.sh` 擋住，先把舊檔移走再 pull，然後用 repo 裡的版本。
 
 > 兩個站共用同一份 Supabase 後端與 Google Sheet，**成績與排行榜完全互通**。`_headers` 與 `vercel.json` 等價（全站 no-cache、audio 1hr、img/fonts 1 週、CSP `media-src 'self' https://pba-stand.pages.dev`）。
 
@@ -199,7 +199,7 @@ sheets: {
 5. 想開放畫面時，先確認 SQL 已在正式資料庫跑完，再把 `js/theme.js` 的 `ballRunOnline` 改成 `true` 並再部署。CSP 已預留 `wss://*.supabase.co`（`_headers` 同 `vercel.json`）。現在旗標仍是 `false`。過期房只會在有人呼叫 create / join / state 時順便清理，沒有 cron，不是到時自動刪。
 6. 要拆除：貼上 `sql/pbr_rollback.sql`。它只刪 `pba_pbr`、`public.pba_pbr_*`，同上面兩條 Realtime policy。
 
-本機驗證用獨立資料庫 `pba_pbr_test`，見 `tests/pbr/`。那些測試不是正式多帳號、iPad 或 Wi‑Fi 驗收。
+本機驗證用獨立資料庫 `pba_pbr_test`，見 `tests/pbr/`。那些測試不是正式多帳號、iPad 或 Wi‑Fi 驗收。`sql/` 同 `tests/` 留在 git，不會進 Vercel 或 Pages 的靜態檔；這兩個前綴在 `vercel.json` 直接回 HTTP 404。
 
 ## 附錄：舊版 GAS 架構（已停用，僅供歷史參考）
 

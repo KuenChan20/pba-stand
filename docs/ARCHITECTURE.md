@@ -222,12 +222,14 @@ Local files 本機檔案（git root = 本資料夾, origin = GitHub KuenChan20/p
     ├─ git add / commit / git push origin main
     │    └─ Vercel 專案 `pba-stand` Git integration 自動 production
     │         ├─ vercel.json controls Cache-Control per file type
-    │         └─ .vercelignore filters: gas/, supabase/, data/, docs/, audio/bgm/, *.csv
+    │         └─ .vercelignore filters: gas/, supabase/, data/, docs/, sql/, tests/, .env*, AGENTS.md, audio/bgm/
+    │         └─ vercel.json routes return HTTP 404 for those paths before the file is served
     │
     └─ ./tools/deploy_pages.sh     (Cloudflare Pages Direct Upload — git push 不會更新 Pages)
-         ├─ rsync → .pages_staging/（不含 docs/data/gas/supabase/tools；**含本機 audio/bgm/**）
+         ├─ allowlist copy → .pages_staging/（index、css、js、img、fonts、audio 含本機 bgm、_headers）
+         ├─ excluded dirs get 404.html stubs only（docs/data/gas/supabase/tools/demo/sql/tests）
          ├─ wrangler pages deploy .pages_staging --project-name=pba-stand
-         └─ NEVER wrangler pages deploy .（會洩漏私檔；wrangler 不吃 .vercelignore / .gitignore）
+         └─ NEVER wrangler pages deploy .（Pages 不讀 .vercelignore / .gitignore / .assetsignore）
     │
     ▼
 Production URLs:
@@ -273,7 +275,7 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 | URL (mirror) | `https://pba-stand.vercel.app` |
 | Deploy commands | Vercel: `git push origin main`（GitHub `KuenChan20/pba-stand` 自動 production）。Cloudflare: `./tools/deploy_pages.sh`（Direct Upload；不要 `wrangler pages deploy .`，也不要把 GitHub 接到 Pages，除非 build 就是 staging script） |
 | Config | `_headers` (Cloudflare) + `vercel.json` (Vercel) — Cache‑Control per file type + CSP `media-src 'self' https://pba-stand.pages.dev` |
-| Excluded | `gas/`, `supabase/`, `docs/`, `audio/bgm/` (Vercel/git only; Pages still uploads BGM from local), backups (via `.gitignore` + `.vercelignore`) |
+| Excluded | `gas/`, `supabase/`, `docs/`, `sql/`, `tests/`, `.env*`, `AGENTS.md`, `audio/bgm/` (Vercel/git only; Pages still uploads BGM from local), backups. Vercel uses `.vercelignore` plus terminating 404 routes. Pages uses `tools/deploy_pages.sh` allowlist only. |
 
 **Cache‑Control headers (_headers / vercel.json):**
 | Pattern | TTL |
@@ -291,8 +293,8 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 ├── index.html              # UI skeleton + inline config + script tags
 ├── vercel.json             # Vercel headers config
 ├── _headers                # Cloudflare Pages headers config (mirror of vercel.json)
-├── .vercelignore            # Excludes gas/, supabase/, docs/, audio/bgm/, *.csv, etc.
-├── .gitignore              # Excludes data/gas/supabase/tools/demo/.wrangler/audio/bgm. docs/* ignored except ARCHITECTURE/DEPLOY/GAME_DESIGN/README/questions_v2.csv (wrangler 不吃此檔)
+├── .vercelignore            # Excludes gas/, supabase/, docs/, sql/, tests/, .env*, AGENTS.md, audio/bgm/
+├── .gitignore              # Excludes data/gas/supabase/tools/* (except tools/deploy_pages.sh)/demo/.wrangler/audio/bgm. docs/* ignored except ARCHITECTURE/DEPLOY/GAME_DESIGN/README/questions_v2.csv (wrangler 不吃此檔)
 ├── ARCHITECTURE.md          # This document 本文件
 ├── css/style.css            # All styles (62 KB)
 ├── js/
@@ -636,7 +638,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | Browser 瀏覽器 | CSP | `default-src 'self'; …; media-src 'self' https://pba-stand.pages.dev; connect-src https://*.supabase.co https://docs.google.com https://script.google.com; frame-ancestors 'none'` | `_headers:7` / `vercel.json:11` |
 | Supply chain 供應鏈 | SRI | KaTeX ×3 + Supabase SDK `integrity="sha384-..."` + `crossorigin="anonymous"` | `index.html:17-19,511` |
 | XSS | Escaping | `esc()` covers `&<>"'` | `js/app.js:11` |
-| Secrets 密鑰 | Exclude | `data/` `docs/` `gas/` `supabase/` `tools/` + `**/client_secret*.json` via `rsync --exclude` + 404 stubs. `audio/bgm/` is gitignored but **not** rsync-excluded (Pages still hosts BGM). | `.vercelignore` / `.gitignore` / `tools/deploy_pages.sh:13` |
+| Secrets 密鑰 | Exclude | `data/` `docs/` `gas/` `supabase/` `tools/` `sql/` `tests/` `.env*` `client_secret*` `AGENTS.md`. Vercel: `.vercelignore` plus a terminating HTTP 404 route (no SPA rewrite to `index.html`). Pages: `tools/deploy_pages.sh` copies an allowlist, then writes `404.html` stubs in the excluded directories. `audio/bgm/` stays off Vercel and is still copied to Pages when the local files exist. `.assetsignore` is not a Pages filter. | `.vercelignore` / `vercel.json` `routes` / `tools/deploy_pages.sh` |
 | Crawler 爬蟲 | Robots | `Allow: /` only (no sensitive `Disallow`) | `robots.txt:1` |
 | Data privacy 資料私隱 (v6.18) | Supabase RLS | `results` / `question_attempts` / `user_profiles`: SELECT own rows or teacher (`pba_is_teacher()` via `public.pba_teachers`); anon has no table grants; leaderboard via `pba_leaderboard*` RPCs (no email); insert trigger `pba_identity_guard` forces own `user_id`/`email` + school domain | `supabase/migration_v4_privacy.sql` / `js/supabase.js` |
 
@@ -692,6 +694,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v6.22 | Oct 16 2026 | **Cloud achievements + own-name repair**: while `showingCloudBanner()`, the Records grid and home achievement counts (`#dash-records-num`, `#menu-records-desc`) use `achievementsFromCloud(summary)` instead of `save.achv`. Empty cloud locks every card. Not logged in keeps local `save.achv`. Nothing is written back into `pba_save_v2`. `run_spin` and `run_perfect` stay locked on the cloud view (not stored on `results`). `run_clear` follows `runRaces >= 1` because a finish-line flag is not stored. Login restores a profile `display_name` that is any strict prefix of the Google name (max 48), upserts `user_profiles`, and best-effort updates this user's blank / shorter / prefix `results.nickname` rows. `authenticated` currently has no UPDATE grant on `results`, so that update warns and does not change rows; new inserts still use the resolved cache. Bump `supabase.js?v=16`, `app.js?v=62`. |
 | v6.24 | Oct 29 2026 | **Home card veil + stand heading**: 首頁兩張大卡（`.dash-adv` 領域進度、`.dash-run` 競速戰績）面板由近黑改為較淺的 `#484260`，底圖 opacity `.16`，再加淡金罩 `rgba(255,244,220,.10)`（只這兩張的 `::after`），讓金字／白字浮在較亮的面上。圖鑑／筆記／成就小卡維持 `.14`。技能選擇標題「選擇你的戰術能力」→「選擇你的替身能力」（`index.html` `#modal-skill`）。Bump `style.css?v=58`。 |
 | unreleased | repo, flag off | **Ball Run 聯機程式入庫，預設關閉；SQL 未套用**：見 §19。`theme.supabase.ballRunOnline` 係 `false`，網站即使更新靜態檔仍走單人 vs AI。題幹／選項字級約細 12%，`style.css?v=60`。正式資料庫未執行 `sql/pbr_setup.sql`。 |
+| unreleased | packaging | **靜態站不提供 sql/、tests/、密鑰**：`.vercelignore` 排除這些路徑，`vercel.json` 以終止式 HTTP 404 擋在檔案系統之前（沒有改寫到 `index.html`）。`tools/deploy_pages.sh` 改為允許清單，被排除的目錄只放 `404.html`。`wrangler pages deploy` 不讀 `.assetsignore`。`ballRunOnline` 仍是 `false`。 |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 

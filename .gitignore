@@ -12,7 +12,8 @@ docs/*
 !docs/GAME_DESIGN.txt
 !docs/README.md
 !docs/questions_v2.csv
-tools/
+tools/*
+!tools/deploy_pages.sh
 *.py
 __pycache__/
 docs/client_secret_*.json
