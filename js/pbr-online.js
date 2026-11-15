@@ -55,7 +55,8 @@
     bad_ord: '題目已經更新，請再答一次。',
     no_golden: '黃金回旋已經用完。',
     already_in_room: '你已經在另一間房。請先離開。',
-    bad_code: '房號格式不對。',
+    bad_code: '請輸入 4 位數字房號。',
+    code_exhausted: '暫時沒有可用房號。請稍後再試。',
     not_found: '找不到這間房，或者已經關閉。',
     not_in_room: '你已經不在房間裡。',
     not_racing: '而家未可以作答。',
@@ -393,7 +394,7 @@
       show('pbr-lobby');
       var route = routeOf(state.room.route_id);
       $('pbr-lobby-route').textContent = route ? (route.zh || route.en) : state.room.route_id;
-      $('pbr-room-code').textContent = state.room.code || '------';
+      $('pbr-room-code').textContent = state.room.code || '----';
       $('pbr-seat-count').textContent = '座位 ' + (state.room.seat_count || 0) + ' / 6';
       renderSeats();
       var me = null;
@@ -506,7 +507,12 @@
     $('pbr-join-form').addEventListener('submit', function (e) {
       e.preventDefault();
       if (!requireClient()) return;
-      var code = String($('pbr-code').value || '').trim().toUpperCase();
+      var code = String($('pbr-code').value || '').replace(/\D/g, '');
+      if (!/^\d{4}$/.test(code)) {
+        note('pbr-flag-note', ERR.bad_code);
+        $('pbr-code').focus();
+        return;
+      }
       busy = true;
       rpc('pba_pbr_join', { p_code: code }).then(function (next) {
         busy = false;

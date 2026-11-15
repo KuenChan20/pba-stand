@@ -320,11 +320,11 @@
   <div class="wrap" id="pbr-join" hidden>
     <button class="back-btn" id="pbr-join-back" type="button">返回</button>
     <h2 class="screen-title">JOIN<span class="screen-title-zh">輸入房號</span></h2>
-    <p class="screen-sub">問房主唸出 6 位房號。真人滿 6 人（包括房主）就不能再入。</p>
+    <p class="screen-sub">問房主唸出 4 位數字。真人滿 6 人（包括房主）就不能再入。</p>
     <form id="pbr-join-form" class="pbr-join-form">
       <label for="pbr-code">房號</label>
-      <input id="pbr-code" name="code" maxlength="6" minlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" inputmode="text" enterkeyhint="go" aria-describedby="pbr-code-hint" required>
-      <p id="pbr-code-hint">只用 A–Z 同 2–9，沒有 0、1、I、O。</p>
+      <input id="pbr-code" name="code" maxlength="4" minlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-describedby="pbr-code-hint" required>
+      <p id="pbr-code-hint">四位數字，可以是 0000。舊的英文字房號不能再入。</p>
       <button class="big-cta" type="submit">加入房間</button>
     </form>
     <button class="big-cta small alt" id="pbr-go-create" type="button">我要做房主</button>
@@ -338,7 +338,7 @@
   <div class="wrap" id="pbr-lobby" hidden>
     <button class="back-btn" id="pbr-lobby-leave" type="button">離開房間</button>
     <h2 class="screen-title">ROOM<span class="screen-title-zh" id="pbr-lobby-route">聯機房</span></h2>
-    <p class="pbr-code" id="pbr-room-code" aria-live="polite">------</p>
+    <p class="pbr-code" id="pbr-room-code" aria-live="polite">----</p>
     <p class="screen-sub" id="pbr-seat-count">真人 1 / 6</p>
     <label class="pbr-fill" id="pbr-fill-label" for="pbr-bot-fill">
       <input id="pbr-bot-fill" type="checkbox" switch checked>
@@ -687,6 +687,6 @@
 <script src="js/gas-sync.js?v=9"></script>
 <script src="js/app.js?v=64"></script>
 <script src="js/pbr-logic.js?v=2"></script>
-<script src="js/pbr-online.js?v=2"></script>
+<script src="js/pbr-online.js?v=3"></script>
 </body>
 </html>

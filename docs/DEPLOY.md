@@ -198,7 +198,7 @@ sheets: {
 4. e-Phy 現時網站沒有 Supabase、沒有 Realtime。它的說明寫舊表 `ephy_attempts` / `ephy_quiz_results` 留在同一個 PBA 專案而且不要動。Preflight 只報告這兩張表在不在，不讀列。Realtime 配額仍是整個 project 共用。
 5. 畫面開關已經是 `true`。CSP 已預留 `wss://*.supabase.co`（`_headers` 同 `vercel.json`）。過期房只會在有人呼叫 create / join / state 時順便清理，沒有 cron，不是保證到時刪。
 6. 要拆除整套聯機：貼上 `sql/pbr_rollback.sql`。它只刪 `pba_pbr`、`public.pba_pbr_*`，同上面兩條 Realtime policy。
-7. 電腦補位是其後的增量：在已經跑過 setup 的正式庫貼上 `sql/pbr_bot_fill_upgrade.sql`（可重複執行）。不要再跑完整 setup。它只加 `rooms.bot_fill`、`pba_pbr.bots`，同相關函數。舊客戶端不會壞；未更新的頁面看不到大廳開關。要拆除只這部分：貼上 `sql/pbr_bot_fill_rollback.sql`。不要改 Realtime 設定或 Exposed schemas。
+7. 電腦補位和四位數字房號是同一個增量：在已經跑過 setup 的正式庫貼上 `sql/pbr_bot_fill_upgrade.sql`（可重複執行）。不要再跑完整 setup。它加 `rooms.bot_fill`、`pba_pbr.bots`，把房號改成 4 位數字，並只對未關閉的房保持房號唯一。舊的 6 位房號會被拒。要拆除這部分：貼上 `sql/pbr_bot_fill_rollback.sql`。不要改 Realtime 設定或 Exposed schemas。
 
 本機驗證用獨立資料庫 `pba_pbr_test`，見 `tests/pbr/`。那些測試不是正式多帳號、iPad 或 Wi‑Fi 驗收。`sql/` 同 `tests/` 留在 git，不會進 Vercel 或 Pages 的靜態檔；這兩個前綴在 `vercel.json` 直接回 HTTP 404。
 

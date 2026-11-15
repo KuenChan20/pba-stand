@@ -70,7 +70,7 @@ create sequence if not exists pba_pbr.event_seq;
 
 create table if not exists pba_pbr.rooms (
   id uuid primary key default gen_random_uuid(),
-  code text not null unique,
+  code text not null,
   route_id text not null,
   status text not null default 'lobby'
     check (status in ('lobby', 'countdown', 'racing', 'results', 'closed')),
@@ -86,6 +86,29 @@ create table if not exists pba_pbr.rooms (
 );
 
 alter table pba_pbr.rooms add column if not exists bot_fill boolean not null default true;
+
+do $code_key$
+declare
+  r record;
+begin
+  for r in
+    select con.conname
+      from pg_constraint con
+      join pg_class c on c.oid = con.conrelid
+      join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'pba_pbr'
+       and c.relname = 'rooms'
+       and con.contype = 'u'
+       and pg_get_constraintdef(con.oid) ilike '%(code)%'
+  loop
+    execute format('alter table pba_pbr.rooms drop constraint %I', r.conname);
+  end loop;
+end
+$code_key$;
+
+create unique index if not exists pba_pbr_rooms_live_code
+  on pba_pbr.rooms (code)
+  where status <> 'closed';
 
 create table if not exists pba_pbr.seats (
   room_id uuid not null references pba_pbr.rooms(id) on delete cascade,
@@ -1144,10 +1167,8 @@ set search_path = pg_catalog, pba_pbr, public, pg_temp
 as $$
 declare
   v_uid uuid := pba_pbr.require_user();
-  v_alpha text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   v_code text;
   v_room uuid;
-  i integer;
   attempt integer;
 begin
   perform pba_pbr.sweep_limited();
@@ -1157,20 +1178,45 @@ begin
   end if;
   perform pba_pbr.assert_single_room(v_uid, null);
 
-  for attempt in 1..8 loop
-    v_code := '';
-    for i in 1..6 loop
-      v_code := v_code || substr(v_alpha, 1 + floor(random() * 32)::integer, 1);
-    end loop;
-    exit when not exists (select 1 from pba_pbr.rooms where code = v_code);
+  for attempt in 1..48 loop
+    v_code := lpad((floor(random() * 10000))::integer::text, 4, '0');
+    if exists (
+      select 1 from pba_pbr.rooms
+       where code = v_code and status <> 'closed'
+    ) then
+      continue;
+    end if;
+    begin
+      insert into pba_pbr.rooms (code, route_id, status, host_id)
+      values (v_code, p_route, 'lobby', v_uid)
+      returning id into v_room;
+      exit;
+    exception when unique_violation then
+      v_room := null;
+    end;
   end loop;
-  if exists (select 1 from pba_pbr.rooms where code = v_code) then
-    perform pba_pbr.boom('code_exhausted');
-  end if;
 
-  insert into pba_pbr.rooms (code, route_id, status, host_id)
-  values (v_code, p_route, 'lobby', v_uid)
-  returning id into v_room;
+  if v_room is null then
+    select lpad(s.n::text, 4, '0') into v_code
+      from generate_series(0, 9999) as s(n)
+     where not exists (
+       select 1 from pba_pbr.rooms r
+        where r.code = lpad(s.n::text, 4, '0')
+          and r.status <> 'closed'
+     )
+     order by random()
+     limit 1;
+    if v_code is null then
+      perform pba_pbr.boom('code_exhausted');
+    end if;
+    begin
+      insert into pba_pbr.rooms (code, route_id, status, host_id)
+      values (v_code, p_route, 'lobby', v_uid)
+      returning id into v_room;
+    exception when unique_violation then
+      perform pba_pbr.boom('code_exhausted');
+    end;
+  end if;
 
   insert into pba_pbr.seats (room_id, user_id, seat_no, display_name, avatar_url, ready)
   values (v_room, v_uid, 1, pba_pbr.clean_name(), pba_pbr.clean_avatar(), false);
@@ -1187,7 +1233,7 @@ set search_path = pg_catalog, pba_pbr, public, pg_temp
 as $$
 declare
   v_uid uuid := pba_pbr.require_user();
-  v_code text := upper(btrim(coalesce(p_code, '')));
+  v_code text := btrim(coalesce(p_code, ''));
   v_room uuid;
   v_status text;
   v_seat integer;
@@ -1195,13 +1241,14 @@ declare
 begin
   perform pba_pbr.sweep_limited();
   perform pba_pbr.enforce_rate('join', 10, interval '1 minute');
-  if v_code !~ '^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$' then
+  if v_code !~ '^[0-9]{4}$' then
     perform pba_pbr.boom('bad_code');
   end if;
 
   select id, status into v_room, v_status
     from pba_pbr.rooms
    where code = v_code
+     and status <> 'closed'
    for update;
   if not found or v_status = 'closed' then
     perform pba_pbr.boom('not_found');

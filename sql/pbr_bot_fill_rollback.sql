@@ -479,3 +479,118 @@ $$;
 
 drop table if exists pba_pbr.bots;
 alter table pba_pbr.rooms drop column if exists bot_fill;
+
+create or replace function pba_pbr.create_room(p_route text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, pba_pbr, public, pg_temp
+as $$
+declare
+  v_uid uuid := pba_pbr.require_user();
+  v_alpha text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  v_code text;
+  v_room uuid;
+  i integer;
+  attempt integer;
+begin
+  perform pba_pbr.sweep_limited();
+  perform pba_pbr.enforce_rate('create', 5, interval '10 minutes');
+  if not pba_pbr.route_ok(p_route) then
+    perform pba_pbr.boom('bad_route');
+  end if;
+  perform pba_pbr.assert_single_room(v_uid, null);
+
+  for attempt in 1..8 loop
+    v_code := '';
+    for i in 1..6 loop
+      v_code := v_code || substr(v_alpha, 1 + floor(random() * 32)::integer, 1);
+    end loop;
+    exit when not exists (select 1 from pba_pbr.rooms where code = v_code);
+  end loop;
+  if exists (select 1 from pba_pbr.rooms where code = v_code) then
+    perform pba_pbr.boom('code_exhausted');
+  end if;
+
+  insert into pba_pbr.rooms (code, route_id, status, host_id)
+  values (v_code, p_route, 'lobby', v_uid)
+  returning id into v_room;
+
+  insert into pba_pbr.seats (room_id, user_id, seat_no, display_name, avatar_url, ready)
+  values (v_room, v_uid, 1, pba_pbr.clean_name(), pba_pbr.clean_avatar(), false);
+
+  return pba_pbr.publish(v_room, v_uid);
+end;
+$$;
+
+create or replace function pba_pbr.join_room(p_code text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, pba_pbr, public, pg_temp
+as $$
+declare
+  v_uid uuid := pba_pbr.require_user();
+  v_code text := upper(btrim(coalesce(p_code, '')));
+  v_room uuid;
+  v_status text;
+  v_seat integer;
+  v_existing integer;
+begin
+  perform pba_pbr.sweep_limited();
+  perform pba_pbr.enforce_rate('join', 10, interval '1 minute');
+  if v_code !~ '^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$' then
+    perform pba_pbr.boom('bad_code');
+  end if;
+
+  select id, status into v_room, v_status
+    from pba_pbr.rooms
+   where code = v_code
+   for update;
+  if not found or v_status = 'closed' then
+    perform pba_pbr.boom('not_found');
+  end if;
+  perform pba_pbr.tick(v_room, null);
+  select status into v_status from pba_pbr.rooms where id = v_room;
+  if v_status <> 'lobby' then
+    perform pba_pbr.boom('race_locked');
+  end if;
+
+  select seat_no into v_existing
+    from pba_pbr.seats
+   where room_id = v_room and user_id = v_uid;
+  if found then
+    update pba_pbr.seats
+       set last_seen_at = clock_timestamp(),
+           display_name = pba_pbr.clean_name(),
+           avatar_url = pba_pbr.clean_avatar()
+     where room_id = v_room and user_id = v_uid;
+    return pba_pbr.publish(v_room, v_uid);
+  end if;
+
+  perform pba_pbr.assert_single_room(v_uid, v_room);
+
+  select s.n into v_seat
+    from generate_series(1, 6) as s(n)
+   where not exists (
+     select 1 from pba_pbr.seats where room_id = v_room and seat_no = s.n
+   )
+   order by s.n
+   limit 1;
+  if v_seat is null then
+    perform pba_pbr.boom('room_full');
+  end if;
+
+  insert into pba_pbr.seats (room_id, user_id, seat_no, display_name, avatar_url, ready)
+  values (v_room, v_uid, v_seat, pba_pbr.clean_name(), pba_pbr.clean_avatar(), false);
+
+  return pba_pbr.publish(v_room, v_uid);
+exception
+  when unique_violation then
+    perform pba_pbr.boom('room_full');
+end;
+$$;
+
+drop index if exists pba_pbr.pba_pbr_rooms_live_code;
+alter table pba_pbr.rooms drop constraint if exists rooms_code_key;
+alter table pba_pbr.rooms add constraint rooms_code_key unique (code);
