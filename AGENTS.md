@@ -7,9 +7,9 @@ Daily: edit files here → `git add` → `git commit` → `git push origin main`
 
 - **Author (required):** `Tat Kuen Chan <kuenchanphy@gmail.com>`. Vercel Hobby **blocks** commits authored as `kuenchan@Kuens-MacBook-Pro.local`.
 - **Keep local copies.** GitHub is backup + auto-deploy, not a reason to delete this Desktop/Project folder.
-- **Never commit:** `.env`, `.env.local`, Word/Pages, student lists, installers, `.wrangler/`, `.deploy/`, `.pages_staging/`, `client_secret*.json`, `audio/bgm/`. `data/` `gas/` `supabase/` `tools/` `demo/` are gitignored (secrets / source); do not `git add -f` those trees. In `docs/` most files are gitignored; **only these are tracked**: `ARCHITECTURE.md`, `DEPLOY.md`, `GAME_DESIGN.txt`, `README.md`, `questions_v2.csv` (enforced by the `docs/*` + `!docs/...` rules in `.gitignore`; see `docs/README.md`).
+- **Never commit:** `.env`, `.env.local`, Word/Pages, student lists, installers, `.wrangler/`, `.deploy/`, `.pages_staging/`, `client_secret*.json`, `audio/bgm/`. `data/` `gas/` `supabase/` `tools/*` `demo/` are gitignored (secrets / source); do not `git add -f` those trees. The one exception is `tools/deploy_pages.sh` (Pages allowlist). In `docs/` most files are gitignored; **only these are tracked**: `ARCHITECTURE.md`, `DEPLOY.md`, `GAME_DESIGN.txt`, `README.md`, `questions_v2.csv` (enforced by the `docs/*` + `!docs/...` rules in `.gitignore`; see `docs/README.md`).
 - **Cloudflare Pages is still Direct Upload** (Git Provider: No). `git push` does **not** update https://pba-stand.pages.dev. Dual host, shared backend. Binaries are identical except BGM.
-- After a Vercel push: `./tools/deploy_pages.sh`. **NEVER** `wrangler pages deploy .` — leaks `docs/` `data/` `client_secret` `gas/` `supabase/` `tools`. wrangler does **not** honor `.vercelignore`.
+- After a Vercel push: `./tools/deploy_pages.sh`. **NEVER** `wrangler pages deploy .` — it uploads the directory you give it. `.vercelignore`, `.gitignore`, and `.assetsignore` are not Pages filters (`.assetsignore` applies to Workers static assets). The script copies an allowlist into `.pages_staging/` and leaves `sql/`, `tests/`, `docs/`, `data/`, secrets, and `AGENTS.md` out.
 - **Do not connect GitHub to Cloudflare Pages** unless the build command is this staging script.
 - **BGM (v6.5):** 6 tracks live only on Pages. `audio/bgm/` is gitignored (local copies stay). Both sites play `https://pba-stand.pages.dev/audio/bgm/…`. SFX stay in-repo (~1.2 MB). Replace a BGM file → keep local, never `git add`, run `./tools/deploy_pages.sh` (`git push` does not update BGM). Do not put BGM back in git — Vercel Hobby static upload cap is 100 MB.
 
@@ -32,8 +32,8 @@ Static SPA (`index.html` + `js/app.js` + `js/theme.js`) + Supabase (Google OAuth
 - **`js/theme.js` is JS, not JSON** — contains real functions (`titles[].check`), never reformat to JSON. LaTeX needs doubled backslashes (`\\(`).
 - **`SFX_DUR` in `js/app.js`** = ffprobe durations; after mp3 change: `ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 <file>`.
 - **Ball Run:** 5-min race via `raceTick()` interval; tune `RUN_*` constants.
-- **Cloudflare deploy:** `wrangler pages deploy .` leaks `docs/` `data/` (`client_secret_*.json`) `gas/` `supabase/` `tools/*.py` — use `tools/deploy_pages.sh` (rsync to `.pages_staging/` + 404 stubs to bust edge cache).
-- **Pages quirks:** `pba-stand.pages.dev` 308 without `-L` (`curl -sL`); `404.html` is SPA fallback served as 200 — check body.
+- **Cloudflare deploy:** `wrangler pages deploy .` leaks `docs/` `data/` (`client_secret_*.json`) `gas/` `supabase/` `tools/*.py` `sql/` `tests/` — use `tools/deploy_pages.sh` (allowlist copy to `.pages_staging/` + `404.html` stubs in excluded directories). Do not treat `.assetsignore` as a Pages filter.
+- **Pages quirks:** `pba-stand.pages.dev` 308 without `-L` (`curl -sL`). A top-level `404.html` is the not-found page; check status and body. Status 200 with the game index or the 404 page is not proof a removed file is still readable, and status 200 with SQL text means it is.
 - **Supabase:** `supabase/*.sql` run manually in Dashboard SQL Editor, no CLI.
 - **Generated files:** `data/notes_data.js` (pandoc) overwritten — edit source, not output.
 - **No type system** — JS typos fail silently.
