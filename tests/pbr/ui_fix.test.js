@@ -1,0 +1,49 @@
+'use strict';
+var assert = require('assert');
+var fs = require('fs');
+var path = require('path');
+var L = require('../../js/pbr-logic.js');
+
+var root = path.join(__dirname, '../..');
+var css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
+var online = fs.readFileSync(path.join(root, 'js/pbr-online.js'), 'utf8');
+var solo = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+
+assert.ok(css.indexOf('.pbr-count{position:absolute;inset:0;display:flex;') >= 0);
+assert.ok(css.indexOf('.pbr-count[hidden]{display:none !important}') > css.indexOf('.pbr-count{'));
+assert.ok(online.indexOf('cardImgAttrs(r.bg, i < 3)') >= 0);
+assert.ok(online.indexOf('zn-img') >= 0);
+assert.ok(online.indexOf('armStartTick') >= 0);
+assert.ok(online.indexOf("rpc('pba_pbr_state')") >= 0);
+assert.ok(online.indexOf('c.scientist_id') >= 0);
+assert.ok(online.indexOf('r.bot ? r.scientist_id') >= 0);
+assert.ok(solo.indexOf("cardImgAttrs(r.bg, i < 3)") >= 0);
+assert.ok(html.indexOf('css/style.css?v=62') >= 0);
+assert.ok(html.indexOf('js/pbr-online.js?v=4') >= 0);
+assert.ok(html.indexOf('js/pbr-logic.js?v=3') >= 0);
+assert.strictEqual(L.safeAvatar('img/scientists/1A_celsius.webp'), '');
+
+var theme = fs.readFileSync(path.join(root, 'js/theme.js'), 'utf8');
+['1A', '2D', '5C', 'E4C'].forEach(function (id) {
+  var re = new RegExp('"id": "' + id + '"[\\s\\S]{0,240}"file": "([^"]+)"');
+  var found = theme.match(re);
+  assert.ok(found, id);
+  assert.ok(fs.existsSync(path.join(root, found[1])), found[1]);
+  var thumb = found[1].replace('scientists/', 'scientists/thumb/');
+  assert.ok(fs.existsSync(path.join(root, thumb)), thumb);
+  assert.strictEqual(L.portraitFile([{ id: id, file: found[1] }], id), found[1]);
+});
+
+var app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+var chunkStart = app.indexOf('const THUMB_W');
+var chunkEnd = app.indexOf('/* 縮圖失敗');
+var helpers = new Function('esc', app.slice(chunkStart, chunkEnd) + '\nreturn cardImgAttrs;');
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+var attrs = helpers(esc)('img/scientists/1A_celsius.webp', true);
+assert.ok(attrs.indexOf('src="img/scientists/thumb/1A_celsius.webp"') >= 0, attrs);
+assert.ok(fs.existsSync(path.join(root, 'img/scientists/thumb/1A_celsius.webp')));
+
+console.log('pbr ui fix tests passed');

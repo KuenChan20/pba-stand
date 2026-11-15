@@ -20,6 +20,19 @@ assert.strictEqual(L.initials('someone@school.edu.hk'), '賽');
 assert.strictEqual(L.safeAvatar('https://example.com/a.png'), 'https://example.com/a.png');
 assert.strictEqual(L.safeAvatar('javascript:alert(1)'), '');
 assert.strictEqual(L.safeAvatar('https://example.com/a@b.png'), '');
+assert.strictEqual(L.safeAvatar('img/scientists/1A_celsius.webp'), '');
+assert.strictEqual(L.portraitFile([
+  { id: '1A', file: 'img/scientists/1A_celsius.webp', chineseName: '攝氏' }
+], '1A'), 'img/scientists/1A_celsius.webp');
+assert.strictEqual(L.portraitFile([
+  { id: '1A', file: 'img/scientists/1A_celsius.webp' }
+], ''), '');
+assert.strictEqual(L.portraitFile([
+  { id: '1A', file: 'img/scientists/1A_celsius.webp' }
+], '9Z'), '');
+assert.strictEqual(L.startRefreshDelay(5000, 1200), 3800);
+assert.strictEqual(L.startRefreshDelay(5000, 5000), 0);
+assert.strictEqual(L.startRefreshDelay(5000, 6400), 0);
 
 var local = [
   { qid: 'q1', prompt: ' One? ', options: ['a', 'b', 'c', 'd'], answer: 1 },

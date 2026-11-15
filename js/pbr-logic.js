@@ -108,6 +108,23 @@
     return u;
   }
 
+  function portraitFile(scientists, scientistId) {
+    var id = String(scientistId || '');
+    var i, row;
+    if (!id) return '';
+    for (i = 0; i < (scientists || []).length; i++) {
+      row = scientists[i];
+      if (row && row.id === id && row.file) return String(row.file);
+    }
+    return '';
+  }
+
+  function startRefreshDelay(startsAtMs, nowMs) {
+    var wait = (Number(startsAtMs) || 0) - (Number(nowMs) || 0);
+    if (!(wait > 0)) return 0;
+    return wait;
+  }
+
   function scoreCorrect(comboAfter, elapsedSec, golden) {
     var bonus = Math.min(Math.max(comboAfter - 1, 0) * 2, 10);
     return 4 + bonus + (elapsedSec <= 6 ? 1 : 0) + (golden ? 8 : 0);
@@ -196,6 +213,8 @@
     questionsAgree: questionsAgree,
     initials: initials,
     safeAvatar: safeAvatar,
+    portraitFile: portraitFile,
+    startRefreshDelay: startRefreshDelay,
     scoreCorrect: scoreCorrect,
     displayKm: displayKm,
     botKm: botKm,

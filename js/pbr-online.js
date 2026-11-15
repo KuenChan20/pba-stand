@@ -20,6 +20,8 @@
   var offset = 0;
   var pollTimer = null;
   var animTimer = null;
+  var startKickKey = '';
+  var startKickTimer = null;
   var channel = null;
   var seenSeq = 0;
   var idem = {};
@@ -127,6 +129,8 @@
   function stopLoops() {
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
     if (animTimer) { clearInterval(animTimer); animTimer = null; }
+    if (startKickTimer) { clearTimeout(startKickTimer); startKickTimer = null; }
+    startKickKey = '';
     if (channel && sb()) {
       sb().removeChannel(channel);
       channel = null;
@@ -256,15 +260,37 @@
     if ($('pbr-rank') && rank) $('pbr-rank').textContent = String(rank);
     var count = $('pbr-countdown');
     if (count && state.room.status === 'countdown') {
-      var n = Math.max(1, Math.ceil((parseTime(state.race.starts_at) - serverNow()) / 1000));
+      var remain = parseTime(state.race.starts_at) - serverNow();
+      var n = Math.max(1, Math.ceil(remain / 1000));
       $('pbr-count-num').textContent = String(n);
       count.hidden = false;
+      if (remain <= 0) armStartTick();
     } else if (count) count.hidden = true;
   }
 
-  function faceHTML(name, url) {
-    var src = L.safeAvatar(url);
+  function armStartTick() {
+    if (!state || !state.room || state.room.status !== 'countdown' || !state.race) return;
+    var key = String(state.room.id) + '|' + String(state.race.starts_at);
+    if (startKickKey === key) return;
+    startKickKey = key;
+    if (startKickTimer) clearTimeout(startKickTimer);
+    var wait = L.startRefreshDelay(parseTime(state.race.starts_at), serverNow());
+    startKickTimer = setTimeout(function () {
+      startKickTimer = null;
+      if (!state || !state.room || state.room.status !== 'countdown' || !state.race) return;
+      if (String(state.room.id) + '|' + String(state.race.starts_at) !== key) return;
+      refresh().catch(function () {});
+    }, wait + 40);
+  }
+
+  function faceHTML(name, url, scientistId) {
     var initials = L.initials(name);
+    var scientists = window.PBARunBridge && PBARunBridge.getScientists ? PBARunBridge.getScientists() : [];
+    var file = L.portraitFile(scientists, scientistId);
+    if (file && typeof thumbOf === 'function') {
+      return '<img class="pbr-avatar" alt="" src="' + esc(thumbOf(file)) + '" data-full="' + esc(file) + '" data-fallback="' + esc(initials) + '" decoding="async">';
+    }
+    var src = L.safeAvatar(url);
     if (!src) return '<span class="pbr-initials">' + esc(initials) + '</span>';
     return '<img class="pbr-avatar" alt="" src="' + esc(src) + '" data-fallback="' + esc(initials) + '">';
   }
@@ -294,7 +320,7 @@
     if (box) { box.innerHTML = html; bindAvatars(box); }
     var bots = computers.map(function (c) {
       return '<div class="pbr-seat bot">' +
-        '<div class="pbr-face">' + faceHTML(c.display_name, null) + '</div>' +
+        '<div class="pbr-face">' + faceHTML(c.display_name, null, c.scientist_id) + '</div>' +
         '<div><b>' + esc(c.display_name || '電腦') + '</b><span>電腦 · 不佔真人座位</span></div></div>';
     }).join('');
     var botBox = $('pbr-computers');
@@ -325,7 +351,7 @@
         '<div class="lane-info"><div class="lane-name">' + esc(r.display_name || '賽手') + (mine ? ' · 你' : '') + (r.bot ? ' <span class="pbr-cpu">電腦</span>' : '') + '</div>' +
         '<div class="lane-sub">' + (r.bot ? '電腦' : (r.status === 'dnf' || r.status === 'quit' ? 'DNF' : ('COMBO ' + (r.combo || 0)))) + '</div></div>' +
         '<div class="lane-rail"><div class="rail-line"></div><div class="finish-flag"></div>' +
-        '<div class="lane-runner" style="left:' + pct.toFixed(1) + '%"><div class="run-face">' + faceHTML(r.display_name, r.avatar_url) + '</div></div></div>' +
+        '<div class="lane-runner" style="left:' + pct.toFixed(1) + '%"><div class="run-face">' + faceHTML(r.display_name, r.bot ? null : r.avatar_url, r.bot ? r.scientist_id : '') + '</div></div></div>' +
         '<div class="lane-dist">' + Math.round(km) + ' KM</div></div>';
     }).join('');
     $('pbr-track').innerHTML = track;
@@ -374,7 +400,7 @@
       var mine = r.user_id === uid() || r.self;
       var label = (r.status === 'dnf' || r.status === 'quit') ? 'DNF' : (r.tied ? '並列 #' + r.place : '#' + (r.place || '–'));
       if (r.champion) label = '冠軍 #' + r.place;
-      return '<div class="pbr-result' + (mine ? ' you' : '') + '"><div class="pbr-face">' + faceHTML(r.display_name, r.avatar_url) + '</div>' +
+      return '<div class="pbr-result' + (mine ? ' you' : '') + '"><div class="pbr-face">' + faceHTML(r.display_name, r.bot ? null : r.avatar_url, r.bot ? r.scientist_id : '') + '</div>' +
         '<div><b>' + esc(r.display_name || '賽手') + (mine ? ' · 你' : '') + (r.bot ? ' <span class="pbr-cpu">電腦</span>' : '') + '</b><span>' + esc(label) +
         ' · ' + (Number(r.distance_km) || 0).toFixed(1) + ' KM · 答對 ' + (r.correct_n || 0) + ' · 連打 ' + (r.max_combo || 0) + '</span></div></div>';
     }).join('');
@@ -413,6 +439,7 @@
     }
     go('pbr-race');
     renderRace();
+    if (phase === 'countdown') armStartTick();
   }
 
   function fail(err) {
@@ -560,7 +587,11 @@
     var routes = window.PBARunBridge ? PBARunBridge.getRoutes() : [];
     var grid = $('pbr-route-grid');
     grid.innerHTML = routes.map(function (r, i) {
+      var img = typeof cardImgAttrs === 'function'
+        ? '<div class="zn-img"><img ' + cardImgAttrs(r.bg, i < 3) + ' alt="' + esc(r.en || '') + '"><div class="zn-shade"></div></div>'
+        : '';
       return '<button class="route-card" type="button" data-i="' + i + '" style="--zc:' + esc(r.color || '#999') + '">' +
+        img +
         '<div class="zn-body"><div class="zn-name">' + esc(r.en || '') + '</div><div class="zn-en">' + esc(r.zh || '') + '</div></div></button>';
     }).join('');
     Array.prototype.forEach.call(grid.querySelectorAll('button'), function (btn) {
