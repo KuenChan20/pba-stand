@@ -76,7 +76,7 @@ assert.equal(config.headers[1].source, '/(audio)/(.*)');
 assert.equal(config.headers[2].source, '/(img|fonts)/(.*)');
 
 const theme = readFileSync(new URL('../../js/theme.js', import.meta.url), 'utf8');
-assert.match(theme, /"ballRunOnline": false/);
-assert.doesNotMatch(theme, /"ballRunOnline": true/);
+assert.match(theme, /"ballRunOnline": true/);
+assert.doesNotMatch(theme, /"ballRunOnline": false/);
 
 console.log('deny route tests passed');

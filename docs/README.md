@@ -28,5 +28,5 @@
 - **改題目**：編輯 `questions_v2.csv` → 匯入 Google Sheet `questions` 分頁（檔案 → 匯入 → 取代目前工作表）。學生重新整理即生效。
 - **改離線題庫**：改 `question_new.csv` → 跑 `tools/build_15.py`（必要時）→ `tools/integrate_topics.js` 重新產生 `js/theme.js`。
 - **改 docs 追蹤政策**：編輯根目錄 `.gitignore` 嘅 `docs/*` 白名單。
-- **Ball Run 聯機 SQL**（在 git，未套用到正式資料庫，也不進靜態站）：完整腳本在 repo 根目錄 `sql/pbr_setup.sql` 同 `sql/pbr_rollback.sql`，說明在 `ARCHITECTURE.md` §19 同 `DEPLOY.md`。`.vercelignore` 同 `tools/deploy_pages.sh` 都不會把它們上傳。`supabase/` 仍然不入 git。
+- **Ball Run 聯機 SQL**（已在正式庫執行，腳本仍留在 git，不進靜態站）：`sql/pbr_preflight.sql`、`sql/pbr_setup.sql`、`sql/pbr_rollback.sql`。說明在 `ARCHITECTURE.md` §19 同 `DEPLOY.md`。`.vercelignore` 同 `tools/deploy_pages.sh` 都不會把它們上傳。`supabase/` 仍然不入 git。
 - 想加新 docs 檔案並入 git：喺 `.gitignore` 加 `!docs/<檔名>`，再 `git add -f docs/<檔名>`。
