@@ -28,6 +28,11 @@
   var leaving = false;
   var busy = false;
   var uploadedLobby = '';
+  var holdQuestion = false;
+  var holdTimer = null;
+  var raceAudioKey = '';
+  var wrongCount = 0;
+  var paintedOrd = null;
 
   function $(id) { return document.getElementById(id); }
   function note(id, text) { var el = $(id); if (el) el.textContent = text || ''; }
@@ -44,27 +49,27 @@
     return msg.slice(i + 4).split(/[^a-z0-9_]/i)[0] || 'unknown';
   }
   var ERR = {
-    room_full: '房間已滿（最多 6 人，包括房主）。',
-    need_two: '至少兩名已就緒先可以開賽。未就緒嘅人未有被移走。',
-    bank_mismatch: '大家嘅題目內容不一致。請重新整理頁面後再試。',
-    bank_missing: '有人未有交到題庫。請等幾秒再按開賽。',
-    race_locked: '比賽已開始，不能再加入。',
-    unauthenticated: '請先用學校 Google 帳號登入。',
+    room_full: '房間已滿 ROOM FULL',
+    need_two: '至少兩人就緒，才可開賽。',
+    bank_mismatch: '題目未對上。請重新整理後再試。',
+    bank_missing: '題庫未齊。請稍候再開賽。',
+    race_locked: '賽事已開始，不能再加入。',
+    unauthenticated: '請先以學校帳號登入。',
     forbidden: '只限學校帳號。',
-    rate_limited: '操作太密，請稍等再試。',
-    not_host: '只有房主可以做這個操作。',
-    stumble: '踉蹌中，請稍等。',
-    bad_ord: '題目已經更新，請再答一次。',
+    rate_limited: '操作太密，請稍候。',
+    not_host: '只有房主可以操作。',
+    stumble: '踉蹌 STUMBLE…',
+    bad_ord: '題目已更新，請再答一次。',
     no_golden: '黃金回旋已經用完。',
-    already_in_room: '你已經在另一間房。請先離開。',
-    bad_code: '請輸入 4 位數字房號。',
-    code_exhausted: '暫時沒有可用房號。請稍後再試。',
-    not_found: '找不到這間房，或者已經關閉。',
-    not_in_room: '你已經不在房間裡。',
-    not_racing: '而家未可以作答。',
-    backend: '聯機後端未安裝。可以繼續單人模式。',
-    bad_route: '這條路線不能用來開房。',
-    unknown: '聯機暫時失敗。可以返回單人模式。'
+    already_in_room: '你仍在另一間房。請先離開。',
+    bad_code: '請輸入四位房號。',
+    code_exhausted: '暫無空房號。請稍後再試。',
+    not_found: '找不到這間房。',
+    not_in_room: '你已離開房間。',
+    not_racing: '而家未可作答。',
+    backend: '聯機未就緒。可改走單人模式。',
+    bad_route: '這條路線不能開賽。',
+    unknown: '聯機暫時失敗。可返回單人模式。'
   };
 
   function sb() {
@@ -258,6 +263,9 @@
     }
     var rank = liveRank();
     if ($('pbr-rank') && rank) $('pbr-rank').textContent = String(rank);
+    var badge = $('pbr-rank-badge');
+    if (badge) badge.classList.toggle('r1', rank === 1);
+    paintGap();
     var count = $('pbr-countdown');
     if (count && state.room.status === 'countdown') {
       var remain = parseTime(state.race.starts_at) - serverNow();
@@ -314,20 +322,20 @@
       return '<div class="pbr-seat' + (you ? ' you' : '') + '">' +
         '<div class="pbr-face">' + faceHTML(s.display_name, s.avatar_url) + '</div>' +
         '<div><b>' + esc(s.display_name || '賽手') + (you ? ' · 你' : '') + '</b>' +
-        '<span>座位 ' + s.seat_no + (s.host ? ' · 房主' : '') + (s.ready ? ' · 就緒' : '') + '</span></div></div>';
+        '<span>座位 ' + s.seat_no + (s.host ? ' · 房主 HOST' : '') + (s.ready ? ' · 就緒 READY' : '') + '</span></div></div>';
     }).join('');
     var box = $('pbr-seats');
     if (box) { box.innerHTML = html; bindAvatars(box); }
     var bots = computers.map(function (c) {
       return '<div class="pbr-seat bot">' +
         '<div class="pbr-face">' + faceHTML(c.display_name, null, c.scientist_id) + '</div>' +
-        '<div><b>' + esc(c.display_name || '電腦') + '</b><span>電腦 · 不佔真人座位</span></div></div>';
+        '<div><b>' + esc(c.display_name || '電腦') + '</b><span>電腦 COMPUTER</span></div></div>';
     }).join('');
     var botBox = $('pbr-computers');
     if (botBox) { botBox.innerHTML = bots; bindAvatars(botBox); }
     var count = $('pbr-seat-count');
     if (count && state && state.room) {
-      count.textContent = '真人 ' + (state.room.human_count || seats.length) + ' / 6';
+      count.textContent = '賽手 ' + (state.room.human_count || seats.length) + ' / 6';
     }
     var fill = $('pbr-bot-fill');
     var fillLabel = $('pbr-fill-label');
@@ -336,13 +344,193 @@
     if (fill && host) fill.checked = state.room.bot_fill !== false;
   }
 
+  function paintCombo(you) {
+    var combo = (you && you.combo) || 0;
+    var golden = combo >= 7 || !!(you && you.golden_armed);
+    var box = $('pbr-combo');
+    if (box) {
+      box.classList.toggle('on', combo >= 2);
+      box.classList.toggle('golden', golden);
+    }
+    var arena = $('pbr-arena');
+    if (arena) arena.classList.toggle('golden', golden);
+    var tusk = $('pbr-tusk');
+    if (tusk) {
+      var act = combo >= 8 ? '4' : combo >= 6 ? '3' : combo >= 4 ? '2' : '1';
+      tusk.className = 'tusk-act' + (act === '1' ? '' : ' b-' + act);
+      tusk.textContent = 'TUSK ACT' + act;
+    }
+  }
+
+  function paintGap() {
+    var el = $('pbr-gap');
+    var me = youRunner();
+    var rows, mine, ahead, behind, i, km, other;
+    if (!el) return;
+    if (!me || !state || !state.race) {
+      el.textContent = '';
+      el.className = 'race-gap';
+      return;
+    }
+    rows = state.race.runners || [];
+    mine = runnerKm(me);
+    ahead = null;
+    behind = null;
+    for (i = 0; i < rows.length; i++) {
+      other = rows[i];
+      if (other === me || other.user_id === uid() || other.self) continue;
+      km = runnerKm(other);
+      if (km > mine + 0.0001) {
+        if (!ahead || km < runnerKm(ahead)) ahead = other;
+      } else if (!behind || km > runnerKm(behind)) {
+        behind = other;
+      }
+    }
+    if (ahead) {
+      el.textContent = '▲ ' + (ahead.display_name || '賽手') + ' +' + (runnerKm(ahead) - mine).toFixed(1) + ' KM';
+      el.className = 'race-gap behind';
+    } else if (behind) {
+      el.textContent = '▼ 領先 ' + (behind.display_name || '賽手') + ' +' + (mine - runnerKm(behind)).toFixed(1) + ' KM';
+      el.className = 'race-gap ahead';
+    } else {
+      el.textContent = '';
+      el.className = 'race-gap';
+    }
+  }
+
+  function localQuestion(remoteQ) {
+    var bank = localBank();
+    var i;
+    if (!remoteQ) return null;
+    for (i = 0; i < bank.length; i++) if (bank[i].qid === remoteQ.qid) return bank[i];
+    return null;
+  }
+
+  function fxSide() {
+    return window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right');
+  }
+
+  function trackBox() {
+    var track = $('pbr-track');
+    return track ? track.getBoundingClientRect() : null;
+  }
+
+  function burst(words, cls) {
+    var rect, k;
+    if (typeof reducedMotion !== 'undefined' && reducedMotion) return;
+    rect = trackBox();
+    if (!rect || !document.getElementById('fx-layer')) return;
+    for (k = 0; k < words.length; k++) {
+      (function (word, delay) {
+        setTimeout(function () {
+          var el = document.createElement('div');
+          el.className = cls;
+          el.textContent = word;
+          el.style.left = (rect.left + rect.width * (0.2 + Math.random() * 0.5)) + 'px';
+          el.style.top = (rect.top + rect.height * (0.1 + Math.random() * 0.5)) + 'px';
+          el.style.fontSize = (1.6 + Math.random() * 1.4) + 'rem';
+          el.style.setProperty('--rot', (Math.random() * 28 - 14) + 'deg');
+          document.getElementById('fx-layer').appendChild(el);
+          setTimeout(function () { el.remove(); }, 2000);
+        }, delay);
+      })(words[k], k * 90);
+    }
+  }
+
+  function playHitFx(combo, km) {
+    var hitGif = typeof SFX_GIF === 'undefined' ? null : (combo >= 3 ? SFX_GIF.hit3 : (combo === 2 ? SFX_GIF.hit2 : null));
+    var box = trackBox();
+    var hitKey = combo >= 3 ? 'hit3' : (combo === 2 ? 'hit2' : 'hit1');
+    if (hitGif && typeof gifFX === 'function') gifFX(hitGif, fxSide(), box);
+    burst(km >= 18 ? ['オラ!', 'オラオラ!', 'オラッ!'] : ['オラ!', 'オラ!'], 'ora-burst');
+    if (typeof dmgNumber === 'function' && box) dmgNumber(box.left + box.width / 2, box.bottom - 34, '+' + km + ' KM', false, typeof sfxMs === 'function' ? sfxMs(hitKey) : 1400);
+    if (typeof playSfx === 'function') playSfx(hitKey, 0.38 + ((combo - 1) % 3 + 1) * 0.05);
+  }
+
+  function playHurtFx(prevCombo) {
+    var box = trackBox();
+    var failKey = prevCombo >= 4 ? 'fail3' : 'fail1';
+    var gif = typeof SFX_GIF === 'undefined' ? null : (wrongCount >= 2 ? SFX_GIF.fail2 : SFX_GIF.fail1);
+    if (typeof flashScreen === 'function') flashScreen('#e74c3c');
+    document.body.classList.remove('shake');
+    void document.body.offsetWidth;
+    document.body.classList.add('shake');
+    if (typeof gifFX === 'function') gifFX(gif, fxSide(), box);
+    burst([prevCombo >= 4 ? '無駄無駄!' : '無駄ッ!'], 'ora-burst muda');
+    if (typeof dmgNumber === 'function' && box) dmgNumber(box.left + box.width / 2, box.bottom - 34, 'COMBO ×0', true, typeof sfxMs === 'function' ? sfxMs(failKey) : 1400);
+    if (typeof playSfx === 'function') playSfx(failKey, 0.4);
+    var consoleEl = $('pbr-console');
+    if (consoleEl) consoleEl.classList.add('stumbling');
+  }
+
+  function applyFeedback(correct, choice, prev, you) {
+    var opts = document.querySelectorAll('#pbr-options .quiz-option');
+    var v = $('pbr-verdict');
+    var gained, fast, plain, kmShown, reveal;
+    Array.prototype.forEach.call(opts, function (b) { b.disabled = true; });
+    if (correct) {
+      if (opts[choice]) opts[choice].classList.add('correct');
+      gained = Math.round(((Number(you.scored_km) || 0) - (Number(prev.scored_km) || 0)) * 1000) / 1000;
+      plain = L.scoreCorrect(you.combo || 1, 99, !!prev.golden);
+      fast = gained + 0.05 >= plain + 1;
+      kmShown = Math.max(0, Math.round(gained));
+      if (v) {
+        if ((you.combo || 0) >= 7 && (prev.combo || 0) < 7) v.textContent = 'GOLDEN SPIN — 黃金回旋・額外速度!!';
+        else v.textContent = (prev.golden ? 'GOLDEN SPIN +8 KM! ' : '') + '+' + kmShown + ' KM' + (fast ? ' ⚡快答' : '') + ' — COMBO ×' + (you.combo || 0) + (kmShown >= 18 ? ' オラオラオラ!!' : ' オラ!');
+        v.className = 'quiz-verdict good';
+      }
+      if (typeof flashScreen === 'function') flashScreen(prev.golden || kmShown >= 15 ? '#FFD700' : '#2ECC66');
+      playHitFx(you.combo || 1, kmShown);
+      if ((you.combo || 0) >= 7 && (prev.combo || 0) < 7 && typeof playSound === 'function') playSound('ora');
+    } else {
+      wrongCount++;
+      if (opts[choice]) opts[choice].classList.add('wrong');
+      reveal = -1;
+      if (L.questionsAgree(localBank(), (state.race && state.race.questions) || []).ok) {
+        reveal = L.revealedIndex(localQuestion(prev.q), prev.q && prev.q.options);
+      }
+      if (reveal >= 0 && opts[reveal]) opts[reveal].classList.add('reveal-correct');
+      if (v) {
+        v.textContent = prev.golden ? 'GOLDEN SPIN 消耗 — 答錯 · 踉蹌 STUMBLE' : '答錯 — COMBO 中斷 · 踉蹌 STUMBLE';
+        v.className = 'quiz-verdict bad';
+      }
+      playHurtFx(prev.combo || 0);
+    }
+  }
+
+  function beginHold(ms) {
+    holdQuestion = true;
+    if (holdTimer) clearTimeout(holdTimer);
+    holdTimer = setTimeout(function () {
+      holdTimer = null;
+      holdQuestion = false;
+      render();
+    }, ms);
+  }
+
+  function maybeRaceAudio() {
+    var key;
+    if (!state || !state.room || !state.race) return;
+    if (state.room.status !== 'countdown' && state.room.status !== 'racing') return;
+    key = String(state.room.id) + '|' + String(state.race.starts_at || '');
+    if (raceAudioKey === key) return;
+    raceAudioKey = key;
+    wrongCount = 0;
+    paintedOrd = null;
+    if (typeof playSfx === 'function') playSfx('ball_run_start', 0.42);
+    if (typeof playBallRunBGM === 'function') playBallRunBGM();
+  }
+
   function renderRace() {
     var race = state.race;
     var route = routeOf(state.room.route_id) || { en: state.room.route_id, zh: '' };
     var you = state.race.you || {};
     var rows = race.runners || [];
     var agree = L.questionsAgree(localBank(), race.questions || []);
-    $('pbr-stage').textContent = 'ONLINE ' + (route.en || route.zone || '') + ' · 60 KM';
+    $('pbr-stage').innerHTML = 'ROUTE ' + esc((route.en || route.zone || '').toUpperCase()) + ' · 60 KM' +
+      '<span class="stage-zh">' + esc(route.zh || '') + ' · 遠路才是最近的秘徑</span>';
+    paintCombo(you);
+    paintGap();
     var track = rows.map(function (r) {
       var mine = r.user_id === uid() || r.self;
       var km = runnerKm(r);
@@ -364,31 +552,55 @@
     $('pbr-golden-left').textContent = String(you.golden_left == null ? 3 : you.golden_left);
     $('pbr-golden').disabled = busy || locked || stumble || you.golden_armed || !(you.golden_left > 0);
     $('pbr-golden').classList.toggle('active', !!you.golden_armed);
-    if (!q) {
-      $('pbr-question').textContent = '未有題目快照。';
-      $('pbr-options').innerHTML = '';
-    } else {
-      $('pbr-question').textContent = q.prompt || '';
-      $('pbr-options').innerHTML = (q.options || []).map(function (o, i) {
-        return '<button class="quiz-option" type="button" data-i="' + i + '"><span class="opt-key">' + (i + 1) + '</span>' + esc(o) + '</button>';
-      }).join('');
-      Array.prototype.forEach.call($('pbr-options').querySelectorAll('button'), function (btn) {
-        btn.disabled = busy || locked || stumble || state.room.status !== 'racing';
-        btn.addEventListener('click', function () { answer(Number(btn.getAttribute('data-i'))); });
-      });
-      if (typeof renderMathInElement === 'function') {
-        var opts = { delimiters: [
-          { left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false },
-          { left: '\\(', right: '\\)', display: false }, { left: '\\[', right: '\\]', display: true }
-        ], throwOnError: false };
-        renderMathInElement($('pbr-question'), opts);
-        renderMathInElement($('pbr-options'), opts);
+    if (!holdQuestion) {
+      var ord = you.next_ord || 0;
+      var fresh = paintedOrd !== ord || !$('pbr-options').children.length;
+      if (fresh) {
+        paintedOrd = ord;
+        if (!q) {
+          $('pbr-question').textContent = '未有題目。';
+          $('pbr-options').innerHTML = '';
+        } else {
+          $('pbr-question').textContent = q.prompt || '';
+          $('pbr-options').innerHTML = (q.options || []).map(function (o, i) {
+            return '<button class="quiz-option" type="button" data-i="' + i + '"><span class="opt-key">' + (i + 1) + '</span>' + esc(o) + '</button>';
+          }).join('');
+          Array.prototype.forEach.call($('pbr-options').querySelectorAll('button'), function (btn) {
+            btn.addEventListener('click', function () { answer(Number(btn.getAttribute('data-i'))); });
+            btn.addEventListener('mouseenter', function () { if (typeof playSound === 'function') playSound('hover'); });
+          });
+          if (typeof renderMathInElement === 'function') {
+            var mathOpts = { delimiters: [
+              { left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false }, { left: '\\[', right: '\\]', display: true }
+            ], throwOnError: false };
+            renderMathInElement($('pbr-question'), mathOpts);
+            renderMathInElement($('pbr-options'), mathOpts);
+          }
+        }
+        var verdict = $('pbr-verdict');
+        if (!agree.ok && (race.questions || []).length) {
+          if (verdict) {
+            verdict.textContent = '題目未對上。今場仍用已鎖定的題目。';
+            verdict.className = 'quiz-verdict';
+          }
+        } else if (stumble) {
+          if (verdict) {
+            verdict.textContent = '踉蹌 STUMBLE…';
+            verdict.className = 'quiz-verdict bad';
+          }
+          $('pbr-console').classList.add('stumbling');
+        } else if (verdict) {
+          verdict.textContent = '';
+          verdict.className = 'quiz-verdict';
+          $('pbr-console').classList.remove('stumbling');
+        }
       }
-    }
-    if (!agree.ok && (race.questions || []).length) {
-      $('pbr-verdict').textContent = '本機題庫同伺服器快照不一致。畫面只用伺服器鎖定嘅題目。';
-    } else if (stumble) {
-      $('pbr-verdict').textContent = '踉蹌 STUMBLE…';
+      Array.prototype.forEach.call($('pbr-options').querySelectorAll('button'), function (btn) {
+        if (!btn.classList.contains('correct') && !btn.classList.contains('wrong')) {
+          btn.disabled = busy || locked || stumble || state.room.status !== 'racing';
+        }
+      });
     }
     paintMotion();
   }
@@ -421,13 +633,13 @@
       var route = routeOf(state.room.route_id);
       $('pbr-lobby-route').textContent = route ? (route.zh || route.en) : state.room.route_id;
       $('pbr-room-code').textContent = state.room.code || '----';
-      $('pbr-seat-count').textContent = '座位 ' + (state.room.seat_count || 0) + ' / 6';
+      $('pbr-seat-count').textContent = '賽手 ' + (state.room.seat_count || 0) + ' / 6';
       renderSeats();
       var me = null;
       (state.seats || []).forEach(function (s) { if (s.user_id === uid() || s.self) me = s; });
-      $('pbr-ready').textContent = me && me.ready ? '取消就緒' : '就緒';
+      $('pbr-ready').textContent = me && me.ready ? '取消 CANCEL' : '就緒 READY';
       $('pbr-start').hidden = !state.room.you_host;
-      note('pbr-lobby-note', state.room.you_host ? '至少兩人就緒先可以開賽。未就緒嘅人不會被拖進比賽。' : '等房主開賽。');
+      note('pbr-lobby-note', state.room.you_host ? '兩人就緒，即可開賽。' : '等候房主開賽。');
       maybeUpload();
       return;
     }
@@ -438,6 +650,7 @@
       return;
     }
     go('pbr-race');
+    maybeRaceAudio();
     renderRace();
     if (phase === 'countdown') armStartTick();
   }
@@ -460,13 +673,30 @@
   }
 
   function answer(choice) {
-    if (busy || !state || !state.race || !state.race.you) return;
-    var ord = state.race.you.next_ord || 0;
+    var you, ord, prev, buttons;
+    if (busy || holdQuestion || !state || !state.race || !state.race.you) return;
+    you = state.race.you;
+    if (parseTime(you.lock_until) > serverNow()) return;
+    ord = you.next_ord || 0;
+    prev = {
+      combo: you.combo || 0,
+      correct_n: you.correct_n || 0,
+      scored_km: Number(you.scored_km) || 0,
+      golden: !!you.golden_armed,
+      q: (state.race.questions || [])[ord % Math.max(1, (state.race.questions || []).length)] || null
+    };
     if (!idem[ord]) idem[ord] = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : newId();
     busy = true;
+    buttons = document.querySelectorAll('#pbr-options .quiz-option');
+    Array.prototype.forEach.call(buttons, function (b) { b.disabled = true; });
     rpc('pba_pbr_submit', { p_ord: ord, p_choice: choice, p_idem: idem[ord], p_arm: false }).then(function (next) {
+      var nextYou = next && next.race && next.race.you;
+      var correct = L.answerWasCorrect(prev, nextYou || {});
       busy = false;
+      holdQuestion = true;
       after(next);
+      if (nextYou) applyFeedback(correct, choice, prev, nextYou);
+      beginHold(correct ? 1100 : 1200);
     }).catch(function (err) { fail(err); refresh(); });
   }
 
@@ -580,7 +810,17 @@
       rpc('pba_pbr_leave').then(function () { state = null; show('mode'); }).catch(fail);
     });
     $('pbr-dropout').addEventListener('click', function () {
-      rpc('pba_pbr_leave').then(function () { state = null; stopLoops(); go('home'); }).catch(fail);
+      var ask = (typeof showConfirm === 'function')
+        ? showConfirm({ title: '放棄退出 DROP OUT', msg: '確定要放棄此賽事嗎?進度將不會保存。\nAre you sure you want to drop out? Progress will not be saved.', okText: '放棄 DROP OUT' })
+        : Promise.resolve(true);
+      Promise.resolve(ask).then(function (ok) {
+        if (!ok) return;
+        if (typeof playSfx === 'function') playSfx('retreat', 0.5);
+        if (typeof retreatFX === 'function') retreatFX();
+        setTimeout(function () {
+          rpc('pba_pbr_leave').then(function () { state = null; stopLoops(); go('home'); }).catch(fail);
+        }, 600);
+      });
     });
     $('pbr-results-leave').addEventListener('click', function () {
       rpc('pba_pbr_leave').then(function () { state = null; stopLoops(); go('home'); }).catch(fail);
@@ -595,7 +835,18 @@
       rpc('pba_pbr_dismiss').then(function () { state = null; stopLoops(); go('home'); }).catch(fail);
     });
     $('pbr-golden').addEventListener('click', function () {
-      rpc('pba_pbr_arm').then(after).catch(fail);
+      var v;
+      if ($('pbr-golden').disabled || busy || holdQuestion) return;
+      rpc('pba_pbr_arm').then(function (next) {
+        after(next);
+        if (typeof goldenFX === 'function') goldenFX();
+        if (typeof playSfx === 'function') playSfx('golden_spin', 0.45);
+        v = $('pbr-verdict');
+        if (v) {
+          v.textContent = 'GOLDEN SPIN — 黃金回旋!! 下題答對 +8 KM';
+          v.className = 'quiz-verdict good';
+        }
+      }).catch(fail);
     });
   }
 

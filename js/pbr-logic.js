@@ -130,6 +130,25 @@
     return 4 + bonus + (elapsedSec <= 6 ? 1 : 0) + (golden ? 8 : 0);
   }
 
+  function answerWasCorrect(prev, next) {
+    prev = prev || {};
+    next = next || {};
+    if ((Number(next.correct_n) || 0) > (Number(prev.correct_n) || 0)) return true;
+    if ((Number(next.combo) || 0) > (Number(prev.combo) || 0)) return true;
+    return false;
+  }
+
+  function revealedIndex(localQ, remoteOptions) {
+    var text, i;
+    if (!localQ || !remoteOptions || !localQ.options) return -1;
+    if (!(localQ.answer >= 0) || localQ.answer >= localQ.options.length) return -1;
+    text = String(localQ.options[localQ.answer]);
+    for (i = 0; i < remoteOptions.length; i++) {
+      if (String(remoteOptions[i]) === text) return i;
+    }
+    return -1;
+  }
+
   function displayKm(scored, startsAtMs, nowMs, endsAtMs, frozen) {
     var end, elapsed;
     if (frozen != null && frozen !== '') return Number(frozen);
@@ -216,6 +235,8 @@
     portraitFile: portraitFile,
     startRefreshDelay: startRefreshDelay,
     scoreCorrect: scoreCorrect,
+    answerWasCorrect: answerWasCorrect,
+    revealedIndex: revealedIndex,
     displayKm: displayKm,
     botKm: botKm,
     placeRunners: placeRunners,

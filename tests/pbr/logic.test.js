@@ -93,4 +93,17 @@ assert.strictEqual(hint.applyState, false);
 assert.strictEqual(hint.refresh, true);
 assert.strictEqual(hint.seq, 9);
 
+assert.strictEqual(L.answerWasCorrect({ correct_n: 1, combo: 1 }, { correct_n: 2, combo: 2 }), true);
+assert.strictEqual(L.answerWasCorrect({ correct_n: 0, combo: 0 }, { correct_n: 0, combo: 1 }), true);
+assert.strictEqual(L.answerWasCorrect({ correct_n: 1, combo: 3 }, { correct_n: 1, combo: 0 }), false);
+assert.strictEqual(L.answerWasCorrect(null, {}), false);
+
+var localQ = { qid: 'q1', prompt: 'One?', options: ['a', 'b', 'c', 'd'], answer: 1 };
+assert.strictEqual(L.revealedIndex(localQ, ['d', 'c', 'b', 'a']), 2);
+assert.strictEqual(L.revealedIndex(localQ, ['a', 'c', 'd', 'x']), -1);
+assert.strictEqual(L.revealedIndex(null, ['b']), -1);
+assert.strictEqual(L.questionsAgree([localQ], [
+  { qid: 'q1', prompt: 'One?', options: ['d', 'c', 'b', 'a'], answer: 1 }
+]).reason, 'answer_leaked');
+
 console.log('pbr logic tests passed');

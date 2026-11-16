@@ -1063,6 +1063,7 @@ function showScreen(name){
     requireSchoolLogin({ promptSignIn: false });
     name = 'title';
   }
+  if (currentScreen === 'pbr-race' && name !== 'pbr-race') restoreNormalBGM();
   currentScreen = name;
   SCREENS.forEach(n => $('#screen-'+n).classList.toggle('active', n === name));
   $('#home-btn').style.display = (name === 'title' || name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'inline-flex';

@@ -378,7 +378,7 @@ function flush() {
   global.SupabaseAuth.user = null;
   live[0].querySelector('img').click();
   assert.strictEqual(creates().length, before);
-  assert.strictEqual(document.getElementById('pbr-routes-note').textContent, '聯機後端未安裝。可以繼續單人模式。');
+  assert.strictEqual(document.getElementById('pbr-routes-note').textContent, '聯機未就緒。可改走單人模式。');
   assert.strictEqual(document.getElementById('pbr-routes').hidden, false);
 
   global.SupabaseAuth.user = { id: 'teacher-1' };
@@ -387,8 +387,8 @@ function flush() {
   await flush();
   assert.strictEqual(creates().length, before + 1);
   assert.strictEqual(creates()[creates().length - 1].args.p_route, '2');
-  assert.strictEqual(document.getElementById('pbr-routes-note').textContent, '這條路線不能用來開房。');
-  assert.strictEqual(document.getElementById('pbr-flag-note').textContent, '這條路線不能用來開房。');
+  assert.strictEqual(document.getElementById('pbr-routes-note').textContent, '這條路線不能開賽。');
+  assert.strictEqual(document.getElementById('pbr-flag-note').textContent, '這條路線不能開賽。');
   console.log('pbr route click tests passed');
   process.exit(0);
 })().catch(function (err) {

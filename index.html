@@ -18,7 +18,7 @@
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" defer></script>
 <link rel="preload" href="fonts/NotoSerifTC-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=62">
+<link rel="stylesheet" href="css/style.css?v=63">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -310,35 +310,35 @@
   <div class="wrap" id="pbr-mode">
     <button class="back-btn" id="pbr-mode-back" type="button">返回 HOME</button>
     <h2 class="screen-title">BALL RUN<span class="screen-title-zh">選擇比賽方式</span></h2>
-    <p class="screen-sub">一個人跑，或者同班同學一齊跑同一條路線</p>
+    <p class="screen-sub">先抵達終點即勝。獨自出賽，或與同學同場競速</p>
     <div class="pbr-choice">
-      <button class="big-cta" id="pbr-pick-solo" type="button">單人模式</button>
-      <button class="big-cta alt" id="pbr-pick-online" type="button">聯機模式</button>
+      <button class="big-cta" id="pbr-pick-solo" type="button">單人模式 SOLO</button>
+      <button class="big-cta alt" id="pbr-pick-online" type="button">聯機模式 ONLINE</button>
     </div>
     <p class="pbr-note" id="pbr-flag-note"></p>
   </div>
   <div class="wrap" id="pbr-join" hidden>
-    <button class="back-btn" id="pbr-join-back" type="button">返回</button>
+    <button class="back-btn" id="pbr-join-back" type="button">返回 BACK</button>
     <h2 class="screen-title">JOIN<span class="screen-title-zh">輸入房號</span></h2>
-    <p class="screen-sub">問房主唸出 4 位數字。真人滿 6 人（包括房主）就不能再入。</p>
+    <p class="screen-sub">向房主索取四位房號。滿席六人即止</p>
     <form id="pbr-join-form" class="pbr-join-form">
-      <label for="pbr-code">房號</label>
+      <label for="pbr-code">房號 CODE</label>
       <input id="pbr-code" name="code" maxlength="4" minlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-describedby="pbr-code-hint" required>
-      <p id="pbr-code-hint">四位數字，可以是 0000。舊的英文字房號不能再入。</p>
-      <button class="big-cta" type="submit">加入房間</button>
+      <p id="pbr-code-hint">四位數字，由 0000 至 9999</p>
+      <button class="big-cta" type="submit">加入房間 JOIN</button>
     </form>
-    <button class="big-cta small alt" id="pbr-go-create" type="button">我要做房主</button>
+    <button class="big-cta small alt" id="pbr-go-create" type="button">開設房間 HOST</button>
   </div>
   <div class="wrap" id="pbr-routes" hidden>
-    <button class="back-btn" id="pbr-routes-back" type="button">返回</button>
-    <h2 class="screen-title">ROUTE<span class="screen-title-zh">先選路線再開房</span></h2>
-    <p class="screen-sub">全房用同一條現有領域路線。開賽時由伺服器鎖定題目次序。</p>
+    <button class="back-btn" id="pbr-routes-back" type="button">返回 BACK</button>
+    <h2 class="screen-title">ROUTE<span class="screen-title-zh">選擇路線</span></h2>
+    <p class="screen-sub">全員同一賽道。開賽後題序鎖定，各人自行作答</p>
     <div class="route-grid" id="pbr-route-grid"></div>
     <p class="pbr-note" id="pbr-routes-note"></p>
   </div>
   <div class="wrap" id="pbr-lobby" hidden>
-    <button class="back-btn" id="pbr-lobby-leave" type="button">離開房間</button>
-    <h2 class="screen-title">ROOM<span class="screen-title-zh" id="pbr-lobby-route">聯機房</span></h2>
+    <button class="back-btn" id="pbr-lobby-leave" type="button">離開房間 LEAVE</button>
+    <h2 class="screen-title">ROOM<span class="screen-title-zh" id="pbr-lobby-route">候賽</span></h2>
     <p class="pbr-code" id="pbr-room-code" aria-live="polite">----</p>
     <p class="screen-sub" id="pbr-seat-count">真人 1 / 6</p>
     <label class="pbr-fill" id="pbr-fill-label" for="pbr-bot-fill">
@@ -348,19 +348,19 @@
     <div class="pbr-seats" id="pbr-seats"></div>
     <div class="pbr-seats" id="pbr-computers"></div>
     <div class="pbr-lobby-actions">
-      <button class="big-cta" id="pbr-ready" type="button">就緒</button>
-      <button class="big-cta alt" id="pbr-start" type="button">開賽</button>
+      <button class="big-cta" id="pbr-ready" type="button">就緒 READY</button>
+      <button class="big-cta alt" id="pbr-start" type="button">開賽 START</button>
     </div>
     <p class="pbr-note" id="pbr-lobby-note"></p>
   </div>
   <div class="wrap" id="pbr-results" hidden>
-    <h2 class="screen-title">RESULT<span class="screen-title-zh">呢間房嘅名次</span></h2>
-    <p class="screen-sub">只係呢場嘅結果。唔會計入單機排行榜，亦唔會解鎖課程。</p>
+    <h2 class="screen-title">RESULT<span class="screen-title-zh">今場名次</span></h2>
+    <p class="screen-sub">只計今場。不入排行榜，不計成就</p>
     <div class="pbr-results" id="pbr-results-list"></div>
     <div class="pbr-lobby-actions">
-      <button class="big-cta" id="pbr-rematch" type="button" hidden>同路線再賽</button>
-      <button class="big-cta alt" id="pbr-dismiss" type="button" hidden>解散房間</button>
-      <button class="big-cta small alt" id="pbr-results-leave" type="button">離開</button>
+      <button class="big-cta" id="pbr-rematch" type="button" hidden>同路線再賽 REMATCH</button>
+      <button class="big-cta alt" id="pbr-dismiss" type="button" hidden>解散房間 DISMISS</button>
+      <button class="big-cta small alt" id="pbr-results-leave" type="button">離開 LEAVE</button>
     </div>
   </div>
 </section>
@@ -378,7 +378,12 @@
       <div class="race-hud">
         <div class="race-qnum" id="pbr-qnum"></div>
         <div class="run-combo" id="pbr-combo"><span class="run-combo-num" id="pbr-combo-num">0</span><span class="run-combo-label">COMBO 連打</span></div>
-        <button class="golden-spin-btn" id="pbr-golden" type="button">GOLDEN SPIN ×<b id="pbr-golden-left">3</b></button>
+        <div class="tusk-act" id="pbr-tusk">TUSK ACT1</div>
+        <button class="golden-spin-btn" id="pbr-golden" type="button" title="下題答對 額外 +8 KM">
+          <img class="gs-thumb" src="img/skills/thumb/skill_golden spin.webp" data-full="img/skills/skill_golden spin.webp" width="480" height="271" alt="">
+          <span class="gs-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+          GOLDEN SPIN ×<b id="pbr-golden-left">3</b>
+        </button>
       </div>
       <div class="quiz-question" id="pbr-question"></div>
       <div class="quiz-options" id="pbr-options"></div>
@@ -686,8 +691,8 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=17"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=64"></script>
-<script src="js/pbr-logic.js?v=3"></script>
-<script src="js/pbr-online.js?v=5"></script>
+<script src="js/app.js?v=65"></script>
+<script src="js/pbr-logic.js?v=4"></script>
+<script src="js/pbr-online.js?v=6"></script>
 </body>
 </html>
