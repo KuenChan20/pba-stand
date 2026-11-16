@@ -447,6 +447,7 @@
     var msg = ERR[code] || ERR.unknown;
     note('pbr-flag-note', msg);
     note('pbr-lobby-note', msg);
+    note('pbr-routes-note', msg);
     if ($('pbr-verdict')) $('pbr-verdict').textContent = msg;
     busy = false;
   }
@@ -479,6 +480,7 @@
   function requireClient() {
     if (!window.SupabaseAuth || !SupabaseAuth.user || !sb()) {
       note('pbr-flag-note', ERR.backend);
+      note('pbr-routes-note', ERR.backend);
       return false;
     }
     return true;
@@ -531,6 +533,20 @@
     $('pbr-join-back').addEventListener('click', function () { show('mode'); });
     $('pbr-go-create').addEventListener('click', function () { renderRoutePick(); show('pbr-routes'); });
     $('pbr-routes-back').addEventListener('click', function () { show('pbr-join'); });
+    var routeGrid = $('pbr-route-grid');
+    if (routeGrid) {
+      routeGrid.addEventListener('click', function (e) {
+        var card = routeCardFromEvent(e);
+        if (card) selectOnlineRoute(card);
+      });
+      routeGrid.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        var card = routeCardFromEvent(e);
+        if (!card) return;
+        e.preventDefault();
+        selectOnlineRoute(card);
+      });
+    }
     $('pbr-join-form').addEventListener('submit', function (e) {
       e.preventDefault();
       if (!requireClient()) return;
@@ -583,28 +599,47 @@
     });
   }
 
+  function routeCardFromEvent(e) {
+    var node = e.target;
+    if (node && node.nodeType === 3) node = node.parentElement;
+    var card = node && node.closest ? node.closest('.route-card') : null;
+    var grid = $('pbr-route-grid');
+    if (!card || !grid || !grid.contains(card)) return null;
+    return card;
+  }
+
+  function selectOnlineRoute(card) {
+    var routes = window.PBARunBridge ? PBARunBridge.getRoutes() : [];
+    var route = routes[Number(card.getAttribute('data-i'))];
+    if (!route) {
+      note('pbr-routes-note', ERR.bad_route);
+      return;
+    }
+    if (!requireClient()) return;
+    if (busy) return;
+    note('pbr-routes-note', '');
+    busy = true;
+    rpc('pba_pbr_create_room', { p_route: route.zone }).then(function (next) {
+      busy = false;
+      after(next);
+      return uploadBank();
+    }).catch(fail);
+  }
+
   function renderRoutePick() {
     var routes = window.PBARunBridge ? PBARunBridge.getRoutes() : [];
     var grid = $('pbr-route-grid');
+    note('pbr-routes-note', '');
+    /* Div, not <button>: iOS Safari does not deliver a tap that lands on a button's
+       block-level or position:absolute children (portrait, zn-shade, title). Solo cards
+       use the same inner markup on <div class="route-card" role="button">. */
     grid.innerHTML = routes.map(function (r, i) {
       var img = typeof cardImgAttrs === 'function'
         ? '<div class="zn-img"><img ' + cardImgAttrs(r.bg, i < 3) + ' alt="' + esc(r.en || '') + '"><div class="zn-shade"></div></div>'
         : '';
-      return '<button class="route-card" type="button" data-i="' + i + '" style="--zc:' + esc(r.color || '#999') + '">' +
+      return '<div class="route-card" role="button" tabindex="0" data-i="' + i + '" style="--zc:' + esc(r.color || '#999') + '" aria-label="' + esc(r.en || '') + ' ' + esc(r.zh || '') + '">' +
         img +
-        '<div class="zn-body"><div class="zn-name">' + esc(r.en || '') + '</div><div class="zn-en">' + esc(r.zh || '') + '</div></div></button>';
+        '<div class="zn-body"><div class="zn-name">' + esc(r.en || '') + '</div><div class="zn-en">' + esc(r.zh || '') + '</div></div></div>';
     }).join('');
-    Array.prototype.forEach.call(grid.querySelectorAll('button'), function (btn) {
-      btn.addEventListener('click', function () {
-        var route = routes[Number(btn.getAttribute('data-i'))];
-        if (!route || !requireClient()) return;
-        busy = true;
-        rpc('pba_pbr_create_room', { p_route: route.zone }).then(function (next) {
-          busy = false;
-          after(next);
-          return uploadBank();
-        }).catch(fail);
-      });
-    });
   }
 })();

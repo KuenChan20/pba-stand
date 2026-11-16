@@ -116,7 +116,7 @@
       PBROnline.openMode();
       document.getElementById('pbr-pick-online').click();
       document.getElementById('pbr-go-create').click();
-      document.querySelector('#pbr-route-grid button').click();
+      document.querySelector('#pbr-route-grid .route-card').click();
       await wait(400);
       var code = document.getElementById('pbr-room-code').textContent.trim();
       step('room code', /^[0-9]{4}$/.test(code));
