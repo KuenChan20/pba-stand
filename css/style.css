@@ -1081,6 +1081,7 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
 #pbr-question.quiz-question{font-size:clamp(1.07rem,2.3vw,1.23rem)}
 #pbr-options .quiz-option{font-size:1.02rem;min-height:56px}
 .pbr-count{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(6,6,10,.72);z-index:5}
+.pbr-count[hidden]{display:none !important}
 .pbr-count b{font-family:'Cinzel',serif;font-size:8rem;color:var(--gold-light);line-height:1}
 #screen-pbr-race{position:relative}
 @media (max-width:860px){
