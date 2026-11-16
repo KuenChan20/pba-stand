@@ -126,8 +126,8 @@
   }
 
   function scoreCorrect(comboAfter, elapsedSec, golden) {
-    var bonus = Math.min(Math.max(comboAfter - 1, 0) * 2, 10);
-    return 4 + bonus + (elapsedSec <= 6 ? 1 : 0) + (golden ? 8 : 0);
+    var bonus = Math.min(Math.max(comboAfter - 1, 0), 4);
+    return 2 + bonus + (elapsedSec <= 6 ? 1 : 0) + (golden ? 4 : 0);
   }
 
   function answerWasCorrect(prev, next) {

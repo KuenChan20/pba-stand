@@ -1809,10 +1809,10 @@ create or replace function pba_pbr.score_answer(
 language sql
 immutable
 as $$
-  select numeric '4'
-    + least(greatest(p_combo - 1, 0) * numeric '2', numeric '10')
+  select numeric '2'
+    + least(greatest(p_combo - 1, 0) * numeric '1', numeric '4')
     + case when p_elapsed <= numeric '6' then numeric '1' else 0 end
-    + case when p_golden then numeric '8' else 0 end;
+    + case when p_golden then numeric '4' else 0 end;
 $$;
 
 create or replace function pba_pbr.arm_golden()

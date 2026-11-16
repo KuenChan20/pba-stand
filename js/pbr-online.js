@@ -58,7 +58,7 @@
     forbidden: '只限學校帳號。',
     rate_limited: '操作太密，請稍候。',
     not_host: '只有房主可以操作。',
-    stumble: '踉蹌 STUMBLE…',
+    stumble: '請稍候再答。',
     bad_ord: '題目已更新，請再答一次。',
     no_golden: '黃金回旋已經用完。',
     already_in_room: '你仍在另一間房。請先離開。',
@@ -291,6 +291,25 @@
     }, wait + 40);
   }
 
+  function botLabel(row) {
+    var scientists = window.PBARunBridge && PBARunBridge.getScientists ? PBARunBridge.getScientists() : [];
+    var id = row && row.scientist_id;
+    var i, s, name;
+    for (i = 0; i < scientists.length; i++) {
+      s = scientists[i];
+      if (!s || s.id !== id) continue;
+      name = ((s.englishName || '') + ' ' + (s.chineseName || '')).replace(/\s+/g, ' ').trim();
+      if (name) return name;
+    }
+    name = String((row && row.display_name) || '').replace(/\s*·\s*電腦\s*$/, '').trim();
+    return name || '賽手';
+  }
+
+  function runnerName(row) {
+    if (row && row.bot) return botLabel(row);
+    return (row && row.display_name) || '賽手';
+  }
+
   function faceHTML(name, url, scientistId) {
     var initials = L.initials(name);
     var scientists = window.PBARunBridge && PBARunBridge.getScientists ? PBARunBridge.getScientists() : [];
@@ -328,8 +347,8 @@
     if (box) { box.innerHTML = html; bindAvatars(box); }
     var bots = computers.map(function (c) {
       return '<div class="pbr-seat bot">' +
-        '<div class="pbr-face">' + faceHTML(c.display_name, null, c.scientist_id) + '</div>' +
-        '<div><b>' + esc(c.display_name || '電腦') + '</b><span>電腦 COMPUTER</span></div></div>';
+        '<div class="pbr-face">' + faceHTML(botLabel(c), null, c.scientist_id) + '</div>' +
+        '<div><b>' + esc(botLabel(c)) + '</b></div></div>';
     }).join('');
     var botBox = $('pbr-computers');
     if (botBox) { botBox.innerHTML = bots; bindAvatars(botBox); }
@@ -387,10 +406,10 @@
       }
     }
     if (ahead) {
-      el.textContent = '▲ ' + (ahead.display_name || '賽手') + ' +' + (runnerKm(ahead) - mine).toFixed(1) + ' KM';
+      el.textContent = '▲ ' + runnerName(ahead) + ' +' + (runnerKm(ahead) - mine).toFixed(1) + ' KM';
       el.className = 'race-gap behind';
     } else if (behind) {
-      el.textContent = '▼ 領先 ' + (behind.display_name || '賽手') + ' +' + (mine - runnerKm(behind)).toFixed(1) + ' KM';
+      el.textContent = '▼ 領先 ' + runnerName(behind) + ' +' + (mine - runnerKm(behind)).toFixed(1) + ' KM';
       el.className = 'race-gap ahead';
     } else {
       el.textContent = '';
@@ -476,7 +495,7 @@
       kmShown = Math.max(0, Math.round(gained));
       if (v) {
         if ((you.combo || 0) >= 7 && (prev.combo || 0) < 7) v.textContent = 'GOLDEN SPIN — 黃金回旋・額外速度!!';
-        else v.textContent = (prev.golden ? 'GOLDEN SPIN +8 KM! ' : '') + '+' + kmShown + ' KM' + (fast ? ' ⚡快答' : '') + ' — COMBO ×' + (you.combo || 0) + (kmShown >= 18 ? ' オラオラオラ!!' : ' オラ!');
+        else v.textContent = (prev.golden ? 'GOLDEN SPIN +4 KM! ' : '') + '+' + kmShown + ' KM' + (fast ? ' ⚡快答' : '') + ' — COMBO ×' + (you.combo || 0) + (kmShown >= 18 ? ' オラオラオラ!!' : ' オラ!');
         v.className = 'quiz-verdict good';
       }
       if (typeof flashScreen === 'function') flashScreen(prev.golden || kmShown >= 15 ? '#FFD700' : '#2ECC66');
@@ -536,10 +555,10 @@
       var km = runnerKm(r);
       var pct = Math.max(0, Math.min(100, km / L.GOAL * 100));
       return '<div class="lane' + (mine ? ' lane-you' : '') + (r.bot ? ' lane-bot' : '') + '">' +
-        '<div class="lane-info"><div class="lane-name">' + esc(r.display_name || '賽手') + (mine ? ' · 你' : '') + (r.bot ? ' <span class="pbr-cpu">電腦</span>' : '') + '</div>' +
-        '<div class="lane-sub">' + (r.bot ? '電腦' : (r.status === 'dnf' || r.status === 'quit' ? 'DNF' : ('COMBO ' + (r.combo || 0)))) + '</div></div>' +
+        '<div class="lane-info"><div class="lane-name">' + esc(runnerName(r)) + (mine ? ' · 你' : '') + '</div>' +
+        '<div class="lane-sub">' + (r.status === 'dnf' || r.status === 'quit' ? 'DNF' : ('COMBO ' + (r.combo || 0))) + '</div></div>' +
         '<div class="lane-rail"><div class="rail-line"></div><div class="finish-flag"></div>' +
-        '<div class="lane-runner" style="left:' + pct.toFixed(1) + '%"><div class="run-face">' + faceHTML(r.display_name, r.bot ? null : r.avatar_url, r.bot ? r.scientist_id : '') + '</div></div></div>' +
+        '<div class="lane-runner" style="left:' + pct.toFixed(1) + '%"><div class="run-face">' + faceHTML(runnerName(r), r.bot ? null : r.avatar_url, r.bot ? r.scientist_id : '') + '</div></div></div>' +
         '<div class="lane-dist">' + Math.round(km) + ' KM</div></div>';
     }).join('');
     $('pbr-track').innerHTML = track;
@@ -586,8 +605,8 @@
           }
         } else if (stumble) {
           if (verdict) {
-            verdict.textContent = '踉蹌 STUMBLE…';
-            verdict.className = 'quiz-verdict bad';
+            verdict.textContent = '';
+            verdict.className = 'quiz-verdict';
           }
           $('pbr-console').classList.add('stumbling');
         } else if (verdict) {
@@ -612,8 +631,8 @@
       var mine = r.user_id === uid() || r.self;
       var label = (r.status === 'dnf' || r.status === 'quit') ? 'DNF' : (r.tied ? '並列 #' + r.place : '#' + (r.place || '–'));
       if (r.champion) label = '冠軍 #' + r.place;
-      return '<div class="pbr-result' + (mine ? ' you' : '') + '"><div class="pbr-face">' + faceHTML(r.display_name, r.bot ? null : r.avatar_url, r.bot ? r.scientist_id : '') + '</div>' +
-        '<div><b>' + esc(r.display_name || '賽手') + (mine ? ' · 你' : '') + (r.bot ? ' <span class="pbr-cpu">電腦</span>' : '') + '</b><span>' + esc(label) +
+      return '<div class="pbr-result' + (mine ? ' you' : '') + '"><div class="pbr-face">' + faceHTML(runnerName(r), r.bot ? null : r.avatar_url, r.bot ? r.scientist_id : '') + '</div>' +
+        '<div><b>' + esc(runnerName(r)) + (mine ? ' · 你' : '') + '</b><span>' + esc(label) +
         ' · ' + (Number(r.distance_km) || 0).toFixed(1) + ' KM · 答對 ' + (r.correct_n || 0) + ' · 連打 ' + (r.max_combo || 0) + '</span></div></div>';
     }).join('');
     bindAvatars($('pbr-results-list'));
@@ -843,7 +862,7 @@
         if (typeof playSfx === 'function') playSfx('golden_spin', 0.45);
         v = $('pbr-verdict');
         if (v) {
-          v.textContent = 'GOLDEN SPIN — 黃金回旋!! 下題答對 +8 KM';
+          v.textContent = 'GOLDEN SPIN — 黃金回旋!! 下題答對 +4 KM';
           v.className = 'quiz-verdict good';
         }
       }).catch(fail);

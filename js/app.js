@@ -2107,15 +2107,15 @@ function bindBattleButtons(){
 /* ============================== STEEL BALL RUN (RACE MODE) ============================== */
 /* ============================== STEEL BALL RUN (v2) ============================== */
 /* 九條路線 = 5 基本領域 + 4 進階領域(E1–E4),每條統一 60 KM 決勝(v6.17 實時競速)。
-   答對推進距離,答錯連打歸零 + 踉蹌,黃金回旋額外 +8 KM。 */
+   答對推進距離,答錯連打歸零 + 踉蹌,黃金回旋額外 +4 KM。 */
 const RUN_DIST_GOAL = 60;            /* 終點 KM(預設) */
 const RUN_DIST_GOAL_BY_ROUTE = [60, 60, 60, 60, 60, 60, 60, 60, 60]; /* 9 條路線統一 60 KM(v6.17) */
-const RUN_DIST_CORRECT = 4;          /* 答對基礎 KM */
-const RUN_DIST_COMBO_BONUS = 2;      /* 每一連打額外 KM:(combo-1)*2 */
-const RUN_DIST_COMBO_BONUS_CAP = 10; /* 連打加成上限 KM */
+const RUN_DIST_CORRECT = 2;          /* 答對基礎 KM */
+const RUN_DIST_COMBO_BONUS = 1;      /* 每一連打額外 KM:(combo-1)*1 */
+const RUN_DIST_COMBO_BONUS_CAP = 4;  /* 連打加成上限 KM */
 const RUN_DIST_SPEED_BONUS = 1;      /* 快答額外 KM(v6.16) */
 const RUN_SPEED_BONUS_TIME = 6;      /* 快答界線(秒,v6.16) */
-const RUN_DIST_GOLDEN_BONUS = 8;     /* 黃金回旋下題答對額外 KM */
+const RUN_DIST_GOLDEN_BONUS = 4;     /* 黃金回旋下題答對額外 KM */
 const RUN_GOLDEN_CHARGES = 3;        /* 每場黃金回旋次數 */
 const RUN_STUMBLE_MS = 2000;         /* 答錯踉蹌:鎖答(ms,v6.16) */
 const RUN_AI_SKIP = .18;             /* AI 每輪 18% 機率不答題(v6.16) */
@@ -2337,7 +2337,6 @@ function renderRunQuestion(){
   if (remain > 0){
     if (consoleEl) consoleEl.classList.add('stumbling');
     $$('#run-options .quiz-option').forEach(b => b.disabled = true);
-    $('#run-verdict').textContent = '踉蹌 STUMBLE…';
     setTimeout(() => {
       if (RUN_STATE.over) return;
       $$('#run-options .quiz-option').forEach(b => b.disabled = false);
@@ -2847,7 +2846,7 @@ async function renderLeaderboard(){
   status.textContent = '載入中 LOADING…';
   try{
     const d = su
-      ? await SupabaseAPI.leaderboard(50)
+      ? await SupabaseAPI.leaderboard(20)
       : { ok: true, board: [], me: null };
     if (!d || !d.ok) throw new Error((d && d.reason) || 'failed');
     status.textContent = d.board.length ? '' : '暫無記錄 — 成為第一位上榜的替身使者!';
@@ -2904,7 +2903,7 @@ async function renderLeaderboardRun(){
   }
   status.textContent = '載入中 LOADING…';
   try{
-    const d = await SupabaseAPI.leaderboardRun(50);
+    const d = await SupabaseAPI.leaderboardRun(20);
     if (!d || !d.ok) throw new Error('failed');
     status.textContent = d.board.length ? '' : '暫無競速記錄 — 成為第一位鋼鐵球賽手!';
     tbody.innerHTML = d.board.map(r => {

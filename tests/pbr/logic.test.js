@@ -2,10 +2,10 @@
 var assert = require('assert');
 var L = require('../../js/pbr-logic.js');
 
-assert.strictEqual(L.scoreCorrect(1, 6, true), 13);
-assert.strictEqual(L.scoreCorrect(1, 6.01, false), 4);
-assert.strictEqual(L.scoreCorrect(6, 9, false), 14);
-assert.strictEqual(L.scoreCorrect(8, 9, false), 14);
+assert.strictEqual(L.scoreCorrect(1, 6, true), 7);
+assert.strictEqual(L.scoreCorrect(1, 6.01, false), 2);
+assert.strictEqual(L.scoreCorrect(6, 9, false), 6);
+assert.strictEqual(L.scoreCorrect(8, 9, false), 6);
 
 assert.strictEqual(L.displayKm(10, 1000, 5000, null, null), 10.2);
 assert.strictEqual(L.displayKm(10, 1000, 9000, 5000, null), 10.2);
