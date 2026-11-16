@@ -20,7 +20,7 @@ assert.ok(online.indexOf('c.scientist_id') >= 0);
 assert.ok(online.indexOf('r.bot ? r.scientist_id') >= 0);
 assert.ok(solo.indexOf("cardImgAttrs(r.bg, i < 3)") >= 0);
 assert.ok(html.indexOf('css/style.css?v=62') >= 0);
-assert.ok(html.indexOf('js/pbr-online.js?v=4') >= 0);
+assert.ok(html.indexOf('js/pbr-online.js?v=5') >= 0);
 assert.ok(html.indexOf('js/pbr-logic.js?v=3') >= 0);
 assert.strictEqual(L.safeAvatar('img/scientists/1A_celsius.webp'), '');
 
