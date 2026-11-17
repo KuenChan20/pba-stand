@@ -19,9 +19,9 @@ assert.ok(online.indexOf("rpc('pba_pbr_state')") >= 0);
 assert.ok(online.indexOf('c.scientist_id') >= 0);
 assert.ok(online.indexOf('r.bot ? r.scientist_id') >= 0);
 assert.ok(solo.indexOf("cardImgAttrs(r.bg, i < 3)") >= 0);
-assert.ok(html.indexOf('css/style.css?v=64') >= 0);
-assert.ok(html.indexOf('js/app.js?v=66') >= 0);
-assert.ok(html.indexOf('js/pbr-online.js?v=7') >= 0);
+assert.ok(html.indexOf('css/style.css?v=65') >= 0);
+assert.ok(html.indexOf('js/app.js?v=67') >= 0);
+assert.ok(html.indexOf('js/pbr-online.js?v=8') >= 0);
 assert.ok(html.indexOf('js/pbr-logic.js?v=5') >= 0);
 assert.ok(html.indexOf('ADVENTURE LEADERBOARD') >= 0);
 assert.ok(online.indexOf('function botLabel') >= 0);
@@ -69,5 +69,24 @@ function esc(s) {
 var attrs = helpers(esc)('img/scientists/1A_celsius.webp', true);
 assert.ok(attrs.indexOf('src="img/scientists/thumb/1A_celsius.webp"') >= 0, attrs);
 assert.ok(fs.existsSync(path.join(root, 'img/scientists/thumb/1A_celsius.webp')));
+
+/* A1 restore room / A2 leave guard / A3 ready gate */
+assert.ok(online.indexOf('function probe(token)') >= 0);
+assert.ok(online.indexOf("rpc('pba_pbr_state')") >= 0);
+assert.ok(online.indexOf('api.enterOnline = enterOnline') >= 0);
+assert.ok(online.indexOf("if (inRoom()) { render(); return; }") >= 0);
+assert.ok(online.indexOf("code === 'already_in_room'") >= 0);
+assert.ok(online.indexOf('function confirmLeave(target)') >= 0);
+assert.ok(online.indexOf("api.onLeaveScreen = function (target)") >= 0);
+assert.ok(online.indexOf('api.inRoom = inRoom') >= 0);
+assert.ok(online.indexOf('readyHumanCount()') >= 0);
+assert.ok(online.indexOf("'已就緒 ' + ready + ' / 真人 ' + humans") >= 0);
+assert.ok(online.indexOf('未按就緒者開賽時會被移出') >= 0);
+assert.ok(online.indexOf("$('pbr-start').disabled = !host || ready < 2") >= 0);
+assert.ok(online.indexOf("if (readyHumanCount() < 2)") >= 0);
+assert.ok(solo.indexOf('PBROnline.onLeaveScreen(name) === false') >= 0);
+assert.ok(solo.indexOf("PBROnline.onLeaveScreen(target || 'home') === false") >= 0);
+assert.ok(solo.indexOf('if (window.PBROnline && PBROnline.inRoom && PBROnline.inRoom()) PBROnline.resume();') >= 0);
+assert.ok(css.indexOf('.big-cta:disabled{') >= 0);
 
 console.log('pbr ui fix tests passed');

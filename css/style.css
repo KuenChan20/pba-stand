@@ -124,6 +124,8 @@ img{user-select:none;-webkit-user-drag:none}
 .big-cta.alt:hover{box-shadow:0 0 34px var(--menace-glow);border-color:#c26bff}
 .big-cta::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-20deg);transition:left .5s}
 .big-cta:hover::after{left:130%}
+.big-cta:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.big-cta:disabled::after{display:none}
 
 /* 矮視窗(筆電 768px / iPad 橫向)壓縮標題頁垂直間距 */
 @media(max-height:820px){

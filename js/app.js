@@ -1058,7 +1058,8 @@ let currentScreen = 'title';
 let lbRefreshTimer = null;
 function showScreen(name){
   var leavingPbr = (currentScreen === 'pbr' || currentScreen === 'pbr-race') && name !== 'pbr' && name !== 'pbr-race';
-  if (leavingPbr && window.PBROnline && PBROnline.onLeaveScreen) PBROnline.onLeaveScreen();
+  /* Online room guard: Home / tabs / Esc / H must not silently drop the server seat. */
+  if (leavingPbr && window.PBROnline && PBROnline.onLeaveScreen && PBROnline.onLeaveScreen(name) === false) return;
   if (name !== 'title' && window.SupabaseAuth && SupabaseAuth.isConfigured && !SupabaseAuth.user){
     requireSchoolLogin({ promptSignIn: false });
     name = 'title';
@@ -1099,6 +1100,9 @@ function syncBottomTab(screen){
   });
 }
 function goHome(target, keepSfx){
+  if (currentScreen === 'pbr' || currentScreen === 'pbr-race'){
+    if (window.PBROnline && PBROnline.onLeaveScreen && PBROnline.onLeaveScreen(target || 'home') === false) return;
+  }
   stopAllSfx(keepSfx);
   if (currentScreen === 'battle'){
     BT.over = true;
@@ -3132,6 +3136,7 @@ function initSupabaseAuth(){
         startBGMDeferred();
         showScreen('home');
       }
+      if (window.PBROnline && PBROnline.resume) PBROnline.resume();
     } else {
       authBtn.classList.remove('logged-in');
       authBtn.innerHTML = I.user;
@@ -3210,7 +3215,10 @@ function bindGlobal(){
       if(navigator.vibrate) try{navigator.vibrate(8)}catch(e){}
       if(tab==='home') showScreen('home');
       else if(tab==='adventure'){ if(currentScreen!=='zone') openDomainSelect(); else playSound('click'); }
-      else if(tab==='run'){ openBallRun(); }
+      else if(tab==='run'){
+        if (window.PBROnline && PBROnline.inRoom && PBROnline.inRoom()) PBROnline.resume();
+        else openBallRun();
+      }
       else if(tab==='dex'){ showScreen('dex'); }
       else if(tab==='records'){ showScreen('records'); }
     });
@@ -3266,7 +3274,10 @@ function bindGlobal(){
           const t = tabKeys[e.key];
           if(t==='home') showScreen('home');
           else if(t==='adventure') openDomainSelect();
-          else if(t==='run'){ openBallRun(); }
+          else if(t==='run'){
+            if (window.PBROnline && PBROnline.inRoom && PBROnline.inRoom()) PBROnline.resume();
+            else openBallRun();
+          }
           else if(t==='dex') showScreen('dex');
           else if(t==='records') showScreen('records');
           return;

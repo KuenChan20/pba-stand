@@ -25,7 +25,7 @@
   var channel = null;
   var seenSeq = 0;
   var idem = {};
-  var leaving = false;
+  var leavePromise = null;
   var busy = false;
   var uploadedLobby = '';
   var holdQuestion = false;
@@ -33,6 +33,8 @@
   var raceAudioKey = '';
   var wrongCount = 0;
   var paintedOrd = null;
+  var confirmingLeave = false;
+  var restoreToken = 0;
 
   function $(id) { return document.getElementById(id); }
   function note(id, text) { var el = $(id); if (el) el.textContent = text || ''; }
@@ -104,6 +106,24 @@
 
   function applyClock(next) {
     if (next && next.server_now) offset = parseTime(next.server_now) - Date.now();
+  }
+
+  function inRoom() {
+    return !!(state && state.room);
+  }
+  function humanSeats() {
+    return (state && state.seats) || [];
+  }
+  function humanCount() {
+    if (state && state.room && state.room.human_count != null) return Number(state.room.human_count) || 0;
+    return humanSeats().length;
+  }
+  function readyHumanCount() {
+    var n = 0;
+    humanSeats().forEach(function (s) {
+      if (s && s.ready && !s.bot) n++;
+    });
+    return n;
   }
 
   function remember(next) {
@@ -190,6 +210,35 @@
       if (code === 'not_in_room') { state = null; show('mode'); go('pbr'); return; }
       note('pbr-lobby-note', ERR[code] || ERR.unknown);
       note('pbr-flag-note', ERR[code] || ERR.unknown);
+    });
+  }
+
+  /* Ask the server where this player is, without changing the current view when
+     there is no room. Used when entering online mode and after already_in_room. */
+  function probe(token) {
+    return rpc('pba_pbr_state').then(function (next) {
+      if (token != null && token !== restoreToken) return null;
+      remember(next);
+      if (state && state.room) {
+        subscribe(state.room.id);
+        render();
+        return state;
+      }
+      return null;
+    }).catch(function (err) {
+      if (token != null && token !== restoreToken) return null;
+      if (errCode(err) === 'not_in_room') { state = null; return null; }
+      throw err;
+    });
+  }
+
+  function restoreRoom(message, token) {
+    if (message) note('pbr-flag-note', message);
+    return probe(token).then(function (room) {
+      if (token != null && token !== restoreToken) return null;
+      if (room) return room;
+      note('pbr-flag-note', '');
+      return null;
     });
   }
 
@@ -354,7 +403,7 @@
     if (botBox) { botBox.innerHTML = bots; bindAvatars(botBox); }
     var count = $('pbr-seat-count');
     if (count && state && state.room) {
-      count.textContent = '賽手 ' + (state.room.human_count || seats.length) + ' / 6';
+      count.textContent = '已就緒 ' + readyHumanCount() + ' / 真人 ' + humanCount();
     }
     var fill = $('pbr-bot-fill');
     var fillLabel = $('pbr-fill-label');
@@ -652,13 +701,20 @@
       var route = routeOf(state.room.route_id);
       $('pbr-lobby-route').textContent = route ? (route.zh || route.en) : state.room.route_id;
       $('pbr-room-code').textContent = state.room.code || '----';
-      $('pbr-seat-count').textContent = '賽手 ' + (state.room.seat_count || 0) + ' / 6';
       renderSeats();
       var me = null;
       (state.seats || []).forEach(function (s) { if (s.user_id === uid() || s.self) me = s; });
       $('pbr-ready').textContent = me && me.ready ? '取消 CANCEL' : '就緒 READY';
-      $('pbr-start').hidden = !state.room.you_host;
-      note('pbr-lobby-note', state.room.you_host ? '兩人就緒，即可開賽。' : '等候房主開賽。');
+      var ready = readyHumanCount();
+      var humans = humanCount();
+      var host = !!state.room.you_host;
+      $('pbr-start').hidden = !host;
+      $('pbr-start').disabled = !host || ready < 2;
+      note('pbr-lobby-note', host
+        ? (ready < 2
+          ? '已就緒 ' + ready + ' / 真人 ' + humans + '：至少兩人就緒才可開賽。未按就緒者開賽時會被移出。'
+          : '已就緒 ' + ready + ' / 真人 ' + humans + '：可以開賽。未按就緒者開賽時會被移出。')
+        : '等候房主開賽。未按就緒者開賽時會被移出。');
       maybeUpload();
       return;
     }
@@ -677,11 +733,16 @@
   function fail(err) {
     var code = errCode(err);
     var msg = ERR[code] || ERR.unknown;
+    busy = false;
+    if (code === 'already_in_room') {
+      note('pbr-flag-note', '你仍在房間。已返回該房。');
+      restoreRoom('你仍在房間。已返回該房。').catch(function () {});
+      return;
+    }
     note('pbr-flag-note', msg);
     note('pbr-lobby-note', msg);
     note('pbr-routes-note', msg);
     if ($('pbr-verdict')) $('pbr-verdict').textContent = msg;
-    busy = false;
   }
 
   function after(next) {
@@ -735,21 +796,101 @@
     return true;
   }
 
+  function enterOnline() {
+    if (!requireClient()) return;
+    if (inRoom()) { render(); return; }
+    var token = ++restoreToken;
+    show('pbr-join');
+    note('pbr-flag-note', '正在檢查你的房間…');
+    restoreRoom('', token).then(function (room) {
+      if (room) return;
+      if (token === restoreToken && view === 'pbr-join') note('pbr-flag-note', '');
+    }).catch(function (err) {
+      if (token !== restoreToken) return;
+      fail(err);
+      if (view !== 'pbr-join' && !inRoom()) show('pbr-join');
+    });
+  }
+
   function openMode() {
+    if (inRoom()) { render(); return; }
+    var token = ++restoreToken;
     stopLoops();
-    state = null;
     show('mode');
     note('pbr-flag-note', '');
     go('pbr');
+    if (!window.SupabaseAuth || !SupabaseAuth.user || !sb()) return;
+    note('pbr-flag-note', '正在檢查你的房間…');
+    restoreRoom('', token).then(function (room) {
+      if (room) return;
+      if (token === restoreToken && view === 'pbr-mode') note('pbr-flag-note', '');
+    }).catch(function (err) {
+      if (token === restoreToken && view === 'pbr-mode') note('pbr-flag-note', ERR[errCode(err)] || ERR.unknown);
+    });
   }
 
-  api.onLeaveScreen = function () {
-    if (leaving) return;
-    leaving = true;
-    stopLoops();
-    if (state && state.room) {
-      rpc('pba_pbr_leave').catch(function () {}).then(function () { leaving = false; state = null; });
-    } else leaving = false;
+  function leaveRoom() {
+    if (leavePromise) return leavePromise;
+    leavePromise = rpc('pba_pbr_leave').then(function () {
+      state = null;
+      uploadedLobby = '';
+      stopLoops();
+      leavePromise = null;
+    }).catch(function (err) {
+      leavePromise = null;
+      throw err;
+    });
+    return leavePromise;
+  }
+
+  function confirmLeave(target) {
+    var phase, racing, msg, ask;
+    if (confirmingLeave) return false;
+    phase = state.room.status;
+    racing = phase === 'countdown' || phase === 'racing';
+    msg = racing
+      ? '賽事進行中，離開即視為放棄，進度不會保存。\nLeave the race? Progress will not be saved.'
+      : '你仍在房間 ' + (state.room.code || '----') + '。確定要離開房間嗎？\nLeave this room?';
+    ask = (typeof showConfirm === 'function')
+      ? showConfirm({
+          title: racing ? '放棄退出 DROP OUT' : '離開房間 LEAVE',
+          msg: msg,
+          okText: racing ? '放棄 DROP OUT' : '離開 LEAVE'
+        })
+      : Promise.resolve(typeof window.confirm === 'function' ? window.confirm(msg) : false);
+    confirmingLeave = true;
+    Promise.resolve(ask).then(function (ok) {
+      confirmingLeave = false;
+      if (!ok) return;
+      return leaveRoom().then(function () {
+        go(target || 'home');
+      }).catch(function (err) {
+        fail(err);
+      });
+    }, function () {
+      confirmingLeave = false;
+    });
+    return false;
+  }
+
+  api.onLeaveScreen = function (target) {
+    if (!inRoom()) return true;
+    if (target === 'title') {
+      stopLoops();
+      state = null;
+      uploadedLobby = '';
+      return true;
+    }
+    return confirmLeave(target);
+  };
+  api.inRoom = inRoom;
+  api.leaveRoom = leaveRoom;
+  api.resume = function () {
+    if (inRoom()) return refresh();
+    return probe().catch(function (err) {
+      note('pbr-flag-note', ERR[errCode(err)] || ERR.unknown);
+      return null;
+    });
   };
   api.onDigit = function (n) {
     var btn = document.querySelector('#pbr-options .quiz-option:nth-child(' + n + ')');
@@ -757,13 +898,14 @@
   };
   api.onVisible = function () {
     return refreshRealtimeAuth().then(function () {
-      if (state) return refresh();
+      if (inRoom()) return refresh();
     });
   };
   api.openMode = openMode;
+  api.enterOnline = enterOnline;
 
   window.openBallRun = function () { openMode(); };
-  api.solo = function () { if (soloOpen) soloOpen(); };
+  api.solo = function () { restoreToken++; if (soloOpen) soloOpen(); };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
   else bind();
@@ -773,11 +915,7 @@
     var online = $('pbr-pick-online');
     if (!solo) return;
     solo.addEventListener('click', function () { api.solo(); });
-    online.addEventListener('click', function () {
-      if (!requireClient()) return;
-      show('pbr-join');
-      note('pbr-flag-note', '');
-    });
+    online.addEventListener('click', function () { enterOnline(); });
     $('pbr-mode-back').addEventListener('click', function () { go('home'); });
     $('pbr-join-back').addEventListener('click', function () { show('mode'); });
     $('pbr-go-create').addEventListener('click', function () { renderRoutePick(); show('pbr-routes'); });
@@ -818,6 +956,11 @@
       rpc('pba_pbr_ready', { p_ready: !(me && me.ready) }).then(after).catch(fail);
     });
     $('pbr-start').addEventListener('click', function () {
+      if (readyHumanCount() < 2) {
+        note('pbr-flag-note', ERR.need_two);
+        note('pbr-lobby-note', '至少兩人就緒，才可開賽。未按就緒者開賽時會被移出。');
+        return;
+      }
       uploadBank().then(function () { return rpc('pba_pbr_start'); }).then(after).catch(fail);
     });
     if ($('pbr-bot-fill')) {
@@ -826,7 +969,7 @@
       });
     }
     $('pbr-lobby-leave').addEventListener('click', function () {
-      rpc('pba_pbr_leave').then(function () { state = null; show('mode'); }).catch(fail);
+      leaveRoom().then(function () { show('mode'); go('pbr'); }).catch(fail);
     });
     $('pbr-dropout').addEventListener('click', function () {
       var ask = (typeof showConfirm === 'function')
@@ -837,12 +980,12 @@
         if (typeof playSfx === 'function') playSfx('retreat', 0.5);
         if (typeof retreatFX === 'function') retreatFX();
         setTimeout(function () {
-          rpc('pba_pbr_leave').then(function () { state = null; stopLoops(); go('home'); }).catch(fail);
+          leaveRoom().then(function () { go('home'); }).catch(fail);
         }, 600);
       });
     });
     $('pbr-results-leave').addEventListener('click', function () {
-      rpc('pba_pbr_leave').then(function () { state = null; stopLoops(); go('home'); }).catch(fail);
+      leaveRoom().then(function () { go('home'); }).catch(fail);
     });
     $('pbr-rematch').addEventListener('click', function () {
       rpc('pba_pbr_rematch').then(function (next) {
@@ -851,7 +994,7 @@
       }).catch(fail);
     });
     $('pbr-dismiss').addEventListener('click', function () {
-      rpc('pba_pbr_dismiss').then(function () { state = null; stopLoops(); go('home'); }).catch(fail);
+      rpc('pba_pbr_dismiss').then(function () { state = null; uploadedLobby = ''; stopLoops(); go('home'); }).catch(fail);
     });
     $('pbr-golden').addEventListener('click', function () {
       var v;
