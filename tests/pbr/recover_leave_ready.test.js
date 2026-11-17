@@ -1,0 +1,285 @@
+'use strict';
+/* A1 restore the current room, A2 confirm before leaving a room, A3 ready gate.
+   Runs the real js/pbr-online.js against a small DOM/RPC stub under node. */
+var assert = require('assert');
+var fs = require('fs');
+var path = require('path');
+var vm = require('vm');
+
+var root = path.join(__dirname, '../..');
+var online = fs.readFileSync(path.join(root, 'js/pbr-online.js'), 'utf8');
+
+var byId = {};
+var screens = [];
+var rpcCalls = [];
+var leaveCalls = 0;
+var confirmCalls = 0;
+var confirmResolve = null;
+var lastConfirm = null;
+var seq = 0;
+var currentData = null;
+
+function create(tag) {
+  var el = {
+    nodeType: 1,
+    tagName: String(tag || 'div').toUpperCase(),
+    id: '',
+    className: '',
+    children: [],
+    parentElement: null,
+    hidden: false,
+    disabled: false,
+    checked: false,
+    value: '',
+    _text: '',
+    _html: '',
+    _lsn: {},
+    style: {}
+  };
+  el.classList = {
+    contains: function (name) { return el.className.split(/\s+/).indexOf(name) >= 0; },
+    add: function (name) { if (!el.classList.contains(name)) el.className = (el.className + ' ' + name).trim(); },
+    remove: function (name) {
+      el.className = el.className.split(/\s+/).filter(function (c) { return c && c !== name; }).join(' ');
+    },
+    toggle: function (name, on) {
+      var has = el.classList.contains(name);
+      if (on === true || (on == null && !has)) el.classList.add(name);
+      else el.classList.remove(name);
+    }
+  };
+  el.setAttribute = function (name, value) { el._attr = el._attr || {}; el._attr[name] = String(value); };
+  el.getAttribute = function (name) { return (el._attr && el._attr[name]) || null; };
+  el.addEventListener = function (type, fn) { (el._lsn[type] = el._lsn[type] || []).push(fn); };
+  el.removeEventListener = function () {};
+  el.querySelector = function () { return null; };
+  el.querySelectorAll = function () { return []; };
+  el.focus = function () {};
+  el.appendChild = function (child) { el.children.push(child); return child; };
+  Object.defineProperty(el, 'textContent', {
+    get: function () { return el._text; },
+    set: function (v) { el._text = v == null ? '' : String(v); }
+  });
+  Object.defineProperty(el, 'innerHTML', {
+    get: function () { return el._html; },
+    set: function (v) { el._html = String(v || ''); }
+  });
+  return el;
+}
+
+function make(id, tag) {
+  var el = create(tag || 'div');
+  el.id = id;
+  byId[id] = el;
+  return el;
+}
+
+var document = {
+  readyState: 'complete',
+  addEventListener: function () {},
+  getElementById: function (id) { return byId[id] || null; },
+  createElement: function (tag) { return create(tag); },
+  querySelector: function () { return null; },
+  querySelectorAll: function () { return []; }
+};
+document.body = create('body');
+
+[
+  'pbr-pick-solo', 'pbr-pick-online', 'pbr-mode-back', 'pbr-join-back', 'pbr-go-create',
+  'pbr-routes-back', 'pbr-ready', 'pbr-start', 'pbr-lobby-leave', 'pbr-dropout',
+  'pbr-results-leave', 'pbr-rematch', 'pbr-dismiss', 'pbr-golden'
+].forEach(function (id) { make(id, 'button'); });
+make('pbr-join-form', 'form');
+make('pbr-code', 'input');
+make('pbr-bot-fill', 'input');
+make('pbr-flag-note', 'p');
+make('pbr-lobby-note', 'p');
+make('pbr-routes-note', 'p');
+make('pbr-route-grid', 'div');
+make('pbr-lobby-route', 'span');
+make('pbr-room-code', 'p');
+make('pbr-seat-count', 'p');
+make('pbr-seats', 'div');
+make('pbr-computers', 'div');
+make('pbr-fill-label', 'label');
+make('pbr-mode', 'div');
+make('pbr-join', 'div');
+make('pbr-routes', 'div');
+make('pbr-lobby', 'div');
+make('pbr-results', 'div');
+make('pbr-results-list', 'div');
+make('pbr-verdict', 'div');
+
+function fire(el, type, extra) {
+  var ev = Object.assign({
+    type: type,
+    target: el,
+    defaultPrevented: false,
+    preventDefault: function () { ev.defaultPrevented = true; }
+  }, extra || {});
+  (el._lsn[type] || []).slice().forEach(function (fn) { fn.call(el, ev); });
+  return ev;
+}
+
+function lobby(seats, computers) {
+  return {
+    seq: ++seq,
+    server_now: new Date().toISOString(),
+    room: {
+      id: 'room-1',
+      status: 'lobby',
+      code: '2468',
+      route_id: '1',
+      you_host: true,
+      seat_count: seats.length,
+      human_count: seats.filter(function (s) { return !s.bot; }).length,
+      bot_fill: true,
+      computers: computers || []
+    },
+    seats: seats,
+    race: null
+  };
+}
+
+function channel() {
+  var ch = {
+    topic: 'realtime:pbr:room-1',
+    on: function () { return ch; },
+    subscribe: function (cb) { if (cb) cb('SUBSCRIBED'); return ch; },
+    track: function () { return Promise.resolve(); }
+  };
+  return ch;
+}
+
+global.window = global;
+global.document = document;
+global.PBA_THEME = { supabase: { ballRunOnline: true } };
+global.PBRLogic = require('../../js/pbr-logic.js');
+global.esc = function (s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+};
+global.cardImgAttrs = function (file) { return 'src="' + global.esc(file || '') + '" alt=""'; };
+global.showScreen = function (name) { screens.push(name); };
+global.showConfirm = function (opts) {
+  confirmCalls++;
+  lastConfirm = opts;
+  return new Promise(function (resolve) { confirmResolve = resolve; });
+};
+global.PBARunBridge = {
+  getRoutes: function () { return [{ zone: '1', en: 'Heat', zh: '熱學', color: '#f00', sids: [] }]; },
+  getScientists: function () { return []; },
+  getBank: function () { return {}; }
+};
+global.SupabaseAuth = {
+  user: { id: 'u1' },
+  client: {
+    rpc: function (name) {
+      rpcCalls.push(name);
+      if (name === 'pba_pbr_join') {
+        return Promise.resolve({ data: null, error: { message: 'pbr:already_in_room' } });
+      }
+      if (name === 'pba_pbr_leave') {
+        leaveCalls++;
+        return Promise.resolve({ data: { ok: true }, error: null });
+      }
+      if (name === 'pba_pbr_state') {
+        return Promise.resolve({ data: currentData, error: null });
+      }
+      return Promise.resolve({ data: { ok: true }, error: null });
+    },
+    channel: channel,
+    removeChannel: function () {},
+    auth: { getSession: function () { return Promise.resolve({ data: {} }); } },
+    realtime: {}
+  }
+};
+
+vm.runInThisContext(online, { filename: 'js/pbr-online.js' });
+
+function flush() {
+  return new Promise(function (resolve) { setTimeout(resolve, 0); });
+}
+
+(async function () {
+  /* A1: entering online mode restores the lobby instead of the picker/join form. */
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '甲', ready: true, self: true, host: true },
+    { user_id: 'u2', seat_no: 2, display_name: '乙', ready: false, self: false, host: false },
+    { bot: true, ready: true }
+  ], [{ bot: true, bot_no: 1, scientist_id: '1D', display_name: 'Boltzmann' }]);
+  global.PBROnline.openMode();
+  await flush();
+  assert.ok(screens.indexOf('pbr') >= 0, screens.join(','));
+  assert.strictEqual(document.getElementById('pbr-lobby').hidden, false);
+  assert.strictEqual(document.getElementById('pbr-mode').hidden, true);
+  assert.strictEqual(document.getElementById('pbr-join').hidden, true);
+
+  /* A3: one ready human (bots ignored) keeps Start disabled and shows the count. */
+  assert.strictEqual(document.getElementById('pbr-seat-count').textContent, '已就緒 1 / 真人 2');
+  assert.strictEqual(document.getElementById('pbr-start').disabled, true);
+  assert.ok(document.getElementById('pbr-lobby-note').textContent.indexOf('未按就緒者開賽時會被移出') >= 0);
+  var starts = rpcCalls.filter(function (n) { return n === 'pba_pbr_start'; }).length;
+  fire(document.getElementById('pbr-start'), 'click');
+  await flush();
+  assert.strictEqual(rpcCalls.filter(function (n) { return n === 'pba_pbr_start'; }).length, starts);
+
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '甲', ready: true, self: true, host: true },
+    { user_id: 'u2', seat_no: 2, display_name: '乙', ready: true, self: false, host: false }
+  ], [{ bot: true, bot_no: 1, scientist_id: '1D', display_name: 'Boltzmann' }]);
+  await global.PBROnline.resume();
+  await flush();
+  assert.strictEqual(document.getElementById('pbr-seat-count').textContent, '已就緒 2 / 真人 2');
+  assert.strictEqual(document.getElementById('pbr-start').disabled, false);
+  assert.ok(document.getElementById('pbr-lobby-note').textContent.indexOf('可以開賽') >= 0);
+
+  /* A2: Home/nav leaving asks first; cancel keeps the room, confirm leaves. */
+  assert.strictEqual(global.PBROnline.inRoom(), true);
+  assert.strictEqual(global.PBROnline.onLeaveScreen('home'), false);
+  assert.strictEqual(confirmCalls, 1);
+  assert.strictEqual(leaveCalls, 0);
+  assert.ok(lastConfirm && lastConfirm.title.indexOf('離開房間') >= 0, lastConfirm && lastConfirm.title);
+  confirmResolve(false);
+  await flush();
+  assert.strictEqual(leaveCalls, 0);
+  assert.strictEqual(global.PBROnline.inRoom(), true);
+  assert.strictEqual(document.getElementById('pbr-lobby').hidden, false);
+
+  assert.strictEqual(global.PBROnline.onLeaveScreen('home'), false);
+  assert.strictEqual(confirmCalls, 2);
+  confirmResolve(true);
+  await flush();
+  await flush();
+  assert.strictEqual(leaveCalls, 1);
+  assert.strictEqual(global.PBROnline.inRoom(), false);
+  assert.strictEqual(screens[screens.length - 1], 'home');
+  assert.strictEqual(global.PBROnline.onLeaveScreen('home'), true);
+
+  /* A1: already_in_room is not a dead end; restore the server room UI. */
+  var stateBefore = rpcCalls.filter(function (n) { return n === 'pba_pbr_state'; }).length;
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '甲', ready: false, self: true, host: true }
+  ]);
+  document.getElementById('pbr-code').value = '1234';
+  fire(document.getElementById('pbr-join-form'), 'submit');
+  await flush();
+  await flush();
+  assert.ok(rpcCalls.filter(function (n) { return n === 'pba_pbr_state'; }).length > stateBefore);
+  assert.strictEqual(document.getElementById('pbr-lobby').hidden, false);
+  assert.ok(document.getElementById('pbr-flag-note').textContent.indexOf('已返回該房') >= 0);
+
+  /* A2: the explicit leave button still leaves without a confirm prompt. */
+  var confirmsBefore = confirmCalls;
+  fire(document.getElementById('pbr-lobby-leave'), 'click');
+  await flush();
+  await flush();
+  assert.strictEqual(leaveCalls, 2);
+  assert.strictEqual(confirmCalls, confirmsBefore);
+  assert.strictEqual(document.getElementById('pbr-mode').hidden, false);
+
+  console.log('pbr recover/leave/ready tests passed');
+  process.exit(0);
+})().catch(function (err) {
+  console.error(err);
+  process.exit(1);
+});

@@ -702,6 +702,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | unreleased | route click | **開房選線**：聯機路線圖卡改為同單人模式一樣的 `div.route-card`，以免 iPad Safari 撳圖、遮罩或標題沒有反應。開房頁新增可見錯誤提示 `#pbr-routes-note`。`pbr-online.js?v=5`。 |
 | unreleased | online race ui | **聯機賽事對齊單人**：按鈕加 `appearance: none`，開賽畫面 `#screen-pbr-race` 的 padding 為 0，頂部不再露出底色。聯機 HUD 補 Tusk Act、黃金回旋縮圖、差距與名次樣式。答對、答錯同黃金回旋特效在伺服器確認後播放；回饋期間不重畫題目。進入聯機賽事播 `ball_run_start` 同 Ball Run BGM，離開時恢復一般 BGM。加入、候賽、成績文案改成同外面一樣的短句。`style.css?v=63`、`app.js?v=65`、`pbr-logic.js?v=4`、`pbr-online.js?v=6`。 |
 | unreleased | race tighten | **收緊 Ball Run、排行榜同首頁大卡**：答對基礎 +2、連打每級 +1 上限 +4、快答仍 +1、黃金回旋 +4。終點仍 60 KM。鎖答期間唔再顯示「踉蹌 STUMBLE…」。電腦玩家畫面只顯示科學家全名。領域對決排行榜標題改為 ADVENTURE，兩張榜都只顯示頭 20。首頁兩張大卡改回深底同 `.14` 底圖。正式庫要執行 `sql/pbr_score_tighten.sql`，未執行時聯機距離仍是舊公式。`style.css?v=64`、`app.js?v=66`、`pbr-logic.js?v=5`、`pbr-online.js?v=7`。 |
+| unreleased | room recover | **聯機房間復原、離開確認、就緒門檻**：入聯機、登入完成或由首頁再入時叫 `pba_pbr_state`，仲在大廳／倒數／比賽／成績就直接畫返該房；`already_in_room` 會復原原本房間，唔再係死路。房內按 Home／底部 tab／Esc／H／1–5 會經 `showScreen` 的 `PBROnline.onLeaveScreen` 先確認，取消留在房，確認才離開；底部「競速」tab 在房內只 `resume()`。大廳顯示「已就緒 x / 真人 y」，少過兩位真人就緒時房主 START 停用，並提示未按就緒者開賽時會被移出；電腦不計。`style.css?v=65`、`app.js?v=67`、`pbr-online.js?v=8`。 |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 
@@ -716,13 +717,15 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 ### 19. Ball Run online 同學聯機（未發布）
 
-**狀態：** `theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=22`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已由人手套用。電腦補位的增量是 `sql/pbr_bot_fill_upgrade.sql`，這次沒有在正式庫執行。靜態站仍然不提供 `sql/` 或 `tests/`。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
+**狀態：** `theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=22`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已由人手套用。電腦補位的增量 `sql/pbr_bot_fill_upgrade.sql` 同計分收緊 `sql/pbr_score_tighten.sql` 都已在正式庫執行。靜態站仍然不提供 `sql/` 或 `tests/`。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
 
 **開關與入口：** `js/pbr-online.js` 只有在旗標為 `true` 時才包住 `openBallRun`。模式名稱是「單人模式」同「聯機模式」。單人呼叫原本的 `openBallRun`。聯機畫面是新的 `#screen-pbr` / `#screen-pbr-race`，不改 `#screen-race` 的單機 DOM。
 
 **伺服器：** 權威邏輯在未暴露 schema `pba_pbr` 的 security definer 函數。`public.pba_pbr_*` 只是 security invoker 轉發。表有 RLS、沒有 policy（預設拒絕），而且沒有把表權限給 `anon` / `authenticated`。授權只用 `auth.uid()` 同現有 `public.pba_is_school()`，不用 `user_metadata` 做授權。顯示名先取 JWT `user_metadata` 的姓名，含 `@` 就改顯示「賽手」。頭像只接受無 `@` 的 `https` URL。廣播不放題目答案，RPC 回給會員的快照亦沒有 `answer`。
 
-**房間：** 房號是 4 位數字（0000–9999）。還在開的房不會共用房號；已關閉的房號可以再發。10000 個都在用時開房會回 `pbr:code_exhausted`，不會改寫別人的房。舊的 6 位英數房號會被拒，不會誤入另一間房。入座鎖住房列，真人座位 1–6 有 unique。第七位真人回 `pbr:room_full`。電腦補位不寫入 `seats`，所以不會擋住真人。同一 `auth.uid` 在同一房再入會回到原座。房主在大廳可以關「電腦補位」（預設開）。2–5 位真人開賽時，伺服器鎖定最多補到 6 人的科學家電腦；6 位真人就沒有電腦。電腦名單、速度同相位在開賽時寫入 `pba_pbr.bots`，之後距離只由 `bot_km(pace, phase, 經過秒數)` 決定，重複 tick、重新整理或房主離開都不會各算各的，也不會把斷線的真人改成電腦。電腦不寫 `pba_pbr.results`，不用 `auth.uid`，也不佔 Realtime presence。已上線的舊頁面會忽略不認識的 JSON 欄位；電腦名字在資料庫仍可帶「 · 電腦」，畫面改顯示科學家英文全名同中文名。要顯示開關、四位房號、路線圖和電腦頭像，而且開房頁路線圖卡可撳，開賽畫面要貼頂並在伺服器確認後先播答對／答錯特效，客戶端要載入 `style.css?v=64`、`app.js?v=66`、`pbr-logic.js?v=5` 同 `pbr-online.js?v=7`。倒數到起跑時刻會再要一次狀態，房間才由 `countdown` 轉成 `racing`。開賽前房主離開，由剩餘最小座位接任；開賽後比賽繼續，新房主只負責再賽或解散。未就緒的人在「至少兩名就緒」的同一個交易裡被移出；如果就緒不足 2 人，開賽失敗而且**不會**先把人移走。倒數 3 秒，比賽 120 秒，終點 60 km，漂移 0.05 km/s 用伺服器時鐘。答對 +2、連打 (combo−1)×1 上限 +4、6 秒內快答 +1、黃金回旋 3 次且下一題答對 +4、答錯不扣距離但鎖 2 秒。正式庫未執行 `sql/pbr_score_tighten.sql` 之前，聯機距離仍用舊公式。先被伺服器確認到達 60 km 的人是冠軍，時鐘繼續，直到其餘人都完結或 120 秒。DNF / 中途退出不能當冠軍。同距離而且伺服器時間戳與序號都相同先並列。聯機結果只寫 `pba_pbr.results`，不寫 `public.results`，不解鎖課程。
+**房間：** 房號是 4 位數字（0000–9999）。還在開的房不會共用房號；已關閉的房號可以再發。10000 個都在用時開房會回 `pbr:code_exhausted`，不會改寫別人的房。舊的 6 位英數房號會被拒，不會誤入另一間房。入座鎖住房列，真人座位 1–6 有 unique。第七位真人回 `pbr:room_full`。電腦補位不寫入 `seats`，所以不會擋住真人。同一 `auth.uid` 在同一房再入會回到原座。房主在大廳可以關「電腦補位」（預設開）。2–5 位真人開賽時，伺服器鎖定最多補到 6 人的科學家電腦；6 位真人就沒有電腦。電腦名單、速度同相位在開賽時寫入 `pba_pbr.bots`，之後距離只由 `bot_km(pace, phase, 經過秒數)` 決定，重複 tick、重新整理或房主離開都不會各算各的，也不會把斷線的真人改成電腦。電腦不寫 `pba_pbr.results`，不用 `auth.uid`，也不佔 Realtime presence。已上線的舊頁面會忽略不認識的 JSON 欄位；電腦名字在資料庫仍可帶「 · 電腦」，畫面改顯示科學家英文全名同中文名。要顯示開關、四位房號、路線圖和電腦頭像，而且開房頁路線圖卡可撳，開賽畫面要貼頂並在伺服器確認後先播答對／答錯特效，客戶端要載入 `style.css?v=65`、`app.js?v=67`、`pbr-logic.js?v=5` 同 `pbr-online.js?v=8`。倒數到起跑時刻會再要一次狀態，房間才由 `countdown` 轉成 `racing`。開賽前房主離開，由剩餘最小座位接任；開賽後比賽繼續，新房主只負責再賽或解散。未就緒的人在「至少兩名就緒」的同一個交易裡被移出；如果就緒不足 2 人，開賽失敗而且**不會**先把人移走。倒數 3 秒，比賽 120 秒，終點 60 km，漂移 0.05 km/s 用伺服器時鐘。答對 +2、連打 (combo−1)×1 上限 +4、6 秒內快答 +1、黃金回旋 3 次且下一題答對 +4、答錯不扣距離但鎖 2 秒。正式庫已執行 `sql/pbr_score_tighten.sql`，聯機距離用新公式。先被伺服器確認到達 60 km 的人是冠軍，時鐘繼續，直到其餘人都完結或 120 秒。DNF / 中途退出不能當冠軍。同距離而且伺服器時間戳與序號都相同先並列。聯機結果只寫 `pba_pbr.results`，不寫 `public.results`，不解鎖課程。
+
+**房間復原與離開：** 開 Ball Run、按「聯機模式」、登入完成，或由首頁再入時，客戶端會叫 `pba_pbr_state`；如果玩家仲在大廳、倒數、比賽或成績，就直接畫返該畫面，唔會清走 local state。`join`／`create` 回 `already_in_room` 會復原原本房間，唔會卡死在錯誤訊息。只要仲在房，Home、底部 tab、Esc、H、1–5 都經 `showScreen` 的 `PBROnline.onLeaveScreen` 攔截：取消就留在房，確認才 `pba_pbr_leave` 再轉頁；比賽畫面維持原本封鎖。底部「競速」tab 在房內只 `resume()`，不再用 `openMode()` 清走 state 但留住伺服器座位。大廳顯示「已就緒 x / 真人 y」，少過兩位真人就緒時房主「開賽 START」停用，並提示未按就緒者開賽時會被移出；電腦唔計入就緒或真人數。
 
 **題目：** 每位就緒會員上傳完整題文、選項同答案。伺服器比較 canonical JSON，再自己洗題序同選項，雜湊由伺服器對已存內容計算。客戶端如果本機題庫對不上，仍然只渲染伺服器快照，不會偷偷改用本機洗牌。公開 Google Sheet 仍然讀得到答案；伺服器只能阻止偽造分數，不能阻止查題庫。
 
