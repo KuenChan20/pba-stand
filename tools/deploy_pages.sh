@@ -62,6 +62,16 @@ if find "$stage" -type f \( -name '*.sql' -o -name '.env' -o -name '.env.*' -o -
   exit 1
 fi
 
+# Top-level entries must be exactly the allowlist plus the 404 stubs. Catches stray
+# directories (for example an empty "img 2") before they are uploaded.
+allowed_top=$(printf '%s\n' "${allow[@]}" docs data gas supabase tools demo sql tests | sort -u)
+unexpected=$(ls -A "$stage" | sort -u | comm -23 - <(printf '%s\n' "$allowed_top"))
+if [ -n "$unexpected" ]; then
+  echo "unexpected top-level staging entries:" >&2
+  echo "$unexpected" >&2
+  exit 1
+fi
+
 required=(
   index.html
   404.html

@@ -1,6 +1,6 @@
 # AGENTS.md — Physics Bizarre Adventure
 
-**Git root = this folder** (`/Users/kuenchan/Desktop/Project/Physics Bizarre Adventure`). Branch `main`, remote `origin` = `https://github.com/KuenChan20/pba-stand.git`. Do **not** treat `/Users/kuenchan/Desktop` as the git root. Do not push any Desktop-root repo.
+**Git root = this folder** (`/Users/kuenchan/Desktop/Projects/site-physics-bizarre-adventure`). Branch `main`, remote `origin` = `https://github.com/KuenChan20/pba-stand.git`. Do **not** treat `/Users/kuenchan/Desktop` as the git root. Do not push any Desktop-root repo.
 
 ## Git & daily deploy
 Daily: edit files here → `git add` → `git commit` → `git push origin main`. Vercel Git integration auto-deploys production (`pba-stand` → https://pba-stand.vercel.app). Do **not** use `vercel --prod` / OpenCode package-upload as the routine path.
