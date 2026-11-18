@@ -47,7 +47,8 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 
 | 常數 | 值 | 意義 |
 |---|---|---|
-| `RUN_PLAYER_BASE_SPEED` | 0.30 | km/s，120 秒約 36 KM |
+| `RUN_PLAYER_BASE_SPEED` | 0.42 | km/s，100 秒約 42 KM（v7.0.5 提速） |
+| `RUN_RACE_TIME` | 100 | 賽事上限秒數 |
 | `RUN_DIST_CORRECT` | 1 | 每題即時 KM |
 | `RUN_COMBO_KM` / `CAP` | 0.3 / 1.5 | 連打加成 |
 | `RUN_BURST_MULT` / `DURATION` | 2.0 / 2s | 普通答對爆發 |
@@ -57,11 +58,11 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 | `RUN_GOLDEN_COOLDOWN` | 3s | 爆發後冷卻 |
 | `RUN_COUNTDOWN_MS` | 3200 | 3・2・1・GO |
 | `RUN_STUMBLE_MS` / `MULT` | 900ms / 0 | 答錯原地停 |
-| `RUN_AI_*` | 見檔案 | 10 名 AI、答題間隔、2.2s ×3.2 加速、15% skip |
+| `RUN_AI_*` | 見檔案 | 10 名 AI、巡航 1.06–1.17×、答題 5–8s、2.2s ×3.2、12% skip、末段 ×1.10 |
 
 題目流程（玩家觸發，冇自動閘）：
 `useGoldenSpin()` → `renderRunQuestion()` → `runAnswer()` → `raceAdvance()`。
-答對 +4 KM + 3s ×2.2，並 +1 次（上限 3）；答錯扣 1 次、距離不變；0 次後
+答對 +4 KM + 3.2s ×2.6，並 +1 次（上限 3）；答錯扣 1 次、距離不變；0 次後
 `rechargeGolden()` 每 10 秒回 1 次。
 
 **不要**加回固定秒數或 10 KM 自動出題；節奏必須由玩家控制。
@@ -78,13 +79,16 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - `MeshStandardMaterial` + `scene.environmentIntensity = 0.85`（PMREM 由程序化天空生成）
 - 陰影：`PCFSoftShadowMap`，桌面 2048／觸控 1024
 - 自適應 DPR：`qualityCap` 1.25 → 0.72，frame-time EMA
-- 路面：`ROAD_HALF 48`、肩 62、可玩 46；外側軟沙 `PBR3D.surfaceFactor()`（1 → 0.86 → 0.72）
-- 風向：每 18 秒轉向；`PBR3D.windFactor(angle)` ±8%；`#race-wind` HUD
+- 路面：`ROAD_HALF 48`、肩 62、可玩 46；外側軟沙 `PBR3D.surfaceFactor()`（1 → 0.93 → 0.85）
+- 材質：全沙地（路面 216,182,130、中心帶 203,168,118、沙丘 0xd8bb86/0xcfae78/0xc4a06c），`normalScale 0.34`
+- 風向：每 18 秒轉向；`PBR3D.windInfo(angle)` → `{factor ±10%, bearing}`；同時影響玩家與 AI；`#race-wind` 顯示順／逆／側風
 - 場景：沙地、遠景沙丘、路邊 56m 外仙人掌／乾草；三段皆日間
 - 角色（M4）：11 組 palette/look、膠囊四肢、金／銀飾；程序化布料圖案集（weave／stripe／poncho／quilt／leather）；披風／外套下擺有獨立 pivot 隨步頻擺動；肩寬、披風長度、腰帶、斜肩帶、鞍布逐個不同
-- AI boost：snapshot `racers: [{dist, boost}]`；3D 用金色光環／ribbon 表示，不再瞬移
+- AI boost：snapshot `racers: [{dist, boost}]`；每匹馬有小金環 `makeGoldRing()`（`animate(..., ringLevel)`），玩家與 AI 共用，普通答對唔亮
 - 路面貼圖 512px + roughness map；馬匹分部位 roughness（毛 .62／鬃 .86／布 .82／皮 .55）
 - 名次變動只做 2.5 秒節流的視覺提示，**不播 SFX**
+- 玩家造型：每次 `PBR3D.start()` 都 `shuffleHorses()`，11 組造型輪流當主角
+- 3D HUD：topbar 右側預留 10.2rem（≤700px 為 8.6rem）避開 DROP OUT
 - 預算：draw calls < 90、triangles < 150k、iPad 9 ≥30fps
 - 測試 hook：`PBR3D.renderOnce()` 同步畫一格；`PBR3D.debug()` 回傳狀態
 
@@ -138,5 +142,5 @@ initRace(0);
 - 不要 `git add -f` `supabase/`、`data/`、`docs/`（除白名單）
 - 不要把 Three.js 改成 CDN；不要加新 CDN 而不更新 `_headers` / `vercel.json`
 - 不要刪 `#race-track` / `#race-console`（fallback）
-- 不要在 `pbr-3d.js` 內結束賽事；60 KM／120 秒仍由 `app.js` 控制
+- 不要在 `pbr-3d.js` 內結束賽事；60 KM／100 秒仍由 `app.js` 控制
 - 不要改聯機 `js/pbr-online.js` 當作 3D 的一部分

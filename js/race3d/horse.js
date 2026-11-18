@@ -248,37 +248,30 @@ function hatBits(THREE, look) {
   return bits;
 }
 
-function makeWind(THREE) {
+/* v7.0.5: one small gold hoop that hugs the horse. Player and AI share it,
+   so a rival's Golden Spin is readable from a distance without screen clutter. */
+function makeGoldRing(THREE) {
   const root = new THREE.Group();
-  const colors = [0xf6e2a8, 0xe2ae4e, 0xfff6e2];
-  const bands = [];
-  for (let bandIndex = 0; bandIndex < 3; bandIndex++) {
-    const band = new THREE.Group();
-    const material = new THREE.MeshBasicMaterial({
-      color: colors[bandIndex],
-      transparent: true,
-      opacity: bandIndex === 2 ? 0.48 : 0.74,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      fog: false,
-    });
-    const geometry = new THREE.PlaneGeometry(0.36, 0.9);
-    for (let i = 0; i < 9; i++) {
-      const along = i / 9;
-      const angle = along * Math.PI * 3.5 + bandIndex * ((Math.PI * 2) / 3);
-      const radius = 0.9 + along * 1.2;
-      const segment = new THREE.Mesh(geometry, material);
-      segment.position.set(Math.cos(angle) * radius, 0.3 + along * 2.2, Math.sin(angle) * radius);
-      segment.rotation.y = -angle + Math.PI / 2;
-      segment.rotation.x = 0.85 + along * 0.55;
-      segment.rotation.z = 0.28 * (bandIndex - 1);
-      band.add(segment);
-    }
-    root.add(band);
-    bands.push(band);
-  }
+  const material = new THREE.MeshBasicMaterial({
+    color: 0xffcf55,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    fog: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+  });
+  const disc = new THREE.Mesh(new THREE.RingGeometry(0.82, 1.12, 40), material);
+  disc.rotation.x = -Math.PI / 2;
+  disc.position.y = 0.1;
+  root.add(disc);
+  const hoop = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.032, 5, 36), material);
+  hoop.rotation.x = -Math.PI / 2 + 0.2;
+  hoop.position.y = 0.34;
+  root.add(hoop);
   root.visible = false;
-  root.userData.bands = bands;
+  root.userData.material = material;
+  root.userData.hoop = hoop;
   return root;
 }
 
@@ -488,43 +481,9 @@ export function createHorse(THREE, paletteIndex) {
   place(body, box(THREE, 0.64, 0.05, 0.82, 0, 0, 0), cloth, 0, 1.52, 0.03, { shadow: false, ink: false });
   place(body, box(THREE, 0.66, 0.02, 0.84, 0, 0, 0), gold, 0, 1.49, 0.03, { shadow: false, ink: false });
 
-  const shadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.95, 16),
-    new THREE.MeshBasicMaterial({ color: 0x120e0a, transparent: true, opacity: 0.46, depthWrite: false }),
-  );
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.08;
-  shadow.scale.set(1.15, 1.85, 1);
-  group.add(shadow);
-
-  let wind = null;
-  const smears = [];
-  if (paletteIndex === 0) {
-    wind = makeWind(THREE);
-    group.add(wind);
-    const smearMat = new THREE.MeshBasicMaterial({
-      color: 0xf3d7a0,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      fog: false,
-    });
-    for (const back of [0.75, 1.4]) {
-      const horseSmear = new THREE.Mesh(geos.bodyGeo, smearMat);
-      horseSmear.position.set(bodyCenter.x, bodyCenter.y, bodyCenter.z + back);
-      horseSmear.visible = false;
-      horseSmear.renderOrder = 1;
-      body.add(horseSmear);
-      smears.push(horseSmear);
-      const riderSmear = new THREE.Mesh(riderGeo, smearMat);
-      riderSmear.position.set(riderCenter.x, riderCenter.y, riderCenter.z + back);
-      riderSmear.visible = false;
-      riderSmear.renderOrder = 1;
-      body.add(riderSmear);
-      smears.push(riderSmear);
-    }
-    group.userData.smearMat = smearMat;
-  }
+  group.userData.paletteIndex = paletteIndex;
+  const goldRing = makeGoldRing(THREE);
+  group.add(goldRing);
 
   let inkOn = true;
   function setInk(on) {
@@ -533,8 +492,8 @@ export function createHorse(THREE, paletteIndex) {
     for (const shell of inks) shell.visible = on;
   }
 
-  function animate(phase, speed, stumble, flourish, dt) {
-    const gait = Math.min(1.35, Math.max(0.28, speed / 14));
+  function animate(phase, speed, stumble, flourish, dt, ringLevel) {
+    const gait = Math.min(1.35, Math.max(0.28, speed / 10));
     const bob = Math.abs(Math.sin(phase * 2)) * 0.075 * gait;
     body.position.y = bob + (stumble ? -0.09 : 0);
     body.rotation.x = Math.sin(phase * 2) * 0.08 * gait + (stumble ? Math.sin(phase * 8) * 0.14 : 0);
@@ -566,21 +525,17 @@ export function createHorse(THREE, paletteIndex) {
         + flourish * 0.42;
       panel.pivot.rotation.z = Math.sin(phase * 1.6 + panel.phase) * 0.13 * gait;
     }
-    if (wind) {
-      const spinning = flourish > 0.08;
-      wind.visible = spinning;
-      if (spinning) {
-        wind.rotation.y += dt * (5.2 + flourish * 6);
-        const bands = wind.userData.bands;
-        bands[0].rotation.y += dt * 2.2;
-        bands[1].rotation.y -= dt * 3.0;
-        bands[2].rotation.y += dt * 1.5;
-        wind.scale.setScalar(0.74 + flourish * 0.72);
-      }
+    const ring = typeof ringLevel === "number" ? ringLevel : flourish;
+    const ringOn = ring > 0.08;
+    goldRing.visible = ringOn;
+    group.userData.ringVisible = ringOn;
+    if (ringOn) {
+      const k = Math.min(1, ring);
+      goldRing.userData.material.opacity = 0.58 * k;
+      goldRing.rotation.y += dt * (2.4 + k * 4.5);
+      goldRing.scale.setScalar(1 + Math.sin(phase * 2.4) * 0.05 * k);
+      goldRing.userData.hoop.rotation.z += dt * (1.8 + k * 3.2);
     }
-    const showSmear = flourish > 0.4;
-    if (group.userData.smearMat) group.userData.smearMat.opacity = Math.min(0.32, flourish * 0.3);
-    for (const smear of smears) smear.visible = showSmear;
   }
 
   return { group, animate, setInk };

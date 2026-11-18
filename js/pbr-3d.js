@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=6";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=6";
-import { createHorse } from "./race3d/horse.js?v=6";
-import { createDust } from "./race3d/particles.js?v=6";
-import { buildWorld } from "./race3d/track.js?v=6";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=7";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=7";
+import { createHorse } from "./race3d/horse.js?v=7";
+import { createDust } from "./race3d/particles.js?v=7";
+import { buildWorld } from "./race3d/track.js?v=7";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=6";
+} from "./race3d/drive.js?v=7";
 
 const canvas = document.getElementById("race-view");
 const stage = document.getElementById("race-stage3d");
@@ -39,14 +39,12 @@ let camReady = false;
 let fov = 56;
 let fovKick = 0;
 let shake = 0;
-let lineScroll = 0;
 let flourish = 0;
 let dash = 0;
 let burstSpeed = 0;
 let shownSpeed = 0;
 let cruiseRate = 0;   // learned auto-run rate; a burst is ~1.8x this
 let realBurst = false;
-let ringCooldown = 0;
 let playerProg = createProgress();
 let player = createRider();
 let opponents = [];
@@ -67,11 +65,6 @@ let sky = null;
 let skyCanvas = null;
 let skyTex = null;
 let sunGlow = null;
-let inkLineMat = null;
-let creamLineMat = null;
-let speedLines = null;
-let speedItems = [];
-
 const stages = stageTable();
 const SKY = [
   {
@@ -343,36 +336,6 @@ function build() {
   }
   dust = createDust(THREE, scene);
 
-  inkLineMat = new THREE.MeshBasicMaterial({
-    color: 0xf0d060,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-    fog: false,
-    side: THREE.DoubleSide,
-  });
-  creamLineMat = new THREE.MeshBasicMaterial({
-    color: 0xfff6d8,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-    fog: false,
-    side: THREE.DoubleSide,
-  });
-  speedLines = new THREE.Group();
-  const speedLineGeo = new THREE.PlaneGeometry(0.08, 2.7);
-  speedItems = [];
-  for (let i = 0; i < 26; i++) {
-    const cream = i % 3 === 0;
-    const line = new THREE.Mesh(speedLineGeo, cream ? creamLineMat : inkLineMat);
-    line.userData.angle = (i / 26) * Math.PI * 2;
-    line.userData.spin = 0.62 + (i % 5) * 0.13;
-    speedLines.add(line);
-    speedItems.push(line);
-  }
-  speedLines.visible = false;
-  camera.add(speedLines);
-
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     showFail("WebGL 畫面中斷。請重新整理此頁。賽事仍會繼續，按 黃金回旋 答題即可短暫加速。");
@@ -417,7 +380,6 @@ function resetMotion() {
   shownSpeed = 0;
   cruiseRate = 0;
   realBurst = false;
-  ringCooldown = 0;
   fovKick = 0;
   shake = 0;
 }
@@ -593,7 +555,12 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
   horse.group.rotation.z = index === 0 && ribbon > 0.15
     ? Math.sin(rider.phase * 2.2) * 0.11 * Math.min(1, ribbon)
     : 0;
-  horse.animate(rider.phase, speed, stumble, ribbon, dt);
+  /* Only a real Golden Spin paints the gold hoop on the player; ordinary
+     correct answers keep the screen clean. AI boosts always show it. */
+  const ringLevel = index === 0
+    ? (latest && latest.goldenBoost ? 1 : latest && latest.goldenActive ? 0.7 : 0)
+    : ribbon;
+  horse.animate(rider.phase, speed, stumble, ribbon, dt, ringLevel);
   horse.setInk(index === 0 || Math.abs(s - playerS) < 28);
   if (rider.hoof && Math.abs(s - playerS) < 34 && speed > 3) {
     for (let k = 0; k < 2; k++) {
@@ -613,43 +580,33 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
   return pose;
 }
 
-function updateSpeedLines(dt) {
-  const on = dash > 0.22;
-  speedLines.visible = on;
-  if (!on) return;
-  inkLineMat.opacity = 0.42 + flourish * 0.55;
-  creamLineMat.opacity = 0.28 + flourish * 0.42;
-  lineScroll += dt * (1.35 + flourish * 2.1);
-  for (let i = 0; i < speedItems.length; i++) {
-    const line = speedItems[i];
-    const angle = line.userData.angle;
-    const scroll = (lineScroll * line.userData.spin + i * 0.07) % 1;
-    const radius = 2.55 + scroll * 2.15;
-    line.position.set(Math.cos(angle) * radius * 1.35, Math.sin(angle) * radius * 0.82, -7.2);
-    line.rotation.z = angle - Math.PI / 2;
-    line.scale.set(0.7 + flourish * 0.35, 0.75 + flourish * 0.85 + (1 - scroll) * 0.35, 1);
-  }
-}
-
 /* v7.0.2: packing: centre is firm, the outer sand slows the horse. */
 const GRIP_HALF = 26;
 const SAND_HALF = 38;
 
-function windFactor(angle) {
-  if (!built) return 1;
+/* v7.0.5: wind gives up to +/-10% along the track. `bearing` is measured
+   against the rider's heading (0 = tailwind, 180 = headwind) so the HUD arrow
+   can explain the mechanic instead of showing a meaningless compass point. */
+function windInfo(angle) {
+  if (!built) return { factor: 1, bearing: 0 };
   const s = sampleProgress(playerProg, performance.now());
   const pose = poseOf(s, player.x, player.yaw);
   const wx = Math.sin(angle);
   const wz = Math.cos(angle);
   const dot = pose.forward.x * wx + pose.forward.z * wz;
-  return 1 + dot * 0.08;
+  const cross = pose.forward.x * wz - pose.forward.z * wx;
+  return { factor: 1 + dot * 0.1, bearing: Math.atan2(cross, dot) * 180 / Math.PI };
+}
+
+function windFactor(angle) {
+  return windInfo(angle).factor;
 }
 
 function surfaceFactor() {
   const x = Math.abs(player.x);
   if (x <= GRIP_HALF) return 1;
-  if (x <= SAND_HALF) return 1 - ((x - GRIP_HALF) / (SAND_HALF - GRIP_HALF)) * 0.14;
-  return 0.72;
+  if (x <= SAND_HALF) return 1 - ((x - GRIP_HALF) / (SAND_HALF - GRIP_HALF)) * 0.07;
+  return 0.85;
 }
 
 function heldNow() {
@@ -708,34 +665,24 @@ function stepFrame(now, dt) {
     stepGait(opp.rider, dt, Math.max(Math.abs(opp.prog.rate), kicked ? 22 : 6, opp.boost ? 18 : 0));
   }
 
-  const playerPose = placeRider(0, playerS, player, shownSpeed, stumble, flourish, dt, playerS);
+  placeRider(0, playerS, player, shownSpeed, stumble, flourish, dt, playerS);
   // Rings are a Golden Spin flourish, not a per-tick effect. Gate them on a
   // real burst and throttle them so cruise never emits four rings per frame.
-  if (playerPose && realBurst) {
-    ringCooldown -= dt;
-    if (ringCooldown <= 0) {
-      ringCooldown = 0.28;
-      /* v7.0.3: one small gold swirl beside the horse, not a screen-wide effect. */
-      emitRing(playerPose, player.phase * 3.4, 0.42, 3.8, 0.18, 0.34);
-    }
-  } else {
-    ringCooldown = 0;
-  }
   for (let i = 0; i < opponents.length; i++) {
     const opp = opponents[i];
     const oppPose = placeRider(i + 1, sampleProgress(opp.prog, now), opp.rider, opp.rider.speed, false, opp.boost ? 1 : 0, dt, playerS);
     if (opp.boost && oppPose) {
       opp.ringCd -= dt;
       if (opp.ringCd <= 0) {
-        opp.ringCd = 0.28;
-        emitRing(oppPose, opp.rider.phase * 3.1, 0.7, 5.2, 0.28, 0.45);
+        opp.ringCd = 0.34;
+        emitRing(oppPose, opp.rider.phase * 3.1, 0.9, 5.6, 0.3, 0.55);
       }
     }
   }
   for (let i = opponents.length + 1; i < horses.length; i++) horses[i].group.visible = false;
 
   const camPose = poseOf(playerS, player.x, 0);
-  const speedNorm = Math.max(0, Math.min(1.6, shownSpeed / 20));
+  const speedNorm = Math.max(0, Math.min(1.6, shownSpeed / 16));
   // The solo track is a wide letterbox. Three.js fov is vertical, so a 56°
   // lens on a short canvas makes the horse a speck. Tighten it as the
   // canvas gets wider than a normal chase view.
@@ -743,14 +690,13 @@ function stepFrame(now, dt) {
   const wide = Math.max(0, Math.min(1, (aspect - 1.7) / 2.2));
   const fovScale = 1 - wide * 0.5;
   updateCamera(camPose, dt, {
-    fov: (58 + speedNorm * 10 + flourish * 18) * fovScale,
+    fov: (60 + speedNorm * 12 + flourish * 18) * fovScale,
     back: 7.7 + speedNorm * 0.55 + flourish * 3.0,
     height: 3.15 + flourish * 0.75,
     lookAhead: 6.4 + speedNorm * 1.9,
     lookUp: 1.5,
   });
   updateAtmosphere(camPose, playerS);
-  updateSpeedLines(dt);
   dust.update(dt, camera);
 
   const speedEl = document.getElementById("race-speed-num");
@@ -796,9 +742,21 @@ function sleep() {
   resetStick();
 }
 
+function shuffleHorses() {
+  for (let i = horses.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const swap = horses[i];
+    horses[i] = horses[j];
+    horses[j] = swap;
+  }
+}
+
 function start(snap) {
   if (!onRaceScreen()) return false;
   if (!ensure()) return false;
+  /* v7.0.5: a different rider leads every race, so the player never looks
+     like the same red duster. Opponents get the remaining ten looks. */
+  shuffleHorses();
   resetMotion();
   sync(snap || { dist: 0, goal: 60, racers: [] });
   snapCam = true;
@@ -824,7 +782,7 @@ function debug() {
         let obj = hits[i].object;
         let skip = false;
         while (obj) {
-          if (obj === horses[0].group || obj === sky || obj === sunGlow || obj === speedLines) {
+          if (obj === horses[0].group || obj === sky || obj === sunGlow) {
             skip = true;
             break;
           }
@@ -857,13 +815,14 @@ function debug() {
     frames,
     cameraUp: [up.x, up.y, up.z],
     playerS: sampleProgress(playerProg, performance.now()),
+    playerPalette: horses[0] ? horses[0].group.userData.paletteIndex : null,
+    ringsVisible: horses.filter((h) => h.group.userData.ringVisible).length,
     playerX: player.x,
     playerYaw: player.yaw,
     trackMeters: TOTAL_LENGTH,
     shownSpeed,
     flourish,
     dash,
-    speedLinesOn: !!(speedLines && speedLines.visible),
     horse: horsePos ? horsePos.toArray() : null,
     camera: cam ? cam.toArray() : null,
     horseVisible: !!(horses[0] && horses[0].group.visible),
@@ -973,6 +932,7 @@ window.PBR3D = {
   },
   surfaceFactor,
   windFactor,
+  windInfo,
   setSteer(value) {
     pad.steer = Math.max(-1, Math.min(1, Number(value) || 0));
   },

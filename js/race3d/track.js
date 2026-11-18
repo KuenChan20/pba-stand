@@ -70,16 +70,17 @@ function roadMaps(THREE) {
       const i = y * size + x;
       let h = hash01(i + 4) * 0.22;
       const groove = (center) => Math.exp(-((u - center) * (u - center)) * 900);
-      h -= groove(rutA) * 0.7;
-      h -= groove(rutB) * 0.62;
+      h -= groove(rutA) * 0.46;
+      h -= groove(rutB) * 0.42;
       h += Math.exp(-(((u - 0.5) * 6.5) ** 2)) * 0.18;
       if (hash01(i * 3.7) > 0.94) h += 0.28;
       height[i] = h;
-      const dust = 0.78 + h * 0.55;
-      const pebble = hash01(i * 1.9) > 0.96 ? 0.75 : 1;
-      image.data[i * 4] = Math.min(255, 156 * dust * pebble);
-      image.data[i * 4 + 1] = Math.min(255, 96 * dust * pebble);
-      image.data[i * 4 + 2] = Math.min(255, 54 * dust * pebble);
+      /* v7.0.5: pure sand — no dark gravel base, only soft ruts. */
+      const dust = 0.9 + h * 0.3;
+      const pebble = hash01(i * 1.9) > 0.985 ? 0.94 : 1;
+      image.data[i * 4] = Math.min(255, 216 * dust * pebble);
+      image.data[i * 4 + 1] = Math.min(255, 182 * dust * pebble);
+      image.data[i * 4 + 2] = Math.min(255, 130 * dust * pebble);
       image.data[i * 4 + 3] = 255;
     }
   }
@@ -261,7 +262,7 @@ function stageTintedGround(THREE) {
     colors[i * 3 + 2] = tint.b * n;
   }
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-  const map = canvasTexture(THREE, 256, (data, size) => paintNoise(data, size, 226, 220, 196, 0.18), [18, 18]);
+  const map = canvasTexture(THREE, 256, (data, size) => paintNoise(data, size, 228, 222, 200, 0.09), [22, 22]);
   const material = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 1, metalness: 0 });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.rotation.x = -Math.PI / 2;
@@ -398,7 +399,7 @@ function addCacti(THREE, scene, cacti) {
 
 function addMounds(THREE, scene, mounds) {
   const geometry = new THREE.SphereGeometry(1, 7, 5);
-  const colors = [0xc6b078, 0xb15a3c, 0x8a4038];
+  const colors = [0xd8bb86, 0xcfae78, 0xc4a06c];
   for (let hue = 0; hue < 3; hue++) {
     const items = mounds.filter((mound) => mound.hue === hue);
     instanceProps(THREE, scene, geometry, toonMat(THREE, colors[hue]), items, (dummy, mound) => {
@@ -457,9 +458,9 @@ export function buildWorld(THREE, scene) {
     roughnessMap: road.roughnessMap,
     roughness: 0.92,
     metalness: 0,
-    normalScale: new THREE.Vector2(0.55, 0.55),
+    normalScale: new THREE.Vector2(0.34, 0.34),
   });
-  const centerMap = canvasTexture(THREE, 256, (data, size) => paintNoise(data, size, 186, 132, 78, 0.2));
+  const centerMap = canvasTexture(THREE, 256, (data, size) => paintNoise(data, size, 203, 168, 118, 0.14));
   const center = new THREE.MeshStandardMaterial({
     map: centerMap,
     roughness: 1,

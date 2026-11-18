@@ -936,7 +936,7 @@ body.race3d-on #screen-race .race-track{display:none}
 .race-arena.golden::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 150px rgba(255,215,0,.3);animation:goldPulse 1.6s ease-in-out infinite}
 @keyframes goldPulse{0%,100%{opacity:.5}50%{opacity:1}}
 .race-topbar{display:flex;align-items:center;gap:1rem;padding:4.4rem 1.4rem .4rem;position:relative;z-index:2;flex-wrap:wrap}
-body.race3d-on #screen-race .race-topbar{position:absolute;top:0;left:0;right:0;z-index:5;padding:max(.7rem, env(safe-area-inset-top)) .9rem .4rem;background:linear-gradient(180deg,rgba(6,6,10,.78),rgba(6,6,10,0))}
+body.race3d-on #screen-race .race-topbar{position:absolute;top:0;left:0;right:0;z-index:5;padding:max(.7rem, env(safe-area-inset-top)) 10.2rem .4rem .9rem;background:linear-gradient(180deg,rgba(6,6,10,.78),rgba(6,6,10,0))}
 .race-stage{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(1rem,2.4vw,1.4rem);letter-spacing:2px;color:var(--gold-light);line-height:1.2;text-shadow:0 2px 0 #000}
 .race-stage .stage-zh{font-family:'Noto Serif TC',serif;font-size:.68rem;letter-spacing:4px;color:var(--text-dim);display:block;margin-top:.15rem}
 .race-rank-badge{margin-left:auto;font-family:'Cinzel',serif;font-weight:900;width:60px;height:60px;border:2px solid var(--gold-dark);border-radius:14px;background:rgba(10,10,15,.6);color:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 0 16px rgba(201,168,76,.25)}
@@ -949,7 +949,9 @@ body.race3d-on #screen-race .race-topbar{position:absolute;top:0;left:0;right:0;
 .race-wind .wind-arrow{display:inline-block;color:var(--gold-light);transition:transform .6s ease}
 .race-wind.tail{border-color:rgba(46,204,64,.45);color:#9dffb0}
 .race-wind.head{border-color:rgba(231,76,60,.45);color:#ffb0a8}
-.race-gap{font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:1px;font-weight:700;padding:.3rem .7rem;border-radius:8px;background:rgba(10,10,15,.55);border:1px solid rgba(201,168,76,.35);color:var(--text-dim);white-space:nowrap}
+.race-wind.side{border-color:rgba(201,168,76,.3);color:var(--text-dim)}
+body.race3d-off #screen-race .race-wind{display:none}
+.race-gap{font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:1px;font-weight:700;padding:.3rem .7rem;border-radius:8px;background:rgba(10,10,15,.55);border:1px solid rgba(201,168,76,.35);color:var(--text-dim);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .race-gap.behind{color:#ff8a6a;border-color:rgba(231,76,60,.55);text-shadow:0 0 10px rgba(231,76,60,.5);animation:comboHot .6s ease infinite alternate}
 .race-gap.ahead{color:#7dff8a;border-color:rgba(46,204,64,.5);text-shadow:0 0 10px rgba(46,204,64,.45)}
 .race-console.stumbling{animation:runStumble .42s ease-in-out}
@@ -1063,6 +1065,7 @@ body.race3d-on .race-stage3d::after{content:'';position:absolute;inset:0;z-index
   body.race3d-on #screen-race .race-stage{font-size:.9rem;letter-spacing:1px}
   body.race3d-on #screen-race .race-rank-badge{width:48px;height:48px;border-radius:12px}
   body.race3d-on #screen-race .race-rank-badge b{font-size:1.2rem}
+  body.race3d-on #screen-race .race-topbar{padding-right:8.6rem}
   body.race3d-on #screen-race .race-gap{font-size:.6rem;padding:.24rem .5rem}
   body.race3d-on #screen-race .race-burst-btn{min-height:60px}
 }

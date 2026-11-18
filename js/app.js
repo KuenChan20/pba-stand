@@ -2151,9 +2151,9 @@ function bindBattleButtons(){
    答對黃金回旋獲短暫速度爆發,答錯連打歸零 + 踉蹌,不直接加距離。 */
 const RUN_DIST_GOAL = 60;            /* 終點 KM(預設) */
 const RUN_DIST_GOAL_BY_ROUTE = [60, 60, 60, 60, 60, 60, 60, 60, 60]; /* 9 條路線統一 60 KM(v6.17) */
-const RUN_RACE_TIME = 120;           /* 賽事 2 分鐘上限(秒) */
-/* v7.0 Hybrid:自動基礎速度只夠 36 KM,其餘靠答題同黃金回旋。 */
-const RUN_PLAYER_BASE_SPEED = 0.30;  /* km/s → 120 秒 36 KM */
+const RUN_RACE_TIME = 100;           /* 賽事 100 秒上限(秒)，v7.0.5 提速 */
+/* v7.0 Hybrid:自動基礎速度只夠 42 KM,其餘靠答題同黃金回旋。 */
+const RUN_PLAYER_BASE_SPEED = 0.42;  /* km/s → 100 秒 42 KM，比 v7.0.4 快 40% */
 const RUN_DIST_CORRECT = 1;          /* 每題答對即時 KM */
 const RUN_COMBO_KM = 0.3;            /* 每級連打額外 KM */
 const RUN_COMBO_KM_CAP = 1.5;        /* 連打加成上限 KM */
@@ -2168,10 +2168,15 @@ const RUN_STUMBLE_MULT = 0;          /* 答錯原地停,速度 0 */
 const RUN_WOBBLE_AMP = 0.06;         /* 自動奔跑的輕微擺動 */
 const RUN_TICK_MS = 250;             /* 賽事 tick 間隔 */
 const RUN_AI_SPEED_SPREAD = 0.08;    /* AI 速度圍繞 base 的浮動 ±8% */
-const RUN_AI_ANSWER_MIN = 7000;      /* AI 答題間隔下限 ms */
-const RUN_AI_ANSWER_MAX = 10000;     /* AI 答題間隔上限 ms */
-const RUN_AI_KM = 1.5;               /* AI 答對推進 KM */
-const RUN_AI_SKIP = 0.15;            /* AI 唔答題機率 */
+const RUN_AI_ANSWER_MIN = 5000;      /* AI 答題間隔下限 ms */
+const RUN_AI_ANSWER_MAX = 8000;      /* AI 答題間隔上限 ms */
+const RUN_AI_KM = 1.5;               /* AI 答對推進 KM（備用） */
+const RUN_AI_SKIP = 0.12;            /* AI 唔答題機率 */
+const RUN_AI_BOOST_MULT = 3.2;       /* AI 答對後加速倍率 */
+const RUN_AI_BOOST_MS = 2200;        /* AI 加速時間 */
+const RUN_AI_SPRINT = 1.1;           /* 最後 25% 全體加速 */
+const RUN_AI_CRUISE = 1.06;          /* AI 巡航 = 玩家基礎 × 1.06（玩家有答題加成） */
+const RUN_AI_CRUISE_STEP = 0.012;    /* 每名 AI 再加 1.2% */
 /* v7.0.1:題目只由玩家按黃金回旋觸發,冇自動題目閘。 */
 const RUN_GOLDEN_START = 1;          /* 開場可用次數 */
 const RUN_GOLDEN_MAX = 3;            /* 最多儲存次數 */
@@ -2244,6 +2249,7 @@ function raceSnapshot(){
     over: !!RUN_STATE.over,
     goldenActive: !!RUN_STATE.goldenActive,
     goldenBursting: bursting,
+    goldenBoost: bursting && (RUN_STATE.burstMult || 0) >= RUN_GOLDEN_BURST_MULT,
     goldenReady: !RUN_STATE.over && !RUN_STATE.questionOpen && !RUN_STATE.busy &&
       !bursting && now >= RUN_STATE.goldenReadyAt && now >= RUN_STATE.retryUntil,
     goldenCdLeft: goldenCdSeconds(now),
@@ -2318,11 +2324,11 @@ function initRace(routeIdx){
     return {
       id: s.id, name: s.englishName || s.id, zh: s.chineseName || '',
       img: s.file || '', hue: (i * 73) % 360, dist: 0, combo: 0,
-      acc: Math.max(.6, .95 - i * .03),
+      acc: Math.max(.62, .92 - i * .03),
       skip: RUN_AI_SKIP,
       sprint: RUN_AI_KM,
       boostUntil: 0,
-      speed: RUN_PLAYER_BASE_SPEED * (0.94 + i * 0.008) * (1 + spread),
+      speed: RUN_PLAYER_BASE_SPEED * (RUN_AI_CRUISE + i * RUN_AI_CRUISE_STEP) * (1 + spread),
       wobblePeriod: 35 + Math.random() * 20,
       wobblePhase: Math.random() * Math.PI * 2,
       nextAnswerAt: Date.now() + RUN_AI_ANSWER_MIN + Math.random() * (RUN_AI_ANSWER_MAX - RUN_AI_ANSWER_MIN),
@@ -2418,19 +2424,24 @@ function renderRunCombo(){
   }
 }
 
-function updateWindHud(factor){
+/* v7.0.5:講清楚順風/逆風。arrow 以「自己前進方向」為 0 度：
+   向上 = 順風(推住你走)，向下 = 逆風(頂住你)，左右 = 側風。 */
+function updateWindHud(info){
   const el = $('#race-wind');
   if (!el) return;
-  const deg = (RUN_STATE.windAngle * 180 / Math.PI + 360) % 360;
-  const dirs = ['N','NE','E','SE','S','SW','W','NW'];
-  const label = dirs[Math.round(deg / 45) % 8];
+  const factor = info && info.factor ? info.factor : 1;
+  const bearing = info && typeof info.bearing === 'number' ? info.bearing : 0;
   const pct = Math.round((factor - 1) * 100);
   const arrow = $('#race-wind-arrow');
-  if (arrow) arrow.style.transform = 'rotate(' + deg.toFixed(0) + 'deg)';
+  if (arrow) arrow.style.transform = 'rotate(' + (bearing - 90).toFixed(0) + 'deg)';
   const txt = $('#race-wind-text');
-  if (txt) txt.textContent = label + ' ' + (pct >= 0 ? '順風 +' + pct : '逆風 ' + pct) + '%';
+  if (txt){
+    const label = pct > 0 ? '順風 +' + pct + '%' : pct < 0 ? '逆風 ' + pct + '%' : '側風';
+    if (txt.textContent !== label) txt.textContent = label;
+  }
   el.classList.toggle('tail', pct > 0);
   el.classList.toggle('head', pct < 0);
+  el.classList.toggle('side', pct === 0);
 }
 
 function renderGoldenBtn(){
@@ -2670,10 +2681,11 @@ function raceTick(){
     RUN_STATE.windAngle = Math.random() * Math.PI * 2;
     RUN_STATE.windUntil = now + 18000;
   }
-  const wind = (race3dMode && window.PBR3D && PBR3D.windFactor)
-    ? PBR3D.windFactor(RUN_STATE.windAngle) : 1;
+  const windInfo = (race3dMode && window.PBR3D && PBR3D.windInfo)
+    ? PBR3D.windInfo(RUN_STATE.windAngle) : { factor: 1, bearing: 0 };
+  const wind = windInfo.factor;
   RUN_STATE.windFactor = wind;
-  updateWindHud(wind);
+  updateWindHud(windInfo);
   /* v7.0.2:靠邊軟沙會減速,令搖桿有用。 */
   const surface = (race3dMode && window.PBR3D && PBR3D.surfaceFactor ? PBR3D.surfaceFactor() : 1);
   const playerSpeed = RUN_PLAYER_BASE_SPEED
@@ -2688,7 +2700,8 @@ function raceTick(){
   for (const r of RUN_STATE.racers){
     if (r.dist >= RUN_STATE.goal) continue;
     const boosting = now < r.boostUntil;
-    const spd = r.speed * (boosting ? 3.2 : 1) * (sprintPhase ? 1.15 : 1);
+    /* 風向同樣影響 AI，維持公平；全體在同一路段，方向差異可忽略。 */
+    const spd = r.speed * (boosting ? RUN_AI_BOOST_MULT : 1) * (sprintPhase ? RUN_AI_SPRINT : 1) * wind;
     r.dist += spd * (1 + RUN_WOBBLE_AMP * Math.sin(t * (Math.PI * 2 / r.wobblePeriod) + r.wobblePhase)) * dt;
     if (now >= r.nextAnswerAt){
       r.nextAnswerAt = now + RUN_AI_ANSWER_MIN + Math.random() * (RUN_AI_ANSWER_MAX - RUN_AI_ANSWER_MIN);
@@ -2697,7 +2710,7 @@ function raceTick(){
         const ok = Math.random() < acc;
         r.combo = ok ? r.combo + 1 : 0;
         /* v7.0.2:唔再瞬間加 1.5 KM,改成短暫加速,避免「閃到前面」。 */
-        if (ok){ r.boostUntil = now + 2200; }
+        if (ok){ r.boostUntil = now + RUN_AI_BOOST_MS; }
       }
     }
   }
