@@ -243,9 +243,9 @@ function stageTintedGround(THREE) {
   const geometry = new THREE.PlaneGeometry(7000, 7000, 48, 48);
   const position = geometry.attributes.position;
   const colors = new Float32Array(position.count * 3);
-  const plains = new THREE.Color(0xa7a04a);
-  const rock = new THREE.Color(0xc45a34);
-  const dusk = new THREE.Color(0x8e3a38);
+  const plains = new THREE.Color(0xcdb07a);
+  const rock = new THREE.Color(0xd8b47c);
+  const dusk = new THREE.Color(0xc49a6c);
   const tint = new THREE.Color();
   const stages = stageTable();
   const rockStart = stages[0].end - 80;
@@ -442,9 +442,9 @@ export function buildWorld(THREE, scene) {
   const stages = stageTable();
   const rockStart = stages[0].end - 80;
   const sunStart = stages[1].end - 80;
-  const shoulderPlains = new THREE.Color(0xb5a64e);
-  const shoulderRock = new THREE.Color(0xc4623a);
-  const shoulderDusk = new THREE.Color(0x944240);
+  const shoulderPlains = new THREE.Color(0xd2b47a);
+  const shoulderRock = new THREE.Color(0xdcb884);
+  const shoulderDusk = new THREE.Color(0xc79a6a);
   const shoulder = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
   const tintShoulder = (s, color) => {
     const intoRock = Math.max(0, Math.min(1, (s - rockStart) / 160));
@@ -471,10 +471,6 @@ export function buildWorld(THREE, scene) {
 
   const specs = scenerySpecs();
   addMesas(THREE, scene, specs.mesas);
-  addTufts(THREE, scene, specs.tufts);
-  addRocks(THREE, scene, specs.rocks);
-  addTrees(THREE, scene, specs.trees);
-  addCacti(THREE, scene, specs.cacti);
   addMounds(THREE, scene, specs.mounds);
 
   const sun = new THREE.Mesh(

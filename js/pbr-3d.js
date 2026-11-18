@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=3";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=3";
-import { createHorse } from "./race3d/horse.js?v=3";
-import { createDust } from "./race3d/particles.js?v=3";
-import { buildWorld } from "./race3d/track.js?v=3";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=4";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=4";
+import { createHorse } from "./race3d/horse.js?v=4";
+import { createDust } from "./race3d/particles.js?v=4";
+import { buildWorld } from "./race3d/track.js?v=4";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=3";
+} from "./race3d/drive.js?v=4";
 
 const canvas = document.getElementById("race-view");
 const stage = document.getElementById("race-stage3d");
@@ -445,11 +445,14 @@ function sync(snap) {
   realBurst = cruiseRate > 0 && rate > cruiseRate * 1.35;
   const list = Array.isArray(snap.racers) ? snap.racers : [];
   while (opponents.length < list.length && opponents.length < 7) {
-    opponents.push({ prog: createProgress(), rider: createRider(), wander: opponents.length * 1.4 });
+    opponents.push({ prog: createProgress(), rider: createRider(), wander: opponents.length * 1.4, boost: false, ringCd: 0 });
   }
   if (opponents.length > list.length) opponents.length = list.length;
   for (let i = 0; i < opponents.length; i++) {
-    pushProgress(opponents[i].prog, kmToS(list[i] || 0, snap.goal), now);
+    const entry = list[i];
+    const km = typeof entry === "number" ? entry : (entry && entry.dist) || 0;
+    opponents[i].boost = !!(entry && typeof entry === "object" && entry.boost);
+    pushProgress(opponents[i].prog, kmToS(km, snap.goal), now);
   }
   const jump = consumeJump(playerProg);
   if (Math.abs(jump) >= JUMP_METERS) {
@@ -582,6 +585,9 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
   horse.group.visible = true;
   horse.group.position.set(pose.x, 0, pose.z);
   horse.group.rotation.y = pose.rotY;
+  horse.group.rotation.z = index === 0 && ribbon > 0.15
+    ? Math.sin(rider.phase * 2.2) * 0.11 * Math.min(1, ribbon)
+    : 0;
   horse.animate(rider.phase, speed, stumble, ribbon, dt);
   horse.setInk(index === 0 || Math.abs(s - playerS) < 28);
   if (rider.hoof && Math.abs(s - playerS) < 34 && speed > 3) {
@@ -620,6 +626,17 @@ function updateSpeedLines(dt) {
   }
 }
 
+/* v7.0.2: packing: centre is firm, the outer sand slows the horse. */
+const GRIP_HALF = 26;
+const SAND_HALF = 38;
+
+function surfaceFactor() {
+  const x = Math.abs(player.x);
+  if (x <= GRIP_HALF) return 1;
+  if (x <= SAND_HALF) return 1 - ((x - GRIP_HALF) / (SAND_HALF - GRIP_HALF)) * 0.14;
+  return 0.72;
+}
+
 function heldNow() {
   const live = onRaceScreen() && latest && !latest.over;
   if (!live) return { steer: 0 };
@@ -651,6 +668,10 @@ function stepFrame(now, dt) {
   stepSteer(player, dt, held.steer, stumble);
   const cruise = Math.abs(playerProg.rate);
   const targetSpeed = Math.max(cruise, burstSpeed);
+  if (realBurst) {
+    dash = Math.max(dash, 0.95);
+    shake = Math.max(shake, 0.5);
+  }
   if (dt > 0) {
     shownSpeed += (targetSpeed - shownSpeed) * (1 - Math.exp(-4 * dt));
     const armed = latest && latest.goldenActive ? 0.75 : 0;
@@ -669,7 +690,7 @@ function stepFrame(now, dt) {
     const jump = consumeJump(opp.prog);
     const kicked = Math.abs(jump) >= JUMP_METERS;
     stepLane(opp.rider, dt, laneAt(i, time + opp.wander));
-    stepGait(opp.rider, dt, Math.max(Math.abs(opp.prog.rate), kicked ? 22 : 6));
+    stepGait(opp.rider, dt, Math.max(Math.abs(opp.prog.rate), kicked ? 22 : 6, opp.boost ? 18 : 0));
   }
 
   const playerPose = placeRider(0, playerS, player, shownSpeed, stumble, flourish, dt, playerS);
@@ -688,7 +709,14 @@ function stepFrame(now, dt) {
   }
   for (let i = 0; i < opponents.length; i++) {
     const opp = opponents[i];
-    placeRider(i + 1, sampleProgress(opp.prog, now), opp.rider, opp.rider.speed, false, 0, dt, playerS);
+    const oppPose = placeRider(i + 1, sampleProgress(opp.prog, now), opp.rider, opp.rider.speed, false, opp.boost ? 1 : 0, dt, playerS);
+    if (opp.boost && oppPose) {
+      opp.ringCd -= dt;
+      if (opp.ringCd <= 0) {
+        opp.ringCd = 0.28;
+        emitRing(oppPose, opp.rider.phase * 3.1, 0.7, 5.2, 0.28, 0.45);
+      }
+    }
   }
   for (let i = opponents.length + 1; i < horses.length; i++) horses[i].group.visible = false;
 
@@ -701,10 +729,10 @@ function stepFrame(now, dt) {
   const wide = Math.max(0, Math.min(1, (aspect - 1.7) / 2.2));
   const fovScale = 1 - wide * 0.5;
   updateCamera(camPose, dt, {
-    fov: (56 + speedNorm * 6 + flourish * 12) * fovScale,
-    back: 7.7 + speedNorm * 0.45 + flourish * 2.05,
-    height: 3.15 + flourish * 0.5,
-    lookAhead: 6.4 + speedNorm * 1.6,
+    fov: (58 + speedNorm * 10 + flourish * 18) * fovScale,
+    back: 7.7 + speedNorm * 0.55 + flourish * 3.0,
+    height: 3.15 + flourish * 0.75,
+    lookAhead: 6.4 + speedNorm * 1.9,
     lookUp: 1.5,
   });
   updateAtmosphere(camPose, playerS);
@@ -929,6 +957,7 @@ window.PBR3D = {
     stepFrame(performance.now(), 0.016);
     return true;
   },
+  surfaceFactor,
   setSteer(value) {
     pad.steer = Math.max(-1, Math.min(1, Number(value) || 0));
   },

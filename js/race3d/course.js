@@ -1,9 +1,9 @@
 // Race course constants. Distances are in meters along the road parameter.
 
-export const ROAD_HALF = 30;
-export const SHOULDER_HALF = 36;
-export const PLAY_HALF = 28.6;
-export const POST_LAT = 35;
+export const ROAD_HALF = 48;
+export const SHOULDER_HALF = 62;
+export const PLAY_HALF = 46;
+export const POST_LAT = 60;
 
 export const STAGES = [
   { name: "第一段・平原", length: 380 },

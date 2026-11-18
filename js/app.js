@@ -581,6 +581,16 @@ function goldenFX(){
     setTimeout(() => spawnMenace(Math.random()*70+15, Math.random()*50+15, 2.6), k*90);
 }
 
+/* v7.0.2:黃金回旋只係一個黃色畫面框,唔再蓋住賽道。 */
+function goldenFrame(){
+  const arena = $('#race-arena');
+  if (!arena) return;
+  arena.classList.remove('gs-frame');
+  void arena.offsetWidth;
+  arena.classList.add('gs-frame');
+  setTimeout(() => arena.classList.remove('gs-frame'), 1000);
+}
+
 /* 音效播完即移除特效(精確同步;輪詢待音效真正 ended,不受 iOS 開播延遲影響;載入失敗時以後備時長兜底) */
 function removeOnSfxEnd(el, sfxKey, fallbackMs){
   let removed = false;
@@ -2159,12 +2169,12 @@ const RUN_COMBO_KM = 0.3;            /* 每級連打額外 KM */
 const RUN_COMBO_KM_CAP = 1.5;        /* 連打加成上限 KM */
 const RUN_BURST_MULT = 2.0;          /* 普通答對爆發倍率 */
 const RUN_BURST_DURATION = 2;        /* 普通答對爆發秒數 */
-const RUN_GOLDEN_BURST_MULT = 2.2;   /* 黃金回旋爆發倍率 */
-const RUN_GOLDEN_BURST_DURATION = 3; /* 黃金回旋爆發秒數 */
+const RUN_GOLDEN_BURST_MULT = 2.6;   /* 黃金回旋爆發倍率 */
+const RUN_GOLDEN_BURST_DURATION = 3.2; /* 黃金回旋爆發秒數 */
 const RUN_GOLDEN_COOLDOWN = 3;       /* 黃金回旋冷卻秒數 */
 const RUN_GOLDEN_RETRY_MS = 500;     /* 答錯後短暫防連按(ms) */
-const RUN_STUMBLE_MS = 1200;         /* 答錯踉蹌(ms) */
-const RUN_STUMBLE_MULT = 0.5;        /* 踉蹌期間速度倍率 */
+const RUN_STUMBLE_MS = 900;          /* 答錯原地停(ms) */
+const RUN_STUMBLE_MULT = 0;          /* 答錯原地停,速度 0 */
 const RUN_WOBBLE_AMP = 0.06;         /* 自動奔跑的輕微擺動 */
 const RUN_TICK_MS = 250;             /* 賽事 tick 間隔 */
 const RUN_AI_SPEED_SPREAD = 0.08;    /* AI 速度圍繞 base 的浮動 ±8% */
@@ -2248,7 +2258,7 @@ function raceSnapshot(){
       !bursting && now >= RUN_STATE.goldenReadyAt && now >= RUN_STATE.retryUntil,
     goldenCdLeft: goldenCdSeconds(now),
     stumble: now < RUN_STATE.stumbleUntil,
-    racers: RUN_STATE.racers.map(r => r.dist),
+    racers: RUN_STATE.racers.map(r => ({ dist: r.dist, boost: now < r.boostUntil })),
   };
 }
 function pushRace3D(){
@@ -2316,6 +2326,7 @@ function initRace(routeIdx){
       acc: Math.max(.62, .95 - i * .07),
       skip: RUN_AI_SKIP,
       sprint: RUN_AI_KM,
+      boostUntil: 0,
       speed: RUN_PLAYER_BASE_SPEED * (1 + spread),
       wobblePeriod: 35 + Math.random() * 20,
       wobblePhase: Math.random() * Math.PI * 2,
@@ -2545,13 +2556,13 @@ function runAnswer(i){
       RUN_STATE.goldenRechargeAt = 0;
       if (RUN_STATE.goldenUses === 1) unlockAchv('run_spin');
       v.textContent = 'GOLDEN SPIN — 黃金回旋!! +4 KM 速度爆發!';
-      goldenFX(); playSfx('golden_spin', .45);
+      goldenFrame(); playSfx('golden_spin', .45);
     } else {
       v.textContent = '答對 +' + gain.toFixed(1) + ' KM — ' + (RUN_STATE.combo > 1 ? 'COMBO ×' + RUN_STATE.combo : '加速!');
       playSfx('hit' + ((RUN_STATE.combo - 1) % 3 + 1), .4);
     }
     v.className = 'quiz-verdict good';
-    flashScreen('#FFD700');
+    if (!wasGolden) flashScreen('#FFD700');
     const hitIdx = ((RUN_STATE.combo - 1) % 3) + 1;
     lastSfxKey = 'hit' + hitIdx;
     if (RUN_STATE.combo >= 7 && prevCombo < 7){
@@ -2642,16 +2653,20 @@ function raceTick(){
   /* v7.0 Hybrid:基礎自動奔跑 + 答題爆發 + 踉蹌減速 */
   const bursting = now < RUN_STATE.burstUntil;
   const stumbling = now < RUN_STATE.stumbleUntil;
+  /* v7.0.2:靠邊軟沙會減速,令搖桿有用。 */
+  const surface = (race3dMode && window.PBR3D && PBR3D.surfaceFactor ? PBR3D.surfaceFactor() : 1);
   const playerSpeed = RUN_PLAYER_BASE_SPEED
     * (bursting ? (RUN_STATE.burstMult || RUN_BURST_MULT) : 1)
-    * (stumbling ? RUN_STUMBLE_MULT : 1);
+    * (stumbling ? RUN_STUMBLE_MULT : 1)
+    * surface;
   RUN_STATE.dist += playerSpeed * (1 + RUN_WOBBLE_AMP * Math.sin(t * (Math.PI * 2 / 47))) * dt;
   /* AI:自動奔跑 + 各自答題衝刺(沿用 2D 節奏) */
   const sprintPhase = RUN_STATE.dist >= RUN_STATE.goal * 0.75
     || RUN_STATE.racers.some(r => r.dist >= RUN_STATE.goal * 0.75);
   for (const r of RUN_STATE.racers){
     if (r.dist >= RUN_STATE.goal) continue;
-    const spd = r.speed * (sprintPhase ? 1.15 : 1);
+    const boosting = now < r.boostUntil;
+    const spd = r.speed * (boosting ? 3.2 : 1) * (sprintPhase ? 1.15 : 1);
     r.dist += spd * (1 + RUN_WOBBLE_AMP * Math.sin(t * (Math.PI * 2 / r.wobblePeriod) + r.wobblePhase)) * dt;
     if (now >= r.nextAnswerAt){
       r.nextAnswerAt = now + RUN_AI_ANSWER_MIN + Math.random() * (RUN_AI_ANSWER_MAX - RUN_AI_ANSWER_MIN);
@@ -2659,7 +2674,8 @@ function raceTick(){
         const acc = Math.min(.98, sprintPhase ? r.acc + .05 : r.acc);
         const ok = Math.random() < acc;
         r.combo = ok ? r.combo + 1 : 0;
-        if (ok) r.dist += r.sprint;
+        /* v7.0.2:唔再瞬間加 1.5 KM,改成短暫加速,避免「閃到前面」。 */
+        if (ok){ r.boostUntil = now + 2200; }
       }
     }
   }
