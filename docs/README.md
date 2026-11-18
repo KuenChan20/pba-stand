@@ -11,6 +11,7 @@
 | `DEPLOY.md` | 部署與日常維護（Sheet/SQL/老師步驟） | 部署流程改動時更新 |
 | `GAME_DESIGN.txt` | 遊戲設計與機制說明（戰鬥、技能、成長、Ball Run） | 玩法改動時更新 |
 | `README.md` | 本索引 | — |
+| `RACE3D.md` | **單人 Ball Run 3D 交接文件**（模組、常數、fallback、測試、TODO） | 改 3D 前必讀 |
 | `questions_v2.csv` | **現行主題庫（canonical）**：860 題 = 43 課題 × 20 | 匯入 Google Sheet `questions` 分頁用 |
 
 ## 只留本機（唔入 git，仍會被工具／流程使用）

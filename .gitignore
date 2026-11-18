@@ -11,6 +11,7 @@ docs/*
 !docs/DEPLOY.md
 !docs/GAME_DESIGN.txt
 !docs/README.md
+!docs/RACE3D.md
 !docs/questions_v2.csv
 tools/*
 !tools/deploy_pages.sh
