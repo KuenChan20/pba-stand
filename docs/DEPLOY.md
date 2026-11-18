@@ -96,6 +96,14 @@ sheets: {
 
 > **為何雙站**：香港某些 ISP 會對 `*.vercel.app` 做 DNS 封鎖（iOS Safari 特別常見，開 VPN/Private Relay 才連得上）。`*.pages.dev`（Cloudflare 基礎設施）極少被封。若學生反映 `pba-stand.vercel.app` 打不開，請改用 `https://pba-stand.pages.dev`。
 
+### Ball Run 3D（v7.0）— 本地 Three.js，無 CDN
+
+- **檔案：** `js/pbr-3d.js`、`js/race3d/*`（7 個模組）、`js/vendor/three.module.js`（r170，約 1.28 MB）。三者都要部署；`tools/deploy_pages.sh` 的 `required` 已包含，缺檔會直接 fail。
+- **載入：** `index.html` 尾部的 inline import map + `<script type="module">`。現有 CSP `script-src 'self' 'unsafe-inline'` 已足夠。**不要把 Three.js 改成 CDN**。
+- **開關：** `theme.race3d`（預設 `true`）。`?race3d=0` 或 `localStorage.pba_race3d = '0'` 可強制 2D；舊 Safari（< 16.4，不支援 import map）、冇 WebGL、或 3D 啟動失敗會自動切回 2D，數值相同。
+- **只影響單人：** 聯機仍用 2D 車道，SQL／排行榜欄位不變。
+- **驗收：** 3D 一場（5 道題目閘）、黃金回旋 3 次、答錯減速、`?race3d=0` 回 2D、iPad 直向 ≥30fps、完賽結算、BGM／SFX 正常。
+
 ## 步驟 6：驗收（2 分鐘）
 
 1. 開啟 Vercel 網址 → 點「CLICK TO START」→ 右上角人像按鈕 → Google 登入（學校帳號）→ 導回後按鈕顯示你的帳號名 ✓
@@ -103,6 +111,7 @@ sheets: {
 3. RECORDS 頁 → LEADERBOARD 顯示排行榜與你的排名 ✓
 4. 重複 1–3 於 `https://pba-stand.pages.dev`（確認主站登入與成績也正常）。
 5. 兩站開音樂：BGM 應從 `pba-stand.pages.dev/audio/bgm/…` 載入（Vercel 站外連主站；Pages 掛了則 Vercel 無 BGM、SFX 仍有）。
+6. 開一場單人 Ball Run：應見到 3D 賽道；`?race3d=0` 應回到 2D 車道（fallback 驗收）。
 
 ### SSO 備註（重要）
 

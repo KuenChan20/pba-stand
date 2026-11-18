@@ -1,0 +1,450 @@
+// Low-poly horse. The group's local -Z is the nose, matching frame.js.
+// Riders differ by original western wardrobe (coat, poncho, scarf, hat), not by a copied likeness.
+// 回旋爆發 is gold wind-ribbons and dust. There is no sphere and no metal projectile.
+
+import { toonMat } from "./shade.js";
+
+const PALETTES = [
+  { coat: 0x8d4e32, dark: 0x4a2c1c, mane: 0xf0e4d2, cloth: 0xc44822, hat: 0xf4efe4, skin: 0xc48a62 },
+  { coat: 0x4a342c, dark: 0x2a1c16, mane: 0x1a1412, cloth: 0x2f5874, hat: 0x241e1a, skin: 0xb88868 },
+  { coat: 0x6e5538, dark: 0x3e2e1c, mane: 0x2a241c, cloth: 0x6a7040, hat: 0x3a3328, skin: 0xc49a74 },
+  { coat: 0x2c2422, dark: 0x161110, mane: 0x120e0c, cloth: 0xc4923e, hat: 0x3a2e24, skin: 0xa87256 },
+  { coat: 0xc2a36a, dark: 0x7a6240, mane: 0xf6f1e6, cloth: 0x2f5e58, hat: 0x3e342c, skin: 0xd0a484 },
+  { coat: 0x8a5a3c, dark: 0x5c3a24, mane: 0x3a2a22, cloth: 0x7a3030, hat: 0x2a2420, skin: 0xb07a58 },
+  { coat: 0xd5cfc4, dark: 0x8e8880, mane: 0x5c564e, cloth: 0x4a3d72, hat: 0x2e2a28, skin: 0xc89878 },
+  { coat: 0x5c4030, dark: 0x3a261c, mane: 0x241c18, cloth: 0xa45a68, hat: 0x342c26, skin: 0xa06a48 },
+];
+
+const LOOKS = [
+  { style: "duster", hat: "wide", scarf: "long", brim: 0.36, crownR: 0.145, crownH: 0.2, crownTaper: 0.92, scarfColor: 0xf4efe4 },
+  { style: "short", hat: "pipe", scarf: "knot", brim: 0.18, crownR: 0.1, crownH: 0.36, crownTaper: 0.98, scarfColor: 0xe6d8c4 },
+  { style: "poncho", hat: "round", scarf: "none", brim: 0.33, crownR: 0.19, crownH: 0.07, crownTaper: 1, scarfColor: 0 },
+  { style: "vest", hat: "cattle", scarf: "band", brim: 0.32, crownR: 0.15, crownH: 0.17, crownTaper: 0.78, scarfColor: 0xd9c7a4 },
+  { style: "coat", hat: "tall", scarf: "none", brim: 0.24, crownR: 0.12, crownH: 0.3, crownTaper: 1.18, scarfColor: 0 },
+  { style: "cape", hat: "slouch", scarf: "none", brim: 0.31, crownR: 0.16, crownH: 0.12, crownTaper: 1.05, scarfColor: 0 },
+  { style: "bolero", hat: "pinch", scarf: "wrap", brim: 0.27, crownR: 0.12, crownH: 0.22, crownTaper: 0.7, scarfColor: 0xf0e6d4 },
+  { style: "halfponcho", hat: "upturn", scarf: "none", brim: 0.29, crownR: 0.14, crownH: 0.16, crownTaper: 1, scarfColor: 0 },
+];
+
+let inkMat = null;
+let animal = null;
+
+function inkMaterial(THREE) {
+  if (!inkMat) {
+    inkMat = new THREE.MeshBasicMaterial({
+      color: 0x16120e,
+      side: THREE.BackSide,
+    });
+  }
+  return inkMat;
+}
+
+function box(THREE, w, h, d, x, y, z, rx, ry, rz) {
+  const geometry = new THREE.BoxGeometry(w, h, d);
+  if (rx) geometry.rotateX(rx);
+  if (ry) geometry.rotateY(ry);
+  if (rz) geometry.rotateZ(rz);
+  geometry.translate(x, y, z);
+  return geometry;
+}
+
+function cyl(THREE, rTop, rBot, h, seg, x, y, z, rx, rz) {
+  const geometry = new THREE.CylinderGeometry(rTop, rBot, h, seg);
+  if (rx) geometry.rotateX(rx);
+  if (rz) geometry.rotateZ(rz);
+  geometry.translate(x, y, z);
+  return geometry;
+}
+
+/* v7.0: rounded organic primitives so the horse reads as an animal, not boxes. */
+function cap(THREE, r, len, x, y, z, rx, ry, rz) {
+  const geometry = new THREE.CapsuleGeometry(r, len, 4, 14);
+  if (rx) geometry.rotateX(rx);
+  if (ry) geometry.rotateY(ry);
+  if (rz) geometry.rotateZ(rz);
+  geometry.translate(x, y, z);
+  return geometry;
+}
+
+function sph(THREE, r, sx, sy, sz, x, y, z, rx) {
+  const geometry = new THREE.SphereGeometry(r, 16, 12);
+  geometry.scale(sx, sy, sz);
+  if (rx) geometry.rotateX(rx);
+  geometry.translate(x, y, z);
+  return geometry;
+}
+
+function mergeGeos(THREE, geos) {
+  const parts = geos.map((geometry) => (geometry.index ? geometry.toNonIndexed() : geometry));
+  let length = 0;
+  for (const geometry of parts) length += geometry.getAttribute("position").array.length;
+  const positions = new Float32Array(length);
+  const normals = new Float32Array(length);
+  let cursor = 0;
+  for (const geometry of parts) {
+    const position = geometry.getAttribute("position").array;
+    const normal = geometry.getAttribute("normal").array;
+    positions.set(position, cursor);
+    normals.set(normal, cursor);
+    cursor += position.length;
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+  return geometry;
+}
+
+function centerOf(THREE, geometry) {
+  geometry.computeBoundingBox();
+  const center = new THREE.Vector3();
+  geometry.boundingBox.getCenter(center);
+  geometry.translate(-center.x, -center.y, -center.z);
+  return center;
+}
+
+function animalGeos(THREE) {
+  if (animal) return animal;
+  const bodyGeo = mergeGeos(THREE, [
+    cap(THREE, 0.30, 0.52, 0, 1.22, 0.02, Math.PI / 2, 0, 0),
+    cap(THREE, 0.25, 0.22, 0, 1.16, -0.5, Math.PI / 2, 0, 0),
+    cap(THREE, 0.27, 0.22, 0, 1.28, 0.52, Math.PI / 2, 0, 0),
+    cap(THREE, 0.17, 0.56, 0, 1.68, -0.86, Math.PI / 2 - 0.55, 0, 0),
+    sph(THREE, 0.19, 1.0, 0.85, 1.7, 0, 1.96, -1.24, -0.22),
+    box(THREE, 0.07, 0.2, 0.07, -0.1, 2.16, -1.12, 0, 0, 0.3),
+    box(THREE, 0.07, 0.2, 0.07, 0.1, 2.16, -1.12, 0, 0, -0.3),
+    box(THREE, 0.52, 0.1, 0.62, 0, 1.52, 0.02),
+    box(THREE, 0.16, 0.1, 0.18, 0, 1.6, -0.22),
+    box(THREE, 0.08, 0.36, 0.07, 0.28, 1.16, 0.04),
+    box(THREE, 0.08, 0.36, 0.07, -0.28, 1.16, 0.04),
+    box(THREE, 0.025, 0.025, 1.15, 0.12, 1.78, -0.78),
+    box(THREE, 0.025, 0.025, 1.15, -0.12, 1.78, -0.78),
+  ]);
+  const bodyCenter = centerOf(THREE, bodyGeo);
+  const maneGeo = mergeGeos(THREE, [
+    box(THREE, 0.1, 0.26, 0.48, 0, 0.1, 0.2, 0.55),
+    box(THREE, 0.08, 0.2, 0.38, 0.02, 0.04, 0.46, 0.95),
+    box(THREE, 0.07, 0.16, 0.22, 0, 0.14, -0.1, -0.45),
+  ]);
+  const tailGeo = mergeGeos(THREE, [
+    box(THREE, 0.12, 0.14, 0.58, 0, -0.04, 0.3, 0.35),
+    box(THREE, 0.1, 0.12, 0.5, 0.03, -0.12, 0.58, 0.7),
+    box(THREE, 0.08, 0.1, 0.36, -0.03, -0.16, 0.5, 0.5),
+  ]);
+  const legCoat = mergeGeos(THREE, [
+    cap(THREE, 0.11, 0.22, 0, -0.2, 0.02),
+    cap(THREE, 0.075, 0.24, 0, -0.56, -0.02),
+  ]);
+  const legHoof = cap(THREE, 0.10, 0.05, 0, -0.88, 0.02);
+  animal = {
+    bodyGeo,
+    bodyCenter: { x: bodyCenter.x, y: bodyCenter.y, z: bodyCenter.z },
+    maneGeo,
+    tailGeo,
+    legCoat,
+    legHoof,
+  };
+  return animal;
+}
+
+function riderBits(THREE, style) {
+  const bits = [
+    box(THREE, 0.36, 0.28, 0.24, 0, 1.72, 0.02),
+  ];
+  if (style === "duster") {
+    bits.push(box(THREE, 0.5, 0.16, 0.26, 0, 2.02, 0.02));
+    bits.push(box(THREE, 0.1, 0.36, 0.1, -0.24, 1.84, -0.08, 0.7));
+    bits.push(box(THREE, 0.1, 0.36, 0.1, 0.24, 1.84, -0.08, 0.7));
+  } else if (style === "short") {
+    bits.push(box(THREE, 0.5, 0.32, 0.28, 0, 1.78, 0.04));
+    bits.push(box(THREE, 0.1, 0.34, 0.1, -0.26, 1.7, 0.02, 0.4));
+    bits.push(box(THREE, 0.1, 0.34, 0.1, 0.26, 1.7, 0.02, 0.4));
+  } else if (style === "poncho") {
+    bits.push(box(THREE, 0.98, 0.08, 0.78, 0, 1.98, 0.04, 0.22));
+    bits.push(box(THREE, 0.72, 0.46, 0.1, 0, 1.7, 0.32));
+  } else if (style === "vest") {
+    bits.push(box(THREE, 0.32, 0.4, 0.16, 0, 1.86, 0.08));
+    bits.push(box(THREE, 0.1, 0.4, 0.1, -0.24, 1.78, 0));
+    bits.push(box(THREE, 0.1, 0.4, 0.1, 0.24, 1.78, 0));
+  } else if (style === "coat") {
+    bits.push(box(THREE, 0.46, 0.78, 0.22, 0, 1.64, 0.14));
+    bits.push(box(THREE, 0.1, 0.34, 0.1, -0.24, 1.86, -0.02, 0.5));
+    bits.push(box(THREE, 0.1, 0.34, 0.1, 0.24, 1.86, -0.02, 0.5));
+  } else if (style === "cape") {
+    bits.push(box(THREE, 0.78, 0.22, 0.4, 0, 2.02, 0.08, 0.45));
+    bits.push(box(THREE, 0.34, 0.36, 0.2, 0, 1.78, 0.02));
+  } else if (style === "bolero") {
+    bits.push(box(THREE, 0.66, 0.2, 0.3, 0, 2.02, 0.02));
+    bits.push(box(THREE, 0.34, 0.26, 0.2, 0, 1.78, 0.04));
+    bits.push(box(THREE, 0.12, 0.28, 0.12, -0.28, 1.84, 0));
+    bits.push(box(THREE, 0.12, 0.28, 0.12, 0.28, 1.84, 0));
+  } else if (style === "halfponcho") {
+    bits.push(box(THREE, 0.84, 0.1, 0.58, 0.08, 1.98, 0.06, 0.18, 0, 0.18));
+    bits.push(box(THREE, 0.26, 0.58, 0.1, 0.34, 1.62, 0.18));
+    bits.push(box(THREE, 0.34, 0.32, 0.2, 0, 1.78, 0.02));
+  }
+  return bits;
+}
+
+function hatBits(THREE, look) {
+  let brimTilt = 0.04;
+  if (look.hat === "upturn") brimTilt = 0.42;
+  else if (look.hat === "slouch") brimTilt = -0.28;
+  else if (look.hat === "cattle") brimTilt = 0.16;
+  else if (look.hat === "pipe") brimTilt = 0;
+  const bits = [
+    cyl(THREE, look.brim, look.brim, 0.035, 14, 0, 2.4, -0.03, brimTilt, 0),
+  ];
+  if (look.hat === "pinch") {
+    bits.push(box(THREE, 0.12, 0.24, 0.16, -0.05, 2.54, -0.03, 0, 0, 0.4));
+    bits.push(box(THREE, 0.12, 0.24, 0.16, 0.05, 2.54, -0.03, 0, 0, -0.4));
+  } else {
+    const top = look.crownR * look.crownTaper;
+    bits.push(cyl(
+      THREE,
+      top,
+      look.crownR,
+      look.crownH,
+      8,
+      0,
+      2.42 + look.crownH * 0.5,
+      -0.03,
+    ));
+  }
+  return bits;
+}
+
+function makeWind(THREE) {
+  const root = new THREE.Group();
+  const colors = [0xf6e2a8, 0xe2ae4e, 0xfff6e2];
+  const bands = [];
+  for (let bandIndex = 0; bandIndex < 3; bandIndex++) {
+    const band = new THREE.Group();
+    const material = new THREE.MeshBasicMaterial({
+      color: colors[bandIndex],
+      transparent: true,
+      opacity: bandIndex === 2 ? 0.48 : 0.74,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      fog: false,
+    });
+    const geometry = new THREE.PlaneGeometry(0.36, 0.9);
+    for (let i = 0; i < 9; i++) {
+      const along = i / 9;
+      const angle = along * Math.PI * 3.5 + bandIndex * ((Math.PI * 2) / 3);
+      const radius = 0.9 + along * 1.2;
+      const segment = new THREE.Mesh(geometry, material);
+      segment.position.set(Math.cos(angle) * radius, 0.3 + along * 2.2, Math.sin(angle) * radius);
+      segment.rotation.y = -angle + Math.PI / 2;
+      segment.rotation.x = 0.85 + along * 0.55;
+      segment.rotation.z = 0.28 * (bandIndex - 1);
+      band.add(segment);
+    }
+    root.add(band);
+    bands.push(band);
+  }
+  root.visible = false;
+  root.userData.bands = bands;
+  return root;
+}
+
+export function createHorse(THREE, paletteIndex) {
+  const palette = PALETTES[paletteIndex];
+  const look = LOOKS[paletteIndex];
+  const geos = animalGeos(THREE);
+  const ink = inkMaterial(THREE);
+  const inks = [];
+  const coat = toonMat(THREE, palette.coat);
+  const dark = toonMat(THREE, palette.dark);
+  const maneMat = toonMat(THREE, palette.mane);
+  const cloth = toonMat(THREE, palette.cloth);
+  const hatMat = toonMat(THREE, palette.hat);
+  const skin = toonMat(THREE, palette.skin);
+
+  function place(parent, geometry, material, x, y, z, opts) {
+    const settings = opts || {};
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = settings.shadow !== false;
+    mesh.receiveShadow = false;
+    parent.add(mesh);
+    if (settings.ink !== false) {
+      const shell = new THREE.Mesh(geometry, ink);
+      shell.position.set(x, y, z);
+      shell.scale.setScalar(settings.inkScale || 1.1);
+      shell.castShadow = false;
+      shell.receiveShadow = false;
+      shell.userData.ink = true;
+      parent.add(shell);
+      inks.push(shell);
+    }
+    return mesh;
+  }
+
+  const group = new THREE.Group();
+  const body = new THREE.Group();
+  group.add(body);
+
+  const bodyCenter = geos.bodyCenter;
+  place(body, geos.bodyGeo, coat, bodyCenter.x, bodyCenter.y, bodyCenter.z, { inkScale: 1.09 });
+  place(body, box(THREE, 0.18, 0.14, 0.28, 0, 0, 0), dark, 0, 1.9, -1.56, { inkScale: 1.07, shadow: false });
+
+  const manePivot = new THREE.Group();
+  manePivot.position.set(0, 1.9, -0.92);
+  body.add(manePivot);
+  place(manePivot, geos.maneGeo, maneMat, 0, 0, 0, { shadow: false, inkScale: 1.08 });
+
+  const tailPivot = new THREE.Group();
+  tailPivot.position.set(0, 1.4, 0.74);
+  body.add(tailPivot);
+  place(tailPivot, geos.tailGeo, maneMat, 0, 0, 0, { shadow: false, inkScale: 1.08 });
+
+  const legs = [];
+  const legWhere = [
+    [-0.2, -0.48],
+    [0.2, -0.48],
+    [-0.2, 0.42],
+    [0.2, 0.42],
+  ];
+  const legOffset = [0, Math.PI, Math.PI * 0.78, Math.PI * 1.22];
+  for (const spot of legWhere) {
+    const pivot = new THREE.Group();
+    pivot.position.set(spot[0], 1.04, spot[1]);
+    body.add(pivot);
+    place(pivot, geos.legCoat, coat, 0, 0, 0, { inkScale: 1.07 });
+    place(pivot, geos.legHoof, dark, 0, 0, 0, { inkScale: 1.08, shadow: false });
+    legs.push(pivot);
+  }
+
+  const riderGeo = mergeGeos(THREE, riderBits(THREE, look.style));
+  const riderCenter = centerOf(THREE, riderGeo);
+  place(body, riderGeo, cloth, riderCenter.x, riderCenter.y, riderCenter.z, { inkScale: 1.05 });
+  place(body, box(THREE, 0.14, 0.14, 0.14, 0, 0, 0), skin, 0, 2.08, 0, { inkScale: 1.08, shadow: false });
+  place(body, box(THREE, 0.2, 0.22, 0.2, 0, 0, 0), skin, 0, 2.24, -0.02, { inkScale: 1.08, shadow: false });
+
+  const hatGeo = mergeGeos(THREE, hatBits(THREE, look));
+  const hatCenter = centerOf(THREE, hatGeo);
+  place(body, hatGeo, hatMat, hatCenter.x, hatCenter.y, hatCenter.z, { inkScale: 1.035 });
+
+  const coatTails = [];
+  if (look.style === "duster") {
+    for (const side of [-1, 1]) {
+      const pivot = new THREE.Group();
+      pivot.position.set(side * 0.16, 1.96, 0.16);
+      body.add(pivot);
+      const tail = box(THREE, 0.2, 0.045, 1.05, 0, -0.08, 0.52, 0.2);
+      place(pivot, tail, cloth, 0, 0, 0, { shadow: false, inkScale: 1.06 });
+      coatTails.push(pivot);
+    }
+  }
+
+  let scarfPivot = null;
+  if (look.scarf === "long" || look.scarf === "wrap") {
+    scarfPivot = new THREE.Group();
+    scarfPivot.position.set(0, 2.1, 0.04);
+    body.add(scarfPivot);
+    const scarfMat = toonMat(THREE, look.scarfColor);
+    const scarfGeo = look.scarf === "long"
+      ? box(THREE, 0.14, 0.045, 1.2, 0.28, -0.02, 0.58)
+      : box(THREE, 0.42, 0.28, 0.2, 0, 0.02, 0.08);
+    place(scarfPivot, scarfGeo, scarfMat, 0, 0, 0, { shadow: false, inkScale: 1.05 });
+  } else if (look.scarf === "knot" || look.scarf === "band") {
+    const knot = look.scarf === "knot"
+      ? box(THREE, 0.3, 0.1, 0.22, 0, 2.08, 0.04)
+      : box(THREE, 0.36, 0.07, 0.16, 0, 2.06, 0.06);
+    const knotCenter = centerOf(THREE, knot);
+    place(body, knot, toonMat(THREE, look.scarfColor), knotCenter.x, knotCenter.y, knotCenter.z, {
+      shadow: false,
+      inkScale: 1.06,
+    });
+  }
+
+  const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(0.95, 16),
+    new THREE.MeshBasicMaterial({ color: 0x120e0a, transparent: true, opacity: 0.46, depthWrite: false }),
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = 0.08;
+  shadow.scale.set(1.15, 1.85, 1);
+  group.add(shadow);
+
+  let wind = null;
+  const smears = [];
+  if (paletteIndex === 0) {
+    wind = makeWind(THREE);
+    group.add(wind);
+    const smearMat = new THREE.MeshBasicMaterial({
+      color: 0xf3d7a0,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      fog: false,
+    });
+    for (const back of [0.75, 1.4]) {
+      const horseSmear = new THREE.Mesh(geos.bodyGeo, smearMat);
+      horseSmear.position.set(bodyCenter.x, bodyCenter.y, bodyCenter.z + back);
+      horseSmear.visible = false;
+      horseSmear.renderOrder = 1;
+      body.add(horseSmear);
+      smears.push(horseSmear);
+      const riderSmear = new THREE.Mesh(riderGeo, smearMat);
+      riderSmear.position.set(riderCenter.x, riderCenter.y, riderCenter.z + back);
+      riderSmear.visible = false;
+      riderSmear.renderOrder = 1;
+      body.add(riderSmear);
+      smears.push(riderSmear);
+    }
+    group.userData.smearMat = smearMat;
+  }
+
+  let inkOn = true;
+  function setInk(on) {
+    if (inkOn === on) return;
+    inkOn = on;
+    for (const shell of inks) shell.visible = on;
+  }
+
+  function animate(phase, speed, stumble, flourish, dt) {
+    const gait = Math.min(1.35, Math.max(0.28, speed / 14));
+    const bob = Math.abs(Math.sin(phase * 2)) * 0.075 * gait;
+    body.position.y = bob + (stumble ? -0.09 : 0);
+    body.rotation.x = Math.sin(phase * 2) * 0.08 * gait + (stumble ? Math.sin(phase * 8) * 0.14 : 0);
+    body.rotation.z = Math.sin(phase) * 0.15 * gait + (stumble ? Math.sin(phase * 5.2) * 0.12 : 0);
+    body.rotation.y = 0;
+    manePivot.rotation.x = -0.15 + Math.sin(phase * 2) * 0.72 * gait;
+    manePivot.rotation.z = Math.sin(phase) * 0.24 * gait;
+    tailPivot.rotation.x = 0.35 + Math.sin(phase * 2 + 0.7) * 0.95 * gait;
+    tailPivot.rotation.z = Math.sin(phase + 0.4) * 0.42 * gait;
+    for (let i = 0; i < legs.length; i++) {
+      let swing = Math.sin(phase + legOffset[i]) * 1.02 * gait;
+      if (stumble) swing += Math.sin(phase * 6 + i * 1.4) * 0.42;
+      legs[i].rotation.x = swing;
+    }
+    for (let i = 0; i < coatTails.length; i++) {
+      const sign = i === 0 ? 1 : -1;
+      coatTails[i].rotation.x = 0.22 + Math.sin(phase * 2 + i) * 0.5 * gait;
+      coatTails[i].rotation.z = sign * (0.16 + Math.sin(phase * 2) * 0.24 * gait);
+    }
+    if (scarfPivot) {
+      scarfPivot.rotation.y = Math.sin(phase * 2) * 0.4 * gait;
+      scarfPivot.rotation.z = 0.22 + Math.sin(phase * 2 + 0.6) * 0.42 * gait;
+      scarfPivot.rotation.x = Math.sin(phase) * 0.16 * gait;
+    }
+    if (wind) {
+      const spinning = flourish > 0.08;
+      wind.visible = spinning;
+      if (spinning) {
+        wind.rotation.y += dt * (5.2 + flourish * 6);
+        const bands = wind.userData.bands;
+        bands[0].rotation.y += dt * 2.2;
+        bands[1].rotation.y -= dt * 3.0;
+        bands[2].rotation.y += dt * 1.5;
+        wind.scale.setScalar(0.74 + flourish * 0.72);
+      }
+    }
+    const showSmear = flourish > 0.4;
+    if (group.userData.smearMat) group.userData.smearMat.opacity = Math.min(0.32, flourish * 0.3);
+    for (const smear of smears) smear.visible = showSmear;
+  }
+
+  return { group, animate, setInk };
+}

@@ -704,6 +704,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | unreleased | online race ui | **聯機賽事對齊單人**：按鈕加 `appearance: none`，開賽畫面 `#screen-pbr-race` 的 padding 為 0，頂部不再露出底色。聯機 HUD 補 Tusk Act、黃金回旋縮圖、差距與名次樣式。答對、答錯同黃金回旋特效在伺服器確認後播放；回饋期間不重畫題目。進入聯機賽事播 `ball_run_start` 同 Ball Run BGM，離開時恢復一般 BGM。加入、候賽、成績文案改成同外面一樣的短句。`style.css?v=63`、`app.js?v=65`、`pbr-logic.js?v=4`、`pbr-online.js?v=6`。 |
 | unreleased | race tighten | **收緊 Ball Run、排行榜同首頁大卡**：答對基礎 +2、連打每級 +1 上限 +4、快答仍 +1、黃金回旋 +4。終點仍 60 KM。鎖答期間唔再顯示「踉蹌 STUMBLE…」。電腦玩家畫面只顯示科學家全名。領域對決排行榜標題改為 ADVENTURE，兩張榜都只顯示頭 20。首頁兩張大卡改回深底同 `.14` 底圖。正式庫要執行 `sql/pbr_score_tighten.sql`，未執行時聯機距離仍是舊公式。`style.css?v=64`、`app.js?v=66`、`pbr-logic.js?v=5`、`pbr-online.js?v=7`。 |
 | unreleased | room recover | **聯機房間復原、離開確認、就緒門檻**：入聯機、登入完成或由首頁再入時叫 `pba_pbr_state`，仲在大廳／倒數／比賽／成績就直接畫返該房；`already_in_room` 會復原原本房間，唔再係死路。房內按 Home／底部 tab／Esc／H／1–5 會經 `showScreen` 的 `PBROnline.onLeaveScreen` 先確認，取消留在房，確認才離開；底部「競速」tab 在房內只 `resume()`。大廳顯示「已就緒 x / 真人 y」，少過兩位真人就緒時房主 START 停用，並提示未按就緒者開賽時會被移出；電腦不計。`style.css?v=65`、`app.js?v=67`、`pbr-online.js?v=8`。 |
+| v7.0 | Nov 18 2026 | **單人 Ball Run 3D（Hybrid）**：單人競速由 2D 車道改為 Three.js r170 第三人稱 3D 賽道（本地 vendored，無 CDN）。新增 `js/pbr-3d.js`（839 行）、`js/race3d/*`（course/drive/frame/horse/particles/shade/track）、`js/vendor/three.module.js`。玩法改 Hybrid：基礎 0.30 km/s、每 10 KM 一道題目閘（共 5 題）、答對 +1 KM＋2 秒 ×2.0、連打每級 +0.3（上限 +1.5）、答錯 1.2 秒減速；黃金回旋 3 次、+4 KM、3 秒 ×2.2、冷卻 3 秒；AI 恢復答題（7–10 秒、+1.5 KM、0.95→0.65、15% 唔答）。渲染：Toon→MeshStandardMaterial、PMREM 程序化環境光、PCFSoft 陰影、程序化 PBR 貼圖、馬匹膠囊化、CSS 色彩分級／vignette、自適應 DPR。HUD 恢復 POS／差距／COMBO／TUSK／黃金充能；題目浮層沿用 `.panel`。Fallback：無 WebGL／舊 Safari／import map 不支援／3D 啟動失敗 → 自動 2D（`?race3d=0`、`localStorage pba_race3d=0`、`theme.race3d=false`）。聯機仍為 2D，不改 SQL／排行榜欄位。`style.css?v=72`、`app.js?v=71`、`theme.js?v=23`、`pbr-3d.js?v=1`。 |
 
 ### 18. Teacher Admin 教師後台 (v6.3)
 
@@ -746,6 +747,52 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 4. 過期清理只係機會式：有 RPC 先會跑 `sweep_limited()`。冇排程，所以唔可以話保證 24 小時清除。清到的時候會連提交同房內結果一併刪，短過「約 30 日」建議。
 5. 沒有 Edge Function。題目一致性靠各就緒客戶端上傳全文，而不是伺服器自己讀 Google Sheet。
 6. “Allow public access” 同私人頻道授權是兩件事，不要混在一起。Settings 頁說開關開著時**公開**頻道不做 policy check；關掉時每個 join 都查 RLS，而且沒有 `private: true` 的客戶端會收到 `PrivateOnly`。Concepts 頁寫同一 topic 的私人頻道同公開頻道是兩條頻道，訊息不會互通。Realtime 伺服器原始碼同這兩句一致：`maybe_assign_policies` 只在 `private?: true` 時查 RLS，跟 `tenant.private_only` 無關；`only_private?` 只在開關關掉而且 join 不是 private 時拒絕。公開同私人的 PubSub topic 分別是 `tenant:topic` 同 `tenant-private:topic`。資料庫 `realtime.send(..., private => true)` 只送到私人那條。所以 PBR 的會員檢查在開關維持開著時仍然會跑。不需要、也不應該為了這個功能去關專案級開關。Hosted websocket 仍未在正式專案上試過；本機 fixture 測的是同一條 policy 表達式。
+
+### 20. Ball Run 3D（v7.0，單人）
+
+**狀態：** 單人 Ball Run 由 2D 車道改為 Three.js r170 第三人稱 3D；聯機模式（§19）仍然係 2D，`js/pbr-online.js` 冇改。
+
+**檔案**
+| 檔案 | 角色 |
+|---|---|
+| `js/pbr-3d.js` | 場景、相機、PMREM 環境光、粒子、輸入、與 `app.js` 的 snapshot 橋接 |
+| `js/race3d/track.js` | 程序化世界：泥路、台地、仙人掌、石、旗幟；albedo/normal 貼圖 |
+| `js/race3d/horse.js` | 8 匹原創西部造型（幾何組裝，v7.0 改膠囊／球體） |
+| `js/race3d/drive.js` | 慣性、轉向、進度、步態 |
+| `js/race3d/course.js` | 路線長度、賽段表 |
+| `js/race3d/frame.js` | 鏡頭跟拍 |
+| `js/race3d/particles.js` | 塵土 InstancedMesh |
+| `js/race3d/shade.js` | `MeshStandardMaterial` 快取（舊名 `toonMat` 保留） |
+| `js/vendor/three.module.js` | Three.js r170，本地載入，經 `index.html` import map 解析 |
+
+**載入：** `index.html` 尾部 `<script type="importmap">{"three":"./js/vendor/three.module.js?v=1"}</script>` + `<script type="module" src="js/pbr-3d.js?v=1">`。CSP 用現有 `script-src 'self' 'unsafe-inline'`（inline import map），**不可**改回 CDN。
+
+**開關與 fallback：**
+1. `theme.race3d`（`js/theme.js`，預設 `true`）
+2. `?race3d=0`
+3. `localStorage.pba_race3d = '0'`
+4. 自動：`HTMLScriptElement.supports('importmap')` 為 false、冇 WebGL、或 `PBR3D.start()` 回 `false` → `setRace3dMode(false)` 切回 2D 車道（數值相同）
+
+`body.race3d-on` / `body.race3d-off` 控制版面；2D 車道 DOM（`#race-track`）一直保留，3D 模式下由 CSS 隱藏。
+
+**玩法（Hybrid）：** 見 `GAME_DESIGN.txt` §11。常數集中在 `js/app.js` 的 `RUN_*`；題目閘由 `maybeOpenGate()` / `openGateQuestion()` 驅動（10/20/30/40/50 KM）。
+
+**渲染管線：** ACES Filmic、PMREM `scene.environment`（0.85）、PCFSoft 陰影（桌面 2048／觸控 1024）、`MeshStandardMaterial`、程序化 albedo+normal 貼圖、CSS 金／紫 grading + vignette（`body.race3d-on .race-stage3d::after`）、自適應 DPR（1.25 → 0.72，frame-time EMA）。
+
+**HUD：** 沿用平台元素 `#race-timer`、`#race-rank-badge`、`#race-gap`、`#run-combo`、`#tusk-act`、`#btn-golden-spin`、`#golden-spin-left`；3D 模式下 `.race-topbar` 絕對定位，題目浮層係 `#race-console.open` + `.race-qwrap`。名次變化經 `#race-status`（`aria-live="polite"`）讀出。
+
+**效能預算：** draw calls < 90、triangles < 150k、iPad 9 直向 ≥30fps、桌面 ≥55fps。`PBR3D.debug()` 回傳 frames／camera／horse 位置，`PBR3D.renderOnce()` 供本機 smoke test 用。
+
+**測試：**
+- `node --check js/app.js`、`node --check js/theme.js`
+- `for f in js/pbr-3d.js js/race3d/*.js; do node --input-type=module --check < "$f"; done`
+- 本機：`python3 -m http.server 8811`，登入 gate 可用 `SupabaseAuth.user` + `isConfigured=false` 繞過（只限本機測試）
+- 手動：正常一場（5 閘）、黃金回旋 3 次、答錯減速、`?race3d=0` 2D fallback、完成結算
+- 裝置：iPhone SE 375×667、iPad 768×1024、iPad 橫向、桌面
+
+**已知限制：** 聯機仍 2D；未有尾流／拾取／鬼影（M3/M4）；Safari < 16.4 冇 import map → 自動 2D；3D 世界係原創西部美術，不含 JoJo 專有名詞。
+
+---
 
 ### Appendix — migration_v3.sql (recorded here because `supabase/` never enters git)
 

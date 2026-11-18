@@ -62,6 +62,33 @@ const notesData = (T.notes && T.notes.data) || {};
 const notesChapters = (T.notes && T.notes.chapters) || [];
 const SCIENTIST_HISTORY = T.history || {};
 
+/* ── v7.0 solo Ball Run 3D switch ──
+   Default on. Force the 2D fallback with ?race3d=0 or localStorage pba_race3d=0
+   (or theme.race3d = false). Import maps need Safari 16.4+/modern Chrome. */
+const RACE3D_ENABLED = (function(){
+  try {
+    if (new URLSearchParams(location.search).get('race3d') === '0') return false;
+    if (localStorage.getItem('pba_race3d') === '0') return false;
+  } catch (e) {}
+  return T.race3d !== false;
+})();
+let race3dMode = false;
+function supportsImportMap(){
+  try { return !!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap')); }
+  catch (e) { return false; }
+}
+function hasWebGL(){
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+  } catch (e) { return false; }
+}
+function setRace3dMode(on){
+  race3dMode = !!on;
+  document.body.classList.toggle('race3d-on', race3dMode);
+  document.body.classList.toggle('race3d-off', !race3dMode);
+}
+
 /* ============================== ICONS ============================== */
 const I = {
   musicOn : '<span class="icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>',
@@ -1058,6 +1085,7 @@ let currentScreen = 'title';
 let lbRefreshTimer = null;
 function showScreen(name){
   var leavingPbr = (currentScreen === 'pbr' || currentScreen === 'pbr-race') && name !== 'pbr' && name !== 'pbr-race';
+  var leavingRace = currentScreen === 'race' && name !== 'race';
   /* Online room guard: Home / tabs / Esc / H must not silently drop the server seat. */
   if (leavingPbr && window.PBROnline && PBROnline.onLeaveScreen && PBROnline.onLeaveScreen(name) === false) return;
   if (name !== 'title' && window.SupabaseAuth && SupabaseAuth.isConfigured && !SupabaseAuth.user){
@@ -1066,6 +1094,10 @@ function showScreen(name){
   }
   if (currentScreen === 'pbr-race' && name !== 'pbr-race') restoreNormalBGM();
   currentScreen = name;
+  if (leavingRace){
+    if (race3dWait){ clearInterval(race3dWait); race3dWait = 0; }
+    if (window.PBR3D && PBR3D.sleep) PBR3D.sleep();
+  }
   SCREENS.forEach(n => $('#screen-'+n).classList.toggle('active', n === name));
   $('#home-btn').style.display = (name === 'title' || name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'inline-flex';
   const topRight = $('.top-right-btns');
@@ -1874,11 +1906,16 @@ function dmgNumber(x, y, text, player, dur){
   $('#fx-layer').appendChild(el);
   setTimeout(() => el.remove(), Math.max(2500, dur || 0));
 }
+function raceFxRect(){
+  const el = $('#race-stage3d');
+  if (!el) return { left: 0, top: 72, width: window.innerWidth, height: 220, right: window.innerWidth, bottom: 292 };
+  return el.getBoundingClientRect();
+}
 function runAttackFX(km){
   /* 答對 GIF 按音效對應(與冒險模式相同):連打 2 → yes yes,連打 3+ → ora ora */
   const hitGif = RUN_STATE.combo >= 3 ? SFX_GIF.hit3 : (RUN_STATE.combo === 2 ? SFX_GIF.hit2 : null);
-  /* 特效放喺上面賽道,唔遮題目、選項同答案 */
-  const track = $('#race-track').getBoundingClientRect();
+  /* 特效放喺 3D 賽道上,唔遮題目、選項同答案 */
+  const track = raceFxRect();
   if (hitGif) gifFX(hitGif, window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right'), track);
   if (!reducedMotion){
     const rect = track;
@@ -1904,7 +1941,7 @@ function runHurtFX(prevCombo){
   document.body.classList.remove('shake'); void document.body.offsetWidth;
   document.body.classList.add('shake');
   /* 答錯 GIF 按音效對應(與冒險模式相同):連錯 2+ → no no,否則 muda muda */
-  const track = $('#race-track').getBoundingClientRect();
+  const track = raceFxRect();
   gifFX(RUN_STATE.wrong >= 2 ? SFX_GIF.fail2 : SFX_GIF.fail1, window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right'), track);
   const rect = track;
   if (!reducedMotion){
@@ -2111,27 +2148,34 @@ function bindBattleButtons(){
 /* ============================== STEEL BALL RUN (RACE MODE) ============================== */
 /* ============================== STEEL BALL RUN (v2) ============================== */
 /* 九條路線 = 5 基本領域 + 4 進階領域(E1–E4),每條統一 60 KM 決勝(v6.17 實時競速)。
-   答對推進距離,答錯連打歸零 + 踉蹌,黃金回旋額外 +4 KM。 */
+   答對黃金回旋獲短暫速度爆發,答錯連打歸零 + 踉蹌,不直接加距離。 */
 const RUN_DIST_GOAL = 60;            /* 終點 KM(預設) */
 const RUN_DIST_GOAL_BY_ROUTE = [60, 60, 60, 60, 60, 60, 60, 60, 60]; /* 9 條路線統一 60 KM(v6.17) */
-const RUN_DIST_CORRECT = 2;          /* 答對基礎 KM */
-const RUN_DIST_COMBO_BONUS = 1;      /* 每一連打額外 KM:(combo-1)*1 */
-const RUN_DIST_COMBO_BONUS_CAP = 4;  /* 連打加成上限 KM */
-const RUN_DIST_SPEED_BONUS = 1;      /* 快答額外 KM(v6.16) */
-const RUN_SPEED_BONUS_TIME = 6;      /* 快答界線(秒,v6.16) */
-const RUN_DIST_GOLDEN_BONUS = 4;     /* 黃金回旋下題答對額外 KM */
+const RUN_RACE_TIME = 120;           /* 賽事 2 分鐘上限(秒) */
+/* v7.0 Hybrid:自動基礎速度只夠 36 KM,其餘靠答題同黃金回旋。 */
+const RUN_PLAYER_BASE_SPEED = 0.30;  /* km/s → 120 秒 36 KM */
+const RUN_DIST_CORRECT = 1;          /* 每題答對即時 KM */
+const RUN_COMBO_KM = 0.3;            /* 每級連打額外 KM */
+const RUN_COMBO_KM_CAP = 1.5;        /* 連打加成上限 KM */
+const RUN_BURST_MULT = 2.0;          /* 普通答對爆發倍率 */
+const RUN_BURST_DURATION = 2;        /* 普通答對爆發秒數 */
+const RUN_GOLDEN_BURST_MULT = 2.2;   /* 黃金回旋爆發倍率 */
+const RUN_GOLDEN_BURST_DURATION = 3; /* 黃金回旋爆發秒數 */
 const RUN_GOLDEN_CHARGES = 3;        /* 每場黃金回旋次數 */
-const RUN_STUMBLE_MS = 2000;         /* 答錯踉蹌:鎖答(ms,v6.16) */
-const RUN_AI_SKIP = .18;             /* AI 每輪 18% 機率不答題(v6.16) */
-const RUN_RACE_TIME = 120;           /* 賽事 2 分鐘上限(秒,v6.16) */
-const RUN_PLAYER_DRIFT = 0.05;       /* 玩家自動飄移 km/s(v6.16:幾乎靠答題推進) */
-const RUN_AI_SPEED_START = 0.18;     /* 最快 AI 基礎速 km/s(v6.16 經模擬調校) */
-const RUN_AI_SPEED_STEP = 0.03;      /* 每位 AI 依次遞減 */
-const RUN_WOBBLE_AMP = 0.15;         /* 不勻速:速度 ±15% 正弦波動 */
+const RUN_GOLDEN_COOLDOWN = 3;       /* 黃金回旋冷卻秒數 */
+const RUN_GOLDEN_RETRY_MS = 500;     /* 答錯後短暫防連按(ms) */
+const RUN_STUMBLE_MS = 1200;         /* 答錯踉蹌(ms) */
+const RUN_STUMBLE_MULT = 0.5;        /* 踉蹌期間速度倍率 */
+const RUN_WOBBLE_AMP = 0.06;         /* 自動奔跑的輕微擺動 */
 const RUN_TICK_MS = 250;             /* 賽事 tick 間隔 */
-const RUN_AI_ANSWER_MIN = 6000;      /* AI 答題間隔下限 ms(v6.16) */
-const RUN_AI_ANSWER_MAX = 9000;      /* AI 答題間隔上限 ms(v6.16) */
-const RUN_AI_SPRINT = 3;             /* AI 答對固定衝刺 KM */
+const RUN_AI_SPEED_SPREAD = 0.08;    /* AI 速度圍繞 base 的浮動 ±8% */
+const RUN_AI_ANSWER_MIN = 7000;      /* AI 答題間隔下限 ms */
+const RUN_AI_ANSWER_MAX = 10000;     /* AI 答題間隔上限 ms */
+const RUN_AI_KM = 1.5;               /* AI 答對推進 KM */
+const RUN_AI_SKIP = 0.15;            /* AI 唔答題機率 */
+/* v7.0:每 10 KM 一道題目閘,一場 5 道(10/20/30/40/50 KM)。 */
+const RUN_GATE_EVERY = 10;
+const RUN_GATE_COUNT = 5;
 
 /* 路線 = ZONES 全部 9 個領域(1–5 + E1–E4),對手 = 該領域科學家(scientists.zone) */
 const RUN_ROUTES = ZONES.filter(z => ['1','2','3','4','5','E1','E2','E3','E4'].indexOf(z.id) >= 0).map(z => {
@@ -2174,28 +2218,104 @@ function buildRoutePool(route){
 
 const RUN_STATE = {
   over:false, route:null, routeIdx:-1, goal:RUN_DIST_GOAL, questions:[], qIdx:0, answered:false, busy:false,
+  questionOpen:false, burstUntil:0, burstMult:RUN_BURST_MULT, goldenReadyAt:0, retryUntil:0, goldenUses:0, goldenLeft:RUN_GOLDEN_CHARGES,
   combo:0, maxCombo:0, correct:0, wrong:0, results:[], answeredCount:0,
-  dist:0, rank:1, racers:[], goldenLeft:RUN_GOLDEN_CHARGES, goldenActive:false,
+  dist:0, rank:1, racers:[], goldenActive:false,
   startTime:0, timeLeft:RUN_RACE_TIME, tickTimer:null, qStart:0, stumbleUntil:0, prevRank:1,
+  gateIndex:0, gatePending:false, gateTotal:0,
 };
+let race3dWait = 0;
+
+/* 3 秒冷卻在爆發結束後才起算,爆發期間回報 0(爆發中由 goldenBursting 表示)。 */
+function goldenCdSeconds(now){
+  if (now < RUN_STATE.burstUntil) return 0;
+  return Math.max(0, (RUN_STATE.goldenReadyAt - now) / 1000);
+}
+
+function raceSnapshot(){
+  const now = Date.now();
+  const bursting = now < RUN_STATE.burstUntil;
+  return {
+    goal: RUN_STATE.goal,
+    dist: RUN_STATE.dist,
+    combo: RUN_STATE.combo,
+    over: !!RUN_STATE.over,
+    goldenActive: !!RUN_STATE.goldenActive,
+    goldenBursting: bursting,
+    goldenReady: !RUN_STATE.over && !RUN_STATE.questionOpen && !RUN_STATE.busy &&
+      !bursting && now >= RUN_STATE.goldenReadyAt && now >= RUN_STATE.retryUntil,
+    goldenCdLeft: goldenCdSeconds(now),
+    stumble: now < RUN_STATE.stumbleUntil,
+    racers: RUN_STATE.racers.map(r => r.dist),
+  };
+}
+function pushRace3D(){
+  if (currentScreen === 'race' && window.PBR3D && PBR3D.sync) PBR3D.sync(raceSnapshot());
+}
+function stopRace3dWait(){
+  if (race3dWait){ clearInterval(race3dWait); race3dWait = 0; }
+}
+function kickRace3D(){
+  stopRace3dWait();
+  const go = () => {
+    if (currentScreen !== 'race'){ stopRace3dWait(); return true; }
+    if (window.PBR3D && PBR3D.start){
+      const ok = PBR3D.start(raceSnapshot());
+      stopRace3dWait();
+      if (ok === false){
+        /* WebGL failed at build time: drop to the 2D lane view immediately. */
+        setRace3dMode(false);
+        race3dMode = false;
+        renderRace();
+        showError('3D 賽道未能啟動，已切回 2D 賽道。');
+      }
+      return true;
+    }
+    return false;
+  };
+  if (go()) return;
+  let n = 0;
+  race3dWait = setInterval(() => {
+    n++;
+    if (go()) return;
+    if (n >= 50){
+      stopRace3dWait();
+      /* Import map / module failed: drop to the 2D lane view mid-race. */
+      setRace3dMode(false);
+      race3dMode = false;
+      renderRace();
+      showError('3D 賽道載入失敗，已切回 2D 賽道。');
+    }
+  }, 100);
+}
 
 function initRace(routeIdx){
   const route = RUN_ROUTES[routeIdx];
   if (!route) return;
+  /* v7.0: pick 3D or the 2D fallback before the screen is shown. */
+  const use3d = RACE3D_ENABLED && supportsImportMap() && hasWebGL();
+  setRace3dMode(use3d);
   RUN_STATE.over = false; RUN_STATE.route = route; RUN_STATE.routeIdx = routeIdx; RUN_STATE.qIdx = 0; RUN_STATE.answered = false; RUN_STATE.busy = false;
   RUN_STATE.goal = RUN_DIST_GOAL_BY_ROUTE[routeIdx] || RUN_DIST_GOAL;
   RUN_STATE.combo = 0; RUN_STATE.maxCombo = 0; RUN_STATE.correct = 0; RUN_STATE.wrong = 0;
   RUN_STATE.results = []; RUN_STATE.answeredCount = 0; RUN_STATE.dist = 0; RUN_STATE.rank = 1;
-  RUN_STATE.prevRank = 1; RUN_STATE.stumbleUntil = 0; RUN_STATE.qStart = 0;   /* v6.17:重設,免殘留誤觸 */
-  RUN_STATE.goldenLeft = RUN_GOLDEN_CHARGES; RUN_STATE.goldenActive = false;
+  RUN_STATE.prevRank = 1; RUN_STATE.stumbleUntil = 0; RUN_STATE.qStart = 0;
+  RUN_STATE.goldenActive = false; RUN_STATE.goldenUses = 0; RUN_STATE.goldenLeft = RUN_GOLDEN_CHARGES;
+  RUN_STATE.questionOpen = false; RUN_STATE.burstUntil = 0; RUN_STATE.burstMult = RUN_BURST_MULT;
+  RUN_STATE.goldenReadyAt = 0; RUN_STATE.retryUntil = 0;
+  RUN_STATE.gateIndex = 0; RUN_STATE.gatePending = false;
+  RUN_STATE.gateTotal = Math.min(RUN_GATE_COUNT, Math.floor((RUN_STATE.goal - 1) / RUN_GATE_EVERY));
   RUN_STATE.questions = buildRoutePool(route);
   RUN_STATE.racers = route.sids.map((sid, i) => {
     const s = scientists.find(x => x.id === sid) || {};
-    const acc = Math.max(.62, .96 - i * .07);   /* v6.16:AI 更準(第一位最快,依序遞減) */
+    const spread = (Math.random() - 0.5) * 2 * RUN_AI_SPEED_SPREAD; /* ±8% 浮動 */
     return {
       id: sid, name: s.englishName || sid, zh: s.chineseName || '',
-      img: s.file || '', acc: acc, skip: RUN_AI_SKIP, hue: (i * 73) % 360, dist: 0, combo: 0,
-      speed: Math.max(.10, RUN_AI_SPEED_START - i * RUN_AI_SPEED_STEP),
+      img: s.file || '', hue: (i * 73) % 360, dist: 0, combo: 0,
+      acc: Math.max(.62, .95 - i * .07),
+      skip: RUN_AI_SKIP,
+      sprint: RUN_AI_KM,
+      speed: RUN_PLAYER_BASE_SPEED * (1 + spread),
       wobblePeriod: 35 + Math.random() * 20,
       wobblePhase: Math.random() * Math.PI * 2,
       nextAnswerAt: Date.now() + RUN_AI_ANSWER_MIN + Math.random() * (RUN_AI_ANSWER_MAX - RUN_AI_ANSWER_MIN),
@@ -2208,10 +2328,15 @@ function initRace(routeIdx){
   RUN_STATE.startTime = Date.now();
   RUN_STATE.timeLeft = RUN_RACE_TIME;
   $('#overlay-run-result').style.display = 'none';
+  const failNode = $('#race-webgl-fail');
+  if (failNode) failNode.hidden = true;
+  const consoleEl = $('#race-console');
+  if (consoleEl) consoleEl.classList.remove('open', 'stumbling');
   save.runState = null;
   persist();
   renderRace();
   showScreen('race');
+  if (race3dMode) kickRace3D();
   playSfx('ball_run_start', .42);   /* v6.17:入場 = ball run_dojyaaa */
   playBallRunBGM();
   startRaceTick();
@@ -2219,15 +2344,15 @@ function initRace(routeIdx){
 
 function renderRace(){
   const z = RUN_STATE.route || { en: 'ROUTE', zh: '' };
-  $('#race-stage').innerHTML = 'ROUTE ' + (z.en || '').toUpperCase() + ' · ' + RUN_STATE.goal + ' KM' +
-    '<span class="stage-zh">' + esc(z.zh || '') + ' · 遠路才是最近的秘徑</span>';
-  const timerEl = $('#race-timer');
-  if (timerEl){ timerEl.textContent = fmtRaceClock(RUN_STATE.timeLeft); timerEl.classList.remove('danger'); }
-  renderRaceTrack();
+  const stageEl = $('#race-stage');
+  if (stageEl){
+    stageEl.innerHTML = 'ROUTE ' + (z.en || '').toUpperCase() + ' · ' + RUN_STATE.goal + ' KM' +
+      '<span class="stage-zh">' + esc(z.zh || '') + ' · 遠路才是最近的秘徑</span>';
+  }
+  updateRaceCorner();
   renderRunCombo();
   renderGoldenBtn();
-  renderRunProgress();
-  renderRunQuestion();
+  renderRaceTrack();
 }
 
 function runFaceHTML(l){
@@ -2238,66 +2363,94 @@ function runFaceHTML(l){
 }
 
 function renderRaceTrack(){
+  const badge = $('#race-rank-badge');
+  if (badge) badge.classList.toggle('r1', RUN_STATE.rank === 1);
+  const rankEl = $('#race-rank');
+  if (rankEl) rankEl.textContent = RUN_STATE.rank;
+  if (race3dMode){ pushRace3D(); return; }
   const all = [
-    { id:'you', name:'YOU', zh:'賽手', img:'', dist:RUN_STATE.dist, combo:RUN_STATE.combo, you:true, hue:0 },
-  ].concat(RUN_STATE.racers.map(r => ({ id:r.id, name:r.name, zh:r.zh, img:r.img, dist:r.dist, combo:r.combo, you:false, hue:r.hue })));
-  $('#race-track').innerHTML = all.map(l => {
-    const pct = clamp(l.dist / RUN_STATE.goal * 100, 0, 100).toFixed(1);
+    { id:'you', name:'YOU', zh:'賽手', img:'', dist:RUN_STATE.dist, you:true },
+  ].concat(RUN_STATE.racers.map(r => ({ id:r.id, name:r.name, zh:r.zh, img:r.img, dist:r.dist, you:false })));
+  const track = $('#race-track');
+  if (!track) return;
+  track.innerHTML = all.map(l => {
+    const pct = Math.max(0, Math.min(100, l.dist / RUN_STATE.goal * 100)).toFixed(1);
     return '<div class="lane' + (l.you ? ' lane-you' : '') + '">' +
       '<div class="lane-info">' +
         '<div class="lane-name">' + esc(l.name) + '</div>' +
-        '<div class="lane-sub">' + (l.you ? 'COMBO ' + l.combo : esc(l.zh) + ' · C' + l.combo) + '</div>' +
+        '<div class="lane-sub">' + (l.you ? 'COMBO ' + RUN_STATE.combo : esc(l.zh || '')) + '</div>' +
       '</div>' +
-      '<div class="lane-rail">' +
-        '<div class="rail-line"></div>' +
-        '<div class="finish-flag"></div>' +
-        '<div class="lane-runner" style="left:' + pct + '%">' + runFaceHTML(l) + '</div>' +
-      '</div>' +
+      '<div class="lane-rail"><div class="rail-line"></div><div class="finish-flag"></div>' +
+        '<div class="lane-runner" style="left:' + pct + '%">' + runFaceHTML(l) + '</div></div>' +
       '<div class="lane-dist">' + Math.round(l.dist) + ' KM</div>' +
     '</div>';
   }).join('');
-  const badge = $('#race-rank-badge');
-  badge.classList.toggle('r1', RUN_STATE.rank === 1);
-  $('#race-rank').textContent = RUN_STATE.rank;
 }
 
 function renderRunCombo(){
   const c = $('#run-combo');
-  c.classList.toggle('on', RUN_STATE.combo >= 2);
+  if (c) c.classList.toggle('on', RUN_STATE.combo >= 2);
   const golden = RUN_STATE.combo >= 7 || RUN_STATE.goldenActive;
-  c.classList.toggle('golden', golden);
+  if (c) c.classList.toggle('golden', golden);
   $('#race-arena').classList.toggle('golden', golden);
-  $('#run-combo-num').textContent = RUN_STATE.combo;
+  const num = $('#run-combo-num');
+  if (num) num.textContent = RUN_STATE.combo;
   const tusk = $('#tusk-act');
-  const act = RUN_STATE.combo >= 8 ? 'b-4' : RUN_STATE.combo >= 6 ? 'b-3' : RUN_STATE.combo >= 4 ? 'b-2' : '';
-  tusk.className = 'tusk-act ' + act;
-  tusk.textContent = 'TUSK ACT' + (RUN_STATE.combo >= 8 ? '4' : RUN_STATE.combo >= 6 ? '3' : RUN_STATE.combo >= 4 ? '2' : '1');
+  if (tusk){
+    const act = RUN_STATE.combo >= 8 ? 'b-4' : RUN_STATE.combo >= 6 ? 'b-3' : RUN_STATE.combo >= 4 ? 'b-2' : '';
+    tusk.className = 'tusk-act ' + act;
+    tusk.textContent = 'TUSK ACT' + (RUN_STATE.combo >= 8 ? '4' : RUN_STATE.combo >= 6 ? '3' : RUN_STATE.combo >= 4 ? '2' : '1');
+  }
 }
 
 function renderGoldenBtn(){
+  const burst = $('#race-btn-burst');
   const b = $('#btn-golden-spin');
-  if (!b) return;
-  const usable = RUN_STATE.goldenLeft > 0 && !RUN_STATE.answered && !RUN_STATE.over && !RUN_STATE.busy && !RUN_STATE.goldenActive;
-  b.disabled = !usable;
-  b.classList.toggle('active', RUN_STATE.goldenActive);
+  const now = Date.now();
+  const bursting = now < RUN_STATE.burstUntil;
+  const cdLeft = goldenCdSeconds(now);
+  const usable = !RUN_STATE.over && !RUN_STATE.questionOpen && !RUN_STATE.busy &&
+    !bursting && now >= RUN_STATE.goldenReadyAt && now >= RUN_STATE.retryUntil &&
+    RUN_STATE.goldenLeft > 0;
   const left = $('#golden-spin-left');
-  if (left) left.textContent = RUN_STATE.goldenLeft;
+  if (left) left.textContent = RUN_STATE.goldenLeft;  if (burst){
+    burst.disabled = !usable;
+    burst.classList.toggle('active', RUN_STATE.goldenActive);
+    const label = bursting ? '爆發中' : (cdLeft > 0 ? 'CD ' + Math.ceil(cdLeft) : '黃金回旋 ×' + RUN_STATE.goldenLeft);
+    if (burst.textContent !== label) burst.textContent = label;
+  }
+  if (b){
+    b.disabled = !usable;
+    b.classList.toggle('active', RUN_STATE.goldenActive);
+    const title = bursting ? '爆發中' : (cdLeft > 0 ? 'CD ' + Math.ceil(cdLeft) : '黃金回旋');
+    if (b.title !== title) b.title = title;
+  }
+  if (race3dMode) pushRace3D();
 }
 function useGoldenSpin(){
-  if (RUN_STATE.goldenLeft <= 0 || RUN_STATE.answered || RUN_STATE.over || RUN_STATE.busy || RUN_STATE.goldenActive) return;
+  const now = Date.now();
+  if (RUN_STATE.over || RUN_STATE.questionOpen || RUN_STATE.busy || now < RUN_STATE.burstUntil ||
+      now < RUN_STATE.goldenReadyAt || now < RUN_STATE.retryUntil) return;
+  if (RUN_STATE.goldenLeft <= 0) return;
   RUN_STATE.goldenLeft--;
   RUN_STATE.goldenActive = true;
-  unlockAchv('run_spin');
+  RUN_STATE.questionOpen = true;
+  RUN_STATE.qStart = now;
   const v = $('#run-verdict');
-  v.textContent = 'GOLDEN SPIN — 黃金回旋!! 下題答對 +' + RUN_DIST_GOLDEN_BONUS + ' KM';
-  v.className = 'quiz-verdict good';
-  goldenFX(); playSfx('golden_spin', .45);
+  if (v){ v.textContent = 'GOLDEN SPIN — 答對可獲 +4 KM 同速度爆發'; v.className = 'quiz-verdict good'; }
   renderGoldenBtn();
   renderRunCombo();
+  renderRunQuestion();
 }
 
-function renderRunProgress(){
-  $('#run-qnum').textContent = Math.round(RUN_STATE.dist) + ' / ' + RUN_STATE.goal + ' KM';
+function updateRaceCorner(){
+  const timeEl = $('#race-timer');
+  if (timeEl){
+    timeEl.textContent = fmtRaceClock(RUN_STATE.timeLeft);
+    timeEl.classList.toggle('danger', RUN_STATE.timeLeft <= 30);
+  }
+  const kmEl = $('#run-qnum');
+  if (kmEl) kmEl.textContent = Math.round(RUN_STATE.dist) + ' / ' + RUN_STATE.goal + ' KM';
 }
 
 function renderRunQuestion(){
@@ -2330,36 +2483,30 @@ function renderRunQuestion(){
     renderMathInElement($('#run-question'), rOpts);
     renderMathInElement($('#run-options'), rOpts);
   }
-  renderGoldenBtn();
+  const consoleEl = $('#race-console');
+  if (consoleEl) consoleEl.classList.add('open');
+  const wrap = document.querySelector('#race-console .race-qwrap');
+  if (wrap && race3dMode){
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-label', '物理題目');
+  }
+  const firstOpt = $('#run-options .quiz-option');
+  if (firstOpt && race3dMode) firstOpt.focus({ preventScroll: true });
   $$('#run-options .quiz-option').forEach(btn => {
     btn.onclick = () => runAnswer(+btn.dataset.i);
     btn.onmouseenter = () => playSound('hover');
   });
-  /* v6.16:答錯踉蹌 — 剩餘時間內鎖答,顯示 STUMBLE;踉蹌完結後才開始快答計時 */
-  const remain = RUN_STATE.stumbleUntil - Date.now();
-  const consoleEl = $('#race-console');
-  if (remain > 0){
-    if (consoleEl) consoleEl.classList.add('stumbling');
-    $$('#run-options .quiz-option').forEach(b => b.disabled = true);
-    setTimeout(() => {
-      if (RUN_STATE.over) return;
-      $$('#run-options .quiz-option').forEach(b => b.disabled = false);
-      if (consoleEl) consoleEl.classList.remove('stumbling');
-      RUN_STATE.qStart = Date.now();
-    }, remain);
-  } else {
-    if (consoleEl) consoleEl.classList.remove('stumbling');
-    RUN_STATE.qStart = Date.now();
-  }
 }
 
 function runAnswer(i){
-  if (RUN_STATE.answered || RUN_STATE.over || RUN_STATE.busy || Date.now() < RUN_STATE.stumbleUntil) return;
+  if (!RUN_STATE.questionOpen || RUN_STATE.answered || RUN_STATE.over || RUN_STATE.busy) return;
   RUN_STATE.answered = true;
   const q = RUN_STATE.questions[RUN_STATE.qIdx];
   const correct = i === q.answer;
   const wasGolden = RUN_STATE.goldenActive;
   RUN_STATE.goldenActive = false;
+  RUN_STATE.questionOpen = false;
   const opts = $$('#run-options .quiz-option');
   opts.forEach(b => b.disabled = true);
   const v = $('#run-verdict');
@@ -2369,24 +2516,28 @@ function runAnswer(i){
     opts[i].classList.add('correct');
     RUN_STATE.combo++; RUN_STATE.maxCombo = Math.max(RUN_STATE.maxCombo, RUN_STATE.combo);
     RUN_STATE.correct++;
-    const comboBonus = Math.min((RUN_STATE.combo - 1) * RUN_DIST_COMBO_BONUS, RUN_DIST_COMBO_BONUS_CAP);
-    let km = RUN_DIST_CORRECT + comboBonus;
-    const elapsed = (Date.now() - RUN_STATE.qStart) / 1000;
-    const fast = elapsed <= RUN_SPEED_BONUS_TIME;
-    if (fast) km += RUN_DIST_SPEED_BONUS;
-    if (wasGolden) km += RUN_DIST_GOLDEN_BONUS;
-    RUN_STATE.dist += km;
     RUN_STATE.results.push(true);
-    v.textContent = (wasGolden ? 'GOLDEN SPIN +' + RUN_DIST_GOLDEN_BONUS + ' KM! ' : '') +
-      '+' + km + ' KM' + (fast ? ' ⚡快答' : '') + ' — COMBO ×' + RUN_STATE.combo + (km >= 18 ? ' オラオラオラ!!' : ' オラ!');
+    /* v7.0 Hybrid:即時 KM + 連打加成 + 短暫爆發;黃金回旋再 +4 KM。 */
+    const comboKm = Math.min(RUN_COMBO_KM_CAP, Math.max(0, RUN_STATE.combo - 1) * RUN_COMBO_KM);
+    const gain = RUN_DIST_CORRECT + comboKm + (wasGolden ? 4 : 0);
+    RUN_STATE.dist = Math.min(RUN_STATE.goal, RUN_STATE.dist + gain);
+    RUN_STATE.burstMult = wasGolden ? RUN_GOLDEN_BURST_MULT : RUN_BURST_MULT;
+    RUN_STATE.burstUntil = Date.now() + (wasGolden ? RUN_GOLDEN_BURST_DURATION : RUN_BURST_DURATION) * 1000;
+    if (wasGolden){
+      RUN_STATE.goldenReadyAt = RUN_STATE.burstUntil + RUN_GOLDEN_COOLDOWN * 1000;
+      RUN_STATE.goldenUses++;
+      if (RUN_STATE.goldenUses === 1) unlockAchv('run_spin');
+      v.textContent = 'GOLDEN SPIN — 黃金回旋!! +4 KM 速度爆發!';
+      goldenFX(); playSfx('golden_spin', .45);
+    } else {
+      v.textContent = '答對 +' + gain.toFixed(1) + ' KM — ' + (RUN_STATE.combo > 1 ? 'COMBO ×' + RUN_STATE.combo : '加速!');
+      playSfx('hit' + ((RUN_STATE.combo - 1) % 3 + 1), .4);
+    }
     v.className = 'quiz-verdict good';
-    flashScreen(wasGolden ? '#FFD700' : (km >= 15 ? '#FFD700' : '#2ECC66'));
-    runAttackFX(km);
+    flashScreen('#FFD700');
     const hitIdx = ((RUN_STATE.combo - 1) % 3) + 1;
     lastSfxKey = 'hit' + hitIdx;
-    playSfx(lastSfxKey, .38 + hitIdx * .05);
     if (RUN_STATE.combo >= 7 && prevCombo < 7){
-      v.textContent = 'GOLDEN SPIN — 黃金回旋・額外速度!!';
       for (let k = 0; k < 6; k++) setTimeout(() => spawnMenace(Math.random()*70+15, Math.random()*50+15, 2.4), k*90);
       playSound('ora');
     }
@@ -2396,10 +2547,9 @@ function runAnswer(i){
     RUN_STATE.results.push(false);
     RUN_STATE.wrong++;
     RUN_STATE.combo = 0;
-    RUN_STATE.stumbleUntil = Date.now() + RUN_STUMBLE_MS;   /* v6.16:踉蹌鎖答 */
-    v.textContent = wasGolden
-      ? 'GOLDEN SPIN 消耗 — 答錯 · 踉蹌 STUMBLE'
-      : '答錯 — COMBO 中斷 · 踉蹌 STUMBLE';
+    RUN_STATE.stumbleUntil = Date.now() + RUN_STUMBLE_MS;
+    RUN_STATE.retryUntil = Date.now() + RUN_GOLDEN_RETRY_MS; /* 只防連按,不進 3 秒冷卻 */
+    v.textContent = wasGolden ? '答錯 — 黃金回旋中斷' : '答錯 — 減速、COMBO 歸零';
     v.className = 'quiz-verdict bad';
     flashScreen('#e74c3c');
     runHurtFX(prevCombo);
@@ -2407,12 +2557,35 @@ function runAnswer(i){
     playSfx(lastSfxKey, .4);
   }
   RUN_STATE.answeredCount++;
+  const consoleEl = $('#race-console');
+  if (consoleEl) consoleEl.classList.remove('open');
   renderRunCombo();
   renderGoldenBtn();
-  renderRunProgress();
+  updateRaceCorner();
   recomputeRank();
-  renderRaceTrack();
+  renderRaceGap();
   setTimeout(() => raceAdvance(), Math.max(correct ? 1100 : 1200, Math.min(sfxMs(lastSfxKey), 2000)));
+}
+
+/* v7.0:每個 10 KM 的題目閘。上一題未完成時排隊,答完即開。 */
+function maybeOpenGate(){
+  if (RUN_STATE.over || RUN_STATE.gateIndex >= RUN_STATE.gateTotal) return;
+  const gateKm = (RUN_STATE.gateIndex + 1) * RUN_GATE_EVERY;
+  if (RUN_STATE.dist < gateKm) return;
+  if (RUN_STATE.questionOpen || RUN_STATE.busy || RUN_STATE.answered){ RUN_STATE.gatePending = true; return; }
+  openGateQuestion(gateKm);
+}
+
+function openGateQuestion(gateKm){
+  RUN_STATE.gateIndex++;
+  RUN_STATE.gatePending = false;
+  RUN_STATE.goldenActive = false;
+  RUN_STATE.questionOpen = true;
+  RUN_STATE.qStart = Date.now();
+  const v = $('#run-verdict');
+  if (v){ v.textContent = gateKm + ' KM CHECKPOINT — 答對加速'; v.className = 'quiz-verdict good'; }
+  renderRunQuestion();
+  playSfx('adventure', .32);
 }
 
 function recomputeRank(){
@@ -2441,11 +2614,16 @@ function raceTick(){
   const now = Date.now();
   const t = (now - RUN_STATE.startTime) / 1000;
   const dt = RUN_TICK_MS / 1000;
-  /* 玩家自動飄移(v6.16:極慢,主要靠答題推進) */
-  RUN_STATE.dist += RUN_PLAYER_DRIFT * (1 + RUN_WOBBLE_AMP * Math.sin(t * (Math.PI * 2 / 47))) * dt;
-  /* AI 自動跑 + 各自獨立答題排程(不再受玩家答題節奏牽制) */
+  /* v7.0 Hybrid:基礎自動奔跑 + 答題爆發 + 踉蹌減速 */
+  const bursting = now < RUN_STATE.burstUntil;
+  const stumbling = now < RUN_STATE.stumbleUntil;
+  const playerSpeed = RUN_PLAYER_BASE_SPEED
+    * (bursting ? (RUN_STATE.burstMult || RUN_BURST_MULT) : 1)
+    * (stumbling ? RUN_STUMBLE_MULT : 1);
+  RUN_STATE.dist += playerSpeed * (1 + RUN_WOBBLE_AMP * Math.sin(t * (Math.PI * 2 / 47))) * dt;
+  /* AI:自動奔跑 + 各自答題衝刺(沿用 2D 節奏) */
   const sprintPhase = RUN_STATE.dist >= RUN_STATE.goal * 0.75
-                   || RUN_STATE.racers.some(r => r.dist >= RUN_STATE.goal * 0.75);
+    || RUN_STATE.racers.some(r => r.dist >= RUN_STATE.goal * 0.75);
   for (const r of RUN_STATE.racers){
     if (r.dist >= RUN_STATE.goal) continue;
     const spd = r.speed * (sprintPhase ? 1.15 : 1);
@@ -2453,33 +2631,32 @@ function raceTick(){
     if (now >= r.nextAnswerAt){
       r.nextAnswerAt = now + RUN_AI_ANSWER_MIN + Math.random() * (RUN_AI_ANSWER_MAX - RUN_AI_ANSWER_MIN);
       if (Math.random() >= r.skip){
-        const effAcc = Math.min(.98, sprintPhase ? r.acc + .05 : r.acc);
-        const ok = Math.random() < effAcc;
+        const acc = Math.min(.98, sprintPhase ? r.acc + .05 : r.acc);
+        const ok = Math.random() < acc;
         r.combo = ok ? r.combo + 1 : 0;
-        if (ok) r.dist += RUN_AI_SPRINT;
+        if (ok) r.dist += r.sprint;
       }
     }
   }
   /* 倒數計時 */
   RUN_STATE.timeLeft = Math.max(0, RUN_RACE_TIME - t);
-  const timerEl = $('#race-timer');
-  if (timerEl){
-    timerEl.textContent = fmtRaceClock(RUN_STATE.timeLeft);
-    timerEl.classList.toggle('danger', RUN_STATE.timeLeft <= 30);
-  }
-  /* 跑道位置 + 排名徽章 */
+  /* 畫面更新 */
   updateRacePositions();
+  renderGoldenBtn(); /* 爆發中 / CD 倒數 / 就緒 每 tick 更新 */
   recomputeRank();
-  const badge = $('#race-rank-badge');
-  badge.classList.toggle('r1', RUN_STATE.rank === 1);
-  $('#race-rank').textContent = RUN_STATE.rank;
-  /* v6.17:被超前 / 超前提示(開賽 1.5s 寬限,避免起跑隨機擺動即誤播)+ 對手差距 */
+  renderRaceGap();
+  updateRaceCorner();
+  maybeOpenGate();
+  const statusEl = $('#race-status');
+  if (statusEl && RUN_STATE.rank !== RUN_STATE.prevRank){
+    statusEl.textContent = '名次 ' + RUN_STATE.rank + ' / ' + (RUN_STATE.racers.length + 1);
+  }
+  /* v6.17:被超前 / 超前提示(開賽 1.5s 寬限) */
   if ((now - RUN_STATE.startTime) > 1500){
     if (RUN_STATE.rank > RUN_STATE.prevRank){ flashScreen('#e74c3c'); playSfx('fail1', .3); }
     else if (RUN_STATE.rank < RUN_STATE.prevRank){ flashScreen('#FFD700'); playSfx('hit1', .3); }
   }
   RUN_STATE.prevRank = RUN_STATE.rank;
-  renderRaceGap();
   /* 結束判定:達標立即結束 / 時間到按距離排名 */
   if (RUN_STATE.dist >= RUN_STATE.goal || RUN_STATE.racers.some(r => r.dist >= RUN_STATE.goal)){
     return finishRun();
@@ -2487,10 +2664,11 @@ function raceTick(){
   if (RUN_STATE.timeLeft <= 0) return finishRun(true);
 }
 function updateRacePositions(){
+  if (race3dMode){ pushRace3D(); return; }
   const lanes = $$('#race-track .lane');
-  if (!lanes.length) return;
   const setLane = (lane, dist) => {
-    const pct = clamp(dist / RUN_STATE.goal * 100, 0, 100).toFixed(1);
+    if (!lane) return;
+    const pct = Math.max(0, Math.min(100, dist / RUN_STATE.goal * 100));
     const runner = lane.querySelector('.lane-runner');
     const distEl = lane.querySelector('.lane-dist');
     if (runner) runner.style.left = pct + '%';
@@ -2499,8 +2677,6 @@ function updateRacePositions(){
   setLane(lanes[0], RUN_STATE.dist);
   for (let i = 0; i < RUN_STATE.racers.length && i + 1 < lanes.length; i++)
     setLane(lanes[i + 1], RUN_STATE.racers[i].dist);
-  const qnum = $('#run-qnum');
-  if (qnum) qnum.textContent = Math.round(RUN_STATE.dist) + ' / ' + RUN_STATE.goal + ' KM';
 }
 
 /* v6.16:顯示與最接近對手嘅差距,加強被追趕感 */
@@ -2533,14 +2709,22 @@ function raceAdvance(){
     RUN_STATE.qIdx = 0;
     if (!RUN_STATE.questions.length){ finishRun(); return; }
   }
-  renderRunQuestion();
+  /* v7.0:如果到達下一道閘,答完即刻開下一題。 */
+  RUN_STATE.busy = false;
+  RUN_STATE.answered = false;
+  if (RUN_STATE.gatePending) maybeOpenGate();
+  pushRace3D();
 }
 
 function finishRun(byTime){
   if (RUN_STATE.over) return;
   RUN_STATE.over = true;
   RUN_STATE.busy = false;
+  RUN_STATE.questionOpen = false;
   clearRaceTick();
+  const consoleEl = $('#race-console');
+  if (consoleEl) consoleEl.classList.remove('open');
+  pushRace3D();
   const rank = recomputeRank();
   const reached = RUN_STATE.dist >= RUN_STATE.goal;
   const perfect = RUN_STATE.wrong === 0;
@@ -2574,7 +2758,7 @@ function finishRun(byTime){
     [RUN_STATE.correct + ' / ' + RUN_STATE.answeredCount, '答對 ACCURACY'],
     [RUN_STATE.maxCombo, '最佳連打 MAX COMBO'],
     [Math.round(RUN_STATE.dist) + ' / ' + RUN_STATE.goal + ' KM', '最終距離 DISTANCE'],
-    [RUN_STATE.goldenLeft + ' / ' + RUN_GOLDEN_CHARGES, '黃金回旋 GOLDEN'],
+    [RUN_STATE.goldenUses, '黃金回旋 GOLDEN'],
   ].map(x => '<div class="rs-item"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join('');
   const notices = [];
   notices.push('<div class="notice">+' + xpGain + ' EXP 獲得</div>');
@@ -2661,6 +2845,8 @@ function renderRouteGrid(){
 function bindRaceButtons(){
   const b = $('#btn-golden-spin');
   if (b) b.onclick = () => { playSound('click'); useGoldenSpin(); };
+  const burst = $('#race-btn-burst');
+  if (burst) burst.onclick = () => { playSound('click'); useGoldenSpin(); };
   const mr = document.getElementById('modal-route');
   if (mr) mr.addEventListener('click', e => { if (e.target.id === 'modal-route') closeRouteSelect(); });
   const brc = document.getElementById('btn-route-close');
@@ -3295,7 +3481,16 @@ function bindGlobal(){
       const pn = parseInt(e.key, 10);
       if (pn >= 1 && pn <= 4) PBROnline.onDigit(pn);
     }
-    if (currentScreen === 'race' && !RUN_STATE.answered && !RUN_STATE.over && !RUN_STATE.busy){
+    if (currentScreen === 'race' && !RUN_STATE.over && e.code === 'Space'){
+      const ae = document.activeElement;
+      const typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'BUTTON' || ae.isContentEditable);
+      const confirmOpen = $('#modal-confirm') && $('#modal-confirm').style.display !== 'none';
+      if (!typing && !confirmOpen){
+        e.preventDefault();
+        useGoldenSpin();
+      }
+    }
+    if (currentScreen === 'race' && RUN_STATE.questionOpen && !RUN_STATE.answered && !RUN_STATE.over && !RUN_STATE.busy){
       const n = parseInt(e.key, 10);
       if (n >= 1 && n <= 4){
         const btn = $$('#run-options .quiz-option')[n-1];

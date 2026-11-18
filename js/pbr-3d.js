@@ -1,0 +1,908 @@
+// Solo Ball Run 3D view. The road is a picture of RUN_STATE kilometres.
+// Nothing in this file ends the race. 60 KM and the 120 s clock stay in app.js.
+// Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
+
+import * as THREE from "three";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=2";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=2";
+import { createHorse } from "./race3d/horse.js?v=2";
+import { createDust } from "./race3d/particles.js?v=2";
+import { buildWorld } from "./race3d/track.js?v=2";
+import {
+  consumeJump,
+  createProgress,
+  createRider,
+  JUMP_METERS,
+  kmToS,
+  sampleProgress,
+  pushProgress,
+  stepGait,
+  stepLane,
+  stepSteer,
+} from "./race3d/drive.js?v=2";
+
+const canvas = document.getElementById("race-view");
+const stage = document.getElementById("race-stage3d");
+const LANES = [-16, -6, 6, 16, -12, 12, -21, 21];
+
+const keys = { left: false, right: false };
+const pad = { left: false, right: false };
+const keyCodes = new Set();
+let latest = null;
+let built = false;
+let failed = false;
+let running = false;
+let last = 0;
+let frames = 0;
+let snapCam = true;
+let camReady = false;
+let fov = 56;
+let fovKick = 0;
+let shake = 0;
+let lineScroll = 0;
+let flourish = 0;
+let dash = 0;
+let burstSpeed = 0;
+let shownSpeed = 0;
+let cruiseRate = 0;   // learned auto-run rate; a burst is ~1.8x this
+let realBurst = false;
+let ringCooldown = 0;
+let playerProg = createProgress();
+let player = createRider();
+let opponents = [];
+
+let renderer = null;
+let scene = null;
+let camera = null;
+let dust = null;
+let horses = [];
+let world = null;
+let hemi = null;
+let sunLight = null;
+let rim = null;
+let fill = null;
+let sky = null;
+let skyCanvas = null;
+let skyTex = null;
+let sunGlow = null;
+let inkLineMat = null;
+let creamLineMat = null;
+let speedLines = null;
+let speedItems = [];
+
+const stages = stageTable();
+const SKY = [
+  {
+    top: new THREE.Color(0x3f6d9c),
+    horizon: new THREE.Color(0xf0b56a),
+    bottom: new THREE.Color(0xc6a15a),
+    fog: new THREE.Color(0xe7c48a),
+    sun: new THREE.Color(0xfff1cc),
+    hemi: new THREE.Color(0xffe6c4),
+    ground: new THREE.Color(0x5c4a30),
+    near: 150,
+    far: 560,
+    elev: 0.28,
+    lightElev: 0.26,
+  },
+  {
+    top: new THREE.Color(0x8d5d66),
+    horizon: new THREE.Color(0xe88858),
+    bottom: new THREE.Color(0xb46242),
+    fog: new THREE.Color(0xd48460),
+    sun: new THREE.Color(0xffc090),
+    hemi: new THREE.Color(0xffc2a0),
+    ground: new THREE.Color(0x6a3828),
+    near: 70,
+    far: 280,
+    elev: 0.14,
+    lightElev: 0.3,
+  },
+  {
+    top: new THREE.Color(0x5c305c),
+    horizon: new THREE.Color(0xff6844),
+    bottom: new THREE.Color(0xa84858),
+    fog: new THREE.Color(0xd06050),
+    sun: new THREE.Color(0xff7848),
+    hemi: new THREE.Color(0xffb090),
+    ground: new THREE.Color(0x4a2828),
+    near: 32,
+    far: 168,
+    elev: 0.045,
+    lightElev: 0.2,
+  },
+];
+
+const curTop = new THREE.Color();
+const curHor = new THREE.Color();
+const curBot = new THREE.Color();
+const curFog = new THREE.Color();
+const curSun = new THREE.Color();
+const curHemi = new THREE.Color();
+const curGround = new THREE.Color();
+const visualDir = new THREE.Vector3();
+const lightDir = new THREE.Vector3();
+const camPos = new THREE.Vector3();
+const look = new THREE.Vector3();
+const desiredPos = new THREE.Vector3();
+const desiredLook = new THREE.Vector3();
+const camRight = new THREE.Vector3();
+const camUp = new THREE.Vector3();
+
+function showFail(text) {
+  failed = true;
+  running = false;
+  const node = document.getElementById("race-webgl-fail");
+  if (!node) return;
+  node.hidden = false;
+  const detail = node.querySelector("p");
+  if (detail && text) detail.textContent = text;
+}
+
+function hideFail() {
+  const node = document.getElementById("race-webgl-fail");
+  if (node) node.hidden = true;
+}
+
+function clamp01(value) {
+  return Math.max(0, Math.min(1, value));
+}
+
+function mixColor(out, a, b, c, t1, t2) {
+  return out.copy(a).lerp(b, t1).lerp(c, t2);
+}
+
+function mixNum(a, b, c, t1, t2) {
+  return (a + (b - a) * t1) * (1 - t2) + c * t2;
+}
+
+function paintSky(top, horizon, bottom) {
+  const draw = skyCanvas.getContext("2d");
+  const gradient = draw.createLinearGradient(0, 0, 0, skyCanvas.height);
+  gradient.addColorStop(0, `#${top.getHexString()}`);
+  gradient.addColorStop(0.33, `#${top.getHexString()}`);
+  gradient.addColorStop(0.47, `#${horizon.getHexString()}`);
+  gradient.addColorStop(0.56, `#${horizon.getHexString()}`);
+  gradient.addColorStop(1, `#${bottom.getHexString()}`);
+  draw.fillStyle = gradient;
+  draw.fillRect(0, 0, skyCanvas.width, skyCanvas.height);
+  skyTex.needsUpdate = true;
+}
+
+function glowTexture() {
+  const glowCanvas = document.createElement("canvas");
+  glowCanvas.width = 128;
+  glowCanvas.height = 128;
+  const draw = glowCanvas.getContext("2d");
+  const gradient = draw.createRadialGradient(64, 64, 6, 64, 64, 64);
+  gradient.addColorStop(0, "rgba(255, 244, 214, 0.95)");
+  gradient.addColorStop(0.28, "rgba(255, 186, 96, 0.55)");
+  gradient.addColorStop(1, "rgba(255, 120, 48, 0)");
+  draw.fillStyle = gradient;
+  draw.fillRect(0, 0, 128, 128);
+  const texture = new THREE.CanvasTexture(glowCanvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+let qualityCap = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? 1 : 1.25;
+let qualitySlow = 0;
+let qualityFast = 0;
+
+function basePixelCap() {
+  const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  return coarse ? 1 : 1.25;
+}
+
+function pixelCap() {
+  return Math.min(basePixelCap(), qualityCap);
+}
+
+function resize() {
+  if (!renderer || !camera || !stage) return;
+  const width = stage.clientWidth;
+  const height = stage.clientHeight;
+  if (width < 2 || height < 2) return;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelCap()));
+  renderer.setSize(width, height, false);
+  camera.aspect = width / Math.max(1, height);
+  camera.updateProjectionMatrix();
+}
+
+function gradientEnvTexture(renderer) {
+  /* v7.0: a tiny procedural sky baked into a PMREM cube so PBR materials get
+     real image-based lighting without shipping an HDR file. */
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  const geo = new THREE.SphereGeometry(60, 32, 20);
+  const pos = geo.getAttribute("position");
+  const colors = new Float32Array(pos.count * 3);
+  const top = new THREE.Color(0x2e3652);
+  const mid = new THREE.Color(0xf0b56a);
+  const bot = new THREE.Color(0x6a4a32);
+  const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i) / 60;
+    if (y > 0) c.copy(mid).lerp(top, Math.min(1, y * 1.25));
+    else c.copy(mid).lerp(bot, Math.min(1, -y * 1.35));
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  const skyMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true });
+  envScene.add(new THREE.Mesh(geo, skyMat));
+  const sunMat = new THREE.MeshBasicMaterial({ color: 0xfff0c0 });
+  const sunGeo = new THREE.SphereGeometry(5, 16, 10);
+  const sun = new THREE.Mesh(sunGeo, sunMat);
+  sun.position.set(-18, 14, -34);
+  envScene.add(sun);
+  const rt = pmrem.fromScene(envScene, 0.03);
+  scene.environment = rt.texture;
+  scene.environmentIntensity = 0.85;
+  geo.dispose();
+  skyMat.dispose();
+  sunGeo.dispose();
+  sunMat.dispose();
+  pmrem.dispose();
+}
+
+function build() {
+  renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    powerPreference: "high-performance",
+  });
+  if (!renderer.getContext()) throw new Error("WebGL");
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.96;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xe4d0a4);
+  scene.fog = new THREE.Fog(0xe4d0a4, 78, 340);
+
+  camera = new THREE.PerspectiveCamera(56, 1, 0.12, 900);
+  camera.up.set(0, 1, 0);
+  scene.add(camera);
+
+  hemi = new THREE.HemisphereLight(0xffe6c4, 0x5c4630, 0.42);
+  scene.add(hemi);
+
+  sunLight = new THREE.DirectionalLight(0xfff0d0, 2.55);
+  sunLight.castShadow = true;
+  const coarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  sunLight.shadow.mapSize.set(coarsePointer ? 1024 : 2048, coarsePointer ? 1024 : 2048);
+  sunLight.shadow.bias = -0.0004;
+  sunLight.shadow.normalBias = 0.045;
+  sunLight.shadow.radius = 1.5;
+  const sunCam = sunLight.shadow.camera;
+  sunCam.left = -36;
+  sunCam.right = 36;
+  sunCam.top = 36;
+  sunCam.bottom = -36;
+  sunCam.near = 1;
+  sunCam.far = 90;
+  sunCam.updateProjectionMatrix();
+  scene.add(sunLight);
+  scene.add(sunLight.target);
+
+  rim = new THREE.DirectionalLight(0xffb14a, 2.35);
+  scene.add(rim);
+  scene.add(rim.target);
+
+  fill = new THREE.DirectionalLight(0xe7c8a4, 0.16);
+  scene.add(fill);
+  scene.add(fill.target);
+
+  skyCanvas = document.createElement("canvas");
+  skyCanvas.width = 8;
+  skyCanvas.height = 512;
+  skyTex = new THREE.CanvasTexture(skyCanvas);
+  skyTex.colorSpace = THREE.SRGBColorSpace;
+  sky = new THREE.Mesh(
+    new THREE.SphereGeometry(640, 28, 16),
+    new THREE.MeshBasicMaterial({
+      map: skyTex,
+      side: THREE.BackSide,
+      fog: false,
+      depthWrite: true,
+      toneMapped: false,
+    }),
+  );
+  sky.frustumCulled = false;
+  sky.renderOrder = -1;
+  scene.add(sky);
+
+  sunGlow = new THREE.Mesh(
+    new THREE.PlaneGeometry(96, 96),
+    new THREE.MeshBasicMaterial({
+      map: glowTexture(),
+      transparent: true,
+      depthWrite: false,
+      fog: false,
+      toneMapped: false,
+    }),
+  );
+  scene.add(sunGlow);
+
+  world = buildWorld(THREE, scene);
+  world.sun.material.toneMapped = false;
+  world.sun.material.fog = false;
+
+  horses = [];
+  for (let i = 0; i < 8; i++) {
+    const horse = createHorse(THREE, i);
+    horse.group.visible = false;
+    scene.add(horse.group);
+    horses.push(horse);
+  }
+  dust = createDust(THREE, scene);
+
+  inkLineMat = new THREE.MeshBasicMaterial({
+    color: 0xf0d060,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    fog: false,
+    side: THREE.DoubleSide,
+  });
+  creamLineMat = new THREE.MeshBasicMaterial({
+    color: 0xfff6d8,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    fog: false,
+    side: THREE.DoubleSide,
+  });
+  speedLines = new THREE.Group();
+  const speedLineGeo = new THREE.PlaneGeometry(0.08, 2.7);
+  speedItems = [];
+  for (let i = 0; i < 26; i++) {
+    const cream = i % 3 === 0;
+    const line = new THREE.Mesh(speedLineGeo, cream ? creamLineMat : inkLineMat);
+    line.userData.angle = (i / 26) * Math.PI * 2;
+    line.userData.spin = 0.62 + (i % 5) * 0.13;
+    speedLines.add(line);
+    speedItems.push(line);
+  }
+  speedLines.visible = false;
+  camera.add(speedLines);
+
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    showFail("WebGL 畫面中斷。請重新整理此頁。賽事仍會繼續，按 黃金回旋 答題即可短暫加速。");
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (world) world.repaintBanners();
+    });
+  }
+  gradientEnvTexture(renderer);
+  resize();
+}
+
+function ensure() {
+  if (built) return true;
+  if (failed) return false;
+  if (!canvas || !stage) {
+    showFail("找不到賽道畫面。");
+    return false;
+  }
+  try {
+    build();
+    built = true;
+    hideFail();
+    return true;
+  } catch (err) {
+    console.error(err);
+    showFail("這台裝置開不了 WebGL。賽事仍會繼續：你會自動向前奔跑，按 黃金回旋 答題即可短暫加速。");
+    return false;
+  }
+}
+
+function resetMotion() {
+  playerProg = createProgress();
+  player = createRider();
+  opponents = [];
+  snapCam = true;
+  camReady = false;
+  flourish = 0;
+  dash = 0;
+  burstSpeed = 0;
+  shownSpeed = 0;
+  cruiseRate = 0;
+  realBurst = false;
+  ringCooldown = 0;
+  fovKick = 0;
+  shake = 0;
+}
+
+function paintPips(snap) {
+  const row = document.getElementById("race-burst-pips");
+  if (!row || !snap) return;
+  // Golden Spin is repeatable with a post-burst cooldown: no charge pips at all.
+  // A host that still renders the old row gets a simple burst/CD/ready indicator.
+  while (row.firstChild) row.removeChild(row.firstChild);
+  row.classList.toggle("armed", !!snap.goldenBursting || !!snap.goldenActive);
+  row.classList.toggle("cooling", (snap.goldenCdLeft || 0) > 0 && !snap.goldenBursting);
+  row.classList.toggle("ready", !!snap.goldenReady);
+}
+
+function sync(snap) {
+  if (!snap) return;
+  latest = snap;
+  paintPips(snap);
+  if (!built) return;
+  const now = performance.now();
+  pushProgress(playerProg, kmToS(snap.dist || 0, snap.goal), now);
+  // Learn the constant auto-run rate once, then flag only a genuine speed-up
+  // (the 1.8x Golden Spin burst). Normal ticks and jumps never set this.
+  const rate = playerProg.rate;
+  if (!cruiseRate && rate > 0.5) cruiseRate = rate;
+  realBurst = cruiseRate > 0 && rate > cruiseRate * 1.35;
+  const list = Array.isArray(snap.racers) ? snap.racers : [];
+  while (opponents.length < list.length && opponents.length < 7) {
+    opponents.push({ prog: createProgress(), rider: createRider(), wander: opponents.length * 1.4 });
+  }
+  if (opponents.length > list.length) opponents.length = list.length;
+  for (let i = 0; i < opponents.length; i++) {
+    pushProgress(opponents[i].prog, kmToS(list[i] || 0, snap.goal), now);
+  }
+  const jump = consumeJump(playerProg);
+  if (Math.abs(jump) >= JUMP_METERS) {
+    // Only a true teleport kicks the camera — cruise and burst are smooth.
+    burstSpeed = Math.max(burstSpeed, Math.min(36, 14 + Math.abs(jump) * 0.12));
+    dash = Math.max(dash, Math.min(1, Math.abs(jump) / 40));
+    fovKick = Math.max(fovKick, Math.min(1, Math.abs(jump) / 70));
+    if (Math.abs(jump) >= 18) snapCam = true;
+  }
+}
+
+function laneAt(index, time) {
+  const base = LANES[index % LANES.length];
+  return base + Math.sin(time * (0.23 + index * 0.04) + index * 1.3) * 1.5;
+}
+
+function emitRing(pose, angle, radius, speedBack, lift, life) {
+  const c = Math.cos(angle);
+  const sn = Math.sin(angle);
+  const ox = pose.right.x * c + pose.forward.x * sn;
+  const oz = pose.right.z * c + pose.forward.z * sn;
+  dust.emit(
+    pose.x + ox * radius,
+    lift,
+    pose.z + oz * radius,
+    -pose.forward.x * speedBack + ox * 2.6,
+    0.7 + Math.random() * 1.1,
+    -pose.forward.z * speedBack + oz * 2.6,
+    life,
+    true,
+  );
+}
+
+function updateCamera(pose, dt, cam) {
+  const rig = cameraRig(pose, cam);
+  desiredPos.set(rig.position.x, rig.position.y, rig.position.z);
+  desiredLook.set(rig.look.x, rig.look.y, rig.look.z);
+  const bursting = flourish > 0.4;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lag = reduce ? 6 : bursting ? 8.5 : 2.35;
+  const lookLag = reduce ? 8 : bursting ? 8 : 5.2;
+  if (!camReady || snapCam) {
+    camPos.copy(desiredPos);
+    look.copy(desiredLook);
+    fov = cam.fov;
+    camReady = true;
+    snapCam = false;
+    fovKick = 0;
+    shake = 0;
+  } else {
+    camPos.lerp(desiredPos, 1 - Math.exp(-lag * dt));
+    look.lerp(desiredLook, 1 - Math.exp(-lookLag * dt));
+    const targetFov = cam.fov + fovKick * 8;
+    fov += (targetFov - fov) * (1 - Math.exp(-8 * dt));
+  }
+  fovKick = Math.max(0, fovKick - dt * 2.15);
+  camera.position.copy(camPos);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(look);
+  camera.updateMatrixWorld(true);
+  if (!reduce) {
+    camRight.setFromMatrixColumn(camera.matrixWorld, 0);
+    camUp.setFromMatrixColumn(camera.matrixWorld, 1);
+    const mag = shake * 0.16 + (latest && latest.stumble ? 0.045 : 0);
+    const time = performance.now() * 0.001;
+    if (mag > 0.001) {
+      camera.position.addScaledVector(camRight, Math.sin(time * 46) * mag);
+      camera.position.addScaledVector(camUp, Math.cos(time * 37) * mag * 0.65);
+    }
+  }
+  shake = Math.max(0, shake - dt * 1.45);
+  if (Math.abs(camera.fov - fov) > 0.02) {
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  }
+}
+
+function updateAtmosphere(pose, s) {
+  const intoRock = clamp01((s - (stages[0].end - 80)) / 160);
+  const intoSun = clamp01((s - (stages[1].end - 80)) / 180);
+  mixColor(curTop, SKY[0].top, SKY[1].top, SKY[2].top, intoRock, intoSun);
+  mixColor(curHor, SKY[0].horizon, SKY[1].horizon, SKY[2].horizon, intoRock, intoSun);
+  mixColor(curBot, SKY[0].bottom, SKY[1].bottom, SKY[2].bottom, intoRock, intoSun);
+  mixColor(curFog, SKY[0].fog, SKY[1].fog, SKY[2].fog, intoRock, intoSun);
+  mixColor(curSun, SKY[0].sun, SKY[1].sun, SKY[2].sun, intoRock, intoSun);
+  mixColor(curHemi, SKY[0].hemi, SKY[1].hemi, SKY[2].hemi, intoRock, intoSun);
+  mixColor(curGround, SKY[0].ground, SKY[1].ground, SKY[2].ground, intoRock, intoSun);
+  const elev = mixNum(SKY[0].elev, SKY[1].elev, SKY[2].elev, intoRock, intoSun);
+  const lightElev = mixNum(SKY[0].lightElev, SKY[1].lightElev, SKY[2].lightElev, intoRock, intoSun);
+  const near = mixNum(SKY[0].near, SKY[1].near, SKY[2].near, intoRock, intoSun);
+  const far = mixNum(SKY[0].far, SKY[1].far, SKY[2].far, intoRock, intoSun);
+
+  scene.fog.color.copy(curFog);
+  scene.fog.near = near;
+  scene.fog.far = far;
+  scene.background.copy(curFog);
+  paintSky(curTop, curHor, curBot);
+  sky.position.copy(camera.position);
+
+  const anchor = pose || { x: 0, y: 0, z: 0, forward: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 } };
+  const ahead = anchor.forward;
+  const side = anchor.right;
+  visualDir.set(ahead.x * 0.9 + side.x * 0.32, elev, ahead.z * 0.9 + side.z * 0.32).normalize();
+  lightDir.set(ahead.x * 0.35 - side.x * 0.72, lightElev, ahead.z * 0.35 - side.z * 0.72).normalize();
+  world.sun.position.copy(camera.position).addScaledVector(visualDir, 260);
+  world.sun.material.color.copy(curSun);
+  sunGlow.position.copy(world.sun.position);
+  const glowScale = Math.min(78, Math.max(18, (world.sun.position.y - 6) * 1.15)) / 96;
+  sunGlow.scale.setScalar(glowScale);
+  sunGlow.lookAt(camera.position);
+
+  sunLight.color.copy(curSun);
+  sunLight.intensity = 2.7 - intoSun * 0.35;
+  sunLight.position.set(anchor.x, 0, anchor.z).addScaledVector(lightDir, 28);
+  sunLight.target.position.set(anchor.x, 0.6, anchor.z);
+  rim.intensity = 2.2 + flourish * 1.1;
+  rim.position.set(anchor.x + anchor.forward.x * 16, 3.2, anchor.z + anchor.forward.z * 16);
+  rim.target.position.set(anchor.x, 1.4, anchor.z);
+  fill.position.set(anchor.x - lightDir.x * 14, 7, anchor.z - lightDir.z * 14);
+  fill.target.position.set(anchor.x, 1, anchor.z);
+  hemi.color.copy(curHemi);
+  hemi.groundColor.copy(curGround);
+  if (stage) stage.classList.toggle("bursting", dash > 0.35);
+}
+
+function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
+  const horse = horses[index];
+  if (!horse) return null;
+  const pose = poseOf(s, rider.x, rider.yaw);
+  horse.group.visible = true;
+  horse.group.position.set(pose.x, 0, pose.z);
+  horse.group.rotation.y = pose.rotY;
+  horse.animate(rider.phase, speed, stumble, ribbon, dt);
+  horse.setInk(index === 0 || Math.abs(s - playerS) < 28);
+  if (rider.hoof && Math.abs(s - playerS) < 34 && speed > 3) {
+    for (let k = 0; k < 2; k++) {
+      const side = (k - 0.5) * 0.42;
+      dust.emit(
+        pose.x - pose.forward.x * 1.05 + pose.right.x * side,
+        0.22,
+        pose.z - pose.forward.z * 1.05 + pose.right.z * side,
+        -pose.forward.x * 1.8 + pose.right.x * side * 2,
+        1.05 + Math.random() * 0.8,
+        -pose.forward.z * 1.8 + pose.right.z * side * 2,
+        0.4,
+        false,
+      );
+    }
+  }
+  return pose;
+}
+
+function updateSpeedLines(dt) {
+  const on = dash > 0.22;
+  speedLines.visible = on;
+  if (!on) return;
+  inkLineMat.opacity = 0.42 + flourish * 0.55;
+  creamLineMat.opacity = 0.28 + flourish * 0.42;
+  lineScroll += dt * (1.35 + flourish * 2.1);
+  for (let i = 0; i < speedItems.length; i++) {
+    const line = speedItems[i];
+    const angle = line.userData.angle;
+    const scroll = (lineScroll * line.userData.spin + i * 0.07) % 1;
+    const radius = 2.55 + scroll * 2.15;
+    line.position.set(Math.cos(angle) * radius * 1.35, Math.sin(angle) * radius * 0.82, -7.2);
+    line.rotation.z = angle - Math.PI / 2;
+    line.scale.set(0.7 + flourish * 0.35, 0.75 + flourish * 0.85 + (1 - scroll) * 0.35, 1);
+  }
+}
+
+function heldNow() {
+  const live = onRaceScreen() && latest && !latest.over;
+  if (!live) return { left: false, right: false };
+  return {
+    left: keys.left || pad.left,
+    right: keys.right || pad.right,
+  };
+}
+
+function frame(now) {
+  if (!running) return;
+  let dt = (now - last) / 1000;
+  last = now;
+  if (document.hidden) dt = 0;
+  if (dt < 0) dt = 0;
+  if (dt > 0.05) dt = 0.05;
+  try {
+    stepFrame(now, dt);
+  } catch (err) {
+    console.error(err);
+    showFail("3D 賽道繪製中斷。賽事仍會繼續，按 黃金回旋 答題即可短暫加速。");
+    return;
+  }
+  if (running) requestAnimationFrame(frame);
+}
+
+function stepFrame(now, dt) {
+  if (frames < 3) resize();
+  const held = heldNow();
+  const stumble = !!(latest && latest.stumble && !latest.over);
+  stepSteer(player, dt, held, stumble);
+  const cruise = Math.abs(playerProg.rate);
+  const targetSpeed = Math.max(cruise, burstSpeed);
+  if (dt > 0) {
+    shownSpeed += (targetSpeed - shownSpeed) * (1 - Math.exp(-4 * dt));
+    const armed = latest && latest.goldenActive ? 0.75 : 0;
+    const speedFlour = Math.min(1, Math.max(0, shownSpeed - 14) / 18);
+    const targetFlour = Math.max(armed, dash, speedFlour);
+    flourish += (targetFlour - flourish) * (1 - Math.exp(-6 * dt));
+  }
+  burstSpeed = Math.max(0, burstSpeed - dt * 18);
+  dash = Math.max(0, dash - dt * 0.55);
+  stepGait(player, dt, shownSpeed);
+
+  const playerS = sampleProgress(playerProg, now);
+  const time = now * 0.001;
+  for (let i = 0; i < opponents.length; i++) {
+    const opp = opponents[i];
+    const jump = consumeJump(opp.prog);
+    const kicked = Math.abs(jump) >= JUMP_METERS;
+    stepLane(opp.rider, dt, laneAt(i, time + opp.wander));
+    stepGait(opp.rider, dt, Math.max(Math.abs(opp.prog.rate), kicked ? 22 : 6));
+  }
+
+  const playerPose = placeRider(0, playerS, player, shownSpeed, stumble, flourish, dt, playerS);
+  // Rings are a Golden Spin flourish, not a per-tick effect. Gate them on a
+  // real burst and throttle them so cruise never emits four rings per frame.
+  if (playerPose && realBurst) {
+    ringCooldown -= dt;
+    if (ringCooldown <= 0) {
+      ringCooldown = 0.1;
+      for (let k = 0; k < 4; k++) {
+        emitRing(playerPose, player.phase * 4.2 + k * 1.5, 0.85 + (k % 3) * 0.4, 6.5, 0.35 + k * 0.22, 0.5);
+      }
+    }
+  } else {
+    ringCooldown = 0;
+  }
+  for (let i = 0; i < opponents.length; i++) {
+    const opp = opponents[i];
+    placeRider(i + 1, sampleProgress(opp.prog, now), opp.rider, opp.rider.speed, false, 0, dt, playerS);
+  }
+  for (let i = opponents.length + 1; i < horses.length; i++) horses[i].group.visible = false;
+
+  const camPose = poseOf(playerS, player.x, 0);
+  const speedNorm = Math.max(0, Math.min(1.6, shownSpeed / 20));
+  // The solo track is a wide letterbox. Three.js fov is vertical, so a 56°
+  // lens on a short canvas makes the horse a speck. Tighten it as the
+  // canvas gets wider than a normal chase view.
+  const aspect = camera ? camera.aspect : 1.6;
+  const wide = Math.max(0, Math.min(1, (aspect - 1.7) / 2.2));
+  const fovScale = 1 - wide * 0.5;
+  updateCamera(camPose, dt, {
+    fov: (56 + speedNorm * 6 + flourish * 12) * fovScale,
+    back: 7.7 + speedNorm * 0.45 + flourish * 2.05,
+    height: 3.15 + flourish * 0.5,
+    lookAhead: 6.4 + speedNorm * 1.6,
+    lookUp: 1.5,
+  });
+  updateAtmosphere(camPose, playerS);
+  updateSpeedLines(dt);
+  dust.update(dt, camera);
+
+  const speedEl = document.getElementById("race-speed-num");
+  if (speedEl) speedEl.textContent = String(Math.round(shownSpeed * 3.6));
+  const leftBtn = document.getElementById("race-btn-left");
+  const rightBtn = document.getElementById("race-btn-right");
+  if (leftBtn) leftBtn.classList.toggle("held", held.left);
+  if (rightBtn) rightBtn.classList.toggle("held", held.right);
+
+  renderer.render(scene, camera);
+  frames += 1;
+
+  /* v7.0 adaptive quality: keep the frame budget on older iPads by trading DPR. */
+  if (frames > 45 && dt > 0) {
+    if (dt > 0.024) { qualitySlow += dt; qualityFast = 0; }
+    else if (dt < 0.014) { qualityFast += dt; qualitySlow = Math.max(0, qualitySlow - dt * 0.5); }
+    if (qualitySlow > 2 && qualityCap > 0.72) {
+      qualityCap = Math.max(0.72, qualityCap - 0.15);
+      qualitySlow = 0;
+      resize();
+    } else if (qualityFast > 4 && qualityCap < basePixelCap()) {
+      qualityCap = Math.min(basePixelCap(), qualityCap + 0.08);
+      qualityFast = 0;
+      resize();
+    }
+  }
+}
+
+function onRaceScreen() {
+  const screen = document.getElementById("screen-race");
+  return !!(screen && screen.classList.contains("active"));
+}
+
+function wake() {
+  if (!built || running || !onRaceScreen()) return;
+  running = true;
+  last = performance.now();
+  resize();
+  requestAnimationFrame(frame);
+}
+
+function sleep() {
+  running = false;
+  keyCodes.clear();
+  keys.left = false;
+  keys.right = false;
+  pad.left = false;
+  pad.right = false;
+}
+
+function start(snap) {
+  if (!onRaceScreen()) return false;
+  if (!ensure()) return false;
+  resetMotion();
+  sync(snap || { dist: 0, goal: 60, racers: [] });
+  snapCam = true;
+  wake();
+  return true;
+}
+
+function debug() {
+  const up = camera ? camera.up : new THREE.Vector3(0, 1, 0);
+  const horsePos = horses[0] ? horses[0].group.position : null;
+  let blocked = null;
+  if (camera && horsePos && scene) {
+    const origin = camera.position.clone();
+    const target = horsePos.clone();
+    target.y += 1.35;
+    const dir = target.clone().sub(origin);
+    const reach = dir.length();
+    if (reach > 0.5) {
+      dir.multiplyScalar(1 / reach);
+      const ray = new THREE.Raycaster(origin, dir, 0.35, Math.max(0.4, reach - 0.55));
+      const hits = ray.intersectObjects(scene.children, true);
+      for (let i = 0; i < hits.length; i++) {
+        let obj = hits[i].object;
+        let skip = false;
+        while (obj) {
+          if (obj === horses[0].group || obj === sky || obj === sunGlow || obj === speedLines) {
+            skip = true;
+            break;
+          }
+          if (obj.isPoints) {
+            skip = true;
+            break;
+          }
+          obj = obj.parent;
+        }
+        if (skip) continue;
+        blocked = {
+          distance: Math.round(hits[i].distance * 10) / 10,
+          type: hits[i].object.type,
+        };
+        break;
+      }
+    }
+  }
+  const cam = camera ? camera.position : null;
+  let behind = null;
+  if (cam && horsePos) {
+    const pose = poseOf(sampleProgress(playerProg, performance.now()), player.x, 0);
+    const dx = cam.x - horsePos.x;
+    const dz = cam.z - horsePos.z;
+    behind = -(dx * pose.forward.x + dz * pose.forward.z);
+  }
+  return {
+    failed,
+    built,
+    frames,
+    cameraUp: [up.x, up.y, up.z],
+    playerS: sampleProgress(playerProg, performance.now()),
+    playerX: player.x,
+    playerYaw: player.yaw,
+    trackMeters: TOTAL_LENGTH,
+    shownSpeed,
+    flourish,
+    dash,
+    speedLinesOn: !!(speedLines && speedLines.visible),
+    horse: horsePos ? horsePos.toArray() : null,
+    camera: cam ? cam.toArray() : null,
+    horseVisible: !!(horses[0] && horses[0].group.visible),
+    behind,
+    blocked,
+  };
+}
+
+function bindHold(button, which) {
+  if (!button) return;
+  const down = (event) => {
+    if (event.button != null && event.button !== 0) return;
+    event.preventDefault();
+    try { button.setPointerCapture(event.pointerId); } catch (err) { /* already gone */ }
+    pad[which] = true;
+  };
+  const up = () => { pad[which] = false; };
+  button.addEventListener("pointerdown", down);
+  button.addEventListener("pointerup", up);
+  button.addEventListener("pointercancel", up);
+  button.addEventListener("contextmenu", (event) => event.preventDefault());
+}
+
+function setKey(code, down) {
+  if (code !== "ArrowLeft" && code !== "KeyA" && code !== "ArrowRight" && code !== "KeyD") return;
+  if (down) keyCodes.add(code);
+  else keyCodes.delete(code);
+  keys.left = keyCodes.has("ArrowLeft") || keyCodes.has("KeyA");
+  keys.right = keyCodes.has("ArrowRight") || keyCodes.has("KeyD");
+}
+
+window.addEventListener("keydown", (event) => {
+  if (!onRaceScreen()) return;
+  if (event.code !== "ArrowLeft" && event.code !== "ArrowRight" && event.code !== "KeyA" && event.code !== "KeyD") return;
+  const active = document.activeElement;
+  if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return;
+  if (event.code === "ArrowLeft" || event.code === "ArrowRight") event.preventDefault();
+  if (event.repeat) return;
+  setKey(event.code, true);
+});
+window.addEventListener("keyup", (event) => {
+  setKey(event.code, false);
+});
+window.addEventListener("blur", () => {
+  keyCodes.clear();
+  keys.left = false;
+  keys.right = false;
+  pad.left = false;
+  pad.right = false;
+});
+window.addEventListener("resize", resize);
+bindHold(document.getElementById("race-btn-left"), "left");
+bindHold(document.getElementById("race-btn-right"), "right");
+if (stage && typeof ResizeObserver === "function") {
+  const observer = new ResizeObserver(() => resize());
+  observer.observe(stage);
+}
+
+window.PBR3D = {
+  start,
+  sync,
+  sleep,
+  wake,
+  resize,
+  debug,
+  /* Test hook: render one frame synchronously (used by local smoke checks). */
+  renderOnce() {
+    if (!ensure()) return false;
+    stepFrame(performance.now(), 0.016);
+    return true;
+  },
+  setHold(which, down) {
+    if (which === "left" || which === "right") pad[which] = !!down;
+  },
+};
+
+export { kmToS, TOTAL_LENGTH };
