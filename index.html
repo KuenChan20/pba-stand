@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=65">
+<link rel="stylesheet" href="css/style.css?v=72">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -185,7 +185,7 @@
 <section id="screen-routes" class="screen">
   <div class="wrap wide">
     <h2 class="screen-title">BALL RUN<span class="screen-title-zh">賽道選擇</span></h2>
-    <p class="screen-sub">先抵達終點即勝。答對前進，連續答對累積 COMBO；答錯後退 — 每場 3 次黃金迴旋</p>
+    <p class="screen-sub">自動向前奔跑，左右移動保持路線；按 黃金回旋 答題，答對發動短暫加速。先抵達 60 KM 即勝</p>
     <div class="route-grid" id="routes-grid"></div>
   </div>
 </section>
@@ -408,32 +408,52 @@
 <section id="screen-race" class="screen">
   <div class="race-arena" id="race-arena">
     <div class="race-bg" aria-hidden="true"></div>
-    <div class="race-topbar">
+    <p class="sr-only" id="race-status" aria-live="polite"></p>
+
+    <!-- 3D stage (solo). Hidden when the 2D fallback is active. -->
+    <div class="race-stage3d" id="race-stage3d">
+      <canvas id="race-view" aria-label="鋼鐵球競速 3D 賽道"></canvas>
+      <div class="race-webgl-fail" id="race-webgl-fail" hidden>
+        <strong>3D 賽道未能顯示</strong>
+        <p>這台裝置開不了 WebGL。已切回 2D 賽道，賽事照常進行。</p>
+      </div>
+      <div class="race-steer" id="race-steer">
+        <button type="button" class="ui-btn race-steer-btn" id="race-btn-left" aria-label="向左">左</button>
+        <button type="button" class="ui-btn race-burst-btn" id="race-btn-burst">黃金回旋</button>
+        <button type="button" class="ui-btn race-steer-btn" id="race-btn-right" aria-label="向右">右</button>
+      </div>
+    </div>
+
+    <!-- HUD in 3D mode; the normal top bar in 2D mode. -->
+    <div class="race-topbar" id="race-topbar">
       <div class="race-stage" id="race-stage"></div>
       <div class="race-timer" id="race-timer">2:00</div>
-      <div class="race-rank-badge" id="race-rank-badge"><b id="race-rank">1</b><span>POS</span></div>
+      <div class="race-rank-badge" id="race-rank-badge"><b id="race-rank">–</b><span>POS</span></div>
       <div class="race-gap" id="race-gap"></div>
     </div>
 
+    <!-- 2D lanes (fallback only). -->
     <div class="race-track" id="race-track"></div>
 
     <div class="race-console panel" id="race-console">
-      <div class="race-hud">
-        <div class="race-qnum" id="run-qnum"></div>
-        <div class="run-combo" id="run-combo">
-          <span class="run-combo-num" id="run-combo-num">0</span>
-          <span class="run-combo-label">COMBO 連打</span>
+      <div class="race-qwrap">
+        <div class="race-hud">
+          <div class="race-qnum" id="run-qnum"></div>
+          <div class="run-combo" id="run-combo">
+            <span class="run-combo-num" id="run-combo-num">0</span>
+            <span class="run-combo-label">COMBO 連打</span>
+          </div>
+          <div class="tusk-act" id="tusk-act">TUSK ACT1</div>
+          <button class="golden-spin-btn" id="btn-golden-spin" type="button" title="黃金回旋：答對短暫爆發">
+            <img class="gs-thumb" src="img/skills/thumb/skill_golden spin.webp" data-full="img/skills/skill_golden spin.webp" width="480" height="271" loading="lazy" decoding="async" alt="">
+            <span class="gs-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+            GOLDEN SPIN ×<b id="golden-spin-left">3</b>
+          </button>
         </div>
-        <div class="tusk-act" id="tusk-act">TUSK ACT1</div>
-        <button class="golden-spin-btn" id="btn-golden-spin" title="下題答對 額外 +4 KM">
-          <img class="gs-thumb" src="img/skills/thumb/skill_golden spin.webp" data-full="img/skills/skill_golden spin.webp" width="480" height="271" loading="lazy" decoding="async" alt="">
-          <span class="gs-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
-          GOLDEN SPIN ×<b id="golden-spin-left">3</b>
-        </button>
+        <div class="quiz-question" id="run-question"></div>
+        <div class="quiz-options" id="run-options"></div>
+        <div class="quiz-verdict" id="run-verdict" aria-live="assertive"></div>
       </div>
-      <div class="quiz-question" id="run-question"></div>
-      <div class="quiz-options" id="run-options"></div>
-      <div class="quiz-verdict" id="run-verdict" aria-live="assertive"></div>
     </div>
 
     <button class="retreat-btn run-retreat" id="btn-run-retreat">放棄退出 DROP OUT</button>
@@ -617,7 +637,7 @@
       <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
     <h3 class="skill-modal-title">選擇一條物理競速路線<span>CHOOSE YOUR ROUTE</span></h3>
-    <p class="skill-modal-sub">先抵達終點即勝。<br>答對前進，連續答對可累積 COMBO 跑得更快；答錯會後退。<br>每場有 3 次「黃金迴旋」：啟動後下一題答對大幅前進。</p>
+    <p class="skill-modal-sub">先抵達終點即勝。<br>賽手會自動向前奔跑，用 左／右 控制橫向位置；按 黃金回旋 會彈出一題，答對即發動短暫速度爆發。<br>每場開始時有一次黃金回旋機會。</p>
     <div class="route-grid" id="route-grid"></div>
   </div>
 </div>
@@ -673,7 +693,7 @@
 <!-- ======================= SSO NOTICE ======================= -->
 <div id="sso-notice" style="display:none" role="alert"></div>
 
-<script src="js/theme.js?v=22"></script>
+<script src="js/theme.js?v=23"></script>
 <script>
 /* 從 theme.js 注入動態 UI 文字 */
 (function(){
@@ -698,8 +718,16 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=17"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=67"></script>
+<script src="js/app.js?v=71"></script>
 <script src="js/pbr-logic.js?v=5"></script>
 <script src="js/pbr-online.js?v=8"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./js/vendor/three.module.js?v=1"
+  }
+}
+</script>
+<script type="module" src="js/pbr-3d.js?v=1"></script>
 </body>
 </html>

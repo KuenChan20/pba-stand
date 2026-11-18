@@ -56,6 +56,24 @@ function cyl(THREE, rTop, rBot, h, seg, x, y, z, rx, rz) {
   return geometry;
 }
 
+/* v7.0: rounded organic primitives so the horse reads as an animal, not boxes. */
+function cap(THREE, r, len, x, y, z, rx, ry, rz) {
+  const geometry = new THREE.CapsuleGeometry(r, len, 4, 14);
+  if (rx) geometry.rotateX(rx);
+  if (ry) geometry.rotateY(ry);
+  if (rz) geometry.rotateZ(rz);
+  geometry.translate(x, y, z);
+  return geometry;
+}
+
+function sph(THREE, r, sx, sy, sz, x, y, z, rx) {
+  const geometry = new THREE.SphereGeometry(r, 16, 12);
+  geometry.scale(sx, sy, sz);
+  if (rx) geometry.rotateX(rx);
+  geometry.translate(x, y, z);
+  return geometry;
+}
+
 function mergeGeos(THREE, geos) {
   const parts = geos.map((geometry) => (geometry.index ? geometry.toNonIndexed() : geometry));
   let length = 0;
@@ -87,11 +105,11 @@ function centerOf(THREE, geometry) {
 function animalGeos(THREE) {
   if (animal) return animal;
   const bodyGeo = mergeGeos(THREE, [
-    box(THREE, 0.64, 0.58, 1.08, 0, 1.22, 0.02),
-    box(THREE, 0.52, 0.5, 0.48, 0, 1.16, -0.5),
-    box(THREE, 0.58, 0.54, 0.5, 0, 1.28, 0.52),
-    box(THREE, 0.34, 0.58, 0.36, 0, 1.7, -0.82, -0.55),
-    box(THREE, 0.3, 0.26, 0.62, 0, 1.96, -1.24, -0.22),
+    cap(THREE, 0.30, 0.52, 0, 1.22, 0.02, Math.PI / 2, 0, 0),
+    cap(THREE, 0.25, 0.22, 0, 1.16, -0.5, Math.PI / 2, 0, 0),
+    cap(THREE, 0.27, 0.22, 0, 1.28, 0.52, Math.PI / 2, 0, 0),
+    cap(THREE, 0.17, 0.56, 0, 1.68, -0.86, Math.PI / 2 - 0.55, 0, 0),
+    sph(THREE, 0.19, 1.0, 0.85, 1.7, 0, 1.96, -1.24, -0.22),
     box(THREE, 0.07, 0.2, 0.07, -0.1, 2.16, -1.12, 0, 0, 0.3),
     box(THREE, 0.07, 0.2, 0.07, 0.1, 2.16, -1.12, 0, 0, -0.3),
     box(THREE, 0.52, 0.1, 0.62, 0, 1.52, 0.02),
@@ -113,10 +131,10 @@ function animalGeos(THREE) {
     box(THREE, 0.08, 0.1, 0.36, -0.03, -0.16, 0.5, 0.5),
   ]);
   const legCoat = mergeGeos(THREE, [
-    box(THREE, 0.24, 0.42, 0.24, 0, -0.2, 0.02),
-    box(THREE, 0.17, 0.4, 0.17, 0, -0.56, -0.02),
+    cap(THREE, 0.11, 0.22, 0, -0.2, 0.02),
+    cap(THREE, 0.075, 0.24, 0, -0.56, -0.02),
   ]);
-  const legHoof = box(THREE, 0.24, 0.14, 0.3, 0, -0.9, 0.02);
+  const legHoof = cap(THREE, 0.10, 0.05, 0, -0.88, 0.02);
   animal = {
     bodyGeo,
     bodyCenter: { x: bodyCenter.x, y: bodyCenter.y, z: bodyCenter.z },

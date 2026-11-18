@@ -81,6 +81,15 @@ required=(
   js/supabase.js
   js/pbr-logic.js
   js/pbr-online.js
+  js/pbr-3d.js
+  js/race3d/course.js
+  js/race3d/drive.js
+  js/race3d/frame.js
+  js/race3d/horse.js
+  js/race3d/particles.js
+  js/race3d/shade.js
+  js/race3d/track.js
+  js/vendor/three.module.js
   _headers
 )
 for file in "${required[@]}"; do

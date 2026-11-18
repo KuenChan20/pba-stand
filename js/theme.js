@@ -1,5 +1,6 @@
 "use strict";
 window.PBA_THEME = {
+  "race3d": true,
   "platform": {
     "gameName": "PHYSICS BIZARRE ADVENTURE",
     "gameNameZh": "物理の奇妙冒險",

@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=5";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=5";
-import { createHorse } from "./race3d/horse.js?v=5";
-import { createDust } from "./race3d/particles.js?v=5";
-import { buildWorld } from "./race3d/track.js?v=5";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=2";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=2";
+import { createHorse } from "./race3d/horse.js?v=2";
+import { createDust } from "./race3d/particles.js?v=2";
+import { buildWorld } from "./race3d/track.js?v=2";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=5";
+} from "./race3d/drive.js?v=2";
 
 const canvas = document.getElementById("race-view");
 const stage = document.getElementById("race-stage3d");
@@ -185,9 +185,17 @@ function glowTexture() {
   return texture;
 }
 
-function pixelCap() {
+let qualityCap = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? 1 : 1.25;
+let qualitySlow = 0;
+let qualityFast = 0;
+
+function basePixelCap() {
   const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
   return coarse ? 1 : 1.25;
+}
+
+function pixelCap() {
+  return Math.min(basePixelCap(), qualityCap);
 }
 
 function resize() {
@@ -201,6 +209,44 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 
+function gradientEnvTexture(renderer) {
+  /* v7.0: a tiny procedural sky baked into a PMREM cube so PBR materials get
+     real image-based lighting without shipping an HDR file. */
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  const geo = new THREE.SphereGeometry(60, 32, 20);
+  const pos = geo.getAttribute("position");
+  const colors = new Float32Array(pos.count * 3);
+  const top = new THREE.Color(0x2e3652);
+  const mid = new THREE.Color(0xf0b56a);
+  const bot = new THREE.Color(0x6a4a32);
+  const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i) / 60;
+    if (y > 0) c.copy(mid).lerp(top, Math.min(1, y * 1.25));
+    else c.copy(mid).lerp(bot, Math.min(1, -y * 1.35));
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  const skyMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true });
+  envScene.add(new THREE.Mesh(geo, skyMat));
+  const sunMat = new THREE.MeshBasicMaterial({ color: 0xfff0c0 });
+  const sunGeo = new THREE.SphereGeometry(5, 16, 10);
+  const sun = new THREE.Mesh(sunGeo, sunMat);
+  sun.position.set(-18, 14, -34);
+  envScene.add(sun);
+  const rt = pmrem.fromScene(envScene, 0.03);
+  scene.environment = rt.texture;
+  scene.environmentIntensity = 0.85;
+  geo.dispose();
+  skyMat.dispose();
+  sunGeo.dispose();
+  sunMat.dispose();
+  pmrem.dispose();
+}
+
 function build() {
   renderer = new THREE.WebGLRenderer({
     canvas,
@@ -210,9 +256,9 @@ function build() {
   if (!renderer.getContext()) throw new Error("WebGL");
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = 0.96;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0xe4d0a4);
@@ -227,7 +273,8 @@ function build() {
 
   sunLight = new THREE.DirectionalLight(0xfff0d0, 2.55);
   sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(1024, 1024);
+  const coarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  sunLight.shadow.mapSize.set(coarsePointer ? 1024 : 2048, coarsePointer ? 1024 : 2048);
   sunLight.shadow.bias = -0.0004;
   sunLight.shadow.normalBias = 0.045;
   sunLight.shadow.radius = 1.5;
@@ -333,6 +380,7 @@ function build() {
       if (world) world.repaintBanners();
     });
   }
+  gradientEnvTexture(renderer);
   resize();
 }
 
@@ -674,6 +722,21 @@ function stepFrame(now, dt) {
 
   renderer.render(scene, camera);
   frames += 1;
+
+  /* v7.0 adaptive quality: keep the frame budget on older iPads by trading DPR. */
+  if (frames > 45 && dt > 0) {
+    if (dt > 0.024) { qualitySlow += dt; qualityFast = 0; }
+    else if (dt < 0.014) { qualityFast += dt; qualitySlow = Math.max(0, qualitySlow - dt * 0.5); }
+    if (qualitySlow > 2 && qualityCap > 0.72) {
+      qualityCap = Math.max(0.72, qualityCap - 0.15);
+      qualitySlow = 0;
+      resize();
+    } else if (qualityFast > 4 && qualityCap < basePixelCap()) {
+      qualityCap = Math.min(basePixelCap(), qualityCap + 0.08);
+      qualityFast = 0;
+      resize();
+    }
+  }
 }
 
 function onRaceScreen() {
@@ -831,6 +894,12 @@ window.PBR3D = {
   wake,
   resize,
   debug,
+  /* Test hook: render one frame synchronously (used by local smoke checks). */
+  renderOnce() {
+    if (!ensure()) return false;
+    stepFrame(performance.now(), 0.016);
+    return true;
+  },
   setHold(which, down) {
     if (which === "left" || which === "right") pad[which] = !!down;
   },

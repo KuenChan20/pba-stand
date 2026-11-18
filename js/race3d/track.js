@@ -243,7 +243,7 @@ function stageTintedGround(THREE) {
   }
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   const map = canvasTexture(THREE, 128, (data, size) => paintNoise(data, size, 226, 220, 196, 0.18), [18, 18]);
-  const material = new THREE.MeshLambertMaterial({ map, vertexColors: true });
+  const material = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 1, metalness: 0 });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.rotation.x = -Math.PI / 2;
   mesh.receiveShadow = true;
@@ -426,7 +426,7 @@ export function buildWorld(THREE, scene) {
   const shoulderPlains = new THREE.Color(0xb5a64e);
   const shoulderRock = new THREE.Color(0xc4623a);
   const shoulderDusk = new THREE.Color(0x944240);
-  const shoulder = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const shoulder = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
   const tintShoulder = (s, color) => {
     const intoRock = Math.max(0, Math.min(1, (s - rockStart) / 160));
     const intoSun = Math.max(0, Math.min(1, (s - sunStart) / 180));

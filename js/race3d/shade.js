@@ -1,33 +1,27 @@
-// Shared cel ramp. Values stay linear so the bands stay hard under ACES.
+// v7.0 stylized PBR materials.
+// The old toonMat() name is kept so existing meshes upgrade in place without
+// touching every call site. Roughness/metalness are tuned per surface family.
 
-let gradient = null;
 const cache = new Map();
 
-export function toonGradient(THREE) {
-  if (gradient) return gradient;
-  const data = new Uint8Array([
-    118, 118, 118, 255,
-    176, 176, 176, 255,
-    222, 222, 222, 255,
-    255, 255, 255, 255,
-  ]);
-  gradient = new THREE.DataTexture(data, 4, 1);
-  gradient.magFilter = THREE.NearestFilter;
-  gradient.minFilter = THREE.NearestFilter;
-  gradient.wrapS = THREE.ClampToEdgeWrapping;
-  gradient.wrapT = THREE.ClampToEdgeWrapping;
-  gradient.generateMipmaps = false;
-  gradient.colorSpace = THREE.LinearSRGBColorSpace;
-  gradient.needsUpdate = true;
-  return gradient;
+export function pbrMat(THREE, color, opts) {
+  const o = opts || {};
+  const roughness = o.roughness === undefined ? 0.72 : o.roughness;
+  const metalness = o.metalness === undefined ? 0.04 : o.metalness;
+  const key = color + "|" + roughness + "|" + metalness;
+  if (!cache.has(key)) {
+    const material = new THREE.MeshStandardMaterial({
+      color,
+      roughness,
+      metalness,
+      envMapIntensity: 0.85,
+    });
+    cache.set(key, material);
+  }
+  return cache.get(key);
 }
 
+// Backwards-compatible alias used by horse.js and track.js.
 export function toonMat(THREE, color) {
-  if (!cache.has(color)) {
-    cache.set(color, new THREE.MeshToonMaterial({
-      color,
-      gradientMap: toonGradient(THREE),
-    }));
-  }
-  return cache.get(color);
+  return pbrMat(THREE, color);
 }
