@@ -32,6 +32,22 @@ const LOOKS = [
   { style: "vest", hat: "slouch", scarf: "knot", brim: 0.28, crownR: 0.14, crownH: 0.15, crownTaper: 1, scarfColor: 0xb85a4a },
 ];
 
+/* v7.0.4: silhouette + cloth variety per rider (not just colour). */
+const RIDER_EXTRAS = [
+  { shoulder: 1.04, cape: 1, coat: 1.05, sash: false, bandolier: true, pattern: "weave", accent: 0xd8b25a },
+  { shoulder: 0.96, cape: 0, coat: 0, sash: true, bandolier: false, pattern: "stripe", accent: 0xd8b25a },
+  { shoulder: 1.12, cape: 0, coat: 0, sash: false, bandolier: false, pattern: "poncho", accent: 0xc9a84c },
+  { shoulder: 1.0, cape: 0, coat: 0, sash: false, bandolier: true, pattern: "quilt", accent: 0xd8b25a },
+  { shoulder: 1.06, cape: 2, coat: 1.25, sash: false, bandolier: false, pattern: "weave", accent: 0xc9a84c },
+  { shoulder: 1.08, cape: 2, coat: 1.35, sash: false, bandolier: false, pattern: "stripe", accent: 0xd8b25a },
+  { shoulder: 1.0, cape: 0, coat: 0, sash: true, bandolier: false, pattern: "quilt", accent: 0xe8d8b0 },
+  { shoulder: 1.1, cape: 0, coat: 0, sash: false, bandolier: false, pattern: "poncho", accent: 0xd8b25a },
+  { shoulder: 0.98, cape: 0, coat: 0, sash: false, bandolier: true, pattern: "stripe", accent: 0xe8d8b0 },
+  { shoulder: 1.12, cape: 1, coat: 1.1, sash: false, bandolier: true, pattern: "poncho", accent: 0xd8b25a },
+  { shoulder: 1.0, cape: 0, coat: 0, sash: true, bandolier: false, pattern: "weave", accent: 0xc9a84c },
+];
+LOOKS.forEach((look, i) => Object.assign(look, RIDER_EXTRAS[i % RIDER_EXTRAS.length]));
+
 let inkMat = null;
 let animal = null;
 
@@ -266,30 +282,50 @@ function makeWind(THREE) {
   return root;
 }
 
-let fabricMap = null;
-function fabricTexture(THREE) {
-  if (fabricMap) return fabricMap;
-  const size = 64;
+const clothMaps = new Map();
+
+/* v7.0.4: tiny procedural pattern atlas shared by riders and saddle cloth. */
+function clothTexture(THREE, kind) {
+  const key = kind || "weave";
+  if (clothMaps.has(key)) return clothMaps.get(key);
+  const size = 128;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext("2d");
   const image = ctx.createImageData(size, size);
-  for (let i = 0; i < size * size; i++) {
-    const x = i % size;
-    const y = (i / size) | 0;
-    const weave = (Math.sin(x * 1.7) + Math.cos(y * 1.9)) * 8;
-    const v = Math.max(210, Math.min(255, 236 + weave + (Math.random() - 0.5) * 8));
-    image.data[i * 4] = v;
-    image.data[i * 4 + 1] = v;
-    image.data[i * 4 + 2] = v;
-    image.data[i * 4 + 3] = 255;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = (y * size + x) * 4;
+      let v = 0.94;
+      if (key === "stripe") {
+        v = (x % 32) < 15 ? 0.78 : 1;
+      } else if (key === "poncho") {
+        const d = (x + y) % 48;
+        const e = (x - y + size) % 48;
+        v = d < 9 ? 0.7 : e < 9 ? 0.82 : 1;
+      } else if (key === "quilt") {
+        v = (x % 32 < 2 || y % 32 < 2) ? 0.72 : 1;
+      } else if (key === "leather") {
+        const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+        v = 0.82 + (n - Math.floor(n)) * 0.16;
+      } else {
+        v = 0.9 + (Math.sin(x * 1.7) + Math.cos(y * 1.9)) * 0.035;
+      }
+      const c = Math.max(170, Math.min(255, Math.round(v * 255)));
+      image.data[i] = c;
+      image.data[i + 1] = c;
+      image.data[i + 2] = c;
+      image.data[i + 3] = 255;
+    }
   }
   ctx.putImageData(image, 0, 0);
-  fabricMap = new THREE.CanvasTexture(canvas);
-  fabricMap.wrapS = fabricMap.wrapT = THREE.RepeatWrapping;
-  fabricMap.repeat.set(3, 3);
-  fabricMap.colorSpace = THREE.SRGBColorSpace;
-  return fabricMap;
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(2.4, 2.4);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  clothMaps.set(key, texture);
+  return texture;
 }
 
 export function createHorse(THREE, paletteIndex) {
@@ -301,8 +337,15 @@ export function createHorse(THREE, paletteIndex) {
   const coat = pbrMat(THREE, palette.coat, { roughness: 0.62, metalness: 0.03 });
   const dark = pbrMat(THREE, palette.dark, { roughness: 0.68, metalness: 0.03 });
   const maneMat = pbrMat(THREE, palette.mane, { roughness: 0.86, metalness: 0.02 });
-  const cloth = pbrMat(THREE, palette.cloth, { roughness: 0.82, metalness: 0.02, map: fabricTexture(THREE) });
-  const gold = pbrMat(THREE, 0xd8b25a, { roughness: 0.28, metalness: 0.85 });
+  const clothMap = clothTexture(THREE, look.pattern || "weave");
+  const leatherMap = clothTexture(THREE, "leather");
+  const cloth = pbrMat(THREE, palette.cloth, { roughness: 0.82, metalness: 0.02, map: clothMap });
+  const gold = pbrMat(THREE, look.accent || 0xd8b25a, { roughness: 0.28, metalness: 0.85 });
+  const leather = pbrMat(THREE, palette.hat, { roughness: 0.66, metalness: 0.04, map: leatherMap });
+  const panelMat = cloth.clone();
+  panelMat.side = THREE.DoubleSide;
+  const accentPanel = gold.clone();
+  accentPanel.side = THREE.DoubleSide;
   const hatMat = pbrMat(THREE, palette.hat, { roughness: 0.7, metalness: 0.04 });
   const skin = pbrMat(THREE, palette.skin, { roughness: 0.55, metalness: 0.02 });
 
@@ -362,6 +405,7 @@ export function createHorse(THREE, paletteIndex) {
   }
 
   const riderGeo = mergeGeos(THREE, riderBits(THREE, look.style));
+  riderGeo.scale(look.shoulder || 1, 1, 1);
   const riderCenter = centerOf(THREE, riderGeo);
   place(body, riderGeo, cloth, riderCenter.x, riderCenter.y, riderCenter.z, { inkScale: 1.05 });
   place(body, cap(THREE, 0.06, 0.12, 0, 2.06, 0), skin, 0, 0, 0, { inkScale: 1.03, shadow: false });
@@ -369,7 +413,7 @@ export function createHorse(THREE, paletteIndex) {
 
   const hatGeo = mergeGeos(THREE, hatBits(THREE, look));
   const hatCenter = centerOf(THREE, hatGeo);
-  place(body, hatGeo, hatMat, hatCenter.x, hatCenter.y, hatCenter.z, { inkScale: 1.035 });
+  place(body, hatGeo, leather, hatCenter.x, hatCenter.y, hatCenter.z, { inkScale: 1.035 });
   place(body, cyl(THREE, look.crownR * 1.03, look.crownR * 1.03, 0.045, 24, 0, 2.42 + look.crownH * 0.22, -0.03), gold, 0, 0, 0, { shadow: false, ink: false });
   place(body, box(THREE, 0.38, 0.05, 0.26, 0, 0, 0), gold, 0, 1.62, 0.03, { shadow: false, ink: false });
   place(body, box(THREE, 0.54, 0.03, 0.64, 0, 0, 0), gold, 0, 1.55, 0.02, { shadow: false, ink: false });
@@ -391,7 +435,7 @@ export function createHorse(THREE, paletteIndex) {
     scarfPivot = new THREE.Group();
     scarfPivot.position.set(0, 2.1, 0.04);
     body.add(scarfPivot);
-    const scarfMat = pbrMat(THREE, look.scarfColor, { roughness: 0.8 });
+    const scarfMat = pbrMat(THREE, look.scarfColor, { roughness: 0.8, map: clothMap });
     const scarfGeo = look.scarf === "long"
       ? box(THREE, 0.14, 0.045, 1.2, 0.28, -0.02, 0.58)
       : box(THREE, 0.42, 0.28, 0.2, 0, 0.02, 0.08);
@@ -401,11 +445,48 @@ export function createHorse(THREE, paletteIndex) {
       ? box(THREE, 0.3, 0.1, 0.22, 0, 2.08, 0.04)
       : box(THREE, 0.36, 0.07, 0.16, 0, 2.06, 0.06);
     const knotCenter = centerOf(THREE, knot);
-    place(body, knot, pbrMat(THREE, look.scarfColor, { roughness: 0.8 }), knotCenter.x, knotCenter.y, knotCenter.z, {
+    place(body, knot, pbrMat(THREE, look.scarfColor, { roughness: 0.8, map: clothMap }), knotCenter.x, knotCenter.y, knotCenter.z, {
       shadow: false,
       inkScale: 1.04,
     });
   }
+
+  const clothPanels = [];
+  function addPanel(width, length, x, y, z, base, phase) {
+    const pivot = new THREE.Group();
+    pivot.position.set(x, y, z);
+    pivot.rotation.x = base;
+    body.add(pivot);
+    const geo = new THREE.PlaneGeometry(width, length, 3, 5);
+    geo.translate(0, -length / 2, 0);
+    const panel = new THREE.Mesh(geo, panelMat);
+    panel.castShadow = true;
+    pivot.add(panel);
+    const hem = new THREE.Mesh(new THREE.PlaneGeometry(width, 0.05), accentPanel);
+    hem.position.set(0, -length + 0.025, 0.002);
+    pivot.add(hem);
+    clothPanels.push({ pivot, base, phase });
+  }
+  if (look.cape) {
+    const len = (look.cape === 2 ? 1.35 : 0.95) * (look.coat || 1);
+    addPanel(0.82, len, 0, 1.98, 0.2, -0.18, 0.4);
+  }
+  if (look.coat) {
+    const len = 0.92 * look.coat;
+    addPanel(0.24, len, -0.22, 1.9, 0.14, 0.12, 1.1);
+    addPanel(0.24, len, 0.22, 1.9, 0.14, 0.12, 2.3);
+  }
+  if (look.sash) {
+    place(body, box(THREE, 0.07, 0.56, 0.05, 0, 0, 0, 0, 0, 0.72), cloth, 0, 1.84, 0.14, { shadow: false, ink: false });
+  }
+  if (look.bandolier) {
+    place(body, box(THREE, 0.06, 0.62, 0.05, 0, 0, 0, 0, 0, -0.78), leather, 0, 1.83, 0.12, { shadow: false, ink: false });
+    place(body, box(THREE, 0.08, 0.08, 0.06, 0, 0, 0), gold, 0.13, 1.72, 0.15, { shadow: false, ink: false });
+  }
+  place(body, cap(THREE, 0.09, 0.1, -0.24, 1.92, 0.02, 0, 0, 0.45), cloth, 0, 0, 0, { shadow: false, ink: false });
+  place(body, cap(THREE, 0.09, 0.1, 0.24, 1.92, 0.02, 0, 0, -0.45), cloth, 0, 0, 0, { shadow: false, ink: false });
+  place(body, box(THREE, 0.64, 0.05, 0.82, 0, 0, 0), cloth, 0, 1.52, 0.03, { shadow: false, ink: false });
+  place(body, box(THREE, 0.66, 0.02, 0.84, 0, 0, 0), gold, 0, 1.49, 0.03, { shadow: false, ink: false });
 
   const shadow = new THREE.Mesh(
     new THREE.CircleGeometry(0.95, 16),
@@ -477,6 +558,13 @@ export function createHorse(THREE, paletteIndex) {
       scarfPivot.rotation.y = Math.sin(phase * 2) * 0.4 * gait;
       scarfPivot.rotation.z = 0.22 + Math.sin(phase * 2 + 0.6) * 0.42 * gait;
       scarfPivot.rotation.x = Math.sin(phase) * 0.16 * gait;
+    }
+    for (let i = 0; i < clothPanels.length; i++) {
+      const panel = clothPanels[i];
+      panel.pivot.rotation.x = panel.base
+        + Math.sin(phase * 2.1 + panel.phase) * 0.18 * gait
+        + flourish * 0.42;
+      panel.pivot.rotation.z = Math.sin(phase * 1.6 + panel.phase) * 0.13 * gait;
     }
     if (wind) {
       const spinning = flourish > 0.08;
