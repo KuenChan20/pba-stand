@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=4";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=4";
-import { createHorse } from "./race3d/horse.js?v=4";
-import { createDust } from "./race3d/particles.js?v=4";
-import { buildWorld } from "./race3d/track.js?v=4";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=5";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=5";
+import { createHorse } from "./race3d/horse.js?v=5";
+import { createDust } from "./race3d/particles.js?v=5";
+import { buildWorld } from "./race3d/track.js?v=5";
 import {
   consumeJump,
   createProgress,
@@ -19,11 +19,11 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=4";
+} from "./race3d/drive.js?v=5";
 
 const canvas = document.getElementById("race-view");
 const stage = document.getElementById("race-stage3d");
-const LANES = [-16, -6, 6, 16, -12, 12, -21, 21];
+const LANES = [-38, -30, -22, -14, -6, 6, 14, 22, 30, 38];
 
 const keys = { left: false, right: false };
 const pad = { steer: 0 };
@@ -56,6 +56,8 @@ let scene = null;
 let camera = null;
 let dust = null;
 let horses = [];
+let windX = 0;
+let windZ = 1;
 let world = null;
 let hemi = null;
 let sunLight = null;
@@ -73,43 +75,43 @@ let speedItems = [];
 const stages = stageTable();
 const SKY = [
   {
-    top: new THREE.Color(0x3f6d9c),
-    horizon: new THREE.Color(0xf0b56a),
-    bottom: new THREE.Color(0xc6a15a),
-    fog: new THREE.Color(0xe7c48a),
-    sun: new THREE.Color(0xfff1cc),
-    hemi: new THREE.Color(0xffe6c4),
-    ground: new THREE.Color(0x5c4a30),
-    near: 150,
-    far: 560,
-    elev: 0.28,
-    lightElev: 0.26,
+    top: new THREE.Color(0x5f9fd8),
+    horizon: new THREE.Color(0xf2d9a8),
+    bottom: new THREE.Color(0xdcbd8a),
+    fog: new THREE.Color(0xead9b6),
+    sun: new THREE.Color(0xfff6dc),
+    hemi: new THREE.Color(0xfff2d8),
+    ground: new THREE.Color(0xa98a5e),
+    near: 220,
+    far: 720,
+    elev: 0.46,
+    lightElev: 0.5,
   },
   {
-    top: new THREE.Color(0x8d5d66),
-    horizon: new THREE.Color(0xe88858),
-    bottom: new THREE.Color(0xb46242),
-    fog: new THREE.Color(0xd48460),
-    sun: new THREE.Color(0xffc090),
-    hemi: new THREE.Color(0xffc2a0),
-    ground: new THREE.Color(0x6a3828),
-    near: 70,
-    far: 280,
-    elev: 0.14,
-    lightElev: 0.3,
+    top: new THREE.Color(0x4f93d6),
+    horizon: new THREE.Color(0xf6e0b4),
+    bottom: new THREE.Color(0xe0c390),
+    fog: new THREE.Color(0xefe0c0),
+    sun: new THREE.Color(0xfffbe8),
+    hemi: new THREE.Color(0xfff6e0),
+    ground: new THREE.Color(0xab8c60),
+    near: 210,
+    far: 690,
+    elev: 0.62,
+    lightElev: 0.66,
   },
   {
-    top: new THREE.Color(0x5c305c),
-    horizon: new THREE.Color(0xff6844),
-    bottom: new THREE.Color(0xa84858),
-    fog: new THREE.Color(0xd06050),
-    sun: new THREE.Color(0xff7848),
-    hemi: new THREE.Color(0xffb090),
-    ground: new THREE.Color(0x4a2828),
-    near: 32,
-    far: 168,
-    elev: 0.045,
-    lightElev: 0.2,
+    top: new THREE.Color(0x6aa6dc),
+    horizon: new THREE.Color(0xf4d6a0),
+    bottom: new THREE.Color(0xdcb87e),
+    fog: new THREE.Color(0xecd6ac),
+    sun: new THREE.Color(0xfff0c8),
+    hemi: new THREE.Color(0xffefd0),
+    ground: new THREE.Color(0xa7875c),
+    near: 230,
+    far: 740,
+    elev: 0.4,
+    lightElev: 0.44,
   },
 ];
 
@@ -333,7 +335,7 @@ function build() {
   world.sun.material.fog = false;
 
   horses = [];
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 11; i++) {
     const horse = createHorse(THREE, i);
     horse.group.visible = false;
     scene.add(horse.group);
@@ -444,7 +446,10 @@ function sync(snap) {
   if (!cruiseRate && rate > 0.5) cruiseRate = rate;
   realBurst = cruiseRate > 0 && rate > cruiseRate * 1.35;
   const list = Array.isArray(snap.racers) ? snap.racers : [];
-  while (opponents.length < list.length && opponents.length < 7) {
+  const wa = Number(snap.windAngle) || 0;
+  windX = Math.sin(wa);
+  windZ = Math.cos(wa);
+  while (opponents.length < list.length && opponents.length < 10) {
     opponents.push({ prog: createProgress(), rider: createRider(), wander: opponents.length * 1.4, boost: false, ringCd: 0 });
   }
   if (opponents.length > list.length) opponents.length = list.length;
@@ -597,9 +602,9 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
         pose.x - pose.forward.x * 1.05 + pose.right.x * side,
         0.22,
         pose.z - pose.forward.z * 1.05 + pose.right.z * side,
-        -pose.forward.x * 1.8 + pose.right.x * side * 2,
+        -pose.forward.x * 1.8 + pose.right.x * side * 2 + windX * 2.6,
         1.05 + Math.random() * 0.8,
-        -pose.forward.z * 1.8 + pose.right.z * side * 2,
+        -pose.forward.z * 1.8 + pose.right.z * side * 2 + windZ * 2.6,
         0.4,
         false,
       );
@@ -629,6 +634,16 @@ function updateSpeedLines(dt) {
 /* v7.0.2: packing: centre is firm, the outer sand slows the horse. */
 const GRIP_HALF = 26;
 const SAND_HALF = 38;
+
+function windFactor(angle) {
+  if (!built) return 1;
+  const s = sampleProgress(playerProg, performance.now());
+  const pose = poseOf(s, player.x, player.yaw);
+  const wx = Math.sin(angle);
+  const wz = Math.cos(angle);
+  const dot = pose.forward.x * wx + pose.forward.z * wz;
+  return 1 + dot * 0.08;
+}
 
 function surfaceFactor() {
   const x = Math.abs(player.x);
@@ -699,10 +714,9 @@ function stepFrame(now, dt) {
   if (playerPose && realBurst) {
     ringCooldown -= dt;
     if (ringCooldown <= 0) {
-      ringCooldown = 0.1;
-      for (let k = 0; k < 4; k++) {
-        emitRing(playerPose, player.phase * 4.2 + k * 1.5, 0.85 + (k % 3) * 0.4, 6.5, 0.35 + k * 0.22, 0.5);
-      }
+      ringCooldown = 0.28;
+      /* v7.0.3: one small gold swirl beside the horse, not a screen-wide effect. */
+      emitRing(playerPose, player.phase * 3.4, 0.42, 3.8, 0.18, 0.34);
     }
   } else {
     ringCooldown = 0;
@@ -958,6 +972,7 @@ window.PBR3D = {
     return true;
   },
   surfaceFactor,
+  windFactor,
   setSteer(value) {
     pad.steer = Math.max(-1, Math.min(1, Number(value) || 0));
   },

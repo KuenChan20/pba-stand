@@ -57,7 +57,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 | `RUN_GOLDEN_COOLDOWN` | 3s | 爆發後冷卻 |
 | `RUN_COUNTDOWN_MS` | 3200 | 3・2・1・GO |
 | `RUN_STUMBLE_MS` / `MULT` | 900ms / 0 | 答錯原地停 |
-| `RUN_AI_*` | 見檔案 | AI 速度、答題間隔、2.2s ×3.2 加速、15% skip |
+| `RUN_AI_*` | 見檔案 | 10 名 AI、答題間隔、2.2s ×3.2 加速、15% skip |
 
 題目流程（玩家觸發，冇自動閘）：
 `useGoldenSpin()` → `renderRunQuestion()` → `runAnswer()` → `raceAdvance()`。
@@ -79,6 +79,9 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 陰影：`PCFSoftShadowMap`，桌面 2048／觸控 1024
 - 自適應 DPR：`qualityCap` 1.25 → 0.72，frame-time EMA
 - 路面：`ROAD_HALF 48`、肩 62、可玩 46；外側軟沙 `PBR3D.surfaceFactor()`（1 → 0.86 → 0.72）
+- 風向：每 18 秒轉向；`PBR3D.windFactor(angle)` ±8%；`#race-wind` HUD
+- 場景：沙地、遠景沙丘、路邊 56m 外仙人掌／乾草；三段皆日間
+- 角色：11 組 palette/look、膠囊四肢、金飾、布料織紋
 - AI boost：snapshot `racers: [{dist, boost}]`；3D 用金色光環／ribbon 表示，不再瞬移
 - 路面貼圖 512px + roughness map；馬匹分部位 roughness（毛 .62／鬃 .86／布 .82／皮 .55）
 - 名次變動只做 2.5 秒節流的視覺提示，**不播 SFX**

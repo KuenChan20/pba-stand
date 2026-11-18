@@ -8,10 +8,11 @@ export function pbrMat(THREE, color, opts) {
   const o = opts || {};
   const roughness = o.roughness === undefined ? 0.72 : o.roughness;
   const metalness = o.metalness === undefined ? 0.04 : o.metalness;
-  const key = color + "|" + roughness + "|" + metalness;
+  const key = color + "|" + roughness + "|" + metalness + (o.map ? "|map" : "");
   if (!cache.has(key)) {
     const material = new THREE.MeshStandardMaterial({
       color,
+      map: o.map || null,
       roughness,
       metalness,
       envMapIntensity: 0.85,

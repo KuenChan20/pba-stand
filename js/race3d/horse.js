@@ -13,6 +13,9 @@ const PALETTES = [
   { coat: 0x8a5a3c, dark: 0x5c3a24, mane: 0x3a2a22, cloth: 0x7a3030, hat: 0x2a2420, skin: 0xb07a58 },
   { coat: 0xd5cfc4, dark: 0x8e8880, mane: 0x5c564e, cloth: 0x4a3d72, hat: 0x2e2a28, skin: 0xc89878 },
   { coat: 0x5c4030, dark: 0x3a261c, mane: 0x241c18, cloth: 0xa45a68, hat: 0x342c26, skin: 0xa06a48 },
+  { coat: 0x7a5a44, dark: 0x3e2a1e, mane: 0xd8c8a8, cloth: 0x3f6b5a, hat: 0x2a2620, skin: 0xb8815e },
+  { coat: 0xb08050, dark: 0x6a4a2c, mane: 0x2a2420, cloth: 0x8a3a3a, hat: 0x3a3028, skin: 0xc79a72 },
+  { coat: 0x3a2e2a, dark: 0x1c1512, mane: 0x14100e, cloth: 0x4a5a7a, hat: 0x22201e, skin: 0xa87354 },
 ];
 
 const LOOKS = [
@@ -24,6 +27,9 @@ const LOOKS = [
   { style: "cape", hat: "slouch", scarf: "none", brim: 0.31, crownR: 0.16, crownH: 0.12, crownTaper: 1.05, scarfColor: 0 },
   { style: "bolero", hat: "pinch", scarf: "wrap", brim: 0.27, crownR: 0.12, crownH: 0.22, crownTaper: 0.7, scarfColor: 0xf0e6d4 },
   { style: "halfponcho", hat: "upturn", scarf: "none", brim: 0.29, crownR: 0.14, crownH: 0.16, crownTaper: 1, scarfColor: 0 },
+  { style: "short", hat: "cattle", scarf: "band", brim: 0.3, crownR: 0.13, crownH: 0.26, crownTaper: 0.95, scarfColor: 0xd8c8a8 },
+  { style: "cape", hat: "wide", scarf: "none", brim: 0.35, crownR: 0.15, crownH: 0.18, crownTaper: 1.02, scarfColor: 0 },
+  { style: "vest", hat: "slouch", scarf: "knot", brim: 0.28, crownR: 0.14, crownH: 0.15, crownTaper: 1, scarfColor: 0xb85a4a },
 ];
 
 let inkMat = null;
@@ -80,17 +86,26 @@ function mergeGeos(THREE, geos) {
   for (const geometry of parts) length += geometry.getAttribute("position").array.length;
   const positions = new Float32Array(length);
   const normals = new Float32Array(length);
+  const uvs = new Float32Array(length / 3 * 2);
+  const hasUv = parts.every((geometry) => geometry.getAttribute("uv"));
   let cursor = 0;
+  let uvCursor = 0;
   for (const geometry of parts) {
     const position = geometry.getAttribute("position").array;
     const normal = geometry.getAttribute("normal").array;
     positions.set(position, cursor);
     normals.set(normal, cursor);
+    if (hasUv) {
+      const uv = geometry.getAttribute("uv").array;
+      uvs.set(uv, uvCursor);
+      uvCursor += uv.length;
+    }
     cursor += position.length;
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+  if (hasUv) geometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
   return geometry;
 }
 
@@ -148,40 +163,44 @@ function animalGeos(THREE) {
 
 function riderBits(THREE, style) {
   const bits = [
-    box(THREE, 0.36, 0.28, 0.24, 0, 1.72, 0.02),
+    cap(THREE, 0.17, 0.18, 0, 1.72, 0.02),
   ];
   if (style === "duster") {
     bits.push(box(THREE, 0.5, 0.16, 0.26, 0, 2.02, 0.02));
-    bits.push(box(THREE, 0.1, 0.36, 0.1, -0.24, 1.84, -0.08, 0.7));
-    bits.push(box(THREE, 0.1, 0.36, 0.1, 0.24, 1.84, -0.08, 0.7));
+    bits.push(cap(THREE, 0.05, 0.3, -0.24, 1.84, -0.08, 0.7));
+    bits.push(cap(THREE, 0.05, 0.3, 0.24, 1.84, -0.08, 0.7));
   } else if (style === "short") {
     bits.push(box(THREE, 0.5, 0.32, 0.28, 0, 1.78, 0.04));
-    bits.push(box(THREE, 0.1, 0.34, 0.1, -0.26, 1.7, 0.02, 0.4));
-    bits.push(box(THREE, 0.1, 0.34, 0.1, 0.26, 1.7, 0.02, 0.4));
+    bits.push(cap(THREE, 0.05, 0.28, -0.26, 1.7, 0.02, 0.4));
+    bits.push(cap(THREE, 0.05, 0.28, 0.26, 1.7, 0.02, 0.4));
   } else if (style === "poncho") {
     bits.push(box(THREE, 0.98, 0.08, 0.78, 0, 1.98, 0.04, 0.22));
     bits.push(box(THREE, 0.72, 0.46, 0.1, 0, 1.7, 0.32));
   } else if (style === "vest") {
     bits.push(box(THREE, 0.32, 0.4, 0.16, 0, 1.86, 0.08));
-    bits.push(box(THREE, 0.1, 0.4, 0.1, -0.24, 1.78, 0));
-    bits.push(box(THREE, 0.1, 0.4, 0.1, 0.24, 1.78, 0));
+    bits.push(cap(THREE, 0.05, 0.32, -0.24, 1.78, 0));
+    bits.push(cap(THREE, 0.05, 0.32, 0.24, 1.78, 0));
   } else if (style === "coat") {
     bits.push(box(THREE, 0.46, 0.78, 0.22, 0, 1.64, 0.14));
-    bits.push(box(THREE, 0.1, 0.34, 0.1, -0.24, 1.86, -0.02, 0.5));
-    bits.push(box(THREE, 0.1, 0.34, 0.1, 0.24, 1.86, -0.02, 0.5));
+    bits.push(cap(THREE, 0.05, 0.28, -0.24, 1.86, -0.02, 0.5));
+    bits.push(cap(THREE, 0.05, 0.28, 0.24, 1.86, -0.02, 0.5));
   } else if (style === "cape") {
     bits.push(box(THREE, 0.78, 0.22, 0.4, 0, 2.02, 0.08, 0.45));
     bits.push(box(THREE, 0.34, 0.36, 0.2, 0, 1.78, 0.02));
   } else if (style === "bolero") {
     bits.push(box(THREE, 0.66, 0.2, 0.3, 0, 2.02, 0.02));
     bits.push(box(THREE, 0.34, 0.26, 0.2, 0, 1.78, 0.04));
-    bits.push(box(THREE, 0.12, 0.28, 0.12, -0.28, 1.84, 0));
-    bits.push(box(THREE, 0.12, 0.28, 0.12, 0.28, 1.84, 0));
+    bits.push(cap(THREE, 0.055, 0.22, -0.28, 1.84, 0));
+    bits.push(cap(THREE, 0.055, 0.22, 0.28, 1.84, 0));
   } else if (style === "halfponcho") {
     bits.push(box(THREE, 0.84, 0.1, 0.58, 0.08, 1.98, 0.06, 0.18, 0, 0.18));
     bits.push(box(THREE, 0.26, 0.58, 0.1, 0.34, 1.62, 0.18));
     bits.push(box(THREE, 0.34, 0.32, 0.2, 0, 1.78, 0.02));
   }
+  bits.push(cap(THREE, 0.065, 0.4, -0.17, 1.45, 0.06, 0.16, 0, 0.05));
+  bits.push(cap(THREE, 0.065, 0.4, 0.17, 1.45, 0.06, 0.16, 0, -0.05));
+  bits.push(cap(THREE, 0.05, 0.16, -0.19, 1.18, 0.12, 0.1, 0, 0.04));
+  bits.push(cap(THREE, 0.05, 0.16, 0.19, 1.18, 0.12, 0.1, 0, -0.04));
   return bits;
 }
 
@@ -192,7 +211,7 @@ function hatBits(THREE, look) {
   else if (look.hat === "cattle") brimTilt = 0.16;
   else if (look.hat === "pipe") brimTilt = 0;
   const bits = [
-    cyl(THREE, look.brim, look.brim, 0.035, 14, 0, 2.4, -0.03, brimTilt, 0),
+    cyl(THREE, look.brim, look.brim, 0.04, 24, 0, 2.4, -0.03, brimTilt, 0),
   ];
   if (look.hat === "pinch") {
     bits.push(box(THREE, 0.12, 0.24, 0.16, -0.05, 2.54, -0.03, 0, 0, 0.4));
@@ -204,7 +223,7 @@ function hatBits(THREE, look) {
       top,
       look.crownR,
       look.crownH,
-      8,
+      24,
       0,
       2.42 + look.crownH * 0.5,
       -0.03,
@@ -247,16 +266,43 @@ function makeWind(THREE) {
   return root;
 }
 
+let fabricMap = null;
+function fabricTexture(THREE) {
+  if (fabricMap) return fabricMap;
+  const size = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  const image = ctx.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const x = i % size;
+    const y = (i / size) | 0;
+    const weave = (Math.sin(x * 1.7) + Math.cos(y * 1.9)) * 8;
+    const v = Math.max(210, Math.min(255, 236 + weave + (Math.random() - 0.5) * 8));
+    image.data[i * 4] = v;
+    image.data[i * 4 + 1] = v;
+    image.data[i * 4 + 2] = v;
+    image.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(image, 0, 0);
+  fabricMap = new THREE.CanvasTexture(canvas);
+  fabricMap.wrapS = fabricMap.wrapT = THREE.RepeatWrapping;
+  fabricMap.repeat.set(3, 3);
+  fabricMap.colorSpace = THREE.SRGBColorSpace;
+  return fabricMap;
+}
+
 export function createHorse(THREE, paletteIndex) {
-  const palette = PALETTES[paletteIndex];
-  const look = LOOKS[paletteIndex];
+  const palette = PALETTES[paletteIndex % PALETTES.length];
+  const look = LOOKS[paletteIndex % LOOKS.length];
   const geos = animalGeos(THREE);
   const ink = inkMaterial(THREE);
   const inks = [];
   const coat = pbrMat(THREE, palette.coat, { roughness: 0.62, metalness: 0.03 });
   const dark = pbrMat(THREE, palette.dark, { roughness: 0.68, metalness: 0.03 });
   const maneMat = pbrMat(THREE, palette.mane, { roughness: 0.86, metalness: 0.02 });
-  const cloth = pbrMat(THREE, palette.cloth, { roughness: 0.82, metalness: 0.02 });
+  const cloth = pbrMat(THREE, palette.cloth, { roughness: 0.82, metalness: 0.02, map: fabricTexture(THREE) });
+  const gold = pbrMat(THREE, 0xd8b25a, { roughness: 0.28, metalness: 0.85 });
   const hatMat = pbrMat(THREE, palette.hat, { roughness: 0.7, metalness: 0.04 });
   const skin = pbrMat(THREE, palette.skin, { roughness: 0.55, metalness: 0.02 });
 
@@ -318,12 +364,15 @@ export function createHorse(THREE, paletteIndex) {
   const riderGeo = mergeGeos(THREE, riderBits(THREE, look.style));
   const riderCenter = centerOf(THREE, riderGeo);
   place(body, riderGeo, cloth, riderCenter.x, riderCenter.y, riderCenter.z, { inkScale: 1.05 });
-  place(body, box(THREE, 0.14, 0.14, 0.14, 0, 0, 0), skin, 0, 2.08, 0, { inkScale: 1.04, shadow: false });
-  place(body, box(THREE, 0.2, 0.22, 0.2, 0, 0, 0), skin, 0, 2.24, -0.02, { inkScale: 1.04, shadow: false });
+  place(body, cap(THREE, 0.06, 0.12, 0, 2.06, 0), skin, 0, 0, 0, { inkScale: 1.03, shadow: false });
+  place(body, sph(THREE, 0.105, 1.0, 1.08, 1.0, 0, 0, 0), skin, 0, 2.2, -0.02, { inkScale: 1.03, shadow: false });
 
   const hatGeo = mergeGeos(THREE, hatBits(THREE, look));
   const hatCenter = centerOf(THREE, hatGeo);
   place(body, hatGeo, hatMat, hatCenter.x, hatCenter.y, hatCenter.z, { inkScale: 1.035 });
+  place(body, cyl(THREE, look.crownR * 1.03, look.crownR * 1.03, 0.045, 24, 0, 2.42 + look.crownH * 0.22, -0.03), gold, 0, 0, 0, { shadow: false, ink: false });
+  place(body, box(THREE, 0.38, 0.05, 0.26, 0, 0, 0), gold, 0, 1.62, 0.03, { shadow: false, ink: false });
+  place(body, box(THREE, 0.54, 0.03, 0.64, 0, 0, 0), gold, 0, 1.55, 0.02, { shadow: false, ink: false });
 
   const coatTails = [];
   if (look.style === "duster") {

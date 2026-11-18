@@ -6,9 +6,9 @@ export const PLAY_HALF = 46;
 export const POST_LAT = 60;
 
 export const STAGES = [
-  { name: "第一段・平原", length: 380 },
-  { name: "第二段・紅岩", length: 440 },
-  { name: "第三段・落日", length: 500 },
+  { name: "第一段・沙海晨光", length: 380 },
+  { name: "第二段・沙海正午", length: 440 },
+  { name: "第三段・沙海午後", length: 500 },
 ];
 
 export function stageTable() {
@@ -99,12 +99,12 @@ export function scenerySpecs() {
   }
 
   const cacti = [];
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 18; i++) {
     const side = i % 2 === 0 ? -1 : 1;
     cacti.push({
-      s: 42 + i * 26,
-      lat: side * (19.2 + (i % 5) * 1.4),
-      scale: 0.9 + (i % 3) * 0.28,
+      s: 36 + i * 20,
+      lat: side * (58 + (i % 5) * 4.5),
+      scale: 0.9 + (i % 3) * 0.34,
     });
   }
 
@@ -114,7 +114,7 @@ export function scenerySpecs() {
     const side = i % 2 === 0 ? 1 : -1;
     mounds.push({
       s,
-      lat: side * (28 + (i % 4) * 5),
+      lat: side * (64 + (i % 4) * 7),
       r: 3.6 + (i % 3) * 1.7,
       hue: stageAt(s),
     });
@@ -126,11 +126,11 @@ export function scenerySpecs() {
     const copies = stage === 0 ? 2 : 1;
     for (let k = 0; k < copies; k++) {
       const side = (Math.floor(s / 8) + k) % 2 === 0 ? -1 : 1;
-      const spread = stage === 0 ? 24 : 14;
+      const spread = stage === 0 ? 34 : 26;
       const n = hash01(s * 0.17 + k * 19.2);
       tufts.push({
         s: s + hash01(s + k * 3) * 5,
-        lat: side * (17.8 + n * spread),
+        lat: side * (56 + n * spread),
         scale: 0.65 + hash01(s * 1.3 + k) * 0.95,
         dry: hash01(s * 2.2 + k) > (stage === 0 ? 0.62 : 0.4),
       });
