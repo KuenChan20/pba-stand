@@ -2,7 +2,7 @@
 // Riders differ by original western wardrobe (coat, poncho, scarf, hat), not by a copied likeness.
 // 回旋爆發 is gold wind-ribbons and dust. There is no sphere and no metal projectile.
 
-import { toonMat } from "./shade.js";
+import { pbrMat } from "./shade.js";
 
 const PALETTES = [
   { coat: 0x8d4e32, dark: 0x4a2c1c, mane: 0xf0e4d2, cloth: 0xc44822, hat: 0xf4efe4, skin: 0xc48a62 },
@@ -58,7 +58,7 @@ function cyl(THREE, rTop, rBot, h, seg, x, y, z, rx, rz) {
 
 /* v7.0: rounded organic primitives so the horse reads as an animal, not boxes. */
 function cap(THREE, r, len, x, y, z, rx, ry, rz) {
-  const geometry = new THREE.CapsuleGeometry(r, len, 4, 14);
+  const geometry = new THREE.CapsuleGeometry(r, len, 6, 18);
   if (rx) geometry.rotateX(rx);
   if (ry) geometry.rotateY(ry);
   if (rz) geometry.rotateZ(rz);
@@ -67,7 +67,7 @@ function cap(THREE, r, len, x, y, z, rx, ry, rz) {
 }
 
 function sph(THREE, r, sx, sy, sz, x, y, z, rx) {
-  const geometry = new THREE.SphereGeometry(r, 16, 12);
+  const geometry = new THREE.SphereGeometry(r, 20, 14);
   geometry.scale(sx, sy, sz);
   if (rx) geometry.rotateX(rx);
   geometry.translate(x, y, z);
@@ -253,12 +253,12 @@ export function createHorse(THREE, paletteIndex) {
   const geos = animalGeos(THREE);
   const ink = inkMaterial(THREE);
   const inks = [];
-  const coat = toonMat(THREE, palette.coat);
-  const dark = toonMat(THREE, palette.dark);
-  const maneMat = toonMat(THREE, palette.mane);
-  const cloth = toonMat(THREE, palette.cloth);
-  const hatMat = toonMat(THREE, palette.hat);
-  const skin = toonMat(THREE, palette.skin);
+  const coat = pbrMat(THREE, palette.coat, { roughness: 0.62, metalness: 0.03 });
+  const dark = pbrMat(THREE, palette.dark, { roughness: 0.68, metalness: 0.03 });
+  const maneMat = pbrMat(THREE, palette.mane, { roughness: 0.86, metalness: 0.02 });
+  const cloth = pbrMat(THREE, palette.cloth, { roughness: 0.82, metalness: 0.02 });
+  const hatMat = pbrMat(THREE, palette.hat, { roughness: 0.7, metalness: 0.04 });
+  const skin = pbrMat(THREE, palette.skin, { roughness: 0.55, metalness: 0.02 });
 
   function place(parent, geometry, material, x, y, z, opts) {
     const settings = opts || {};
@@ -270,7 +270,7 @@ export function createHorse(THREE, paletteIndex) {
     if (settings.ink !== false) {
       const shell = new THREE.Mesh(geometry, ink);
       shell.position.set(x, y, z);
-      shell.scale.setScalar(settings.inkScale || 1.1);
+      shell.scale.setScalar(settings.inkScale || 1.05);
       shell.castShadow = false;
       shell.receiveShadow = false;
       shell.userData.ink = true;
@@ -285,18 +285,18 @@ export function createHorse(THREE, paletteIndex) {
   group.add(body);
 
   const bodyCenter = geos.bodyCenter;
-  place(body, geos.bodyGeo, coat, bodyCenter.x, bodyCenter.y, bodyCenter.z, { inkScale: 1.09 });
-  place(body, box(THREE, 0.18, 0.14, 0.28, 0, 0, 0), dark, 0, 1.9, -1.56, { inkScale: 1.07, shadow: false });
+  place(body, geos.bodyGeo, coat, bodyCenter.x, bodyCenter.y, bodyCenter.z, { inkScale: 1.05 });
+  place(body, box(THREE, 0.18, 0.14, 0.28, 0, 0, 0), dark, 0, 1.9, -1.56, { inkScale: 1.04, shadow: false });
 
   const manePivot = new THREE.Group();
   manePivot.position.set(0, 1.9, -0.92);
   body.add(manePivot);
-  place(manePivot, geos.maneGeo, maneMat, 0, 0, 0, { shadow: false, inkScale: 1.08 });
+  place(manePivot, geos.maneGeo, maneMat, 0, 0, 0, { shadow: false, inkScale: 1.04 });
 
   const tailPivot = new THREE.Group();
   tailPivot.position.set(0, 1.4, 0.74);
   body.add(tailPivot);
-  place(tailPivot, geos.tailGeo, maneMat, 0, 0, 0, { shadow: false, inkScale: 1.08 });
+  place(tailPivot, geos.tailGeo, maneMat, 0, 0, 0, { shadow: false, inkScale: 1.04 });
 
   const legs = [];
   const legWhere = [
@@ -310,16 +310,16 @@ export function createHorse(THREE, paletteIndex) {
     const pivot = new THREE.Group();
     pivot.position.set(spot[0], 1.04, spot[1]);
     body.add(pivot);
-    place(pivot, geos.legCoat, coat, 0, 0, 0, { inkScale: 1.07 });
-    place(pivot, geos.legHoof, dark, 0, 0, 0, { inkScale: 1.08, shadow: false });
+    place(pivot, geos.legCoat, coat, 0, 0, 0, { inkScale: 1.04 });
+    place(pivot, geos.legHoof, dark, 0, 0, 0, { inkScale: 1.04, shadow: false });
     legs.push(pivot);
   }
 
   const riderGeo = mergeGeos(THREE, riderBits(THREE, look.style));
   const riderCenter = centerOf(THREE, riderGeo);
   place(body, riderGeo, cloth, riderCenter.x, riderCenter.y, riderCenter.z, { inkScale: 1.05 });
-  place(body, box(THREE, 0.14, 0.14, 0.14, 0, 0, 0), skin, 0, 2.08, 0, { inkScale: 1.08, shadow: false });
-  place(body, box(THREE, 0.2, 0.22, 0.2, 0, 0, 0), skin, 0, 2.24, -0.02, { inkScale: 1.08, shadow: false });
+  place(body, box(THREE, 0.14, 0.14, 0.14, 0, 0, 0), skin, 0, 2.08, 0, { inkScale: 1.04, shadow: false });
+  place(body, box(THREE, 0.2, 0.22, 0.2, 0, 0, 0), skin, 0, 2.24, -0.02, { inkScale: 1.04, shadow: false });
 
   const hatGeo = mergeGeos(THREE, hatBits(THREE, look));
   const hatCenter = centerOf(THREE, hatGeo);
@@ -332,7 +332,7 @@ export function createHorse(THREE, paletteIndex) {
       pivot.position.set(side * 0.16, 1.96, 0.16);
       body.add(pivot);
       const tail = box(THREE, 0.2, 0.045, 1.05, 0, -0.08, 0.52, 0.2);
-      place(pivot, tail, cloth, 0, 0, 0, { shadow: false, inkScale: 1.06 });
+      place(pivot, tail, cloth, 0, 0, 0, { shadow: false, inkScale: 1.04 });
       coatTails.push(pivot);
     }
   }
@@ -342,19 +342,19 @@ export function createHorse(THREE, paletteIndex) {
     scarfPivot = new THREE.Group();
     scarfPivot.position.set(0, 2.1, 0.04);
     body.add(scarfPivot);
-    const scarfMat = toonMat(THREE, look.scarfColor);
+    const scarfMat = pbrMat(THREE, look.scarfColor, { roughness: 0.8 });
     const scarfGeo = look.scarf === "long"
       ? box(THREE, 0.14, 0.045, 1.2, 0.28, -0.02, 0.58)
       : box(THREE, 0.42, 0.28, 0.2, 0, 0.02, 0.08);
-    place(scarfPivot, scarfGeo, scarfMat, 0, 0, 0, { shadow: false, inkScale: 1.05 });
+    place(scarfPivot, scarfGeo, scarfMat, 0, 0, 0, { shadow: false, inkScale: 1.03 });
   } else if (look.scarf === "knot" || look.scarf === "band") {
     const knot = look.scarf === "knot"
       ? box(THREE, 0.3, 0.1, 0.22, 0, 2.08, 0.04)
       : box(THREE, 0.36, 0.07, 0.16, 0, 2.06, 0.06);
     const knotCenter = centerOf(THREE, knot);
-    place(body, knot, toonMat(THREE, look.scarfColor), knotCenter.x, knotCenter.y, knotCenter.z, {
+    place(body, knot, pbrMat(THREE, look.scarfColor, { roughness: 0.8 }), knotCenter.x, knotCenter.y, knotCenter.z, {
       shadow: false,
-      inkScale: 1.06,
+      inkScale: 1.04,
     });
   }
 

@@ -52,29 +52,34 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 | `RUN_COMBO_KM` / `CAP` | 0.3 / 1.5 | 連打加成 |
 | `RUN_BURST_MULT` / `DURATION` | 2.0 / 2s | 普通答對爆發 |
 | `RUN_GOLDEN_BURST_MULT` / `DURATION` | 2.2 / 3s | 黃金回旋爆發 |
-| `RUN_GOLDEN_CHARGES` / `COOLDOWN` | 3 / 3s | 每場次數／冷卻 |
+| `RUN_GOLDEN_START` / `MAX` | 1 / 3 | 開場次數／上限 |
+| `RUN_GOLDEN_RECHARGE_MS` | 10000 | 0 次後回充間隔 |
+| `RUN_GOLDEN_COOLDOWN` | 3s | 爆發後冷卻 |
+| `RUN_COUNTDOWN_MS` | 3200 | 3・2・1・GO |
 | `RUN_STUMBLE_MS` / `MULT` | 1200ms / 0.5 | 答錯減速 |
-| `RUN_GATE_EVERY` / `COUNT` | 10 / 5 | 題目閘（10–50 KM） |
 | `RUN_AI_*` | 見檔案 | AI 速度、答題間隔、+1.5 KM、15% skip |
 
-題目閘流程：
-`raceTick()` → `maybeOpenGate()` → `openGateQuestion()` → `renderRunQuestion()`
-→ `runAnswer()` → `raceAdvance()`（若 `gatePending` 再開下一閘）。
+題目流程（玩家觸發，冇自動閘）：
+`useGoldenSpin()` → `renderRunQuestion()` → `runAnswer()` → `raceAdvance()`。
+答對 +4 KM + 3s ×2.2，並 +1 次（上限 3）；答錯扣 1 次、距離不變；0 次後
+`rechargeGolden()` 每 10 秒回 1 次。
 
-**不要**改回固定秒數出題；空間觸發是刻意設計（避免打斷轉向節奏）。
+**不要**加回固定秒數或 10 KM 自動出題；節奏必須由玩家控制。
 
 ## 5. HUD 元素（不要改 ID）
 
 `#race-timer`、`#race-rank`、`#race-rank-badge`、`#race-gap`、`#run-qnum`、
 `#run-combo`、`#run-combo-num`、`#tusk-act`、`#btn-golden-spin`、
-`#golden-spin-left`、`#race-btn-burst`、`#race-btn-left`、`#race-btn-right`、
-`#race-status`（sr-only live region）、`#race-console`、`#race-track`。
+`#golden-spin-left`、`#race-btn-burst`、`#race-stick`、`#race-stick-knob`、
+`#race-count3d`、`#race-status`（sr-only live region）、`#race-console`、`#race-track`。
 
 ## 6. 渲染／效能
 
 - `MeshStandardMaterial` + `scene.environmentIntensity = 0.85`（PMREM 由程序化天空生成）
 - 陰影：`PCFSoftShadowMap`，桌面 2048／觸控 1024
 - 自適應 DPR：`qualityCap` 1.25 → 0.72，frame-time EMA
+- 路面貼圖 512px + roughness map；馬匹分部位 roughness（毛 .62／鬃 .86／布 .82／皮 .55）
+- 名次變動只做 2.5 秒節流的視覺提示，**不播 SFX**
 - 預算：draw calls < 90、triangles < 150k、iPad 9 ≥30fps
 - 測試 hook：`PBR3D.renderOnce()` 同步畫一格；`PBR3D.debug()` 回傳狀態
 
@@ -95,7 +100,13 @@ SupabaseAuth.isConfigured = false;
 initRace(0);
 ```
 
-檢查：5 道閘、黃金回旋 3 次、答錯減速、`?race3d=0` 2D fallback、完成結算。
+檢查：
+- 倒數期間 dist = 0；GO 之後才推進
+- 開場 `goldenLeft = 1`；答對變 2；答錯扣 1 並顯示「回充 10s」；回充後變 1
+- 全程無自動彈題
+- 用 `window.playSfx` spy 確認只有 `ball_run_start`、`golden_spin`、`hit*`、`win/lose`
+- 搖桿左右改變 `playerX`；鍵盤 A/D 仍有效
+- `?race3d=0` 2D fallback、完成結算
 
 ## 8. 版本號／部署
 
@@ -109,7 +120,7 @@ initRace(0);
 
 ## 9. 未完成 / 下一步（M3、M4）
 
-- 超車慢鏡、名字 callout
+- 超車慢鏡、名字 callout（音效要有 1 秒持續 + 3 秒冷卻）
 - 尾流 Draft 計量
 - 路邊鋼球拾取（+1 黃金回旋）
 - 最佳成績鬼影

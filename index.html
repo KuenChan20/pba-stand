@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=72">
+<link rel="stylesheet" href="css/style.css?v=73">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -417,11 +417,17 @@
         <strong>3D 賽道未能顯示</strong>
         <p>這台裝置開不了 WebGL。已切回 2D 賽道，賽事照常進行。</p>
       </div>
-      <div class="race-steer" id="race-steer">
-        <button type="button" class="ui-btn race-steer-btn" id="race-btn-left" aria-label="向左">左</button>
+      <div class="race-controls" id="race-controls">
+        <div class="race-stick" id="race-stick" role="application" aria-label="轉向搖桿">
+          <div class="race-stick-knob" id="race-stick-knob"></div>
+        </div>
         <button type="button" class="ui-btn race-burst-btn" id="race-btn-burst">黃金回旋</button>
-        <button type="button" class="ui-btn race-steer-btn" id="race-btn-right" aria-label="向右">右</button>
       </div>
+    </div>
+
+    <div class="race-count3d" id="race-count3d" hidden>
+      <b id="race-count3d-num">3</b>
+      <span>準備 START</span>
     </div>
 
     <!-- HUD in 3D mode; the normal top bar in 2D mode. -->
@@ -718,7 +724,7 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=17"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=71"></script>
+<script src="js/app.js?v=72"></script>
 <script src="js/pbr-logic.js?v=5"></script>
 <script src="js/pbr-online.js?v=8"></script>
 <script type="importmap">
@@ -728,6 +734,6 @@
   }
 }
 </script>
-<script type="module" src="js/pbr-3d.js?v=1"></script>
+<script type="module" src="js/pbr-3d.js?v=2"></script>
 </body>
 </html>

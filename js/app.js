@@ -2161,7 +2161,6 @@ const RUN_BURST_MULT = 2.0;          /* 普通答對爆發倍率 */
 const RUN_BURST_DURATION = 2;        /* 普通答對爆發秒數 */
 const RUN_GOLDEN_BURST_MULT = 2.2;   /* 黃金回旋爆發倍率 */
 const RUN_GOLDEN_BURST_DURATION = 3; /* 黃金回旋爆發秒數 */
-const RUN_GOLDEN_CHARGES = 3;        /* 每場黃金回旋次數 */
 const RUN_GOLDEN_COOLDOWN = 3;       /* 黃金回旋冷卻秒數 */
 const RUN_GOLDEN_RETRY_MS = 500;     /* 答錯後短暫防連按(ms) */
 const RUN_STUMBLE_MS = 1200;         /* 答錯踉蹌(ms) */
@@ -2173,9 +2172,11 @@ const RUN_AI_ANSWER_MIN = 7000;      /* AI 答題間隔下限 ms */
 const RUN_AI_ANSWER_MAX = 10000;     /* AI 答題間隔上限 ms */
 const RUN_AI_KM = 1.5;               /* AI 答對推進 KM */
 const RUN_AI_SKIP = 0.15;            /* AI 唔答題機率 */
-/* v7.0:每 10 KM 一道題目閘,一場 5 道(10/20/30/40/50 KM)。 */
-const RUN_GATE_EVERY = 10;
-const RUN_GATE_COUNT = 5;
+/* v7.0.1:題目只由玩家按黃金回旋觸發,冇自動題目閘。 */
+const RUN_GOLDEN_START = 1;          /* 開場可用次數 */
+const RUN_GOLDEN_MAX = 3;            /* 最多儲存次數 */
+const RUN_GOLDEN_RECHARGE_MS = 10000;/* 0 次之後每 10 秒回 1 次 */
+const RUN_COUNTDOWN_MS = 3200;       /* 3・2・1・GO */
 
 /* 路線 = ZONES 全部 9 個領域(1–5 + E1–E4),對手 = 該領域科學家(scientists.zone) */
 const RUN_ROUTES = ZONES.filter(z => ['1','2','3','4','5','E1','E2','E3','E4'].indexOf(z.id) >= 0).map(z => {
@@ -2218,11 +2219,12 @@ function buildRoutePool(route){
 
 const RUN_STATE = {
   over:false, route:null, routeIdx:-1, goal:RUN_DIST_GOAL, questions:[], qIdx:0, answered:false, busy:false,
-  questionOpen:false, burstUntil:0, burstMult:RUN_BURST_MULT, goldenReadyAt:0, retryUntil:0, goldenUses:0, goldenLeft:RUN_GOLDEN_CHARGES,
+  questionOpen:false, burstUntil:0, burstMult:RUN_BURST_MULT, goldenReadyAt:0, retryUntil:0, goldenUses:0,
+  goldenLeft:RUN_GOLDEN_START, goldenRechargeAt:0,
   combo:0, maxCombo:0, correct:0, wrong:0, results:[], answeredCount:0,
   dist:0, rank:1, racers:[], goldenActive:false,
-  startTime:0, timeLeft:RUN_RACE_TIME, tickTimer:null, qStart:0, stumbleUntil:0, prevRank:1,
-  gateIndex:0, gatePending:false, gateTotal:0,
+  startTime:0, goAt:0, countedDown:false, timeLeft:RUN_RACE_TIME, tickTimer:null, qStart:0, stumbleUntil:0, prevRank:1,
+  rankFxAt:0,
 };
 let race3dWait = 0;
 
@@ -2300,11 +2302,10 @@ function initRace(routeIdx){
   RUN_STATE.combo = 0; RUN_STATE.maxCombo = 0; RUN_STATE.correct = 0; RUN_STATE.wrong = 0;
   RUN_STATE.results = []; RUN_STATE.answeredCount = 0; RUN_STATE.dist = 0; RUN_STATE.rank = 1;
   RUN_STATE.prevRank = 1; RUN_STATE.stumbleUntil = 0; RUN_STATE.qStart = 0;
-  RUN_STATE.goldenActive = false; RUN_STATE.goldenUses = 0; RUN_STATE.goldenLeft = RUN_GOLDEN_CHARGES;
+  RUN_STATE.goldenActive = false; RUN_STATE.goldenUses = 0; RUN_STATE.goldenLeft = RUN_GOLDEN_START;
   RUN_STATE.questionOpen = false; RUN_STATE.burstUntil = 0; RUN_STATE.burstMult = RUN_BURST_MULT;
-  RUN_STATE.goldenReadyAt = 0; RUN_STATE.retryUntil = 0;
-  RUN_STATE.gateIndex = 0; RUN_STATE.gatePending = false;
-  RUN_STATE.gateTotal = Math.min(RUN_GATE_COUNT, Math.floor((RUN_STATE.goal - 1) / RUN_GATE_EVERY));
+  RUN_STATE.goldenReadyAt = 0; RUN_STATE.retryUntil = 0; RUN_STATE.goldenRechargeAt = 0;
+  RUN_STATE.rankFxAt = 0;
   RUN_STATE.questions = buildRoutePool(route);
   RUN_STATE.racers = route.sids.map((sid, i) => {
     const s = scientists.find(x => x.id === sid) || {};
@@ -2325,19 +2326,27 @@ function initRace(routeIdx){
     showError('BALL RUN 題庫載入失敗 — 請確認雲端題庫已同步。');
     return;
   }
-  RUN_STATE.startTime = Date.now();
+  RUN_STATE.startTime = Date.now() + RUN_COUNTDOWN_MS;
+  RUN_STATE.goAt = RUN_STATE.startTime;
+  RUN_STATE.countedDown = false;
   RUN_STATE.timeLeft = RUN_RACE_TIME;
   $('#overlay-run-result').style.display = 'none';
   const failNode = $('#race-webgl-fail');
   if (failNode) failNode.hidden = true;
   const consoleEl = $('#race-console');
   if (consoleEl) consoleEl.classList.remove('open', 'stumbling');
+  const countEl = $('#race-count3d');
+  if (countEl){
+    countEl.hidden = false;
+    countEl.classList.remove('go');
+    const num = $('#race-count3d-num');
+    if (num) num.textContent = '3';
+  }
   save.runState = null;
   persist();
   renderRace();
   showScreen('race');
   if (race3dMode) kickRace3D();
-  playSfx('ball_run_start', .42);   /* v6.17:入場 = ball run_dojyaaa */
   playBallRunBGM();
   startRaceTick();
 }
@@ -2407,32 +2416,38 @@ function renderGoldenBtn(){
   const burst = $('#race-btn-burst');
   const b = $('#btn-golden-spin');
   const now = Date.now();
+  const ready = now >= RUN_STATE.goAt;
   const bursting = now < RUN_STATE.burstUntil;
   const cdLeft = goldenCdSeconds(now);
-  const usable = !RUN_STATE.over && !RUN_STATE.questionOpen && !RUN_STATE.busy &&
+  const rechargeLeft = RUN_STATE.goldenLeft > 0 ? 0
+    : Math.max(0, Math.ceil(((RUN_STATE.goldenRechargeAt || now) - now) / 1000));
+  const usable = ready && !RUN_STATE.over && !RUN_STATE.questionOpen && !RUN_STATE.busy &&
     !bursting && now >= RUN_STATE.goldenReadyAt && now >= RUN_STATE.retryUntil &&
     RUN_STATE.goldenLeft > 0;
   const left = $('#golden-spin-left');
-  if (left) left.textContent = RUN_STATE.goldenLeft;  if (burst){
+  if (left) left.textContent = RUN_STATE.goldenLeft;
+  const label = bursting ? '爆發中'
+    : (cdLeft > 0 ? 'CD ' + Math.ceil(cdLeft)
+    : (RUN_STATE.goldenLeft > 0 ? '黃金回旋 ×' + RUN_STATE.goldenLeft : '回充 ' + rechargeLeft + 's'));
+  if (burst){
     burst.disabled = !usable;
     burst.classList.toggle('active', RUN_STATE.goldenActive);
-    const label = bursting ? '爆發中' : (cdLeft > 0 ? 'CD ' + Math.ceil(cdLeft) : '黃金回旋 ×' + RUN_STATE.goldenLeft);
     if (burst.textContent !== label) burst.textContent = label;
   }
   if (b){
     b.disabled = !usable;
     b.classList.toggle('active', RUN_STATE.goldenActive);
-    const title = bursting ? '爆發中' : (cdLeft > 0 ? 'CD ' + Math.ceil(cdLeft) : '黃金回旋');
-    if (b.title !== title) b.title = title;
+    if (b.title !== label) b.title = label;
   }
   if (race3dMode) pushRace3D();
 }
 function useGoldenSpin(){
   const now = Date.now();
-  if (RUN_STATE.over || RUN_STATE.questionOpen || RUN_STATE.busy || now < RUN_STATE.burstUntil ||
-      now < RUN_STATE.goldenReadyAt || now < RUN_STATE.retryUntil) return;
+  if (now < RUN_STATE.goAt || RUN_STATE.over || RUN_STATE.questionOpen || RUN_STATE.busy ||
+      now < RUN_STATE.burstUntil || now < RUN_STATE.goldenReadyAt || now < RUN_STATE.retryUntil) return;
   if (RUN_STATE.goldenLeft <= 0) return;
   RUN_STATE.goldenLeft--;
+  if (RUN_STATE.goldenLeft <= 0) RUN_STATE.goldenRechargeAt = now + RUN_GOLDEN_RECHARGE_MS;
   RUN_STATE.goldenActive = true;
   RUN_STATE.questionOpen = true;
   RUN_STATE.qStart = now;
@@ -2526,6 +2541,8 @@ function runAnswer(i){
     if (wasGolden){
       RUN_STATE.goldenReadyAt = RUN_STATE.burstUntil + RUN_GOLDEN_COOLDOWN * 1000;
       RUN_STATE.goldenUses++;
+      RUN_STATE.goldenLeft = Math.min(RUN_GOLDEN_MAX, RUN_STATE.goldenLeft + 1);
+      RUN_STATE.goldenRechargeAt = 0;
       if (RUN_STATE.goldenUses === 1) unlockAchv('run_spin');
       v.textContent = 'GOLDEN SPIN — 黃金回旋!! +4 KM 速度爆發!';
       goldenFX(); playSfx('golden_spin', .45);
@@ -2567,25 +2584,14 @@ function runAnswer(i){
   setTimeout(() => raceAdvance(), Math.max(correct ? 1100 : 1200, Math.min(sfxMs(lastSfxKey), 2000)));
 }
 
-/* v7.0:每個 10 KM 的題目閘。上一題未完成時排隊,答完即開。 */
-function maybeOpenGate(){
-  if (RUN_STATE.over || RUN_STATE.gateIndex >= RUN_STATE.gateTotal) return;
-  const gateKm = (RUN_STATE.gateIndex + 1) * RUN_GATE_EVERY;
-  if (RUN_STATE.dist < gateKm) return;
-  if (RUN_STATE.questionOpen || RUN_STATE.busy || RUN_STATE.answered){ RUN_STATE.gatePending = true; return; }
-  openGateQuestion(gateKm);
-}
-
-function openGateQuestion(gateKm){
-  RUN_STATE.gateIndex++;
-  RUN_STATE.gatePending = false;
-  RUN_STATE.goldenActive = false;
-  RUN_STATE.questionOpen = true;
-  RUN_STATE.qStart = Date.now();
-  const v = $('#run-verdict');
-  if (v){ v.textContent = gateKm + ' KM CHECKPOINT — 答對加速'; v.className = 'quiz-verdict good'; }
-  renderRunQuestion();
-  playSfx('adventure', .32);
+/* v7.0.1:冇自動題目閘。黃金回旋用完後每 10 秒回 1 次。 */
+function rechargeGolden(now){
+  if (RUN_STATE.goldenLeft > 0){ RUN_STATE.goldenRechargeAt = 0; return; }
+  if (!RUN_STATE.goldenRechargeAt){ RUN_STATE.goldenRechargeAt = now + RUN_GOLDEN_RECHARGE_MS; return; }
+  if (now >= RUN_STATE.goldenRechargeAt){
+    RUN_STATE.goldenLeft = 1;
+    RUN_STATE.goldenRechargeAt = 0;
+  }
 }
 
 function recomputeRank(){
@@ -2612,6 +2618,25 @@ function clearRaceTick(){
 function raceTick(){
   if (RUN_STATE.over){ clearRaceTick(); return; }
   const now = Date.now();
+  /* v7.0.1:3・2・1・GO 倒數,期間唔推進。 */
+  if (now < RUN_STATE.goAt){
+    const countEl = $('#race-count3d');
+    if (countEl) countEl.hidden = false;
+    const num = $('#race-count3d-num');
+    const left = RUN_STATE.goAt - now;
+    const label = left > 2200 ? '3' : left > 1400 ? '2' : left > 600 ? '1' : 'GO';
+    if (num && num.textContent !== label) num.textContent = label;
+    const timerEl = $('#race-timer');
+    if (timerEl) timerEl.textContent = fmtRaceClock(RUN_RACE_TIME);
+    renderGoldenBtn();
+    return;
+  }
+  if (!RUN_STATE.countedDown){
+    RUN_STATE.countedDown = true;
+    const countEl = $('#race-count3d');
+    if (countEl) countEl.hidden = true;
+    playSfx('ball_run_start', .42);
+  }
   const t = (now - RUN_STATE.startTime) / 1000;
   const dt = RUN_TICK_MS / 1000;
   /* v7.0 Hybrid:基礎自動奔跑 + 答題爆發 + 踉蹌減速 */
@@ -2638,6 +2663,7 @@ function raceTick(){
       }
     }
   }
+  rechargeGolden(now);
   /* 倒數計時 */
   RUN_STATE.timeLeft = Math.max(0, RUN_RACE_TIME - t);
   /* 畫面更新 */
@@ -2646,15 +2672,15 @@ function raceTick(){
   recomputeRank();
   renderRaceGap();
   updateRaceCorner();
-  maybeOpenGate();
   const statusEl = $('#race-status');
   if (statusEl && RUN_STATE.rank !== RUN_STATE.prevRank){
     statusEl.textContent = '名次 ' + RUN_STATE.rank + ' / ' + (RUN_STATE.racers.length + 1);
   }
-  /* v6.17:被超前 / 超前提示(開賽 1.5s 寬限) */
-  if ((now - RUN_STATE.startTime) > 1500){
-    if (RUN_STATE.rank > RUN_STATE.prevRank){ flashScreen('#e74c3c'); playSfx('fail1', .3); }
-    else if (RUN_STATE.rank < RUN_STATE.prevRank){ flashScreen('#FFD700'); playSfx('hit1', .3); }
+  /* v7.0.1:名次變動只保留低頻視覺提示,唔再播放答對/答錯音效。 */
+  if ((now - RUN_STATE.goAt) > 1500 && RUN_STATE.rank !== RUN_STATE.prevRank
+      && (now - RUN_STATE.rankFxAt) > 2500){
+    flashScreen(RUN_STATE.rank > RUN_STATE.prevRank ? '#e74c3c' : '#FFD700');
+    RUN_STATE.rankFxAt = now;
   }
   RUN_STATE.prevRank = RUN_STATE.rank;
   /* 結束判定:達標立即結束 / 時間到按距離排名 */
@@ -2709,10 +2735,9 @@ function raceAdvance(){
     RUN_STATE.qIdx = 0;
     if (!RUN_STATE.questions.length){ finishRun(); return; }
   }
-  /* v7.0:如果到達下一道閘,答完即刻開下一題。 */
+  /* v7.0.1:冇自動題目閘;答完之後重設狀態。 */
   RUN_STATE.busy = false;
   RUN_STATE.answered = false;
-  if (RUN_STATE.gatePending) maybeOpenGate();
   pushRace3D();
 }
 

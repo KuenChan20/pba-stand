@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=2";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=2";
-import { createHorse } from "./race3d/horse.js?v=2";
-import { createDust } from "./race3d/particles.js?v=2";
-import { buildWorld } from "./race3d/track.js?v=2";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=3";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=3";
+import { createHorse } from "./race3d/horse.js?v=3";
+import { createDust } from "./race3d/particles.js?v=3";
+import { buildWorld } from "./race3d/track.js?v=3";
 import {
   consumeJump,
   createProgress,
@@ -19,14 +19,14 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=2";
+} from "./race3d/drive.js?v=3";
 
 const canvas = document.getElementById("race-view");
 const stage = document.getElementById("race-stage3d");
 const LANES = [-16, -6, 6, 16, -12, 12, -21, 21];
 
 const keys = { left: false, right: false };
-const pad = { left: false, right: false };
+const pad = { steer: 0 };
 const keyCodes = new Set();
 let latest = null;
 let built = false;
@@ -622,11 +622,9 @@ function updateSpeedLines(dt) {
 
 function heldNow() {
   const live = onRaceScreen() && latest && !latest.over;
-  if (!live) return { left: false, right: false };
-  return {
-    left: keys.left || pad.left,
-    right: keys.right || pad.right,
-  };
+  if (!live) return { steer: 0 };
+  const keyboard = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+  return { steer: keyboard !== 0 ? keyboard : pad.steer };
 }
 
 function frame(now) {
@@ -650,7 +648,7 @@ function stepFrame(now, dt) {
   if (frames < 3) resize();
   const held = heldNow();
   const stumble = !!(latest && latest.stumble && !latest.over);
-  stepSteer(player, dt, held, stumble);
+  stepSteer(player, dt, held.steer, stumble);
   const cruise = Math.abs(playerProg.rate);
   const targetSpeed = Math.max(cruise, burstSpeed);
   if (dt > 0) {
@@ -715,10 +713,6 @@ function stepFrame(now, dt) {
 
   const speedEl = document.getElementById("race-speed-num");
   if (speedEl) speedEl.textContent = String(Math.round(shownSpeed * 3.6));
-  const leftBtn = document.getElementById("race-btn-left");
-  const rightBtn = document.getElementById("race-btn-right");
-  if (leftBtn) leftBtn.classList.toggle("held", held.left);
-  if (rightBtn) rightBtn.classList.toggle("held", held.right);
 
   renderer.render(scene, camera);
   frames += 1;
@@ -757,8 +751,7 @@ function sleep() {
   keyCodes.clear();
   keys.left = false;
   keys.right = false;
-  pad.left = false;
-  pad.right = false;
+  resetStick();
 }
 
 function start(snap) {
@@ -837,19 +830,57 @@ function debug() {
   };
 }
 
-function bindHold(button, which) {
-  if (!button) return;
-  const down = (event) => {
+function bindStick() {
+  stickEl = document.getElementById("race-stick");
+  stickKnob = document.getElementById("race-stick-knob");
+  if (!stickEl || !stickKnob) return;
+  stickEl.addEventListener("pointerdown", (event) => {
     if (event.button != null && event.button !== 0) return;
     event.preventDefault();
-    try { button.setPointerCapture(event.pointerId); } catch (err) { /* already gone */ }
-    pad[which] = true;
-  };
-  const up = () => { pad[which] = false; };
-  button.addEventListener("pointerdown", down);
-  button.addEventListener("pointerup", up);
-  button.addEventListener("pointercancel", up);
-  button.addEventListener("contextmenu", (event) => event.preventDefault());
+    stickPointer = event.pointerId;
+    stickEl.classList.add("active");
+    try { stickEl.setPointerCapture(event.pointerId); } catch (err) { /* gone */ }
+    setStick(event);
+  });
+  stickEl.addEventListener("pointermove", (event) => {
+    if (event.pointerId !== stickPointer) return;
+    event.preventDefault();
+    setStick(event);
+  });
+  stickEl.addEventListener("pointerup", endStick);
+  stickEl.addEventListener("pointercancel", endStick);
+  stickEl.addEventListener("lostpointercapture", endStick);
+  stickEl.addEventListener("contextmenu", (event) => event.preventDefault());
+  window.addEventListener("pointerup", endStick);
+}
+
+let stickEl = null;
+let stickKnob = null;
+let stickPointer = null;
+
+function setStick(event) {
+  if (!stickEl || !stickKnob) return;
+  const rect = stickEl.getBoundingClientRect();
+  const max = rect.width * 0.33;
+  let dx = event.clientX - (rect.left + rect.width / 2);
+  let dy = event.clientY - (rect.top + rect.height / 2);
+  const len = Math.hypot(dx, dy) || 1;
+  if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+  stickKnob.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)";
+  const dead = max * 0.14;
+  pad.steer = Math.abs(dx) < dead ? 0 : Math.max(-1, Math.min(1, dx / max));
+}
+
+function endStick(event) {
+  if (event && stickPointer !== null && event.pointerId !== stickPointer) return;
+  resetStick();
+}
+
+function resetStick() {
+  pad.steer = 0;
+  stickPointer = null;
+  if (stickKnob) stickKnob.style.transform = "";
+  if (stickEl) stickEl.classList.remove("active");
 }
 
 function setKey(code, down) {
@@ -876,12 +907,10 @@ window.addEventListener("blur", () => {
   keyCodes.clear();
   keys.left = false;
   keys.right = false;
-  pad.left = false;
-  pad.right = false;
+  resetStick();
 });
 window.addEventListener("resize", resize);
-bindHold(document.getElementById("race-btn-left"), "left");
-bindHold(document.getElementById("race-btn-right"), "right");
+bindStick();
 if (stage && typeof ResizeObserver === "function") {
   const observer = new ResizeObserver(() => resize());
   observer.observe(stage);
@@ -900,8 +929,12 @@ window.PBR3D = {
     stepFrame(performance.now(), 0.016);
     return true;
   },
+  setSteer(value) {
+    pad.steer = Math.max(-1, Math.min(1, Number(value) || 0));
+  },
   setHold(which, down) {
-    if (which === "left" || which === "right") pad[which] = !!down;
+    if (which === "left") pad.steer = down ? -1 : 0;
+    else if (which === "right") pad.steer = down ? 1 : 0;
   },
 };
 

@@ -54,7 +54,7 @@ function paintNoise(data, size, red, green, blue, amount) {
 }
 
 function roadMaps(THREE) {
-  const size = 256;
+  const size = 512;
   const height = new Float32Array(size * size);
   const albedo = document.createElement("canvas");
   albedo.width = size;
@@ -87,7 +87,7 @@ function roadMaps(THREE) {
   const map = new THREE.CanvasTexture(albedo);
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
   map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 4;
+  map.anisotropy = 8;
 
   const normalCanvas = document.createElement("canvas");
   normalCanvas.width = size;
@@ -111,8 +111,27 @@ function roadMaps(THREE) {
   const normalMap = new THREE.CanvasTexture(normalCanvas);
   normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;
   normalMap.colorSpace = THREE.NoColorSpace;
-  normalMap.anisotropy = 4;
-  return { map, normalMap };
+  normalMap.anisotropy = 8;
+
+  /* v7.0.1 roughness map: grooves are smoother, dust/pebbles are rougher. */
+  const roughCanvas = document.createElement("canvas");
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const roughDraw = roughCanvas.getContext("2d");
+  const roughImage = roughDraw.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const value = Math.round(Math.max(0.62, Math.min(1, 0.86 - height[i] * 0.22)) * 255);
+    roughImage.data[i * 4] = value;
+    roughImage.data[i * 4 + 1] = value;
+    roughImage.data[i * 4 + 2] = value;
+    roughImage.data[i * 4 + 3] = 255;
+  }
+  roughDraw.putImageData(roughImage, 0, 0);
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+  roughnessMap.colorSpace = THREE.NoColorSpace;
+  roughnessMap.anisotropy = 8;
+  return { map, normalMap, roughnessMap };
 }
 
 function ribbonSamples() {
@@ -242,7 +261,7 @@ function stageTintedGround(THREE) {
     colors[i * 3 + 2] = tint.b * n;
   }
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-  const map = canvasTexture(THREE, 128, (data, size) => paintNoise(data, size, 226, 220, 196, 0.18), [18, 18]);
+  const map = canvasTexture(THREE, 256, (data, size) => paintNoise(data, size, 226, 220, 196, 0.18), [18, 18]);
   const material = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 1, metalness: 0 });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.rotation.x = -Math.PI / 2;
@@ -435,11 +454,12 @@ export function buildWorld(THREE, scene) {
   const roadMat = new THREE.MeshStandardMaterial({
     map: road.map,
     normalMap: road.normalMap,
-    roughness: 0.96,
+    roughnessMap: road.roughnessMap,
+    roughness: 0.92,
     metalness: 0,
-    normalScale: new THREE.Vector2(0.7, 0.7),
+    normalScale: new THREE.Vector2(0.55, 0.55),
   });
-  const centerMap = canvasTexture(THREE, 128, (data, size) => paintNoise(data, size, 186, 132, 78, 0.2));
+  const centerMap = canvasTexture(THREE, 256, (data, size) => paintNoise(data, size, 186, 132, 78, 0.2));
   const center = new THREE.MeshStandardMaterial({
     map: centerMap,
     roughness: 1,

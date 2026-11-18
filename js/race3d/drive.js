@@ -76,9 +76,9 @@ function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
-export function stepSteer(rider, dt, held, stumble) {
-  const steer = (held.right ? 1 : 0) - (held.left ? 1 : 0);
-  const targetYaw = -steer * MAX_YAW;
+export function stepSteer(rider, dt, steer, stumble) {
+  const input = clamp(Number(steer) || 0, -1, 1);
+  const targetYaw = -input * MAX_YAW;
   rider.yaw += (targetYaw - rider.yaw) * Math.min(1, YAW_RATE * dt);
   rider.yaw = clamp(rider.yaw, -MAX_YAW, MAX_YAW);
   const wanted = lateralFromYaw(rider.yaw, STEER_SPEED);
