@@ -1,0 +1,110 @@
+// Visual motion for the solo 3D race.
+// Distance along the road is only a picture of the 60 KM race.
+// Steering changes lane (lateral x). It does not add kilometres.
+//
+// Frame (y-up, right-handed), same as frame.js:
+//   forward (0, 0, -1) × up (0, 1, 0) = right (1, 0, 0)
+//   right hold → yaw < 0 → lateralFromYaw > 0 → track-right (+X on a straight).
+//   The chase camera sits behind that heading, so +X is screen-right.
+
+import { PLAY_HALF, TOTAL_LENGTH } from "./course.js";
+import { lateralFromYaw, yawFromLateral } from "./frame.js";
+
+export const TRACK_METERS = TOTAL_LENGTH;
+
+// A real teleport (answer jump / scene reset) is far larger than any single
+// running tick. At 0.5 km/s a 250 ms tick is ~2.75 m; even a 1.8x Golden Spin
+// burst tick is only ~4.95 m, so keep this threshold well above both.
+export const JUMP_METERS = 12;
+
+const MAX_YAW = 0.36;
+const YAW_RATE = 8;
+const GRIP = 4.2;
+const STEER_SPEED = 16;
+
+export function kmToS(km, goal) {
+  const length = goal > 0 ? goal : 60;
+  const t = Math.max(0, Math.min(1, km / length));
+  return t * TRACK_METERS;
+}
+
+export function createProgress() {
+  return { commanded: 0, rate: 0, at: 0, ready: false, jumped: 0 };
+}
+
+export function pushProgress(prog, s, nowMs) {
+  const clamped = Math.max(0, Math.min(TRACK_METERS, s));
+  if (prog.ready) {
+    const dt = (nowMs - prog.at) / 1000;
+    const delta = clamped - prog.commanded;
+    // Snapshots can arrive between race ticks with no new distance. Keep the
+    // real tick anchor so the next tick's rate isn't computed over a shortened
+    // dt (which would read as a speed spike and a visible lurch).
+    if (Math.abs(delta) < 0.002 && dt < 0.8) return;
+    const normalTick = dt >= 0.05 && dt <= 0.8;
+    if (normalTick) {
+      // Continuous running is a rate change, never a jump. Every normal tick
+      // feeds `rate` (including a 1.8x burst tick), so sampleProgress() can
+      // interpolate at display frame rate instead of snapping every 250 ms.
+      if (Math.abs(delta) >= JUMP_METERS) prog.jumped = delta;
+      else if (Math.abs(delta) >= 0.002) prog.rate = delta / dt;
+    }
+    // A long gap (hidden tab / reload) just re-anchors: no fake rate, no kick.
+  }
+  prog.commanded = clamped;
+  prog.at = nowMs;
+  prog.ready = true;
+}
+
+export function sampleProgress(prog, nowMs) {
+  if (!prog.ready) return 0;
+  const extra = prog.rate * Math.max(0, Math.min(0.4, (nowMs - prog.at) / 1000));
+  return Math.max(0, Math.min(TRACK_METERS, prog.commanded + extra));
+}
+
+export function consumeJump(prog) {
+  const jump = prog.jumped;
+  prog.jumped = 0;
+  return jump;
+}
+
+export function createRider() {
+  return { x: 0, yaw: 0, latVel: 0, phase: 0.2, speed: 0, hoof: false };
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+export function stepSteer(rider, dt, held, stumble) {
+  const steer = (held.right ? 1 : 0) - (held.left ? 1 : 0);
+  const targetYaw = -steer * MAX_YAW;
+  rider.yaw += (targetYaw - rider.yaw) * Math.min(1, YAW_RATE * dt);
+  rider.yaw = clamp(rider.yaw, -MAX_YAW, MAX_YAW);
+  const wanted = lateralFromYaw(rider.yaw, STEER_SPEED);
+  rider.latVel += (wanted - rider.latVel) * Math.min(1, GRIP * dt);
+  if (stumble) rider.latVel += Math.sin(rider.phase * 6.5) * 8 * dt;
+  rider.x += rider.latVel * dt;
+  if (rider.x > PLAY_HALF) {
+    rider.x = PLAY_HALF;
+    rider.latVel = Math.min(0, rider.latVel);
+  }
+  if (rider.x < -PLAY_HALF) {
+    rider.x = -PLAY_HALF;
+    rider.latVel = Math.max(0, rider.latVel);
+  }
+}
+
+export function stepLane(rider, dt, lane) {
+  rider.latVel += ((lane - rider.x) * 1.7 - rider.latVel) * Math.min(1, 2.4 * dt);
+  rider.x += rider.latVel * dt;
+  rider.x = clamp(rider.x, -PLAY_HALF, PLAY_HALF);
+  rider.yaw = clamp(yawFromLateral(rider.latVel, STEER_SPEED), -0.4, 0.4);
+}
+
+export function stepGait(rider, dt, speed) {
+  rider.speed = speed;
+  const before = rider.phase;
+  rider.phase += Math.max(8, speed) * 0.78 * dt;
+  rider.hoof = Math.floor(rider.phase / Math.PI) !== Math.floor(before / Math.PI);
+}

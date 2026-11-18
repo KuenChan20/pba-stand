@@ -1,0 +1,170 @@
+// Race course constants. Distances are in meters along the road parameter.
+
+export const ROAD_HALF = 30;
+export const SHOULDER_HALF = 36;
+export const PLAY_HALF = 28.6;
+export const POST_LAT = 35;
+
+export const STAGES = [
+  { name: "第一段・平原", length: 380 },
+  { name: "第二段・紅岩", length: 440 },
+  { name: "第三段・落日", length: 500 },
+];
+
+export function stageTable() {
+  let cursor = 0;
+  return STAGES.map((stage) => {
+    const start = cursor;
+    cursor += stage.length;
+    return { name: stage.name, length: stage.length, start, end: cursor };
+  });
+}
+
+export const TOTAL_LENGTH = STAGES.reduce((sum, stage) => sum + stage.length, 0);
+
+function hash01(n) {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+// Decorative markers. Laterals are track-right meters; the road itself is ±ROAD_HALF.
+// Stage 1 stays open, stage 2 pulls taller rock toward the verge, stage 3 stretches silhouettes.
+export function scenerySpecs() {
+  const stages = stageTable();
+  const end1 = stages[0].end;
+  const end2 = stages[1].end;
+  function stageAt(s) {
+    if (s < end1) return 0;
+    if (s < end2) return 1;
+    return 2;
+  }
+
+  const mesas = [];
+  for (let i = 0; i < 30; i++) {
+    const s = 28 + i * 42;
+    if (s > TOTAL_LENGTH - 8) break;
+    const stage = stageAt(s);
+    const side = i % 2 === 0 ? -1 : 1;
+    let lat = 64;
+    let h = 5;
+    let w = 16;
+    let d = 12;
+    if (stage === 0) {
+      lat = 64 + (i % 5) * 6;
+      h = 4.2 + (i % 3) * 1.6;
+      w = 16 + (i % 4) * 3;
+      d = 12;
+    } else if (stage === 1) {
+      lat = 36 + (i % 4) * 2.2;
+      h = 16 + (i % 5) * 3.6;
+      w = 12 + (i % 3) * 3;
+      d = 10 + (i % 3) * 2;
+    } else {
+      lat = 44 + (i % 5) * 4;
+      h = 11 + (i % 4) * 3.2;
+      w = 22 + (i % 4) * 5;
+      d = 13;
+    }
+    const hue = stage;
+    mesas.push({ s, lat: side * lat, w, h, d, hue, lift: 0, far: false });
+    mesas.push({
+      s,
+      lat: side * lat,
+      w: w * 0.62,
+      h: Math.max(1.4, h * 0.22),
+      d: d * 0.62,
+      hue,
+      lift: h * 0.86,
+      far: false,
+    });
+  }
+
+  for (let i = 0; i < 18; i++) {
+    const s = 16 + i * 74;
+    const stage = stageAt(s);
+    const side = i % 2 === 0 ? 1 : -1;
+    const lat = stage === 0 ? 150 + (i % 4) * 14 : stage === 1 ? 112 + (i % 3) * 10 : 98 + (i % 4) * 12;
+    const h = stage === 0 ? 7 + (i % 3) * 3 : stage === 1 ? 28 + (i % 4) * 6 : 22 + (i % 4) * 6;
+    const w = stage === 2 ? 42 + (i % 3) * 12 : 28 + (i % 3) * 6;
+    mesas.push({
+      s,
+      lat: side * lat,
+      w,
+      h,
+      d: 18,
+      hue: stage,
+      lift: 0,
+      far: true,
+    });
+  }
+
+  const cacti = [];
+  for (let i = 0; i < 12; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    cacti.push({
+      s: 42 + i * 26,
+      lat: side * (19.2 + (i % 5) * 1.4),
+      scale: 0.9 + (i % 3) * 0.28,
+    });
+  }
+
+  const mounds = [];
+  for (let i = 0; i < 14; i++) {
+    const s = 36 + i * 92;
+    const side = i % 2 === 0 ? 1 : -1;
+    mounds.push({
+      s,
+      lat: side * (28 + (i % 4) * 5),
+      r: 3.6 + (i % 3) * 1.7,
+      hue: stageAt(s),
+    });
+  }
+
+  const tufts = [];
+  for (let s = 8; s <= TOTAL_LENGTH; s += 8) {
+    const stage = stageAt(s);
+    const copies = stage === 0 ? 2 : 1;
+    for (let k = 0; k < copies; k++) {
+      const side = (Math.floor(s / 8) + k) % 2 === 0 ? -1 : 1;
+      const spread = stage === 0 ? 24 : 14;
+      const n = hash01(s * 0.17 + k * 19.2);
+      tufts.push({
+        s: s + hash01(s + k * 3) * 5,
+        lat: side * (17.8 + n * spread),
+        scale: 0.65 + hash01(s * 1.3 + k) * 0.95,
+        dry: hash01(s * 2.2 + k) > (stage === 0 ? 0.62 : 0.4),
+      });
+    }
+  }
+
+  const rocks = [];
+  for (let s = 18; s <= TOTAL_LENGTH; s += 13) {
+    const stage = stageAt(s);
+    const n = hash01(s * 0.31);
+    if (stage === 0 && n > 0.5) continue;
+    if (stage === 2 && n > 0.72) continue;
+    const side = hash01(s * 0.2) > 0.5 ? 1 : -1;
+    rocks.push({
+      s,
+      lat: side * (18.8 + hash01(s * 0.77) * (stage === 1 ? 12 : 18)),
+      scale: 0.32 + hash01(s * 1.13) * (stage === 1 ? 0.95 : 0.5),
+      hue: stage,
+    });
+  }
+
+  const trees = [];
+  for (let s = 30; s <= TOTAL_LENGTH; s += 30) {
+    const stage = stageAt(s);
+    if (stage === 1 && hash01(s * 0.41) > 0.4) continue;
+    const side = hash01(s * 0.13) > 0.5 ? 1 : -1;
+    trees.push({
+      s,
+      lat: side * (26 + hash01(s * 0.91) * 26),
+      scale: (stage === 2 ? 1.4 : 0.85) + hash01(s * 1.4) * 0.5,
+      dusk: stage === 2,
+      yaw: hash01(s * 2.6) * Math.PI,
+    });
+  }
+
+  return { mesas, cacti, mounds, tufts, rocks, trees };
+}
