@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=5";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=5";
-import { createHorse } from "./race3d/horse.js?v=5";
-import { createDust } from "./race3d/particles.js?v=5";
-import { buildWorld } from "./race3d/track.js?v=5";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=6";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=6";
+import { createHorse } from "./race3d/horse.js?v=6";
+import { createDust } from "./race3d/particles.js?v=6";
+import { buildWorld } from "./race3d/track.js?v=6";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=5";
+} from "./race3d/drive.js?v=6";
 
 const canvas = document.getElementById("race-view");
 const stage = document.getElementById("race-stage3d");
