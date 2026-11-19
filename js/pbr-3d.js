@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=9";
-import { PLAY_HALF, TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=9";
-import { createHorse } from "./race3d/horse.js?v=9";
-import { createDust } from "./race3d/particles.js?v=9";
-import { buildWorld } from "./race3d/track.js?v=9";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=10";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=10";
+import { createHorse } from "./race3d/horse.js?v=10";
+import { createDust } from "./race3d/particles.js?v=10";
+import { buildWorld } from "./race3d/track.js?v=10";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=9";
+} from "./race3d/drive.js?v=10";
 
 const canvas = document.getElementById("race-view");
 const stage = document.getElementById("race-stage3d");
@@ -64,6 +64,7 @@ let tumbleFx = null;
 let tumbleMesh = null;
 let introStart = 0;
 const INTRO_MS = 1400;
+let ringCooldown = 0;
 let world = null;
 let hemi = null;
 let sunLight = null;
@@ -406,6 +407,7 @@ function resetMotion() {
   bumpUntil = 0;
   bumpAt = 0;
   bumpPending = false;
+  ringCooldown = 0;
   tumbleFx = null;
   if (tumbleMesh) tumbleMesh.visible = false;
   if (world && world.propKit) {
@@ -429,6 +431,10 @@ function sync(snap) {
   if (!snap) return;
   latest = snap;
   paintPips(snap);
+  /* v7.0.8: with 22 m/s glide the progress rate no longer spikes during a
+     burst, so the old realBurst detector went quiet and the Golden Spin lost
+     its whole visual flourish. Drive it from the authoritative snapshot. */
+  if (latest && (latest.goldenBoost || latest.goldenBursting)) dash = Math.max(dash, 0.85);
   if (!built) return;
   const now = performance.now();
   pushProgress(playerProg, kmToS(snap.dist || 0, snap.goal), now);
@@ -590,6 +596,7 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
   horse.animate(rider.phase, speed, stumble, ribbon, dt, ringLevel);
   horse.setInk(index === 0 || Math.abs(s - playerS) < 28);
   /* v7.0.6: the burst reads as a forward surge, not a screen-wide flash. */
+  const goldDust = index === 0 ? !!(latest && latest.goldenBoost) : ribbon > 0.4;
   if (ribbon > 0.15) {
     for (let k = 0; k < 2; k++) {
       const side = (k - 0.5) * 0.55;
@@ -601,7 +608,7 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
         0.8 + Math.random() * 0.6,
         -pose.forward.z * 3.2,
         0.5,
-        ribbon > 0.4,
+        goldDust,
       );
     }
   }
@@ -664,7 +671,8 @@ function checkObstacleHits(now, playerS) {
     prop.hit = true;
     propHitPending = true;
     const dir = player.x >= prop.lat ? 1 : -1;
-    player.x = Math.max(-PLAY_HALF, Math.min(PLAY_HALF, player.x + dir * 1.4));
+    /* Impulse, not a teleport: stepSteer() eases latVel back over ~0.5 s. */
+    player.latVel += dir * 5.5;
     shake = Math.max(shake, 0.12);
     const pose = poseOf(prop.s, prop.lat, 0);
     for (let k = 0; k < 6; k++) {
@@ -787,7 +795,16 @@ function stepFrame(now, dt) {
     stepGait(opp.rider, dt, Math.max(Math.abs(opp.prog.rate), kicked ? 22 : 6, opp.boost ? 18 : 0));
   }
 
-  placeRider(0, playerS, player, shownSpeed, stumble, flourish, dt, playerS);
+  const playerPose = placeRider(0, playerS, player, shownSpeed, stumble, flourish, dt, playerS);
+  if (playerPose && latest && latest.goldenBoost) {
+    ringCooldown -= dt;
+    if (ringCooldown <= 0) {
+      ringCooldown = 0.14;
+      emitRing(playerPose, player.phase * 4.6, 0.7, 3.4, 0.35, 0.5);
+    }
+  } else {
+    ringCooldown = 0;
+  }
   checkObstacleHits(now, playerS);
   updateTumbleRoll(dt);
   // Rings are a Golden Spin flourish, not a per-tick effect. Gate them on a
@@ -808,9 +825,9 @@ function stepFrame(now, dt) {
     if (oppPose && now - bumpAt > 800
         && Math.abs(oppS - playerS) < 2.6 && Math.abs(opp.rider.x - player.x) < 1.5) {
       const dir = player.x >= opp.rider.x ? 1 : -1;
-      player.x = Math.max(-PLAY_HALF, Math.min(PLAY_HALF, player.x + dir * 2.2));
-      opp.rider.x = Math.max(-PLAY_HALF, Math.min(PLAY_HALF, opp.rider.x - dir * 1.6));
-      bumpUntil = now + 350;
+      player.latVel += dir * 5.5;
+      opp.rider.latVel -= dir * 4.5;
+      bumpUntil = now + 300;
       bumpAt = now;
       bumpPending = true;
       shake = Math.max(shake, 0.1);

@@ -535,7 +535,7 @@ export function createHorse(THREE, paletteIndex) {
     group.userData.ringVisible = ringOn;
     if (ringOn) {
       const k = Math.min(1, ring);
-      goldRing.userData.material.opacity = 0.58 * k;
+      goldRing.userData.material.opacity = 0.85 * k;
       goldRing.rotation.y += dt * (2.4 + k * 4.5);
       goldRing.scale.setScalar(1 + Math.sin(phase * 2.4) * 0.05 * k);
       goldRing.userData.hoop.rotation.z += dt * (1.8 + k * 3.2);

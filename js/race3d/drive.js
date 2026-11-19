@@ -29,10 +29,10 @@ export function kmToS(km, goal) {
 }
 
 export function createProgress() {
-  return { commanded: 0, rate: 0, at: 0, ready: false, jumped: 0 };
+  return { commanded: 0, rate: 0, at: 0, ready: false, jumped: 0, view: 0, viewAt: 0 };
 }
 
-/* v7.0.7: an answer gives +1 KM and Golden Spin +4 KM instantly. Glide into
+/* v7.0.7/8: an answer gives +1 KM and Golden Spin +4 KM instantly. Glide into
    that gain at a capped speed so the horse surges forward instead of
    teleporting 88 m while the camera stays put. */
 const CATCHUP_SPEED = 22;
@@ -55,21 +55,27 @@ export function pushProgress(prog, s, nowMs) {
       else if (Math.abs(delta) >= 0.002) prog.rate = delta / dt;
     }
     // A long gap (hidden tab / reload) just re-anchors: no fake rate, no kick.
-    const remaining = clamped - prog.commanded;
-    const maxStep = CATCHUP_SPEED * Math.max(dt, 0.001);
-    if (Math.abs(remaining) > maxStep) prog.commanded += Math.sign(remaining) * maxStep;
-    else prog.commanded = clamped;
-  } else {
-    prog.commanded = clamped;
   }
+  prog.commanded = clamped;
   prog.at = nowMs;
   prog.ready = true;
 }
 
+/* v7.0.8: ease the DISPLAY position every rendered frame. The old code let
+   `commanded` step 2.31-5.5 m on each 250 ms snapshot and restarted its
+   interpolation, which read as a visible stutter. Exponential tracking keeps
+   normal running continuous; the 22 m/s cap turns answer jumps into a glide. */
 export function sampleProgress(prog, nowMs) {
   if (!prog.ready) return 0;
-  const extra = prog.rate * Math.max(0, Math.min(0.4, (nowMs - prog.at) / 1000));
-  return Math.max(0, Math.min(TRACK_METERS, prog.commanded + extra));
+  if (!prog.viewAt) prog.viewAt = nowMs;
+  const dt = Math.max(0, Math.min(0.4, (nowMs - prog.viewAt) / 1000));
+  prog.viewAt = nowMs;
+  const target = Math.max(0, Math.min(TRACK_METERS, prog.commanded));
+  const diff = target - prog.view;
+  const smooth = Math.abs(diff) * (1 - Math.exp(-8 * dt));
+  const step = Math.min(smooth, CATCHUP_SPEED * dt);
+  if (step > 0.00001) prog.view += Math.sign(diff) * step;
+  return prog.view;
 }
 
 export function consumeJump(prog) {

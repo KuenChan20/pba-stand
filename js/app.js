@@ -2721,13 +2721,13 @@ function raceTick(){
   let contactMult = 1;
   if (race3dMode && window.PBR3D){
     if (PBR3D.consumePropHit && PBR3D.consumePropHit()){
-      RUN_STATE.propStumbleUntil = now + 550;
+      RUN_STATE.propStumbleUntil = now + 500;
       playThud(.14);
     }
     if (PBR3D.consumeBumpHit && PBR3D.consumeBumpHit()) playThud(.08);
-    if (PBR3D.bumpActive && PBR3D.bumpActive()) contactMult *= 0.8;
+    if (PBR3D.bumpActive && PBR3D.bumpActive()) contactMult *= 0.9;
   }
-  if (now < RUN_STATE.propStumbleUntil) contactMult *= 0.5;
+  if (now < RUN_STATE.propStumbleUntil) contactMult *= 0.6;
   const playerSpeed = RUN_PLAYER_BASE_SPEED
     * (bursting ? (RUN_STATE.burstMult || RUN_BURST_MULT) : 1)
     * (stumbling ? RUN_STUMBLE_MULT : 1)
