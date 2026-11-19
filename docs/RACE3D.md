@@ -80,6 +80,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 陰影：`PCFSoftShadowMap`，桌面 2048／觸控 1024
 - 自適應 DPR：`qualityCap` 1.25 → 0.72，frame-time EMA
 - 路面：`ROAD_HALF 48`、肩 62、可玩 46；外側軟沙 `PBR3D.surfaceFactor()`（1 → 0.93 → 0.85）
+- 清晰度（v7.0.7）：DPR 下限 1.0、升返 `dt<0.0185`、150 幀後先降質、`basePixelCap 1.25`；fog 270–290/900–980；hemi 0.55；路面 1024px、aniso 16／布料 8
 - 材質：全沙地（路面 216,182,130、中心帶 203,168,118、沙丘 0xd8bb86/0xcfae78/0xc4a06c），`normalScale 0.34`
 - 風向：每 18 秒轉向；`PBR3D.windInfo(angle)` → `{factor ±10%, bearing}`；同時影響玩家與 AI；`#race-wind` 顯示順／逆／側風
 - 場景：沙地、遠景沙丘、路邊 56m 外仙人掌／乾草；三段皆日間
@@ -90,12 +91,15 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 玩家造型：每次 `PBR3D.start()` 都 `shuffleHorses()`，11 組造型輪流當主角
 - 3D HUD：topbar 右側預留 10.2rem（≤700px 為 8.6rem）避開 DROP OUT
 - 鏡頭（v7.0.6）：答題 22–88m 跳躍**唔 snap／唔震**；只有 ≥150m 重置先 snap；爆發 FOV 只 +6；普通答對／名次閃光喺 3D 受到抑制
-- 障礙物：`course.js roadProps` 23 個（saguaro / crate / tumble / driftwood），放在 AI 車道空隙；`addRoadProps()` InstancedMesh + castShadow；`PBR3D.consumePropHit()` → `RUN_STATE.propStumbleUntil = now+550`、速度 ×0.5，風滾草碌走
+- 障礙物：`course.js roadProps` 40 個（saguaro / crate / tumble / driftwood），放在 AI 車道空隙；`addRoadProps()` InstancedMesh + castShadow；`PBR3D.consumePropHit()` → `RUN_STATE.propStumbleUntil = now+550`、速度 ×0.5，風滾草碌走
 - 騎手碰撞：前後 <2.6m 且橫向 <1.5m → 互彈 2.2 / 1.6m、玩家 0.35s ×0.8、800ms 冷卻；`PBR3D.bumpActive()`
 - 撞擊聲：`playThud()` WebAudio 165→62Hz sine，140ms 節流，無 mp3
+- 開場：`introStart` + `INTRO_MS 1400`，對手每 90ms 由後方滑入；`debug().intro`
+- 距離讀數：`#race-dist` / `#race-dist-text` / `#race-dist-fill`（剩餘 KM + 進度）
+- 距離平滑：`drive.js pushProgress()` 的 `CATCHUP_SPEED 22` m/s，答題 +KM 用滑入唔係 teleport
 - Context restore：`webglcontextrestored` → 重造 PMREM + `hideFail()` + `wake()`
 - 測試 hook：`PBR3D.debug()` 回傳 `renderer/fov/shake/props/opponents`（可改 `props.list[i].lat` 模擬碰撞）；`renderer.forceContextLoss()/forceContextRestore()` 驗證復原
-- 預算現況（v7.0.6 實測，含陰影 pass）：`debug().drawCalls ≈ 500`、`triangles ≈ 530k`（11 匹馬每匹數十個 mesh）。原本「<90 / <150k」係舊目標，已不準確；iPad 9 實測流暢度由用家確認。下一步可合併馬匹靜態 mesh／加 LOD
+- 預算現況（v7.0.7 實測，含陰影 pass）：`debug().drawCalls ≈ 500`、`triangles ≈ 547k`（11 匹馬每匹數十個 mesh）。原本「<90 / <150k」係舊目標，已不準確；iPad 9 實測流暢度由用家確認。下一步可合併馬匹靜態 mesh／加 LOD
 - 測試 hook：`PBR3D.renderOnce()` 同步畫一格；`PBR3D.debug()` 回傳狀態
 
 ## 7. 本機驗證

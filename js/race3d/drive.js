@@ -32,6 +32,11 @@ export function createProgress() {
   return { commanded: 0, rate: 0, at: 0, ready: false, jumped: 0 };
 }
 
+/* v7.0.7: an answer gives +1 KM and Golden Spin +4 KM instantly. Glide into
+   that gain at a capped speed so the horse surges forward instead of
+   teleporting 88 m while the camera stays put. */
+const CATCHUP_SPEED = 22;
+
 export function pushProgress(prog, s, nowMs) {
   const clamped = Math.max(0, Math.min(TRACK_METERS, s));
   if (prog.ready) {
@@ -50,8 +55,13 @@ export function pushProgress(prog, s, nowMs) {
       else if (Math.abs(delta) >= 0.002) prog.rate = delta / dt;
     }
     // A long gap (hidden tab / reload) just re-anchors: no fake rate, no kick.
+    const remaining = clamped - prog.commanded;
+    const maxStep = CATCHUP_SPEED * Math.max(dt, 0.001);
+    if (Math.abs(remaining) > maxStep) prog.commanded += Math.sign(remaining) * maxStep;
+    else prog.commanded = clamped;
+  } else {
+    prog.commanded = clamped;
   }
-  prog.commanded = clamped;
   prog.at = nowMs;
   prog.ready = true;
 }

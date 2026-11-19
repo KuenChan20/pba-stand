@@ -39,7 +39,7 @@ function canvasTexture(THREE, size, paint, repeat) {
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.colorSpace = THREE.SRGBColorSpace;
   if (repeat) texture.repeat.set(repeat[0], repeat[1]);
-  texture.anisotropy = 4;
+  texture.anisotropy = 8;
   return texture;
 }
 
@@ -54,7 +54,7 @@ function paintNoise(data, size, red, green, blue, amount) {
 }
 
 function roadMaps(THREE) {
-  const size = 512;
+  const size = 1024;
   const height = new Float32Array(size * size);
   const albedo = document.createElement("canvas");
   albedo.width = size;
@@ -88,7 +88,7 @@ function roadMaps(THREE) {
   const map = new THREE.CanvasTexture(albedo);
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
   map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 8;
+  map.anisotropy = 16;
 
   const normalCanvas = document.createElement("canvas");
   normalCanvas.width = size;
@@ -112,7 +112,7 @@ function roadMaps(THREE) {
   const normalMap = new THREE.CanvasTexture(normalCanvas);
   normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;
   normalMap.colorSpace = THREE.NoColorSpace;
-  normalMap.anisotropy = 8;
+  normalMap.anisotropy = 16;
 
   /* v7.0.1 roughness map: grooves are smoother, dust/pebbles are rougher. */
   const roughCanvas = document.createElement("canvas");
@@ -131,7 +131,7 @@ function roadMaps(THREE) {
   const roughnessMap = new THREE.CanvasTexture(roughCanvas);
   roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
   roughnessMap.colorSpace = THREE.NoColorSpace;
-  roughnessMap.anisotropy = 8;
+  roughnessMap.anisotropy = 16;
   return { map, normalMap, roughnessMap };
 }
 
@@ -413,23 +413,46 @@ function addMounds(THREE, scene, mounds) {
 
 /* v7.0.6: four low-poly desert obstacles placed on the playable road. */
 function addRoadProps(THREE, scene, props) {
+  /* v7.0.7: more detail per prop (spines, corner bands, twigs, knots).
+     The four InstancedMesh draw calls stay the same. */
+  const saguaroParts = [
+    new THREE.CapsuleGeometry(0.26, 1.35, 6, 12).translate(0, 1.0, 0),
+    new THREE.CapsuleGeometry(0.16, 0.5, 5, 10).rotateZ(-Math.PI / 2.6).translate(-0.42, 1.28, 0),
+    new THREE.CapsuleGeometry(0.15, 0.42, 5, 10).rotateZ(Math.PI / 2.5).translate(0.42, 1.12, 0),
+  ];
+  for (let i = 0; i < 10; i++) {
+    const a = i * 2.399;
+    saguaroParts.push(new THREE.ConeGeometry(0.035, 0.14, 4)
+      .rotateZ(Math.cos(a) * 1.1)
+      .rotateX(Math.sin(a) * 1.1)
+      .translate(Math.cos(a) * 0.26, 0.55 + (i % 5) * 0.28, Math.sin(a) * 0.26));
+  }
+  saguaroParts.push(new THREE.SphereGeometry(0.1, 8, 6).translate(0, 1.83, 0));
+  const crateParts = [
+    new THREE.BoxGeometry(1, 0.86, 1).translate(0, 0.43, 0),
+    new THREE.BoxGeometry(1.06, 0.1, 1.06).translate(0, 0.82, 0),
+    new THREE.BoxGeometry(1.06, 0.08, 1.06).translate(0, 0.1, 0),
+    new THREE.BoxGeometry(1.02, 0.06, 0.06).translate(0, 0.43, 0.51),
+    new THREE.BoxGeometry(0.06, 0.06, 1.02).translate(0.51, 0.43, 0),
+  ];
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      crateParts.push(new THREE.BoxGeometry(0.055, 0.9, 0.055).translate(sx * 0.49, 0.43, sz * 0.49));
+    }
+  }
+  const tumbleParts = [new THREE.DodecahedronGeometry(0.48, 1)];
+  for (let i = 0; i < 8; i++) {
+    tumbleParts.push(new THREE.BoxGeometry(0.045, 0.95, 0.045).rotateZ(i * 0.58).rotateY(i * 0.83));
+  }
   const geos = {
-    saguaro: mergeGeos(THREE, [
-      new THREE.CapsuleGeometry(0.26, 1.35, 4, 10).translate(0, 1.0, 0),
-      new THREE.CapsuleGeometry(0.16, 0.5, 4, 8).rotateZ(-Math.PI / 2.6).translate(-0.42, 1.28, 0),
-      new THREE.CapsuleGeometry(0.15, 0.42, 4, 8).rotateZ(Math.PI / 2.5).translate(0.42, 1.12, 0),
-    ]),
-    crate: mergeGeos(THREE, [
-      new THREE.BoxGeometry(1, 0.86, 1).translate(0, 0.43, 0),
-      new THREE.BoxGeometry(1.06, 0.1, 1.06).translate(0, 0.82, 0),
-      new THREE.BoxGeometry(1.06, 0.08, 1.06).translate(0, 0.1, 0),
-    ]),
-    tumble: mergeGeos(THREE, [new THREE.DodecahedronGeometry(0.48, 0)].concat(
-      [0, 1, 2, 3].map((i) => new THREE.BoxGeometry(0.055, 0.92, 0.055).rotateZ(i * 0.78).rotateY(i * 1.1)),
-    )),
+    saguaro: mergeGeos(THREE, saguaroParts),
+    crate: mergeGeos(THREE, crateParts),
+    tumble: mergeGeos(THREE, tumbleParts),
     driftwood: mergeGeos(THREE, [
-      new THREE.CylinderGeometry(0.16, 0.2, 1.5, 7).rotateZ(Math.PI / 2).translate(0, 0.22, 0),
-      new THREE.CylinderGeometry(0.1, 0.14, 0.9, 6).rotateZ(Math.PI / 2 - 0.5).translate(0.2, 0.4, 0.08),
+      new THREE.CylinderGeometry(0.16, 0.2, 1.5, 8).rotateZ(Math.PI / 2).translate(0, 0.22, 0),
+      new THREE.CylinderGeometry(0.1, 0.14, 0.9, 7).rotateZ(Math.PI / 2 - 0.5).translate(0.2, 0.4, 0.08),
+      new THREE.CylinderGeometry(0.05, 0.08, 0.7, 6).rotateZ(Math.PI / 2 + 0.7).translate(-0.35, 0.42, -0.12),
+      new THREE.CylinderGeometry(0.05, 0.07, 0.6, 6).rotateZ(Math.PI / 2 - 0.8).translate(0.5, 0.34, 0.14),
     ]),
   };
   const colors = { saguaro: 0x527a45, crate: 0x8a6238, tumble: 0xa88a5c, driftwood: 0x92806a };

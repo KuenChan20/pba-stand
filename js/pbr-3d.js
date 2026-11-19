@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=8";
-import { PLAY_HALF, TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=8";
-import { createHorse } from "./race3d/horse.js?v=8";
-import { createDust } from "./race3d/particles.js?v=8";
-import { buildWorld } from "./race3d/track.js?v=8";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=9";
+import { PLAY_HALF, TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=9";
+import { createHorse } from "./race3d/horse.js?v=9";
+import { createDust } from "./race3d/particles.js?v=9";
+import { buildWorld } from "./race3d/track.js?v=9";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=8";
+} from "./race3d/drive.js?v=9";
 
 const canvas = document.getElementById("race-view");
 const stage = document.getElementById("race-stage3d");
@@ -62,6 +62,8 @@ let bumpAt = 0;
 let bumpPending = false;
 let tumbleFx = null;
 let tumbleMesh = null;
+let introStart = 0;
+const INTRO_MS = 1400;
 let world = null;
 let hemi = null;
 let sunLight = null;
@@ -81,8 +83,8 @@ const SKY = [
     sun: new THREE.Color(0xfff6dc),
     hemi: new THREE.Color(0xfff2d8),
     ground: new THREE.Color(0xa98a5e),
-    near: 220,
-    far: 720,
+    near: 280,
+    far: 940,
     elev: 0.46,
     lightElev: 0.5,
   },
@@ -94,8 +96,8 @@ const SKY = [
     sun: new THREE.Color(0xfffbe8),
     hemi: new THREE.Color(0xfff6e0),
     ground: new THREE.Color(0xab8c60),
-    near: 210,
-    far: 690,
+    near: 270,
+    far: 900,
     elev: 0.62,
     lightElev: 0.66,
   },
@@ -107,8 +109,8 @@ const SKY = [
     sun: new THREE.Color(0xfff0c8),
     hemi: new THREE.Color(0xffefd0),
     ground: new THREE.Color(0xa7875c),
-    near: 230,
-    far: 740,
+    near: 290,
+    far: 980,
     elev: 0.4,
     lightElev: 0.44,
   },
@@ -186,13 +188,12 @@ function glowTexture() {
   return texture;
 }
 
-let qualityCap = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? 1 : 1.25;
+let qualityCap = 1.25;
 let qualitySlow = 0;
 let qualityFast = 0;
 
 function basePixelCap() {
-  const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-  return coarse ? 1 : 1.25;
+  return 1.25;
 }
 
 function pixelCap() {
@@ -263,13 +264,13 @@ function build() {
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0xe4d0a4);
-  scene.fog = new THREE.Fog(0xe4d0a4, 78, 340);
+  scene.fog = new THREE.Fog(0xe4d0a4, 280, 940);
 
   camera = new THREE.PerspectiveCamera(56, 1, 0.12, 900);
   camera.up.set(0, 1, 0);
   scene.add(camera);
 
-  hemi = new THREE.HemisphereLight(0xffe6c4, 0x5c4630, 0.42);
+  hemi = new THREE.HemisphereLight(0xffe6c4, 0x5c4630, 0.55);
   scene.add(hemi);
 
   sunLight = new THREE.DirectionalLight(0xfff0d0, 2.55);
@@ -794,7 +795,15 @@ function stepFrame(now, dt) {
   for (let i = 0; i < opponents.length; i++) {
     const opp = opponents[i];
     const oppS = sampleProgress(opp.prog, now);
-    const oppPose = placeRider(i + 1, oppS, opp.rider, opp.rider.speed, false, opp.boost ? 1 : 0, dt, playerS);
+    /* v7.0.7: during the countdown the grid gallops in from behind instead
+       of all eleven horses popping into existence at once. */
+    const introK = Math.max(0, Math.min(1, (now - introStart - i * 90) / INTRO_MS));
+    const introS = oppS - (1 - introK) * (10 + i * 1.5);
+    const oppPose = placeRider(i + 1, introS, opp.rider, opp.rider.speed, false, opp.boost ? 1 : 0, dt, playerS);
+    if (introK > 0 && introK < 1 && dt > 0 && Math.random() < 0.25) {
+      const p = poseOf(introS, opp.rider.x, 0);
+      dust.emit(p.x, 0.18, p.z, 0, 0.7, 0, 0.45, false);
+    }
     /* v7.0.6: soft rider-to-rider contact: veer apart, brief drag. */
     if (oppPose && now - bumpAt > 800
         && Math.abs(oppS - playerS) < 2.6 && Math.abs(opp.rider.x - player.x) < 1.5) {
@@ -825,8 +834,8 @@ function stepFrame(now, dt) {
   const wide = Math.max(0, Math.min(1, (aspect - 1.7) / 2.2));
   const fovScale = 1 - wide * 0.5;
   updateCamera(camPose, dt, {
-    fov: (60 + speedNorm * 12 + flourish * 6) * fovScale,
-    back: 7.7 + speedNorm * 0.55 + flourish * 1.2,
+    fov: (60 + speedNorm * 12 + flourish * 4) * fovScale,
+    back: 7.7 + speedNorm * 0.55 + flourish * 0.6,
     height: 3.15 + flourish * 0.25,
     lookAhead: 6.4 + speedNorm * 1.9,
     lookUp: 1.5,
@@ -841,11 +850,13 @@ function stepFrame(now, dt) {
   frames += 1;
 
   /* v7.0 adaptive quality: keep the frame budget on older iPads by trading DPR. */
-  if (frames > 45 && dt > 0) {
+  /* v7.0.7: never drop below 1x (old floor 0.72 made every texture blurry),
+     and let a 60 Hz iPad recover: its normal dt is ~0.0166, not <0.014. */
+  if (frames > 150 && dt > 0) {
     if (dt > 0.024) { qualitySlow += dt; qualityFast = 0; }
-    else if (dt < 0.014) { qualityFast += dt; qualitySlow = Math.max(0, qualitySlow - dt * 0.5); }
-    if (qualitySlow > 2 && qualityCap > 0.72) {
-      qualityCap = Math.max(0.72, qualityCap - 0.15);
+    else if (dt < 0.0185) { qualityFast += dt; qualitySlow = Math.max(0, qualitySlow - dt * 0.5); }
+    if (qualitySlow > 2 && qualityCap > 1) {
+      qualityCap = Math.max(1, qualityCap - 0.15);
       qualitySlow = 0;
       resize();
     } else if (qualityFast > 4 && qualityCap < basePixelCap()) {
@@ -892,6 +903,7 @@ function start(snap) {
   /* v7.0.5: a different rider leads every race, so the player never looks
      like the same red duster. Opponents get the remaining ten looks. */
   shuffleHorses();
+  introStart = performance.now();
   resetMotion();
   sync(snap || { dist: 0, goal: 60, racers: [] });
   snapCam = true;
@@ -955,9 +967,13 @@ function debug() {
     playerX: player.x,
     shake: +shake.toFixed(3),
     fov: camera ? +camera.fov.toFixed(1) : 0,
+    fogNear: scene && scene.fog ? Math.round(scene.fog.near) : 0,
+    fogFar: scene && scene.fog ? Math.round(scene.fog.far) : 0,
+    hemi: hemi ? hemi.intensity : 0,
     drawCalls: renderer ? renderer.info.render.calls : 0,
     triangles: renderer ? renderer.info.render.triangles : 0,
     bumpActive: performance.now() < bumpUntil,
+    intro: Math.max(0, Math.min(1, (performance.now() - introStart - 900) / INTRO_MS)),
     renderer,
     opponents: opponents.map((o) => ({ x: o.rider.x, s: sampleProgress(o.prog, performance.now()) })),
     props: world && world.propKit ? {

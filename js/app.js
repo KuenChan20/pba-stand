@@ -2399,6 +2399,7 @@ function renderRace(){
       '<span class="stage-zh">' + esc(z.zh || '') + ' · 遠路才是最近的秘徑</span>';
   }
   updateRaceCorner();
+  updateRaceDist();
   renderRunCombo();
   renderGoldenBtn();
   renderRaceTrack();
@@ -2763,6 +2764,7 @@ function raceTick(){
   recomputeRank();
   renderRaceGap();
   updateRaceCorner();
+  updateRaceDist();
   const statusEl = $('#race-status');
   if (statusEl && RUN_STATE.rank !== RUN_STATE.prevRank){
     statusEl.textContent = '名次 ' + RUN_STATE.rank + ' / ' + (RUN_STATE.racers.length + 1);
@@ -2816,6 +2818,18 @@ function renderRaceGap(){
     el.textContent = '';
     el.className = 'race-gap';
   }
+}
+
+/* v7.0.7: right-side distance-to-finish readout (remaining km + progress). */
+function updateRaceDist(){
+  const txt = $('#race-dist-text');
+  if (!txt) return;
+  const goal = RUN_STATE.goal || 60;
+  const remain = Math.max(0, goal - RUN_STATE.dist);
+  const label = '終點 ' + remain.toFixed(1) + ' KM';
+  if (txt.textContent !== label) txt.textContent = label;
+  const fillEl = $('#race-dist-fill');
+  if (fillEl) fillEl.style.width = Math.max(0, Math.min(100, RUN_STATE.dist / goal * 100)).toFixed(1) + '%';
 }
 
 function raceAdvance(){

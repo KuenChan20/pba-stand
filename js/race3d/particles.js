@@ -22,7 +22,7 @@ export function createDust(THREE, scene) {
     color: 0xffffff,
     transparent: true,
     depthWrite: false,
-    opacity: 0.72,
+    opacity: 0.6,
   });
   const mesh = new THREE.InstancedMesh(geometry, material, count);
   mesh.frustumCulled = false;

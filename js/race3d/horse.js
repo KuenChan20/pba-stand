@@ -316,7 +316,7 @@ function clothTexture(THREE, kind) {
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(2.4, 2.4);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
+  texture.anisotropy = 8;
   clothMaps.set(key, texture);
   return texture;
 }
@@ -496,16 +496,16 @@ export function createHorse(THREE, paletteIndex) {
     /* v7.0.6: a burst is a forward lunge (faster stride + nose down), not a
        side-to-side roll. `ring` is only non-zero during Golden Spin / AI boost. */
     const surge = typeof ringLevel === "number" ? Math.max(0, Math.min(1, ringLevel)) : 0;
-    const gait = Math.min(1.35, Math.max(0.28, (speed + 2.2 * surge) / 10));
+    const gait = Math.min(1.35, Math.max(0.28, (speed + 1.2 * surge) / 10));
     const bob = Math.abs(Math.sin(phase * 2)) * 0.075 * gait;
     body.position.y = bob + (stumble ? -0.09 : 0);
     body.rotation.x = Math.sin(phase * 2) * 0.08 * gait
-      - 0.06 * surge + (stumble ? Math.sin(phase * 8) * 0.14 : 0);
+      - 0.03 * surge + (stumble ? Math.sin(phase * 8) * 0.14 : 0);
     body.rotation.z = Math.sin(phase) * 0.15 * gait + (stumble ? Math.sin(phase * 5.2) * 0.12 : 0);
     body.rotation.y = 0;
     manePivot.rotation.x = -0.15 + Math.sin(phase * 2) * 0.72 * gait;
     manePivot.rotation.z = Math.sin(phase) * 0.24 * gait;
-    tailPivot.rotation.x = 0.35 - 0.15 * surge + Math.sin(phase * 2 + 0.7) * 0.95 * gait;
+    tailPivot.rotation.x = 0.35 - 0.08 * surge + Math.sin(phase * 2 + 0.7) * 0.95 * gait;
     tailPivot.rotation.z = Math.sin(phase + 0.4) * 0.42 * gait;
     for (let i = 0; i < legs.length; i++) {
       let swing = Math.sin(phase + legOffset[i]) * 1.02 * gait;

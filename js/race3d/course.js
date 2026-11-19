@@ -172,7 +172,7 @@ export function scenerySpecs() {
   const propKinds = ["saguaro", "crate", "tumble", "driftwood"];
   const safeLat = [0, 9.6, 17.6, 25.6, 33.6, 41.4];
   let propIndex = 0;
-  for (let s = 58; s < TOTAL_LENGTH - 26; s += 48 + hash01(s * 1.31) * 12) {
+  for (let s = 52; s < TOTAL_LENGTH - 22; s += 29 + hash01(s * 1.31) * 7) {
     const corridor = safeLat[Math.floor(hash01(s * 0.73) * safeLat.length)];
     const jitter = (hash01(s * 1.17) - 0.5) * (corridor === 0 ? 6 : 2.4);
     const side = hash01(s * 2.31) > 0.5 ? 1 : -1;
