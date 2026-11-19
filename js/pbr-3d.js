@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=7";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=7";
-import { createHorse } from "./race3d/horse.js?v=7";
-import { createDust } from "./race3d/particles.js?v=7";
-import { buildWorld } from "./race3d/track.js?v=7";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=8";
+import { PLAY_HALF, TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=8";
+import { createHorse } from "./race3d/horse.js?v=8";
+import { createDust } from "./race3d/particles.js?v=8";
+import { buildWorld } from "./race3d/track.js?v=8";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=7";
+} from "./race3d/drive.js?v=8";
 
 const canvas = document.getElementById("race-view");
 const stage = document.getElementById("race-stage3d");
@@ -56,6 +56,12 @@ let dust = null;
 let horses = [];
 let windX = 0;
 let windZ = 1;
+let propHitPending = false;
+let bumpUntil = 0;
+let bumpAt = 0;
+let bumpPending = false;
+let tumbleFx = null;
+let tumbleMesh = null;
 let world = null;
 let hemi = null;
 let sunLight = null;
@@ -338,8 +344,21 @@ function build() {
 
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
-    showFail("WebGL 畫面中斷。請重新整理此頁。賽事仍會繼續，按 黃金回旋 答題即可短暫加速。");
+    showFail("WebGL 畫面中斷，正在自動恢復。賽事仍會繼續，按 黃金回旋 答題即可短暫加速。");
   });
+  canvas.addEventListener("webglcontextrestored", () => {
+    try { gradientEnvTexture(renderer); } catch (err) { console.error(err); }
+    failed = false;
+    hideFail();
+    wake();
+  });
+  /* v7.0.6: a stray tumbleweed that got knocked away is drawn separately. */
+  tumbleMesh = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(0.55, 0),
+    new THREE.MeshStandardMaterial({ color: 0xa88a5c, roughness: 1 }),
+  );
+  tumbleMesh.visible = false;
+  scene.add(tumbleMesh);
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       if (world) world.repaintBanners();
@@ -382,6 +401,16 @@ function resetMotion() {
   realBurst = false;
   fovKick = 0;
   shake = 0;
+  propHitPending = false;
+  bumpUntil = 0;
+  bumpAt = 0;
+  bumpPending = false;
+  tumbleFx = null;
+  if (tumbleMesh) tumbleMesh.visible = false;
+  if (world && world.propKit) {
+    for (const prop of world.propKit.props) prop.hit = false;
+    world.propKit.restore();
+  }
 }
 
 function paintPips(snap) {
@@ -422,12 +451,11 @@ function sync(snap) {
     pushProgress(opponents[i].prog, kmToS(km, snap.goal), now);
   }
   const jump = consumeJump(playerProg);
-  if (Math.abs(jump) >= JUMP_METERS) {
-    // Only a true teleport kicks the camera — cruise and burst are smooth.
+  /* v7.0.6: answer jumps (22-88 m) must NOT snap or shake the camera.
+     Only a scene reset / route switch is a genuine teleport. */
+  if (Math.abs(jump) >= 150) {
     burstSpeed = Math.max(burstSpeed, Math.min(36, 14 + Math.abs(jump) * 0.12));
-    dash = Math.max(dash, Math.min(1, Math.abs(jump) / 40));
-    fovKick = Math.max(fovKick, Math.min(1, Math.abs(jump) / 70));
-    if (Math.abs(jump) >= 18) snapCam = true;
+    snapCam = true;
   }
 }
 
@@ -483,11 +511,11 @@ function updateCamera(pose, dt, cam) {
   if (!reduce) {
     camRight.setFromMatrixColumn(camera.matrixWorld, 0);
     camUp.setFromMatrixColumn(camera.matrixWorld, 1);
-    const mag = shake * 0.16 + (latest && latest.stumble ? 0.045 : 0);
+    const mag = shake * 0.1 + (latest && latest.stumble ? 0.02 : 0);
     const time = performance.now() * 0.001;
     if (mag > 0.001) {
-      camera.position.addScaledVector(camRight, Math.sin(time * 46) * mag);
-      camera.position.addScaledVector(camUp, Math.cos(time * 37) * mag * 0.65);
+      camera.position.addScaledVector(camRight, Math.sin(time * 30) * mag);
+      camera.position.addScaledVector(camUp, Math.cos(time * 24) * mag * 0.65);
     }
   }
   shake = Math.max(0, shake - dt * 1.45);
@@ -552,9 +580,7 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
   horse.group.visible = true;
   horse.group.position.set(pose.x, 0, pose.z);
   horse.group.rotation.y = pose.rotY;
-  horse.group.rotation.z = index === 0 && ribbon > 0.15
-    ? Math.sin(rider.phase * 2.2) * 0.11 * Math.min(1, ribbon)
-    : 0;
+
   /* Only a real Golden Spin paints the gold hoop on the player; ordinary
      correct answers keep the screen clean. AI boosts always show it. */
   const ringLevel = index === 0
@@ -562,6 +588,22 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
     : ribbon;
   horse.animate(rider.phase, speed, stumble, ribbon, dt, ringLevel);
   horse.setInk(index === 0 || Math.abs(s - playerS) < 28);
+  /* v7.0.6: the burst reads as a forward surge, not a screen-wide flash. */
+  if (ribbon > 0.15) {
+    for (let k = 0; k < 2; k++) {
+      const side = (k - 0.5) * 0.55;
+      dust.emit(
+        pose.x - pose.forward.x * 1.3 + pose.right.x * side,
+        0.35,
+        pose.z - pose.forward.z * 1.3 + pose.right.z * side,
+        -pose.forward.x * 3.2,
+        0.8 + Math.random() * 0.6,
+        -pose.forward.z * 3.2,
+        0.5,
+        ribbon > 0.4,
+      );
+    }
+  }
   if (rider.hoof && Math.abs(s - playerS) < 34 && speed > 3) {
     for (let k = 0; k < 2; k++) {
       const side = (k - 0.5) * 0.42;
@@ -583,6 +625,86 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
 /* v7.0.2: packing: centre is firm, the outer sand slows the horse. */
 const GRIP_HALF = 26;
 const SAND_HALF = 38;
+
+function hidePropInstance(prop) {
+  const kit = world && world.propKit;
+  const mesh = kit && kit.meshes[prop.kind];
+  if (!mesh || prop.index == null) return;
+  const dummy = new THREE.Object3D();
+  dummy.position.set(0, -50, 0);
+  dummy.updateMatrix();
+  mesh.setMatrixAt(prop.index, dummy.matrix);
+  mesh.instanceMatrix.needsUpdate = true;
+}
+
+function updateTumbleRoll(dt) {
+  if (!tumbleFx || !tumbleMesh) return;
+  tumbleFx.t += dt;
+  const k = tumbleFx.t / 1.1;
+  if (k >= 1) {
+    tumbleFx = null;
+    tumbleMesh.visible = false;
+    return;
+  }
+  tumbleMesh.position.set(
+    tumbleFx.x + tumbleFx.sx * tumbleFx.dir * k * 6,
+    0.45 + Math.sin(k * Math.PI) * 0.45,
+    tumbleFx.z + tumbleFx.sz * tumbleFx.dir * k * 6,
+  );
+  tumbleMesh.rotation.set(k * 9, tumbleFx.yaw, 0);
+  tumbleMesh.scale.setScalar(tumbleFx.scale);
+}
+
+function checkObstacleHits(now, playerS) {
+  const kit = world && world.propKit;
+  if (!kit) return;
+  for (const prop of kit.props) {
+    if (prop.hit || Math.abs(prop.s - playerS) >= 1.9 || Math.abs(prop.lat - player.x) >= 1.15) continue;
+    prop.hit = true;
+    propHitPending = true;
+    const dir = player.x >= prop.lat ? 1 : -1;
+    player.x = Math.max(-PLAY_HALF, Math.min(PLAY_HALF, player.x + dir * 1.4));
+    shake = Math.max(shake, 0.12);
+    const pose = poseOf(prop.s, prop.lat, 0);
+    for (let k = 0; k < 6; k++) {
+      dust.emit(
+        pose.x + (Math.random() - 0.5) * 1.2,
+        0.2 + Math.random() * 0.5,
+        pose.z + (Math.random() - 0.5) * 1.2,
+        (Math.random() - 0.5) * 3,
+        1 + Math.random() * 1.4,
+        (Math.random() - 0.5) * 3,
+        0.55,
+        false,
+      );
+    }
+    if (prop.kind === "tumble") {
+      hidePropInstance(prop);
+      tumbleFx = {
+        x: pose.x, z: pose.z, yaw: pose.rotY,
+        sx: pose.right.x, sz: pose.right.z,
+        dir, t: 0, scale: prop.scale,
+      };
+      tumbleMesh.visible = true;
+    }
+  }
+}
+
+function consumePropHit() {
+  const hit = propHitPending;
+  propHitPending = false;
+  return hit;
+}
+
+function bumpActive() {
+  return performance.now() < bumpUntil;
+}
+
+function consumeBumpHit() {
+  const hit = bumpPending;
+  bumpPending = false;
+  return hit;
+}
 
 /* v7.0.5: wind gives up to +/-10% along the track. `bearing` is measured
    against the rider's heading (0 = tailwind, 180 = headwind) so the HUD arrow
@@ -642,7 +764,6 @@ function stepFrame(now, dt) {
   const targetSpeed = Math.max(cruise, burstSpeed);
   if (realBurst) {
     dash = Math.max(dash, 0.95);
-    shake = Math.max(shake, 0.5);
   }
   if (dt > 0) {
     shownSpeed += (targetSpeed - shownSpeed) * (1 - Math.exp(-4 * dt));
@@ -666,11 +787,25 @@ function stepFrame(now, dt) {
   }
 
   placeRider(0, playerS, player, shownSpeed, stumble, flourish, dt, playerS);
+  checkObstacleHits(now, playerS);
+  updateTumbleRoll(dt);
   // Rings are a Golden Spin flourish, not a per-tick effect. Gate them on a
   // real burst and throttle them so cruise never emits four rings per frame.
   for (let i = 0; i < opponents.length; i++) {
     const opp = opponents[i];
-    const oppPose = placeRider(i + 1, sampleProgress(opp.prog, now), opp.rider, opp.rider.speed, false, opp.boost ? 1 : 0, dt, playerS);
+    const oppS = sampleProgress(opp.prog, now);
+    const oppPose = placeRider(i + 1, oppS, opp.rider, opp.rider.speed, false, opp.boost ? 1 : 0, dt, playerS);
+    /* v7.0.6: soft rider-to-rider contact: veer apart, brief drag. */
+    if (oppPose && now - bumpAt > 800
+        && Math.abs(oppS - playerS) < 2.6 && Math.abs(opp.rider.x - player.x) < 1.5) {
+      const dir = player.x >= opp.rider.x ? 1 : -1;
+      player.x = Math.max(-PLAY_HALF, Math.min(PLAY_HALF, player.x + dir * 2.2));
+      opp.rider.x = Math.max(-PLAY_HALF, Math.min(PLAY_HALF, opp.rider.x - dir * 1.6));
+      bumpUntil = now + 350;
+      bumpAt = now;
+      bumpPending = true;
+      shake = Math.max(shake, 0.1);
+    }
     if (opp.boost && oppPose) {
       opp.ringCd -= dt;
       if (opp.ringCd <= 0) {
@@ -690,9 +825,9 @@ function stepFrame(now, dt) {
   const wide = Math.max(0, Math.min(1, (aspect - 1.7) / 2.2));
   const fovScale = 1 - wide * 0.5;
   updateCamera(camPose, dt, {
-    fov: (60 + speedNorm * 12 + flourish * 18) * fovScale,
-    back: 7.7 + speedNorm * 0.55 + flourish * 3.0,
-    height: 3.15 + flourish * 0.75,
+    fov: (60 + speedNorm * 12 + flourish * 6) * fovScale,
+    back: 7.7 + speedNorm * 0.55 + flourish * 1.2,
+    height: 3.15 + flourish * 0.25,
     lookAhead: 6.4 + speedNorm * 1.9,
     lookUp: 1.5,
   });
@@ -818,6 +953,18 @@ function debug() {
     playerPalette: horses[0] ? horses[0].group.userData.paletteIndex : null,
     ringsVisible: horses.filter((h) => h.group.userData.ringVisible).length,
     playerX: player.x,
+    shake: +shake.toFixed(3),
+    fov: camera ? +camera.fov.toFixed(1) : 0,
+    drawCalls: renderer ? renderer.info.render.calls : 0,
+    triangles: renderer ? renderer.info.render.triangles : 0,
+    bumpActive: performance.now() < bumpUntil,
+    renderer,
+    opponents: opponents.map((o) => ({ x: o.rider.x, s: sampleProgress(o.prog, performance.now()) })),
+    props: world && world.propKit ? {
+      total: world.propKit.props.length,
+      hits: world.propKit.props.filter((prop) => prop.hit).length,
+      list: world.propKit.props,
+    } : null,
     playerYaw: player.yaw,
     trackMeters: TOTAL_LENGTH,
     shownSpeed,
@@ -933,6 +1080,9 @@ window.PBR3D = {
   surfaceFactor,
   windFactor,
   windInfo,
+  consumePropHit,
+  bumpActive,
+  consumeBumpHit,
   setSteer(value) {
     pad.steer = Math.max(-1, Math.min(1, Number(value) || 0));
   },

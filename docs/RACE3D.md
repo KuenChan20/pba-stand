@@ -89,7 +89,13 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 名次變動只做 2.5 秒節流的視覺提示，**不播 SFX**
 - 玩家造型：每次 `PBR3D.start()` 都 `shuffleHorses()`，11 組造型輪流當主角
 - 3D HUD：topbar 右側預留 10.2rem（≤700px 為 8.6rem）避開 DROP OUT
-- 預算：draw calls < 90、triangles < 150k、iPad 9 ≥30fps
+- 鏡頭（v7.0.6）：答題 22–88m 跳躍**唔 snap／唔震**；只有 ≥150m 重置先 snap；爆發 FOV 只 +6；普通答對／名次閃光喺 3D 受到抑制
+- 障礙物：`course.js roadProps` 23 個（saguaro / crate / tumble / driftwood），放在 AI 車道空隙；`addRoadProps()` InstancedMesh + castShadow；`PBR3D.consumePropHit()` → `RUN_STATE.propStumbleUntil = now+550`、速度 ×0.5，風滾草碌走
+- 騎手碰撞：前後 <2.6m 且橫向 <1.5m → 互彈 2.2 / 1.6m、玩家 0.35s ×0.8、800ms 冷卻；`PBR3D.bumpActive()`
+- 撞擊聲：`playThud()` WebAudio 165→62Hz sine，140ms 節流，無 mp3
+- Context restore：`webglcontextrestored` → 重造 PMREM + `hideFail()` + `wake()`
+- 測試 hook：`PBR3D.debug()` 回傳 `renderer/fov/shake/props/opponents`（可改 `props.list[i].lat` 模擬碰撞）；`renderer.forceContextLoss()/forceContextRestore()` 驗證復原
+- 預算現況（v7.0.6 實測，含陰影 pass）：`debug().drawCalls ≈ 500`、`triangles ≈ 530k`（11 匹馬每匹數十個 mesh）。原本「<90 / <150k」係舊目標，已不準確；iPad 9 實測流暢度由用家確認。下一步可合併馬匹靜態 mesh／加 LOD
 - 測試 hook：`PBR3D.renderOnce()` 同步畫一格；`PBR3D.debug()` 回傳狀態
 
 ## 7. 本機驗證

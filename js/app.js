@@ -1958,12 +1958,39 @@ function runHurtFX(prevCombo){
   const failKey = prevCombo >= 4 ? 'fail3' : 'fail1';
   dmgNumber(track.left + track.width/2, track.bottom - 34, 'COMBO ×0', true, sfxMs(failKey));
 }
-function flashScreen(color){
+function flashScreen(color, weak){
   const f = document.createElement('div');
   f.className = 'screen-flash';
-  f.style.background = 'radial-gradient(circle at 50% 45%, '+color+'55 0%, '+color+'00 70%)';
+  f.style.background = 'radial-gradient(circle at 50% 45%, '+color+(weak ? '22' : '55')+' 0%, '+color+'00 70%)';
   document.body.appendChild(f);
   setTimeout(() => f.remove(), 1400);
+}
+
+/* v7.0.6: tiny synthesized "thud" for obstacle/rider contact (no mp3 asset). */
+let thudCtx = null;
+let thudAt = 0;
+function playThud(volume){
+  try{
+    const stamp = performance.now();
+    if (stamp - thudAt < 140) return;
+    thudAt = stamp;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!thudCtx) thudCtx = new AC();
+    if (thudCtx.state === 'suspended') thudCtx.resume();
+    const t = thudCtx.currentTime;
+    const osc = thudCtx.createOscillator();
+    const gain = thudCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(165, t);
+    osc.frequency.exponentialRampToValueAtTime(62, t + 0.09);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume || 0.12, t + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+    osc.connect(gain).connect(thudCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.16);
+  }catch(e){ /* audio is optional */ }
 }
 
 /* ----- battle end ----- */
@@ -2229,7 +2256,7 @@ const RUN_STATE = {
   combo:0, maxCombo:0, correct:0, wrong:0, results:[], answeredCount:0,
   dist:0, rank:1, racers:[], goldenActive:false,
   startTime:0, goAt:0, countedDown:false, timeLeft:RUN_RACE_TIME, tickTimer:null, qStart:0, stumbleUntil:0, prevRank:1,
-  rankFxAt:0, windAngle:0, windUntil:0, windFactor:1,
+  rankFxAt:0, windAngle:0, windUntil:0, windFactor:1, propStumbleUntil:0,
 };
 let race3dWait = 0;
 
@@ -2313,6 +2340,7 @@ function initRace(routeIdx){
   RUN_STATE.questionOpen = false; RUN_STATE.burstUntil = 0; RUN_STATE.burstMult = RUN_BURST_MULT;
   RUN_STATE.goldenReadyAt = 0; RUN_STATE.retryUntil = 0; RUN_STATE.goldenRechargeAt = 0;
   RUN_STATE.rankFxAt = 0;
+  RUN_STATE.propStumbleUntil = 0;
   RUN_STATE.windAngle = Math.random() * Math.PI * 2;
   RUN_STATE.windUntil = Date.now() + 18000;
   RUN_STATE.windFactor = 1;
@@ -2585,7 +2613,7 @@ function runAnswer(i){
       playSfx('hit' + ((RUN_STATE.combo - 1) % 3 + 1), .4);
     }
     v.className = 'quiz-verdict good';
-    if (!wasGolden) flashScreen('#FFD700');
+    if (!wasGolden && !race3dMode) flashScreen('#FFD700');
     const hitIdx = ((RUN_STATE.combo - 1) % 3) + 1;
     lastSfxKey = 'hit' + hitIdx;
     if (RUN_STATE.combo >= 7 && prevCombo < 7){
@@ -2688,11 +2716,23 @@ function raceTick(){
   updateWindHud(windInfo);
   /* v7.0.2:靠邊軟沙會減速,令搖桿有用。 */
   const surface = (race3dMode && window.PBR3D && PBR3D.surfaceFactor ? PBR3D.surfaceFactor() : 1);
+  /* v7.0.6: obstacles and rider contact are soft penalties, never a full stop. */
+  let contactMult = 1;
+  if (race3dMode && window.PBR3D){
+    if (PBR3D.consumePropHit && PBR3D.consumePropHit()){
+      RUN_STATE.propStumbleUntil = now + 550;
+      playThud(.14);
+    }
+    if (PBR3D.consumeBumpHit && PBR3D.consumeBumpHit()) playThud(.08);
+    if (PBR3D.bumpActive && PBR3D.bumpActive()) contactMult *= 0.8;
+  }
+  if (now < RUN_STATE.propStumbleUntil) contactMult *= 0.5;
   const playerSpeed = RUN_PLAYER_BASE_SPEED
     * (bursting ? (RUN_STATE.burstMult || RUN_BURST_MULT) : 1)
     * (stumbling ? RUN_STUMBLE_MULT : 1)
     * surface
-    * wind;
+    * wind
+    * contactMult;
   RUN_STATE.dist += playerSpeed * (1 + RUN_WOBBLE_AMP * Math.sin(t * (Math.PI * 2 / 47))) * dt;
   /* AI:自動奔跑 + 各自答題衝刺(沿用 2D 節奏) */
   const sprintPhase = RUN_STATE.dist >= RUN_STATE.goal * 0.75
@@ -2728,9 +2768,12 @@ function raceTick(){
     statusEl.textContent = '名次 ' + RUN_STATE.rank + ' / ' + (RUN_STATE.racers.length + 1);
   }
   /* v7.0.1:名次變動只保留低頻視覺提示,唔再播放答對/答錯音效。 */
+  /* v7.0.6: with 10 rivals the rank changes constantly; only a lead change
+     gets a (weak) flash, and at most once every five seconds. */
   if ((now - RUN_STATE.goAt) > 1500 && RUN_STATE.rank !== RUN_STATE.prevRank
-      && (now - RUN_STATE.rankFxAt) > 2500){
-    flashScreen(RUN_STATE.rank > RUN_STATE.prevRank ? '#e74c3c' : '#FFD700');
+      && (RUN_STATE.rank === 1 || RUN_STATE.prevRank === 1)
+      && (now - RUN_STATE.rankFxAt) > 5000){
+    flashScreen(RUN_STATE.rank > RUN_STATE.prevRank ? '#e74c3c' : '#FFD700', true);
     RUN_STATE.rankFxAt = now;
   }
   RUN_STATE.prevRank = RUN_STATE.rank;

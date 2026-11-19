@@ -270,12 +270,12 @@ function stageTintedGround(THREE) {
   return mesh;
 }
 
-function instanceProps(THREE, scene, geometry, material, items, place) {
+function instanceProps(THREE, scene, geometry, material, items, place, shadow = false) {
   if (!items.length) return;
   const mesh = new THREE.InstancedMesh(geometry, material, items.length);
   mesh.frustumCulled = false;
-  mesh.castShadow = false;
-  mesh.receiveShadow = false;
+  mesh.castShadow = !!shadow;
+  mesh.receiveShadow = !!shadow;
   const dummy = new THREE.Object3D();
   for (let i = 0; i < items.length; i++) {
     place(dummy, items[i]);
@@ -411,6 +411,57 @@ function addMounds(THREE, scene, mounds) {
   }
 }
 
+/* v7.0.6: four low-poly desert obstacles placed on the playable road. */
+function addRoadProps(THREE, scene, props) {
+  const geos = {
+    saguaro: mergeGeos(THREE, [
+      new THREE.CapsuleGeometry(0.26, 1.35, 4, 10).translate(0, 1.0, 0),
+      new THREE.CapsuleGeometry(0.16, 0.5, 4, 8).rotateZ(-Math.PI / 2.6).translate(-0.42, 1.28, 0),
+      new THREE.CapsuleGeometry(0.15, 0.42, 4, 8).rotateZ(Math.PI / 2.5).translate(0.42, 1.12, 0),
+    ]),
+    crate: mergeGeos(THREE, [
+      new THREE.BoxGeometry(1, 0.86, 1).translate(0, 0.43, 0),
+      new THREE.BoxGeometry(1.06, 0.1, 1.06).translate(0, 0.82, 0),
+      new THREE.BoxGeometry(1.06, 0.08, 1.06).translate(0, 0.1, 0),
+    ]),
+    tumble: mergeGeos(THREE, [new THREE.DodecahedronGeometry(0.48, 0)].concat(
+      [0, 1, 2, 3].map((i) => new THREE.BoxGeometry(0.055, 0.92, 0.055).rotateZ(i * 0.78).rotateY(i * 1.1)),
+    )),
+    driftwood: mergeGeos(THREE, [
+      new THREE.CylinderGeometry(0.16, 0.2, 1.5, 7).rotateZ(Math.PI / 2).translate(0, 0.22, 0),
+      new THREE.CylinderGeometry(0.1, 0.14, 0.9, 6).rotateZ(Math.PI / 2 - 0.5).translate(0.2, 0.4, 0.08),
+    ]),
+  };
+  const colors = { saguaro: 0x527a45, crate: 0x8a6238, tumble: 0xa88a5c, driftwood: 0x92806a };
+  const place = (dummy, prop) => {
+    const pose = poseOf(prop.s, prop.lat, 0);
+    dummy.position.set(pose.x, 0, pose.z);
+    dummy.rotation.set(0, pose.rotY + prop.yaw, 0);
+    dummy.scale.setScalar(prop.scale);
+  };
+  const kits = {};
+  const groups = {};
+  for (const kind of Object.keys(geos)) {
+    groups[kind] = props.filter((prop) => prop.kind === kind);
+    groups[kind].forEach((prop, i) => { prop.index = i; });
+    kits[kind] = instanceProps(THREE, scene, geos[kind], toonMat(THREE, colors[kind]), groups[kind], place, true);
+  }
+  function restore() {
+    const dummy = new THREE.Object3D();
+    for (const kind of Object.keys(kits)) {
+      const mesh = kits[kind];
+      if (!mesh) continue;
+      groups[kind].forEach((prop, i) => {
+        place(dummy, prop);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+  return { props, meshes: kits, restore };
+}
+
 function addFences(THREE, scene) {
   const post = new THREE.BoxGeometry(0.16, 1.55, 0.16);
   post.translate(0, 0.72, 0);
@@ -474,6 +525,7 @@ export function buildWorld(THREE, scene) {
   addMounds(THREE, scene, specs.mounds);
   addCacti(THREE, scene, specs.cacti);
   addTufts(THREE, scene, specs.tufts);
+  const propKit = addRoadProps(THREE, scene, specs.roadProps || []);
 
   const sun = new THREE.Mesh(
     new THREE.SphereGeometry(18, 20, 14),
@@ -488,5 +540,5 @@ export function buildWorld(THREE, scene) {
     }
   }
 
-  return { sun, repaintBanners };
+  return { sun, repaintBanners, propKit };
 }

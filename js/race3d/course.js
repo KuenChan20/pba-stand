@@ -166,5 +166,29 @@ export function scenerySpecs() {
     });
   }
 
-  return { mesas, cacti, mounds, tufts, rocks, trees };
+  /* v7.0.6: road obstacles. They sit in the gaps between AI lanes (and a
+     centre slalom corridor), so the pack never runs straight through them. */
+  const roadProps = [];
+  const propKinds = ["saguaro", "crate", "tumble", "driftwood"];
+  const safeLat = [0, 9.6, 17.6, 25.6, 33.6, 41.4];
+  let propIndex = 0;
+  for (let s = 58; s < TOTAL_LENGTH - 26; s += 48 + hash01(s * 1.31) * 12) {
+    const corridor = safeLat[Math.floor(hash01(s * 0.73) * safeLat.length)];
+    const jitter = (hash01(s * 1.17) - 0.5) * (corridor === 0 ? 6 : 2.4);
+    const side = hash01(s * 2.31) > 0.5 ? 1 : -1;
+    const kind = propKinds[propIndex % propKinds.length];
+    roadProps.push({
+      s,
+      lat: corridor === 0 ? jitter : side * (corridor + jitter),
+      kind,
+      scale: 0.86 + hash01(s * 3.1) * 0.3,
+      yaw: hash01(s * 4.7) * Math.PI * 2,
+      r: kind === "saguaro" ? 1 : 0.9,
+      index: 0,
+      hit: false,
+    });
+    propIndex++;
+  }
+
+  return { mesas, cacti, mounds, tufts, rocks, trees, roadProps };
 }
