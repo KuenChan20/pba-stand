@@ -2,7 +2,7 @@
 // Riders differ by original western wardrobe (coat, poncho, scarf, hat), not by a copied likeness.
 // 回旋爆發 is gold wind-ribbons and dust. There is no sphere and no metal projectile.
 
-import { pbrMat } from "./shade.js?v=14";
+import { pbrMat } from "./shade.js?v=15";
 
 const PALETTES = [
   { coat: 0x8d4e32, dark: 0x4a2c1c, mane: 0xf0e4d2, cloth: 0xc44822, hat: 0xf4efe4, skin: 0xc48a62 },
