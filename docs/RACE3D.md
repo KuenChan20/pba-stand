@@ -49,6 +49,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 |---|---|---|
 | `RUN_PLAYER_BASE_SPEED` | 0.42 | km/s，180 秒 75.6 KM（v7.1.0） |
 | `RUN_RACE_TIME` / `RUN_DIST_GOAL` | 180 / 130 | 3 分鐘、130 KM（9 條路線統一） |
+| `TOTAL_LENGTH` | 2860 | 824+954+1082；1 KM = 22 m，base 0.42 km/s = 9.24 m/s 畫面速度（v7.1.1） |
 | `RUN_DIST_CORRECT` | 1 | 每題即時 KM |
 | `RUN_COMBO_KM` / `CAP` | 0.3 / 1.5 | 連打加成 |
 | `RUN_BURST_MULT` / `DURATION` | 2.0 / 2s | 普通答對爆發 |
@@ -95,17 +96,18 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 騎手碰撞（v7.0.8）：前後 <2.6m 且橫向 <1.5m → `latVel += 5.5 / −4.5` 平滑彈開、玩家 0.3s ×0.9、800ms 冷卻；`PBR3D.bumpActive()`
 - 撞擊聲：`playThud()` WebAudio 165→62Hz sine，140ms 節流，無 mp3
 - 黃金光暈：玩家專用 additive Sprite（馬旁，脈動）；AI 只用金環
-- AI 加速標籤：頭頂 Sprite「加速 ×2.8」（文字與 `RUN_AI_BOOST_MULT` 同步）
 - NPC 順滑：`opp.flourish/gait` exp 平滑、gait ≤16；步頻唔再每 250ms 跳
 - 答錯：`|cos(π·k)|` 平滑煞停（0.45s→0.45s），馬身搖動減半
-- 題目卡：半透明 rgba .62/.66、max-height 46dvh、760px，backdrop-filter 關
+- 題目卡：半透明 rgba .62/.66、max-height 46dvh、760px；`#race-console` 同 `.race-qwrap` 嘅 backdrop-filter 都要 none（`.panel` 預設 blur 12px 會矇住成個畫面）
 - 開場：`introStart` + `INTRO_MS 1400`，對手每 90ms 由後方滑入；`debug().intro`
 - 距離讀數：`#race-dist` / `#race-dist-text` / `#race-dist-fill`（剩餘 KM + 進度）
 - 距離平滑（v7.0.8）：`sampleProgress()` view-based easing `exp(-8×dt)` + `CATCHUP_SPEED 22` m/s 上限；每格連續、答題 +KM 平滑滑入
 - 黃金特效：snapshot `goldenBoost/goldenBursting` → `dash`（唔靠 rate 偵測）；金環 opacity 0.85 + 螺旋金塵 0.14s
 - Context restore：`webglcontextrestored` → 重造 PMREM + `hideFail()` + `wake()`
+- **所有 race3d 內部 import 必須帶同一個 `?v=N`**（`drive.js`/`horse.js`/`track.js` → `course.js`/`frame.js`/`shade.js`）。無版本號會令瀏覽器同時快取新舊 `course.js`，`TOTAL_LENGTH` 出現 1320 與 2860 兩份，畫面速度腰斬（v7.1.1 bug）
 - 測試 hook：`PBR3D.debug()` 回傳 `renderer/fov/shake/props/opponents`（可改 `props.list[i].lat` 模擬碰撞）；`renderer.forceContextLoss()/forceContextRestore()` 驗證復原
 - 預算現況（v7.0.7 實測，含陰影 pass）：`debug().drawCalls ≈ 500`、`triangles ≈ 547k`（11 匹馬每匹數十個 mesh）。原本「<90 / <150k」係舊目標，已不準確；iPad 9 實測流暢度由用家確認。下一步可合併馬匹靜態 mesh／加 LOD
+- **所有 race3d 內部 import 必須帶同一個 `?v=N`**（`drive.js`/`horse.js`/`track.js` → `course.js`/`frame.js`/`shade.js`）。無版本號會令瀏覽器同時快取新舊 `course.js`，`TOTAL_LENGTH` 出現 1320 與 2860 兩份，畫面速度腰斬（v7.1.1 bug）
 - 測試 hook：`PBR3D.renderOnce()` 同步畫一格；`PBR3D.debug()` 回傳狀態
 
 ## 7. 本機驗證

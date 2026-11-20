@@ -6,9 +6,9 @@ export const PLAY_HALF = 46;
 export const POST_LAT = 60;
 
 export const STAGES = [
-  { name: "第一段・沙海晨光", length: 380 },
-  { name: "第二段・沙海正午", length: 440 },
-  { name: "第三段・沙海午後", length: 500 },
+  { name: "第一段・沙海晨光", length: 824 },
+  { name: "第二段・沙海正午", length: 954 },
+  { name: "第三段・沙海午後", length: 1082 },
 ];
 
 export function stageTable() {
@@ -41,7 +41,7 @@ export function scenerySpecs() {
 
   const mesas = [];
   for (let i = 0; i < 30; i++) {
-    const s = 28 + i * 42;
+    const s = 28 + (i * (TOTAL_LENGTH - 44)) / 30;
     if (s > TOTAL_LENGTH - 8) break;
     const stage = stageAt(s);
     const side = i % 2 === 0 ? -1 : 1;
@@ -80,7 +80,7 @@ export function scenerySpecs() {
   }
 
   for (let i = 0; i < 18; i++) {
-    const s = 16 + i * 74;
+    const s = 16 + (i * (TOTAL_LENGTH - 24)) / 18;
     const stage = stageAt(s);
     const side = i % 2 === 0 ? 1 : -1;
     const lat = stage === 0 ? 150 + (i % 4) * 14 : stage === 1 ? 112 + (i % 3) * 10 : 98 + (i % 4) * 12;
@@ -102,7 +102,7 @@ export function scenerySpecs() {
   for (let i = 0; i < 18; i++) {
     const side = i % 2 === 0 ? -1 : 1;
     cacti.push({
-      s: 36 + i * 20,
+      s: 36 + (i * (TOTAL_LENGTH - 50)) / 18,
       lat: side * (58 + (i % 5) * 4.5),
       scale: 0.9 + (i % 3) * 0.34,
     });
@@ -110,7 +110,7 @@ export function scenerySpecs() {
 
   const mounds = [];
   for (let i = 0; i < 14; i++) {
-    const s = 36 + i * 92;
+    const s = 36 + (i * (TOTAL_LENGTH - 44)) / 14;
     const side = i % 2 === 0 ? 1 : -1;
     mounds.push({
       s,
@@ -172,7 +172,7 @@ export function scenerySpecs() {
   const propKinds = ["saguaro", "crate", "tumble", "driftwood"];
   const safeLat = [0, 9.6, 17.6, 25.6, 33.6, 41.4];
   let propIndex = 0;
-  for (let s = 52; s < TOTAL_LENGTH - 22; s += 29 + hash01(s * 1.31) * 7) {
+  for (let s = 52; s < TOTAL_LENGTH - 22; s += 63 + hash01(s * 1.31) * 15) {
     const corridor = safeLat[Math.floor(hash01(s * 0.73) * safeLat.length)];
     const jitter = (hash01(s * 1.17) - 0.5) * (corridor === 0 ? 6 : 2.4);
     const side = hash01(s * 2.31) > 0.5 ? 1 : -1;

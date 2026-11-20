@@ -7,8 +7,8 @@
 //   right hold → yaw < 0 → lateralFromYaw > 0 → track-right (+X on a straight).
 //   The chase camera sits behind that heading, so +X is screen-right.
 
-import { PLAY_HALF, TOTAL_LENGTH } from "./course.js";
-import { lateralFromYaw, yawFromLateral } from "./frame.js";
+import { PLAY_HALF, TOTAL_LENGTH } from "./course.js?v=13";
+import { lateralFromYaw, yawFromLateral } from "./frame.js?v=13";
 
 export const TRACK_METERS = TOTAL_LENGTH;
 
@@ -46,6 +46,8 @@ export function pushProgress(prog, s, nowMs) {
     // real tick anchor so the next tick's rate isn't computed over a shortened
     // dt (which would read as a speed spike and a visible lurch).
     if (Math.abs(delta) < 0.002 && dt < 0.8) return;
+    prog.lastDelta = delta;
+    prog.lastDt = dt;
     const normalTick = dt >= 0.05 && dt <= 0.8;
     if (normalTick) {
       // Continuous running is a rate change, never a jump. Every normal tick
