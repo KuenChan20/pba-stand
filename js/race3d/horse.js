@@ -2,7 +2,7 @@
 // Riders differ by original western wardrobe (coat, poncho, scarf, hat), not by a copied likeness.
 // 回旋爆發 is gold wind-ribbons and dust. There is no sphere and no metal projectile.
 
-import { pbrMat } from "./shade.js?v=15";
+import { pbrMat } from "./shade.js?v=16";
 
 const PALETTES = [
   { coat: 0x8d4e32, dark: 0x4a2c1c, mane: 0xf0e4d2, cloth: 0xc44822, hat: 0xf4efe4, skin: 0xc48a62 },
@@ -179,7 +179,13 @@ function animalGeos(THREE) {
 
 function riderBits(THREE, style) {
   const bits = [
-    cap(THREE, 0.17, 0.18, 0, 1.72, 0.02),
+    cap(THREE, 0.19, 0.22, 0, 1.74, 0.02),
+    /* v7.4.0: shoulders + arms give the rider a readable human silhouette
+       instead of a head poking out of a giant flat robe. */
+    sph(THREE, 0.13, 1.0, 0.85, 1.0, -0.23, 1.99, 0.02),
+    sph(THREE, 0.13, 1.0, 0.85, 1.0, 0.23, 1.99, 0.02),
+    cap(THREE, 0.055, 0.5, -0.3, 1.74, 0.04, 0, 0, 0.32),
+    cap(THREE, 0.055, 0.5, 0.3, 1.74, 0.04, 0, 0, -0.32),
   ];
   if (style === "duster") {
     bits.push(box(THREE, 0.5, 0.16, 0.26, 0, 2.02, 0.02));
@@ -190,8 +196,10 @@ function riderBits(THREE, style) {
     bits.push(cap(THREE, 0.05, 0.28, -0.26, 1.7, 0.02, 0.4));
     bits.push(cap(THREE, 0.05, 0.28, 0.26, 1.7, 0.02, 0.4));
   } else if (style === "poncho") {
-    bits.push(box(THREE, 0.98, 0.08, 0.78, 0, 1.98, 0.04, 0.22));
-    bits.push(box(THREE, 0.72, 0.46, 0.1, 0, 1.7, 0.32));
+    /* Cone poncho instead of a 1 m flat slab. */
+    bits.push(new THREE.CylinderGeometry(0.2, 0.48, 0.52, 9, 1, true).translate(0, 1.93, 0.04));
+    bits.push(new THREE.TorusGeometry(0.48, 0.025, 4, 12).rotateX(Math.PI / 2).translate(0, 1.67, 0.04));
+    bits.push(box(THREE, 0.6, 0.34, 0.1, 0, 1.7, 0.32));
   } else if (style === "vest") {
     bits.push(box(THREE, 0.32, 0.4, 0.16, 0, 1.86, 0.08));
     bits.push(cap(THREE, 0.05, 0.32, -0.24, 1.78, 0));
@@ -209,7 +217,7 @@ function riderBits(THREE, style) {
     bits.push(cap(THREE, 0.055, 0.22, -0.28, 1.84, 0));
     bits.push(cap(THREE, 0.055, 0.22, 0.28, 1.84, 0));
   } else if (style === "halfponcho") {
-    bits.push(box(THREE, 0.84, 0.1, 0.58, 0.08, 1.98, 0.06, 0.18, 0, 0.18));
+    bits.push(new THREE.CylinderGeometry(0.19, 0.44, 0.44, 8, 1, true).translate(0.08, 1.98, 0.06));
     bits.push(box(THREE, 0.26, 0.58, 0.1, 0.34, 1.62, 0.18));
     bits.push(box(THREE, 0.34, 0.32, 0.2, 0, 1.78, 0.02));
   }
@@ -226,22 +234,26 @@ function hatBits(THREE, look) {
   else if (look.hat === "slouch") brimTilt = -0.28;
   else if (look.hat === "cattle") brimTilt = 0.16;
   else if (look.hat === "pipe") brimTilt = 0;
+  /* v7.4.0: hats grow with the new head (+47% head volume). */
+  const hs = 1.12;
+  const brim = look.brim * hs;
+  const crownR = look.crownR * hs;
+  const crownH = look.crownH * hs;
   const bits = [
-    cyl(THREE, look.brim, look.brim, 0.04, 24, 0, 2.4, -0.03, brimTilt, 0),
+    cyl(THREE, brim, brim, 0.04, 24, 0, 2.52, -0.03, brimTilt, 0),
   ];
   if (look.hat === "pinch") {
-    bits.push(box(THREE, 0.12, 0.24, 0.16, -0.05, 2.54, -0.03, 0, 0, 0.4));
-    bits.push(box(THREE, 0.12, 0.24, 0.16, 0.05, 2.54, -0.03, 0, 0, -0.4));
+    bits.push(box(THREE, 0.14, 0.27, 0.18, -0.05, 2.66, -0.03, 0, 0, 0.4));
+    bits.push(box(THREE, 0.14, 0.27, 0.18, 0.05, 2.66, -0.03, 0, 0, -0.4));
   } else {
-    const top = look.crownR * look.crownTaper;
     bits.push(cyl(
       THREE,
-      top,
-      look.crownR,
-      look.crownH,
+      crownR * look.crownTaper,
+      crownR,
+      crownH,
       24,
       0,
-      2.42 + look.crownH * 0.5,
+      2.54 + crownH * 0.5,
       -0.03,
     ));
   }
@@ -418,13 +430,14 @@ export function createHorse(THREE, paletteIndex) {
   riderGeo.scale(look.shoulder || 1, 1, 1);
   const riderCenter = centerOf(THREE, riderGeo);
   place(body, riderGeo, cloth, riderCenter.x, riderCenter.y, riderCenter.z, { inkScale: 1.05 });
-  place(body, cap(THREE, 0.06, 0.12, 0, 2.06, 0), skin, 0, 0, 0, { inkScale: 1.03, shadow: false });
-  place(body, sph(THREE, 0.105, 1.0, 1.08, 1.0, 0, 0, 0), skin, 0, 2.2, -0.02, { inkScale: 1.03, shadow: false });
+  /* v7.4.0: visible neck + 47% larger head. */
+  place(body, cap(THREE, 0.075, 0.18, 0, 2.12, -0.01), skin, 0, 0, 0, { inkScale: 1.03, shadow: false });
+  place(body, sph(THREE, 0.155, 1.0, 1.08, 1.0, 0, 0, 0), skin, 0, 2.3, -0.02, { inkScale: 1.03, shadow: false });
 
   const hatGeo = mergeGeos(THREE, hatBits(THREE, look));
   const hatCenter = centerOf(THREE, hatGeo);
   place(body, hatGeo, leather, hatCenter.x, hatCenter.y, hatCenter.z, { inkScale: 1.035 });
-  place(body, cyl(THREE, look.crownR * 1.03, look.crownR * 1.03, 0.045, 24, 0, 2.42 + look.crownH * 0.22, -0.03), gold, 0, 0, 0, { shadow: false, ink: false });
+  place(body, cyl(THREE, look.crownR * 1.15, look.crownR * 1.15, 0.045, 24, 0, 2.54 + look.crownH * 0.22, -0.03), gold, 0, 0, 0, { shadow: false, ink: false });
   place(body, box(THREE, 0.38, 0.05, 0.26, 0, 0, 0), gold, 0, 1.62, 0.03, { shadow: false, ink: false });
   place(body, box(THREE, 0.54, 0.03, 0.64, 0, 0, 0), gold, 0, 1.55, 0.02, { shadow: false, ink: false });
 
@@ -469,6 +482,13 @@ export function createHorse(THREE, paletteIndex) {
     body.add(pivot);
     const geo = new THREE.PlaneGeometry(width, length, 3, 5);
     geo.translate(0, -length / 2, 0);
+    /* Taper: narrow at the shoulders, full width at the hem. */
+    const positions = geo.attributes.position;
+    for (let i = 0; i < positions.count; i++) {
+      const t = -positions.getY(i) / Math.max(0.001, length);
+      positions.setX(i, positions.getX(i) * (0.7 + 0.3 * t));
+    }
+    geo.computeVertexNormals();
     const panel = new THREE.Mesh(geo, panelMat);
     panel.castShadow = true;
     pivot.add(panel);
@@ -478,8 +498,8 @@ export function createHorse(THREE, paletteIndex) {
     clothPanels.push({ pivot, base, phase });
   }
   if (look.cape) {
-    const len = (look.cape === 2 ? 1.35 : 0.95) * (look.coat || 1);
-    addPanel(0.82, len, 0, 1.98, 0.2, -0.18, 0.4);
+    const len = (look.cape === 2 ? 1.15 : 0.85) * (look.coat || 1);
+    addPanel(0.6, len, 0, 1.98, 0.2, -0.18, 0.4);
   }
   if (look.coat) {
     const len = 0.92 * look.coat;

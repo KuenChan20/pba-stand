@@ -85,6 +85,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 材質：全沙地（路面 216,182,130、中心帶 203,168,118、沙丘 0xd8bb86/0xcfae78/0xc4a06c），`normalScale 0.34`
 - 風向：每 18 秒轉向；`PBR3D.windInfo(angle)` → `{factor ±10%, bearing}`；同時影響玩家與 AI；`#race-wind` 顯示順／逆／側風
 - 場景：沙地、遠景沙丘、路邊 56m 外仙人掌／乾草；三段皆日間
+- 角色（v7.4.0）：頭 r0.155＋頸、胸 r0.19、肩球＋手臂、帽 ×1.12 上移；斗篷 0.6 梯形（肩 70%→下擺 100%）；poncho 改圓錐＋裙邊；解決頭細袍大
 - 角色（M4）：11 組 palette/look、膠囊四肢、金／銀飾；程序化布料圖案集（weave／stripe／poncho／quilt／leather）；披風／外套下擺有獨立 pivot 隨步頻擺動；肩寬、披風長度、腰帶、斜肩帶、鞍布逐個不同
 - AI boost：snapshot `racers: [{dist, boost}]`；每匹馬有小金環 `makeGoldRing()`（`animate(..., ringLevel)`），玩家與 AI 共用，普通答對唔亮
 - 路面貼圖 512px + roughness map；馬匹分部位 roughness（毛 .62／鬃 .86／布 .82／皮 .55）

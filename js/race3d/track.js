@@ -1,6 +1,6 @@
-import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=15";
-import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=15";
-import { toonMat } from "./shade.js?v=15";
+import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=16";
+import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=16";
+import { toonMat } from "./shade.js?v=16";
 
 function hash01(n) {
   const x = Math.sin(n * 127.1) * 43758.5453;
