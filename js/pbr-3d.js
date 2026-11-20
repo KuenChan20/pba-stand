@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=16";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=16";
-import { createHorse } from "./race3d/horse.js?v=16";
-import { createDust } from "./race3d/particles.js?v=16";
-import { buildWorld } from "./race3d/track.js?v=16";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=17";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=17";
+import { createHorse } from "./race3d/horse.js?v=17";
+import { createDust } from "./race3d/particles.js?v=17";
+import { buildWorld } from "./race3d/track.js?v=17";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=16";
+} from "./race3d/drive.js?v=17";
 
 let canvas = document.getElementById("race-view");
 let stage = document.getElementById("race-stage3d");
@@ -71,6 +71,7 @@ let horses = [];
 let windX = 0;
 let windZ = 1;
 let propHitPending = false;
+let boostPending = false;
 let bumpUntil = 0;
 let bumpAt = 0;
 let bumpPending = false;
@@ -432,9 +433,23 @@ function resetMotion() {
   ringCooldown = 0;
   tumbleFx = null;
   if (tumbleMesh) tumbleMesh.visible = false;
+  boostPending = false;
   if (world && world.propKit) {
     for (const prop of world.propKit.props) prop.hit = false;
     world.propKit.restore();
+  }
+  if (world && world.boostKit) {
+    const kit = world.boostKit;
+    kit.boosts.forEach((b, i) => {
+      b.hit = false;
+      const pose = poseOf(b.s, b.lat, 0);
+      flagDummy.position.set(pose.x, 0.35, pose.z);
+      flagDummy.rotation.set(0, pose.rotY, 0);
+      flagDummy.scale.setScalar(1);
+      flagDummy.updateMatrix();
+      kit.mesh.setMatrixAt(i, flagDummy.matrix);
+    });
+    kit.mesh.instanceMatrix.needsUpdate = true;
   }
 }
 
@@ -741,6 +756,40 @@ function draftBonus() {
   return draftFactor;
 }
 
+function checkBoostPickups(now, playerS) {
+  const kit = world && world.boostKit;
+  if (!kit) return;
+  for (const b of kit.boosts) {
+    if (b.hit || Math.abs(b.s - playerS) >= 2.2 || Math.abs(b.lat - player.x) >= 1.3) continue;
+    b.hit = true;
+    boostPending = true;
+    const pose = poseOf(b.s, b.lat, 0);
+    for (let k = 0; k < 8; k++) {
+      dust.emit(
+        pose.x + (Math.random() - 0.5),
+        0.3 + Math.random() * 0.6,
+        pose.z + (Math.random() - 0.5),
+        (Math.random() - 0.5) * 2,
+        1.2 + Math.random(),
+        (Math.random() - 0.5) * 2,
+        0.6,
+        true,
+      );
+    }
+    flagDummy.position.set(0, -50, 0);
+    flagDummy.scale.setScalar(0);
+    flagDummy.updateMatrix();
+    kit.mesh.setMatrixAt(b.index, flagDummy.matrix);
+    kit.mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+
+function consumeBoost() {
+  const hit = boostPending;
+  boostPending = false;
+  return hit;
+}
+
 function consumePropHit() {
   const hit = propHitPending;
   propHitPending = false;
@@ -852,6 +901,7 @@ function stepFrame(now, dt) {
     ringCooldown = 0;
   }
   checkObstacleHits(now, playerS);
+  checkBoostPickups(now, playerS);
   updateTumbleRoll(dt);
   /* v7.2.0: animate the flags nearest the player so the wind has a visual tell. */
   if (world && world.windFlags) {
@@ -869,6 +919,22 @@ function stepFrame(now, dt) {
       dirty = true;
     }
     if (dirty) wf.cloth.instanceMatrix.needsUpdate = true;
+  }
+  if (world && world.boostKit) {
+    const kit = world.boostKit;
+    let dirty = false;
+    for (let i = 0; i < kit.boosts.length; i++) {
+      const b = kit.boosts[i];
+      if (b.hit || Math.abs(b.s - playerS) > 200) continue;
+      const pose = poseOf(b.s, b.lat, 0);
+      flagDummy.position.set(pose.x, 0.35 + Math.sin(now * 0.004 + b.s) * 0.12, pose.z);
+      flagDummy.rotation.set(0, pose.rotY + now * 0.002, 0);
+      flagDummy.scale.setScalar(1 + Math.sin(now * 0.005 + b.s) * 0.06);
+      flagDummy.updateMatrix();
+      kit.mesh.setMatrixAt(i, flagDummy.matrix);
+      dirty = true;
+    }
+    if (dirty) kit.mesh.instanceMatrix.needsUpdate = true;
   }
   // Rings are a Golden Spin flourish, not a per-tick effect. Gate them on a
   // real burst and throttle them so cruise never emits four rings per frame.
@@ -1095,6 +1161,11 @@ function debug() {
     opponents: opponents.map((o) => ({ x: o.rider.x, s: sampleProgress(o.prog, performance.now()) })),
     opponentsLive: opponents,
     flags: world && world.windFlags ? world.windFlags.flags.length : 0,
+    boosts: world && world.boostKit ? {
+      total: world.boostKit.boosts.length,
+      hits: world.boostKit.boosts.filter((b) => b.hit).length,
+      list: world.boostKit.boosts,
+    } : null,
     props: world && world.propKit ? {
       total: world.propKit.props.length,
       hits: world.propKit.props.filter((prop) => prop.hit).length,
@@ -1223,6 +1294,7 @@ window.PBR3D = {
   windInfo,
   horseScreenPos,
   draftFactor: draftBonus,
+  consumeBoost,
   consumePropHit,
   bumpActive,
   consumeBumpHit,

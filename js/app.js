@@ -498,6 +498,31 @@ function playSfx(key, vol, rate){
     if (p) p.catch(() => {});
   }catch(e){}
 }
+/* v7.5.0: short rising chime when a gold horseshoe is collected. */
+let chimeCtx = null;
+function playChime(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!chimeCtx) chimeCtx = new AC();
+    if (chimeCtx.state === 'suspended') chimeCtx.resume();
+    const t = chimeCtx.currentTime;
+    [660, 880, 1180].forEach((hz, i) => {
+      const osc = chimeCtx.createOscillator();
+      const gain = chimeCtx.createGain();
+      const at = t + i * 0.07;
+      osc.type = 'sine';
+      osc.frequency.value = hz;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.08, at + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.16);
+      osc.connect(gain).connect(chimeCtx.destination);
+      osc.start(at);
+      osc.stop(at + 0.18);
+    });
+  }catch(e){}
+}
+
 function stopAllSfx(exceptKey){
   for (const k of Object.keys(SFX_POOL)){
     if (exceptKey && k === exceptKey) continue;
@@ -1958,7 +1983,6 @@ function runHurtFX(prevCombo){
     setTimeout(() => el.remove(), 2000);
   }
   const failKey = prevCombo >= 4 ? 'fail3' : 'fail1';
-  dmgNumber(track.left + track.width/2, track.bottom - 34, 'COMBO ×0', true, sfxMs(failKey));
 }
 function flashScreen(color, weak){
   const f = document.createElement('div');
@@ -1993,29 +2017,6 @@ function playThud(volume){
     osc.start(t);
     osc.stop(t + 0.16);
   }catch(e){ /* audio is optional */ }
-}
-
-/* v7.2.0: short synthetic whoosh for overtakes (no new audio asset). */
-let whooshCtx = null;
-function playWhoosh(){
-  try{
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!whooshCtx) whooshCtx = new AC();
-    if (whooshCtx.state === 'suspended') whooshCtx.resume();
-    const t = whooshCtx.currentTime;
-    const osc = whooshCtx.createOscillator();
-    const gain = whooshCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(420, t);
-    osc.frequency.exponentialRampToValueAtTime(110, t + 0.22);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.07, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
-    osc.connect(gain).connect(whooshCtx.destination);
-    osc.start(t);
-    osc.stop(t + 0.26);
-  }catch(e){}
 }
 
 /* ----- battle end ----- */
@@ -2205,14 +2206,14 @@ const RUN_DIST_GOAL = 130;           /* 終點 KM(v7.1.0：3 分鐘賽事) */
 const RUN_DIST_GOAL_BY_ROUTE = [130, 130, 130, 130, 130, 130, 130, 130, 130]; /* 9 條路線統一 130 KM(v7.1.0) */
 const RUN_RACE_TIME = 180;           /* 賽事 3 分鐘上限(秒)，v7.1.0 */
 /* v7.0 Hybrid:自動基礎速度只夠 42 KM,其餘靠答題同黃金回旋。 */
-const RUN_PLAYER_BASE_SPEED = 0.44;  /* km/s → 180 秒 79.2 KM，其餘靠答題(v7.1.2) */
+const RUN_PLAYER_BASE_SPEED = 0.56;  /* km/s → 180 秒 100.8 KM，其餘靠答題(v7.5.0) */
 const RUN_DIST_CORRECT = 1;          /* 每題答對即時 KM */
 const RUN_COMBO_KM = 0.3;            /* 每級連打額外 KM */
 const RUN_COMBO_KM_CAP = 1.5;        /* 連打加成上限 KM */
-const RUN_BURST_MULT = 2.0;          /* 普通答對爆發倍率 */
-const RUN_BURST_DURATION = 2;        /* 普通答對爆發秒數 */
-const RUN_GOLDEN_BURST_MULT = 2.6;   /* 黃金回旋爆發倍率 */
-const RUN_GOLDEN_BURST_DURATION = 3.2; /* 黃金回旋爆發秒數 */
+const RUN_BURST_MULT = 2.2;          /* 普通答對爆發倍率 */
+const RUN_BURST_DURATION = 2.2;        /* 普通答對爆發秒數 */
+const RUN_GOLDEN_BURST_MULT = 3.0;   /* 黃金回旋爆發倍率 */
+const RUN_GOLDEN_BURST_DURATION = 3.6; /* 黃金回旋爆發秒數 */
 const RUN_GOLDEN_COOLDOWN = 3;       /* 答對後由答題嗰刻計 3 秒可再用 */
 const RUN_GOLDEN_WRONG_COOLDOWN = 5; /* 答錯後 5 秒(v7.1.2) */
 const RUN_GOLDEN_RETRY_MS = 500;     /* 答錯後短暫防連按(ms) */
@@ -2228,7 +2229,7 @@ const RUN_AI_SKIP = 0.12;            /* AI 唔答題機率 */
 const RUN_AI_BOOST_MULT = 2.8;       /* AI 答對後加速倍率(v7.1.0) */
 const RUN_AI_BOOST_MS = 2000;        /* AI 加速時間(v7.1.0) */
 const RUN_AI_SPRINT = 1.1;           /* 最後 25% 全體加速 */
-const RUN_AI_CRUISE = 1.20;          /* AI 巡航 = 玩家基礎 × 1.20（v7.1.0 平穩巡航，少爆發） */
+const RUN_AI_CRUISE = 1.14;          /* AI 巡航 = 玩家基礎 × 1.14（v7.5.0 提速） */
 const RUN_AI_CRUISE_STEP = 0.008;    /* 每名 AI 再加 0.8% */
 /* v7.0.1:題目只由玩家按黃金回旋觸發,冇自動題目閘。 */
 const RUN_GOLDEN_START = 1;          /* 開場可用次數 */
@@ -2283,7 +2284,7 @@ const RUN_STATE = {
   dist:0, rank:1, racers:[], goldenActive:false,
   startTime:0, goAt:0, countedDown:false, timeLeft:RUN_RACE_TIME, tickTimer:null, qStart:0, stumbleUntil:0, prevRank:1,
   rankFxAt:0, windAngle:0, windUntil:0, windFactor:1, propStumbleUntil:0,
-  retryQueue:[], sinceRetry:0, overtakeAt:0,
+  retryQueue:[], sinceRetry:0, pickupUntil:0,
 };
 let race3dWait = 0;
 
@@ -2368,7 +2369,7 @@ function initRace(routeIdx){
   RUN_STATE.goldenReadyAt = 0; RUN_STATE.retryUntil = 0; RUN_STATE.goldenRechargeAt = 0;
   RUN_STATE.rankFxAt = 0;
   RUN_STATE.propStumbleUntil = 0;
-  RUN_STATE.retryQueue = []; RUN_STATE.sinceRetry = 0; RUN_STATE.overtakeAt = 0;
+  RUN_STATE.retryQueue = []; RUN_STATE.sinceRetry = 0; RUN_STATE.pickupUntil = 0;
   RUN_STATE.windAngle = Math.random() * Math.PI * 2;
   RUN_STATE.windUntil = Date.now() + 18000;
   RUN_STATE.windFactor = 1;
@@ -2679,7 +2680,7 @@ function runAnswer(i){
     if (RUN_STATE.retryQueue.indexOf(RUN_STATE.qIdx) < 0) RUN_STATE.retryQueue.push(RUN_STATE.qIdx);
     RUN_STATE.retryUntil = Date.now() + RUN_GOLDEN_RETRY_MS; /* 只防連按 */
     if (wasGolden) RUN_STATE.goldenReadyAt = Date.now() + RUN_GOLDEN_WRONG_COOLDOWN * 1000;
-    v.textContent = wasGolden ? '答錯 — 黃金回旋中斷' : '答錯 — 減速、COMBO 歸零';
+    v.textContent = wasGolden ? '答錯 — 黃金回旋中斷' : '答錯 — 減速';
     v.className = 'quiz-verdict bad';
     flashScreen('#e74c3c');
     runHurtFX(prevCombo);
@@ -2777,23 +2778,30 @@ function raceTick(){
   /* v7.2.0: slipstream behind a rival grants a small, risky speed bonus. */
   const draft = (race3dMode && window.PBR3D && PBR3D.draftFactor ? PBR3D.draftFactor() : 1);
   updateDraftHud(draft);
+  /* v7.5.0: gold horseshoe pickups grant a short speed boost. */
+  if (race3dMode && window.PBR3D && PBR3D.consumeBoost && PBR3D.consumeBoost()){
+    RUN_STATE.pickupUntil = now + 3000;
+    playChime();
+    runFloat3D('加速 +60%', true);
+  }
   /* v7.0.6: obstacles and rider contact are soft penalties, never a full stop. */
   let contactMult = 1;
   if (race3dMode && window.PBR3D){
     if (PBR3D.consumePropHit && PBR3D.consumePropHit()){
-      RUN_STATE.propStumbleUntil = now + 500;
+      RUN_STATE.propStumbleUntil = now + 400;
       playThud(.14);
     }
     if (PBR3D.consumeBumpHit && PBR3D.consumeBumpHit()) playThud(.08);
     if (PBR3D.bumpActive && PBR3D.bumpActive()) contactMult *= 0.9;
   }
-  if (now < RUN_STATE.propStumbleUntil) contactMult *= 0.6;
+  if (now < RUN_STATE.propStumbleUntil) contactMult *= 0.7;
   const playerSpeed = RUN_PLAYER_BASE_SPEED
     * (bursting ? (RUN_STATE.burstMult || RUN_BURST_MULT) : 1)
     * stumbleMult
     * surface
     * wind
     * draft
+    * (now < RUN_STATE.pickupUntil ? 1.6 : 1)
     * contactMult;
   RUN_STATE.dist += playerSpeed * (1 + RUN_WOBBLE_AMP * Math.sin(t * (Math.PI * 2 / 47))) * dt;
   /* AI:自動奔跑 + 各自答題衝刺(沿用 2D 節奏) */
@@ -2833,12 +2841,6 @@ function raceTick(){
   /* v7.0.1:名次變動只保留低頻視覺提示,唔再播放答對/答錯音效。 */
   /* v7.0.6: with 10 rivals the rank changes constantly; only a lead change
      gets a (weak) flash, and at most once every five seconds. */
-  /* v7.2.0: every overtake gets a small, throttled callout. */
-  if (race3dMode && RUN_STATE.rank < RUN_STATE.prevRank && (now - RUN_STATE.overtakeAt) > 800){
-    runFloat3D('OVERTAKE #' + RUN_STATE.rank, true);
-    playWhoosh();
-    RUN_STATE.overtakeAt = now;
-  }
   if ((now - RUN_STATE.goAt) > 1500 && RUN_STATE.rank !== RUN_STATE.prevRank
       && (RUN_STATE.rank === 1 || RUN_STATE.prevRank === 1)
       && (now - RUN_STATE.rankFxAt) > 5000){

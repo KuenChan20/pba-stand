@@ -168,6 +168,12 @@ export function scenerySpecs() {
 
   /* v7.0.6: road obstacles. They sit in the gaps between AI lanes (and a
      centre slalom corridor), so the pack never runs straight through them. */
+  /* v7.5.0: collectible gold horseshoes -> short speed boost. */
+  const boosts = [];
+  for (let s = 90; s < TOTAL_LENGTH - 40; s += 200 + hash01(s * 0.61) * 40) {
+    boosts.push({ s, lat: (hash01(s * 1.7) - 0.5) * 30, hit: false, index: 0 });
+  }
+
   /* v7.2.0: wind flags along both shoulders, so the wind is visible in-world. */
   const flags = [];
   for (let s = 40; s < TOTAL_LENGTH - 20; s += 90) {
@@ -178,7 +184,7 @@ export function scenerySpecs() {
   const propKinds = ["saguaro", "crate", "tumble", "driftwood"];
   const safeLat = [0, 9.6, 17.6, 25.6, 33.6, 41.4];
   let propIndex = 0;
-  for (let s = 52; s < TOTAL_LENGTH - 22; s += 63 + hash01(s * 1.31) * 15) {
+  for (let s = 52; s < TOTAL_LENGTH - 22; s += 36 + hash01(s * 1.31) * 9) {
     const corridor = safeLat[Math.floor(hash01(s * 0.73) * safeLat.length)];
     const jitter = (hash01(s * 1.17) - 0.5) * (corridor === 0 ? 6 : 2.4);
     const side = hash01(s * 2.31) > 0.5 ? 1 : -1;
@@ -196,5 +202,5 @@ export function scenerySpecs() {
     propIndex++;
   }
 
-  return { mesas, cacti, mounds, tufts, rocks, trees, roadProps, flags };
+  return { mesas, cacti, mounds, tufts, rocks, trees, roadProps, flags, boosts };
 }

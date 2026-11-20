@@ -2,7 +2,7 @@
 // Riders differ by original western wardrobe (coat, poncho, scarf, hat), not by a copied likeness.
 // 回旋爆發 is gold wind-ribbons and dust. There is no sphere and no metal projectile.
 
-import { pbrMat } from "./shade.js?v=16";
+import { pbrMat } from "./shade.js?v=17";
 
 const PALETTES = [
   { coat: 0x8d4e32, dark: 0x4a2c1c, mane: 0xf0e4d2, cloth: 0xc44822, hat: 0xf4efe4, skin: 0xc48a62 },
@@ -565,7 +565,7 @@ export function createHorse(THREE, paletteIndex) {
     /* v7.0.6: a burst is a forward lunge (faster stride + nose down), not a
        side-to-side roll. `ring` is only non-zero during Golden Spin / AI boost. */
     const surge = typeof ringLevel === "number" ? Math.max(0, Math.min(1, ringLevel)) : 0;
-    const gait = Math.min(1.35, Math.max(0.28, (speed + 1.2 * surge) / 8));
+    const gait = Math.min(1.35, Math.max(0.28, (speed + 1.2 * surge) / 7));
     const bob = Math.abs(Math.sin(phase * 2)) * 0.075 * gait;
     body.position.y = bob + (stumble ? -0.09 : 0);
     body.rotation.x = Math.sin(phase * 2) * 0.08 * gait
