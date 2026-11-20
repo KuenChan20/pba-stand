@@ -1,6 +1,6 @@
-import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=14";
-import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=14";
-import { toonMat } from "./shade.js?v=14";
+import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=15";
+import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=15";
+import { toonMat } from "./shade.js?v=15";
 
 function hash01(n) {
   const x = Math.sin(n * 127.1) * 43758.5453;
@@ -485,6 +485,32 @@ function addRoadProps(THREE, scene, props) {
   return { props, meshes: kits, restore };
 }
 
+/* v7.2.0: poles stay fixed; the cloth instance matrices are animated by pbr-3d. */
+function addWindFlags(THREE, scene, flags) {
+  if (!flags.length) return null;
+  const poleGeo = new THREE.CylinderGeometry(0.05, 0.07, 3.4, 6).translate(0, 1.7, 0);
+  const clothGeo = new THREE.PlaneGeometry(1.5, 0.85).translate(0.75, 2.7, 0);
+  const place = (dummy, flag) => {
+    const pose = poseOf(flag.s, flag.lat, 0);
+    dummy.position.set(pose.x, 0, pose.z);
+    dummy.rotation.set(0, pose.rotY, 0);
+    dummy.scale.setScalar(1);
+  };
+  instanceProps(THREE, scene, poleGeo, toonMat(THREE, 0x6c5a44), flags, place, true);
+  const cloth = new THREE.InstancedMesh(
+    clothGeo,
+    new THREE.MeshBasicMaterial({ color: 0xe8d6a8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }),
+    flags.length,
+  );
+  cloth.frustumCulled = false;
+  cloth.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const dummy = new THREE.Object3D();
+  flags.forEach((flag, i) => { place(dummy, flag); dummy.updateMatrix(); cloth.setMatrixAt(i, dummy.matrix); });
+  cloth.instanceMatrix.needsUpdate = true;
+  scene.add(cloth);
+  return { flags, cloth };
+}
+
 function addFences(THREE, scene) {
   const post = new THREE.BoxGeometry(0.16, 1.55, 0.16);
   post.translate(0, 0.72, 0);
@@ -549,6 +575,7 @@ export function buildWorld(THREE, scene) {
   addCacti(THREE, scene, specs.cacti);
   addTufts(THREE, scene, specs.tufts);
   const propKit = addRoadProps(THREE, scene, specs.roadProps || []);
+  const windFlags = addWindFlags(THREE, scene, specs.flags || []);
 
   const sun = new THREE.Mesh(
     new THREE.SphereGeometry(18, 20, 14),
@@ -563,5 +590,5 @@ export function buildWorld(THREE, scene) {
     }
   }
 
-  return { sun, repaintBanners, propKit };
+  return { sun, repaintBanners, propKit, windFlags };
 }

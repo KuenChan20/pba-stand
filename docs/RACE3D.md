@@ -107,9 +107,17 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 玩家速度（v7.1.2）：base 0.44 km/s、步頻除數 8
 - Context restore：`webglcontextrestored` → 重造 PMREM + `hideFail()` + `wake()`
 - **所有 race3d 內部 import 必須帶同一個 `?v=N`**（`drive.js`/`horse.js`/`track.js` → `course.js`/`frame.js`/`shade.js`）。無版本號會令瀏覽器同時快取新舊 `course.js`，`TOTAL_LENGTH` 出現 1320 與 2860 兩份，畫面速度腰斬（v7.1.1 bug）
+- 風旗：`course.js flags`（每 90m 兩側）+ `track.js addWindFlags()`，pbr-3d 每格更新最近 220m 嘅 cloth matrix
+- 尾流：`PBR3D.draftFactor()` 1.08（後方 2.5–8m、橫向 <1.6m）；`#race-draft` HUD
+- 浮字：`PBR3D.horseScreenPos()` → DOM `.run-float3d`（答題 +KM／OVERTAKE）
+- 場內溫習：`RUN_STATE.retryQueue`，答錯隔 2 題再問
 - 測試 hook：`PBR3D.debug()` 回傳 `renderer/fov/shake/props/opponents`（可改 `props.list[i].lat` 模擬碰撞）；`renderer.forceContextLoss()/forceContextRestore()` 驗證復原
 - 預算現況（v7.0.7 實測，含陰影 pass）：`debug().drawCalls ≈ 500`、`triangles ≈ 547k`（11 匹馬每匹數十個 mesh）。原本「<90 / <150k」係舊目標，已不準確；iPad 9 實測流暢度由用家確認。下一步可合併馬匹靜態 mesh／加 LOD
 - **所有 race3d 內部 import 必須帶同一個 `?v=N`**（`drive.js`/`horse.js`/`track.js` → `course.js`/`frame.js`/`shade.js`）。無版本號會令瀏覽器同時快取新舊 `course.js`，`TOTAL_LENGTH` 出現 1320 與 2860 兩份，畫面速度腰斬（v7.1.1 bug）
+- 風旗：`course.js flags`（每 90m 兩側）+ `track.js addWindFlags()`，pbr-3d 每格更新最近 220m 嘅 cloth matrix
+- 尾流：`PBR3D.draftFactor()` 1.08（後方 2.5–8m、橫向 <1.6m）；`#race-draft` HUD
+- 浮字：`PBR3D.horseScreenPos()` → DOM `.run-float3d`（答題 +KM／OVERTAKE）
+- 場內溫習：`RUN_STATE.retryQueue`，答錯隔 2 題再問
 - 測試 hook：`PBR3D.renderOnce()` 同步畫一格；`PBR3D.debug()` 回傳狀態
 
 ## 7. 本機驗證

@@ -168,6 +168,12 @@ export function scenerySpecs() {
 
   /* v7.0.6: road obstacles. They sit in the gaps between AI lanes (and a
      centre slalom corridor), so the pack never runs straight through them. */
+  /* v7.2.0: wind flags along both shoulders, so the wind is visible in-world. */
+  const flags = [];
+  for (let s = 40; s < TOTAL_LENGTH - 20; s += 90) {
+    flags.push({ s, lat: POST_LAT }, { s, lat: -POST_LAT });
+  }
+
   const roadProps = [];
   const propKinds = ["saguaro", "crate", "tumble", "driftwood"];
   const safeLat = [0, 9.6, 17.6, 25.6, 33.6, 41.4];
@@ -190,5 +196,5 @@ export function scenerySpecs() {
     propIndex++;
   }
 
-  return { mesas, cacti, mounds, tufts, rocks, trees, roadProps };
+  return { mesas, cacti, mounds, tufts, rocks, trees, roadProps, flags };
 }

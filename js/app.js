@@ -485,12 +485,14 @@ function duckBgmForSfx(key){
     flushPendingBgm();
   }, ms);
 }
-function playSfx(key, vol){
+function playSfx(key, vol, rate){
   try{
     const orig = SFX_POOL[key]; if (!orig) return;
     const a = orig;
     a.currentTime = 0;
     a.volume = Math.min(1, vol || 0.5);
+    /* v7.2.0: slight pitch variance stops repeated hits sounding like a machine gun. */
+    if (rate && a.playbackRate) a.playbackRate = rate;
     duckBgmForSfx(key);
     const p = a.play();
     if (p) p.catch(() => {});
@@ -1993,6 +1995,29 @@ function playThud(volume){
   }catch(e){ /* audio is optional */ }
 }
 
+/* v7.2.0: short synthetic whoosh for overtakes (no new audio asset). */
+let whooshCtx = null;
+function playWhoosh(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!whooshCtx) whooshCtx = new AC();
+    if (whooshCtx.state === 'suspended') whooshCtx.resume();
+    const t = whooshCtx.currentTime;
+    const osc = whooshCtx.createOscillator();
+    const gain = whooshCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(420, t);
+    osc.frequency.exponentialRampToValueAtTime(110, t + 0.22);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.07, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+    osc.connect(gain).connect(whooshCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.26);
+  }catch(e){}
+}
+
 /* ----- battle end ----- */
 function endBattle(win, reason){
   BT.over = true;
@@ -2258,6 +2283,7 @@ const RUN_STATE = {
   dist:0, rank:1, racers:[], goldenActive:false,
   startTime:0, goAt:0, countedDown:false, timeLeft:RUN_RACE_TIME, tickTimer:null, qStart:0, stumbleUntil:0, prevRank:1,
   rankFxAt:0, windAngle:0, windUntil:0, windFactor:1, propStumbleUntil:0,
+  retryQueue:[], sinceRetry:0, overtakeAt:0,
 };
 let race3dWait = 0;
 
@@ -2342,6 +2368,7 @@ function initRace(routeIdx){
   RUN_STATE.goldenReadyAt = 0; RUN_STATE.retryUntil = 0; RUN_STATE.goldenRechargeAt = 0;
   RUN_STATE.rankFxAt = 0;
   RUN_STATE.propStumbleUntil = 0;
+  RUN_STATE.retryQueue = []; RUN_STATE.sinceRetry = 0; RUN_STATE.overtakeAt = 0;
   RUN_STATE.windAngle = Math.random() * Math.PI * 2;
   RUN_STATE.windUntil = Date.now() + 18000;
   RUN_STATE.windFactor = 1;
@@ -2454,6 +2481,14 @@ function renderRunCombo(){
   }
 }
 
+let windHudAt = 0;
+function updateDraftHud(factor){
+  const el = $('#race-draft');
+  if (!el) return;
+  const on = factor > 1.001;
+  if (el.classList.contains('on') !== on) el.classList.toggle('on', on);
+}
+
 /* v7.0.5:講清楚順風/逆風。arrow 以「自己前進方向」為 0 度：
    向上 = 順風(推住你走)，向下 = 逆風(頂住你)，左右 = 側風。 */
 function updateWindHud(info){
@@ -2472,6 +2507,13 @@ function updateWindHud(info){
   el.classList.toggle('tail', pct > 0);
   el.classList.toggle('head', pct < 0);
   el.classList.toggle('side', pct === 0);
+  if (RUN_STATE.windAngle !== windHudAt){
+    windHudAt = RUN_STATE.windAngle;
+    el.classList.remove('changed');
+    void el.offsetWidth;
+    el.classList.add('changed');
+    setTimeout(() => el.classList.remove('changed'), 700);
+  }
 }
 
 function renderGoldenBtn(){
@@ -2534,6 +2576,7 @@ function updateRaceCorner(){
 
 function renderRunQuestion(){
   RUN_STATE.answered = false;
+  RUN_STATE.qStart = Date.now();
   const q = RUN_STATE.questions[RUN_STATE.qIdx];
   if (!q){
     RUN_STATE.questions = buildRoutePool(RUN_STATE.route);
@@ -2598,7 +2641,10 @@ function runAnswer(i){
     RUN_STATE.results.push(true);
     /* v7.0 Hybrid:即時 KM + 連打加成 + 短暫爆發;黃金回旋再 +4 KM。 */
     const comboKm = Math.min(RUN_COMBO_KM_CAP, Math.max(0, RUN_STATE.combo - 1) * RUN_COMBO_KM);
-    const gain = RUN_DIST_CORRECT + comboKm + (wasGolden ? 4 : 0);
+    /* v7.2.0: quick-answer bonus mirrors the online mode (<=4 s). */
+    const quick = RUN_STATE.qStart > 0 && (Date.now() - RUN_STATE.qStart) <= 4000;
+    const gain = RUN_DIST_CORRECT + comboKm + (wasGolden ? 4 : 0) + (quick ? 0.5 : 0);
+    if (race3dMode) runFloat3D('+' + gain.toFixed(1) + ' KM' + (quick ? ' ⚡' : ''), wasGolden);
     RUN_STATE.dist = Math.min(RUN_STATE.goal, RUN_STATE.dist + gain);
     RUN_STATE.burstMult = wasGolden ? RUN_GOLDEN_BURST_MULT : RUN_BURST_MULT;
     RUN_STATE.burstUntil = Date.now() + (wasGolden ? RUN_GOLDEN_BURST_DURATION : RUN_BURST_DURATION) * 1000;
@@ -2609,11 +2655,11 @@ function runAnswer(i){
       RUN_STATE.goldenLeft = Math.min(RUN_GOLDEN_MAX, RUN_STATE.goldenLeft + 1);
       RUN_STATE.goldenRechargeAt = 0;
       if (RUN_STATE.goldenUses === 1) unlockAchv('run_spin');
-      v.textContent = 'GOLDEN SPIN — 黃金回旋!! +4 KM 速度爆發!';
-      playSfx('golden_spin', .45);
+      v.textContent = 'GOLDEN SPIN — 黃金回旋!! +4 KM 速度爆發!' + (quick ? ' ⚡快答 +0.5' : '');
+      playSfx('golden_spin', .45, 1 + (Math.random() - 0.5) * 0.06);
     } else {
-      v.textContent = '答對 +' + gain.toFixed(1) + ' KM — ' + (RUN_STATE.combo > 1 ? 'COMBO ×' + RUN_STATE.combo : '加速!');
-      playSfx('hit' + ((RUN_STATE.combo - 1) % 3 + 1), .4);
+      v.textContent = '答對 +' + gain.toFixed(1) + ' KM' + (quick ? ' ⚡快答' : '') + ' — ' + (RUN_STATE.combo > 1 ? 'COMBO ×' + RUN_STATE.combo : '加速!');
+      playSfx('hit' + ((RUN_STATE.combo - 1) % 3 + 1), .4, 1 + (Math.random() - 0.5) * 0.12);
     }
     v.className = 'quiz-verdict good';
     if (!wasGolden && !race3dMode) flashScreen('#FFD700');
@@ -2630,6 +2676,7 @@ function runAnswer(i){
     RUN_STATE.wrong++;
     RUN_STATE.combo = 0;
     RUN_STATE.stumbleUntil = Date.now() + RUN_STUMBLE_MS;
+    if (RUN_STATE.retryQueue.indexOf(RUN_STATE.qIdx) < 0) RUN_STATE.retryQueue.push(RUN_STATE.qIdx);
     RUN_STATE.retryUntil = Date.now() + RUN_GOLDEN_RETRY_MS; /* 只防連按 */
     if (wasGolden) RUN_STATE.goldenReadyAt = Date.now() + RUN_GOLDEN_WRONG_COOLDOWN * 1000;
     v.textContent = wasGolden ? '答錯 — 黃金回旋中斷' : '答錯 — 減速、COMBO 歸零';
@@ -2727,6 +2774,9 @@ function raceTick(){
   updateWindHud(windInfo);
   /* v7.0.2:靠邊軟沙會減速,令搖桿有用。 */
   const surface = (race3dMode && window.PBR3D && PBR3D.surfaceFactor ? PBR3D.surfaceFactor() : 1);
+  /* v7.2.0: slipstream behind a rival grants a small, risky speed bonus. */
+  const draft = (race3dMode && window.PBR3D && PBR3D.draftFactor ? PBR3D.draftFactor() : 1);
+  updateDraftHud(draft);
   /* v7.0.6: obstacles and rider contact are soft penalties, never a full stop. */
   let contactMult = 1;
   if (race3dMode && window.PBR3D){
@@ -2743,6 +2793,7 @@ function raceTick(){
     * stumbleMult
     * surface
     * wind
+    * draft
     * contactMult;
   RUN_STATE.dist += playerSpeed * (1 + RUN_WOBBLE_AMP * Math.sin(t * (Math.PI * 2 / 47))) * dt;
   /* AI:自動奔跑 + 各自答題衝刺(沿用 2D 節奏) */
@@ -2782,6 +2833,12 @@ function raceTick(){
   /* v7.0.1:名次變動只保留低頻視覺提示,唔再播放答對/答錯音效。 */
   /* v7.0.6: with 10 rivals the rank changes constantly; only a lead change
      gets a (weak) flash, and at most once every five seconds. */
+  /* v7.2.0: every overtake gets a small, throttled callout. */
+  if (race3dMode && RUN_STATE.rank < RUN_STATE.prevRank && (now - RUN_STATE.overtakeAt) > 800){
+    runFloat3D('OVERTAKE #' + RUN_STATE.rank, true);
+    playWhoosh();
+    RUN_STATE.overtakeAt = now;
+  }
   if ((now - RUN_STATE.goAt) > 1500 && RUN_STATE.rank !== RUN_STATE.prevRank
       && (RUN_STATE.rank === 1 || RUN_STATE.prevRank === 1)
       && (now - RUN_STATE.rankFxAt) > 5000){
@@ -2842,16 +2899,37 @@ function updateRaceDist(){
   if (fillEl) fillEl.style.width = Math.max(0, Math.min(100, RUN_STATE.dist / goal * 100)).toFixed(1) + '%';
 }
 
+/* v7.2.0: DOM float anchored above the player's horse in 3D. */
+function runFloat3D(text, gold){
+  const arena = $('#race-arena');
+  if (!arena) return;
+  const pos = (window.PBR3D && PBR3D.horseScreenPos) ? PBR3D.horseScreenPos() : { x: 0.5, y: 0.5 };
+  const el = document.createElement('div');
+  el.className = 'run-float3d' + (gold ? ' gold' : '');
+  el.textContent = text;
+  el.style.left = Math.max(6, Math.min(94, pos.x * 100)).toFixed(1) + '%';
+  el.style.top = Math.max(8, Math.min(80, pos.y * 100)).toFixed(1) + '%';
+  arena.appendChild(el);
+  setTimeout(() => el.remove(), 1150);
+}
+
 function raceAdvance(){
   if (RUN_STATE.over) return;
   if (RUN_STATE.dist >= RUN_STATE.goal || RUN_STATE.racers.some(r => r.dist >= RUN_STATE.goal)){
     return finishRun();
   }
-  RUN_STATE.qIdx++;
-  if (RUN_STATE.qIdx >= RUN_STATE.questions.length){
-    RUN_STATE.questions = buildRoutePool(RUN_STATE.route);
-    RUN_STATE.qIdx = 0;
-    if (!RUN_STATE.questions.length){ finishRun(); return; }
+  /* v7.2.0: re-ask a missed question after two normal questions. */
+  RUN_STATE.sinceRetry++;
+  if (RUN_STATE.retryQueue.length && RUN_STATE.sinceRetry >= 2){
+    RUN_STATE.qIdx = RUN_STATE.retryQueue.shift();
+    RUN_STATE.sinceRetry = 0;
+  } else {
+    RUN_STATE.qIdx++;
+    if (RUN_STATE.qIdx >= RUN_STATE.questions.length){
+      RUN_STATE.questions = buildRoutePool(RUN_STATE.route);
+      RUN_STATE.qIdx = 0;
+      if (!RUN_STATE.questions.length){ finishRun(); return; }
+    }
   }
   /* v7.0.1:冇自動題目閘;答完之後重設狀態。 */
   RUN_STATE.busy = false;

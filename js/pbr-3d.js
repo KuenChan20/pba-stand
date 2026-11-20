@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=14";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=14";
-import { createHorse } from "./race3d/horse.js?v=14";
-import { createDust } from "./race3d/particles.js?v=14";
-import { buildWorld } from "./race3d/track.js?v=14";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=15";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=15";
+import { createHorse } from "./race3d/horse.js?v=15";
+import { createDust } from "./race3d/particles.js?v=15";
+import { buildWorld } from "./race3d/track.js?v=15";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=14";
+} from "./race3d/drive.js?v=15";
 
 const canvas = document.getElementById("race-view");
 const stage = document.getElementById("race-stage3d");
@@ -62,6 +62,8 @@ let bumpAt = 0;
 let bumpPending = false;
 let tumbleFx = null;
 let tumbleMesh = null;
+let draftFactor = 1;
+let propStumbleUntil = 0;
 let introStart = 0;
 const INTRO_MS = 1400;
 let ringCooldown = 0;
@@ -132,6 +134,8 @@ const desiredPos = new THREE.Vector3();
 const desiredLook = new THREE.Vector3();
 const camRight = new THREE.Vector3();
 const camUp = new THREE.Vector3();
+const projVec = new THREE.Vector3();
+const flagDummy = new THREE.Object3D();
 
 function showFail(text) {
   failed = true;
@@ -404,6 +408,8 @@ function resetMotion() {
   fovKick = 0;
   shake = 0;
   propHitPending = false;
+  propStumbleUntil = 0;
+  draftFactor = 1;
   bumpUntil = 0;
   bumpAt = 0;
   bumpPending = false;
@@ -434,7 +440,8 @@ function sync(snap) {
   /* v7.0.8: with 22 m/s glide the progress rate no longer spikes during a
      burst, so the old realBurst detector went quiet and the Golden Spin lost
      its whole visual flourish. Drive it from the authoritative snapshot. */
-  if (latest && (latest.goldenBoost || latest.goldenBursting)) dash = Math.max(dash, 0.85);
+  const punch = latest && latest.goldenBoost ? 0.85 : latest && latest.goldenBursting ? 0.5 : 0;
+  if (punch) dash = Math.max(dash, punch);
   if (!built) return;
   const now = performance.now();
   pushProgress(playerProg, kmToS(snap.dist || 0, snap.goal), now);
@@ -624,9 +631,9 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
         pose.x - pose.forward.x * 1.05 + pose.right.x * side,
         0.22,
         pose.z - pose.forward.z * 1.05 + pose.right.z * side,
-        -pose.forward.x * 1.8 + pose.right.x * side * 2 + windX * 2.6,
+        -pose.forward.x * 1.8 + pose.right.x * side * 2 + windX * 3.4,
         1.05 + Math.random() * 0.8,
-        -pose.forward.z * 1.8 + pose.right.z * side * 2 + windZ * 2.6,
+        -pose.forward.z * 1.8 + pose.right.z * side * 2 + windZ * 3.4,
         0.4,
         false,
       );
@@ -675,6 +682,7 @@ function checkObstacleHits(now, playerS) {
     if (prop.hit || Math.abs(prop.s - playerS) >= 1.9 || Math.abs(prop.lat - player.x) >= 1.15) continue;
     prop.hit = true;
     propHitPending = true;
+    propStumbleUntil = now + 500;
     const dir = player.x >= prop.lat ? 1 : -1;
     /* Impulse, not a teleport: stepSteer() eases latVel back over ~0.5 s. */
     player.latVel += dir * 5.5;
@@ -702,6 +710,18 @@ function checkObstacleHits(now, playerS) {
       tumbleMesh.visible = true;
     }
   }
+}
+
+function horseScreenPos() {
+  if (!built || !camera || !horses[0]) return { x: 0.5, y: 0.5 };
+  projVec.copy(horses[0].group.position);
+  projVec.y += 1.9;
+  projVec.project(camera);
+  return { x: (projVec.x + 1) / 2, y: (1 - projVec.y) / 2 };
+}
+
+function draftBonus() {
+  return draftFactor;
 }
 
 function consumePropHit() {
@@ -772,7 +792,7 @@ function frame(now) {
 function stepFrame(now, dt) {
   if (frames < 3) resize();
   const held = heldNow();
-  const stumble = !!(latest && latest.stumble && !latest.over);
+  const stumble = !!(latest && ((latest.stumble && !latest.over) || now < propStumbleUntil));
   stepSteer(player, dt, held.steer, stumble);
   const cruise = Math.abs(playerProg.rate);
   const targetSpeed = Math.max(cruise, burstSpeed);
@@ -816,11 +836,31 @@ function stepFrame(now, dt) {
   }
   checkObstacleHits(now, playerS);
   updateTumbleRoll(dt);
+  /* v7.2.0: animate the flags nearest the player so the wind has a visual tell. */
+  if (world && world.windFlags) {
+    const wf = world.windFlags;
+    let dirty = false;
+    for (let i = 0; i < wf.flags.length; i++) {
+      const flag = wf.flags[i];
+      if (Math.abs(flag.s - playerS) > 220) continue;
+      const pose = poseOf(flag.s, flag.lat, 0);
+      flagDummy.position.set(pose.x, 0, pose.z);
+      flagDummy.rotation.set(0, pose.rotY + windX * 0.7 + Math.sin(now * 0.004 + flag.s * 0.06) * 0.28, 0);
+      flagDummy.scale.setScalar(1);
+      flagDummy.updateMatrix();
+      wf.cloth.setMatrixAt(i, flagDummy.matrix);
+      dirty = true;
+    }
+    if (dirty) wf.cloth.instanceMatrix.needsUpdate = true;
+  }
   // Rings are a Golden Spin flourish, not a per-tick effect. Gate them on a
   // real burst and throttle them so cruise never emits four rings per frame.
+  let draft = 1;
   for (let i = 0; i < opponents.length; i++) {
     const opp = opponents[i];
     const oppS = sampleProgress(opp.prog, now);
+    /* v7.2.0: tuck in behind a rival for a small, risky slipstream boost. */
+    if (oppS > playerS + 2.5 && oppS < playerS + 8 && Math.abs(opp.rider.x - player.x) < 1.6) draft = 1.08;
     /* v7.0.7: during the countdown the grid gallops in from behind instead
        of all eleven horses popping into existence at once. */
     const introK = Math.max(0, Math.min(1, (now - introStart - i * 90) / INTRO_MS));
@@ -845,6 +885,7 @@ function stepFrame(now, dt) {
       }
     }
   }
+  draftFactor = draft;
   for (let i = opponents.length + 1; i < horses.length; i++) horses[i].group.visible = false;
 
   const camPose = poseOf(playerS, player.x, 0);
@@ -998,9 +1039,12 @@ function debug() {
     drawCalls: renderer ? renderer.info.render.calls : 0,
     triangles: renderer ? renderer.info.render.triangles : 0,
     bumpActive: performance.now() < bumpUntil,
+    draft: draftFactor,
     intro: Math.max(0, Math.min(1, (performance.now() - introStart - 900) / INTRO_MS)),
     renderer,
     opponents: opponents.map((o) => ({ x: o.rider.x, s: sampleProgress(o.prog, performance.now()) })),
+    opponentsLive: opponents,
+    flags: world && world.windFlags ? world.windFlags.flags.length : 0,
     props: world && world.propKit ? {
       total: world.propKit.props.length,
       hits: world.propKit.props.filter((prop) => prop.hit).length,
@@ -1124,6 +1168,8 @@ window.PBR3D = {
   surfaceFactor,
   windFactor,
   windInfo,
+  horseScreenPos,
+  draftFactor: draftBonus,
   consumePropHit,
   bumpActive,
   consumeBumpHit,

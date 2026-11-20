@@ -957,6 +957,12 @@ body.race3d-off #screen-race .race-wind{display:none}
 @media (max-width:700px){
   .race-dist{top:3.4rem;right:.6rem;width:7.8rem;font-size:.6rem}
 }
+.race-draft{position:absolute;top:5.8rem;right:.8rem;z-index:6;padding:.28rem .6rem;border-radius:8px;background:rgba(10,10,15,.6);border:1px solid rgba(46,204,64,.5);color:#9dffb0;font-family:'Cinzel',serif;font-size:.66rem;letter-spacing:1px;opacity:0;transform:translateY(-4px);transition:opacity .18s,transform .18s;pointer-events:none}
+.race-draft.on{opacity:1;transform:none}
+.race-wind.changed{box-shadow:0 0 14px rgba(255,215,0,.45);border-color:#ffd700;transition:box-shadow .15s,border-color .15s}
+.run-float3d{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%);font-family:'Cinzel','Noto Serif TC',serif;font-weight:900;font-size:1.1rem;color:#ffe9a8;text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 16px rgba(255,200,80,.55);white-space:nowrap;animation:runFloat3d 1.15s ease-out forwards}
+.run-float3d.gold{color:#ffd700;text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 22px rgba(255,215,0,.8);font-size:1.25rem}
+@keyframes runFloat3d{0%{opacity:0;transform:translate(-50%,-30%) scale(.85)}18%{opacity:1;transform:translate(-50%,-55%) scale(1.05)}100%{opacity:0;transform:translate(-50%,-160%) scale(1)}}
 .race-gap{font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:1px;font-weight:700;padding:.3rem .7rem;border-radius:8px;background:rgba(10,10,15,.55);border:1px solid rgba(201,168,76,.35);color:var(--text-dim);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .race-gap.behind{color:#ff8a6a;border-color:rgba(231,76,60,.55);text-shadow:0 0 10px rgba(231,76,60,.5);animation:comboHot .6s ease infinite alternate}
 .race-gap.ahead{color:#7dff8a;border-color:rgba(46,204,64,.5);text-shadow:0 0 10px rgba(46,204,64,.45)}
