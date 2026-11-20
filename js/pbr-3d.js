@@ -150,6 +150,8 @@ const camRight = new THREE.Vector3();
 const camUp = new THREE.Vector3();
 const projVec = new THREE.Vector3();
 const flagDummy = new THREE.Object3D();
+const frameRiders = [];
+const framePlayer = { x: 0.5, y: 0.5, dist: 0, visible: true };
 
 function showFail(text) {
   failed = true;
@@ -926,6 +928,33 @@ function stepFrame(now, dt) {
 
   renderer.render(scene, camera);
   frames += 1;
+
+  /* v7.3.1: per-frame screen-space positions for the online nameplates. */
+  if (host.onFrame) {
+    while (frameRiders.length < opponents.length) frameRiders.push({ x: 0.5, y: 0.5, dist: 0, visible: false });
+    frameRiders.length = opponents.length;
+    for (let i = 0; i < opponents.length; i++) {
+      const horse = horses[i + 1];
+      const info = frameRiders[i];
+      if (!horse || !horse.group.visible) { info.visible = false; continue; }
+      projVec.copy(horse.group.position);
+      projVec.y += 2.7;
+      projVec.project(camera);
+      info.x = (projVec.x + 1) / 2;
+      info.y = (1 - projVec.y) / 2;
+      info.dist = Math.abs(sampleProgress(opponents[i].prog, now) - playerS);
+      info.visible = projVec.z > -1 && projVec.z < 1;
+    }
+    if (horses[0]) {
+      projVec.copy(horses[0].group.position);
+      projVec.y += 2.7;
+      projVec.project(camera);
+      framePlayer.x = (projVec.x + 1) / 2;
+      framePlayer.y = (1 - projVec.y) / 2;
+      framePlayer.visible = projVec.z > -1 && projVec.z < 1;
+    }
+    host.onFrame({ riders: frameRiders, player: framePlayer });
+  }
 
   /* v7.0 adaptive quality: keep the frame budget on older iPads by trading DPR. */
   /* v7.0.7: never drop below 1x (old floor 0.72 made every texture blurry),

@@ -42,6 +42,8 @@
   var boostUntil = {};
   var lastScored = {};
   var goldenBoostUntil = 0;
+  var plates = [];
+  var plateKeys = '';
   var ONLINE_HOST = {
     screenId: 'screen-pbr-race',
     canvasId: 'race-view',
@@ -52,6 +54,7 @@
     burstRowId: 'race-burst-pips',
     speedId: '',
     maxOpponents: 6,
+    onFrame: function (info) { updatePlates(info); },
   };
   function pbr3dWanted() {
     if (!window.PBR3D) return false;
@@ -61,6 +64,9 @@
     return true;
   }
   function stop3D() {
+    for (var i = 0; i < plates.length; i++) { if (plates[i].parentNode) plates[i].parentNode.removeChild(plates[i]); }
+    plates = [];
+    plateKeys = '';
     if (!pbr3dStarted) return;
     try { window.PBR3D.sleep(); } catch (e) {}
     document.body.classList.remove('race3d-on');
@@ -71,7 +77,7 @@
     var me = youRunner();
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
-      var key = String(r.id || r.seat_no || i);
+      var key = String(r.id || r.seat_no || r.user_id || i);
       var scored = Number(r.scored_km) || 0;
       var prev = lastScored[key];
       var now = serverNow();
@@ -80,18 +86,69 @@
       lastScored[key] = scored;
     }
   }
-  function snapshot3D() {
-    var race = (state && state.race) || {};
-    var rows = race.runners || [];
+  function rows3D() {
+    var rows = (state && state.race && state.race.runners) || [];
     var me = youRunner();
-    var now = serverNow();
-    var you = race.you || {};
     var others = [];
     for (var i = 0; i < rows.length && i < ONLINE_HOST.maxOpponents; i++) {
       var r = rows[i];
       if (me && (r === me || r.user_id === (me.user_id || me.self))) continue;
-      others.push({ dist: runnerKm(r), boost: now < (boostUntil[String(r.id || r.seat_no || i)] || 0) });
+      others.push(r);
     }
+    return { me: me, others: others };
+  }
+
+  function ensurePlates() {
+    var data = rows3D();
+    var keys = (data.me ? 'me' : '') + '|' + data.others.map(function (r) {
+      return String(r.id || r.seat_no || r.user_id || '');
+    }).join(',');
+    if (keys === plateKeys) return;
+    plateKeys = keys;
+    for (var i = 0; i < plates.length; i++) {
+      if (plates[i].parentNode) plates[i].parentNode.removeChild(plates[i]);
+    }
+    plates = [];
+    var arena = $('pbr-arena');
+    if (!arena) return;
+    var all = [];
+    if (data.me) all.push({ row: data.me, isMe: true });
+    for (var j = 0; j < data.others.length; j++) all.push({ row: data.others[j], isMe: false });
+    all.forEach(function (entry) {
+      var plate = document.createElement('div');
+      plate.className = 'pbr-nameplate' + (entry.isMe ? ' you' : '');
+      var name = runnerName(entry.row);
+      var avatar = entry.row.bot ? null : entry.row.avatar_url;
+      var sciId = entry.row.bot ? entry.row.scientist_id : '';
+      plate.innerHTML = faceHTML(name, avatar, sciId) +
+        '<span class="pbr-np-name">' + esc(name) + (entry.isMe ? ' · 你' : '') + '</span>';
+      arena.appendChild(plate);
+      bindAvatars(plate);
+      plates.push(plate);
+    });
+  }
+
+  function updatePlates(info) {
+    if (!plates.length || !info) return;
+    var meIndex = plates.length && plates[0].classList.contains('you') ? 0 : -1;
+    for (var i = 0; i < plates.length; i++) {
+      var src = (i === meIndex) ? info.player : info.riders[i - (meIndex === 0 ? 1 : 0)];
+      if (!src) { plates[i].style.display = 'none'; continue; }
+      plates[i].style.display = src.visible ? '' : 'none';
+      plates[i].style.left = (src.x * 100).toFixed(2) + '%';
+      plates[i].style.top = (src.y * 100).toFixed(2) + '%';
+      plates[i].style.opacity = src.dist > 180 ? '0' : '1';
+    }
+  }
+
+  function snapshot3D() {
+    var race = (state && state.race) || {};
+    var me = youRunner();
+    var now = serverNow();
+    var you = race.you || {};
+    var others = rows3D().others.map(function (r) {
+      return { dist: runnerKm(r), boost: now < (boostUntil[String(r.id || r.seat_no || r.user_id)] || 0) };
+    });
     return {
       goal: L.GOAL || 60,
       dist: me ? runnerKm(me) : 0,
@@ -364,6 +421,7 @@
     if (pbr3dWanted()) {
       detectBoosts();
       var snap3d = snapshot3D();
+      ensurePlates();
       document.body.classList.add('race3d-on');
       if (!pbr3dStarted) pbr3dStarted = !!window.PBR3D.start(snap3d, ONLINE_HOST);
       else window.PBR3D.sync(snap3d);

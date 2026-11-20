@@ -957,6 +957,12 @@ body.race3d-off #screen-race .race-wind{display:none}
 @media (max-width:700px){
   .race-dist{top:3.4rem;right:.6rem;width:7.8rem;font-size:.6rem}
 }
+/* v7.3.1: online rider nameplates (Google avatar + display name) tracked in 3D. */
+.pbr-nameplate{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px;transition:opacity .25s}
+.pbr-nameplate .pbr-avatar{width:26px;height:26px;border-radius:50%;border:2px solid #c9a84c;object-fit:cover;background:#1a1822}
+.pbr-nameplate .pbr-initials{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1a1822;border:2px solid #c9a84c;font-size:.6rem;color:var(--gold-light)}
+.pbr-np-name{font-family:'Noto Serif TC',serif;font-size:.62rem;line-height:1;color:#fff8ec;text-shadow:0 1px 4px #000,0 0 8px #000;white-space:nowrap}
+.pbr-nameplate.you .pbr-avatar,.pbr-nameplate.you .pbr-initials{border-color:#bbb;filter:grayscale(.45)}
 .race-draft{position:absolute;top:5.8rem;right:.8rem;z-index:6;padding:.28rem .6rem;border-radius:8px;background:rgba(10,10,15,.6);border:1px solid rgba(46,204,64,.5);color:#9dffb0;font-family:'Cinzel',serif;font-size:.66rem;letter-spacing:1px;opacity:0;transform:translateY(-4px);transition:opacity .18s,transform .18s;pointer-events:none}
 .race-draft.on{opacity:1;transform:none}
 .race-wind.changed{box-shadow:0 0 14px rgba(255,215,0,.45);border-color:#ffd700;transition:box-shadow .15s,border-color .15s}
