@@ -37,6 +37,71 @@
   var restoreToken = 0;
 
   function $(id) { return document.getElementById(id); }
+  /* v7.3.0: 3D is a visual layer over the unchanged server race. */
+  var pbr3dStarted = false;
+  var boostUntil = {};
+  var lastScored = {};
+  var goldenBoostUntil = 0;
+  var ONLINE_HOST = {
+    screenId: 'screen-pbr-race',
+    canvasId: 'race-view',
+    stageId: 'pbr-stage3d',
+    failId: 'pbr-webgl-fail',
+    stickId: 'pbr-race-stick',
+    knobId: 'pbr-race-stick-knob',
+    burstRowId: 'race-burst-pips',
+    speedId: '',
+    maxOpponents: 6,
+  };
+  function pbr3dWanted() {
+    if (!window.PBR3D) return false;
+    if (/[?&]race3d=0/.test(location.search)) return false;
+    try { if (localStorage.getItem('pba_race3d') === '0') return false; } catch (e) {}
+    if (window.PBA_THEME && window.PBA_THEME.race3d === false) return false;
+    return true;
+  }
+  function stop3D() {
+    if (!pbr3dStarted) return;
+    try { window.PBR3D.sleep(); } catch (e) {}
+    document.body.classList.remove('race3d-on');
+    pbr3dStarted = false;
+  }
+  function detectBoosts() {
+    var rows = (state && state.race && state.race.runners) || [];
+    var me = youRunner();
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var key = String(r.id || r.seat_no || i);
+      var scored = Number(r.scored_km) || 0;
+      var prev = lastScored[key];
+      var now = serverNow();
+      if (prev != null && scored > prev + 0.5) boostUntil[key] = now + 2200;
+      if (prev != null && scored > prev + 3.5) goldenBoostUntil = now + 3200;
+      lastScored[key] = scored;
+    }
+  }
+  function snapshot3D() {
+    var race = (state && state.race) || {};
+    var rows = race.runners || [];
+    var me = youRunner();
+    var now = serverNow();
+    var you = race.you || {};
+    var others = [];
+    for (var i = 0; i < rows.length && i < ONLINE_HOST.maxOpponents; i++) {
+      var r = rows[i];
+      if (me && (r === me || r.user_id === (me.user_id || me.self))) continue;
+      others.push({ dist: runnerKm(r), boost: now < (boostUntil[String(r.id || r.seat_no || i)] || 0) });
+    }
+    return {
+      goal: L.GOAL || 60,
+      dist: me ? runnerKm(me) : 0,
+      over: !!(state && state.room && state.room.status !== 'racing' && state.room.status !== 'countdown'),
+      racers: others,
+      goldenActive: !!you.golden_armed,
+      goldenBursting: now < goldenBoostUntil,
+      goldenBoost: now < goldenBoostUntil,
+    };
+  }
   function note(id, text) { var el = $(id); if (el) el.textContent = text || ''; }
   function serverNow() { return Date.now() + offset; }
   function parseTime(v) { var t = Date.parse(v || ''); return isNaN(t) ? 0 : t; }
@@ -152,6 +217,7 @@
   }
 
   function stopLoops() {
+    stop3D();
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
     if (animTimer) { clearInterval(animTimer); animTimer = null; }
     if (startKickTimer) { clearTimeout(startKickTimer); startKickTimer = null; }
@@ -290,7 +356,18 @@
   }
 
   function paintMotion() {
-    if (!state || !state.race || state.room.status !== 'racing' && state.room.status !== 'countdown') return;
+    if (!state || !state.race || state.room.status !== 'racing' && state.room.status !== 'countdown') {
+      stop3D();
+      return;
+    }
+    /* v7.3.0: drive the shared 3D view from the live server snapshot. */
+    if (pbr3dWanted()) {
+      detectBoosts();
+      var snap3d = snapshot3D();
+      document.body.classList.add('race3d-on');
+      if (!pbr3dStarted) pbr3dStarted = !!window.PBR3D.start(snap3d, ONLINE_HOST);
+      else window.PBR3D.sync(snap3d);
+    }
     var rows = state.race.runners || [];
     var lanes = document.querySelectorAll('#pbr-track .lane');
     var goal = L.GOAL;

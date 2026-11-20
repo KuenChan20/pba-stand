@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=81">
+<link rel="stylesheet" href="css/style.css?v=82">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -374,6 +374,12 @@
 <section id="screen-pbr-race" class="screen">
   <div class="race-arena" id="pbr-arena">
     <div class="race-bg" aria-hidden="true"></div>
+    <!-- v7.3.0: the shared 3D canvas is reparented here when an online race starts. -->
+    <div class="race-stage3d" id="pbr-stage3d" aria-hidden="true"></div>
+    <div class="race-webgl-fail" id="pbr-webgl-fail" hidden>
+      <strong>3D 賽道未能顯示</strong>
+      <p>已切回 2D 車道，賽事照常進行。</p>
+    </div>
     <div class="race-topbar">
       <div class="race-stage" id="pbr-stage"></div>
       <div class="race-timer" id="pbr-timer">2:00</div>
@@ -395,6 +401,11 @@
       <div class="quiz-question" id="pbr-question"></div>
       <div class="quiz-options" id="pbr-options"></div>
       <div class="quiz-verdict" id="pbr-verdict" aria-live="assertive"></div>
+    </div>
+    <div class="race-controls">
+      <div class="race-stick" id="pbr-race-stick" role="application" aria-label="轉向搖桿">
+        <div class="race-stick-knob" id="pbr-race-stick-knob"></div>
+      </div>
     </div>
     <button class="retreat-btn run-retreat" id="pbr-dropout" type="button">放棄退出 DROP OUT</button>
   </div>
@@ -740,7 +751,7 @@
 <script src="js/gas-sync.js?v=9"></script>
 <script src="js/app.js?v=82"></script>
 <script src="js/pbr-logic.js?v=5"></script>
-<script src="js/pbr-online.js?v=8"></script>
+<script src="js/pbr-online.js?v=9"></script>
 <script type="importmap">
 {
   "imports": {
@@ -748,6 +759,6 @@
   }
 }
 </script>
-<script type="module" src="js/pbr-3d.js?v=14"></script>
+<script type="module" src="js/pbr-3d.js?v=15"></script>
 </body>
 </html>

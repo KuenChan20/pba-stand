@@ -1,5 +1,5 @@
-// Solo Ball Run 3D view. The road is a picture of RUN_STATE kilometres.
-// Nothing in this file ends the race. 60 KM and the 120 s clock stay in app.js.
+// Ball Run 3D view (solo + online). The road is a picture of game kilometres.
+// Nothing in this file ends the race: distance and clocks stay in app.js / pbr-online.js.
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
@@ -21,8 +21,22 @@ import {
   stepSteer,
 } from "./race3d/drive.js?v=15";
 
-const canvas = document.getElementById("race-view");
-const stage = document.getElementById("race-stage3d");
+let canvas = document.getElementById("race-view");
+let stage = document.getElementById("race-stage3d");
+/* v7.3.0: one canvas, reparented into whichever screen is racing. The
+   WebGLRenderer keeps the same canvas node, so no context rebuild is needed. */
+const DEFAULT_HOST = {
+  screenId: "screen-race",
+  canvasId: "race-view",
+  stageId: "race-stage3d",
+  failId: "race-webgl-fail",
+  stickId: "race-stick",
+  knobId: "race-stick-knob",
+  burstRowId: "race-burst-pips",
+  speedId: "race-speed-num",
+  maxOpponents: 10,
+};
+let host = Object.assign({}, DEFAULT_HOST);
 const LANES = [-38, -30, -22, -14, -6, 6, 14, 22, 30, 38];
 
 const keys = { left: false, right: false };
@@ -140,7 +154,7 @@ const flagDummy = new THREE.Object3D();
 function showFail(text) {
   failed = true;
   running = false;
-  const node = document.getElementById("race-webgl-fail");
+  const node = document.getElementById(host.failId);
   if (!node) return;
   node.hidden = false;
   const detail = node.querySelector("p");
@@ -148,7 +162,7 @@ function showFail(text) {
 }
 
 function hideFail() {
-  const node = document.getElementById("race-webgl-fail");
+  const node = document.getElementById(host.failId);
   if (node) node.hidden = true;
 }
 
@@ -423,7 +437,7 @@ function resetMotion() {
 }
 
 function paintPips(snap) {
-  const row = document.getElementById("race-burst-pips");
+  const row = document.getElementById(host.burstRowId);
   if (!row || !snap) return;
   // Golden Spin is repeatable with a post-burst cooldown: no charge pips at all.
   // A host that still renders the old row gets a simple burst/CD/ready indicator.
@@ -451,10 +465,11 @@ function sync(snap) {
   if (!cruiseRate && rate > 0.5) cruiseRate = rate;
   realBurst = cruiseRate > 0 && rate > cruiseRate * 1.35;
   const list = Array.isArray(snap.racers) ? snap.racers : [];
-  const wa = Number(snap.windAngle) || 0;
+  const waRaw = Number(snap.windAngle);
+  const wa = Number.isFinite(waRaw) ? waRaw : (performance.now() * 0.00008) % (Math.PI * 2);
   windX = Math.sin(wa);
   windZ = Math.cos(wa);
-  while (opponents.length < list.length && opponents.length < 10) {
+  while (opponents.length < list.length && opponents.length < host.maxOpponents) {
     opponents.push({
       prog: createProgress(), rider: createRider(),
       wander: opponents.length * 1.4, boost: false, ringCd: 0,
@@ -906,7 +921,7 @@ function stepFrame(now, dt) {
   updateAtmosphere(camPose, playerS);
   dust.update(dt, camera);
 
-  const speedEl = document.getElementById("race-speed-num");
+  const speedEl = host.speedId ? document.getElementById(host.speedId) : null;
   if (speedEl) speedEl.textContent = String(Math.round(shownSpeed * 3.6));
 
   renderer.render(scene, camera);
@@ -931,7 +946,7 @@ function stepFrame(now, dt) {
 }
 
 function onRaceScreen() {
-  const screen = document.getElementById("screen-race");
+  const screen = document.getElementById(host.screenId);
   return !!(screen && screen.classList.contains("active"));
 }
 
@@ -960,8 +975,14 @@ function shuffleHorses() {
   }
 }
 
-function start(snap) {
+function start(snap, opts) {
+  const o = opts || {};
+  host = (o && Object.keys(o).length) ? Object.assign({}, DEFAULT_HOST, o) : Object.assign({}, DEFAULT_HOST);
+  canvas = document.getElementById(host.canvasId) || canvas;
+  stage = document.getElementById(host.stageId) || stage;
   if (!onRaceScreen()) return false;
+  if (stage && canvas && canvas.parentElement !== stage) stage.appendChild(canvas);
+  bindStick();
   if (!ensure()) return false;
   /* v7.0.5: a different rider leads every race, so the player never looks
      like the same red duster. Opponents get the remaining ten looks. */
@@ -1067,8 +1088,11 @@ function debug() {
 }
 
 function bindStick() {
-  stickEl = document.getElementById("race-stick");
-  stickKnob = document.getElementById("race-stick-knob");
+  const el = document.getElementById(host.stickId);
+  const knob = document.getElementById(host.knobId);
+  if (stickEl === el && stickKnob === knob) return;
+  stickEl = el;
+  stickKnob = knob;
   if (!stickEl || !stickKnob) return;
   stickEl.addEventListener("pointerdown", (event) => {
     if (event.button != null && event.button !== 0) return;
