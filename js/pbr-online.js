@@ -42,6 +42,8 @@
   var boostUntil = {};
   var lastScored = {};
   var goldenBoostUntil = 0;
+  var pickedSids = [];
+  var standSlowUntil = 0;
   var plates = [];
   var plateKeys = '';
   var ONLINE_HOST = {
@@ -193,6 +195,11 @@
     not_racing: '而家未可作答。',
     backend: '聯機未就緒。可改走單人模式。',
     bad_route: '這條路線不能開賽。',
+    bad_sids: '請選 2–10 位科學家，不可重複。',
+    stand_empty: '替身攻擊次數用完。',
+    stand_cooldown: '替身攻擊冷卻中。',
+    stand_slowed: '你被替身攻擊减缓，暫時不能回答。',
+    no_target: '前方沒有可攻擊的對手。',
     unknown: '聯機暫時失敗。可返回單人模式。'
   };
 
@@ -205,7 +212,7 @@
   }
   function show(name) {
     var target = name.indexOf('pbr-') === 0 ? name : ('pbr-' + name);
-    ['pbr-mode', 'pbr-join', 'pbr-routes', 'pbr-lobby', 'pbr-results'].forEach(function (id) {
+    ['pbr-mode', 'pbr-join', 'pbr-routes', 'pbr-sci', 'pbr-lobby', 'pbr-results'].forEach(function (id) {
       var el = $(id);
       if (el) el.hidden = id !== target;
     });
@@ -268,8 +275,10 @@
   }
   function localBank() {
     if (!state || !state.room) return [];
-    var route = routeOf(state.room.route_id);
-    if (!route || !window.PBARunBridge) return [];
+    if (!window.PBARunBridge) return [];
+    var sids = state.room.sids;
+    var route = sids && sids.length >= 2 ? { sids: sids } : routeOf(state.room.route_id);
+    if (!route) return [];
     return L.collectRouteBank(route, PBARunBridge.getScientists(), PBARunBridge.getBank());
   }
 
@@ -304,6 +313,17 @@
     if (!client || !roomId || (channel && channel.topic === 'realtime:pbr:' + roomId)) return;
     if (channel) client.removeChannel(channel);
     channel = client.channel('pbr:' + roomId, { config: { private: true, presence: { key: uid() || roomId } } });
+    channel.on('broadcast', { event: 'stand' }, function (msg) {
+      var payload = (msg && msg.payload) || {};
+      if (String(payload.target || '') === String(uid())) {
+        standSlowUntil = Date.now() + 2500;
+        note('pbr-stand-note', '被替身攻擊！短暫減速');
+        setTimeout(function () { note('pbr-stand-note', ''); }, 2500);
+      } else {
+        note('pbr-stand-note', '有玩家發動替身攻擊！');
+        setTimeout(function () { note('pbr-stand-note', ''); }, 1800);
+      }
+    });
     channel.on('broadcast', { event: 'state' }, function (msg) {
       var payload = msg && (msg.payload || msg);
       var hint = L.broadcastHint(payload || {});
@@ -384,6 +404,7 @@
 
   function runnerKm(r) {
     if (!state || !state.race || !r) return 0;
+    if (r.user_id === uid() && Date.now() < standSlowUntil) return Number(r.scored_km) || 0;
     if (r.status && r.status !== 'racing') return Number(r.distance_km) || 0;
     if (r.bot) {
       var elapsed = (serverNow() - parseTime(state.race.starts_at)) / 1000;
@@ -450,6 +471,7 @@
     var badge = $('pbr-rank-badge');
     if (badge) badge.classList.toggle('r1', rank === 1);
     paintGap();
+    updateStandUI();
     var count = $('pbr-countdown');
     if (count && state.room.status === 'countdown') {
       var remain = parseTime(state.race.starts_at) - serverNow();
@@ -719,6 +741,7 @@
     if (raceAudioKey === key) return;
     raceAudioKey = key;
     wrongCount = 0;
+    standLeft = 2; standReadyAt = 0; standRechargeAt = 0; standSlowUntil = 0;
     paintedOrd = null;
     if (typeof playSfx === 'function') playSfx('ball_run_start', 0.42);
     if (typeof playBallRunBGM === 'function') playBallRunBGM();
@@ -730,8 +753,18 @@
     var you = state.race.you || {};
     var rows = race.runners || [];
     var agree = L.questionsAgree(localBank(), race.questions || []);
-    $('pbr-stage').innerHTML = 'ROUTE ' + esc((route.en || route.zone || '').toUpperCase()) + ' · 60 KM' +
-      '<span class="stage-zh">' + esc(route.zh || '') + ' · 遠路才是最近的秘徑</span>';
+    var sids = state.room.sids;
+    var sci = sids && sids.length ? (window.PBARunBridge && PBARunBridge.getScientists ? PBARunBridge.getScientists() : []) : [];
+    var names = sids && sids.length ? sids.map(function (id) {
+      var found = null;
+      for (var k = 0; k < sci.length; k++) if (sci[k].id === id) { found = sci[k]; break; }
+      return found ? (found.chineseName || found.englishName || id) : id;
+    }) : [];
+    var head = sids && sids.length
+      ? 'MIXED · ' + sids.length + ' 位科學家 · 60 KM'
+      : 'ROUTE ' + esc((route.en || route.zone || '').toUpperCase()) + ' · 60 KM';
+    var sub = sids && sids.length ? names.join('、') : route.zh || '';
+    $('pbr-stage').innerHTML = head + '<span class="stage-zh">' + esc(sub) + ' · 遠路才是最近的秘徑</span>';
     paintCombo(you);
     paintGap();
     var track = rows.map(function (r) {
@@ -1053,8 +1086,21 @@
     online.addEventListener('click', function () { enterOnline(); });
     $('pbr-mode-back').addEventListener('click', function () { go('home'); });
     $('pbr-join-back').addEventListener('click', function () { show('mode'); });
-    $('pbr-go-create').addEventListener('click', function () { renderRoutePick(); show('pbr-routes'); });
+    $('pbr-go-create').addEventListener('click', function () { renderSciPick(); show('pbr-sci'); });
+    $('pbr-sci-back').addEventListener('click', function () { show('pbr-join'); });
+    $('pbr-sci-create').addEventListener('click', createMixedRoom);
+    $('pbr-sci-route').addEventListener('click', function () { renderRoutePick(); show('pbr-routes'); });
+    $('pbr-stand').addEventListener('click', standAttackOnline);
     $('pbr-routes-back').addEventListener('click', function () { show('pbr-join'); });
+    var sciGrid = $('pbr-sci-grid');
+    if (sciGrid) {
+      sciGrid.addEventListener('click', function (e) {
+        var node = e.target;
+        if (node && node.nodeType === 3) node = node.parentElement;
+        var card = node && node.closest ? node.closest('.sci-card') : null;
+        if (card && sciGrid.contains(card)) toggleSci(card.getAttribute('data-sid'));
+      });
+    }
     var routeGrid = $('pbr-route-grid');
     if (routeGrid) {
       routeGrid.addEventListener('click', function (e) {
@@ -1189,5 +1235,98 @@
         img +
         '<div class="zn-body"><div class="zn-name">' + esc(r.en || '') + '</div><div class="zn-en">' + esc(r.zh || '') + '</div></div></div>';
     }).join('');
+  }
+  function renderSciPick() {
+    var grid = $('pbr-sci-grid');
+    if (!grid || !window.PBARunBridge) return;
+    var scientists = PBARunBridge.getScientists() || [];
+    var routes = PBARunBridge.getRoutes() || [];
+    var bank = PBARunBridge.getBank() || {};
+    var topicOf = function (zone) {
+      for (var i = 0; i < routes.length; i++) if (routes[i].zone === zone) return routes[i].zh || routes[i].en || zone;
+      return zone;
+    };
+    var groups = {};
+    var order = [];
+    scientists.forEach(function (sc) {
+      if (!groups[sc.zone]) { groups[sc.zone] = []; order.push(sc.zone); }
+      groups[sc.zone].push(sc);
+    });
+    var html = '';
+    order.forEach(function (zone) {
+      var cards = groups[zone].map(function (sc) {
+        var count = L.collectRouteBank({ sids: [sc.id] }, [sc], bank).length;
+        var picked = pickedSids.indexOf(sc.id) >= 0;
+        return '<div class="sci-card' + (picked ? ' picked' : '') + '" role="button" tabindex="0" data-sid="' + esc(sc.id) + '">' +
+          '<div class="sci-name">' + esc(sc.chineseName || sc.englishName || sc.id) + '</div>' +
+          '<div class="sci-en">' + esc(sc.englishName || sc.id) + '</div>' +
+          '<div class="sci-count">' + count + ' 題</div></div>';
+      }).join('');
+      html += '<div class="sci-group"><h3>' + esc(topicOf(zone)) + '</h3><div class="sci-grid">' + cards + '</div></div>';
+    });
+    grid.innerHTML = html;
+    updateSciNote();
+  }
+
+  function updateSciNote() {
+    note('pbr-sci-note', pickedSids.length
+      ? '已選 ' + pickedSids.length + ' 位科學家（最少 2、最多 10）'
+      : '請選至少兩位科學家，可跨課題混合。');
+    var btn = $('pbr-sci-create');
+    if (btn) btn.disabled = pickedSids.length < 2;
+  }
+
+  function toggleSci(sid) {
+    var i = pickedSids.indexOf(sid);
+    if (i >= 0) pickedSids.splice(i, 1);
+    else if (pickedSids.length < 10) pickedSids.push(sid);
+    renderSciPick();
+  }
+
+  function createMixedRoom() {
+    if (pickedSids.length < 2) { note('pbr-sci-note', ERR.bad_sids); return; }
+    if (!requireClient() || busy) return;
+    var scientists = PBARunBridge.getScientists() || [];
+    var first = null;
+    for (var i = 0; i < scientists.length; i++) if (scientists[i].id === pickedSids[0]) { first = scientists[i]; break; }
+    var zone = first ? first.zone : null;
+    if (!zone) { note('pbr-sci-note', ERR.bad_sids); return; }
+    busy = true;
+    note('pbr-sci-note', '正在開房…');
+    rpc('pba_pbr_create_room', { p_route: zone, p_sids: pickedSids }).then(function (next) {
+      busy = false;
+      after(next);
+      return uploadBank();
+    }).catch(function (err) { busy = false; note('pbr-sci-note', ERR[errCode(err)] || ERR.unknown); });
+  }
+
+  function updateStandUI() {
+    var btn = $('pbr-stand');
+    if (!btn) return;
+    var now = Date.now();
+    if (standLeft < 3 && standRechargeAt && now >= standRechargeAt) {
+      standLeft = Math.min(3, standLeft + 1);
+      standRechargeAt = standLeft < 3 ? now + 25000 : 0;
+    }
+    var cd = Math.max(0, standReadyAt - now);
+    var racing = state && state.room && state.race && state.room.status === 'racing';
+    btn.disabled = !racing || standLeft <= 0 || cd > 0 || now < standSlowUntil;
+    var label = $('pbr-stand-left');
+    if (label) label.textContent = cd > 0 ? (Math.ceil(cd / 1000) + 's') : ('×' + standLeft);
+  }
+
+  function standAttackOnline() {
+    if (!inRoom() || busy) return;
+    busy = true;
+    rpc('pba_pbr_stand_attack', {}).then(function (next) {
+      busy = false;
+      standLeft = Math.max(0, standLeft - 1);
+      standReadyAt = Date.now() + 6000;
+      if (standLeft === 0) standRechargeAt = Date.now() + 25000;
+      note('pbr-stand-note', '替身攻擊發動！');
+      setTimeout(function () { note('pbr-stand-note', ''); }, 1800);
+      if (next) remember(next);
+      updateStandUI();
+    }).catch(function (err) { busy = false; note('pbr-stand-note', ERR[errCode(err)] || ERR.unknown); });
   }
 })();

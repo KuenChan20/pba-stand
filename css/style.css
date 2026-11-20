@@ -963,6 +963,20 @@ body.race3d-off #screen-race .race-wind{display:none}
 .pbr-nameplate .pbr-initials{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1a1822;border:2px solid #c9a84c;font-size:.6rem;color:var(--gold-light)}
 .pbr-np-name{font-family:'Noto Serif TC',serif;font-size:.62rem;line-height:1;color:#fff8ec;text-shadow:0 1px 4px #000,0 0 8px #000;white-space:nowrap}
 .pbr-nameplate.you .pbr-avatar,.pbr-nameplate.you .pbr-initials{border-color:#bbb;filter:grayscale(.45)}
+/* v7.6.0: mixed scientist picker + stand attack button. */
+.sci-groups{max-height:52dvh;overflow-y:auto;padding:.4rem .2rem;margin:.8rem 0}
+.sci-group h3{font-family:'Cinzel','Noto Serif TC',serif;font-size:.9rem;color:var(--gold-light);margin:.9rem 0 .5rem;letter-spacing:1px}
+.sci-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}
+.sci-card{padding:.6rem;border:1px solid rgba(201,168,76,.3);border-radius:10px;background:rgba(20,18,28,.82);cursor:pointer;transition:all .15s}
+.sci-card:hover{border-color:var(--gold);background:rgba(40,34,52,.9)}
+.sci-card.picked{border-color:#ffd700;background:rgba(255,215,0,.14);box-shadow:0 0 14px rgba(255,215,0,.25)}
+.sci-name{font-family:'Noto Serif TC',serif;font-size:.9rem;color:var(--text)}
+.sci-en{font-family:'Cinzel',serif;font-size:.62rem;color:var(--text-dim);margin-top:.2rem}
+.sci-count{font-size:.6rem;color:var(--gold);margin-top:.3rem}
+.stand-btn{border-color:rgba(180,120,255,.6);color:#e3c6ff;background:rgba(120,60,180,.16)}
+.stand-btn .gs-thumb{border-color:rgba(180,120,255,.6)}
+.stand-btn:disabled{opacity:.45}
+#pbr-stand-note{margin:0;font-size:.62rem;color:#e3c6ff;pointer-events:none}
 .race-draft{position:absolute;top:5.8rem;right:.8rem;z-index:6;padding:.28rem .6rem;border-radius:8px;background:rgba(10,10,15,.6);border:1px solid rgba(46,204,64,.5);color:#9dffb0;font-family:'Cinzel',serif;font-size:.66rem;letter-spacing:1px;opacity:0;transform:translateY(-4px);transition:opacity .18s,transform .18s;pointer-events:none}
 .race-draft.on{opacity:1;transform:none}
 .race-wind.changed{box-shadow:0 0 14px rgba(255,215,0,.45);border-color:#ffd700;transition:box-shadow .15s,border-color .15s}
@@ -1069,6 +1083,9 @@ body.race3d-on .race-stage3d::after{content:'';position:absolute;inset:0;z-index
   border-color:rgba(255,215,0,.55);color:var(--gold-light);
   touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   -webkit-tap-highlight-color:transparent}
+.race-stand-btn{border-color:rgba(180,120,255,.6);color:#e3c6ff;box-shadow:0 0 10px rgba(150,80,220,.3)}
+.race-stand-btn .race-burst-icon{border-color:rgba(180,120,255,.6);box-shadow:0 0 10px rgba(150,80,220,.35)}
+.race-stand-btn:disabled{opacity:.45}
 .race-burst-icon{width:84px;height:47px;object-fit:cover;border-radius:6px;border:1px solid rgba(255,215,0,.65);box-shadow:0 0 10px rgba(255,215,0,.35);flex:0 0 auto}
 .race-burst-label{white-space:nowrap}
 .race-burst-btn.active{background:rgba(255,215,0,.2);border-color:#ffd700;color:#ffd700;box-shadow:0 0 16px rgba(255,215,0,.35)}

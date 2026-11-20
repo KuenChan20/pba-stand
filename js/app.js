@@ -523,6 +523,31 @@ function playChime(){
   }catch(e){}
 }
 
+/* v7.6.0: short descending stand-hit tone (no audio asset needed). */
+let standCtx = null;
+function playStandHit(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!standCtx) standCtx = new AC();
+    if (standCtx.state === 'suspended') standCtx.resume();
+    const t = standCtx.currentTime;
+    [520, 380, 240].forEach((hz, i) => {
+      const osc = standCtx.createOscillator();
+      const gain = standCtx.createGain();
+      const at = t + i * 0.045;
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(hz, at);
+      osc.frequency.exponentialRampToValueAtTime(hz * 0.6, at + 0.12);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.09, at + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.16);
+      osc.connect(gain).connect(standCtx.destination);
+      osc.start(at); osc.stop(at + 0.18);
+    });
+  }catch(e){}
+}
+
 function stopAllSfx(exceptKey){
   for (const k of Object.keys(SFX_POOL)){
     if (exceptKey && k === exceptKey) continue;
@@ -2217,6 +2242,13 @@ const RUN_GOLDEN_BURST_DURATION = 3.6; /* 黃金回旋爆發秒數 */
 const RUN_GOLDEN_COOLDOWN = 3;       /* 答對後由答題嗰刻計 3 秒可再用 */
 const RUN_GOLDEN_WRONG_COOLDOWN = 5; /* 答錯後 5 秒(v7.1.2) */
 const RUN_GOLDEN_RETRY_MS = 500;     /* 答錯後短暫防連按(ms) */
+const RUN_STAND_START = 2;           /* v7.6.0 替身攻擊：開場次數 */
+const RUN_STAND_MAX = 3;
+const RUN_STAND_RECHARGE_MS = 25000; /* 用完每 25 秒回 1 次 */
+const RUN_STAND_COOLDOWN_MS = 6000;
+const RUN_STAND_SLOW_MS = 2500;
+const RUN_STAND_SLOW_MULT = 0.55;
+const RUN_STAND_RANGE = 25;          /* 只打前方 25 KM 內 */
 const RUN_STUMBLE_MS = 900;          /* 答錯原地停(ms) */
 const RUN_STUMBLE_MULT = 0;          /* 答錯原地停,速度 0 */
 const RUN_WOBBLE_AMP = 0.06;         /* 自動奔跑的輕微擺動 */
@@ -2370,6 +2402,7 @@ function initRace(routeIdx){
   RUN_STATE.rankFxAt = 0;
   RUN_STATE.propStumbleUntil = 0;
   RUN_STATE.retryQueue = []; RUN_STATE.sinceRetry = 0; RUN_STATE.pickupUntil = 0;
+  RUN_STATE.standLeft = RUN_STAND_START; RUN_STATE.standReadyAt = 0; RUN_STATE.standRechargeAt = 0;
   RUN_STATE.windAngle = Math.random() * Math.PI * 2;
   RUN_STATE.windUntil = Date.now() + 18000;
   RUN_STATE.windFactor = 1;
@@ -2385,6 +2418,7 @@ function initRace(routeIdx){
       skip: RUN_AI_SKIP,
       sprint: RUN_AI_KM,
       boostUntil: 0,
+      slowUntil: 0,
       speed: RUN_PLAYER_BASE_SPEED * (RUN_AI_CRUISE + i * RUN_AI_CRUISE_STEP) * (1 + spread),
       wobblePeriod: 35 + Math.random() * 20,
       wobblePhase: Math.random() * Math.PI * 2,
@@ -2708,6 +2742,45 @@ function rechargeGolden(now){
   }
 }
 
+function rechargeStand(now){
+  if (RUN_STATE.standLeft >= RUN_STAND_MAX){ RUN_STATE.standRechargeAt = 0; return; }
+  if (!RUN_STATE.standRechargeAt){ RUN_STATE.standRechargeAt = now + RUN_STAND_RECHARGE_MS; return; }
+  if (now >= RUN_STATE.standRechargeAt){
+    RUN_STATE.standLeft++;
+    RUN_STATE.standRechargeAt = RUN_STATE.standLeft < RUN_STAND_MAX ? now + RUN_STAND_RECHARGE_MS : 0;
+  }
+}
+
+function renderStandBtn(){
+  const btn = $('#race-btn-stand');
+  if (!btn) return;
+  const now = Date.now();
+  const cd = Math.max(0, RUN_STATE.standReadyAt - now);
+  const label = $('#race-stand-left');
+  if (label) label.textContent = cd > 0 ? ('CD ' + Math.ceil(cd / 1000) + 's') : ('替身攻擊 ×' + RUN_STATE.standLeft);
+  btn.disabled = RUN_STATE.over || now < RUN_STATE.goAt || cd > 0 || RUN_STATE.standLeft <= 0 ||
+    RUN_STATE.questionOpen || RUN_STATE.busy || now < RUN_STATE.burstUntil ||
+    !RUN_STATE.racers.some(r => r.dist > RUN_STATE.dist && r.dist <= RUN_STATE.dist + RUN_STAND_RANGE);
+}
+
+function useStandAttack(){
+  const now = Date.now();
+  if (now < RUN_STATE.goAt || RUN_STATE.over || RUN_STATE.questionOpen || RUN_STATE.busy ||
+      now < RUN_STATE.burstUntil || RUN_STATE.standLeft <= 0 || now < RUN_STATE.standReadyAt) return;
+  const targets = RUN_STATE.racers.filter(r => r.dist > RUN_STATE.dist && r.dist <= RUN_STATE.dist + RUN_STAND_RANGE);
+  if (!targets.length) return;
+  const target = targets[Math.floor(Math.random() * targets.length)];
+  RUN_STATE.standLeft--;
+  RUN_STATE.standReadyAt = now + RUN_STAND_COOLDOWN_MS;
+  if (RUN_STATE.standLeft <= 0) RUN_STATE.standRechargeAt = now + RUN_STAND_RECHARGE_MS;
+  target.slowUntil = now + RUN_STAND_SLOW_MS;
+  if (race3dMode && window.PBR3D && PBR3D.standBurst) PBR3D.standBurst(RUN_STATE.racers.indexOf(target));
+  runFloat3D('替身攻擊!', true);
+  playStandHit();
+  pushRace3D();
+  renderStandBtn();
+}
+
 function recomputeRank(){
   const rows = [{ id:'you', dist:RUN_STATE.dist, combo:RUN_STATE.combo }]
     .concat(RUN_STATE.racers.map(r => ({ id:r.id, dist:r.dist, combo:r.combo })));
@@ -2811,7 +2884,8 @@ function raceTick(){
     if (r.dist >= RUN_STATE.goal) continue;
     const boosting = now < r.boostUntil;
     /* 風向同樣影響 AI，維持公平；全體在同一路段，方向差異可忽略。 */
-    const spd = r.speed * (boosting ? RUN_AI_BOOST_MULT : 1) * (sprintPhase ? RUN_AI_SPRINT : 1) * wind;
+    const spd = r.speed * (boosting ? RUN_AI_BOOST_MULT : 1) * (sprintPhase ? RUN_AI_SPRINT : 1)
+      * (now < r.slowUntil ? RUN_STAND_SLOW_MULT : 1) * wind;
     r.dist += spd * (1 + RUN_WOBBLE_AMP * Math.sin(t * (Math.PI * 2 / r.wobblePeriod) + r.wobblePhase)) * dt;
     if (now >= r.nextAnswerAt){
       r.nextAnswerAt = now + RUN_AI_ANSWER_MIN + Math.random() * (RUN_AI_ANSWER_MAX - RUN_AI_ANSWER_MIN);
@@ -2825,6 +2899,8 @@ function raceTick(){
     }
   }
   rechargeGolden(now);
+  rechargeStand(now);
+  renderStandBtn();
   /* 倒數計時 */
   RUN_STATE.timeLeft = Math.max(0, RUN_RACE_TIME - t);
   /* 畫面更新 */
@@ -3070,6 +3146,8 @@ function bindRaceButtons(){
   if (b) b.onclick = () => { playSound('click'); useGoldenSpin(); };
   const burst = $('#race-btn-burst');
   if (burst) burst.onclick = () => { playSound('click'); useGoldenSpin(); };
+  const stand = $('#race-btn-stand');
+  if (stand) stand.onclick = () => { playSound('click'); useStandAttack(); };
   const mr = document.getElementById('modal-route');
   if (mr) mr.addEventListener('click', e => { if (e.target.id === 'modal-route') closeRouteSelect(); });
   const brc = document.getElementById('btn-route-close');

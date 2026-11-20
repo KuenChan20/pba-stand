@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=83">
+<link rel="stylesheet" href="css/style.css?v=84">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -371,6 +371,21 @@
     </div>
   </div>
 </section>
+<!-- v7.6.0: host-picked scientists across topics -->
+<section id="screen-pbr-sci" class="screen">
+  <div class="wrap">
+    <button class="back-btn" id="pbr-sci-back" type="button">返回 BACK</button>
+    <h2 class="screen-title">MIXED BANK<span class="screen-title-zh">自選科學家出題</span></h2>
+    <p class="screen-sub">按課題分組揀科學家，最少兩位、最多十位。題目會由所選科學家混合抽出。</p>
+    <div class="sci-groups" id="pbr-sci-grid"></div>
+    <p class="pbr-note" id="pbr-sci-note"></p>
+    <div class="result-btns">
+      <button class="big-cta small alt" id="pbr-sci-route" type="button">用課題開房 HOST</button>
+      <button class="big-cta" id="pbr-sci-create" type="button">開設混合房 ROOM</button>
+    </div>
+  </div>
+</section>
+
 <section id="screen-pbr-race" class="screen">
   <div class="race-arena" id="pbr-arena">
     <div class="race-bg" aria-hidden="true"></div>
@@ -392,6 +407,11 @@
         <div class="race-qnum" id="pbr-qnum"></div>
         <div class="run-combo" id="pbr-combo"><span class="run-combo-num" id="pbr-combo-num">0</span><span class="run-combo-label">COMBO 連打</span></div>
         <div class="tusk-act" id="pbr-tusk">TUSK ACT1</div>
+        <button class="golden-spin-btn stand-btn" id="pbr-stand" type="button" title="替身攻擊：隨機減慢前方一位對手">
+          <img class="gs-thumb" src="img/skills/skill_the hand.webp" width="480" height="271" alt="">
+          <span>替身攻擊 ×<b id="pbr-stand-left">2</b></span>
+        </button>
+        <p class="pbr-note" id="pbr-stand-note"></p>
         <button class="golden-spin-btn" id="pbr-golden" type="button" title="下題答對 額外 +4 KM">
           <img class="gs-thumb" src="img/skills/thumb/skill_golden spin.webp" data-full="img/skills/skill_golden spin.webp" width="480" height="271" alt="">
           <span class="gs-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
@@ -435,6 +455,10 @@
         <button type="button" class="ui-btn race-burst-btn" id="race-btn-burst">
           <img class="race-burst-icon" src="img/skills/skill_golden%20spin.webp" width="480" height="271" loading="lazy" decoding="async" alt="">
           <span class="race-burst-label">黃金回旋 ×1</span>
+        </button>
+        <button type="button" class="ui-btn race-burst-btn race-stand-btn" id="race-btn-stand">
+          <img class="race-burst-icon" src="img/skills/skill_the hand.webp" width="480" height="271" loading="lazy" decoding="async" alt="">
+          <span class="race-burst-label" id="race-stand-left">替身攻擊 ×2</span>
         </button>
       </div>
     </div>
@@ -749,9 +773,9 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=17"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=83"></script>
+<script src="js/app.js?v=84"></script>
 <script src="js/pbr-logic.js?v=5"></script>
-<script src="js/pbr-online.js?v=10"></script>
+<script src="js/pbr-online.js?v=11"></script>
 <script type="importmap">
 {
   "imports": {
@@ -759,6 +783,6 @@
   }
 }
 </script>
-<script type="module" src="js/pbr-3d.js?v=18"></script>
+<script type="module" src="js/pbr-3d.js?v=19"></script>
 </body>
 </html>

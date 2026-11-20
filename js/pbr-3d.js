@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=17";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=17";
-import { createHorse } from "./race3d/horse.js?v=17";
-import { createDust } from "./race3d/particles.js?v=17";
-import { buildWorld } from "./race3d/track.js?v=17";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=18";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=18";
+import { createHorse } from "./race3d/horse.js?v=18";
+import { createDust } from "./race3d/particles.js?v=18";
+import { buildWorld } from "./race3d/track.js?v=18";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=17";
+} from "./race3d/drive.js?v=18";
 
 let canvas = document.getElementById("race-view");
 let stage = document.getElementById("race-stage3d");
@@ -72,6 +72,8 @@ let windX = 0;
 let windZ = 1;
 let propHitPending = false;
 let boostPending = false;
+let standFx = null;
+let standFxAt = 0;
 let bumpUntil = 0;
 let bumpAt = 0;
 let bumpPending = false;
@@ -382,6 +384,36 @@ function build() {
   );
   tumbleMesh.visible = false;
   scene.add(tumbleMesh);
+  /* v7.6.0: purple stand-attack burst, reused for every target. */
+  const standCanvas = document.createElement("canvas");
+  standCanvas.width = standCanvas.height = 64;
+  const ctx = standCanvas.getContext("2d");
+  const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 31);
+  grad.addColorStop(0, "rgba(240,210,255,0.95)");
+  grad.addColorStop(0.35, "rgba(170,90,255,0.45)");
+  grad.addColorStop(1, "rgba(140,60,255,0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  const standTex = new THREE.CanvasTexture(standCanvas);
+  standTex.colorSpace = THREE.SRGBColorSpace;
+  standFx = new THREE.Group();
+  const standRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.9, 1.2, 32),
+    new THREE.MeshBasicMaterial({
+      color: 0xc07cff, transparent: true, opacity: 0,
+      depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    }),
+  );
+  standRing.rotation.x = -Math.PI / 2;
+  const standGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: standTex, transparent: true, opacity: 0,
+    depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+  }));
+  standGlow.scale.set(4, 4, 1);
+  standFx.add(standRing);
+  standFx.add(standGlow);
+  standFx.visible = false;
+  scene.add(standFx);
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       if (world) world.repaintBanners();
@@ -744,6 +776,24 @@ function checkObstacleHits(now, playerS) {
   }
 }
 
+function standBurst(index) {
+  if (!standFx || !built) return;
+  const horse = horses[index + 1];
+  if (!horse) return;
+  standFx.position.copy(horse.group.position);
+  standFx.position.y += 1.1;
+  standFx.visible = true;
+  standFxAt = performance.now();
+}
+
+function updateStandFx(now) {
+  if (!standFx || !standFx.visible) return;
+  const k = (now - standFxAt) / 650;
+  if (k >= 1) { standFx.visible = false; return; }
+  standFx.scale.setScalar(1 + k * 2.1);
+  for (const part of standFx.children) part.material.opacity = 0.85 * (1 - k);
+}
+
 function horseScreenPos() {
   if (!built || !camera || !horses[0]) return { x: 0.5, y: 0.5 };
   projVec.copy(horses[0].group.position);
@@ -903,6 +953,7 @@ function stepFrame(now, dt) {
   checkObstacleHits(now, playerS);
   checkBoostPickups(now, playerS);
   updateTumbleRoll(dt);
+  updateStandFx(now);
   /* v7.2.0: animate the flags nearest the player so the wind has a visual tell. */
   if (world && world.windFlags) {
     const wf = world.windFlags;
@@ -1156,6 +1207,7 @@ function debug() {
     triangles: renderer ? renderer.info.render.triangles : 0,
     bumpActive: performance.now() < bumpUntil,
     draft: draftFactor,
+    standFx: !!(standFx && standFx.visible),
     intro: Math.max(0, Math.min(1, (performance.now() - introStart - 900) / INTRO_MS)),
     renderer,
     opponents: opponents.map((o) => ({ x: o.rider.x, s: sampleProgress(o.prog, performance.now()) })),
@@ -1294,6 +1346,7 @@ window.PBR3D = {
   windInfo,
   horseScreenPos,
   draftFactor: draftBonus,
+  standBurst,
   consumeBoost,
   consumePropHit,
   bumpActive,
