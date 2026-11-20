@@ -2176,11 +2176,11 @@ function bindBattleButtons(){
 /* ============================== STEEL BALL RUN (v2) ============================== */
 /* 九條路線 = 5 基本領域 + 4 進階領域(E1–E4),每條統一 60 KM 決勝(v6.17 實時競速)。
    答對黃金回旋獲短暫速度爆發,答錯連打歸零 + 踉蹌,不直接加距離。 */
-const RUN_DIST_GOAL = 60;            /* 終點 KM(預設) */
-const RUN_DIST_GOAL_BY_ROUTE = [60, 60, 60, 60, 60, 60, 60, 60, 60]; /* 9 條路線統一 60 KM(v6.17) */
-const RUN_RACE_TIME = 100;           /* 賽事 100 秒上限(秒)，v7.0.5 提速 */
+const RUN_DIST_GOAL = 130;           /* 終點 KM(v7.1.0：3 分鐘賽事) */
+const RUN_DIST_GOAL_BY_ROUTE = [130, 130, 130, 130, 130, 130, 130, 130, 130]; /* 9 條路線統一 130 KM(v7.1.0) */
+const RUN_RACE_TIME = 180;           /* 賽事 3 分鐘上限(秒)，v7.1.0 */
 /* v7.0 Hybrid:自動基礎速度只夠 42 KM,其餘靠答題同黃金回旋。 */
-const RUN_PLAYER_BASE_SPEED = 0.42;  /* km/s → 100 秒 42 KM，比 v7.0.4 快 40% */
+const RUN_PLAYER_BASE_SPEED = 0.42;  /* km/s → 180 秒 75.6 KM，其餘靠答題 */
 const RUN_DIST_CORRECT = 1;          /* 每題答對即時 KM */
 const RUN_COMBO_KM = 0.3;            /* 每級連打額外 KM */
 const RUN_COMBO_KM_CAP = 1.5;        /* 連打加成上限 KM */
@@ -2195,15 +2195,15 @@ const RUN_STUMBLE_MULT = 0;          /* 答錯原地停,速度 0 */
 const RUN_WOBBLE_AMP = 0.06;         /* 自動奔跑的輕微擺動 */
 const RUN_TICK_MS = 250;             /* 賽事 tick 間隔 */
 const RUN_AI_SPEED_SPREAD = 0.08;    /* AI 速度圍繞 base 的浮動 ±8% */
-const RUN_AI_ANSWER_MIN = 5000;      /* AI 答題間隔下限 ms */
-const RUN_AI_ANSWER_MAX = 8000;      /* AI 答題間隔上限 ms */
+const RUN_AI_ANSWER_MIN = 6000;      /* AI 答題間隔下限 ms(v7.1.0) */
+const RUN_AI_ANSWER_MAX = 9000;      /* AI 答題間隔上限 ms(v7.1.0) */
 const RUN_AI_KM = 1.5;               /* AI 答對推進 KM（備用） */
 const RUN_AI_SKIP = 0.12;            /* AI 唔答題機率 */
-const RUN_AI_BOOST_MULT = 3.2;       /* AI 答對後加速倍率 */
-const RUN_AI_BOOST_MS = 2200;        /* AI 加速時間 */
+const RUN_AI_BOOST_MULT = 2.8;       /* AI 答對後加速倍率(v7.1.0) */
+const RUN_AI_BOOST_MS = 2000;        /* AI 加速時間(v7.1.0) */
 const RUN_AI_SPRINT = 1.1;           /* 最後 25% 全體加速 */
-const RUN_AI_CRUISE = 1.06;          /* AI 巡航 = 玩家基礎 × 1.06（玩家有答題加成） */
-const RUN_AI_CRUISE_STEP = 0.012;    /* 每名 AI 再加 1.2% */
+const RUN_AI_CRUISE = 1.20;          /* AI 巡航 = 玩家基礎 × 1.20（v7.1.0 平穩巡航，少爆發） */
+const RUN_AI_CRUISE_STEP = 0.008;    /* 每名 AI 再加 0.8% */
 /* v7.0.1:題目只由玩家按黃金回旋觸發,冇自動題目閘。 */
 const RUN_GOLDEN_START = 1;          /* 開場可用次數 */
 const RUN_GOLDEN_MAX = 3;            /* 最多儲存次數 */
@@ -2352,7 +2352,7 @@ function initRace(routeIdx){
     return {
       id: s.id, name: s.englishName || s.id, zh: s.chineseName || '',
       img: s.file || '', hue: (i * 73) % 360, dist: 0, combo: 0,
-      acc: Math.max(.62, .92 - i * .03),
+      acc: Math.max(.6, .90 - i * .03),
       skip: RUN_AI_SKIP,
       sprint: RUN_AI_KM,
       boostUntil: 0,
@@ -2705,6 +2705,13 @@ function raceTick(){
   /* v7.0 Hybrid:基礎自動奔跑 + 答題爆發 + 踉蹌減速 */
   const bursting = now < RUN_STATE.burstUntil;
   const stumbling = now < RUN_STATE.stumbleUntil;
+  /* v7.1.0: brake -> brief stop -> accelerate across the 0.9 s window,
+     instead of an instantaneous full stop that looked like a glitch. */
+  let stumbleMult = 1;
+  if (stumbling){
+    const k = Math.max(0, Math.min(1, 1 - (RUN_STATE.stumbleUntil - now) / RUN_STUMBLE_MS));
+    stumbleMult = Math.max(0.06, Math.abs(Math.cos(Math.PI * k)));
+  }
   /* 風向:每 18 秒轉一次;順風加速、逆風減速。 */
   if (now >= RUN_STATE.windUntil){
     RUN_STATE.windAngle = Math.random() * Math.PI * 2;
@@ -2730,7 +2737,7 @@ function raceTick(){
   if (now < RUN_STATE.propStumbleUntil) contactMult *= 0.6;
   const playerSpeed = RUN_PLAYER_BASE_SPEED
     * (bursting ? (RUN_STATE.burstMult || RUN_BURST_MULT) : 1)
-    * (stumbling ? RUN_STUMBLE_MULT : 1)
+    * stumbleMult
     * surface
     * wind
     * contactMult;

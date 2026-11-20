@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=10";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=10";
-import { createHorse } from "./race3d/horse.js?v=10";
-import { createDust } from "./race3d/particles.js?v=10";
-import { buildWorld } from "./race3d/track.js?v=10";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=11";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=11";
+import { createHorse } from "./race3d/horse.js?v=11";
+import { createDust } from "./race3d/particles.js?v=11";
+import { buildWorld } from "./race3d/track.js?v=11";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=10";
+} from "./race3d/drive.js?v=11";
 
 const canvas = document.getElementById("race-view");
 const stage = document.getElementById("race-stage3d");
@@ -64,6 +64,7 @@ let tumbleFx = null;
 let tumbleMesh = null;
 let introStart = 0;
 const INTRO_MS = 1400;
+let boostLabelMap = null;
 let ringCooldown = 0;
 let world = null;
 let hemi = null;
@@ -343,6 +344,7 @@ function build() {
     horses.push(horse);
   }
   dust = createDust(THREE, scene);
+  boostLabelMap = boostLabelTexture(THREE);
 
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
@@ -409,6 +411,7 @@ function resetMotion() {
   bumpPending = false;
   ringCooldown = 0;
   tumbleFx = null;
+  for (const opp of opponents) if (opp.label) opp.label.visible = false;
   if (tumbleMesh) tumbleMesh.visible = false;
   if (world && world.propKit) {
     for (const prop of world.propKit.props) prop.hit = false;
@@ -448,9 +451,16 @@ function sync(snap) {
   windX = Math.sin(wa);
   windZ = Math.cos(wa);
   while (opponents.length < list.length && opponents.length < 10) {
-    opponents.push({ prog: createProgress(), rider: createRider(), wander: opponents.length * 1.4, boost: false, ringCd: 0 });
+    opponents.push({
+      prog: createProgress(), rider: createRider(),
+      wander: opponents.length * 1.4, boost: false, ringCd: 0,
+      flourish: 0, gait: 8, label: makeBoostLabel(THREE, scene),
+    });
   }
-  if (opponents.length > list.length) opponents.length = list.length;
+  while (opponents.length > list.length) {
+    const removed = opponents.pop();
+    if (removed && removed.label) removed.label.visible = false;
+  }
   for (let i = 0; i < opponents.length; i++) {
     const entry = list[i];
     const km = typeof entry === "number" ? entry : (entry && entry.dist) || 0;
@@ -593,6 +603,7 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
   const ringLevel = index === 0
     ? (latest && latest.goldenBoost ? 1 : latest && latest.goldenActive ? 0.7 : 0)
     : ribbon;
+  horse.group.userData.isPlayer = index === 0;
   horse.animate(rider.phase, speed, stumble, ribbon, dt, ringLevel);
   horse.setInk(index === 0 || Math.abs(s - playerS) < 28);
   /* v7.0.6: the burst reads as a forward surge, not a screen-wide flash. */
@@ -633,6 +644,43 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
 /* v7.0.2: packing: centre is firm, the outer sand slows the horse. */
 const GRIP_HALF = 26;
 const SAND_HALF = 38;
+
+/* v7.1.0: floating "boost" label above a rival. Text must match
+   RUN_AI_BOOST_MULT in app.js (2.8). */
+function boostLabelTexture(THREE) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "rgba(8,8,14,0.6)";
+  ctx.fillRect(0, 6, 256, 52);
+  ctx.strokeStyle = "rgba(255,215,90,0.75)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 7, 254, 50);
+  ctx.font = 'bold 30px "Noto Serif TC","Songti TC",sans-serif';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#ffd75a";
+  ctx.fillText("加速 ×2.8", 128, 32);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function makeBoostLabel(THREE, scene) {
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: boostLabelMap,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    depthTest: false,
+    toneMapped: false,
+  }));
+  sprite.scale.set(3.6, 0.9, 1);
+  sprite.visible = false;
+  scene.add(sprite);
+  return sprite;
+}
 
 function hidePropInstance(prop) {
   const kit = world && world.propKit;
@@ -789,10 +837,14 @@ function stepFrame(now, dt) {
   const time = now * 0.001;
   for (let i = 0; i < opponents.length; i++) {
     const opp = opponents[i];
-    const jump = consumeJump(opp.prog);
-    const kicked = Math.abs(jump) >= JUMP_METERS;
+    consumeJump(opp.prog);
     stepLane(opp.rider, dt, laneAt(i, time + opp.wander));
-    stepGait(opp.rider, dt, Math.max(Math.abs(opp.prog.rate), kicked ? 22 : 6, opp.boost ? 18 : 0));
+    /* v7.1.0: smooth the NPC gait and flourish so boosts no longer make the
+       legs and gold ring jump between discrete speeds every 250 ms. */
+    opp.flourish += ((opp.boost ? 1 : 0) - opp.flourish) * (1 - Math.exp(-6 * dt));
+    const targetGait = Math.min(16, Math.max(6, Math.abs(opp.prog.rate), opp.boost ? 12 : 0));
+    opp.gait += (targetGait - opp.gait) * (1 - Math.exp(-8 * dt));
+    stepGait(opp.rider, dt, opp.gait);
   }
 
   const playerPose = placeRider(0, playerS, player, shownSpeed, stumble, flourish, dt, playerS);
@@ -816,7 +868,14 @@ function stepFrame(now, dt) {
        of all eleven horses popping into existence at once. */
     const introK = Math.max(0, Math.min(1, (now - introStart - i * 90) / INTRO_MS));
     const introS = oppS - (1 - introK) * (10 + i * 1.5);
-    const oppPose = placeRider(i + 1, introS, opp.rider, opp.rider.speed, false, opp.boost ? 1 : 0, dt, playerS);
+    const oppPose = placeRider(i + 1, introS, opp.rider, opp.rider.speed, false, opp.flourish, dt, playerS);
+    if (opp.label) {
+      opp.label.visible = !!oppPose && opp.flourish > 0.16;
+      if (opp.label.visible) {
+        opp.label.position.set(oppPose.x, 3.35 + Math.sin(now * 0.005 + i) * 0.12, oppPose.z);
+        opp.label.material.opacity = Math.min(1, opp.flourish * 1.5);
+      }
+    }
     if (introK > 0 && introK < 1 && dt > 0 && Math.random() < 0.25) {
       const p = poseOf(introS, opp.rider.x, 0);
       dust.emit(p.x, 0.18, p.z, 0, 0.7, 0, 0.45, false);
@@ -941,6 +1000,7 @@ function debug() {
     if (reach > 0.5) {
       dir.multiplyScalar(1 / reach);
       const ray = new THREE.Raycaster(origin, dir, 0.35, Math.max(0.4, reach - 0.55));
+      ray.camera = camera; /* Sprite.raycast() reads raycaster.camera in r170 */
       const hits = ray.intersectObjects(scene.children, true);
       for (let i = 0; i < hits.length; i++) {
         let obj = hits[i].object;
@@ -950,7 +1010,7 @@ function debug() {
             skip = true;
             break;
           }
-          if (obj.isPoints) {
+          if (obj.isPoints || obj.isSprite) {
             skip = true;
             break;
           }
@@ -981,6 +1041,8 @@ function debug() {
     playerS: sampleProgress(playerProg, performance.now()),
     playerPalette: horses[0] ? horses[0].group.userData.paletteIndex : null,
     ringsVisible: horses.filter((h) => h.group.userData.ringVisible).length,
+    auraVisible: !!(horses[0] && horses[0].group.children.some((c) => c.isSprite && c.visible)),
+    boostLabels: opponents.filter((o) => o.label && o.label.visible).length,
     playerX: player.x,
     shake: +shake.toFixed(3),
     fov: camera ? +camera.fov.toFixed(1) : 0,

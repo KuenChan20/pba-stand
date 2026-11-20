@@ -275,6 +275,23 @@ function makeGoldRing(THREE) {
   return root;
 }
 
+let goldGlowMap = null;
+function goldGlowTexture(THREE) {
+  if (goldGlowMap) return goldGlowMap;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 31);
+  g.addColorStop(0, "rgba(255,240,180,0.92)");
+  g.addColorStop(0.34, "rgba(255,202,86,0.4)");
+  g.addColorStop(1, "rgba(255,176,48,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  goldGlowMap = new THREE.CanvasTexture(canvas);
+  goldGlowMap.colorSpace = THREE.SRGBColorSpace;
+  return goldGlowMap;
+}
+
 const clothMaps = new Map();
 
 /* v7.0.4: tiny procedural pattern atlas shared by riders and saddle cloth. */
@@ -484,6 +501,20 @@ export function createHorse(THREE, paletteIndex) {
   group.userData.paletteIndex = paletteIndex;
   const goldRing = makeGoldRing(THREE);
   group.add(goldRing);
+  /* v7.1.0: soft gold aura for the player's Golden Spin only. */
+  const goldGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: goldGlowTexture(THREE),
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    fog: false,
+    toneMapped: false,
+  }));
+  goldGlow.scale.set(4.2, 3, 1);
+  goldGlow.position.set(0, 1.3, 0);
+  goldGlow.visible = false;
+  group.add(goldGlow);
 
   let inkOn = true;
   function setInk(on) {
@@ -500,7 +531,7 @@ export function createHorse(THREE, paletteIndex) {
     const bob = Math.abs(Math.sin(phase * 2)) * 0.075 * gait;
     body.position.y = bob + (stumble ? -0.09 : 0);
     body.rotation.x = Math.sin(phase * 2) * 0.08 * gait
-      - 0.03 * surge + (stumble ? Math.sin(phase * 8) * 0.14 : 0);
+      - 0.03 * surge + (stumble ? Math.sin(phase * 4.5) * 0.07 : 0);
     body.rotation.z = Math.sin(phase) * 0.15 * gait + (stumble ? Math.sin(phase * 5.2) * 0.12 : 0);
     body.rotation.y = 0;
     manePivot.rotation.x = -0.15 + Math.sin(phase * 2) * 0.72 * gait;
@@ -509,7 +540,7 @@ export function createHorse(THREE, paletteIndex) {
     tailPivot.rotation.z = Math.sin(phase + 0.4) * 0.42 * gait;
     for (let i = 0; i < legs.length; i++) {
       let swing = Math.sin(phase + legOffset[i]) * 1.02 * gait;
-      if (stumble) swing += Math.sin(phase * 6 + i * 1.4) * 0.42;
+      if (stumble) swing += Math.sin(phase * 4.2 + i * 1.4) * 0.22;
       legs[i].rotation.x = swing;
     }
     for (let i = 0; i < coatTails.length; i++) {
@@ -530,15 +561,22 @@ export function createHorse(THREE, paletteIndex) {
       panel.pivot.rotation.z = Math.sin(phase * 1.6 + panel.phase) * 0.13 * gait;
     }
     const ring = typeof ringLevel === "number" ? ringLevel : flourish;
+    const k = Math.min(1, ring);
     const ringOn = ring > 0.08;
     goldRing.visible = ringOn;
     group.userData.ringVisible = ringOn;
     if (ringOn) {
-      const k = Math.min(1, ring);
       goldRing.userData.material.opacity = 0.85 * k;
       goldRing.rotation.y += dt * (2.4 + k * 4.5);
       goldRing.scale.setScalar(1 + Math.sin(phase * 2.4) * 0.05 * k);
       goldRing.userData.hoop.rotation.z += dt * (1.8 + k * 3.2);
+    }
+    const showGlow = ringOn && !!group.userData.isPlayer;
+    goldGlow.visible = showGlow;
+    if (showGlow) {
+      goldGlow.material.opacity = 0.5 * k;
+      const pulse = 1 + Math.sin(phase * 3.2) * 0.09 * k;
+      goldGlow.scale.set(4.2 * pulse, 3 * pulse, 1);
     }
   }
 

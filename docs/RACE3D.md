@@ -47,8 +47,8 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 
 | 常數 | 值 | 意義 |
 |---|---|---|
-| `RUN_PLAYER_BASE_SPEED` | 0.42 | km/s，100 秒約 42 KM（v7.0.5 提速） |
-| `RUN_RACE_TIME` | 100 | 賽事上限秒數 |
+| `RUN_PLAYER_BASE_SPEED` | 0.42 | km/s，180 秒 75.6 KM（v7.1.0） |
+| `RUN_RACE_TIME` / `RUN_DIST_GOAL` | 180 / 130 | 3 分鐘、130 KM（9 條路線統一） |
 | `RUN_DIST_CORRECT` | 1 | 每題即時 KM |
 | `RUN_COMBO_KM` / `CAP` | 0.3 / 1.5 | 連打加成 |
 | `RUN_BURST_MULT` / `DURATION` | 2.0 / 2s | 普通答對爆發 |
@@ -58,7 +58,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 | `RUN_GOLDEN_COOLDOWN` | 3s | 爆發後冷卻 |
 | `RUN_COUNTDOWN_MS` | 3200 | 3・2・1・GO |
 | `RUN_STUMBLE_MS` / `MULT` | 900ms / 0 | 答錯原地停 |
-| `RUN_AI_*` | 見檔案 | 10 名 AI、巡航 1.06–1.17×、答題 5–8s、2.2s ×3.2、12% skip、末段 ×1.10 |
+| `RUN_AI_*` | 見檔案 | 10 名 AI、巡航 1.20–1.27×、答題 6–9s、2.0s ×2.8、12% skip、末段 ×1.10（v7.1.0 模擬校準） |
 
 題目流程（玩家觸發，冇自動閘）：
 `useGoldenSpin()` → `renderRunQuestion()` → `runAnswer()` → `raceAdvance()`。
@@ -94,6 +94,11 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 障礙物：`course.js roadProps` 40 個；命中 `latVel += 5.5`、0.5s ×0.6（saguaro / crate / tumble / driftwood），放在 AI 車道空隙；`addRoadProps()` InstancedMesh + castShadow；`PBR3D.consumePropHit()` → `RUN_STATE.propStumbleUntil = now+550`、速度 ×0.5，風滾草碌走
 - 騎手碰撞（v7.0.8）：前後 <2.6m 且橫向 <1.5m → `latVel += 5.5 / −4.5` 平滑彈開、玩家 0.3s ×0.9、800ms 冷卻；`PBR3D.bumpActive()`
 - 撞擊聲：`playThud()` WebAudio 165→62Hz sine，140ms 節流，無 mp3
+- 黃金光暈：玩家專用 additive Sprite（馬旁，脈動）；AI 只用金環
+- AI 加速標籤：頭頂 Sprite「加速 ×2.8」（文字與 `RUN_AI_BOOST_MULT` 同步）
+- NPC 順滑：`opp.flourish/gait` exp 平滑、gait ≤16；步頻唔再每 250ms 跳
+- 答錯：`|cos(π·k)|` 平滑煞停（0.45s→0.45s），馬身搖動減半
+- 題目卡：半透明 rgba .62/.66、max-height 46dvh、760px，backdrop-filter 關
 - 開場：`introStart` + `INTRO_MS 1400`，對手每 90ms 由後方滑入；`debug().intro`
 - 距離讀數：`#race-dist` / `#race-dist-text` / `#race-dist-fill`（剩餘 KM + 進度）
 - 距離平滑（v7.0.8）：`sampleProgress()` view-based easing `exp(-8×dt)` + `CATCHUP_SPEED 22` m/s 上限；每格連續、答題 +KM 平滑滑入
