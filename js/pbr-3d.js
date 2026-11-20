@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=13";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=13";
-import { createHorse } from "./race3d/horse.js?v=13";
-import { createDust } from "./race3d/particles.js?v=13";
-import { buildWorld } from "./race3d/track.js?v=13";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=14";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=14";
+import { createHorse } from "./race3d/horse.js?v=14";
+import { createDust } from "./race3d/particles.js?v=14";
+import { buildWorld } from "./race3d/track.js?v=14";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=13";
+} from "./race3d/drive.js?v=14";
 
 const canvas = document.getElementById("race-view");
 const stage = document.getElementById("race-stage3d");
@@ -988,6 +988,7 @@ function debug() {
     playerPalette: horses[0] ? horses[0].group.userData.paletteIndex : null,
     ringsVisible: horses.filter((h) => h.group.userData.ringVisible).length,
     auraVisible: !!(horses[0] && horses[0].group.children.some((c) => c.isSprite && c.visible)),
+    pulseRings: horses[0] ? horses[0].group.children.filter((c) => c.isMesh && c.geometry && c.geometry.type === "RingGeometry" && c.visible).length : 0,
     playerX: player.x,
     shake: +shake.toFixed(3),
     fov: camera ? +camera.fov.toFixed(1) : 0,

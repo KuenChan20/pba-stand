@@ -2,7 +2,7 @@
 // Riders differ by original western wardrobe (coat, poncho, scarf, hat), not by a copied likeness.
 // 回旋爆發 is gold wind-ribbons and dust. There is no sphere and no metal projectile.
 
-import { pbrMat } from "./shade.js?v=13";
+import { pbrMat } from "./shade.js?v=14";
 
 const PALETTES = [
   { coat: 0x8d4e32, dark: 0x4a2c1c, mane: 0xf0e4d2, cloth: 0xc44822, hat: 0xf4efe4, skin: 0xc48a62 },
@@ -515,6 +515,24 @@ export function createHorse(THREE, paletteIndex) {
   goldGlow.position.set(0, 1.3, 0);
   goldGlow.visible = false;
   group.add(goldGlow);
+  /* v7.1.2: a few small expanding rings on Golden Spin activation. */
+  const goldPulses = [];
+  for (let i = 0; i < 3; i++) {
+    const mesh = new THREE.Mesh(
+      new THREE.RingGeometry(0.95, 1.08, 32),
+      new THREE.MeshBasicMaterial({
+        color: 0xffd86a, transparent: true, opacity: 0,
+        depthWrite: false, fog: false, side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = 0.55 + i * 0.35;
+    mesh.visible = false;
+    group.add(mesh);
+    goldPulses.push({ mesh, age: 1 });
+  }
+  let pulseAt = 0;
 
   let inkOn = true;
   function setInk(on) {
@@ -527,7 +545,7 @@ export function createHorse(THREE, paletteIndex) {
     /* v7.0.6: a burst is a forward lunge (faster stride + nose down), not a
        side-to-side roll. `ring` is only non-zero during Golden Spin / AI boost. */
     const surge = typeof ringLevel === "number" ? Math.max(0, Math.min(1, ringLevel)) : 0;
-    const gait = Math.min(1.35, Math.max(0.28, (speed + 1.2 * surge) / 10));
+    const gait = Math.min(1.35, Math.max(0.28, (speed + 1.2 * surge) / 8));
     const bob = Math.abs(Math.sin(phase * 2)) * 0.075 * gait;
     body.position.y = bob + (stumble ? -0.09 : 0);
     body.rotation.x = Math.sin(phase * 2) * 0.08 * gait
@@ -570,6 +588,30 @@ export function createHorse(THREE, paletteIndex) {
       goldRing.rotation.y += dt * (2.4 + k * 4.5);
       goldRing.scale.setScalar(1 + Math.sin(phase * 2.4) * 0.05 * k);
       goldRing.userData.hoop.rotation.z += dt * (1.8 + k * 3.2);
+    }
+    if (ringOn && group.userData.isPlayer) {
+      if (!group.userData.ringPrev) pulseAt = 0.5;
+      pulseAt += dt;
+      if (pulseAt >= 0.5) {
+        pulseAt = 0;
+        const slot = goldPulses.find((pulse) => pulse.age >= 0.62) || goldPulses[0];
+        slot.age = 0;
+        slot.mesh.visible = true;
+      }
+    } else {
+      pulseAt = 0;
+    }
+    group.userData.ringPrev = ringOn;
+    for (const pulse of goldPulses) {
+      if (pulse.age >= 0.62) {
+        pulse.mesh.visible = false;
+        continue;
+      }
+      pulse.age += dt;
+      const k = pulse.age / 0.62;
+      pulse.mesh.scale.setScalar(1 + k * 1.9);
+      pulse.mesh.material.opacity = 0.5 * (1 - k);
+      pulse.mesh.rotation.z = k * 1.4;
     }
     const showGlow = ringOn && !!group.userData.isPlayer;
     goldGlow.visible = showGlow;

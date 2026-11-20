@@ -2180,7 +2180,7 @@ const RUN_DIST_GOAL = 130;           /* 終點 KM(v7.1.0：3 分鐘賽事) */
 const RUN_DIST_GOAL_BY_ROUTE = [130, 130, 130, 130, 130, 130, 130, 130, 130]; /* 9 條路線統一 130 KM(v7.1.0) */
 const RUN_RACE_TIME = 180;           /* 賽事 3 分鐘上限(秒)，v7.1.0 */
 /* v7.0 Hybrid:自動基礎速度只夠 42 KM,其餘靠答題同黃金回旋。 */
-const RUN_PLAYER_BASE_SPEED = 0.42;  /* km/s → 180 秒 75.6 KM，其餘靠答題 */
+const RUN_PLAYER_BASE_SPEED = 0.44;  /* km/s → 180 秒 79.2 KM，其餘靠答題(v7.1.2) */
 const RUN_DIST_CORRECT = 1;          /* 每題答對即時 KM */
 const RUN_COMBO_KM = 0.3;            /* 每級連打額外 KM */
 const RUN_COMBO_KM_CAP = 1.5;        /* 連打加成上限 KM */
@@ -2188,7 +2188,8 @@ const RUN_BURST_MULT = 2.0;          /* 普通答對爆發倍率 */
 const RUN_BURST_DURATION = 2;        /* 普通答對爆發秒數 */
 const RUN_GOLDEN_BURST_MULT = 2.6;   /* 黃金回旋爆發倍率 */
 const RUN_GOLDEN_BURST_DURATION = 3.2; /* 黃金回旋爆發秒數 */
-const RUN_GOLDEN_COOLDOWN = 3;       /* 黃金回旋冷卻秒數 */
+const RUN_GOLDEN_COOLDOWN = 3;       /* 答對後由答題嗰刻計 3 秒可再用 */
+const RUN_GOLDEN_WRONG_COOLDOWN = 5; /* 答錯後 5 秒(v7.1.2) */
 const RUN_GOLDEN_RETRY_MS = 500;     /* 答錯後短暫防連按(ms) */
 const RUN_STUMBLE_MS = 900;          /* 答錯原地停(ms) */
 const RUN_STUMBLE_MULT = 0;          /* 答錯原地停,速度 0 */
@@ -2602,7 +2603,8 @@ function runAnswer(i){
     RUN_STATE.burstMult = wasGolden ? RUN_GOLDEN_BURST_MULT : RUN_BURST_MULT;
     RUN_STATE.burstUntil = Date.now() + (wasGolden ? RUN_GOLDEN_BURST_DURATION : RUN_BURST_DURATION) * 1000;
     if (wasGolden){
-      RUN_STATE.goldenReadyAt = RUN_STATE.burstUntil + RUN_GOLDEN_COOLDOWN * 1000;
+      /* v7.1.2: cooldown starts at the answer, not after the 3.2 s burst. */
+      RUN_STATE.goldenReadyAt = Date.now() + RUN_GOLDEN_COOLDOWN * 1000;
       RUN_STATE.goldenUses++;
       RUN_STATE.goldenLeft = Math.min(RUN_GOLDEN_MAX, RUN_STATE.goldenLeft + 1);
       RUN_STATE.goldenRechargeAt = 0;
@@ -2628,7 +2630,8 @@ function runAnswer(i){
     RUN_STATE.wrong++;
     RUN_STATE.combo = 0;
     RUN_STATE.stumbleUntil = Date.now() + RUN_STUMBLE_MS;
-    RUN_STATE.retryUntil = Date.now() + RUN_GOLDEN_RETRY_MS; /* 只防連按,不進 3 秒冷卻 */
+    RUN_STATE.retryUntil = Date.now() + RUN_GOLDEN_RETRY_MS; /* 只防連按 */
+    if (wasGolden) RUN_STATE.goldenReadyAt = Date.now() + RUN_GOLDEN_WRONG_COOLDOWN * 1000;
     v.textContent = wasGolden ? '答錯 — 黃金回旋中斷' : '答錯 — 減速、COMBO 歸零';
     v.className = 'quiz-verdict bad';
     flashScreen('#e74c3c');

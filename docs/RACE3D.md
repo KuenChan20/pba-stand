@@ -102,7 +102,9 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 開場：`introStart` + `INTRO_MS 1400`，對手每 90ms 由後方滑入；`debug().intro`
 - 距離讀數：`#race-dist` / `#race-dist-text` / `#race-dist-fill`（剩餘 KM + 進度）
 - 距離平滑（v7.0.8）：`sampleProgress()` view-based easing `exp(-8×dt)` + `CATCHUP_SPEED 22` m/s 上限；每格連續、答題 +KM 平滑滑入
-- 黃金特效：snapshot `goldenBoost/goldenBursting` → `dash`（唔靠 rate 偵測）；金環 opacity 0.85 + 螺旋金塵 0.14s
+- 黃金特效：snapshot `goldenBoost/goldenBursting` → `dash`；金環 opacity 0.85、金光暈、螺旋金塵 0.14s；v7.1.2 加 3 個擴散光圈（0.62s，發動即出＋每 0.5s 補）
+- 黃金冷卻（v7.1.2）：答對由答題計 3s、答錯 5s（原本 6.2s／500ms）
+- 玩家速度（v7.1.2）：base 0.44 km/s、步頻除數 8
 - Context restore：`webglcontextrestored` → 重造 PMREM + `hideFail()` + `wake()`
 - **所有 race3d 內部 import 必須帶同一個 `?v=N`**（`drive.js`/`horse.js`/`track.js` → `course.js`/`frame.js`/`shade.js`）。無版本號會令瀏覽器同時快取新舊 `course.js`，`TOTAL_LENGTH` 出現 1320 與 2860 兩份，畫面速度腰斬（v7.1.1 bug）
 - 測試 hook：`PBR3D.debug()` 回傳 `renderer/fov/shake/props/opponents`（可改 `props.list[i].lat` 模擬碰撞）；`renderer.forceContextLoss()/forceContextRestore()` 驗證復原
