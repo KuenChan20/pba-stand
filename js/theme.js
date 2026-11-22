@@ -448,7 +448,8 @@ window.PBA_THEME = {
       "start_run": "audio/sfx/start_golden experience.mp3",
       "adventure": "audio/sfx/adventure_Jotaro.mp3",
       "ball_run_start": "audio/sfx/ball run_dojyaaa.mp3",
-      "golden_spin": "audio/skill/skill_golden spin.mp3"
+      "golden_spin": "audio/skill/skill_golden spin.mp3",
+      "stand_attack": "audio/sfx/stand_attack.mp3"
     }
   },
   "characters": [

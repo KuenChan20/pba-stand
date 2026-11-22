@@ -720,6 +720,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v7.3.1 | Nov 20 2026 | **聯機頭頂名牌**：`pbr-3d.js stepFrame()` 加 `host.onFrame` 每格回調，推 `{riders:[{x,y,dist,visible}], player}` 屏幕座標（重用 `projVec`／`frameRiders` pool，零額外配置）；`pbr-online.js` 加 `rows3D()`（同 snapshot 共用對手次序）、`ensurePlates()`／`updatePlates()`：用 **DOM 名牌**（`faceHTML()` 重用 Google `avatar_url`／科學家縮圖＋`display_name`）喺每位對手頭頂顯示，自己灰框＋`· 你`，`dist>180m` 淡出；`stop3D()` 清理名牌。用 DOM 而唔用 3D Sprite：字清晰、Google 頭像 `<img>` 無 CORS 問題。2D fallback 名牌唔顯示（車道已有頭像）。零後端／SQL 改動。`style.css?v=83`、`pbr-3d.js?v=16`、`pbr-online.js?v=10`。 |
 | v7.4.0 | Nov 20 2026 | **騎手比例修正＋Kenney 素材評估**：`horse.js` 頭 0.105→**0.155（+47%）**、加頸（r0.075×h0.18）、胸 0.17→0.19、加肩球＋兩條手臂、帽放大 12% 並上移至 y2.52／冠 2.54；斗篷由 0.82×0.95–1.35 改 **0.6×0.85–1.15 梯形裁剪**（肩窄腳闊），poncho 由 0.98×0.78 大板改**圓錐形**＋裙邊、前面板 0.6×0.34。目的：解決「頭細袍大」。`kenney.nl` 全套 CC0（免署名）：Impact Sounds 啱撞擊／whoosh，但官網 download 被 403 擋住（curl 拎唔到 zip）→ 今輪**保留 WebAudio 合成聲**，如日後手動放入 CC0 mp3 再接入；Kenney 3D 冇西部馬／騎手，Mini Characters 風格唔夾，GLB 要另外 vendored GLTFLoader → **唔整合 3D 模型**。不影響玩法／server。`pbr-3d.js?v=17`、race3d `?v=16`。 |
 | v7.5.0 | Nov 20 2026 | **速度感＋密度＋拾取＋簡化回饋**：base 0.44→**0.56 km/s**（+27%，180s 100.8KM）；普通爆發 2.0×2s→**2.2×2.2s**、黃金 2.6×3.2s→**3.0×3.6s**；AI 巡航 1.20→**1.14**；步頻除數 8→7。500 場模擬：玩家 ~1:57、勝率 89%、AI ~2:15。障礙物 40→**~69**（間距 36–45m）、懲罰 0.5s×0.6→**0.4s×0.7**。新增**金馬蹄拾取** ~13 個（`course.js boosts`、`track.js addBoostPads()`、`pbr-3d checkBoostPickups()/consumeBoost()`），搶到 **3 秒 ×1.6**＋合成 rising chime＋`加速 +60%` 浮字；刷新後重置。**移除 OVERTAKE** 浮字／whoosh（10 AI 名次跳動會誤報）。答錯只顯示「答錯 — 減速」，唔再顯示 COMBO ×0／連打歸零。`app.js?v=83`、`pbr-3d.js?v=18`、race3d `?v=17`。 |
+| v7.9.0 | Nov 22 2026 | **場景／題庫／技能大改**：起點龍門由 `START` 改 **STEEL BALL RUN**，分段／終點改中文；轉向大幅提速（`MAX_YAW .52`、`STEER_SPEED 24`、`GRIP 7.5`、`YAW_RATE 12`、搖桿死區 8%／幅度 42%）。題目新增 `qid` 去重＋每場 `served` 記錄，全部未出過先出，移除賽中重問（原 retryQueue）；單人新增「自選科學家」頁（按課題分組、2–10 位、跨課題，`sids` 出題，賽道主題跟首位科學家，標題 MIXED）。Golden Spin 按壓即播 0.9 秒中央爆發（`#race-golden-fx`／`#pbr-golden-fx`）＋馬匹金環，之後才出題；替身敵人用桌面 `Stand Attack.mp3`（`audio/sfx/stand_attack.mp3`，`SFX_DUR 2.016`）＋**紫色射線 beam**（`pbr-3d.standBeam`）射向目標，目標 slow 2.5 秒。**兩個技能都改成先按→扣 1 次→出題→答啱先生效**（`RUN_STATE.pendingSkill`）：答錯退回該次、無效果；任何答啱都令兩技能各 +1（上限 3）。右下角 label 改「使用黃金迴旋」「替身攻擊」×N，移除所有 `+X KM`／`+60%` 浮字，改純特效。聯機新 migration `sql/pbr_stand_answer_gate.sql`（附錄）：`runners.stand_pending`、`pba_pbr.arm_stand()`、guard 在答啱時執行 stand＋廣播／答錯退費、`state_json.you.stand_pending`；客戶端 `#pbr-stand` 改 call arm RPC，收到 `stand` broadcast 播 beam＋MP3。`style.css?v=88`、`app.js?v=91`、`pbr-online.js?v=14`、`pbr-3d.js?v=28`、`theme.js?v=24`、race3d `?v=27`。 |
 | v7.8.1 | Nov 22 2026 | **答錯退還黃金次數**：確認機制為「開場各 1 次、每次答啱黃金迴旋同替身攻擊各 +1（上限 3）；答錯唔儲力，但已經用咗嗰次黃金會即時退回，已有次數唔會減少」。單人 `runAnswer()` 錯答分支補回 `goldenLeft +1`，文案改「唔回充，次數已退回」；briefing 同步更新。聯機新 migration `sql/pbr_answer_no_penalty.sql`（附錄）只改 `submit_answer_guarded()`：答錯時若該題用咗黃金（ armed 或 `p_arm`）就退回 1 次，答啱仍然兩種技能各 +1。`app.js?v=89`。 |
 | v7.8.0 | Nov 22 2026 | **技能說明＋答對回充（需再執行 SQL）**：新增 `#modal-race-brief` 開跑前說明（黃金回旋＝自己加速、替身攻擊＝阻撓對手／其他玩家），首次進入 Ball Run 顯示，右上 `?`／`#pbr-help` 可重開；`save.raceBriefSeen`。兩個技能圖示放大（icon 112×63、button 176×108）並固定在右下角 `.race-skill-stack`（聯機由題目卡移出到 `#screen-pbr-race .race-controls`）。單人：`RUN_STAND_START 2→1`、`RUN_GOLDEN_START` 已係 1；移除 `rechargeGolden()`／`rechargeStand()` 同所有計時回充；答啱題同時為黃金回旋同替身攻擊各 +1（上限 3），答錯唔回，按鈕 0 次顯示「答對回充」。聯機：server-authoritative — 新 migration `sql/pbr_skills_recharge.sql`（附錄）改 `runners.golden_left`/`seats.stand_left` default 1、移除 stand 25 秒計時回充、`submit_answer_guarded()` 答啱同時回充兩種技能、`state_json.you` 加 `stand_left`；前端 `updateStandUI()` 由 server 讀 `stand_left`，唔再本地計時。`style.css?v=87`、`app.js?v=88`、`pbr-online.js?v=13`。 |
 | v7.7.0 | Nov 22 2026 | **3D 賽道審查與優化（threejs-aaa-graphics-builder）**：視覺——跑道 96m→**44m**（`ROAD_HALF 22`／`PLAY_HALF 20`／肩 30／`POST_LAT 26`／`LANES ±16`／`GRIP 12`／`SAND 19`），所有仙人掌／石／草／障礙／金馬蹄／風旗 lateral 重新分佈；路面 albedo 改深壓實土（178,141,98）配淺色鬆沙肩，中心帶加闊。新增作者化場景：雙側深色路緣＋每 16m 木樁／繩（`addTrackEdges`）、START／分段／FINISH 龍門（`addGates`）、三段地標（風車／岩拱／廢鎮，`addLandmarks`）、遠山 ridge ring＋橢圓柔邊雲（`addRidge`/`addClouds`），隨 stage 大氣著色；金馬蹄 0.55→0.95m＋垂直光柱；替身攻擊加紫色手形飛行 trail；相機拉近壓低（`back 6.6`／`height 2.8`／`lookAhead 8.0`／FOV 54+9）。塵土改浅色＋連續尾跡。效能——primitive／金環 geometry cache（227→78）、只玩家保留墨線、對手用 low-detail rig（無墨線／披風／scarf／pulse／配飾）、3D 可見對手 10→6（HUD 名次仍 11）、只剪影 castShadow。實測活躍畫面 draw calls **125 平均／153 max**、tris 225k、geometries 65、desktop 60fps（之前 227 calls／323k tris）。修正 rank 7–11 時 XP table 越界出 `+NaN EXP`（改 11 項表）、0 答題誤頒 PERFECT、`rr-stamp` r1–r11 樣式；3D topbar 收 nowrap，iPad 寬度不再換行。`style.css?v=86`、`app.js?v=86`、`pbr-3d.js?v=27`、race3d `?v=26`（內部 import 同步）。 |
@@ -2089,6 +2090,339 @@ begin
        where race_id = v_race_id and user_id = v_uid;
       return pba_pbr.publish(v_room, v_uid);
     end if;
+  end if;
+  return v_res;
+end;
+$$;
+
+create or replace function public.pba_pbr_submit(p_ord integer, p_choice integer, p_idem uuid, p_arm boolean)
+returns jsonb language plpgsql security invoker set search_path = pg_catalog, public, pg_temp
+as $$ begin return pba_pbr.submit_answer_guarded(p_ord, p_choice, p_idem, p_arm); end; $$;
+
+```
+
+
+## 附錄：v7.9.0 SQL migration（需人手執行）
+
+> 先執行 v7.6.0 → v7.8.0 → v7.8.1，再執行呢份。`sql/pbr_stand_answer_gate.sql` 已入 git。
+
+```sql
+-- v7.9.0: Stand Attack is armed first and fires on the next CORRECT answer.
+-- Requires v7.6.0 + v7.8.0 + v7.8.1 to have been applied. Run once in Supabase.
+
+alter table pba_pbr.runners add column if not exists stand_pending boolean not null default false;
+
+-- state_json: expose stand_pending and the authoritative stand charge.
+create or replace function pba_pbr.state_json(p_room uuid, p_uid uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, pba_pbr, public, pg_temp
+as $$
+declare
+  v_room pba_pbr.rooms%rowtype;
+  v_race pba_pbr.races%rowtype;
+  v_questions jsonb := '[]'::jsonb;
+  v_seats jsonb;
+  v_runners jsonb;
+  v_bots jsonb := '[]'::jsonb;
+  v_preview jsonb := '[]'::jsonb;
+  v_humans integer := 0;
+  v_you jsonb;
+  v_now timestamptz := clock_timestamp();
+begin
+  select * into v_room from pba_pbr.rooms where id = p_room;
+  if not found then
+    perform pba_pbr.boom('not_found');
+  end if;
+  if not exists (select 1 from pba_pbr.seats where room_id = p_room and user_id = p_uid) then
+    perform pba_pbr.boom('not_in_room');
+  end if;
+
+  select * into v_race from pba_pbr.races
+   where room_id = p_room
+   order by created_at desc
+   limit 1;
+
+  if v_race.id is not null and v_race.status in ('countdown', 'racing', 'results') then
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'ord', ord,
+      'qid', qid,
+      'prompt', prompt,
+      'options', options
+    ) order by ord), '[]'::jsonb)
+    into v_questions
+    from pba_pbr.snapshot_items
+    where race_id = v_race.id;
+  end if;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'user_id', s.user_id,
+    'seat_no', s.seat_no,
+    'display_name', s.display_name,
+    'avatar_url', s.avatar_url,
+    'ready', s.ready,
+    'self', s.user_id = p_uid,
+    'host', s.user_id = v_room.host_id,
+    'bot', false
+  ) order by s.seat_no), '[]'::jsonb),
+  count(*)
+  into v_seats, v_humans
+  from pba_pbr.seats s
+  where s.room_id = p_room;
+
+  if v_race.id is not null then
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'user_id', r.user_id,
+      'seat_no', r.seat_no,
+      'display_name', s.display_name,
+      'avatar_url', s.avatar_url,
+      'scored_km', r.scored_km,
+      'distance_km', pba_pbr.official_km(r.scored_km, r.frozen_km, v_race.starts_at, v_race.ends_at, v_now),
+      'combo', r.combo,
+      'max_combo', r.max_combo,
+      'correct_n', r.correct_n,
+      'status', r.status,
+      'place', r.place,
+      'champion', r.champion,
+      'tied', r.tied,
+      'self', r.user_id = p_uid,
+      'bot', false,
+      'last_seen_at', s.last_seen_at
+    ) order by r.seat_no), '[]'::jsonb)
+    into v_runners
+    from pba_pbr.runners r
+    left join pba_pbr.seats s on s.room_id = p_room and s.user_id = r.user_id
+    where r.race_id = v_race.id;
+
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'user_id', null,
+      'seat_no', 6 + b.bot_no,
+      'display_name', b.display_name,
+      'avatar_url', null,
+      'scored_km', 0,
+      'distance_km', case
+        when b.status <> 'racing' then coalesce(b.frozen_km, 0)
+        else pba_pbr.bot_km(
+          b.pace,
+          b.phase,
+          extract(epoch from (least(v_now, v_race.ends_at) - v_race.starts_at))
+        )
+      end,
+      'combo', 0,
+      'max_combo', 0,
+      'correct_n', 0,
+      'status', b.status,
+      'place', b.place,
+      'champion', b.champion,
+      'tied', b.tied,
+      'self', false,
+      'bot', true,
+      'pace', b.pace,
+      'phase', b.phase,
+      'scientist_id', b.scientist_id
+    ) order by b.bot_no), '[]'::jsonb)
+    into v_bots
+    from pba_pbr.bots b
+    where b.race_id = v_race.id;
+    v_runners := coalesce(v_runners, '[]'::jsonb) || v_bots;
+
+    select jsonb_build_object(
+      'scored_km', r.scored_km,
+      'distance_km', pba_pbr.official_km(r.scored_km, r.frozen_km, v_race.starts_at, v_race.ends_at, v_now),
+      'combo', r.combo,
+      'max_combo', r.max_combo,
+      'correct_n', r.correct_n,
+      'wrong_n', r.wrong_n,
+      'golden_left', r.golden_left,
+      'stand_left', coalesce((select s.stand_left from pba_pbr.seats s where s.room_id = v_room.id and s.user_id = v_uid), 0),
+      'stand_pending', coalesce(r.stand_pending, false),
+      'golden_armed', r.golden_armed,
+      'next_ord', r.next_ord,
+      'lock_until', r.lock_until,
+      'served_at', r.served_at,
+      'status', r.status,
+      'place', r.place,
+      'champion', r.champion,
+      'tied', r.tied
+    )
+    into v_you
+    from pba_pbr.runners r
+    where r.race_id = v_race.id and r.user_id = p_uid;
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'seq', v_room.state_seq,
+    'server_now', v_now,
+    'room', jsonb_build_object(
+      'id', v_room.id,
+      'code', v_room.code,
+      'route_id', v_room.route_id,
+      'sids', coalesce(v_room.sids, '{}'::text[]),
+      'status', v_room.status,
+      'host_id', v_room.host_id,
+      'cap', 6,
+      'seat_count', jsonb_array_length(v_seats),
+      'you_host', v_room.host_id = p_uid,
+      'bot_fill', v_room.bot_fill,
+      'human_count', v_humans,
+      'computers', case
+        when v_room.status = 'lobby' and v_room.bot_fill and v_humans < 6 then (
+          select coalesce(jsonb_agg(jsonb_build_object(
+            'bot', true,
+            'bot_no', b.bot_no,
+            'scientist_id', b.scientist_id,
+            'display_name', b.display_name
+          ) order by b.bot_no), '[]'::jsonb)
+          from pba_pbr.pick_bots(v_room.route_id, 6 - v_humans) b
+        )
+        else '[]'::jsonb
+      end,
+      'results_expires_at', v_room.results_expires_at
+    ),
+    'seats', v_seats,
+    'race', case when v_race.id is null then null else jsonb_build_object(
+      'id', v_race.id,
+      'status', v_race.status,
+      'starts_at', v_race.starts_at,
+      'ends_at', v_race.ends_at,
+      'source_hash', v_race.source_hash,
+      'snapshot_hash', v_race.snapshot_hash,
+      'questions', v_questions,
+      'you', v_you,
+      'runners', v_runners
+    ) end
+  );
+end;
+$$;
+
+-- Arm Stand Attack: spend one charge now; the server resolves the target
+-- and slow effect later, only after a correct answer.
+create or replace function pba_pbr.arm_stand()
+returns jsonb
+language plpgsql security definer
+set search_path = pg_catalog, pba_pbr, public, pg_temp
+as $$
+declare
+  v_uid uuid := pba_pbr.require_user();
+  v_room uuid := pba_pbr.current_room(v_uid);
+  v_race_id uuid;
+  v_me pba_pbr.seats%rowtype;
+  v_mykm numeric;
+  v_now timestamptz := clock_timestamp();
+begin
+  perform pba_pbr.enforce_rate('stand', 8, interval '1 minute');
+  if v_room is null then perform pba_pbr.boom('not_in_room'); end if;
+  select id into v_race_id from pba_pbr.races where room_id = v_room and status = 'racing';
+  if v_race_id is null then perform pba_pbr.boom('race_locked'); end if;
+  select * into v_me from pba_pbr.seats where room_id = v_room and user_id = v_uid;
+  if not found then perform pba_pbr.boom('not_in_room'); end if;
+  if v_me.stand_left <= 0 then perform pba_pbr.boom('stand_empty'); end if;
+  if v_me.stand_ready_at is not null and v_now < v_me.stand_ready_at then perform pba_pbr.boom('stand_cooldown'); end if;
+  select scored_km into v_mykm from pba_pbr.runners where race_id = v_race_id and user_id = v_uid;
+  if v_mykm is null then perform pba_pbr.boom('race_locked'); end if;
+  if exists (select 1 from pba_pbr.runners
+              where race_id = v_race_id and user_id = v_uid and slow_until > v_now) then
+    perform pba_pbr.boom('stand_slowed');
+  end if;
+  if not exists (select 1 from pba_pbr.runners
+              where race_id = v_race_id and user_id <> v_uid and status = 'racing'
+                and scored_km > v_mykm and scored_km <= v_mykm + 25) then
+    perform pba_pbr.boom('no_target');
+  end if;
+
+  update pba_pbr.seats
+     set stand_left = stand_left - 1, stand_ready_at = v_now + interval '6 seconds'
+   where id = v_me.id;
+  update pba_pbr.runners set stand_pending = true
+   where race_id = v_race_id and user_id = v_uid;
+  return pba_pbr.publish(v_room, v_uid);
+end;
+$$;
+
+create or replace function public.pba_pbr_arm_stand()
+returns jsonb language plpgsql security invoker set search_path = pg_catalog, public, pg_temp
+as $$ begin return pba_pbr.arm_stand(); end; $$;
+revoke all on function public.pba_pbr_arm_stand() from public, anon;
+grant execute on function public.pba_pbr_arm_stand() to authenticated;
+
+-- Correct answer: fire the pending Stand Attack and recharge both skills.
+-- Wrong answer: refund what was spent, clear pending, grant nothing.
+create or replace function pba_pbr.submit_answer_guarded(p_ord integer, p_choice integer, p_idem uuid, p_arm boolean)
+returns jsonb language plpgsql security definer set search_path = pg_catalog, pba_pbr, public, pg_temp
+as $$
+declare
+  v_uid uuid := pba_pbr.require_user();
+  v_room uuid := pba_pbr.current_room(v_uid);
+  v_race_id uuid;
+  v_before integer;
+  v_after integer;
+  v_armed boolean := false;
+  v_stand_pending boolean := false;
+  v_mykm numeric;
+  v_target pba_pbr.runners%rowtype;
+  v_now timestamptz := clock_timestamp();
+  v_res jsonb;
+begin
+  if v_room is not null then
+    select id into v_race_id from pba_pbr.races where room_id = v_room and status = 'racing';
+    if v_race_id is not null and exists (
+      select 1 from pba_pbr.runners
+       where race_id = v_race_id and user_id = v_uid and slow_until > v_now
+    ) then perform pba_pbr.boom('stand_slowed'); end if;
+  end if;
+  if v_race_id is not null then
+    select coalesce(correct_n, 0), coalesce(golden_armed, false), coalesce(stand_pending, false)
+      into v_before, v_armed, v_stand_pending from pba_pbr.runners
+     where race_id = v_race_id and user_id = v_uid;
+  end if;
+  v_res := pba_pbr.submit_answer(p_ord, p_choice, p_idem, p_arm);
+  if v_race_id is not null then
+    select coalesce(correct_n, 0) into v_after from pba_pbr.runners
+     where race_id = v_race_id and user_id = v_uid;
+    if v_after > v_before then
+      if v_stand_pending then
+        select scored_km into v_mykm from pba_pbr.runners
+         where race_id = v_race_id and user_id = v_uid;
+        select * into v_target from pba_pbr.runners
+         where race_id = v_race_id and user_id <> v_uid and status = 'racing'
+           and scored_km > v_mykm and scored_km <= v_mykm + 25
+         order by random() limit 1;
+        if found then
+          update pba_pbr.runners set slow_until = v_now + interval '2.5 seconds' where id = v_target.id;
+          if to_regprocedure('realtime.send(jsonb,text,text,boolean)') is not null then
+            begin
+              perform realtime.send(
+                payload => jsonb_build_object('target', v_target.user_id::text, 'at', v_now::text),
+                event => 'stand', topic => 'pbr:' || v_room::text, private => true
+              );
+            exception when others then raise warning 'pbr stand broadcast skipped: %', sqlerrm;
+            end;
+          end if;
+        end if;
+      end if;
+      update pba_pbr.runners
+         set stand_pending = false, golden_left = least(3, golden_left + 1)
+       where race_id = v_race_id and user_id = v_uid;
+      update pba_pbr.seats
+         set stand_left = least(3, stand_left + 1), stand_recharge_at = null
+       where room_id = v_room and user_id = v_uid;
+      return pba_pbr.publish(v_room, v_uid);
+    end if;
+    if v_armed or coalesce(p_arm, false) then
+      update pba_pbr.runners
+         set golden_left = least(3, golden_left + 1)
+       where race_id = v_race_id and user_id = v_uid;
+    end if;
+    if v_stand_pending then
+      update pba_pbr.runners set stand_pending = false
+       where race_id = v_race_id and user_id = v_uid;
+      update pba_pbr.seats set stand_left = least(3, stand_left + 1)
+       where room_id = v_room and user_id = v_uid;
+    end if;
+    return pba_pbr.publish(v_room, v_uid);
   end if;
   return v_res;
 end;

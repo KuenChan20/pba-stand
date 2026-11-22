@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=26";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=26";
-import { createHorse } from "./race3d/horse.js?v=26";
-import { createDust } from "./race3d/particles.js?v=26";
-import { buildWorld } from "./race3d/track.js?v=26";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=27";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=27";
+import { createHorse } from "./race3d/horse.js?v=27";
+import { createDust } from "./race3d/particles.js?v=27";
+import { buildWorld } from "./race3d/track.js?v=27";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=26";
+} from "./race3d/drive.js?v=27";
 
 let canvas = document.getElementById("race-view");
 let stage = document.getElementById("race-stage3d");
@@ -78,6 +78,9 @@ let standFx = null;
 let standFxAt = 0;
 let standTrail = null;
 let standTrailAt = 0;
+let standBeam = null;
+let standBeamAt = 0;
+let standBeamLen = 0;
 let trailAt = 0;
 let bumpUntil = 0;
 let bumpAt = 0;
@@ -430,6 +433,17 @@ function build() {
   standTrail.scale.setScalar(2.6);
   standTrail.visible = false;
   scene.add(standTrail);
+  /* v7.9.0: the Stand Attack is a purple ray from the player to the target. */
+  standBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.09, 0.16, 1, 8, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: 0xb46cff, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide, fog: false, toneMapped: false,
+    }),
+  );
+  standBeam.visible = false;
+  scene.add(standBeam);
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       if (world) world.repaintBanners();
@@ -805,6 +819,19 @@ function standBurst(index) {
   standFx.position.copy(horse.group.position);
   standFx.position.y += 1.1;
   standFxAt = now;
+  if (standBeam && horses[0]) {
+    const from = horses[0].group.position.clone();
+    from.y += 1.3;
+    const to = horse.group.position.clone();
+    to.y += 1.2;
+    const dir = to.clone().sub(from);
+    standBeamLen = Math.max(0.1, dir.length());
+    standBeam.position.copy(from).add(to).multiplyScalar(0.5);
+    standBeam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    standBeam.scale.set(1, standBeamLen, 1);
+    standBeam.visible = true;
+    standBeamAt = now;
+  }
   if (standTrail && horses[0]) {
     standTrail.userData.from = horses[0].group.position.clone();
     standTrail.userData.to = horse.group.position.clone();
@@ -817,6 +844,14 @@ function standBurst(index) {
 }
 
 function updateStandFx(now) {
+  if (standBeam && standBeam.visible) {
+    const k = (now - standBeamAt) / 480;
+    if (k >= 1) standBeam.visible = false;
+    else {
+      standBeam.material.opacity = 0.9 * (1 - k);
+      standBeam.scale.set(1 + k * 1.8, standBeamLen, 1 + k * 1.8);
+    }
+  }
   if (standTrail && standTrail.visible) {
     const t = Math.min(1, (now - standTrailAt) / 420);
     const from = standTrail.userData.from;
@@ -1281,6 +1316,7 @@ function debug() {
     bumpActive: performance.now() < bumpUntil,
     draft: draftFactor,
     standFx: !!(standFx && standFx.visible),
+    standBeam: !!(standBeam && standBeam.visible),
     intro: Math.max(0, Math.min(1, (performance.now() - introStart - 900) / INTRO_MS)),
     renderer,
     opponents: opponents.map((o) => ({ x: o.rider.x, s: sampleProgress(o.prog, performance.now()) })),
@@ -1346,13 +1382,13 @@ let stickPointer = null;
 function setStick(event) {
   if (!stickEl || !stickKnob) return;
   const rect = stickEl.getBoundingClientRect();
-  const max = rect.width * 0.33;
+  const max = rect.width * 0.42;
   let dx = event.clientX - (rect.left + rect.width / 2);
   let dy = event.clientY - (rect.top + rect.height / 2);
   const len = Math.hypot(dx, dy) || 1;
   if (len > max) { dx = dx / len * max; dy = dy / len * max; }
   stickKnob.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)";
-  const dead = max * 0.14;
+  const dead = max * 0.08;
   pad.steer = Math.abs(dx) < dead ? 0 : Math.max(-1, Math.min(1, dx / max));
 }
 

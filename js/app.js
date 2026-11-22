@@ -526,6 +526,7 @@ function playChime(){
 /* v7.6.0: short descending stand-hit tone (no audio asset needed). */
 let standCtx = null;
 function playStandHit(){
+  if (SFX_FILES.stand_attack){ playSfx('stand_attack', .55); return; }
   try{
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -567,7 +568,7 @@ const SFX_GIF = {
 
 /* 音效時長(秒,ffprobe 實測)— 技能/答對答錯的圖示與文字需顯示至少此長度;更換 mp3 後須重測 */
 const SFX_DUR = {
-  tw: 7.08, th: 1.78, kc: 3.34, d4c: 6.24, btd: 3.74, mih: 8.66, golden_spin: 2.04,
+  tw: 7.08, th: 1.78, kc: 3.34, d4c: 6.24, btd: 3.74, mih: 8.66, golden_spin: 2.04, stand_attack: 2.016,
   hit1: 0.97, hit2: 4.23, hit3: 5.62,
   fail1: 4.02, fail2: 3.11, fail3: 2.93,
   ball_run_start: 1.70, win: 10.97, lose: 2.64, retreat: 4.57,
@@ -1132,7 +1133,7 @@ function spawnFloatingEqs(){
 }
 
 /* ============================== ROUTER ============================== */
-const SCREENS = ['title','home','adv','routes','zone','battle','race','pbr','pbr-race','dex','notes','records'];
+const SCREENS = ['title','home','adv','routes','run-sci','zone','battle','race','pbr','pbr-race','dex','notes','records'];
 let currentScreen = 'title';
 let lbRefreshTimer = null;
 function showScreen(name){
@@ -2317,6 +2318,7 @@ const RUN_ROUTES = ZONES.filter(z => ['1','2','3','4','5','E1','E2','E3','E4'].i
 
 function buildRoutePool(route){
   let pool = [];
+  const seen = {};
   const sids = route.sids || [];
   for (const sid of sids){
     const s = scientists.find(x => x.id === sid);
@@ -2328,7 +2330,10 @@ function buildRoutePool(route){
         ? x.options.map(o => (typeof o === 'string' ? o : (o && o.en) || ''))
         : [];
       if (!qs || opts.length !== 4) continue;
-      pool.push({ q: qs, options: opts, answer: Number(x.answer) || 0 });
+      const qid = String(x.qid || ((typeof x.q === 'string') ? x.q : (x.q && (x.q.en || x.q))) || qs);
+      if (seen[qid]) continue;
+      seen[qid] = true;
+      pool.push({ qid, q: qs, options: opts, answer: Number(x.answer) || 0 });
     }
   }
   for (let i = pool.length - 1; i > 0; i--){
@@ -2338,10 +2343,13 @@ function buildRoutePool(route){
   return pool;
 }
 
+function questionKey(q){ return String((q && q.qid) || (q && q.q) || ''); }
+
 const RUN_STATE = {
   over:false, route:null, routeIdx:-1, goal:RUN_DIST_GOAL, questions:[], qIdx:0, answered:false, busy:false,
   questionOpen:false, burstUntil:0, burstMult:RUN_BURST_MULT, goldenReadyAt:0, retryUntil:0, goldenUses:0,
-  goldenLeft:RUN_GOLDEN_START, goldenRechargeAt:0,
+  goldenLeft:RUN_GOLDEN_START, goldenRechargeAt:0, pendingSkill:null,
+  served:{}, lastQKey:'',
   combo:0, maxCombo:0, correct:0, wrong:0, results:[], answeredCount:0,
   dist:0, rank:1, racers:[], goldenActive:false,
   startTime:0, goAt:0, countedDown:false, timeLeft:RUN_RACE_TIME, tickTimer:null, qStart:0, stumbleUntil:0, prevRank:1,
@@ -2415,18 +2423,23 @@ function kickRace3D(){
   }, 100);
 }
 
-function initRace(routeIdx){
-  const route = RUN_ROUTES[routeIdx];
+function initRace(routeIdx, customRoute){
+  const route = customRoute || RUN_ROUTES[routeIdx];
   if (!route) return;
+  const custom = !!customRoute;
   /* v7.0: pick 3D or the 2D fallback before the screen is shown. */
   const use3d = RACE3D_ENABLED && supportsImportMap() && hasWebGL();
   setRace3dMode(use3d);
-  RUN_STATE.over = false; RUN_STATE.route = route; RUN_STATE.routeIdx = routeIdx; RUN_STATE.qIdx = 0; RUN_STATE.answered = false; RUN_STATE.busy = false;
-  RUN_STATE.goal = RUN_DIST_GOAL_BY_ROUTE[routeIdx] || RUN_DIST_GOAL;
+  RUN_STATE.over = false; RUN_STATE.route = route;
+  RUN_STATE.routeIdx = custom ? Math.max(0, RUN_ROUTES.findIndex(r => r.zone === route.zone)) : routeIdx;
+  RUN_STATE.qIdx = 0; RUN_STATE.answered = false; RUN_STATE.busy = false;
+  RUN_STATE.goal = custom ? RUN_DIST_GOAL : (RUN_DIST_GOAL_BY_ROUTE[routeIdx] || RUN_DIST_GOAL);
   RUN_STATE.combo = 0; RUN_STATE.maxCombo = 0; RUN_STATE.correct = 0; RUN_STATE.wrong = 0;
   RUN_STATE.results = []; RUN_STATE.answeredCount = 0; RUN_STATE.dist = 0; RUN_STATE.rank = 1;
   RUN_STATE.prevRank = 1; RUN_STATE.stumbleUntil = 0; RUN_STATE.qStart = 0;
   RUN_STATE.goldenActive = false; RUN_STATE.goldenUses = 0; RUN_STATE.goldenLeft = RUN_GOLDEN_START;
+  RUN_STATE.pendingSkill = null;
+  RUN_STATE.served = {}; RUN_STATE.lastQKey = '';
   RUN_STATE.questionOpen = false; RUN_STATE.burstUntil = 0; RUN_STATE.burstMult = RUN_BURST_MULT;
   RUN_STATE.goldenReadyAt = 0; RUN_STATE.retryUntil = 0; RUN_STATE.goldenRechargeAt = 0;
   RUN_STATE.rankFxAt = 0;
@@ -2437,8 +2450,16 @@ function initRace(routeIdx){
   RUN_STATE.windUntil = Date.now() + 18000;
   RUN_STATE.windFactor = 1;
   RUN_STATE.questions = buildRoutePool(route);
-  const zoneRivals = scientistsInZone(route.id);
-  const rivals = zoneRivals.concat(scientists.filter(x => zoneRivals.indexOf(x) < 0)).slice(0, 10);
+  /* v7.9.0: custom bank puts selected scientists at the front of the grid. */
+  let zoneRivals;
+  if (route.sids && route.sids.length){
+    zoneRivals = route.sids.map(id => scientists.find(x => x.id === id)).filter(Boolean);
+    const ids = zoneRivals.map(x => x.id);
+    zoneRivals = zoneRivals.concat(scientists.filter(x => ids.indexOf(x.id) < 0));
+  } else {
+    zoneRivals = scientistsInZone(route.zone);
+  }
+  const rivals = zoneRivals.slice(0, 10);
   RUN_STATE.racers = rivals.map((s, i) => {
     const spread = (Math.random() - 0.5) * 2 * RUN_AI_SPEED_SPREAD; /* ±8% 浮動 */
     return {
@@ -2488,8 +2509,17 @@ function renderRace(){
   const z = RUN_STATE.route || { en: 'ROUTE', zh: '' };
   const stageEl = $('#race-stage');
   if (stageEl){
-    stageEl.innerHTML = 'ROUTE ' + (z.en || '').toUpperCase() + ' · ' + RUN_STATE.goal + ' KM' +
-      '<span class="stage-zh">' + esc(z.zh || '') + ' · 遠路才是最近的秘徑</span>';
+    if (z.custom && z.sids && z.sids.length){
+      const names = z.sids.map(id => {
+        const sc = scientists.find(x => x.id === id);
+        return sc ? (sc.chineseName || sc.englishName || id) : id;
+      });
+      stageEl.innerHTML = 'MIXED · ' + z.sids.length + ' 位科學家 · ' + RUN_STATE.goal + ' KM' +
+        '<span class="stage-zh">' + esc(names.join('、')) + ' · 遠路才是最近的秘徑</span>';
+    } else {
+      stageEl.innerHTML = 'ROUTE ' + (z.en || '').toUpperCase() + ' · ' + RUN_STATE.goal + ' KM' +
+        '<span class="stage-zh">' + esc(z.zh || '') + ' · 遠路才是最近的秘徑</span>';
+    }
   }
   updateRaceCorner();
   updateRaceDist();
@@ -2595,7 +2625,8 @@ function renderGoldenBtn(){
   if (left) left.textContent = RUN_STATE.goldenLeft;
   const label = bursting ? '爆發中'
     : (cdLeft > 0 ? 'CD ' + Math.ceil(cdLeft)
-    : (RUN_STATE.goldenLeft > 0 ? '黃金回旋 ×' + RUN_STATE.goldenLeft : '答對回充'));
+    : (RUN_STATE.pendingSkill === 'golden' ? '發動中…'
+    : (RUN_STATE.goldenLeft > 0 ? '使用黃金迴旋 ×' + RUN_STATE.goldenLeft : '答對回充')));
   if (burst){
     burst.disabled = !usable;
     burst.classList.toggle('active', RUN_STATE.goldenActive);
@@ -2610,6 +2641,22 @@ function renderGoldenBtn(){
   }
   if (race3dMode) pushRace3D();
 }
+/* v7.9.0: centred 0.9 s Golden Spin activation burst. The question card
+   opens after it so the animation is actually visible. */
+function playRaceGoldenFX(elId, done){
+  const el = document.getElementById(elId || 'race-golden-fx');
+  if (!el){ if (done) done(); return; }
+  el.hidden = false;
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+  setTimeout(() => { el.hidden = true; if (done) done(); }, 900);
+}
+function showRaceGoldenFX(elId){
+  playRaceGoldenFX(elId || 'pbr-golden-fx', null);
+}
+window.PBARunGoldenFX = showRaceGoldenFX;
+
 function useGoldenSpin(){
   const now = Date.now();
   if (now < RUN_STATE.goAt || RUN_STATE.over || RUN_STATE.questionOpen || RUN_STATE.busy ||
@@ -2617,13 +2664,19 @@ function useGoldenSpin(){
   if (RUN_STATE.goldenLeft <= 0) return;
   RUN_STATE.goldenLeft--;
   RUN_STATE.goldenActive = true;
-  RUN_STATE.questionOpen = true;
-  RUN_STATE.qStart = now;
-  const v = $('#run-verdict');
-  if (v){ v.textContent = 'GOLDEN SPIN — 答對可獲 +4 KM 同速度爆發'; v.className = 'quiz-verdict good'; }
-  renderGoldenBtn();
-  renderRunCombo();
-  renderRunQuestion();
+  RUN_STATE.pendingSkill = 'golden';
+  RUN_STATE.busy = true;
+  renderGoldenBtn(); renderStandBtn();
+  playSfx('golden_spin', .45);
+  playRaceGoldenFX('race-golden-fx', () => {
+    if (RUN_STATE.over || currentScreen !== 'race') return;
+    RUN_STATE.busy = false;
+    RUN_STATE.questionOpen = true;
+    RUN_STATE.qStart = Date.now();
+    const v = $('#run-verdict');
+    if (v){ v.textContent = 'GOLDEN SPIN — 答對可發動黃金迴旋'; v.className = 'quiz-verdict good'; }
+    renderGoldenBtn(); renderRunCombo(); renderRunQuestion();
+  });
 }
 
 function updateRaceCorner(){
@@ -2640,6 +2693,11 @@ function renderRunQuestion(){
   RUN_STATE.answered = false;
   RUN_STATE.qStart = Date.now();
   const q = RUN_STATE.questions[RUN_STATE.qIdx];
+  if (q){
+    const key = questionKey(q);
+    RUN_STATE.served[key] = true;
+    RUN_STATE.lastQKey = key;
+  }
   if (!q){
     RUN_STATE.questions = buildRoutePool(RUN_STATE.route);
     RUN_STATE.qIdx = 0;
@@ -2688,8 +2746,11 @@ function runAnswer(i){
   RUN_STATE.answered = true;
   const q = RUN_STATE.questions[RUN_STATE.qIdx];
   const correct = i === q.answer;
-  const wasGolden = RUN_STATE.goldenActive;
+  const pending = RUN_STATE.pendingSkill;
+  const wasGolden = pending === 'golden';
+  const wasStand = pending === 'stand';
   RUN_STATE.goldenActive = false;
+  RUN_STATE.pendingSkill = null;
   RUN_STATE.questionOpen = false;
   const opts = $$('#run-options .quiz-option');
   opts.forEach(b => b.disabled = true);
@@ -2706,24 +2767,25 @@ function runAnswer(i){
     /* v7.2.0: quick-answer bonus mirrors the online mode (<=4 s). */
     const quick = RUN_STATE.qStart > 0 && (Date.now() - RUN_STATE.qStart) <= 4000;
     const gain = RUN_DIST_CORRECT + comboKm + (wasGolden ? 4 : 0) + (quick ? 0.5 : 0);
-    if (race3dMode) runFloat3D('+' + gain.toFixed(1) + ' KM' + (quick ? ' ⚡' : ''), wasGolden);
     RUN_STATE.dist = Math.min(RUN_STATE.goal, RUN_STATE.dist + gain);
     RUN_STATE.burstMult = wasGolden ? RUN_GOLDEN_BURST_MULT : RUN_BURST_MULT;
     RUN_STATE.burstUntil = Date.now() + (wasGolden ? RUN_GOLDEN_BURST_DURATION : RUN_BURST_DURATION) * 1000;
+    /* v7.9.0: every correct answer recharges BOTH skills (max 3). */
+    RUN_STATE.goldenLeft = Math.min(RUN_GOLDEN_MAX, RUN_STATE.goldenLeft + 1);
+    RUN_STATE.goldenRechargeAt = 0;
+    RUN_STATE.standLeft = Math.min(RUN_STAND_MAX, RUN_STATE.standLeft + 1);
+    RUN_STATE.standRechargeAt = 0;
     if (wasGolden){
       /* v7.1.2: cooldown starts at the answer, not after the 3.2 s burst. */
       RUN_STATE.goldenReadyAt = Date.now() + RUN_GOLDEN_COOLDOWN * 1000;
       RUN_STATE.goldenUses++;
-      RUN_STATE.goldenLeft = Math.min(RUN_GOLDEN_MAX, RUN_STATE.goldenLeft + 1);
-      RUN_STATE.goldenRechargeAt = 0;
-      /* v7.8.0: Stand Attack also recharges only on a correct answer. */
-      RUN_STATE.standLeft = Math.min(RUN_STAND_MAX, RUN_STATE.standLeft + 1);
-      RUN_STATE.standRechargeAt = 0;
       if (RUN_STATE.goldenUses === 1) unlockAchv('run_spin');
-      v.textContent = 'GOLDEN SPIN — 黃金回旋!! +4 KM 速度爆發!' + (quick ? ' ⚡快答 +0.5' : '');
-      playSfx('golden_spin', .45, 1 + (Math.random() - 0.5) * 0.06);
+      v.textContent = 'GOLDEN SPIN — 黃金回旋!! 速度爆發!' + (quick ? ' ⚡快答' : '');
+    } else if (wasStand) {
+      const fired = executeStandAttack(Date.now());
+      v.textContent = fired ? 'STAND ATTACK — 對手減速!' : '答對 — 前方沒有目標';
     } else {
-      v.textContent = '答對 +' + gain.toFixed(1) + ' KM' + (quick ? ' ⚡快答' : '') + ' — ' + (RUN_STATE.combo > 1 ? 'COMBO ×' + RUN_STATE.combo : '加速!');
+      v.textContent = '答對 — ' + (RUN_STATE.combo > 1 ? 'COMBO ×' + RUN_STATE.combo : '加速!') + (quick ? ' ⚡快答' : '');
       playSfx('hit' + ((RUN_STATE.combo - 1) % 3 + 1), .4, 1 + (Math.random() - 0.5) * 0.12);
     }
     v.className = 'quiz-verdict good';
@@ -2741,7 +2803,6 @@ function runAnswer(i){
     RUN_STATE.wrong++;
     RUN_STATE.combo = 0;
     RUN_STATE.stumbleUntil = Date.now() + RUN_STUMBLE_MS;
-    if (RUN_STATE.retryQueue.indexOf(RUN_STATE.qIdx) < 0) RUN_STATE.retryQueue.push(RUN_STATE.qIdx);
     RUN_STATE.retryUntil = Date.now() + RUN_GOLDEN_RETRY_MS; /* 只防連按 */
     if (wasGolden){
       RUN_STATE.goldenReadyAt = Date.now() + RUN_GOLDEN_WRONG_COOLDOWN * 1000;
@@ -2749,6 +2810,9 @@ function runAnswer(i){
          the question is refunded — existing charges are never deducted. */
       RUN_STATE.goldenLeft = Math.min(RUN_GOLDEN_MAX, RUN_STATE.goldenLeft + 1);
       RUN_STATE.goldenRechargeAt = 0;
+    } else if (wasStand) {
+      RUN_STATE.standLeft = Math.min(RUN_STAND_MAX, RUN_STATE.standLeft + 1);
+      RUN_STATE.standRechargeAt = 0;
     }
     v.textContent = wasGolden ? '答錯 — 唔回充，次數已退回' : '答錯 — 唔回充';
     v.className = 'quiz-verdict bad';
@@ -2776,28 +2840,39 @@ function renderStandBtn(){
   const cd = Math.max(0, RUN_STATE.standReadyAt - now);
   const label = $('#race-stand-left');
   if (label) label.textContent = cd > 0 ? ('CD ' + Math.ceil(cd / 1000) + 's')
-    : (RUN_STATE.standLeft > 0 ? ('替身攻擊 ×' + RUN_STATE.standLeft) : '答對回充');
+    : (RUN_STATE.pendingSkill === 'stand' ? '答題中…'
+    : (RUN_STATE.standLeft > 0 ? ('替身攻擊 ×' + RUN_STATE.standLeft) : '答對回充'));
   btn.disabled = RUN_STATE.over || now < RUN_STATE.goAt || cd > 0 || RUN_STATE.standLeft <= 0 ||
     RUN_STATE.questionOpen || RUN_STATE.busy || now < RUN_STATE.burstUntil ||
     !RUN_STATE.racers.some(r => r.dist > RUN_STATE.dist && r.dist <= RUN_STATE.dist + RUN_STAND_RANGE);
 }
 
+/* v7.9.0: pressing either skill now arms it; a correct answer executes it. */
+function executeStandAttack(now){
+  const targets = RUN_STATE.racers.filter(r => r.dist > RUN_STATE.dist && r.dist <= RUN_STATE.dist + RUN_STAND_RANGE);
+  if (!targets.length) return false;
+  const target = targets[Math.floor(Math.random() * targets.length)];
+  target.slowUntil = now + RUN_STAND_SLOW_MS;
+  if (race3dMode && window.PBR3D && PBR3D.standBurst) PBR3D.standBurst(RUN_STATE.racers.indexOf(target));
+  playStandHit();
+  pushRace3D();
+  return true;
+}
 function useStandAttack(){
   const now = Date.now();
   if (now < RUN_STATE.goAt || RUN_STATE.over || RUN_STATE.questionOpen || RUN_STATE.busy ||
       now < RUN_STATE.burstUntil || RUN_STATE.standLeft <= 0 || now < RUN_STATE.standReadyAt) return;
   const targets = RUN_STATE.racers.filter(r => r.dist > RUN_STATE.dist && r.dist <= RUN_STATE.dist + RUN_STAND_RANGE);
   if (!targets.length) return;
-  const target = targets[Math.floor(Math.random() * targets.length)];
   RUN_STATE.standLeft--;
   RUN_STATE.standReadyAt = now + RUN_STAND_COOLDOWN_MS;
   RUN_STATE.standRechargeAt = 0;
-  target.slowUntil = now + RUN_STAND_SLOW_MS;
-  if (race3dMode && window.PBR3D && PBR3D.standBurst) PBR3D.standBurst(RUN_STATE.racers.indexOf(target));
-  runFloat3D('替身攻擊!', true);
-  playStandHit();
-  pushRace3D();
-  renderStandBtn();
+  RUN_STATE.pendingSkill = 'stand';
+  RUN_STATE.questionOpen = true;
+  RUN_STATE.qStart = now;
+  const v = $('#run-verdict');
+  if (v){ v.textContent = 'STAND ATTACK — 答啱先可以發動'; v.className = 'quiz-verdict good'; }
+  renderStandBtn(); renderGoldenBtn(); renderRunCombo(); renderRunQuestion();
 }
 
 function recomputeRank(){
@@ -2874,7 +2949,6 @@ function raceTick(){
   if (race3dMode && window.PBR3D && PBR3D.consumeBoost && PBR3D.consumeBoost()){
     RUN_STATE.pickupUntil = now + 3000;
     playChime();
-    runFloat3D('加速 +60%', true);
   }
   /* v7.0.6: obstacles and rider contact are soft penalties, never a full stop. */
   let contactMult = 1;
@@ -3013,19 +3087,21 @@ function raceAdvance(){
   if (RUN_STATE.dist >= RUN_STATE.goal || RUN_STATE.racers.some(r => r.dist >= RUN_STATE.goal)){
     return finishRun();
   }
-  /* v7.2.0: re-ask a missed question after two normal questions. */
-  RUN_STATE.sinceRetry++;
-  if (RUN_STATE.retryQueue.length && RUN_STATE.sinceRetry >= 2){
-    RUN_STATE.qIdx = RUN_STATE.retryQueue.shift();
-    RUN_STATE.sinceRetry = 0;
-  } else {
-    RUN_STATE.qIdx++;
-    if (RUN_STATE.qIdx >= RUN_STATE.questions.length){
-      RUN_STATE.questions = buildRoutePool(RUN_STATE.route);
-      RUN_STATE.qIdx = 0;
-      if (!RUN_STATE.questions.length){ finishRun(); return; }
-    }
+  /* v7.9.0: never re-ask inside one race. Pick the next unserved question;
+     only reshuffle after the whole pool is exhausted. */
+  const n = RUN_STATE.questions.length;
+  let next = -1;
+  for (let k = 1; k <= n; k++){
+    const idx = (RUN_STATE.qIdx + k) % n;
+    if (!RUN_STATE.served[questionKey(RUN_STATE.questions[idx])]){ next = idx; break; }
   }
+  if (next < 0){
+    RUN_STATE.served = {};
+    RUN_STATE.questions = buildRoutePool(RUN_STATE.route);
+    if (!RUN_STATE.questions.length){ finishRun(); return; }
+    next = RUN_STATE.questions.length > 1 && questionKey(RUN_STATE.questions[0]) === RUN_STATE.lastQKey ? 1 : 0;
+  }
+  RUN_STATE.qIdx = next;
   /* v7.0.1:冇自動題目閘;答完之後重設狀態。 */
   RUN_STATE.busy = false;
   RUN_STATE.answered = false;
@@ -3163,7 +3239,74 @@ function renderRouteGrid(){
   bindRoute('#modal-route .route-card');
 }
 
+/* v7.9.0: solo scientist picker — topic-grouped, 2-10 scientists. */
+let pickedRunSids = [];
+function runSciCount(sid){
+  const sc = scientists.find(x => x.id === sid);
+  const cloud = QUESTION_BANK[sid];
+  return (cloud && cloud.length) ? cloud.length : (sc && sc.questions ? sc.questions.length : 0);
+}
+function renderRunSciPick(){
+  const grid = $('#run-sci-grid');
+  if (!grid) return;
+  const groups = {}, order = [];
+  scientists.forEach(sc => {
+    if (!groups[sc.zone]){ groups[sc.zone] = []; order.push(sc.zone); }
+    groups[sc.zone].push(sc);
+  });
+  const zoneName = zid => { const z = ZONES.find(x => x.id === zid); return z ? (z.zh || z.en || zid) : zid; };
+  grid.innerHTML = order.map(zid =>
+    '<div class="sci-group"><h3>' + esc(zoneName(zid)) + '</h3><div class="sci-grid">' +
+    groups[zid].map(sc => {
+      const picked = pickedRunSids.indexOf(sc.id) >= 0;
+      return '<div class="sci-card' + (picked ? ' picked' : '') + '" role="button" tabindex="0" data-sid="' + esc(sc.id) + '">' +
+        '<div class="sci-name">' + esc(sc.chineseName || sc.englishName || sc.id) + '</div>' +
+        '<div class="sci-en">' + esc(sc.englishName || sc.id) + '</div>' +
+        '<div class="sci-count">' + runSciCount(sc.id) + ' 題</div></div>';
+    }).join('') + '</div></div>'
+  ).join('');
+  updateRunSciNote();
+}
+function updateRunSciNote(){
+  const note = $('#run-sci-note');
+  if (note) note.textContent = pickedRunSids.length
+    ? '已選 ' + pickedRunSids.length + ' 位科學家（最少 2、最多 10）'
+    : '請選至少兩位科學家，可跨課題混合。';
+  const btn = $('#btn-run-sci-start');
+  if (btn) btn.disabled = pickedRunSids.length < 2;
+}
+function toggleRunSci(sid){
+  const i = pickedRunSids.indexOf(sid);
+  if (i >= 0) pickedRunSids.splice(i, 1);
+  else if (pickedRunSids.length < 10) pickedRunSids.push(sid);
+  renderRunSciPick();
+}
+function startRunCustom(){
+  if (pickedRunSids.length < 2) return;
+  const first = scientists.find(x => x.id === pickedRunSids[0]);
+  if (!first) return;
+  const z = ZONES.find(x => x.id === first.zone);
+  const custom = {
+    zone: first.zone, en: 'MIXED', zh: pickedRunSids.length + ' 位科學家', custom: true,
+    descZh: '', color: z ? z.color : '#c9a84c', topic: z ? z.topic : '',
+    sids: pickedRunSids.slice(), bg: first.file || '',
+  };
+  initRace(-1, custom);
+}
+
 function bindRaceButtons(){
+  const sciBtn = $('#btn-run-sci');
+  if (sciBtn) sciBtn.onclick = () => { renderRunSciPick(); showScreen('run-sci'); };
+  const sciBack = $('#btn-run-sci-back');
+  if (sciBack) sciBack.onclick = () => showScreen('routes');
+  const sciStart = $('#btn-run-sci-start');
+  if (sciStart) sciStart.onclick = startRunCustom;
+  const sciGrid = $('#run-sci-grid');
+  if (sciGrid) sciGrid.addEventListener('click', e => {
+    const node = e.target;
+    const card = node && node.closest ? node.closest('.sci-card') : null;
+    if (card && sciGrid.contains(card)) toggleRunSci(card.getAttribute('data-sid'));
+  });
   const b = $('#btn-golden-spin');
   if (b) b.onclick = () => { playSound('click'); useGoldenSpin(); };
   const burst = $('#race-btn-burst');

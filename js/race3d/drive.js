@@ -7,8 +7,8 @@
 //   right hold → yaw < 0 → lateralFromYaw > 0 → track-right (+X on a straight).
 //   The chase camera sits behind that heading, so +X is screen-right.
 
-import { PLAY_HALF, TOTAL_LENGTH } from "./course.js?v=26";
-import { lateralFromYaw, yawFromLateral } from "./frame.js?v=26";
+import { PLAY_HALF, TOTAL_LENGTH } from "./course.js?v=27";
+import { lateralFromYaw, yawFromLateral } from "./frame.js?v=27";
 
 export const TRACK_METERS = TOTAL_LENGTH;
 
@@ -17,10 +17,10 @@ export const TRACK_METERS = TOTAL_LENGTH;
 // burst tick is only ~4.95 m, so keep this threshold well above both.
 export const JUMP_METERS = 12;
 
-const MAX_YAW = 0.36;
-const YAW_RATE = 8;
-const GRIP = 4.2;
-const STEER_SPEED = 16;
+const MAX_YAW = 0.52;
+const YAW_RATE = 12;
+const GRIP = 7.5;
+const STEER_SPEED = 24;
 
 export function kmToS(km, goal) {
   const length = goal > 0 ? goal : 60;

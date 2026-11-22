@@ -1,6 +1,6 @@
-import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=26";
-import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=26";
-import { toonMat } from "./shade.js?v=26";
+import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=27";
+import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=27";
+import { toonMat } from "./shade.js?v=27";
 
 function hash01(n) {
   const x = Math.sin(n * 127.1) * 43758.5453;
@@ -658,10 +658,10 @@ function addTrackEdges(THREE, scene, samples) {
 function addGates(THREE, scene) {
   const stages = stageTable();
   const gates = [
-    { s: 4, label: "START" },
-    { s: stages[1].start, label: "STAGE 2" },
-    { s: stages[2].start, label: "STAGE 3" },
-    { s: TOTAL_LENGTH - 12, label: "FINISH" },
+    { s: 4, label: "STEEL BALL RUN" },
+    { s: stages[1].start, label: "第二段" },
+    { s: stages[2].start, label: "第三段" },
+    { s: TOTAL_LENGTH - 12, label: "終點" },
   ];
   const wood = toonMat(THREE, 0x4a3324);
   for (const gate of gates) {

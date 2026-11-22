@@ -77,6 +77,22 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
   `sql/pbr_skills_recharge.sql`。**答錯唔回充** — 若 gold 用盡，
   單人模式下題目只由黃金回旋觸發，該場剩餘時間不能再答題（刻意設計）。
 
+## 3.7 v7.9.0 手感和技能
+
+- 轉向：`MAX_YAW .52`、`YAW_RATE 12`、`GRIP 7.5`、`STEER_SPEED 24`；
+  搖桿死區 8%、幅度 42%。44m 賽道下約 0.7 秒可橫越半幅。
+- 起點龍門文字「STEEL BALL RUN」，分段「第二段／第三段」，終點「終點」。
+- 題目：每場 `served` 記錄用 `qid` 防重複；全部出完先 reshuffle；`retryQueue` 已停用。
+- 單人自選科學家：`#screen-run-sci`，2–10 位，`route.custom=true`、
+  `route.sids` 餵 `buildRoutePool()`；標題 MIXED；對手以所選科學家打頭。
+- 技能：`RUN_STATE.pendingSkill` 決定答啱後生效邊個技能。Golden Spin 先播
+  `playRaceGoldenFX('race-golden-fx')` 0.9s 才開題；Stand Attack 立即開題，
+  答啱先 `executeStandAttack()`。答錯退回扣咗嗰次，任何答啱兩技能各 +1。
+- 紫色射線：`pbr-3d.js` 的 `standBeam` CylinderGeometry（additive），
+  `standBurst(index)` 由玩家指向對手，0.48s 淡出；命中 `standFx` 衝擊環。
+- 音效：`audio/sfx/stand_attack.mp3`（2.016s），theme `audio.sfx.stand_attack`、
+  `SFX_DUR.stand_attack`；聯機收到 `stand` broadcast 時全場撥放。
+
 ## 4. 玩法常數（`js/app.js`）
 
 | 常數 | 值 | 意義 |
