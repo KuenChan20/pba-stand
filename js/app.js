@@ -2743,8 +2743,14 @@ function runAnswer(i){
     RUN_STATE.stumbleUntil = Date.now() + RUN_STUMBLE_MS;
     if (RUN_STATE.retryQueue.indexOf(RUN_STATE.qIdx) < 0) RUN_STATE.retryQueue.push(RUN_STATE.qIdx);
     RUN_STATE.retryUntil = Date.now() + RUN_GOLDEN_RETRY_MS; /* 只防連按 */
-    if (wasGolden) RUN_STATE.goldenReadyAt = Date.now() + RUN_GOLDEN_WRONG_COOLDOWN * 1000;
-    v.textContent = wasGolden ? '答錯 — 黃金回旋中斷' : '答錯 — 減速';
+    if (wasGolden){
+      RUN_STATE.goldenReadyAt = Date.now() + RUN_GOLDEN_WRONG_COOLDOWN * 1000;
+      /* v7.8.1: a wrong answer earns no charge, but the charge spent to open
+         the question is refunded — existing charges are never deducted. */
+      RUN_STATE.goldenLeft = Math.min(RUN_GOLDEN_MAX, RUN_STATE.goldenLeft + 1);
+      RUN_STATE.goldenRechargeAt = 0;
+    }
+    v.textContent = wasGolden ? '答錯 — 唔回充，次數已退回' : '答錯 — 唔回充';
     v.className = 'quiz-verdict bad';
     flashScreen('#e74c3c');
     runHurtFX(prevCombo);

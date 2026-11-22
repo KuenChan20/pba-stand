@@ -66,8 +66,10 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 
 ## 3.6 v7.8.0 技能與充能
 
-- 黃金回旋／替身攻擊開場各 **1 次**，上限 3 次；**只有答啱題先 +1**，
+- 黃金回旋／替身攻擊開場各 **1 次**，上限 3 次；**每次答啱各 +1**，
   移除所有計時回充（`rechargeGolden`/`rechargeStand` 已刪）。
+  答錯唔儲力，但**開題用咗嗰次黃金會即時退回**（已有次數唔扣）；
+  聯機由 `sql/pbr_answer_no_penalty.sql` 處理。
 - 兩個按button放大並固定右下角 `.race-skill-stack`；聯機按鈕唔再喺題目卡入面。
 - 開跑前 `#modal-race-brief` 說明技能用途；右上 `?` 可重開。
 - 聯機充能由 server 決定：`state_json.you.stand_left` 係權威數值，

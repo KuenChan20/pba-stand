@@ -720,6 +720,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v7.3.1 | Nov 20 2026 | **聯機頭頂名牌**：`pbr-3d.js stepFrame()` 加 `host.onFrame` 每格回調，推 `{riders:[{x,y,dist,visible}], player}` 屏幕座標（重用 `projVec`／`frameRiders` pool，零額外配置）；`pbr-online.js` 加 `rows3D()`（同 snapshot 共用對手次序）、`ensurePlates()`／`updatePlates()`：用 **DOM 名牌**（`faceHTML()` 重用 Google `avatar_url`／科學家縮圖＋`display_name`）喺每位對手頭頂顯示，自己灰框＋`· 你`，`dist>180m` 淡出；`stop3D()` 清理名牌。用 DOM 而唔用 3D Sprite：字清晰、Google 頭像 `<img>` 無 CORS 問題。2D fallback 名牌唔顯示（車道已有頭像）。零後端／SQL 改動。`style.css?v=83`、`pbr-3d.js?v=16`、`pbr-online.js?v=10`。 |
 | v7.4.0 | Nov 20 2026 | **騎手比例修正＋Kenney 素材評估**：`horse.js` 頭 0.105→**0.155（+47%）**、加頸（r0.075×h0.18）、胸 0.17→0.19、加肩球＋兩條手臂、帽放大 12% 並上移至 y2.52／冠 2.54；斗篷由 0.82×0.95–1.35 改 **0.6×0.85–1.15 梯形裁剪**（肩窄腳闊），poncho 由 0.98×0.78 大板改**圓錐形**＋裙邊、前面板 0.6×0.34。目的：解決「頭細袍大」。`kenney.nl` 全套 CC0（免署名）：Impact Sounds 啱撞擊／whoosh，但官網 download 被 403 擋住（curl 拎唔到 zip）→ 今輪**保留 WebAudio 合成聲**，如日後手動放入 CC0 mp3 再接入；Kenney 3D 冇西部馬／騎手，Mini Characters 風格唔夾，GLB 要另外 vendored GLTFLoader → **唔整合 3D 模型**。不影響玩法／server。`pbr-3d.js?v=17`、race3d `?v=16`。 |
 | v7.5.0 | Nov 20 2026 | **速度感＋密度＋拾取＋簡化回饋**：base 0.44→**0.56 km/s**（+27%，180s 100.8KM）；普通爆發 2.0×2s→**2.2×2.2s**、黃金 2.6×3.2s→**3.0×3.6s**；AI 巡航 1.20→**1.14**；步頻除數 8→7。500 場模擬：玩家 ~1:57、勝率 89%、AI ~2:15。障礙物 40→**~69**（間距 36–45m）、懲罰 0.5s×0.6→**0.4s×0.7**。新增**金馬蹄拾取** ~13 個（`course.js boosts`、`track.js addBoostPads()`、`pbr-3d checkBoostPickups()/consumeBoost()`），搶到 **3 秒 ×1.6**＋合成 rising chime＋`加速 +60%` 浮字；刷新後重置。**移除 OVERTAKE** 浮字／whoosh（10 AI 名次跳動會誤報）。答錯只顯示「答錯 — 減速」，唔再顯示 COMBO ×0／連打歸零。`app.js?v=83`、`pbr-3d.js?v=18`、race3d `?v=17`。 |
+| v7.8.1 | Nov 22 2026 | **答錯退還黃金次數**：確認機制為「開場各 1 次、每次答啱黃金迴旋同替身攻擊各 +1（上限 3）；答錯唔儲力，但已經用咗嗰次黃金會即時退回，已有次數唔會減少」。單人 `runAnswer()` 錯答分支補回 `goldenLeft +1`，文案改「唔回充，次數已退回」；briefing 同步更新。聯機新 migration `sql/pbr_answer_no_penalty.sql`（附錄）只改 `submit_answer_guarded()`：答錯時若該題用咗黃金（ armed 或 `p_arm`）就退回 1 次，答啱仍然兩種技能各 +1。`app.js?v=89`。 |
 | v7.8.0 | Nov 22 2026 | **技能說明＋答對回充（需再執行 SQL）**：新增 `#modal-race-brief` 開跑前說明（黃金回旋＝自己加速、替身攻擊＝阻撓對手／其他玩家），首次進入 Ball Run 顯示，右上 `?`／`#pbr-help` 可重開；`save.raceBriefSeen`。兩個技能圖示放大（icon 112×63、button 176×108）並固定在右下角 `.race-skill-stack`（聯機由題目卡移出到 `#screen-pbr-race .race-controls`）。單人：`RUN_STAND_START 2→1`、`RUN_GOLDEN_START` 已係 1；移除 `rechargeGolden()`／`rechargeStand()` 同所有計時回充；答啱題同時為黃金回旋同替身攻擊各 +1（上限 3），答錯唔回，按鈕 0 次顯示「答對回充」。聯機：server-authoritative — 新 migration `sql/pbr_skills_recharge.sql`（附錄）改 `runners.golden_left`/`seats.stand_left` default 1、移除 stand 25 秒計時回充、`submit_answer_guarded()` 答啱同時回充兩種技能、`state_json.you` 加 `stand_left`；前端 `updateStandUI()` 由 server 讀 `stand_left`，唔再本地計時。`style.css?v=87`、`app.js?v=88`、`pbr-online.js?v=13`。 |
 | v7.7.0 | Nov 22 2026 | **3D 賽道審查與優化（threejs-aaa-graphics-builder）**：視覺——跑道 96m→**44m**（`ROAD_HALF 22`／`PLAY_HALF 20`／肩 30／`POST_LAT 26`／`LANES ±16`／`GRIP 12`／`SAND 19`），所有仙人掌／石／草／障礙／金馬蹄／風旗 lateral 重新分佈；路面 albedo 改深壓實土（178,141,98）配淺色鬆沙肩，中心帶加闊。新增作者化場景：雙側深色路緣＋每 16m 木樁／繩（`addTrackEdges`）、START／分段／FINISH 龍門（`addGates`）、三段地標（風車／岩拱／廢鎮，`addLandmarks`）、遠山 ridge ring＋橢圓柔邊雲（`addRidge`/`addClouds`），隨 stage 大氣著色；金馬蹄 0.55→0.95m＋垂直光柱；替身攻擊加紫色手形飛行 trail；相機拉近壓低（`back 6.6`／`height 2.8`／`lookAhead 8.0`／FOV 54+9）。塵土改浅色＋連續尾跡。效能——primitive／金環 geometry cache（227→78）、只玩家保留墨線、對手用 low-detail rig（無墨線／披風／scarf／pulse／配飾）、3D 可見對手 10→6（HUD 名次仍 11）、只剪影 castShadow。實測活躍畫面 draw calls **125 平均／153 max**、tris 225k、geometries 65、desktop 60fps（之前 227 calls／323k tris）。修正 rank 7–11 時 XP table 越界出 `+NaN EXP`（改 11 項表）、0 答題誤頒 PERFECT、`rr-stamp` r1–r11 樣式；3D topbar 收 nowrap，iPad 寬度不再換行。`style.css?v=86`、`app.js?v=86`、`pbr-3d.js?v=27`、race3d `?v=26`（內部 import 同步）。 |
 | v7.6.0 | Nov 21 2026 | **混合題庫開房＋替身攻擊**：新增 SQL migration（附錄，需人手喺 Supabase Dashboard 執行一次）：`rooms.sids text[]`、新 `create_room(text,text[])`（驗證 2–10 個科學家、去重）、`state_json` 加 `room.sids`；`seats.stand_left/stand_ready_at/stand_recharge_at`、`runners.slow_until`、新 `pba_pbr_stand_attack()`（server 驗證次數／冷卻、隨機揀前方 25KM 內目標、廣播 `stand` event）、`submit_answer/arm_golden` 嘅 guarded wrapper（被減速時不能答題／武裝黃金）。前端：`#screen-pbr-sci` 課題分組科學家選擇器（最少 2、最多 10，`localBank()` 用 `room.sids` 經 `collectRouteBank({sids})`）、混合房題庫上傳、race stage 顯示 MIXED 科學家名單；單人＋聯機各有替身攻擊按鈕（THE HAND 圖示，2 次起、25 秒回 1、6 秒冷卻、2.5 秒 ×0.55 減速）；`pbr-3d.standBurst()` 紫色衝擊環＋光暈；聯機 `#pbr-stand` RPC＋`stand` 廣播 freezes 自己距離。`style.css?v=84`、`app.js?v=84`、`pbr-3d.js?v=19`、`pbr-online.js?v=11`、race3d `?v=18`（內部 import 同步 v18）。 |
@@ -2026,6 +2027,73 @@ $$;
 
 -- The public wrapper already points at submit_answer_guarded; recreate it so
 -- the new signature/body is picked up after paste.
+create or replace function public.pba_pbr_submit(p_ord integer, p_choice integer, p_idem uuid, p_arm boolean)
+returns jsonb language plpgsql security invoker set search_path = pg_catalog, public, pg_temp
+as $$ begin return pba_pbr.submit_answer_guarded(p_ord, p_choice, p_idem, p_arm); end; $$;
+
+```
+
+
+## 附錄：v7.8.1 SQL migration（需人手執行）
+
+> 執行完 v7.8.0 後再執行呢份。
+
+```sql
+-- v7.8.1: a wrong answer refunds the Golden Spin charge spent on the question.
+-- Correct answers still grant +1 to BOTH skills (max 3); wrong answers grant
+-- nothing but never reduce existing charges. Run once after v7.8.0.
+
+create or replace function pba_pbr.submit_answer_guarded(p_ord integer, p_choice integer, p_idem uuid, p_arm boolean)
+returns jsonb language plpgsql security definer set search_path = pg_catalog, pba_pbr, public, pg_temp
+as $$
+declare
+  v_uid uuid := pba_pbr.require_user();
+  v_room uuid := pba_pbr.current_room(v_uid);
+  v_race_id uuid;
+  v_before integer;
+  v_after integer;
+  v_armed boolean := false;
+  v_res jsonb;
+begin
+  if v_room is not null then
+    select id into v_race_id from pba_pbr.races where room_id = v_room and status = 'racing';
+    if v_race_id is not null and exists (
+      select 1 from pba_pbr.runners
+       where race_id = v_race_id and user_id = v_uid and slow_until > clock_timestamp()
+    ) then perform pba_pbr.boom('stand_slowed'); end if;
+  end if;
+  if v_race_id is not null then
+    select coalesce(correct_n, 0), coalesce(golden_armed, false)
+      into v_before, v_armed from pba_pbr.runners
+     where race_id = v_race_id and user_id = v_uid;
+  end if;
+  v_res := pba_pbr.submit_answer(p_ord, p_choice, p_idem, p_arm);
+  if v_race_id is not null then
+    select coalesce(correct_n, 0) into v_after from pba_pbr.runners
+     where race_id = v_race_id and user_id = v_uid;
+    if v_after > v_before then
+      /* v7.8.0: both skills recharge only on a correct answer, cap 3. */
+      update pba_pbr.runners
+         set golden_left = least(3, golden_left + 1)
+       where race_id = v_race_id and user_id = v_uid;
+      update pba_pbr.seats
+         set stand_left = least(3, stand_left + 1), stand_recharge_at = null
+       where room_id = v_room and user_id = v_uid;
+      return pba_pbr.publish(v_room, v_uid);
+    end if;
+    if v_armed or coalesce(p_arm, false) then
+      /* v7.8.1: refund the charge spent to open the question. A wrong answer
+         stores nothing, but never reduces the charges already held. */
+      update pba_pbr.runners
+         set golden_left = least(3, golden_left + 1)
+       where race_id = v_race_id and user_id = v_uid;
+      return pba_pbr.publish(v_room, v_uid);
+    end if;
+  end if;
+  return v_res;
+end;
+$$;
+
 create or replace function public.pba_pbr_submit(p_ord integer, p_choice integer, p_idem uuid, p_arm boolean)
 returns jsonb language plpgsql security invoker set search_path = pg_catalog, public, pg_temp
 as $$ begin return pba_pbr.submit_answer_guarded(p_ord, p_choice, p_idem, p_arm); end; $$;
