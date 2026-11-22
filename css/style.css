@@ -951,6 +951,24 @@ body.race3d-on #screen-race .race-topbar{position:absolute;top:0;left:0;right:0;
 .race-wind.head{border-color:rgba(231,76,60,.45);color:#ffb0a8}
 .race-wind.side{border-color:rgba(201,168,76,.3);color:var(--text-dim)}
 body.race3d-off #screen-race .race-wind{display:none}
+/* v7.7.0: 3D topbar must stay on ONE row down to iPad width. Previously the
+   gap pill wrapped onto a second row at ~1072px and covered the play area. */
+body.race3d-on #screen-race .race-topbar{flex-wrap:nowrap;gap:.55rem}
+body.race3d-on #screen-race .race-stage{min-width:0;flex:1 1 auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.race3d-on #screen-race .race-wind,
+body.race3d-on #screen-race .race-timer{flex:0 0 auto}
+body.race3d-on #screen-race .race-rank-badge{margin-left:0;flex:0 0 auto;width:52px;height:52px}
+body.race3d-on #screen-race .race-gap{flex:0 1 auto;max-width:11rem;font-size:.62rem;padding:.24rem .5rem}
+@media(max-width:1200px){
+  body.race3d-on #screen-race .race-stage .stage-zh{display:none}
+}
+@media(max-width:900px){
+  body.race3d-on #screen-race .race-topbar{gap:.35rem}
+  body.race3d-on #screen-race .race-timer{font-size:.95rem;letter-spacing:1px;padding:.28rem .5rem}
+  body.race3d-on #screen-race .race-rank-badge{width:46px;height:46px}
+  body.race3d-on #screen-race .race-rank-badge b{font-size:1.2rem}
+  body.race3d-on #screen-race .race-gap{max-width:8rem;font-size:.56rem}
+}
 .race-dist{position:absolute;top:3.7rem;right:.8rem;z-index:6;width:9.4rem;padding:.34rem .5rem;border-radius:8px;background:rgba(10,10,15,.55);border:1px solid rgba(201,168,76,.35);font-family:'Cinzel',serif;font-size:.66rem;letter-spacing:.4px;color:var(--gold-light);text-align:right;pointer-events:none}
 .race-dist-bar{display:block;height:3px;margin-top:.28rem;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
 .race-dist-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a84c,#ffe9a8);transition:width .25s linear}
@@ -1117,6 +1135,9 @@ body.race3d-on .race-stage3d::after{content:'';position:absolute;inset:0;z-index
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .rr-stamp{color:var(--gold);width:9.5rem;height:9.5rem;margin:0 auto 1.1rem;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:900;font-size:4.4rem;border:5px solid currentColor;border-radius:50%;background:rgba(10,10,15,.92);text-shadow:0 0 26px currentColor;animation:stampIn .5s .3s cubic-bezier(.2,1.8,.4,1) both;box-shadow:0 0 40px rgba(0,0,0,.6)}
 .rr-stamp.r1{color:var(--ora)}.rr-stamp.r2{color:#c0c0c0}.rr-stamp.r3{color:#cd7f32}
+/* v7.7.0: solo seats go up to 11; keep every rank legible. */
+.rr-stamp.r4{color:#d8b25a}.rr-stamp.r5{color:#b9a07a}.rr-stamp.r6{color:#9c8e78}
+.rr-stamp.r7,.rr-stamp.r8,.rr-stamp.r9,.rr-stamp.r10,.rr-stamp.r11{color:#8d8272;font-size:3.6rem}
 .result-dots{flex-wrap:wrap}
 .rr-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem 1.2rem;margin:1rem 0 .4rem}
 @media(max-width:860px){

@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=18";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=18";
-import { createHorse } from "./race3d/horse.js?v=18";
-import { createDust } from "./race3d/particles.js?v=18";
-import { buildWorld } from "./race3d/track.js?v=18";
+import { cameraRig, poseOf } from "./race3d/frame.js?v=26";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=26";
+import { createHorse } from "./race3d/horse.js?v=26";
+import { createDust } from "./race3d/particles.js?v=26";
+import { buildWorld } from "./race3d/track.js?v=26";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=18";
+} from "./race3d/drive.js?v=26";
 
 let canvas = document.getElementById("race-view");
 let stage = document.getElementById("race-stage3d");
@@ -34,10 +34,12 @@ const DEFAULT_HOST = {
   knobId: "race-stick-knob",
   burstRowId: "race-burst-pips",
   speedId: "race-speed-num",
-  maxOpponents: 10,
+  /* v7.7.0: 10 rivals stay in the ranking/HUD, but rendering all of them
+     on a 44 m road pushed draw calls to ~360. Show the nearest six. */
+  maxOpponents: 6,
 };
 let host = Object.assign({}, DEFAULT_HOST);
-const LANES = [-38, -30, -22, -14, -6, 6, 14, 22, 30, 38];
+const LANES = [-16, -12.8, -9.6, -6.4, -3.2, 3.2, 6.4, 9.6, 12.8, 16];
 
 const keys = { left: false, right: false };
 const pad = { steer: 0 };
@@ -74,6 +76,9 @@ let propHitPending = false;
 let boostPending = false;
 let standFx = null;
 let standFxAt = 0;
+let standTrail = null;
+let standTrailAt = 0;
+let trailAt = 0;
 let bumpUntil = 0;
 let bumpAt = 0;
 let bumpPending = false;
@@ -360,7 +365,8 @@ function build() {
 
   horses = [];
   for (let i = 0; i < 11; i++) {
-    const horse = createHorse(THREE, i);
+    /* v7.7.0: index 0 is the player; rivals get the lighter rig. */
+    const horse = createHorse(THREE, i, i !== 0);
     horse.group.visible = false;
     scene.add(horse.group);
     horses.push(horse);
@@ -414,6 +420,16 @@ function build() {
   standFx.add(standGlow);
   standFx.visible = false;
   scene.add(standFx);
+  /* v7.7.0: a purple hand travels from the player to the chosen rival,
+     then the existing shock ring fires on arrival. */
+  standTrail = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: standTex, transparent: true, opacity: 0.9,
+    depthWrite: false, blending: THREE.AdditiveBlending,
+    toneMapped: false, fog: false,
+  }));
+  standTrail.scale.setScalar(2.6);
+  standTrail.visible = false;
+  scene.add(standTrail);
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       if (world) world.repaintBanners();
@@ -626,6 +642,8 @@ function updateAtmosphere(pose, s) {
   scene.fog.near = near;
   scene.fog.far = far;
   scene.background.copy(curFog);
+  if (world && world.ridge) world.ridge.material.color.copy(curHor).multiplyScalar(0.8);
+  if (world && world.clouds) world.clouds.material.color.copy(curSun);
   paintSky(curTop, curHor, curBot);
   sky.position.copy(camera.position);
 
@@ -670,12 +688,15 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
     : ribbon;
   horse.group.userData.isPlayer = index === 0;
   horse.animate(rider.phase, speed, stumble, ribbon, dt, ringLevel);
-  horse.setInk(index === 0 || Math.abs(s - playerS) < 28);
+  /* v7.7.0: keep the ink-outline silhouette on the player only. Opponent
+     outlines doubled the mesh count once the narrower road put the whole pack
+     on screen; colour, hat and gait already separate rivals from the sand. */
+  horse.setInk(index === 0);
   /* v7.0.6: the burst reads as a forward surge, not a screen-wide flash. */
   const goldDust = index === 0 ? !!(latest && latest.goldenBoost) : ribbon > 0.4;
   if (ribbon > 0.15) {
-    for (let k = 0; k < 2; k++) {
-      const side = (k - 0.5) * 0.55;
+    for (let k = 0; k < 3; k++) {
+      const side = (k - 1) * 0.5;
       dust.emit(
         pose.x - pose.forward.x * 1.3 + pose.right.x * side,
         0.35,
@@ -689,8 +710,8 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
     }
   }
   if (rider.hoof && Math.abs(s - playerS) < 34 && speed > 3) {
-    for (let k = 0; k < 2; k++) {
-      const side = (k - 0.5) * 0.42;
+    for (let k = 0; k < 3; k++) {
+      const side = (k - 1) * 0.34;
       dust.emit(
         pose.x - pose.forward.x * 1.05 + pose.right.x * side,
         0.22,
@@ -698,7 +719,7 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
         -pose.forward.x * 1.8 + pose.right.x * side * 2 + windX * 3.4,
         1.05 + Math.random() * 0.8,
         -pose.forward.z * 1.8 + pose.right.z * side * 2 + windZ * 3.4,
-        0.4,
+        0.7,
         false,
       );
     }
@@ -707,8 +728,8 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
 }
 
 /* v7.0.2: packing: centre is firm, the outer sand slows the horse. */
-const GRIP_HALF = 26;
-const SAND_HALF = 38;
+const GRIP_HALF = 12;
+const SAND_HALF = 19;
 
 function hidePropInstance(prop) {
   const kit = world && world.propKit;
@@ -780,13 +801,39 @@ function standBurst(index) {
   if (!standFx || !built) return;
   const horse = horses[index + 1];
   if (!horse) return;
+  const now = performance.now();
   standFx.position.copy(horse.group.position);
   standFx.position.y += 1.1;
-  standFx.visible = true;
-  standFxAt = performance.now();
+  standFxAt = now;
+  if (standTrail && horses[0]) {
+    standTrail.userData.from = horses[0].group.position.clone();
+    standTrail.userData.to = horse.group.position.clone();
+    standTrail.position.copy(standTrail.userData.from);
+    standTrail.visible = true;
+    standTrailAt = now;
+  } else {
+    standFx.visible = true;
+  }
 }
 
 function updateStandFx(now) {
+  if (standTrail && standTrail.visible) {
+    const t = Math.min(1, (now - standTrailAt) / 420);
+    const from = standTrail.userData.from;
+    const to = standTrail.userData.to;
+    if (from && to) {
+      standTrail.position.lerpVectors(from, to, t);
+      standTrail.position.y += 1.3 + Math.sin(t * Math.PI) * 2.4;
+    }
+    standTrail.scale.setScalar(2.6 + t * 1.5);
+    standTrail.material.opacity = 0.9;
+    if (t >= 1) {
+      standTrail.visible = false;
+      standFx.visible = true;
+      standFxAt = now;
+    }
+    return;
+  }
   if (!standFx || !standFx.visible) return;
   const k = (now - standFxAt) / 650;
   if (k >= 1) { standFx.visible = false; return; }
@@ -830,7 +877,9 @@ function checkBoostPickups(now, playerS) {
     flagDummy.scale.setScalar(0);
     flagDummy.updateMatrix();
     kit.mesh.setMatrixAt(b.index, flagDummy.matrix);
+    kit.beam.setMatrixAt(b.index, flagDummy.matrix);
     kit.mesh.instanceMatrix.needsUpdate = true;
+    kit.beam.instanceMatrix.needsUpdate = true;
   }
 }
 
@@ -941,6 +990,20 @@ function stepFrame(now, dt) {
   }
 
   const playerPose = placeRider(0, playerS, player, shownSpeed, stumble, flourish, dt, playerS);
+  /* v7.7.0: a low continuous dust wake makes speed readable even between
+     footfalls; hoof puffs stay on top of it for the stride rhythm. */
+  if (playerPose && shownSpeed > 5 && now - trailAt > 90) {
+    trailAt = now;
+    dust.emit(
+      playerPose.x - playerPose.forward.x * 1.5, 0.16,
+      playerPose.z - playerPose.forward.z * 1.5,
+      -playerPose.forward.x * 2.2 + windX * 2.4,
+      0.55 + Math.random() * 0.5,
+      -playerPose.forward.z * 2.2 + windZ * 2.4,
+      0.72,
+      false,
+    );
+  }
   if (playerPose && latest && latest.goldenBoost) {
     ringCooldown -= dt;
     if (ringCooldown <= 0) {
@@ -983,9 +1046,17 @@ function stepFrame(now, dt) {
       flagDummy.scale.setScalar(1 + Math.sin(now * 0.005 + b.s) * 0.06);
       flagDummy.updateMatrix();
       kit.mesh.setMatrixAt(i, flagDummy.matrix);
+      flagDummy.position.y = 3.5 + Math.sin(now * 0.003 + b.s) * 0.25;
+      flagDummy.rotation.set(0, pose.rotY, 0);
+      flagDummy.scale.setScalar(1);
+      flagDummy.updateMatrix();
+      kit.beam.setMatrixAt(i, flagDummy.matrix);
       dirty = true;
     }
-    if (dirty) kit.mesh.instanceMatrix.needsUpdate = true;
+    if (dirty) {
+      kit.mesh.instanceMatrix.needsUpdate = true;
+      kit.beam.instanceMatrix.needsUpdate = true;
+    }
   }
   // Rings are a Golden Spin flourish, not a per-tick effect. Gate them on a
   // real burst and throttle them so cruise never emits four rings per frame.
@@ -1031,11 +1102,13 @@ function stepFrame(now, dt) {
   const wide = Math.max(0, Math.min(1, (aspect - 1.7) / 2.2));
   const fovScale = 1 - wide * 0.5;
   updateCamera(camPose, dt, {
-    fov: (60 + speedNorm * 12 + flourish * 4) * fovScale,
-    back: 7.7 + speedNorm * 0.55 + flourish * 0.6,
-    height: 3.15 + flourish * 0.25,
-    lookAhead: 6.4 + speedNorm * 1.9,
-    lookUp: 1.5,
+    /* v7.7.0: closer, lower chase camera. The old 7.7 m / 3.15 m rig left
+       half the frame as empty sand; the rider now reads as the hero. */
+    fov: (54 + speedNorm * 9 + flourish * 4) * fovScale,
+    back: 6.6 + speedNorm * 0.45 + flourish * 0.55,
+    height: 2.8 + flourish * 0.22,
+    lookAhead: 8.0 + speedNorm * 1.6,
+    lookUp: 1.35,
   });
   updateAtmosphere(camPose, playerS);
   dust.update(dt, camera);

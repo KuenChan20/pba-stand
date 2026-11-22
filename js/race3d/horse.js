@@ -2,7 +2,7 @@
 // Riders differ by original western wardrobe (coat, poncho, scarf, hat), not by a copied likeness.
 // 回旋爆發 is gold wind-ribbons and dust. There is no sphere and no metal projectile.
 
-import { pbrMat } from "./shade.js?v=18";
+import { pbrMat } from "./shade.js?v=26";
 
 const PALETTES = [
   { coat: 0x8d4e32, dark: 0x4a2c1c, mane: 0xf0e4d2, cloth: 0xc44822, hat: 0xf4efe4, skin: 0xc48a62 },
@@ -50,6 +50,14 @@ LOOKS.forEach((look, i) => Object.assign(look, RIDER_EXTRAS[i % RIDER_EXTRAS.len
 
 let inkMat = null;
 let animal = null;
+/* v7.7.0: every horse used to allocate its own copies of identical primitive
+   geometries (neck, head, saddle, trims, rings). 11 rivals => ~230 geometries.
+   The helpers below memoize by parameter set; meshes share the same BufferGeometry. */
+const primCache = new Map();
+function cached(key, make) {
+  if (!primCache.has(key)) primCache.set(key, make());
+  return primCache.get(key);
+}
 
 function inkMaterial(THREE) {
   if (!inkMat) {
@@ -62,38 +70,46 @@ function inkMaterial(THREE) {
 }
 
 function box(THREE, w, h, d, x, y, z, rx, ry, rz) {
-  const geometry = new THREE.BoxGeometry(w, h, d);
-  if (rx) geometry.rotateX(rx);
-  if (ry) geometry.rotateY(ry);
-  if (rz) geometry.rotateZ(rz);
-  geometry.translate(x, y, z);
-  return geometry;
+  return cached(['box', w, h, d, x, y, z, rx, ry, rz].join('|'), () => {
+    const geometry = new THREE.BoxGeometry(w, h, d);
+    if (rx) geometry.rotateX(rx);
+    if (ry) geometry.rotateY(ry);
+    if (rz) geometry.rotateZ(rz);
+    geometry.translate(x, y, z);
+    return geometry;
+  });
 }
 
 function cyl(THREE, rTop, rBot, h, seg, x, y, z, rx, rz) {
-  const geometry = new THREE.CylinderGeometry(rTop, rBot, h, seg);
-  if (rx) geometry.rotateX(rx);
-  if (rz) geometry.rotateZ(rz);
-  geometry.translate(x, y, z);
-  return geometry;
+  return cached(['cyl', rTop, rBot, h, seg, x, y, z, rx, rz].join('|'), () => {
+    const geometry = new THREE.CylinderGeometry(rTop, rBot, h, seg);
+    if (rx) geometry.rotateX(rx);
+    if (rz) geometry.rotateZ(rz);
+    geometry.translate(x, y, z);
+    return geometry;
+  });
 }
 
 /* v7.0: rounded organic primitives so the horse reads as an animal, not boxes. */
 function cap(THREE, r, len, x, y, z, rx, ry, rz) {
-  const geometry = new THREE.CapsuleGeometry(r, len, 6, 18);
-  if (rx) geometry.rotateX(rx);
-  if (ry) geometry.rotateY(ry);
-  if (rz) geometry.rotateZ(rz);
-  geometry.translate(x, y, z);
-  return geometry;
+  return cached(['cap', r, len, x, y, z, rx, ry, rz].join('|'), () => {
+    const geometry = new THREE.CapsuleGeometry(r, len, 6, 18);
+    if (rx) geometry.rotateX(rx);
+    if (ry) geometry.rotateY(ry);
+    if (rz) geometry.rotateZ(rz);
+    geometry.translate(x, y, z);
+    return geometry;
+  });
 }
 
 function sph(THREE, r, sx, sy, sz, x, y, z, rx) {
-  const geometry = new THREE.SphereGeometry(r, 20, 14);
-  geometry.scale(sx, sy, sz);
-  if (rx) geometry.rotateX(rx);
-  geometry.translate(x, y, z);
-  return geometry;
+  return cached(['sph', r, sx, sy, sz, x, y, z, rx].join('|'), () => {
+    const geometry = new THREE.SphereGeometry(r, 20, 14);
+    geometry.scale(sx, sy, sz);
+    if (rx) geometry.rotateX(rx);
+    geometry.translate(x, y, z);
+    return geometry;
+  });
 }
 
 function mergeGeos(THREE, geos) {
@@ -262,7 +278,20 @@ function hatBits(THREE, look) {
 
 /* v7.0.5: one small gold hoop that hugs the horse. Player and AI share it,
    so a rival's Golden Spin is readable from a distance without screen clutter. */
+let sharedGoldGeos = null;
+function goldGeos(THREE) {
+  if (!sharedGoldGeos) {
+    sharedGoldGeos = {
+      disc: new THREE.RingGeometry(0.82, 1.12, 40),
+      hoop: new THREE.TorusGeometry(1.0, 0.032, 5, 36),
+      pulse: new THREE.RingGeometry(0.95, 1.08, 32),
+    };
+  }
+  return sharedGoldGeos;
+}
+
 function makeGoldRing(THREE) {
+  const gg = goldGeos(THREE);
   const root = new THREE.Group();
   const material = new THREE.MeshBasicMaterial({
     color: 0xffcf55,
@@ -273,11 +302,11 @@ function makeGoldRing(THREE) {
     side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
   });
-  const disc = new THREE.Mesh(new THREE.RingGeometry(0.82, 1.12, 40), material);
+  const disc = new THREE.Mesh(gg.disc, material);
   disc.rotation.x = -Math.PI / 2;
   disc.position.y = 0.1;
   root.add(disc);
-  const hoop = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.032, 5, 36), material);
+  const hoop = new THREE.Mesh(gg.hoop, material);
   hoop.rotation.x = -Math.PI / 2 + 0.2;
   hoop.position.y = 0.34;
   root.add(hoop);
@@ -350,7 +379,10 @@ function clothTexture(THREE, kind) {
   return texture;
 }
 
-export function createHorse(THREE, paletteIndex) {
+/* v7.7.0: opponents use a lighter rig (no ink shells, capes, scarf,
+   pulses or trims); the player keeps the full authored silhouette. */
+export function createHorse(THREE, paletteIndex, lowDetail) {
+  const low = !!lowDetail;
   const palette = PALETTES[paletteIndex % PALETTES.length];
   const look = LOOKS[paletteIndex % LOOKS.length];
   const geos = animalGeos(THREE);
@@ -375,10 +407,12 @@ export function createHorse(THREE, paletteIndex) {
     const settings = opts || {};
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(x, y, z);
-    mesh.castShadow = settings.shadow !== false;
+    /* v7.7.0: only the silhouette pieces cast. Small trims used to add
+       ~15 shadow draws per horse with no visible grounding benefit. */
+    mesh.castShadow = settings.shadow === true;
     mesh.receiveShadow = false;
     parent.add(mesh);
-    if (settings.ink !== false) {
+    if (!low && settings.ink !== false) {
       const shell = new THREE.Mesh(geometry, ink);
       shell.position.set(x, y, z);
       shell.scale.setScalar(settings.inkScale || 1.05);
@@ -396,7 +430,7 @@ export function createHorse(THREE, paletteIndex) {
   group.add(body);
 
   const bodyCenter = geos.bodyCenter;
-  place(body, geos.bodyGeo, coat, bodyCenter.x, bodyCenter.y, bodyCenter.z, { inkScale: 1.05 });
+  place(body, geos.bodyGeo, coat, bodyCenter.x, bodyCenter.y, bodyCenter.z, { inkScale: 1.05, shadow: true });
   place(body, box(THREE, 0.18, 0.14, 0.28, 0, 0, 0), dark, 0, 1.9, -1.56, { inkScale: 1.04, shadow: false });
 
   const manePivot = new THREE.Group();
@@ -421,7 +455,7 @@ export function createHorse(THREE, paletteIndex) {
     const pivot = new THREE.Group();
     pivot.position.set(spot[0], 1.04, spot[1]);
     body.add(pivot);
-    place(pivot, geos.legCoat, coat, 0, 0, 0, { inkScale: 1.04 });
+    place(pivot, geos.legCoat, coat, 0, 0, 0, { inkScale: 1.04, shadow: true });
     place(pivot, geos.legHoof, dark, 0, 0, 0, { inkScale: 1.04, shadow: false });
     legs.push(pivot);
   }
@@ -429,20 +463,20 @@ export function createHorse(THREE, paletteIndex) {
   const riderGeo = mergeGeos(THREE, riderBits(THREE, look.style));
   riderGeo.scale(look.shoulder || 1, 1, 1);
   const riderCenter = centerOf(THREE, riderGeo);
-  place(body, riderGeo, cloth, riderCenter.x, riderCenter.y, riderCenter.z, { inkScale: 1.05 });
+  place(body, riderGeo, cloth, riderCenter.x, riderCenter.y, riderCenter.z, { inkScale: 1.05, shadow: true });
   /* v7.4.0: visible neck + 47% larger head. */
   place(body, cap(THREE, 0.075, 0.18, 0, 2.12, -0.01), skin, 0, 0, 0, { inkScale: 1.03, shadow: false });
   place(body, sph(THREE, 0.155, 1.0, 1.08, 1.0, 0, 0, 0), skin, 0, 2.3, -0.02, { inkScale: 1.03, shadow: false });
 
   const hatGeo = mergeGeos(THREE, hatBits(THREE, look));
   const hatCenter = centerOf(THREE, hatGeo);
-  place(body, hatGeo, leather, hatCenter.x, hatCenter.y, hatCenter.z, { inkScale: 1.035 });
+  place(body, hatGeo, leather, hatCenter.x, hatCenter.y, hatCenter.z, { inkScale: 1.035, shadow: true });
   place(body, cyl(THREE, look.crownR * 1.15, look.crownR * 1.15, 0.045, 24, 0, 2.54 + look.crownH * 0.22, -0.03), gold, 0, 0, 0, { shadow: false, ink: false });
   place(body, box(THREE, 0.38, 0.05, 0.26, 0, 0, 0), gold, 0, 1.62, 0.03, { shadow: false, ink: false });
   place(body, box(THREE, 0.54, 0.03, 0.64, 0, 0, 0), gold, 0, 1.55, 0.02, { shadow: false, ink: false });
 
   const coatTails = [];
-  if (look.style === "duster") {
+  if (!low && look.style === "duster") {
     for (const side of [-1, 1]) {
       const pivot = new THREE.Group();
       pivot.position.set(side * 0.16, 1.96, 0.16);
@@ -454,7 +488,7 @@ export function createHorse(THREE, paletteIndex) {
   }
 
   let scarfPivot = null;
-  if (look.scarf === "long" || look.scarf === "wrap") {
+  if (!low && (look.scarf === "long" || look.scarf === "wrap")) {
     scarfPivot = new THREE.Group();
     scarfPivot.position.set(0, 2.1, 0.04);
     body.add(scarfPivot);
@@ -463,7 +497,7 @@ export function createHorse(THREE, paletteIndex) {
       ? box(THREE, 0.14, 0.045, 1.2, 0.28, -0.02, 0.58)
       : box(THREE, 0.42, 0.28, 0.2, 0, 0.02, 0.08);
     place(scarfPivot, scarfGeo, scarfMat, 0, 0, 0, { shadow: false, inkScale: 1.03 });
-  } else if (look.scarf === "knot" || look.scarf === "band") {
+  } else if (!low && (look.scarf === "knot" || look.scarf === "band")) {
     const knot = look.scarf === "knot"
       ? box(THREE, 0.3, 0.1, 0.22, 0, 2.08, 0.04)
       : box(THREE, 0.36, 0.07, 0.16, 0, 2.06, 0.06);
@@ -497,32 +531,35 @@ export function createHorse(THREE, paletteIndex) {
     pivot.add(hem);
     clothPanels.push({ pivot, base, phase });
   }
-  if (look.cape) {
+  if (!low && look.cape) {
     const len = (look.cape === 2 ? 1.15 : 0.85) * (look.coat || 1);
     addPanel(0.6, len, 0, 1.98, 0.2, -0.18, 0.4);
   }
-  if (look.coat) {
+  if (!low && look.coat) {
     const len = 0.92 * look.coat;
     addPanel(0.24, len, -0.22, 1.9, 0.14, 0.12, 1.1);
     addPanel(0.24, len, 0.22, 1.9, 0.14, 0.12, 2.3);
   }
-  if (look.sash) {
+  if (!low && look.sash) {
     place(body, box(THREE, 0.07, 0.56, 0.05, 0, 0, 0, 0, 0, 0.72), cloth, 0, 1.84, 0.14, { shadow: false, ink: false });
   }
-  if (look.bandolier) {
+  if (!low && look.bandolier) {
     place(body, box(THREE, 0.06, 0.62, 0.05, 0, 0, 0, 0, 0, -0.78), leather, 0, 1.83, 0.12, { shadow: false, ink: false });
     place(body, box(THREE, 0.08, 0.08, 0.06, 0, 0, 0), gold, 0.13, 1.72, 0.15, { shadow: false, ink: false });
   }
-  place(body, cap(THREE, 0.09, 0.1, -0.24, 1.92, 0.02, 0, 0, 0.45), cloth, 0, 0, 0, { shadow: false, ink: false });
-  place(body, cap(THREE, 0.09, 0.1, 0.24, 1.92, 0.02, 0, 0, -0.45), cloth, 0, 0, 0, { shadow: false, ink: false });
+  if (!low) {
+    place(body, cap(THREE, 0.09, 0.1, -0.24, 1.92, 0.02, 0, 0, 0.45), cloth, 0, 0, 0, { shadow: false, ink: false });
+    place(body, cap(THREE, 0.09, 0.1, 0.24, 1.92, 0.02, 0, 0, -0.45), cloth, 0, 0, 0, { shadow: false, ink: false });
+  }
   place(body, box(THREE, 0.64, 0.05, 0.82, 0, 0, 0), cloth, 0, 1.52, 0.03, { shadow: false, ink: false });
-  place(body, box(THREE, 0.66, 0.02, 0.84, 0, 0, 0), gold, 0, 1.49, 0.03, { shadow: false, ink: false });
+  if (!low) place(body, box(THREE, 0.66, 0.02, 0.84, 0, 0, 0), gold, 0, 1.49, 0.03, { shadow: false, ink: false });
 
   group.userData.paletteIndex = paletteIndex;
   const goldRing = makeGoldRing(THREE);
   group.add(goldRing);
   /* v7.1.0: soft gold aura for the player's Golden Spin only. */
-  const goldGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  let goldGlow = null;
+  if (!low) goldGlow = new THREE.Sprite(new THREE.SpriteMaterial({
     map: goldGlowTexture(THREE),
     transparent: true,
     opacity: 0,
@@ -531,15 +568,17 @@ export function createHorse(THREE, paletteIndex) {
     fog: false,
     toneMapped: false,
   }));
-  goldGlow.scale.set(4.2, 3, 1);
-  goldGlow.position.set(0, 1.3, 0);
-  goldGlow.visible = false;
-  group.add(goldGlow);
+  if (goldGlow) {
+    goldGlow.scale.set(4.2, 3, 1);
+    goldGlow.position.set(0, 1.3, 0);
+    goldGlow.visible = false;
+    group.add(goldGlow);
+  }
   /* v7.1.2: a few small expanding rings on Golden Spin activation. */
   const goldPulses = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < (low ? 0 : 3); i++) {
     const mesh = new THREE.Mesh(
-      new THREE.RingGeometry(0.95, 1.08, 32),
+      goldGeos(THREE).pulse,
       new THREE.MeshBasicMaterial({
         color: 0xffd86a, transparent: true, opacity: 0,
         depthWrite: false, fog: false, side: THREE.DoubleSide,
@@ -615,8 +654,11 @@ export function createHorse(THREE, paletteIndex) {
       if (pulseAt >= 0.5) {
         pulseAt = 0;
         const slot = goldPulses.find((pulse) => pulse.age >= 0.62) || goldPulses[0];
-        slot.age = 0;
-        slot.mesh.visible = true;
+        /* Rivals use the lighter rig with no pulses; never assume a slot. */
+        if (slot) {
+          slot.age = 0;
+          slot.mesh.visible = true;
+        }
       }
     } else {
       pulseAt = 0;
@@ -634,8 +676,8 @@ export function createHorse(THREE, paletteIndex) {
       pulse.mesh.rotation.z = k * 1.4;
     }
     const showGlow = ringOn && !!group.userData.isPlayer;
-    goldGlow.visible = showGlow;
-    if (showGlow) {
+    if (goldGlow) goldGlow.visible = showGlow;
+    if (goldGlow && showGlow) {
       goldGlow.material.opacity = 0.5 * k;
       const pulse = 1 + Math.sin(phase * 3.2) * 0.09 * k;
       goldGlow.scale.set(4.2 * pulse, 3 * pulse, 1);

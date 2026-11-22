@@ -16,13 +16,13 @@ function puffTexture(THREE) {
 
 export function createDust(THREE, scene) {
   const count = 520;
-  const geometry = new THREE.PlaneGeometry(0.7, 0.7);
+  const geometry = new THREE.PlaneGeometry(0.85, 0.85);
   const material = new THREE.MeshBasicMaterial({
     map: puffTexture(THREE),
     color: 0xffffff,
     transparent: true,
     depthWrite: false,
-    opacity: 0.6,
+    opacity: 0.34,
   });
   const mesh = new THREE.InstancedMesh(geometry, material, count);
   mesh.frustumCulled = false;
@@ -30,9 +30,9 @@ export function createDust(THREE, scene) {
   mesh.renderOrder = 2;
   scene.add(mesh);
 
-  const hoofColor = new THREE.Color(0xb18458);
-  const goldColor = new THREE.Color(0xf0c25a);
-  const creamColor = new THREE.Color(0xf8edd0);
+  const hoofColor = new THREE.Color(0xe8d3ae);
+  const goldColor = new THREE.Color(0xffd979);
+  const creamColor = new THREE.Color(0xfff2d0);
   const parts = [];
   for (let i = 0; i < count; i++) {
     parts.push({
@@ -74,7 +74,7 @@ export function createDust(THREE, scene) {
     particle.vy = vy;
     particle.vz = vz;
     particle.gold = gold ? (cursor % 2 === 0 ? 1 : 2) : 0;
-    particle.base = gold ? 0.48 : 0.32;
+    particle.base = gold ? 0.55 : 0.42;
     particle.hidden = false;
   }
 

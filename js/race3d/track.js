@@ -1,6 +1,6 @@
-import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=18";
-import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=18";
-import { toonMat } from "./shade.js?v=18";
+import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=26";
+import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=26";
+import { toonMat } from "./shade.js?v=26";
 
 function hash01(n) {
   const x = Math.sin(n * 127.1) * 43758.5453;
@@ -75,12 +75,13 @@ function roadMaps(THREE) {
       h += Math.exp(-(((u - 0.5) * 6.5) ** 2)) * 0.18;
       if (hash01(i * 3.7) > 0.94) h += 0.28;
       height[i] = h;
-      /* v7.0.5: pure sand — no dark gravel base, only soft ruts. */
-      const dust = 0.9 + h * 0.3;
-      const pebble = hash01(i * 1.9) > 0.985 ? 0.94 : 1;
-      image.data[i * 4] = Math.min(255, 216 * dust * pebble);
-      image.data[i * 4 + 1] = Math.min(255, 182 * dust * pebble);
-      image.data[i * 4 + 2] = Math.min(255, 130 * dust * pebble);
+      /* v7.7.0: compacted dirt reads darker than the loose sand shoulder,
+         so the racing line and its edges stay legible inside the chase camera. */
+      const dust = 0.94 + h * 0.3;
+      const pebble = hash01(i * 1.9) > 0.985 ? 1.08 : (hash01(i * 7.3) > 0.992 ? 0.6 : 1);
+      image.data[i * 4] = Math.min(255, 178 * dust * pebble);
+      image.data[i * 4 + 1] = Math.min(255, 141 * dust * pebble);
+      image.data[i * 4 + 2] = Math.min(255, 98 * dust * pebble);
       image.data[i * 4 + 3] = 255;
     }
   }
@@ -490,8 +491,8 @@ function addRoadProps(THREE, scene, props) {
 function addBoostPads(THREE, scene, boosts) {
   if (!boosts.length) return null;
   const geo = mergeGeos(THREE, [
-    new THREE.TorusGeometry(0.55, 0.07, 6, 18, Math.PI * 1.5).rotateX(Math.PI / 2),
-    new THREE.SphereGeometry(0.13, 8, 6).translate(0, 0.12, 0),
+    new THREE.TorusGeometry(0.95, 0.1, 6, 20, Math.PI * 1.5).rotateX(Math.PI / 2),
+    new THREE.SphereGeometry(0.19, 8, 6).translate(0, 0.16, 0),
   ]);
   const mat = new THREE.MeshBasicMaterial({
     color: 0xffd86a, transparent: true, opacity: 0.9,
@@ -512,7 +513,42 @@ function addBoostPads(THREE, scene, boosts) {
   });
   mesh.instanceMatrix.needsUpdate = true;
   scene.add(mesh);
-  return { boosts, mesh };
+
+  /* v7.7.0: a soft vertical beam makes the pickup readable at race speed. */
+  const canvas = document.createElement("canvas");
+  canvas.width = 32;
+  canvas.height = 128;
+  const draw = canvas.getContext("2d");
+  const grad = draw.createLinearGradient(0, 0, 0, 128);
+  grad.addColorStop(0, "rgba(255,220,120,0)");
+  grad.addColorStop(0.5, "rgba(255,226,140,0.75)");
+  grad.addColorStop(1, "rgba(255,214,96,0)");
+  draw.fillStyle = grad;
+  draw.fillRect(0, 0, 32, 128);
+  const beamTex = new THREE.CanvasTexture(canvas);
+  beamTex.colorSpace = THREE.SRGBColorSpace;
+  const beam = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(1.7, 7),
+    new THREE.MeshBasicMaterial({
+      map: beamTex, transparent: true, opacity: 0.75,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide, fog: false, toneMapped: false,
+    }),
+    boosts.length,
+  );
+  beam.frustumCulled = false;
+  beam.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  boosts.forEach((b, i) => {
+    const pose = poseOf(b.s, b.lat, 0);
+    dummy.position.set(pose.x, 3.5, pose.z);
+    dummy.rotation.set(0, pose.rotY, 0);
+    dummy.scale.setScalar(1);
+    dummy.updateMatrix();
+    beam.setMatrixAt(i, dummy.matrix);
+  });
+  beam.instanceMatrix.needsUpdate = true;
+  scene.add(beam);
+  return { boosts, mesh, beam };
 }
 
 function addWindFlags(THREE, scene, flags) {
@@ -564,6 +600,209 @@ function addFences(THREE, scene) {
   });
 }
 
+/* v7.7.0 authored track kit: visible edges, rhythm posts, gates, landmarks,
+   a distant ridge and cloud bands. Everything repeated is instanced or merged
+   so the whole kit costs ~18 draw calls, not hundreds. */
+
+function buildEdgeStrip(THREE, lat, width, y, material, samples) {
+  const positions = [];
+  const indices = [];
+  for (let i = 0; i < samples.length; i++) {
+    const left = poseOf(samples[i], lat - width * 0.5, 0);
+    const right = poseOf(samples[i], lat + width * 0.5, 0);
+    positions.push(left.x, y, left.z, right.x, y, right.z);
+  }
+  for (let i = 0; i < samples.length - 1; i++) pushRibbonIndices(indices, i);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = false;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function addTrackEdges(THREE, scene, samples) {
+  const dark = new THREE.MeshStandardMaterial({ color: 0x6b4a30, roughness: 1, metalness: 0 });
+  const ropeMat = new THREE.MeshStandardMaterial({ color: 0xbba077, roughness: 1, metalness: 0 });
+  scene.add(buildEdgeStrip(THREE, -ROAD_HALF, 0.55, 0.075, dark, samples));
+  scene.add(buildEdgeStrip(THREE, ROAD_HALF, 0.55, 0.075, dark, samples));
+  scene.add(buildEdgeStrip(THREE, -(ROAD_HALF + 2.4), 0.1, 1.18, ropeMat, samples));
+  scene.add(buildEdgeStrip(THREE, ROAD_HALF + 2.4, 0.1, 1.18, ropeMat, samples));
+
+  const postGeo = mergeGeos(THREE, [
+    new THREE.CylinderGeometry(0.13, 0.16, 1.5, 6).translate(0, 0.75, 0),
+    new THREE.CylinderGeometry(0.19, 0.19, 0.1, 6).translate(0, 1.48, 0),
+    new THREE.BoxGeometry(0.16, 0.12, 0.16).translate(0, 1.04, 0),
+  ]);
+  const count = Math.ceil(TOTAL_LENGTH / 16) * 2;
+  const posts = new THREE.InstancedMesh(postGeo, toonMat(THREE, 0x6f4f33), count);
+  const dummy = new THREE.Object3D();
+  let n = 0;
+  for (let s = 8; s < TOTAL_LENGTH && n < count; s += 16) {
+    for (const side of [-1, 1]) {
+      const pose = poseOf(s, side * (ROAD_HALF + 2.4), 0);
+      dummy.position.set(pose.x, 0, pose.z);
+      dummy.rotation.set(0, pose.rotY, side * -0.06);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      posts.setMatrixAt(n++, dummy.matrix);
+    }
+  }
+  posts.count = n;
+  posts.instanceMatrix.needsUpdate = true;
+  scene.add(posts);
+}
+
+function addGates(THREE, scene) {
+  const stages = stageTable();
+  const gates = [
+    { s: 4, label: "START" },
+    { s: stages[1].start, label: "STAGE 2" },
+    { s: stages[2].start, label: "STAGE 3" },
+    { s: TOTAL_LENGTH - 12, label: "FINISH" },
+  ];
+  const wood = toonMat(THREE, 0x4a3324);
+  for (const gate of gates) {
+    const pose = poseOf(gate.s, 0, 0);
+    const group = new THREE.Group();
+    group.position.set(pose.x, 0, pose.z);
+    group.rotation.y = pose.rotY;
+    const span = ROAD_HALF + 4;
+    const frame = mergeGeos(THREE, [
+      new THREE.BoxGeometry(0.5, 5.2, 0.5).translate(-span, 2.6, 0),
+      new THREE.BoxGeometry(0.5, 5.2, 0.5).translate(span, 2.6, 0),
+      new THREE.BoxGeometry(span * 2 + 0.6, 0.5, 0.5).translate(0, 5.0, 0),
+    ]);
+    group.add(new THREE.Mesh(frame, wood));
+    const cloth = new THREE.Mesh(
+      new THREE.PlaneGeometry(span * 1.25, 1.2),
+      new THREE.MeshBasicMaterial({ map: labelTexture(THREE, gate.label), side: THREE.FrontSide }),
+    );
+    cloth.position.set(0, 4.05, 0.32);
+    group.add(cloth);
+    scene.add(group);
+  }
+}
+
+function addLandmarks(THREE, scene) {
+  const windmill = mergeGeos(THREE, [
+    new THREE.CylinderGeometry(0.5, 1.3, 7, 7).translate(0, 3.5, 0),
+    new THREE.BoxGeometry(8.5, 0.24, 0.24).translate(0, 7.3, 0),
+    new THREE.BoxGeometry(0.24, 8.5, 0.24).translate(0, 7.3, 0),
+    new THREE.BoxGeometry(6, 0.2, 0.2).rotateZ(0.78).translate(0, 7.3, 0),
+    new THREE.BoxGeometry(6, 0.2, 0.2).rotateZ(-0.78).translate(0, 7.3, 0),
+  ]);
+  const arch = mergeGeos(THREE, [
+    new THREE.BoxGeometry(2.4, 9, 3).translate(-4.5, 4.5, 0),
+    new THREE.BoxGeometry(2.4, 9, 3).translate(4.5, 4.5, 0),
+    new THREE.BoxGeometry(12, 2.3, 3.4).translate(0, 9.6, 0),
+  ]);
+  const town = mergeGeos(THREE, [
+    new THREE.BoxGeometry(5, 4.4, 4).translate(-4, 2.2, 0),
+    new THREE.BoxGeometry(3.6, 3.2, 3.4).translate(1.6, 1.6, 1.2),
+    new THREE.BoxGeometry(3, 5.2, 3).translate(5.6, 2.6, -1),
+    new THREE.BoxGeometry(8, 0.35, 0.35).rotateZ(0.12).translate(-3.8, 4.5, 2.1),
+  ]);
+  const sets = [
+    { geo: windmill, color: 0x6b5b47, spots: [[260, -78], [640, 84]] },
+    { geo: arch, color: 0x9a6f4b, spots: [[1040, 62], [1410, -70]] },
+    { geo: town, color: 0x5e5042, spots: [[1950, -66], [2280, 72], [2660, -80]] },
+  ];
+  const dummy = new THREE.Object3D();
+  for (const set of sets) {
+    const mesh = new THREE.InstancedMesh(set.geo, toonMat(THREE, set.color), set.spots.length);
+    set.spots.forEach(([s, lat], i) => {
+      const pose = poseOf(s, lat, 0);
+      dummy.position.set(pose.x, 0, pose.z);
+      dummy.rotation.set(0, pose.rotY + (i % 2 ? 0.5 : -0.4), 0);
+      dummy.scale.setScalar(1.15 + (i % 3) * 0.22);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    scene.add(mesh);
+  }
+}
+
+function addRidge(THREE, scene) {
+  const positions = [];
+  const segments = 64;
+  const base = 560;
+  for (let i = 0; i < segments; i++) {
+    const a0 = (i / segments) * Math.PI * 2;
+    const a1 = ((i + 1) / segments) * Math.PI * 2;
+    const h0 = 14 + (hash01(i * 3.1) * 46);
+    const h1 = 14 + (hash01((i + 1) * 3.1) * 46);
+    const x0 = Math.cos(a0) * base;
+    const z0 = Math.sin(a0) * base;
+    const x1 = Math.cos(a1) * base;
+    const z1 = Math.sin(a1) * base;
+    positions.push(x0, -6, z0, x0, h0, z0, x1, -6, z1);
+    positions.push(x0, h0, z0, x1, h1, z1, x1, -6, z1);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.computeVertexNormals();
+  const material = new THREE.MeshBasicMaterial({
+    color: 0xb59a78, side: THREE.DoubleSide, fog: false, depthWrite: false,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -0.5;
+  scene.add(mesh);
+  return mesh;
+}
+
+function addClouds(THREE, scene) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 64;
+  const draw = canvas.getContext("2d");
+  /* Elliptical falloff in normalised UV: the old radial gradient left the
+     top and bottom canvas edges opaque, which showed as a hard rectangle. */
+  const img = draw.createImageData(256, 64);
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 256; x++) {
+      const dx = (x - 128) / 128;
+      const dy = (y - 32) / 32;
+      const r = Math.sqrt(dx * dx + dy * dy);
+      const a = Math.max(0, 1 - r) ** 1.6;
+      const i = (y * 256 + x) * 4;
+      img.data[i] = 255;
+      img.data[i + 1] = 250;
+      img.data[i + 2] = 236;
+      img.data[i + 3] = Math.round(215 * a);
+    }
+  }
+  draw.putImageData(img, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const mesh = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({
+      map: texture, transparent: true, opacity: 0.26, depthWrite: false,
+      fog: false, toneMapped: false, side: THREE.DoubleSide,
+    }),
+    6,
+  );
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.13 + 0.4;
+    dummy.position.set(Math.cos(a) * 430, 95 + (i % 3) * 28, Math.sin(a) * 430);
+    dummy.lookAt(0, dummy.position.y, 0);
+    dummy.scale.set(120 + (i % 3) * 40, 22 + (i % 2) * 10, 1);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -0.4;
+  scene.add(mesh);
+  return mesh;
+}
+
 export function buildWorld(THREE, scene) {
   scene.add(stageTintedGround(THREE));
 
@@ -597,7 +836,7 @@ export function buildWorld(THREE, scene) {
   });
   scene.add(buildRibbon(THREE, SHOULDER_HALF, 0.02, shoulder, samples, tintShoulder));
   scene.add(buildRibbon(THREE, ROAD_HALF, 0.035, roadMat, samples));
-  scene.add(buildRibbon(THREE, ROAD_HALF * 0.29, 0.05, center, samples));
+  scene.add(buildRibbon(THREE, ROAD_HALF * 0.42, 0.05, center, samples));
 
   const specs = scenerySpecs();
   addMounds(THREE, scene, specs.mounds);
@@ -606,6 +845,11 @@ export function buildWorld(THREE, scene) {
   const propKit = addRoadProps(THREE, scene, specs.roadProps || []);
   const windFlags = addWindFlags(THREE, scene, specs.flags || []);
   const boostKit = addBoostPads(THREE, scene, specs.boosts || []);
+  addTrackEdges(THREE, scene, samples);
+  addGates(THREE, scene);
+  addLandmarks(THREE, scene);
+  const ridge = addRidge(THREE, scene);
+  const clouds = addClouds(THREE, scene);
 
   const sun = new THREE.Mesh(
     new THREE.SphereGeometry(18, 20, 14),
@@ -620,5 +864,5 @@ export function buildWorld(THREE, scene) {
     }
   }
 
-  return { sun, repaintBanners, propKit, windFlags, boostKit };
+  return { sun, repaintBanners, propKit, windFlags, boostKit, ridge, clouds };
 }

@@ -1,9 +1,9 @@
 // Race course constants. Distances are in meters along the road parameter.
 
-export const ROAD_HALF = 48;
-export const SHOULDER_HALF = 62;
-export const PLAY_HALF = 46;
-export const POST_LAT = 60;
+export const ROAD_HALF = 22;
+export const SHOULDER_HALF = 30;
+export const PLAY_HALF = 20;
+export const POST_LAT = 26;
 
 export const STAGES = [
   { name: "第一段・沙海晨光", length: 824 },
@@ -50,17 +50,17 @@ export function scenerySpecs() {
     let w = 16;
     let d = 12;
     if (stage === 0) {
-      lat = 64 + (i % 5) * 6;
-      h = 4.2 + (i % 3) * 1.6;
+      lat = 48 + (i % 5) * 7;
+      h = 6.5 + (i % 3) * 2.2;
       w = 16 + (i % 4) * 3;
       d = 12;
     } else if (stage === 1) {
-      lat = 36 + (i % 4) * 2.2;
+      lat = 34 + (i % 4) * 2.2;
       h = 16 + (i % 5) * 3.6;
       w = 12 + (i % 3) * 3;
       d = 10 + (i % 3) * 2;
     } else {
-      lat = 44 + (i % 5) * 4;
+      lat = 38 + (i % 5) * 4;
       h = 11 + (i % 4) * 3.2;
       w = 22 + (i % 4) * 5;
       d = 13;
@@ -83,8 +83,8 @@ export function scenerySpecs() {
     const s = 16 + (i * (TOTAL_LENGTH - 24)) / 18;
     const stage = stageAt(s);
     const side = i % 2 === 0 ? 1 : -1;
-    const lat = stage === 0 ? 150 + (i % 4) * 14 : stage === 1 ? 112 + (i % 3) * 10 : 98 + (i % 4) * 12;
-    const h = stage === 0 ? 7 + (i % 3) * 3 : stage === 1 ? 28 + (i % 4) * 6 : 22 + (i % 4) * 6;
+    const lat = stage === 0 ? 130 + (i % 4) * 14 : stage === 1 ? 100 + (i % 3) * 10 : 90 + (i % 4) * 12;
+    const h = stage === 0 ? 11 + (i % 3) * 4 : stage === 1 ? 34 + (i % 4) * 7 : 28 + (i % 4) * 7;
     const w = stage === 2 ? 42 + (i % 3) * 12 : 28 + (i % 3) * 6;
     mesas.push({
       s,
@@ -103,7 +103,7 @@ export function scenerySpecs() {
     const side = i % 2 === 0 ? -1 : 1;
     cacti.push({
       s: 36 + (i * (TOTAL_LENGTH - 50)) / 18,
-      lat: side * (58 + (i % 5) * 4.5),
+      lat: side * (32 + (i % 5) * 4),
       scale: 0.9 + (i % 3) * 0.34,
     });
   }
@@ -114,7 +114,7 @@ export function scenerySpecs() {
     const side = i % 2 === 0 ? 1 : -1;
     mounds.push({
       s,
-      lat: side * (64 + (i % 4) * 7),
+      lat: side * (34 + (i % 4) * 6),
       r: 3.6 + (i % 3) * 1.7,
       hue: stageAt(s),
     });
@@ -126,11 +126,11 @@ export function scenerySpecs() {
     const copies = stage === 0 ? 2 : 1;
     for (let k = 0; k < copies; k++) {
       const side = (Math.floor(s / 8) + k) % 2 === 0 ? -1 : 1;
-      const spread = stage === 0 ? 34 : 26;
+      const spread = stage === 0 ? 22 : 18;
       const n = hash01(s * 0.17 + k * 19.2);
       tufts.push({
         s: s + hash01(s + k * 3) * 5,
-        lat: side * (56 + n * spread),
+        lat: side * (30 + n * spread),
         scale: 0.65 + hash01(s * 1.3 + k) * 0.95,
         dry: hash01(s * 2.2 + k) > (stage === 0 ? 0.62 : 0.4),
       });
@@ -146,7 +146,7 @@ export function scenerySpecs() {
     const side = hash01(s * 0.2) > 0.5 ? 1 : -1;
     rocks.push({
       s,
-      lat: side * (18.8 + hash01(s * 0.77) * (stage === 1 ? 12 : 18)),
+      lat: side * (13.5 + hash01(s * 0.77) * (stage === 1 ? 7 : 10)),
       scale: 0.32 + hash01(s * 1.13) * (stage === 1 ? 0.95 : 0.5),
       hue: stage,
     });
@@ -159,7 +159,7 @@ export function scenerySpecs() {
     const side = hash01(s * 0.13) > 0.5 ? 1 : -1;
     trees.push({
       s,
-      lat: side * (26 + hash01(s * 0.91) * 26),
+      lat: side * (30 + hash01(s * 0.91) * 26),
       scale: (stage === 2 ? 1.4 : 0.85) + hash01(s * 1.4) * 0.5,
       dusk: stage === 2,
       yaw: hash01(s * 2.6) * Math.PI,
@@ -171,7 +171,7 @@ export function scenerySpecs() {
   /* v7.5.0: collectible gold horseshoes -> short speed boost. */
   const boosts = [];
   for (let s = 90; s < TOTAL_LENGTH - 40; s += 200 + hash01(s * 0.61) * 40) {
-    boosts.push({ s, lat: (hash01(s * 1.7) - 0.5) * 30, hit: false, index: 0 });
+    boosts.push({ s, lat: (hash01(s * 1.7) - 0.5) * 16, hit: false, index: 0 });
   }
 
   /* v7.2.0: wind flags along both shoulders, so the wind is visible in-world. */
@@ -182,11 +182,11 @@ export function scenerySpecs() {
 
   const roadProps = [];
   const propKinds = ["saguaro", "crate", "tumble", "driftwood"];
-  const safeLat = [0, 9.6, 17.6, 25.6, 33.6, 41.4];
+  const safeLat = [0, 4, 8, 12, 16, 19];
   let propIndex = 0;
   for (let s = 52; s < TOTAL_LENGTH - 22; s += 36 + hash01(s * 1.31) * 9) {
     const corridor = safeLat[Math.floor(hash01(s * 0.73) * safeLat.length)];
-    const jitter = (hash01(s * 1.17) - 0.5) * (corridor === 0 ? 6 : 2.4);
+    const jitter = (hash01(s * 1.17) - 0.5) * (corridor === 0 ? 4 : 1.6);
     const side = hash01(s * 2.31) > 0.5 ? 1 : -1;
     const kind = propKinds[propIndex % propKinds.length];
     roadProps.push({

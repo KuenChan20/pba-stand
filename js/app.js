@@ -3026,7 +3026,8 @@ function finishRun(byTime){
   pushRace3D();
   const rank = recomputeRank();
   const reached = RUN_STATE.dist >= RUN_STATE.goal;
-  const perfect = RUN_STATE.wrong === 0;
+  /* v7.7.0: never award PERFECT for a run with no answered questions. */
+  const perfect = RUN_STATE.wrong === 0 && RUN_STATE.answeredCount > 0;
   save.runRaces++;
   if (rank === 1) save.runWins++;
   if (save.runBestRank === null || rank < save.runBestRank) save.runBestRank = rank;
@@ -3036,7 +3037,11 @@ function finishRun(byTime){
   if (!save.routeRanks) save.routeRanks = {};
   save.routeRanks[RUN_STATE.routeIdx] = rank;
   save.runState = null;
-  const xpGain = [120,90,70,50,35,20][rank - 1] + RUN_STATE.maxCombo * 5 + Math.round(RUN_STATE.dist);
+  /* v7.7.0: solo has 10 rivals (11 seats); the old 6-entry table went
+     undefined for rank 7-11, which produced '+NaN EXP' in the result panel. */
+  const XP_BY_RANK = [120, 90, 70, 55, 45, 38, 32, 27, 22, 17, 12];
+  const xpGain = (XP_BY_RANK[Math.max(1, Math.min(XP_BY_RANK.length, rank)) - 1] || 12)
+    + RUN_STATE.maxCombo * 5 + Math.round(RUN_STATE.dist);
   const ups = gainXP(xpGain);
   if (ups.length) playSound('levelup');
   checkRunMilestones(rank, reached, perfect);
@@ -3054,7 +3059,7 @@ function finishRun(byTime){
   $('#rr-stamp').className = 'rr-stamp r' + rank;
   $('#rr-dots').innerHTML = RUN_STATE.results.map(r => '<div class="dot ' + (r ? 'done' : 'wrong') + '"></div>').join('');
   $('#rr-stats').innerHTML = [
-    [RUN_STATE.correct + ' / ' + RUN_STATE.answeredCount, '答對 ACCURACY'],
+    [RUN_STATE.answeredCount ? (RUN_STATE.correct + ' / ' + RUN_STATE.answeredCount) : '未作答', '答對 ACCURACY'],
     [RUN_STATE.maxCombo, '最佳連打 MAX COMBO'],
     [Math.round(RUN_STATE.dist) + ' / ' + RUN_STATE.goal + ' KM', '最終距離 DISTANCE'],
     [RUN_STATE.goldenUses, '黃金回旋 GOLDEN'],

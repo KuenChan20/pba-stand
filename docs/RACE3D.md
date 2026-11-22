@@ -6,7 +6,7 @@
 ## 1. 這是什麼
 
 單人 Steel Ball Run 由 2D 車道改為 Three.js r170 第三人稱 3D 賽道。
-**聯機模式仍然是 2D**（`js/pbr-online.js` 未改），不要順手把 3D 套入聯機。
+聯機自 v7.3.0 起亦共用同一個 3D 場景（`PBROnline` adapter）；server 規則仍權威。2D lane 只作 fallback。
 
 ## 2. 檔案地圖
 
@@ -42,6 +42,27 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - `PBR3D.start()` 回 `false` → `kickRace3D()` 立即切 2D
 - module 5 秒內未載入 → `kickRace3D()` timeout 切 2D
 - WebGL context lost → `pbr-3d.js` 顯示 fail 面板，賽事仍可繼續
+
+## 3.5 v7.7.0 賽道與效能更新
+
+- 跑道收窄：`ROAD_HALF 22`／`SHOULDER_HALF 30`／`PLAY_HALF 20`／`POST_LAT 26`；
+  `pbr-3d.js LANES ±16`（10 條）、`GRIP_HALF 12`／`SAND_HALF 19`。
+  所有 obstacle／boost／風旗／地標 lateral 已按比例重新分佈，**改數字要一齊改**。
+- 新增場景 kit（`track.js`）：`addTrackEdges`（路緣＋16m 木樁＋繩）、
+  `addGates`（START／兩段／FINISH）、`addLandmarks`（風車／岩拱／廢鎮）、
+  `addRidge`／`addClouds`（遠山＋雲）。`buildWorld()` 回傳 `ridge`/`clouds`，
+  `pbr-3d.updateAtmosphere()` 按 stage 著色。
+- 金馬蹄加垂直光柱（`boostKit.beam`），pbr-3d 更新與拾取時一齊隱藏。
+- 相機：back 6.6／height 2.8／lookAhead 8.0／FOV 54 + 9×speedNorm。
+- 對手：3D 最多 6 匹（`host.maxOpponents`），HUD 名次仍是 10+1；
+  `createHorse(THREE, i, i !== 0)` — 對手用 low-detail rig；
+  `setInk(index === 0)` 只玩家有墨線。
+- 幾何快取：`horse.js` 的 box/cyl/cap/sph 以參數 memoize；金環／pulse 共用 geometry。
+- 陰影：只有馬身／腿／騎手／帽／披風 cast shadow。
+- 實測活躍畫面（1072×922、DPR2、desktop）：calls 125 avg／153 max、
+  tris 225k、geometries 65、textures 19、60fps。iPad 實際幀率仍由用家確認。
+- `finishRun()` XP table 必須有 11 項（solo 10 對手）；`PERFECT` 要有作答；
+  `rr-stamp` r1–r11 都要有樣式。
 
 ## 4. 玩法常數（`js/app.js`）
 

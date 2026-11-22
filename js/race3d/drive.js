@@ -7,8 +7,8 @@
 //   right hold → yaw < 0 → lateralFromYaw > 0 → track-right (+X on a straight).
 //   The chase camera sits behind that heading, so +X is screen-right.
 
-import { PLAY_HALF, TOTAL_LENGTH } from "./course.js?v=18";
-import { lateralFromYaw, yawFromLateral } from "./frame.js?v=18";
+import { PLAY_HALF, TOTAL_LENGTH } from "./course.js?v=26";
+import { lateralFromYaw, yawFromLateral } from "./frame.js?v=26";
 
 export const TRACK_METERS = TOTAL_LENGTH;
 
