@@ -1106,6 +1106,24 @@ body.race3d-on .race-stage3d::after{content:'';position:absolute;inset:0;z-index
 .race-stand-btn:disabled{opacity:.45}
 .race-burst-icon{width:84px;height:47px;object-fit:cover;border-radius:6px;border:1px solid rgba(255,215,0,.65);box-shadow:0 0 10px rgba(255,215,0,.35);flex:0 0 auto}
 .race-burst-label{white-space:nowrap}
+/* v7.8.0: both skill cards are larger and pinned bottom-right. */
+.race-skill-stack{pointer-events:auto;display:flex;align-items:flex-end;gap:.55rem;flex:0 0 auto}
+.race-skill-stack .race-burst-btn{min-width:11rem;min-height:108px;padding:.45rem .5rem;gap:.28rem}
+.race-skill-stack .race-burst-icon{width:112px;height:63px;border-radius:8px}
+.race-skill-stack .race-burst-label{font-size:.86rem;font-weight:700;letter-spacing:.04em}
+.race-skill-note{position:absolute;right:.8rem;bottom:calc(8.6rem + env(safe-area-inset-bottom,0px));z-index:7;max-width:15rem;text-align:right;margin:0;pointer-events:none;color:#e3c6ff;font-size:.64rem}
+.race-help-btn{pointer-events:auto;flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1px solid rgba(201,168,76,.55);background:rgba(10,10,15,.6);color:var(--gold-light);font-family:'Cinzel',serif;font-weight:900;font-size:.85rem;cursor:pointer;line-height:1}
+.race-help-btn:hover{background:rgba(255,215,0,.18);color:#ffd700}
+.race-brief{max-width:34rem}
+.race-brief .tut-list li{margin-bottom:.7rem;line-height:1.55}
+.race-brief .tut-list b{color:var(--gold-light)}
+@media (max-width:700px){
+  .race-skill-stack{flex-direction:column;align-items:flex-end;gap:.4rem}
+  .race-skill-stack .race-burst-btn{min-width:9.2rem;min-height:76px;padding:.3rem .5rem;flex-direction:row;gap:.4rem}
+  .race-skill-stack .race-burst-icon{width:68px;height:38px}
+  .race-skill-stack .race-burst-label{font-size:.72rem}
+  .race-skill-note{bottom:calc(12.4rem + env(safe-area-inset-bottom,0px))}
+}
 .race-burst-btn.active{background:rgba(255,215,0,.2);border-color:#ffd700;color:#ffd700;box-shadow:0 0 16px rgba(255,215,0,.35)}
 .race-burst-btn:disabled{opacity:.45;cursor:default}
 .race-count3d{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(6,6,10,.35),rgba(6,6,10,.62))}

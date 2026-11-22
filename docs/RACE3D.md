@@ -64,6 +64,17 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - `finishRun()` XP table 必須有 11 項（solo 10 對手）；`PERFECT` 要有作答；
   `rr-stamp` r1–r11 都要有樣式。
 
+## 3.6 v7.8.0 技能與充能
+
+- 黃金回旋／替身攻擊開場各 **1 次**，上限 3 次；**只有答啱題先 +1**，
+  移除所有計時回充（`rechargeGolden`/`rechargeStand` 已刪）。
+- 兩個按button放大並固定右下角 `.race-skill-stack`；聯機按鈕唔再喺題目卡入面。
+- 開跑前 `#modal-race-brief` 說明技能用途；右上 `?` 可重開。
+- 聯機充能由 server 決定：`state_json.you.stand_left` 係權威數值，
+  `submit_answer_guarded()` 答啱時同時回充 golden/stand；需執行
+  `sql/pbr_skills_recharge.sql`。**答錯唔回充** — 若 gold 用盡，
+  單人模式下題目只由黃金回旋觸發，該場剩餘時間不能再答題（刻意設計）。
+
 ## 4. 玩法常數（`js/app.js`）
 
 | 常數 | 值 | 意義 |

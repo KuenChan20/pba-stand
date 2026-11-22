@@ -131,7 +131,7 @@ const defaultSave = () => ({
   v:1, level:1, xp:0,
   defeated:{},            // sid -> {rank, wrong, maxCombo, score, total}
   battles:0, wins:0, totalCorrect:0, totalWrong:0, bestCombo:0,
-  achv:[], tutorialSeen:false,
+  achv:[], tutorialSeen:false, raceBriefSeen:false,
   runRaces:0, runWins:0, runBestRank:null, runBestCombo:0,
   runTotalCorrect:0, runTotalQuestions:0, runState:null, routeRanks:{},
 });
@@ -1486,10 +1486,42 @@ function openTutorial(next, force){
   if (skip) skip.onclick = () => close(false);
   modal.onclick = (e) => { if (e.target === modal) close(false); };
 }
+/* v7.8.0: one-page skill briefing shown before a Ball Run race. */
+function maybeRaceBrief(next){
+  if (save.raceBriefSeen){ if (next) next(); return; }
+  openRaceBrief(next);
+}
+function openRaceBrief(next, force){
+  const modal = $('#modal-race-brief');
+  if (!modal) { if (next) next(); return; }
+  modal.style.display = 'flex';
+  document.body.classList.add('modal-open');
+  setScreensInert(true);
+  const close = (markSeen) => {
+    const chk = $('#race-brief-no-show');
+    if (markSeen && (!chk || chk.checked)){ save.raceBriefSeen = true; persist(); }
+    modal.style.display = 'none';
+    document.body.classList.remove('modal-open');
+    setScreensInert(false);
+    if (next) next();
+  };
+  const ok = $('#btn-race-brief-ok');
+  if (ok) ok.onclick = () => close(true);
+  modal.onclick = (e) => { if (e.target === modal) close(false); };
+  if (ok) ok.focus();
+}
+window.PBARunBrief = { show: openRaceBrief, maybe: maybeRaceBrief };
+
 function setScreensInert(on){
   const screens = $$('.screen');
   screens.forEach(s => { if (on) s.setAttribute('inert',''); else s.removeAttribute('inert'); });
 }
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#btn-race-help') || e.target.closest('#pbr-help')){
+    e.preventDefault();
+    openRaceBrief(null, true);
+  }
+});
 document.addEventListener('click', (e) => {
   if (e.target.closest('#btn-battle-help')){
     e.preventDefault();
@@ -2242,9 +2274,8 @@ const RUN_GOLDEN_BURST_DURATION = 3.6; /* 黃金回旋爆發秒數 */
 const RUN_GOLDEN_COOLDOWN = 3;       /* 答對後由答題嗰刻計 3 秒可再用 */
 const RUN_GOLDEN_WRONG_COOLDOWN = 5; /* 答錯後 5 秒(v7.1.2) */
 const RUN_GOLDEN_RETRY_MS = 500;     /* 答錯後短暫防連按(ms) */
-const RUN_STAND_START = 2;           /* v7.6.0 替身攻擊：開場次數 */
+const RUN_STAND_START = 1;           /* v7.8.0 開場 1 次；只靠答啱題回充 */
 const RUN_STAND_MAX = 3;
-const RUN_STAND_RECHARGE_MS = 25000; /* 用完每 25 秒回 1 次 */
 const RUN_STAND_COOLDOWN_MS = 6000;
 const RUN_STAND_SLOW_MS = 2500;
 const RUN_STAND_SLOW_MULT = 0.55;
@@ -2266,7 +2297,6 @@ const RUN_AI_CRUISE_STEP = 0.008;    /* 每名 AI 再加 0.8% */
 /* v7.0.1:題目只由玩家按黃金回旋觸發,冇自動題目閘。 */
 const RUN_GOLDEN_START = 1;          /* 開場可用次數 */
 const RUN_GOLDEN_MAX = 3;            /* 最多儲存次數 */
-const RUN_GOLDEN_RECHARGE_MS = 10000;/* 0 次之後每 10 秒回 1 次 */
 const RUN_COUNTDOWN_MS = 3200;       /* 3・2・1・GO */
 
 /* 路線 = ZONES 全部 9 個領域(1–5 + E1–E4),對手 = 該領域科學家(scientists.zone) */
@@ -2558,8 +2588,6 @@ function renderGoldenBtn(){
   const ready = now >= RUN_STATE.goAt;
   const bursting = now < RUN_STATE.burstUntil;
   const cdLeft = goldenCdSeconds(now);
-  const rechargeLeft = RUN_STATE.goldenLeft > 0 ? 0
-    : Math.max(0, Math.ceil(((RUN_STATE.goldenRechargeAt || now) - now) / 1000));
   const usable = ready && !RUN_STATE.over && !RUN_STATE.questionOpen && !RUN_STATE.busy &&
     !bursting && now >= RUN_STATE.goldenReadyAt && now >= RUN_STATE.retryUntil &&
     RUN_STATE.goldenLeft > 0;
@@ -2567,7 +2595,7 @@ function renderGoldenBtn(){
   if (left) left.textContent = RUN_STATE.goldenLeft;
   const label = bursting ? '爆發中'
     : (cdLeft > 0 ? 'CD ' + Math.ceil(cdLeft)
-    : (RUN_STATE.goldenLeft > 0 ? '黃金回旋 ×' + RUN_STATE.goldenLeft : '回充 ' + rechargeLeft + 's'));
+    : (RUN_STATE.goldenLeft > 0 ? '黃金回旋 ×' + RUN_STATE.goldenLeft : '答對回充'));
   if (burst){
     burst.disabled = !usable;
     burst.classList.toggle('active', RUN_STATE.goldenActive);
@@ -2588,7 +2616,6 @@ function useGoldenSpin(){
       now < RUN_STATE.burstUntil || now < RUN_STATE.goldenReadyAt || now < RUN_STATE.retryUntil) return;
   if (RUN_STATE.goldenLeft <= 0) return;
   RUN_STATE.goldenLeft--;
-  if (RUN_STATE.goldenLeft <= 0) RUN_STATE.goldenRechargeAt = now + RUN_GOLDEN_RECHARGE_MS;
   RUN_STATE.goldenActive = true;
   RUN_STATE.questionOpen = true;
   RUN_STATE.qStart = now;
@@ -2689,6 +2716,9 @@ function runAnswer(i){
       RUN_STATE.goldenUses++;
       RUN_STATE.goldenLeft = Math.min(RUN_GOLDEN_MAX, RUN_STATE.goldenLeft + 1);
       RUN_STATE.goldenRechargeAt = 0;
+      /* v7.8.0: Stand Attack also recharges only on a correct answer. */
+      RUN_STATE.standLeft = Math.min(RUN_STAND_MAX, RUN_STATE.standLeft + 1);
+      RUN_STATE.standRechargeAt = 0;
       if (RUN_STATE.goldenUses === 1) unlockAchv('run_spin');
       v.textContent = 'GOLDEN SPIN — 黃金回旋!! +4 KM 速度爆發!' + (quick ? ' ⚡快答 +0.5' : '');
       playSfx('golden_spin', .45, 1 + (Math.random() - 0.5) * 0.06);
@@ -2726,29 +2756,11 @@ function runAnswer(i){
   if (consoleEl) consoleEl.classList.remove('open');
   renderRunCombo();
   renderGoldenBtn();
+  renderStandBtn(); /* v7.8.0: show the answer-recharged Stand charge immediately */
   updateRaceCorner();
   recomputeRank();
   renderRaceGap();
   setTimeout(() => raceAdvance(), Math.max(correct ? 1100 : 1200, Math.min(sfxMs(lastSfxKey), 2000)));
-}
-
-/* v7.0.1:冇自動題目閘。黃金回旋用完後每 10 秒回 1 次。 */
-function rechargeGolden(now){
-  if (RUN_STATE.goldenLeft > 0){ RUN_STATE.goldenRechargeAt = 0; return; }
-  if (!RUN_STATE.goldenRechargeAt){ RUN_STATE.goldenRechargeAt = now + RUN_GOLDEN_RECHARGE_MS; return; }
-  if (now >= RUN_STATE.goldenRechargeAt){
-    RUN_STATE.goldenLeft = 1;
-    RUN_STATE.goldenRechargeAt = 0;
-  }
-}
-
-function rechargeStand(now){
-  if (RUN_STATE.standLeft >= RUN_STAND_MAX){ RUN_STATE.standRechargeAt = 0; return; }
-  if (!RUN_STATE.standRechargeAt){ RUN_STATE.standRechargeAt = now + RUN_STAND_RECHARGE_MS; return; }
-  if (now >= RUN_STATE.standRechargeAt){
-    RUN_STATE.standLeft++;
-    RUN_STATE.standRechargeAt = RUN_STATE.standLeft < RUN_STAND_MAX ? now + RUN_STAND_RECHARGE_MS : 0;
-  }
 }
 
 function renderStandBtn(){
@@ -2757,7 +2769,8 @@ function renderStandBtn(){
   const now = Date.now();
   const cd = Math.max(0, RUN_STATE.standReadyAt - now);
   const label = $('#race-stand-left');
-  if (label) label.textContent = cd > 0 ? ('CD ' + Math.ceil(cd / 1000) + 's') : ('替身攻擊 ×' + RUN_STATE.standLeft);
+  if (label) label.textContent = cd > 0 ? ('CD ' + Math.ceil(cd / 1000) + 's')
+    : (RUN_STATE.standLeft > 0 ? ('替身攻擊 ×' + RUN_STATE.standLeft) : '答對回充');
   btn.disabled = RUN_STATE.over || now < RUN_STATE.goAt || cd > 0 || RUN_STATE.standLeft <= 0 ||
     RUN_STATE.questionOpen || RUN_STATE.busy || now < RUN_STATE.burstUntil ||
     !RUN_STATE.racers.some(r => r.dist > RUN_STATE.dist && r.dist <= RUN_STATE.dist + RUN_STAND_RANGE);
@@ -2772,7 +2785,7 @@ function useStandAttack(){
   const target = targets[Math.floor(Math.random() * targets.length)];
   RUN_STATE.standLeft--;
   RUN_STATE.standReadyAt = now + RUN_STAND_COOLDOWN_MS;
-  if (RUN_STATE.standLeft <= 0) RUN_STATE.standRechargeAt = now + RUN_STAND_RECHARGE_MS;
+  RUN_STATE.standRechargeAt = 0;
   target.slowUntil = now + RUN_STAND_SLOW_MS;
   if (race3dMode && window.PBR3D && PBR3D.standBurst) PBR3D.standBurst(RUN_STATE.racers.indexOf(target));
   runFloat3D('替身攻擊!', true);
@@ -2898,8 +2911,6 @@ function raceTick(){
       }
     }
   }
-  rechargeGolden(now);
-  rechargeStand(now);
   renderStandBtn();
   /* 倒數計時 */
   RUN_STATE.timeLeft = Math.max(0, RUN_RACE_TIME - t);
@@ -3740,6 +3751,9 @@ function bindGlobal(){
       if ($('#modal-confirm').style.display !== 'none'){ hideConfirm(false); return; }
       if ($('#modal-skill').style.display !== 'none'){ closeSkillSelect(); return; }
       if ($('#modal-card').style.display !== 'none'){ closeCardModal(); return; }
+      if ($('#modal-race-brief') && $('#modal-race-brief').style.display !== 'none'){
+        const m=$('#modal-race-brief'); m.style.display='none'; document.body.classList.remove('modal-open'); setScreensInert(false); return;
+      }
       if ($('#modal-tutorial').style.display !== 'none'){ const m=$('#modal-tutorial'); m.style.display='none'; document.body.classList.remove('modal-open'); return; }
       if ($('#modal-route').style.display !== 'none'){ closeRouteSelect(); return; }
       if ($('#modal-domain').style.display !== 'none'){ closeDomainSelect(); return; }

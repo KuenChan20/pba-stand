@@ -741,7 +741,7 @@
     if (raceAudioKey === key) return;
     raceAudioKey = key;
     wrongCount = 0;
-    standLeft = 2; standReadyAt = 0; standRechargeAt = 0; standSlowUntil = 0;
+    standLeft = 1; standReadyAt = 0; standRechargeAt = 0; standSlowUntil = 0;
     paintedOrd = null;
     if (typeof playSfx === 'function') playSfx('ball_run_start', 0.42);
     if (typeof playBallRunBGM === 'function') playBallRunBGM();
@@ -785,7 +785,7 @@
     var stumble = parseTime(you.lock_until) > serverNow();
     $('pbr-qnum').textContent = Math.round(runnerKm(youRunner() || { scored_km: you.scored_km, status: you.status, distance_km: you.distance_km })) + ' / 60 KM';
     $('pbr-combo-num').textContent = String(you.combo || 0);
-    $('pbr-golden-left').textContent = String(you.golden_left == null ? 3 : you.golden_left);
+    $('pbr-golden-left').textContent = String(you.golden_left == null ? 1 : you.golden_left);
     $('pbr-golden').disabled = busy || locked || stumble || you.golden_armed || !(you.golden_left > 0);
     $('pbr-golden').classList.toggle('active', !!you.golden_armed);
     if (!holdQuestion) {
@@ -981,6 +981,7 @@
   }
 
   function openMode() {
+    if (window.PBARunBrief) window.PBARunBrief.maybe();
     if (inRoom()) { render(); return; }
     var token = ++restoreToken;
     stopLoops();
@@ -1304,15 +1305,15 @@
     var btn = $('pbr-stand');
     if (!btn) return;
     var now = Date.now();
-    if (standLeft < 3 && standRechargeAt && now >= standRechargeAt) {
-      standLeft = Math.min(3, standLeft + 1);
-      standRechargeAt = standLeft < 3 ? now + 25000 : 0;
-    }
+    /* v7.8.0: authoritative charge count from the server; no time recharge. */
+    var you = state && state.race && state.race.you;
+    if (you && typeof you.stand_left === 'number') standLeft = you.stand_left;
     var cd = Math.max(0, standReadyAt - now);
     var racing = state && state.room && state.race && state.room.status === 'racing';
     btn.disabled = !racing || standLeft <= 0 || cd > 0 || now < standSlowUntil;
     var label = $('pbr-stand-left');
-    if (label) label.textContent = cd > 0 ? (Math.ceil(cd / 1000) + 's') : ('×' + standLeft);
+    if (label) label.textContent = cd > 0 ? (Math.ceil(cd / 1000) + 's')
+      : (standLeft > 0 ? ('×' + standLeft) : '答對回充');
   }
 
   function standAttackOnline() {
@@ -1320,9 +1321,7 @@
     busy = true;
     rpc('pba_pbr_stand_attack', {}).then(function (next) {
       busy = false;
-      standLeft = Math.max(0, standLeft - 1);
       standReadyAt = Date.now() + 6000;
-      if (standLeft === 0) standRechargeAt = Date.now() + 25000;
       note('pbr-stand-note', '替身攻擊發動！');
       setTimeout(function () { note('pbr-stand-note', ''); }, 1800);
       if (next) remember(next);
