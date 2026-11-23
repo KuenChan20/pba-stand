@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=88">
+<link rel="stylesheet" href="css/style.css?v=89">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -141,7 +141,7 @@
           <div class="dash-title">競速戰績</div>
           <div class="dash-progress"><div class="dash-stat-row" id="dash-run-stats"></div></div>
           <div class="dash-next" id="dash-run-next"></div>
-          <button class="dash-cta" id="dash-run-cta">選擇賽道 →</button>
+          <button class="dash-cta" id="dash-run-cta">選擇課題 →</button>
         </div>
       </div>
     </div>
@@ -181,28 +181,16 @@
   </div>
 </section>
 
-<!-- ======================= BALL RUN (ROUTE LIST) ======================= -->
+<!-- ======================= BALL RUN (TOPIC PICKER) ======================= -->
 <section id="screen-routes" class="screen">
   <div class="wrap wide">
-    <h2 class="screen-title">BALL RUN<span class="screen-title-zh">賽道選擇</span></h2>
-    <p class="screen-sub">賽手會自動向前奔跑，以左右移動保持路線；按下黃金回旋答題，答對即發動短暫加速。先抵達終點者勝。</p>
-    <div class="route-grid" id="routes-grid"></div>
-    <div class="result-btns" style="margin-top:1rem">
-      <button class="big-cta small alt" id="btn-run-sci" type="button">自選科學家（跨課題） CUSTOM BANK</button>
-    </div>
-  </div>
-</section>
-
-<!-- v7.9.0: solo scientist picker (across topics) -->
-<section id="screen-run-sci" class="screen">
-  <div class="wrap wide">
-    <button class="back-btn" id="btn-run-sci-back" type="button">返回賽道 ROUTES</button>
-    <h2 class="screen-title">CUSTOM BANK<span class="screen-title-zh">自選科學家出題</span></h2>
-    <p class="screen-sub">按課題分組選擇科學家，最少兩位、最多十位。題目只會由所選科學家混合抽出；賽道主題跟隨第一位科學家。</p>
-    <div class="sci-groups" id="run-sci-grid"></div>
-    <p class="pbr-note" id="run-sci-note"></p>
+    <button class="back-btn" id="btn-routes-back" type="button">返回 HOME</button>
+    <h2 class="screen-title">BALL RUN<span class="screen-title-zh">自選課題</span></h2>
+    <p class="screen-sub">按領域分組選擇科學家課題，最少 2 個、最多 10 個。混合選擇時，賽道主題跟隨第一個課題所屬領域。</p>
+    <div class="sci-groups" id="run-topic-grid"></div>
+    <p class="pbr-note" id="run-topic-note" aria-live="polite"></p>
     <div class="result-btns">
-      <button class="big-cta" id="btn-run-sci-start" type="button" disabled>開始比賽 START RACE</button>
+      <button class="big-cta" id="btn-run-topics-start" type="button" disabled>開始比賽 START RACE</button>
     </div>
   </div>
 </section>
@@ -393,11 +381,11 @@
   <div class="wrap">
     <button class="back-btn" id="pbr-sci-back" type="button">返回 BACK</button>
     <h2 class="screen-title">MIXED BANK<span class="screen-title-zh">自選科學家出題</span></h2>
-    <p class="screen-sub">按課題分組選擇科學家，最少兩位、最多十位。題目會由所選科學家混合抽出。</p>
+    <p class="screen-sub">按領域分組選擇科學家，最少兩位、最多十位。題目會由所選科學家混合抽出。</p>
     <div class="sci-groups" id="pbr-sci-grid"></div>
     <p class="pbr-note" id="pbr-sci-note"></p>
     <div class="result-btns">
-      <button class="big-cta small alt" id="pbr-sci-route" type="button">用課題開房 HOST</button>
+      <button class="big-cta small alt" id="pbr-sci-route" type="button">用領域開房 HOST</button>
       <button class="big-cta" id="pbr-sci-create" type="button">開設混合房 ROOM</button>
     </div>
   </div>
@@ -733,18 +721,6 @@
   </div>
 </div>
 
-<!-- ======================= BALL RUN ROUTE SELECT MODAL ======================= -->
-<div id="modal-route" class="modal-overlay" style="display:none" role="dialog" aria-modal="true">
-  <div class="modal-content route-modal">
-    <button class="modal-close" id="btn-route-close" aria-label="關閉">
-      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-    <h3 class="skill-modal-title">選擇一條物理競速路線<span>CHOOSE YOUR ROUTE</span></h3>
-    <p class="skill-modal-sub">先抵達終點者勝。<br>賽手會自動向前奔跑，以 左／右 控制橫向位置；按下 黃金回旋 會開啟題目，答對即發動短暫速度爆發。<br>每場開始時，黃金回旋與替身攻擊各有 1 次；兩者均須答對題目才會生效。</p>
-    <div class="route-grid" id="route-grid"></div>
-  </div>
-</div>
-
 <!-- ======================= ADVENTURE DOMAIN SELECT MODAL ======================= -->
 <div id="modal-domain" class="modal-overlay" style="display:none" role="dialog" aria-modal="true">
   <div class="modal-content domain-modal">
@@ -821,9 +797,9 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=17"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=92"></script>
+<script src="js/app.js?v=93"></script>
 <script src="js/pbr-logic.js?v=5"></script>
-<script src="js/pbr-online.js?v=15"></script>
+<script src="js/pbr-online.js?v=16"></script>
 <script type="importmap">
 {
   "imports": {

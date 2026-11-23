@@ -1133,7 +1133,7 @@ function spawnFloatingEqs(){
 }
 
 /* ============================== ROUTER ============================== */
-const SCREENS = ['title','home','adv','routes','run-sci','zone','battle','race','pbr','pbr-race','dex','notes','records'];
+const SCREENS = ['title','home','adv','routes','zone','battle','race','pbr','pbr-sci','pbr-race','dex','notes','records'];
 let currentScreen = 'title';
 let lbRefreshTimer = null;
 function showScreen(name){
@@ -1176,7 +1176,7 @@ function showScreen(name){
 }
 /* bottom tab sync */
 function syncBottomTab(screen){
-  const map = { home:'home', adv:'adventure', routes:'run', zone:'adventure', battle:'adventure', race:'run', pbr:'run', 'pbr-race':'run', dex:'dex', records:'records', notes:'home' };
+  const map = { home:'home', adv:'adventure', routes:'run', zone:'adventure', battle:'adventure', race:'run', pbr:'run', 'pbr-sci':'run', 'pbr-race':'run', dex:'dex', records:'records', notes:'home' };
   const tab = map[screen] || '';
   $$('#bottom-tab .tab-btn').forEach(b=>{
     const on = b.dataset.tab === tab;
@@ -1238,7 +1238,7 @@ function renderHome(){
   if (_mr) _mr.textContent = achvShown.length + ' / ' + ACHV.length + ' ACHIEVEMENTS';
   const runDesc = $('#menu-run-desc');
   if (runDesc){
-    runDesc.textContent = (!m.runRaces) ? '挑選第一條賽道 — 尚未完成任何競速' : 'RACES: '+m.runRaces+' · BEST: '+(m.runBestRank ? '#'+m.runBestRank : '—')+' · WINs: '+m.runWins;
+    runDesc.textContent = (!m.runRaces) ? '選擇第一組課題 — 尚未完成任何競速' : 'RACES: '+m.runRaces+' · BEST: '+(m.runBestRank ? '#'+m.runBestRank : '—')+' · WINs: '+m.runWins;
     runDesc.style.color = '';
   }
   // dashboard摘要（新）
@@ -1261,7 +1261,7 @@ function renderHome(){
     runStats.innerHTML = '<span><b>'+(m.runRaces||0)+'</b> 出賽</span><span><b>'+(m.runBestRank ? '#'+m.runBestRank : '—')+'</b> 最佳</span><span><b>'+(m.runWins||0)+'</b> 奪冠</span>';
   }
   const runNext = $('#dash-run-next');
-  if (runNext) runNext.textContent = (!m.runRaces) ? '挑選第一條賽道，開始首場競速' : '上次最佳 #' + (m.runBestRank||'—') + ' · 再跑一次挑戰紀錄';
+  if (runNext) runNext.textContent = (!m.runRaces) ? '選擇課題，開始首場競速' : '上次最佳 #' + (m.runBestRank||'—') + ' · 再跑一次挑戰紀錄';
   const dexNum = $('#dash-dex-num');
   if (dexNum) dexNum.textContent = _dc + ' / ' + scientists.length;
   const recNum = $('#dash-records-num');
@@ -2313,10 +2313,20 @@ function buildRoutePool(route){
   let pool = [];
   const seen = {};
   const sids = route.sids || [];
+  const topicSet = (route.topics && route.topics.length)
+    ? route.topics.reduce((m, t) => { m[t] = true; return m; }, {})
+    : null;
   for (const sid of sids){
     const s = scientists.find(x => x.id === sid);
     const cloud = QUESTION_BANK[sid] || [];
-    const src = cloud.length ? cloud : (s ? (s.questions || []) : []);
+    let src = cloud.length ? cloud : (s ? (s.questions || []) : []);
+    if (topicSet){
+      const tagged = src.filter(x => x && x.topic);
+      if (tagged.length){
+        const filtered = src.filter(x => x && topicSet[String(x.topic)]);
+        if (filtered.length) src = filtered;
+      }
+    }
     for (const x of src){
       const qs = (typeof x.q === 'string') ? x.q : ((x.q && (x.q.en || x.q)) || '');
       const opts = Array.isArray(x.options)
@@ -2502,7 +2512,16 @@ function renderRace(){
   const z = RUN_STATE.route || { en: 'ROUTE', zh: '' };
   const stageEl = $('#race-stage');
   if (stageEl){
-    if (z.custom && z.sids && z.sids.length){
+    if (z.custom && z.topics && z.topics.length){
+      const map = runTopicMap();
+      const names = z.topics.map(tid => {
+        const item = map[tid];
+        return item ? (item.topic.zh || item.topic.en || tid) : tid;
+      });
+      const shown = names.slice(0, 3).join('、') + (names.length > 3 ? ' 等 ' + names.length + ' 個課題' : '');
+      stageEl.innerHTML = 'MIXED · ' + z.topics.length + ' 個課題 · ' + RUN_STATE.goal + ' KM' +
+        '<span class="stage-zh">' + esc(shown) + ' · 遠路才是最近的秘徑</span>';
+    } else if (z.custom && z.sids && z.sids.length){
       const names = z.sids.map(id => {
         const sc = scientists.find(x => x.id === id);
         return sc ? (sc.chineseName || sc.englishName || id) : id;
@@ -3187,129 +3206,133 @@ function openBallRun(){
 }
 
 function openRouteSelect(){
-  renderRouteGrid();
   showScreen('routes');
   playSound('open');
 }
-function closeRouteSelect(){
-  const m = document.getElementById('modal-route');
-  if (m) m.style.display = 'none';
-  document.body.classList.remove('modal-open');
-  if (currentScreen === 'routes') showScreen('home');
-}
-function renderRoutesScreen(){ renderRouteGrid(); }
-function renderRouteGrid(){
-  const html = RUN_ROUTES.map((r, i) => {
-    const ranks = save.routeRanks || {};
-    const last = ranks[i] || null;
-    const sub = last
-      ? '<div class="rc-rank">上次名次 <b>#' + last + '</b></div>'
-      : '<div class="rc-rank" style="opacity:.6">尚未挑戰</div>';
-    return '<div class="route-card" role="button" tabindex="0" data-route="' + i + '" style="--zc:' + (r.color || '#999') + '" aria-label="' + esc(r.en)+' '+esc(r.zh) + '">' +
-      '<div class="zn-img"><img ' + cardImgAttrs(r.bg, i < 3) + ' alt="' + esc(r.en) + '"><div class="zn-shade"></div></div>' +
-      '<div class="zn-body">' +
-        '<div class="zn-name">'+esc(r.en)+'</div><div class="zn-en">'+esc(r.zh)+'</div>' +
-        sub +
-      '</div></div>';
-  }).join('');
-  const rg = $('#routes-grid'), mg = $('#route-grid');
-  if (rg) rg.innerHTML = html;
-  if (mg) mg.innerHTML = html;
-  const bindRoute = (sel) => {
-    $$(sel).forEach(card => {
-      card.addEventListener('click', () => {
-        playSound('open');
-        // close modal if open, but stay on routes screen then go to race
-        const m = document.getElementById('modal-route');
-        if (m) m.style.display = 'none';
-        document.body.classList.remove('modal-open');
-        initRace(+card.dataset.route);
-      });
-      card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); card.click(); } });
-    });
-  };
-  bindRoute('#screen-routes .route-card');
-  bindRoute('#modal-route .route-card');
-}
+function renderRoutesScreen(){ renderRunTopicPick(); }
 
-/* v7.9.0: solo scientist picker — topic-grouped, 2-10 scientists. */
-let pickedRunSids = [];
-function runSciCount(sid){
-  const sc = scientists.find(x => x.id === sid);
-  const cloud = QUESTION_BANK[sid];
-  return (cloud && cloud.length) ? cloud.length : (sc && sc.questions ? sc.questions.length : 0);
-}
-function renderRunSciPick(){
-  const grid = $('#run-sci-grid');
-  if (!grid) return;
-  const groups = {}, order = [];
-  scientists.forEach(sc => {
-    if (!groups[sc.zone]){ groups[sc.zone] = []; order.push(sc.zone); }
-    groups[sc.zone].push(sc);
+/* v7.10.0: solo topic picker — one card per scientist topic, grouped by domain. */
+let pickedRunTopics = [];
+let RUN_TOPIC_MAP = null;
+
+function runTopicItems(){
+  const out = [];
+  ZONES.forEach(z => {
+    scientistsInZone(z.id).forEach(sc => {
+      topicsOf(sc).forEach(t => {
+        out.push({ tid: t.id, topic: t, sc, zone: z });
+      });
+    });
   });
-  const zoneName = zid => { const z = ZONES.find(x => x.id === zid); return z ? (z.zh || z.en || zid) : zid; };
-  grid.innerHTML = order.map(zid =>
-    '<div class="sci-group"><h3>' + esc(zoneName(zid)) + '</h3><div class="sci-grid">' +
-    groups[zid].map(sc => {
-      const picked = pickedRunSids.indexOf(sc.id) >= 0;
-      return '<div class="sci-card' + (picked ? ' picked' : '') + '" role="button" tabindex="0" data-sid="' + esc(sc.id) + '">' +
-        '<div class="sci-name">' + esc(sc.chineseName || sc.englishName || sc.id) + '</div>' +
-        '<div class="sci-en">' + esc(sc.englishName || sc.id) + '</div>' +
-        '<div class="sci-count">' + runSciCount(sc.id) + ' 題</div></div>';
-    }).join('') + '</div></div>'
-  ).join('');
-  updateRunSciNote();
+  return out;
 }
-function updateRunSciNote(){
-  const note = $('#run-sci-note');
-  if (note) note.textContent = pickedRunSids.length
-    ? '已選 ' + pickedRunSids.length + ' 位科學家（最少 2、最多 10）'
-    : '請選擇至少兩位科學家，可跨課題混合。';
-  const btn = $('#btn-run-sci-start');
-  if (btn) btn.disabled = pickedRunSids.length < 2;
+function runTopicMap(){
+  if (RUN_TOPIC_MAP) return RUN_TOPIC_MAP;
+  RUN_TOPIC_MAP = {};
+  runTopicItems().forEach(x => { RUN_TOPIC_MAP[x.tid] = x; });
+  return RUN_TOPIC_MAP;
 }
-function toggleRunSci(sid){
-  const i = pickedRunSids.indexOf(sid);
-  if (i >= 0) pickedRunSids.splice(i, 1);
-  else if (pickedRunSids.length < 10) pickedRunSids.push(sid);
-  renderRunSciPick();
+function runTopicCount(item){
+  const cloud = QUESTION_BANK[item.sc.id] || [];
+  const raw = cloud.length ? cloud : (item.sc.questions || []);
+  const tagged = raw.filter(q => q && q.topic);
+  if (!tagged.length) return raw.length;
+  return tagged.filter(q => String(q.topic) === item.tid).length;
 }
-function startRunCustom(){
-  if (pickedRunSids.length < 2) return;
-  const first = scientists.find(x => x.id === pickedRunSids[0]);
-  if (!first) return;
-  const z = ZONES.find(x => x.id === first.zone);
+function renderRunTopicPick(){
+  const grid = $('#run-topic-grid');
+  if (!grid) return;
+  const map = runTopicMap();
+  pickedRunTopics = pickedRunTopics.filter(tid => map[tid]);
+  const html = ZONES.map(z => {
+    const items = runTopicItems().filter(x => x.zone.id === z.id);
+    if (!items.length) return '';
+    const cards = items.map(item => {
+      const picked = pickedRunTopics.indexOf(item.tid) >= 0;
+      const count = runTopicCount(item);
+      const name = item.topic.zh || item.topic.en || item.tid;
+      const sci = item.sc.chineseName || item.sc.englishName || item.sc.id;
+      return '<div class="sci-card topic-card' + (picked ? ' picked' : '') + '" role="button" tabindex="0" data-topic="' + esc(item.tid) + '" data-sid="' + esc(item.sc.id) + '" aria-pressed="' + (picked ? 'true' : 'false') + '" aria-label="' + esc(item.tid + ' ' + name + ' ' + sci + ' ' + count + ' 題') + '">' +
+        '<div class="sci-name"><span class="topic-code">' + esc(item.tid) + '</span> ' + esc(name) + '</div>' +
+        '<div class="sci-en">' + esc(item.topic.en || '') + '</div>' +
+        '<div class="sci-sci">' + esc(sci) + '</div>' +
+        '<div class="sci-count">' + count + ' 題</div></div>';
+    }).join('');
+    return '<div class="sci-group run-topic-group" style="--zc:' + esc(z.color || '#999') + '">' +
+      '<h3><span class="sg-zh">' + esc(z.zh || z.en || z.id) + '</span><span class="sg-en">' + esc(z.en || '') + '</span></h3>' +
+      '<div class="sci-grid">' + cards + '</div></div>';
+  }).join('');
+  grid.innerHTML = html;
+  updateRunTopicNote();
+}
+function updateRunTopicNote(limitHit){
+  const note = $('#run-topic-note');
+  if (note){
+    note.textContent = limitHit
+      ? '最多可選 10 個課題。'
+      : (pickedRunTopics.length
+        ? '已選 ' + pickedRunTopics.length + ' / 10 個課題（最少 2 個）'
+        : '請選擇至少兩個課題，可跨領域混合。');
+  }
+  const btn = $('#btn-run-topics-start');
+  if (btn) btn.disabled = pickedRunTopics.length < 2;
+}
+function toggleRunTopic(tid, card){
+  const i = pickedRunTopics.indexOf(tid);
+  if (i >= 0) pickedRunTopics.splice(i, 1);
+  else if (pickedRunTopics.length >= 10){ updateRunTopicNote(true); return; }
+  else pickedRunTopics.push(tid);
+  if (card){
+    const on = pickedRunTopics.indexOf(tid) >= 0;
+    card.classList.toggle('picked', on);
+    card.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  updateRunTopicNote();
+}
+function startRunTopics(){
+  if (pickedRunTopics.length < 2) return;
+  const map = runTopicMap();
+  const picked = pickedRunTopics.map(tid => map[tid]).filter(Boolean);
+  if (picked.length < 2) return;
+  const first = picked[0];
+  const z = first.zone;
+  const sids = [];
+  picked.forEach(x => { if (sids.indexOf(x.sc.id) < 0) sids.push(x.sc.id); });
   const custom = {
-    zone: first.zone, en: 'MIXED', zh: pickedRunSids.length + ' 位科學家', custom: true,
-    descZh: '', color: z ? z.color : '#c9a84c', topic: z ? z.topic : '',
-    sids: pickedRunSids.slice(), bg: first.file || '',
+    zone: z.id, en: 'MIXED', zh: picked.length + ' 個課題', custom: true,
+    descZh: '', color: z.color || '#c9a84c', topic: z.topic || '',
+    sids, topics: picked.map(x => x.tid), bg: first.sc.file || '',
   };
   initRace(-1, custom);
 }
 
 function bindRaceButtons(){
-  const sciBtn = $('#btn-run-sci');
-  if (sciBtn) sciBtn.onclick = () => { renderRunSciPick(); showScreen('run-sci'); };
-  const sciBack = $('#btn-run-sci-back');
-  if (sciBack) sciBack.onclick = () => showScreen('routes');
-  const sciStart = $('#btn-run-sci-start');
-  if (sciStart) sciStart.onclick = startRunCustom;
-  const sciGrid = $('#run-sci-grid');
-  if (sciGrid) sciGrid.addEventListener('click', e => {
-    const node = e.target;
-    const card = node && node.closest ? node.closest('.sci-card') : null;
-    if (card && sciGrid.contains(card)) toggleRunSci(card.getAttribute('data-sid'));
-  });
+  const routesBack = $('#btn-routes-back');
+  if (routesBack) routesBack.onclick = () => { playSound('click'); showScreen('home'); };
+  const topicStart = $('#btn-run-topics-start');
+  if (topicStart) topicStart.onclick = startRunTopics;
+  const topicGrid = $('#run-topic-grid');
+  if (topicGrid){
+    topicGrid.addEventListener('click', e => {
+      const node = e.target;
+      const card = node && node.closest ? node.closest('.sci-card[data-topic]') : null;
+      if (card && topicGrid.contains(card)) toggleRunTopic(card.getAttribute('data-topic'), card);
+    });
+    topicGrid.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const node = e.target;
+      const card = node && node.closest ? node.closest('.sci-card[data-topic]') : null;
+      if (!card || !topicGrid.contains(card)) return;
+      e.preventDefault();
+      card.click();
+    });
+  }
   const b = $('#btn-golden-spin');
   if (b) b.onclick = () => { playSound('click'); useGoldenSpin(); };
   const burst = $('#race-btn-burst');
   if (burst) burst.onclick = () => { playSound('click'); useGoldenSpin(); };
   const stand = $('#race-btn-stand');
   if (stand) stand.onclick = () => { playSound('click'); useStandAttack(); };
-  const mr = document.getElementById('modal-route');
-  if (mr) mr.addEventListener('click', e => { if (e.target.id === 'modal-route') closeRouteSelect(); });
-  const brc = document.getElementById('btn-route-close');
-  if (brc) brc.onclick = () => { playSound('click'); closeRouteSelect(); };
   $('#btn-run-retreat').onclick = async () => {
     const ok = await showConfirm({ title: '放棄退出 DROP OUT', msg: '確定要放棄此賽事嗎?進度將不會保存。\nAre you sure you want to drop out? Progress will not be saved.', okText: '放棄 DROP OUT' });
     if (!ok) return;
@@ -3897,7 +3920,6 @@ function bindGlobal(){
         const m=$('#modal-race-brief'); m.style.display='none'; document.body.classList.remove('modal-open'); setScreensInert(false); return;
       }
       if ($('#modal-tutorial').style.display !== 'none'){ const m=$('#modal-tutorial'); m.style.display='none'; document.body.classList.remove('modal-open'); return; }
-      if ($('#modal-route').style.display !== 'none'){ closeRouteSelect(); return; }
       if ($('#modal-domain').style.display !== 'none'){ closeDomainSelect(); return; }
       if (currentScreen === 'battle'){ openTutorial(null,true); return; }
       if (currentScreen === 'race' || currentScreen === 'pbr-race') return;

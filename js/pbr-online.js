@@ -213,7 +213,7 @@
   }
   function show(name) {
     var target = name.indexOf('pbr-') === 0 ? name : ('pbr-' + name);
-    ['pbr-mode', 'pbr-join', 'pbr-routes', 'pbr-sci', 'pbr-lobby', 'pbr-results'].forEach(function (id) {
+    ['pbr-mode', 'pbr-join', 'pbr-routes', 'pbr-lobby', 'pbr-results'].forEach(function (id) {
       var el = $(id);
       if (el) el.hidden = id !== target;
     });
@@ -1099,10 +1099,10 @@
     online.addEventListener('click', function () { enterOnline(); });
     $('pbr-mode-back').addEventListener('click', function () { go('home'); });
     $('pbr-join-back').addEventListener('click', function () { show('mode'); });
-    $('pbr-go-create').addEventListener('click', function () { renderSciPick(); show('pbr-sci'); });
-    $('pbr-sci-back').addEventListener('click', function () { show('pbr-join'); });
+    $('pbr-go-create').addEventListener('click', function () { renderSciPick(); go('pbr-sci'); });
+    $('pbr-sci-back').addEventListener('click', function () { show('pbr-join'); go('pbr'); });
     $('pbr-sci-create').addEventListener('click', createMixedRoom);
-    $('pbr-sci-route').addEventListener('click', function () { renderRoutePick(); show('pbr-routes'); });
+    $('pbr-sci-route').addEventListener('click', function () { renderRoutePick(); show('pbr-routes'); go('pbr'); });
     $('pbr-stand').addEventListener('click', armStandOnline);
     $('pbr-routes-back').addEventListener('click', function () { show('pbr-join'); });
     var sciGrid = $('pbr-sci-grid');
@@ -1285,7 +1285,7 @@
   function updateSciNote() {
     note('pbr-sci-note', pickedSids.length
       ? '已選 ' + pickedSids.length + ' 位科學家（最少 2、最多 10）'
-      : '請選至少兩位科學家，可跨課題混合。');
+      : '請選擇至少兩位科學家，可跨領域混合。');
     var btn = $('pbr-sci-create');
     if (btn) btn.disabled = pickedSids.length < 2;
   }

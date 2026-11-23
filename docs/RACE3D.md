@@ -103,28 +103,45 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
   `updateRaceDist()` fallback 改用 `RUN_DIST_GOAL`。
 - `app.js?v=92`、`pbr-online.js?v=15`；無 SQL／玩法數值改動。
 
+## 3.9 v7.10.0 自選課題與 Online HOST
+
+- 單人 Ball Run 不再顯示 9 張領域路線卡；`#screen-routes` 改為按 9 個 `ZONES`
+  分組的 43 張課題卡，資料來自 `theme.js` 的 `topics`（每位科學家 1–3 個課題，
+  例如焦耳 `1B-1 內能`、`1B-2 物態變化`）。
+- 每張卡顯示課題編號／中英文名／科學家／題數；可跨領域選 2–10 個，
+  已選卡有 `.picked` 狀態，`#run-topic-note` 即時顯示數量。
+- `startRunTopics()` 建立 `route.topics`（所選課題）＋去重 `route.sids`；
+  `buildRoutePool()` 以 `q.topic` 過濾題目，無 topic 標記時 fallback 該科學家全池。
+- 賽道主題跟第一個課題所屬領域；賽事標題顯示
+  `MIXED · N 個課題 · 130 KM` 及頭 3 個課題名。
+- 移除 `#screen-run-sci`、`#modal-route`、舊 `renderRouteGrid()`／route card
+  選擇邏輯；HOME CTA 改「選擇課題」。
+- Online HOST 修正：`#screen-pbr-sci` 係獨立 `.screen`，已加入 `SCREENS` 及
+  bottom tab map；HOST → `go('pbr-sci')`、返回 → `show('pbr-join'); go('pbr')`、
+  用領域開房 → `show('pbr-routes'); go('pbr')`。
+- `style.css?v=89`、`app.js?v=93`、`pbr-online.js?v=16`；無 SQL／玩法數值改動。
+
 ## 4. 玩法常數（`js/app.js`）
 
 | 常數 | 值 | 意義 |
 |---|---|---|
-| `RUN_PLAYER_BASE_SPEED` | 0.42 | km/s，180 秒 75.6 KM（v7.1.0） |
-| `RUN_RACE_TIME` / `RUN_DIST_GOAL` | 180 / 130 | 3 分鐘、130 KM（9 條路線統一） |
-| `TOTAL_LENGTH` | 2860 | 824+954+1082；1 KM = 22 m，base 0.42 km/s = 9.24 m/s 畫面速度（v7.1.1） |
+| `RUN_PLAYER_BASE_SPEED` | 0.56 | km/s，180 秒 100.8 KM（v7.5.0） |
+| `RUN_RACE_TIME` / `RUN_DIST_GOAL` | 180 / 130 | 3 分鐘、130 KM |
+| `TOTAL_LENGTH` | 2860 | 824+954+1082；1 KM = 22 m，base 0.56 km/s = 12.32 m/s 畫面速度 |
 | `RUN_DIST_CORRECT` | 1 | 每題即時 KM |
 | `RUN_COMBO_KM` / `CAP` | 0.3 / 1.5 | 連打加成 |
-| `RUN_BURST_MULT` / `DURATION` | 2.0 / 2s | 普通答對爆發 |
-| `RUN_GOLDEN_BURST_MULT` / `DURATION` | 2.6 / 3.2s | 黃金回旋爆發 |
+| `RUN_BURST_MULT` / `DURATION` | 2.2 / 2.2s | 普通答對爆發 |
+| `RUN_GOLDEN_BURST_MULT` / `DURATION` | 3.0 / 3.6s | 黃金回旋爆發 |
 | `RUN_GOLDEN_START` / `MAX` | 1 / 3 | 開場次數／上限 |
-| `RUN_GOLDEN_RECHARGE_MS` | 10000 | 0 次後回充間隔 |
-| `RUN_GOLDEN_COOLDOWN` | 3s | 爆發後冷卻 |
+| `RUN_GOLDEN_COOLDOWN` / `WRONG` | 3s / 5s | 答對／答錯後冷卻 |
 | `RUN_COUNTDOWN_MS` | 3200 | 3・2・1・GO |
 | `RUN_STUMBLE_MS` / `MULT` | 900ms / 0 | 答錯原地停 |
-| `RUN_AI_*` | 見檔案 | 10 名 AI、巡航 1.20–1.27×、答題 6–9s、2.0s ×2.8、12% skip、末段 ×1.10（v7.1.0 模擬校準） |
+| `RUN_AI_*` | 見檔案 | 10 名 AI、巡航 1.14–1.21×、答題 6–9s、2.0s ×2.8、12% skip、末段 ×1.10 |
 
 題目流程（玩家觸發，冇自動閘）：
-`useGoldenSpin()` → `renderRunQuestion()` → `runAnswer()` → `raceAdvance()`。
-答對 +4 KM + 3.2s ×2.6，並 +1 次（上限 3）；答錯扣 1 次、距離不變；0 次後
-`rechargeGolden()` 每 10 秒回 1 次。
+`useGoldenSpin()`／`useStandAttack()` → `renderRunQuestion()` → `runAnswer()` → `raceAdvance()`。
+答對：+1 KM 即時＋連打加成＋2.2 秒 ×2.2（黃金 3.6 秒 ×3.0），兩種技能各 +1（上限 3）。
+答錯：不獲回充，但退回該次已消耗的次數，原地停 0.9 秒。
 
 **不要**加回固定秒數或 10 KM 自動出題；節奏必須由玩家控制。
 
