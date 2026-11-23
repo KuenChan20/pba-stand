@@ -121,6 +121,21 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
   用領域開房 → `show('pbr-routes'); go('pbr')`。
 - `style.css?v=89`、`app.js?v=93`、`pbr-online.js?v=16`；無 SQL／玩法數值改動。
 
+## 3.10 v7.11.0 聯機課題房與課題卡
+
+- 新增 SQL migration `sql/pbr_topic_rooms.sql`（需人手執行，內容見
+  `ARCHITECTURE.md` 附錄）：`rooms.topics text[]`、
+  `pba_pbr_create_topic_room(p_route,p_sids,p_topics)`、`state_json.room.topics`。
+- 聯機 HOST 只保留課題制：`#screen-pbr-sci` 改用 `PBARunBridge.getTopicGroups()`
+  與 `topicCardHTML()`，2–10 個課題；移除科學家 picker、9 路線 host 及
+  `#pbr-routes` panel。
+- `localBank()` 若有 `room.topics`，以 `{sids, topics}` 交 `collectRouteBank()`
+  過濾；舊 route room（無 topics）仍用原本 route/sids 邏輯。
+- 單人＋聯機共用課題卡：英文名主標題、中文名副標題、`SCIENTIST · English Name`
+  標記、移除題數；科學家 `thumbOf(file)` 作半透明背景圖，加深色漸變。
+- 英文領域名作分組主標題、中文作副標題。
+- `style.css?v=90`、`app.js?v=94`、`pbr-logic.js?v=6`、`pbr-online.js?v=17`。
+
 ## 4. 玩法常數（`js/app.js`）
 
 | 常數 | 值 | 意義 |

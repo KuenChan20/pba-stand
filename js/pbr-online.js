@@ -42,7 +42,7 @@
   var boostUntil = {};
   var lastScored = {};
   var goldenBoostUntil = 0;
-  var pickedSids = [];
+  var pickedTopics = [];
   var standSlowUntil = 0;
   var standPending = false;
   var plates = [];
@@ -195,8 +195,8 @@
     not_in_room: '你已離開房間。',
     not_racing: '現在未能作答。',
     backend: '聯機尚未就緒，可改用單人模式。',
-    bad_route: '此路線不能開賽。',
     bad_sids: '請選擇 2–10 位科學家，不可重複。',
+    bad_topics: '請選擇 2–10 個課題，不可重複。',
     stand_empty: '替身攻擊次數用完。',
     stand_cooldown: '替身攻擊冷卻中。',
     stand_slowed: '你被替身攻擊減速，暫時不能作答。',
@@ -213,7 +213,7 @@
   }
   function show(name) {
     var target = name.indexOf('pbr-') === 0 ? name : ('pbr-' + name);
-    ['pbr-mode', 'pbr-join', 'pbr-routes', 'pbr-lobby', 'pbr-results'].forEach(function (id) {
+    ['pbr-mode', 'pbr-join', 'pbr-lobby', 'pbr-results'].forEach(function (id) {
       var el = $(id);
       if (el) el.hidden = id !== target;
     });
@@ -277,8 +277,11 @@
   function localBank() {
     if (!state || !state.room) return [];
     if (!window.PBARunBridge) return [];
-    var sids = state.room.sids;
-    var route = sids && sids.length >= 2 ? { sids: sids } : routeOf(state.room.route_id);
+    var sids = state.room.sids || [];
+    var topics = state.room.topics || [];
+    var route;
+    if (topics.length) route = { sids: sids, topics: topics };
+    else route = sids.length >= 2 ? { sids: sids } : routeOf(state.room.route_id);
     if (!route) return [];
     return L.collectRouteBank(route, PBARunBridge.getScientists(), PBARunBridge.getBank());
   }
@@ -765,17 +768,30 @@
     var you = state.race.you || {};
     var rows = race.runners || [];
     var agree = L.questionsAgree(localBank(), race.questions || []);
-    var sids = state.room.sids;
+    var sids = state.room.sids || [];
+    var topics = state.room.topics || [];
+    var topicMap = window.PBARunBridge && PBARunBridge.getTopicMap ? PBARunBridge.getTopicMap() : {};
+    var topicNames = topics.map(function (tid) {
+      var item = topicMap[tid];
+      return item ? (item.topic.en || item.topic.zh || tid) : tid;
+    });
     var sci = sids && sids.length ? (window.PBARunBridge && PBARunBridge.getScientists ? PBARunBridge.getScientists() : []) : [];
     var names = sids && sids.length ? sids.map(function (id) {
       var found = null;
       for (var k = 0; k < sci.length; k++) if (sci[k].id === id) { found = sci[k]; break; }
       return found ? (found.chineseName || found.englishName || id) : id;
     }) : [];
-    var head = sids && sids.length
-      ? 'MIXED · ' + sids.length + ' 位科學家 · 60 KM'
-      : 'ROUTE ' + esc((route.en || route.zone || '').toUpperCase()) + ' · 60 KM';
-    var sub = sids && sids.length ? names.join('、') : route.zh || '';
+    var head, sub;
+    if (topics.length) {
+      head = 'MIXED · ' + topics.length + ' 個課題 · 60 KM';
+      sub = topicNames.slice(0, 3).join(' · ') + (topicNames.length > 3 ? ' + ' + (topicNames.length - 3) : '');
+    } else if (sids.length) {
+      head = 'MIXED · ' + sids.length + ' 位科學家 · 60 KM';
+      sub = names.join('、');
+    } else {
+      head = 'ROUTE ' + esc((route.en || route.zone || '').toUpperCase()) + ' · 60 KM';
+      sub = route.zh || '';
+    }
     $('pbr-stage').innerHTML = head + '<span class="stage-zh">' + esc(sub) + ' · 遠路才是最近的秘徑</span>';
     paintCombo(you);
     paintGap();
@@ -879,7 +895,10 @@
       go('pbr');
       show('pbr-lobby');
       var route = routeOf(state.room.route_id);
-      $('pbr-lobby-route').textContent = route ? (route.zh || route.en) : state.room.route_id;
+      var lobbyTopics = state.room.topics || [];
+      $('pbr-lobby-route').textContent = lobbyTopics.length
+        ? (lobbyTopics.length + ' 個課題')
+        : (route ? (route.zh || route.en) : state.room.route_id);
       $('pbr-room-code').textContent = state.room.code || '----';
       renderSeats();
       var me = null;
@@ -921,7 +940,6 @@
     }
     note('pbr-flag-note', msg);
     note('pbr-lobby-note', msg);
-    note('pbr-routes-note', msg);
     if ($('pbr-verdict')) $('pbr-verdict').textContent = msg;
   }
 
@@ -970,7 +988,6 @@
   function requireClient() {
     if (!window.SupabaseAuth || !SupabaseAuth.user || !sb()) {
       note('pbr-flag-note', ERR.backend);
-      note('pbr-routes-note', ERR.backend);
       return false;
     }
     return true;
@@ -1099,33 +1116,25 @@
     online.addEventListener('click', function () { enterOnline(); });
     $('pbr-mode-back').addEventListener('click', function () { go('home'); });
     $('pbr-join-back').addEventListener('click', function () { show('mode'); });
-    $('pbr-go-create').addEventListener('click', function () { renderSciPick(); go('pbr-sci'); });
+    $('pbr-go-create').addEventListener('click', function () { renderTopicPick(); go('pbr-sci'); });
     $('pbr-sci-back').addEventListener('click', function () { show('pbr-join'); go('pbr'); });
-    $('pbr-sci-create').addEventListener('click', createMixedRoom);
-    $('pbr-sci-route').addEventListener('click', function () { renderRoutePick(); show('pbr-routes'); go('pbr'); });
+    $('pbr-sci-create').addEventListener('click', createTopicRoom);
     $('pbr-stand').addEventListener('click', armStandOnline);
-    $('pbr-routes-back').addEventListener('click', function () { show('pbr-join'); });
     var sciGrid = $('pbr-sci-grid');
     if (sciGrid) {
       sciGrid.addEventListener('click', function (e) {
         var node = e.target;
         if (node && node.nodeType === 3) node = node.parentElement;
-        var card = node && node.closest ? node.closest('.sci-card') : null;
-        if (card && sciGrid.contains(card)) toggleSci(card.getAttribute('data-sid'));
+        var card = node && node.closest ? node.closest('.sci-card[data-topic]') : null;
+        if (card && sciGrid.contains(card)) toggleTopic(card.getAttribute('data-topic'), card);
       });
-    }
-    var routeGrid = $('pbr-route-grid');
-    if (routeGrid) {
-      routeGrid.addEventListener('click', function (e) {
-        var card = routeCardFromEvent(e);
-        if (card) selectOnlineRoute(card);
-      });
-      routeGrid.addEventListener('keydown', function (e) {
+      sciGrid.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter' && e.key !== ' ') return;
-        var card = routeCardFromEvent(e);
-        if (!card) return;
+        var node = e.target;
+        var card = node && node.closest ? node.closest('.sci-card[data-topic]') : null;
+        if (!card || !sciGrid.contains(card)) return;
         e.preventDefault();
-        selectOnlineRoute(card);
+        card.click();
       });
     }
     $('pbr-join-form').addEventListener('submit', function (e) {
@@ -1207,107 +1216,59 @@
     });
   }
 
-  function routeCardFromEvent(e) {
-    var node = e.target;
-    if (node && node.nodeType === 3) node = node.parentElement;
-    var card = node && node.closest ? node.closest('.route-card') : null;
-    var grid = $('pbr-route-grid');
-    if (!card || !grid || !grid.contains(card)) return null;
-    return card;
-  }
-
-  function selectOnlineRoute(card) {
-    var routes = window.PBARunBridge ? PBARunBridge.getRoutes() : [];
-    var route = routes[Number(card.getAttribute('data-i'))];
-    if (!route) {
-      note('pbr-routes-note', ERR.bad_route);
-      return;
-    }
-    if (!requireClient()) return;
-    if (busy) return;
-    note('pbr-routes-note', '');
-    busy = true;
-    rpc('pba_pbr_create_room', { p_route: route.zone }).then(function (next) {
-      busy = false;
-      after(next);
-      return uploadBank();
-    }).catch(fail);
-  }
-
-  function renderRoutePick() {
-    var routes = window.PBARunBridge ? PBARunBridge.getRoutes() : [];
-    var grid = $('pbr-route-grid');
-    note('pbr-routes-note', '');
-    /* Div, not <button>: iOS Safari does not deliver a tap that lands on a button's
-       block-level or position:absolute children (portrait, zn-shade, title). Solo cards
-       use the same inner markup on <div class="route-card" role="button">. */
-    grid.innerHTML = routes.map(function (r, i) {
-      var img = typeof cardImgAttrs === 'function'
-        ? '<div class="zn-img"><img ' + cardImgAttrs(r.bg, i < 3) + ' alt="' + esc(r.en || '') + '"><div class="zn-shade"></div></div>'
-        : '';
-      return '<div class="route-card" role="button" tabindex="0" data-i="' + i + '" style="--zc:' + esc(r.color || '#999') + '" aria-label="' + esc(r.en || '') + ' ' + esc(r.zh || '') + '">' +
-        img +
-        '<div class="zn-body"><div class="zn-name">' + esc(r.en || '') + '</div><div class="zn-en">' + esc(r.zh || '') + '</div></div></div>';
-    }).join('');
-  }
-  function renderSciPick() {
+  function renderTopicPick() {
     var grid = $('pbr-sci-grid');
-    if (!grid || !window.PBARunBridge) return;
-    var scientists = PBARunBridge.getScientists() || [];
-    var routes = PBARunBridge.getRoutes() || [];
-    var bank = PBARunBridge.getBank() || {};
-    var topicOf = function (zone) {
-      for (var i = 0; i < routes.length; i++) if (routes[i].zone === zone) return routes[i].zh || routes[i].en || zone;
-      return zone;
-    };
-    var groups = {};
-    var order = [];
-    scientists.forEach(function (sc) {
-      if (!groups[sc.zone]) { groups[sc.zone] = []; order.push(sc.zone); }
-      groups[sc.zone].push(sc);
-    });
-    var html = '';
-    order.forEach(function (zone) {
-      var cards = groups[zone].map(function (sc) {
-        var count = L.collectRouteBank({ sids: [sc.id] }, [sc], bank).length;
-        var picked = pickedSids.indexOf(sc.id) >= 0;
-        return '<div class="sci-card' + (picked ? ' picked' : '') + '" role="button" tabindex="0" data-sid="' + esc(sc.id) + '">' +
-          '<div class="sci-name">' + esc(sc.chineseName || sc.englishName || sc.id) + '</div>' +
-          '<div class="sci-en">' + esc(sc.englishName || sc.id) + '</div>' +
-          '<div class="sci-count">' + count + ' 題</div></div>';
+    if (!grid || !window.PBARunBridge || !PBARunBridge.getTopicGroups) return;
+    var groups = PBARunBridge.getTopicGroups();
+    var html = groups.map(function (g) {
+      var cards = g.items.map(function (item) {
+        return PBARunBridge.topicCardHTML(item, pickedTopics.indexOf(item.tid) >= 0);
       }).join('');
-      html += '<div class="sci-group"><h3>' + esc(topicOf(zone)) + '</h3><div class="sci-grid">' + cards + '</div></div>';
-    });
+      return '<div class="sci-group run-topic-group" style="--zc:' + esc(g.zone.color || '#999') + '">' +
+        '<h3><span class="sg-en">' + esc(g.zone.en || '') + '</span><span class="sg-zh">' + esc(g.zone.zh || '') + '</span></h3>' +
+        '<div class="sci-grid">' + cards + '</div></div>';
+    }).join('');
     grid.innerHTML = html;
-    updateSciNote();
+    updateTopicNote();
   }
 
-  function updateSciNote() {
-    note('pbr-sci-note', pickedSids.length
-      ? '已選 ' + pickedSids.length + ' 位科學家（最少 2、最多 10）'
-      : '請選擇至少兩位科學家，可跨領域混合。');
+  function updateTopicNote() {
+    note('pbr-sci-note', pickedTopics.length
+      ? '已選 ' + pickedTopics.length + ' / 10 個課題（最少 2 個）'
+      : '請選擇至少兩個課題，可跨領域混合。');
     var btn = $('pbr-sci-create');
-    if (btn) btn.disabled = pickedSids.length < 2;
+    if (btn) btn.disabled = pickedTopics.length < 2;
   }
 
-  function toggleSci(sid) {
-    var i = pickedSids.indexOf(sid);
-    if (i >= 0) pickedSids.splice(i, 1);
-    else if (pickedSids.length < 10) pickedSids.push(sid);
-    renderSciPick();
+  function toggleTopic(tid, card) {
+    var i = pickedTopics.indexOf(tid);
+    if (i >= 0) pickedTopics.splice(i, 1);
+    else if (pickedTopics.length >= 10) { note('pbr-sci-note', '最多可選 10 個課題。'); return; }
+    else pickedTopics.push(tid);
+    if (card) {
+      var on = pickedTopics.indexOf(tid) >= 0;
+      card.classList.toggle('picked', on);
+      card.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    updateTopicNote();
   }
 
-  function createMixedRoom() {
-    if (pickedSids.length < 2) { note('pbr-sci-note', ERR.bad_sids); return; }
+  function createTopicRoom() {
+    if (pickedTopics.length < 2) { note('pbr-sci-note', ERR.bad_topics); return; }
     if (!requireClient() || busy) return;
-    var scientists = PBARunBridge.getScientists() || [];
-    var first = null;
-    for (var i = 0; i < scientists.length; i++) if (scientists[i].id === pickedSids[0]) { first = scientists[i]; break; }
-    var zone = first ? first.zone : null;
-    if (!zone) { note('pbr-sci-note', ERR.bad_sids); return; }
+    var groups = window.PBARunBridge && PBARunBridge.getTopicGroups ? PBARunBridge.getTopicGroups() : [];
+    var byId = {};
+    groups.forEach(function (g) { g.items.forEach(function (item) { byId[item.tid] = item; }); });
+    var picked = [];
+    pickedTopics.forEach(function (tid) { if (byId[tid]) picked.push(byId[tid]); });
+    if (picked.length < 2) { note('pbr-sci-note', ERR.bad_topics); return; }
+    var sids = [];
+    picked.forEach(function (item) { if (sids.indexOf(item.sc.id) < 0) sids.push(item.sc.id); });
+    var topicIds = picked.map(function (item) { return item.tid; });
+    var zone = picked[0].zone.id;
     busy = true;
     note('pbr-sci-note', '正在開房…');
-    rpc('pba_pbr_create_room', { p_route: zone, p_sids: pickedSids }).then(function (next) {
+    rpc('pba_pbr_create_topic_room', { p_route: zone, p_sids: sids, p_topics: topicIds }).then(function (next) {
       busy = false;
       after(next);
       return uploadBank();

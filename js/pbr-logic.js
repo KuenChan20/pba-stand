@@ -42,6 +42,13 @@
     var pool = [];
     var seen = {};
     var sids = (route && route.sids) || [];
+    var topicSet = {};
+    var topicCount = 0;
+    var topics = (route && route.topics) || [];
+    var ti;
+    for (ti = 0; ti < topics.length; ti++) {
+      if (topics[ti]) { topicSet[String(topics[ti])] = 1; topicCount++; }
+    }
     var si, sid, s, cloud, src, qi, x, prompt, opts, qid, base, answer;
     for (si = 0; si < sids.length; si++) {
       sid = sids[si];
@@ -51,6 +58,19 @@
       }
       cloud = (questionBank && questionBank[sid]) || [];
       src = cloud.length ? cloud : (s && s.questions) || [];
+      if (topicCount) {
+        var tagged = [];
+        for (qi = 0; qi < src.length; qi++) {
+          if (src[qi] && src[qi].topic) tagged.push(src[qi]);
+        }
+        if (tagged.length) {
+          var filtered = [];
+          for (qi = 0; qi < src.length; qi++) {
+            if (src[qi] && topicSet[String(src[qi].topic)]) filtered.push(src[qi]);
+          }
+          if (filtered.length) src = filtered;
+        }
+      }
       for (qi = 0; qi < src.length; qi++) {
         x = src[qi] || {};
         prompt = String(textOf(x) || '').trim();

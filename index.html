@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=89">
+<link rel="stylesheet" href="css/style.css?v=90">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -341,13 +341,6 @@
     </form>
     <button class="big-cta small alt" id="pbr-go-create" type="button">開設房間 HOST</button>
   </div>
-  <div class="wrap" id="pbr-routes" hidden>
-    <button class="back-btn" id="pbr-routes-back" type="button">返回 BACK</button>
-    <h2 class="screen-title">ROUTE<span class="screen-title-zh">選擇路線</span></h2>
-    <p class="screen-sub">全員同一賽道。開賽後題序鎖定，各人自行作答</p>
-    <div class="route-grid" id="pbr-route-grid"></div>
-    <p class="pbr-note" id="pbr-routes-note"></p>
-  </div>
   <div class="wrap" id="pbr-lobby" hidden>
     <button class="back-btn" id="pbr-lobby-leave" type="button">離開房間 LEAVE</button>
     <h2 class="screen-title">ROOM<span class="screen-title-zh" id="pbr-lobby-route">候賽</span></h2>
@@ -370,23 +363,22 @@
     <p class="screen-sub">只計今場。不入排行榜，不計成就</p>
     <div class="pbr-results" id="pbr-results-list"></div>
     <div class="pbr-lobby-actions">
-      <button class="big-cta" id="pbr-rematch" type="button" hidden>同路線再賽 REMATCH</button>
+      <button class="big-cta" id="pbr-rematch" type="button" hidden>同課題再賽 REMATCH</button>
       <button class="big-cta alt" id="pbr-dismiss" type="button" hidden>解散房間 DISMISS</button>
       <button class="big-cta small alt" id="pbr-results-leave" type="button">離開 LEAVE</button>
     </div>
   </div>
 </section>
-<!-- v7.6.0: host-picked scientists across topics -->
+<!-- v7.11.0: host-picked topics across domains -->
 <section id="screen-pbr-sci" class="screen">
   <div class="wrap">
     <button class="back-btn" id="pbr-sci-back" type="button">返回 BACK</button>
-    <h2 class="screen-title">MIXED BANK<span class="screen-title-zh">自選科學家出題</span></h2>
-    <p class="screen-sub">按領域分組選擇科學家，最少兩位、最多十位。題目會由所選科學家混合抽出。</p>
+    <h2 class="screen-title">MIXED BANK<span class="screen-title-zh">自選課題</span></h2>
+    <p class="screen-sub">按領域分組選擇科學家課題，最少 2 個、最多 10 個。混合選擇會以第一個課題的領域作為賽道。</p>
     <div class="sci-groups" id="pbr-sci-grid"></div>
     <p class="pbr-note" id="pbr-sci-note"></p>
     <div class="result-btns">
-      <button class="big-cta small alt" id="pbr-sci-route" type="button">用領域開房 HOST</button>
-      <button class="big-cta" id="pbr-sci-create" type="button">開設混合房 ROOM</button>
+      <button class="big-cta" id="pbr-sci-create" type="button">開設課題房 ROOM</button>
     </div>
   </div>
 </section>
@@ -797,9 +789,9 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=17"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=93"></script>
-<script src="js/pbr-logic.js?v=5"></script>
-<script src="js/pbr-online.js?v=16"></script>
+<script src="js/app.js?v=94"></script>
+<script src="js/pbr-logic.js?v=6"></script>
+<script src="js/pbr-online.js?v=17"></script>
 <script type="importmap">
 {
   "imports": {

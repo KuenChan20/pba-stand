@@ -3211,19 +3211,26 @@ function openRouteSelect(){
 }
 function renderRoutesScreen(){ renderRunTopicPick(); }
 
-/* v7.10.0: solo topic picker — one card per scientist topic, grouped by domain. */
+/* v7.11.0: solo topic picker — one card per scientist topic, grouped by domain. */
 let pickedRunTopics = [];
 let RUN_TOPIC_MAP = null;
 
-function runTopicItems(){
-  const out = [];
+function runTopicGroups(){
+  const groups = [];
   ZONES.forEach(z => {
+    const items = [];
     scientistsInZone(z.id).forEach(sc => {
       topicsOf(sc).forEach(t => {
-        out.push({ tid: t.id, topic: t, sc, zone: z });
+        items.push({ tid: t.id, topic: t, sc, zone: z });
       });
     });
+    if (items.length) groups.push({ zone: z, items: items });
   });
+  return groups;
+}
+function runTopicItems(){
+  const out = [];
+  runTopicGroups().forEach(g => { g.items.forEach(x => out.push(x)); });
   return out;
 }
 function runTopicMap(){
@@ -3232,34 +3239,34 @@ function runTopicMap(){
   runTopicItems().forEach(x => { RUN_TOPIC_MAP[x.tid] = x; });
   return RUN_TOPIC_MAP;
 }
-function runTopicCount(item){
-  const cloud = QUESTION_BANK[item.sc.id] || [];
-  const raw = cloud.length ? cloud : (item.sc.questions || []);
-  const tagged = raw.filter(q => q && q.topic);
-  if (!tagged.length) return raw.length;
-  return tagged.filter(q => String(q.topic) === item.tid).length;
+function runTopicCardHTML(item, picked){
+  const sc = item.sc, t = item.topic;
+  const en = t.en || t.zh || item.tid;
+  const zh = t.zh || '';
+  const sciEn = sc.englishName || sc.id;
+  const sciZh = sc.chineseName || '';
+  const bg = sc.file ? thumbOf(sc.file) : '';
+  const bgStyle = bg ? ' style="background-image:url(\'' + esc(bg) + '\')"' : '';
+  return '<div class="sci-card topic-card' + (picked ? ' picked' : '') + '" role="button" tabindex="0" data-topic="' + esc(item.tid) + '" data-sid="' + esc(sc.id) + '" aria-pressed="' + (picked ? 'true' : 'false') + '" aria-label="' + esc(en + (zh ? ' / ' + zh : '') + ' — ' + sciEn + ' — ' + item.tid) + '">' +
+    '<div class="topic-bg"' + bgStyle + ' aria-hidden="true"></div>' +
+    '<div class="topic-shade" aria-hidden="true"></div>' +
+    '<div class="topic-body">' +
+      '<span class="topic-code">' + esc(item.tid) + '</span>' +
+      '<div class="topic-name-en">' + esc(en) + '</div>' +
+      (zh ? '<div class="topic-name-zh">' + esc(zh) + '</div>' : '') +
+      '<div class="topic-sci-en"><span class="topic-sci-label">SCIENTIST</span> ' + esc(sciEn) + '</div>' +
+      (sciZh ? '<div class="topic-sci-zh">' + esc(sciZh) + '</div>' : '') +
+    '</div></div>';
 }
 function renderRunTopicPick(){
   const grid = $('#run-topic-grid');
   if (!grid) return;
   const map = runTopicMap();
   pickedRunTopics = pickedRunTopics.filter(tid => map[tid]);
-  const html = ZONES.map(z => {
-    const items = runTopicItems().filter(x => x.zone.id === z.id);
-    if (!items.length) return '';
-    const cards = items.map(item => {
-      const picked = pickedRunTopics.indexOf(item.tid) >= 0;
-      const count = runTopicCount(item);
-      const name = item.topic.zh || item.topic.en || item.tid;
-      const sci = item.sc.chineseName || item.sc.englishName || item.sc.id;
-      return '<div class="sci-card topic-card' + (picked ? ' picked' : '') + '" role="button" tabindex="0" data-topic="' + esc(item.tid) + '" data-sid="' + esc(item.sc.id) + '" aria-pressed="' + (picked ? 'true' : 'false') + '" aria-label="' + esc(item.tid + ' ' + name + ' ' + sci + ' ' + count + ' 題') + '">' +
-        '<div class="sci-name"><span class="topic-code">' + esc(item.tid) + '</span> ' + esc(name) + '</div>' +
-        '<div class="sci-en">' + esc(item.topic.en || '') + '</div>' +
-        '<div class="sci-sci">' + esc(sci) + '</div>' +
-        '<div class="sci-count">' + count + ' 題</div></div>';
-    }).join('');
-    return '<div class="sci-group run-topic-group" style="--zc:' + esc(z.color || '#999') + '">' +
-      '<h3><span class="sg-zh">' + esc(z.zh || z.en || z.id) + '</span><span class="sg-en">' + esc(z.en || '') + '</span></h3>' +
+  const html = runTopicGroups().map(g => {
+    const cards = g.items.map(item => runTopicCardHTML(item, pickedRunTopics.indexOf(item.tid) >= 0)).join('');
+    return '<div class="sci-group run-topic-group" style="--zc:' + esc(g.zone.color || '#999') + '">' +
+      '<h3><span class="sg-en">' + esc(g.zone.en || '') + '</span><span class="sg-zh">' + esc(g.zone.zh || '') + '</span></h3>' +
       '<div class="sci-grid">' + cards + '</div></div>';
   }).join('');
   grid.innerHTML = html;
@@ -4017,5 +4024,8 @@ document.addEventListener('visibilitychange', function(){
 window.PBARunBridge = {
   getRoutes: function () { return RUN_ROUTES; },
   getBank: function () { return QUESTION_BANK; },
-  getScientists: function () { return scientists; }
+  getScientists: function () { return scientists; },
+  getTopicGroups: function () { return runTopicGroups(); },
+  getTopicMap: function () { return runTopicMap(); },
+  topicCardHTML: function (item, picked) { return runTopicCardHTML(item, picked); }
 };

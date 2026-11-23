@@ -720,6 +720,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v7.3.1 | Nov 20 2026 | **聯機頭頂名牌**：`pbr-3d.js stepFrame()` 加 `host.onFrame` 每格回調，推 `{riders:[{x,y,dist,visible}], player}` 屏幕座標（重用 `projVec`／`frameRiders` pool，零額外配置）；`pbr-online.js` 加 `rows3D()`（同 snapshot 共用對手次序）、`ensurePlates()`／`updatePlates()`：用 **DOM 名牌**（`faceHTML()` 重用 Google `avatar_url`／科學家縮圖＋`display_name`）喺每位對手頭頂顯示，自己灰框＋`· 你`，`dist>180m` 淡出；`stop3D()` 清理名牌。用 DOM 而唔用 3D Sprite：字清晰、Google 頭像 `<img>` 無 CORS 問題。2D fallback 名牌唔顯示（車道已有頭像）。零後端／SQL 改動。`style.css?v=83`、`pbr-3d.js?v=16`、`pbr-online.js?v=10`。 |
 | v7.4.0 | Nov 20 2026 | **騎手比例修正＋Kenney 素材評估**：`horse.js` 頭 0.105→**0.155（+47%）**、加頸（r0.075×h0.18）、胸 0.17→0.19、加肩球＋兩條手臂、帽放大 12% 並上移至 y2.52／冠 2.54；斗篷由 0.82×0.95–1.35 改 **0.6×0.85–1.15 梯形裁剪**（肩窄腳闊），poncho 由 0.98×0.78 大板改**圓錐形**＋裙邊、前面板 0.6×0.34。目的：解決「頭細袍大」。`kenney.nl` 全套 CC0（免署名）：Impact Sounds 啱撞擊／whoosh，但官網 download 被 403 擋住（curl 拎唔到 zip）→ 今輪**保留 WebAudio 合成聲**，如日後手動放入 CC0 mp3 再接入；Kenney 3D 冇西部馬／騎手，Mini Characters 風格唔夾，GLB 要另外 vendored GLTFLoader → **唔整合 3D 模型**。不影響玩法／server。`pbr-3d.js?v=17`、race3d `?v=16`。 |
 | v7.5.0 | Nov 20 2026 | **速度感＋密度＋拾取＋簡化回饋**：base 0.44→**0.56 km/s**（+27%，180s 100.8KM）；普通爆發 2.0×2s→**2.2×2.2s**、黃金 2.6×3.2s→**3.0×3.6s**；AI 巡航 1.20→**1.14**；步頻除數 8→7。500 場模擬：玩家 ~1:57、勝率 89%、AI ~2:15。障礙物 40→**~69**（間距 36–45m）、懲罰 0.5s×0.6→**0.4s×0.7**。新增**金馬蹄拾取** ~13 個（`course.js boosts`、`track.js addBoostPads()`、`pbr-3d checkBoostPickups()/consumeBoost()`），搶到 **3 秒 ×1.6**＋合成 rising chime＋`加速 +60%` 浮字；刷新後重置。**移除 OVERTAKE** 浮字／whoosh（10 AI 名次跳動會誤報）。答錯只顯示「答錯 — 減速」，唔再顯示 COMBO ×0／連打歸零。`app.js?v=83`、`pbr-3d.js?v=18`、race3d `?v=17`。 |
+| v7.11.0 | Nov 23 2026 | **聯機課題房＋課題卡英文主名**：新增 `rooms.topics text[]`、`pba_pbr_create_topic_room(p_route,p_sids,p_topics)`、`state_json.room.topics`（migration 見附錄，需人手執行）；聯機 HOST 改為同單人一樣的課題卡選擇，2–10 個課題，移除科學家 picker 及 9 路線 host，`localBank()` 用 `room.topics` 過濾。單人＋聯機共用 `topicCardHTML()`：英文課題名主標題、中文副標題、`SCIENTIST · English Name` 標記、移除題數、科學家頭像作半透明背景卡。`collectRouteBank()` 加 topics filter。`style.css?v=90`、`app.js?v=94`、`pbr-logic.js?v=6`、`pbr-online.js?v=17`。 |
 | v7.10.0 | Nov 23 2026 | **Ball Run 自選課題＋Online HOST 導航修正**：單人 Ball Run 移除 9 張領域路線卡，改為按 9 個領域分組的 **43 個科學家課題卡**（`T.topics`，例如焦耳 1B-1 內能／1B-2 物態變化），可跨領域選 2–10 個；`route.topics`＋去重 `route.sids`，`buildRoutePool()` 按 `q.topic` 過濾（無 topic 標記時 fallback 科學家全池），賽道主題跟第一個課題領域，賽事標題顯示 MIXED 課題；移除 `#screen-run-sci`、`#modal-route`、舊 route card 邏輯。Online HOST：`SCREENS` 加 `pbr-sci`、HOST→`go('pbr-sci')`、返回→`show('pbr-join'); go('pbr')`、用領域開房→`show('pbr-routes'); go('pbr')`，修好 `#screen-pbr-sci` 獨立 screen 從未導航的問題。`style.css?v=89`、`app.js?v=93`、`pbr-online.js?v=16`。無 SQL／後端改動。 |
 | v7.9.1 | Nov 23 2026 | **開跑前說明每次顯示＋文案書面語**：`#modal-race-brief` 改為每次進入 Ball Run 模式選單（單人／聯機）前都顯示，右上 `?`／`#pbr-help` 可重開；移除「下次不再顯示」checkbox 同 `save.raceBriefSeen`（舊存檔欄位忽略，不需 migration）。說明改書面語，並同步清理 Ball Run 周邊口語：技能 tooltip、賽道選擇說明／modal、自選科學家頁、3D WebGL fallback、場內答錯／替身提示、聯機錯誤訊息；賽道說明不再寫死 60 KM。`app.js?v=92`、`pbr-online.js?v=15`。無 SQL／後端改動。 |
 | v7.9.0 | Nov 22 2026 | **場景／題庫／技能大改**：起點龍門由 `START` 改 **STEEL BALL RUN**，分段／終點改中文；轉向大幅提速（`MAX_YAW .52`、`STEER_SPEED 24`、`GRIP 7.5`、`YAW_RATE 12`、搖桿死區 8%／幅度 42%）。題目新增 `qid` 去重＋每場 `served` 記錄，全部未出過先出，移除賽中重問（原 retryQueue）；單人新增「自選科學家」頁（按課題分組、2–10 位、跨課題，`sids` 出題，賽道主題跟首位科學家，標題 MIXED）。Golden Spin 按壓即播 0.9 秒中央爆發（`#race-golden-fx`／`#pbr-golden-fx`）＋馬匹金環，之後才出題；替身敵人用桌面 `Stand Attack.mp3`（`audio/sfx/stand_attack.mp3`，`SFX_DUR 2.016`）＋**紫色射線 beam**（`pbr-3d.standBeam`）射向目標，目標 slow 2.5 秒。**兩個技能都改成先按→扣 1 次→出題→答啱先生效**（`RUN_STATE.pendingSkill`）：答錯退回該次、無效果；任何答啱都令兩技能各 +1（上限 3）。右下角 label 改「使用黃金迴旋」「替身攻擊」×N，移除所有 `+X KM`／`+60%` 浮字，改純特效。聯機新 migration `sql/pbr_stand_answer_gate.sql`（附錄）：`runners.stand_pending`、`pba_pbr.arm_stand()`、guard 在答啱時執行 stand＋廣播／答錯退費、`state_json.you.stand_pending`；客戶端 `#pbr-stand` 改 call arm RPC，收到 `stand` broadcast 播 beam＋MP3。`style.css?v=88`、`app.js?v=91`、`pbr-online.js?v=14`、`pbr-3d.js?v=28`、`theme.js?v=24`、race3d `?v=27`。 |
@@ -2434,4 +2435,251 @@ create or replace function public.pba_pbr_submit(p_ord integer, p_choice integer
 returns jsonb language plpgsql security invoker set search_path = pg_catalog, public, pg_temp
 as $$ begin return pba_pbr.submit_answer_guarded(p_ord, p_choice, p_idem, p_arm); end; $$;
 
+```
+
+## 附錄：v7.11.0 SQL migration（需人手執行）
+
+> 先執行 v7.6.0 → v7.8.0 → v7.8.1 → v7.9.0，再執行呢份。檔案：`sql/pbr_topic_rooms.sql`。
+
+```sql
+-- v7.11.0: online rooms can be created by scientist topic (2-10 topics).
+-- Run once in Supabase Dashboard SQL Editor. Additive only; existing rooms untouched.
+-- Requires v7.6.0 + v7.8.0 + v7.8.1 + v7.9.0 to have been applied.
+
+alter table pba_pbr.rooms add column if not exists topics text[];
+
+-- New room creation path: host picks 2-10 topics; sids is the unique scientist
+-- list derived from those topics, topics drives the uploaded question bank.
+create or replace function pba_pbr.create_topic_room(p_route text, p_sids text[], p_topics text[])
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, pba_pbr, public, pg_temp
+as $$
+declare
+  v_uid uuid := pba_pbr.require_user();
+  v_room uuid;
+begin
+  if p_sids is null or cardinality(p_sids) < 1 or cardinality(p_sids) > 10
+     or exists (select 1 from unnest(p_sids) s where s is null or s !~ '^[A-Za-z0-9]+$')
+     or (select count(distinct s) from unnest(p_sids) s) <> cardinality(p_sids) then
+    perform pba_pbr.boom('bad_sids');
+  end if;
+  if p_topics is null or cardinality(p_topics) < 2 or cardinality(p_topics) > 10
+     or exists (select 1 from unnest(p_topics) t where t is null or t !~ '^[A-Za-z0-9]+-[0-9]+$')
+     or (select count(distinct t) from unnest(p_topics) t) <> cardinality(p_topics) then
+    perform pba_pbr.boom('bad_topics');
+  end if;
+  if exists (
+    select 1 from unnest(p_topics) t
+     where split_part(t, '-', 1) not in (select unnest(p_sids))
+  ) or exists (
+    select 1 from unnest(p_sids) s
+     where not exists (
+       select 1 from unnest(p_topics) t where split_part(t, '-', 1) = s
+     )
+  ) then
+    perform pba_pbr.boom('bad_topics');
+  end if;
+  perform pba_pbr.create_room(p_route);
+  select id into v_room from pba_pbr.rooms
+   where host_id = v_uid and status = 'lobby'
+   order by created_at desc limit 1;
+  update pba_pbr.rooms set sids = p_sids, topics = p_topics where id = v_room;
+  return pba_pbr.state_json(v_room, v_uid);
+end;
+$$;
+
+create or replace function public.pba_pbr_create_topic_room(p_route text, p_sids text[], p_topics text[])
+returns jsonb language plpgsql security invoker set search_path = pg_catalog, public, pg_temp
+as $$ begin return pba_pbr.create_topic_room(p_route, p_sids, p_topics); end; $$;
+revoke all on function public.pba_pbr_create_topic_room(text, text[], text[]) from public, anon;
+grant execute on function public.pba_pbr_create_topic_room(text, text[], text[]) to authenticated;
+
+-- state_json: expose room.topics so every client reconstructs the same bank.
+create or replace function pba_pbr.state_json(p_room uuid, p_uid uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, pba_pbr, public, pg_temp
+as $$
+declare
+  v_room pba_pbr.rooms%rowtype;
+  v_race pba_pbr.races%rowtype;
+  v_questions jsonb := '[]'::jsonb;
+  v_seats jsonb;
+  v_runners jsonb;
+  v_bots jsonb := '[]'::jsonb;
+  v_preview jsonb := '[]'::jsonb;
+  v_humans integer := 0;
+  v_you jsonb;
+  v_now timestamptz := clock_timestamp();
+begin
+  select * into v_room from pba_pbr.rooms where id = p_room;
+  if not found then
+    perform pba_pbr.boom('not_found');
+  end if;
+  if not exists (select 1 from pba_pbr.seats where room_id = p_room and user_id = p_uid) then
+    perform pba_pbr.boom('not_in_room');
+  end if;
+
+  select * into v_race from pba_pbr.races
+   where room_id = p_room
+   order by created_at desc
+   limit 1;
+
+  if v_race.id is not null and v_race.status in ('countdown', 'racing', 'results') then
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'ord', ord,
+      'qid', qid,
+      'prompt', prompt,
+      'options', options
+    ) order by ord), '[]'::jsonb)
+    into v_questions
+    from pba_pbr.snapshot_items
+    where race_id = v_race.id;
+  end if;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'user_id', s.user_id,
+    'seat_no', s.seat_no,
+    'display_name', s.display_name,
+    'avatar_url', s.avatar_url,
+    'ready', s.ready,
+    'self', s.user_id = p_uid,
+    'host', s.user_id = v_room.host_id,
+    'bot', false
+  ) order by s.seat_no), '[]'::jsonb),
+  count(*)
+  into v_seats, v_humans
+  from pba_pbr.seats s
+  where s.room_id = p_room;
+
+  if v_race.id is not null then
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'user_id', r.user_id,
+      'seat_no', r.seat_no,
+      'display_name', s.display_name,
+      'avatar_url', s.avatar_url,
+      'scored_km', r.scored_km,
+      'distance_km', pba_pbr.official_km(r.scored_km, r.frozen_km, v_race.starts_at, v_race.ends_at, v_now),
+      'combo', r.combo,
+      'max_combo', r.max_combo,
+      'correct_n', r.correct_n,
+      'status', r.status,
+      'place', r.place,
+      'champion', r.champion,
+      'tied', r.tied,
+      'self', r.user_id = p_uid,
+      'bot', false,
+      'last_seen_at', s.last_seen_at
+    ) order by r.seat_no), '[]'::jsonb)
+    into v_runners
+    from pba_pbr.runners r
+    left join pba_pbr.seats s on s.room_id = p_room and s.user_id = r.user_id
+    where r.race_id = v_race.id;
+
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'user_id', null,
+      'seat_no', 6 + b.bot_no,
+      'display_name', b.display_name,
+      'avatar_url', null,
+      'scored_km', 0,
+      'distance_km', case
+        when b.status <> 'racing' then coalesce(b.frozen_km, 0)
+        else pba_pbr.bot_km(
+          b.pace,
+          b.phase,
+          extract(epoch from (least(v_now, v_race.ends_at) - v_race.starts_at))
+        )
+      end,
+      'combo', 0,
+      'max_combo', 0,
+      'correct_n', 0,
+      'status', b.status,
+      'place', b.place,
+      'champion', b.champion,
+      'tied', b.tied,
+      'self', false,
+      'bot', true,
+      'pace', b.pace,
+      'phase', b.phase,
+      'scientist_id', b.scientist_id
+    ) order by b.bot_no), '[]'::jsonb)
+    into v_bots
+    from pba_pbr.bots b
+    where b.race_id = v_race.id;
+    v_runners := coalesce(v_runners, '[]'::jsonb) || v_bots;
+
+    select jsonb_build_object(
+      'scored_km', r.scored_km,
+      'distance_km', pba_pbr.official_km(r.scored_km, r.frozen_km, v_race.starts_at, v_race.ends_at, v_now),
+      'combo', r.combo,
+      'max_combo', r.max_combo,
+      'correct_n', r.correct_n,
+      'wrong_n', r.wrong_n,
+      'golden_left', r.golden_left,
+      'stand_left', coalesce((select s.stand_left from pba_pbr.seats s where s.room_id = v_room.id and s.user_id = v_uid), 0),
+      'stand_pending', coalesce(r.stand_pending, false),
+      'golden_armed', r.golden_armed,
+      'next_ord', r.next_ord,
+      'lock_until', r.lock_until,
+      'served_at', r.served_at,
+      'status', r.status,
+      'place', r.place,
+      'champion', r.champion,
+      'tied', r.tied
+    )
+    into v_you
+    from pba_pbr.runners r
+    where r.race_id = v_race.id and r.user_id = p_uid;
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'seq', v_room.state_seq,
+    'server_now', v_now,
+    'room', jsonb_build_object(
+      'id', v_room.id,
+      'code', v_room.code,
+      'route_id', v_room.route_id,
+      'sids', coalesce(v_room.sids, '{}'::text[]),
+      'topics', coalesce(v_room.topics, '{}'::text[]),
+      'status', v_room.status,
+      'host_id', v_room.host_id,
+      'cap', 6,
+      'seat_count', jsonb_array_length(v_seats),
+      'you_host', v_room.host_id = p_uid,
+      'bot_fill', v_room.bot_fill,
+      'human_count', v_humans,
+      'computers', case
+        when v_room.status = 'lobby' and v_room.bot_fill and v_humans < 6 then (
+          select coalesce(jsonb_agg(jsonb_build_object(
+            'bot', true,
+            'bot_no', b.bot_no,
+            'scientist_id', b.scientist_id,
+            'display_name', b.display_name
+          ) order by b.bot_no), '[]'::jsonb)
+          from pba_pbr.pick_bots(v_room.route_id, 6 - v_humans) b
+        )
+        else '[]'::jsonb
+      end,
+      'results_expires_at', v_room.results_expires_at
+    ),
+    'seats', v_seats,
+    'race', case when v_race.id is null then null else jsonb_build_object(
+      'id', v_race.id,
+      'status', v_race.status,
+      'starts_at', v_race.starts_at,
+      'ends_at', v_race.ends_at,
+      'source_hash', v_race.source_hash,
+      'snapshot_hash', v_race.snapshot_hash,
+      'questions', v_questions,
+      'you', v_you,
+      'runners', v_runners
+    ) end
+  );
+end;
+$$;
 ```
