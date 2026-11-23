@@ -71,7 +71,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
   答錯唔儲力，但**開題用咗嗰次黃金會即時退回**（已有次數唔扣）；
   聯機由 `sql/pbr_answer_no_penalty.sql` 處理。
 - 兩個按button放大並固定右下角 `.race-skill-stack`；聯機按鈕唔再喺題目卡入面。
-- 開跑前 `#modal-race-brief` 說明技能用途；右上 `?` 可重開。
+- 開跑前 `#modal-race-brief` 說明技能用途；**每次進入 Ball Run 模式選單前都會顯示**，右上 `?` 可重開；已移除「下次不再顯示」及 `save.raceBriefSeen`。
 - 聯機充能由 server 決定：`state_json.you.stand_left` 係權威數值，
   `submit_answer_guarded()` 答啱時同時回充 golden/stand；需執行
   `sql/pbr_skills_recharge.sql`。**答錯唔回充** — 若 gold 用盡，
@@ -92,6 +92,16 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
   `standBurst(index)` 由玩家指向對手，0.48s 淡出；命中 `standFx` 衝擊環。
 - 音效：`audio/sfx/stand_attack.mp3`（2.016s），theme `audio.sfx.stand_attack`、
   `SFX_DUR.stand_attack`；聯機收到 `stand` broadcast 時全場撥放。
+
+## 3.8 v7.9.1 開跑前說明與文案
+
+- `#modal-race-brief` 由 `PBARunBrief.show()` 每次開啟，不再記錄已讀；
+  由 HOME／底部 RUN tab 或結算後「再跑一次」入 Ball Run 模式選單前都會先顯示。
+- 說明文案改書面語；同步清理 Ball Run 周邊口語（tooltip、賽道選擇、
+  自選科學家、3D fallback、場內提示、聯機錯誤）。
+- 賽道選擇說明不再寫死 60 KM（單人終點由 `RUN_STATE.goal` 決定，現為 130 KM）；
+  `updateRaceDist()` fallback 改用 `RUN_DIST_GOAL`。
+- `app.js?v=92`、`pbr-online.js?v=15`；無 SQL／玩法數值改動。
 
 ## 4. 玩法常數（`js/app.js`）
 

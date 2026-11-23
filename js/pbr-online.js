@@ -178,28 +178,28 @@
   var ERR = {
     room_full: '房間已滿 ROOM FULL',
     need_two: '至少兩人就緒，才可開賽。',
-    bank_mismatch: '題目未對上。請重新整理後再試。',
-    bank_missing: '題庫未齊。請稍候再開賽。',
+    bank_mismatch: '題目未能對應。請重新整理後再試。',
+    bank_missing: '題庫尚未齊全。請稍候再開賽。',
     race_locked: '賽事已開始，不能再加入。',
     unauthenticated: '請先以學校帳號登入。',
     forbidden: '只限學校帳號。',
-    rate_limited: '操作太密，請稍候。',
+    rate_limited: '操作過於頻繁，請稍候。',
     not_host: '只有房主可以操作。',
     stumble: '請稍候再答。',
     bad_ord: '題目已更新，請再答一次。',
     no_golden: '黃金回旋已經用完。',
-    already_in_room: '你仍在另一間房。請先離開。',
+    already_in_room: '你仍在另一個房間。請先離開。',
     bad_code: '請輸入四位房號。',
     code_exhausted: '暫無空房號。請稍後再試。',
-    not_found: '找不到這間房。',
+    not_found: '找不到此房間。',
     not_in_room: '你已離開房間。',
-    not_racing: '而家未可作答。',
-    backend: '聯機未就緒。可改走單人模式。',
-    bad_route: '這條路線不能開賽。',
-    bad_sids: '請選 2–10 位科學家，不可重複。',
+    not_racing: '現在未能作答。',
+    backend: '聯機尚未就緒，可改用單人模式。',
+    bad_route: '此路線不能開賽。',
+    bad_sids: '請選擇 2–10 位科學家，不可重複。',
     stand_empty: '替身攻擊次數用完。',
     stand_cooldown: '替身攻擊冷卻中。',
-    stand_slowed: '你被替身攻擊减缓，暫時不能回答。',
+    stand_slowed: '你被替身攻擊減速，暫時不能作答。',
     no_target: '前方沒有可攻擊的對手。',
     unknown: '聯機暫時失敗。可返回單人模式。'
   };
@@ -797,7 +797,7 @@
     var stumble = parseTime(you.lock_until) > serverNow();
     $('pbr-qnum').textContent = Math.round(runnerKm(youRunner() || { scored_km: you.scored_km, status: you.status, distance_km: you.distance_km })) + ' / 60 KM';
     $('pbr-combo-num').textContent = String(you.combo || 0);
-    $('pbr-golden-left').textContent = '使用黃金迴旋 ×' + String(you.golden_left == null ? 1 : you.golden_left);
+    $('pbr-golden-left').textContent = '使用黃金回旋 ×' + String(you.golden_left == null ? 1 : you.golden_left);
     $('pbr-golden').disabled = busy || locked || stumble || you.golden_armed || !(you.golden_left > 0);
     $('pbr-golden').classList.toggle('active', !!you.golden_armed);
     if (!holdQuestion) {
@@ -993,8 +993,8 @@
   }
 
   function openMode() {
-    if (window.PBARunBrief) window.PBARunBrief.maybe();
     if (inRoom()) { render(); return; }
+    if (window.PBARunBrief) window.PBARunBrief.show();
     var token = ++restoreToken;
     stopLoops();
     show('mode');
@@ -1338,7 +1338,7 @@
     rpc('pba_pbr_arm_stand', {}).then(function (next) {
       busy = false;
       standReadyAt = Date.now() + 6000;
-      note('pbr-stand-note', '替身攻擊已武裝 — 答啱題才發動');
+      note('pbr-stand-note', '替身攻擊已準備 — 答對題目後發動');
       setTimeout(function () { note('pbr-stand-note', ''); }, 2400);
       if (next) remember(next);
       updateStandUI();

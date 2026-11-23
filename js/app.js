@@ -131,7 +131,7 @@ const defaultSave = () => ({
   v:1, level:1, xp:0,
   defeated:{},            // sid -> {rank, wrong, maxCombo, score, total}
   battles:0, wins:0, totalCorrect:0, totalWrong:0, bestCombo:0,
-  achv:[], tutorialSeen:false, raceBriefSeen:false,
+  achv:[], tutorialSeen:false,
   runRaces:0, runWins:0, runBestRank:null, runBestCombo:0,
   runTotalCorrect:0, runTotalQuestions:0, runState:null, routeRanks:{},
 });
@@ -1487,31 +1487,24 @@ function openTutorial(next, force){
   if (skip) skip.onclick = () => close(false);
   modal.onclick = (e) => { if (e.target === modal) close(false); };
 }
-/* v7.8.0: one-page skill briefing shown before a Ball Run race. */
-function maybeRaceBrief(next){
-  if (save.raceBriefSeen){ if (next) next(); return; }
-  openRaceBrief(next);
-}
-function openRaceBrief(next, force){
+/* v7.9.1: one-page skill briefing shown on every Ball Run entry. */
+function openRaceBrief(){
   const modal = $('#modal-race-brief');
-  if (!modal) { if (next) next(); return; }
+  if (!modal) return;
   modal.style.display = 'flex';
   document.body.classList.add('modal-open');
   setScreensInert(true);
-  const close = (markSeen) => {
-    const chk = $('#race-brief-no-show');
-    if (markSeen && (!chk || chk.checked)){ save.raceBriefSeen = true; persist(); }
+  const close = () => {
     modal.style.display = 'none';
     document.body.classList.remove('modal-open');
     setScreensInert(false);
-    if (next) next();
   };
   const ok = $('#btn-race-brief-ok');
-  if (ok) ok.onclick = () => close(true);
-  modal.onclick = (e) => { if (e.target === modal) close(false); };
+  if (ok) ok.onclick = close;
+  modal.onclick = (e) => { if (e.target === modal) close(); };
   if (ok) ok.focus();
 }
-window.PBARunBrief = { show: openRaceBrief, maybe: maybeRaceBrief };
+window.PBARunBrief = { show: openRaceBrief };
 
 function setScreensInert(on){
   const screens = $$('.screen');
@@ -1520,7 +1513,7 @@ function setScreensInert(on){
 document.addEventListener('click', (e) => {
   if (e.target.closest('#btn-race-help') || e.target.closest('#pbr-help')){
     e.preventDefault();
-    openRaceBrief(null, true);
+    openRaceBrief();
   }
 });
 document.addEventListener('click', (e) => {
@@ -2258,7 +2251,7 @@ function bindBattleButtons(){
 
 /* ============================== STEEL BALL RUN (RACE MODE) ============================== */
 /* ============================== STEEL BALL RUN (v2) ============================== */
-/* 九條路線 = 5 基本領域 + 4 進階領域(E1–E4),每條統一 60 KM 決勝(v6.17 實時競速)。
+/* 九條路線 = 5 基本領域 + 4 進階領域(E1–E4),每條統一 130 KM 決勝(v7.1.0 實時競速)。
    答對黃金回旋獲短暫速度爆發,答錯連打歸零 + 踉蹌,不直接加距離。 */
 const RUN_DIST_GOAL = 130;           /* 終點 KM(v7.1.0：3 分鐘賽事) */
 const RUN_DIST_GOAL_BY_ROUTE = [130, 130, 130, 130, 130, 130, 130, 130, 130]; /* 9 條路線統一 130 KM(v7.1.0) */
@@ -2626,7 +2619,7 @@ function renderGoldenBtn(){
   const label = bursting ? '爆發中'
     : (cdLeft > 0 ? 'CD ' + Math.ceil(cdLeft)
     : (RUN_STATE.pendingSkill === 'golden' ? '發動中…'
-    : (RUN_STATE.goldenLeft > 0 ? '使用黃金迴旋 ×' + RUN_STATE.goldenLeft : '答對回充')));
+    : (RUN_STATE.goldenLeft > 0 ? '使用黃金回旋 ×' + RUN_STATE.goldenLeft : '答對回充')));
   if (burst){
     burst.disabled = !usable;
     burst.classList.toggle('active', RUN_STATE.goldenActive);
@@ -2674,7 +2667,7 @@ function useGoldenSpin(){
     RUN_STATE.questionOpen = true;
     RUN_STATE.qStart = Date.now();
     const v = $('#run-verdict');
-    if (v){ v.textContent = 'GOLDEN SPIN — 答對可發動黃金迴旋'; v.className = 'quiz-verdict good'; }
+    if (v){ v.textContent = 'GOLDEN SPIN — 答對可發動黃金回旋'; v.className = 'quiz-verdict good'; }
     renderGoldenBtn(); renderRunCombo(); renderRunQuestion();
   });
 }
@@ -2814,7 +2807,7 @@ function runAnswer(i){
       RUN_STATE.standLeft = Math.min(RUN_STAND_MAX, RUN_STATE.standLeft + 1);
       RUN_STATE.standRechargeAt = 0;
     }
-    v.textContent = wasGolden ? '答錯 — 唔回充，次數已退回' : '答錯 — 唔回充';
+    v.textContent = wasGolden ? '答錯 — 不回充，次數已退回' : '答錯 — 不回充';
     v.className = 'quiz-verdict bad';
     flashScreen('#e74c3c');
     runHurtFX(prevCombo);
@@ -2871,7 +2864,7 @@ function useStandAttack(){
   RUN_STATE.questionOpen = true;
   RUN_STATE.qStart = now;
   const v = $('#run-verdict');
-  if (v){ v.textContent = 'STAND ATTACK — 答啱先可以發動'; v.className = 'quiz-verdict good'; }
+  if (v){ v.textContent = 'STAND ATTACK — 答對題目後方可發動'; v.className = 'quiz-verdict good'; }
   renderStandBtn(); renderGoldenBtn(); renderRunCombo(); renderRunQuestion();
 }
 
@@ -3060,7 +3053,7 @@ function renderRaceGap(){
 function updateRaceDist(){
   const txt = $('#race-dist-text');
   if (!txt) return;
-  const goal = RUN_STATE.goal || 60;
+  const goal = RUN_STATE.goal || RUN_DIST_GOAL;
   const remain = Math.max(0, goal - RUN_STATE.dist);
   const label = '終點 ' + remain.toFixed(1) + ' KM';
   if (txt.textContent !== label) txt.textContent = label;
@@ -3271,7 +3264,7 @@ function updateRunSciNote(){
   const note = $('#run-sci-note');
   if (note) note.textContent = pickedRunSids.length
     ? '已選 ' + pickedRunSids.length + ' 位科學家（最少 2、最多 10）'
-    : '請選至少兩位科學家，可跨課題混合。';
+    : '請選擇至少兩位科學家，可跨課題混合。';
   const btn = $('#btn-run-sci-start');
   if (btn) btn.disabled = pickedRunSids.length < 2;
 }

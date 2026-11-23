@@ -185,7 +185,7 @@
 <section id="screen-routes" class="screen">
   <div class="wrap wide">
     <h2 class="screen-title">BALL RUN<span class="screen-title-zh">賽道選擇</span></h2>
-    <p class="screen-sub">自動向前奔跑，左右移動保持路線；按 黃金回旋 答題，答對發動短暫加速。先抵達 60 KM 即勝</p>
+    <p class="screen-sub">賽手會自動向前奔跑，以左右移動保持路線；按下黃金回旋答題，答對即發動短暫加速。先抵達終點者勝。</p>
     <div class="route-grid" id="routes-grid"></div>
     <div class="result-btns" style="margin-top:1rem">
       <button class="big-cta small alt" id="btn-run-sci" type="button">自選科學家（跨課題） CUSTOM BANK</button>
@@ -198,7 +198,7 @@
   <div class="wrap wide">
     <button class="back-btn" id="btn-run-sci-back" type="button">返回賽道 ROUTES</button>
     <h2 class="screen-title">CUSTOM BANK<span class="screen-title-zh">自選科學家出題</span></h2>
-    <p class="screen-sub">按課題分組揀科學家，最少兩位、最多十位。題目只會由所選科學家混合抽出；賽道主題跟第一位科學家。</p>
+    <p class="screen-sub">按課題分組選擇科學家，最少兩位、最多十位。題目只會由所選科學家混合抽出；賽道主題跟隨第一位科學家。</p>
     <div class="sci-groups" id="run-sci-grid"></div>
     <p class="pbr-note" id="run-sci-note"></p>
     <div class="result-btns">
@@ -393,7 +393,7 @@
   <div class="wrap">
     <button class="back-btn" id="pbr-sci-back" type="button">返回 BACK</button>
     <h2 class="screen-title">MIXED BANK<span class="screen-title-zh">自選科學家出題</span></h2>
-    <p class="screen-sub">按課題分組揀科學家，最少兩位、最多十位。題目會由所選科學家混合抽出。</p>
+    <p class="screen-sub">按課題分組選擇科學家，最少兩位、最多十位。題目會由所選科學家混合抽出。</p>
     <div class="sci-groups" id="pbr-sci-grid"></div>
     <p class="pbr-note" id="pbr-sci-note"></p>
     <div class="result-btns">
@@ -435,13 +435,13 @@
         <div class="race-stick-knob" id="pbr-race-stick-knob"></div>
       </div>
       <div class="race-skill-stack">
-        <button type="button" class="ui-btn race-burst-btn" id="pbr-stand" title="替身攻擊：阻撓前方對手（答啱題回充）">
+        <button type="button" class="ui-btn race-burst-btn" id="pbr-stand" title="替身攻擊：阻撓前方對手（答對題目回充）">
           <img class="race-burst-icon" src="img/skills/skill_stand%20attack.webp" width="480" height="271" alt="">
           <span class="race-burst-label" id="pbr-stand-left">替身攻擊 ×1</span>
         </button>
-        <button type="button" class="ui-btn race-burst-btn" id="pbr-golden" title="黃金回旋：自己加速（答啱題回充）">
+        <button type="button" class="ui-btn race-burst-btn" id="pbr-golden" title="黃金回旋：自己加速（答對題目回充）">
           <img class="race-burst-icon" src="img/skills/skill_golden%20spin.webp" width="480" height="271" alt="">
-          <span class="race-burst-label" id="pbr-golden-left">使用黃金迴旋 ×1</span>
+          <span class="race-burst-label" id="pbr-golden-left">使用黃金回旋 ×1</span>
         </button>
       </div>
     </div>
@@ -470,18 +470,18 @@
       <canvas id="race-view" aria-label="鋼鐵球競速 3D 賽道"></canvas>
       <div class="race-webgl-fail" id="race-webgl-fail" hidden>
         <strong>3D 賽道未能顯示</strong>
-        <p>這台裝置開不了 WebGL。已切回 2D 賽道，賽事照常進行。</p>
+        <p>此裝置不支援 WebGL。已切回 2D 賽道，賽事照常進行。</p>
       </div>
       <div class="race-controls" id="race-controls">
         <div class="race-stick" id="race-stick" role="application" aria-label="轉向搖桿">
           <div class="race-stick-knob" id="race-stick-knob"></div>
         </div>
         <div class="race-skill-stack">
-          <button type="button" class="ui-btn race-burst-btn" id="race-btn-burst" title="黃金回旋：自己加速（答啱題回充）">
+          <button type="button" class="ui-btn race-burst-btn" id="race-btn-burst" title="黃金回旋：自己加速（答對題目回充）">
             <img class="race-burst-icon" src="img/skills/skill_golden%20spin.webp" width="480" height="271" loading="lazy" decoding="async" alt="">
-            <span class="race-burst-label">使用黃金迴旋 ×1</span>
+            <span class="race-burst-label">使用黃金回旋 ×1</span>
           </button>
-          <button type="button" class="ui-btn race-burst-btn race-stand-btn" id="race-btn-stand" title="替身攻擊：阻撓前方對手（答啱題回充）">
+          <button type="button" class="ui-btn race-burst-btn race-stand-btn" id="race-btn-stand" title="替身攻擊：阻撓前方對手（答對題目回充）">
             <img class="race-burst-icon" src="img/skills/skill_stand%20attack.webp" width="480" height="271" loading="lazy" decoding="async" alt="">
             <span class="race-burst-label" id="race-stand-left">替身攻擊 ×1</span>
           </button>
@@ -513,7 +513,7 @@
     </div>
 
     <div class="race-dist" id="race-dist">
-      <span id="race-dist-text">終點 60.0 KM</span>
+      <span id="race-dist-text">終點 130.0 KM</span>
       <span class="race-dist-bar"><i id="race-dist-fill"></i></span>
     </div>
 
@@ -698,17 +698,16 @@
   </div>
 </div>
 
-<!-- ======================= RACE SKILL BRIEFING (v7.8.0) ======================= -->
+<!-- ======================= RACE SKILL BRIEFING (v7.9.1) ======================= -->
 <div id="modal-race-brief" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="race-brief-title">
   <div class="modal-content tutorial-modal race-brief">
     <h3 class="tut-title" id="race-brief-title">開跑前須知：兩種替身能力 <span>SKILL BRIEFING</span></h3>
     <ul class="tut-list">
-      <li><b>黃金回旋 GOLDEN SPIN — 自己加速用</b>：按下即扣 1 次並出題；<b>答啱先有 +4 KM 同 3.6 秒 ×3.0 爆發</b>。開場 <b>1 次</b>，最多 3 次；每次答啱各技能回 1 次，唔會隨時間回充。</li>
-      <li><b>替身攻擊 STAND ATTACK — 用嚟阻撓對手／其他玩家</b>：按下即扣 1 次並出題；<b>答啱先會射出紫色射線，擊中前方 25 KM 內一位對手並減速 2.5 秒</b>（聯機由伺服器決定目標）。開場 <b>1 次</b>，最多 3 次。</li>
-      <li><b>題目唔會自動出現</b>：一定要按黃金回旋先會出題。答錯唔會回充，但用咗嗰次技能會即刻退回，已有次數唔會減少；只係短暫減速。</li>
-      <li>兩個圖示位於<b>右下角</b>；右上 <b>?</b> 可以隨時再睇呢頁說明。</li>
+      <li><b>黃金回旋 GOLDEN SPIN — 為自己加速</b>：按下後會消耗 1 次並出題；<b>答對可獲得 +4 KM 及 3.6 秒 ×3.0 速度爆發</b>。開賽時持有 <b>1 次</b>，上限 3 次；每次答對兩種技能各回復 1 次，不會隨時間自動回復。</li>
+      <li><b>替身攻擊 STAND ATTACK — 干擾對手</b>：按下後會消耗 1 次並出題；<b>答對會射出紫色射線，擊中前方 25 KM 內一位對手並使其減速 2.5 秒</b>（聯機模式由伺服器決定目標）。開賽時持有 <b>1 次</b>，上限 3 次。</li>
+      <li><b>題目不會自動出現</b>：必須按下黃金回旋才會出題。答錯不會回復技能次數，但會退回該次已消耗的次數，現有次數不會減少，只會短暫減速。</li>
+      <li>兩個技能圖示位於<b>右下角</b>；右上角的 <b>?</b> 可隨時重新開啟本說明。</li>
     </ul>
-    <label class="tut-check"><input type="checkbox" id="race-brief-no-show" checked> 下次不再顯示 Don't show again</label>
     <div class="tut-actions">
       <button class="big-cta small" id="btn-race-brief-ok">明白了，開跑！ORA！</button>
     </div>
@@ -741,7 +740,7 @@
       <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
     <h3 class="skill-modal-title">選擇一條物理競速路線<span>CHOOSE YOUR ROUTE</span></h3>
-    <p class="skill-modal-sub">先抵達終點即勝。<br>賽手會自動向前奔跑，用 左／右 控制橫向位置；按 黃金回旋 會彈出一題，答對即發動短暫速度爆發。<br>每場開始時黃金迴旋同替身攻擊各一次；兩個都要答啱題先生效。</p>
+    <p class="skill-modal-sub">先抵達終點者勝。<br>賽手會自動向前奔跑，以 左／右 控制橫向位置；按下 黃金回旋 會開啟題目，答對即發動短暫速度爆發。<br>每場開始時，黃金回旋與替身攻擊各有 1 次；兩者均須答對題目才會生效。</p>
     <div class="route-grid" id="route-grid"></div>
   </div>
 </div>
@@ -822,9 +821,9 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=17"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=91"></script>
+<script src="js/app.js?v=92"></script>
 <script src="js/pbr-logic.js?v=5"></script>
-<script src="js/pbr-online.js?v=14"></script>
+<script src="js/pbr-online.js?v=15"></script>
 <script type="importmap">
 {
   "imports": {
