@@ -320,6 +320,14 @@ img{user-select:none;-webkit-user-drag:none}
 .notice.lv{border-color:var(--menace);background:rgba(155,48,255,.12);color:#d9a6ff}
 @keyframes noticePop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
 .result-btns{display:flex;gap:.9rem;justify-content:center;flex-wrap:wrap}
+/* v7.11.1: sticky topic-picker CTA, kept above the fixed bottom tab. */
+.picker-actions{position:-webkit-sticky;position:sticky;bottom:.8rem;z-index:26;display:flex;flex-direction:column;gap:.35rem;padding:.55rem .6rem .6rem;margin:.4rem -.2rem 0;border:1px solid rgba(201,168,76,.28);border-radius:12px;background:linear-gradient(180deg,rgba(20,18,28,.88),rgba(10,10,15,.97));box-shadow:0 -6px 22px rgba(0,0,0,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.picker-actions .pbr-note{margin:0;font-size:.82rem}
+.picker-actions .result-btns{gap:.5rem}
+.picker-actions .big-cta{width:100%;max-width:22rem}
+@media(max-width:1366px),(pointer:coarse){
+  .picker-actions{bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + .55rem)}
+}
 .defeat-panel{text-align:center;padding:2rem}
 .defeat-text{font-family:'Cinzel',serif;font-weight:900;font-size:clamp(2.2rem,8vw,4rem);letter-spacing:6px;color:var(--red);text-shadow:0 4px 0 #400,0 0 40px rgba(231,76,60,.5);animation:koSlam .5s cubic-bezier(.2,1.6,.4,1) both}
 .defeat-text span{display:block;font-family:'Noto Serif TC',serif;font-size:1rem;color:var(--text-dim);letter-spacing:8px;margin-top:.3rem}
@@ -495,7 +503,7 @@ img{user-select:none;-webkit-user-drag:none}
 
 /* ================= TUTORIAL ================= */
 .tutorial-modal{max-width:520px;text-align:center}
-.tut-title{font-family:'Cinzel',serif;font-size:1.3rem;font-weight:900;letter-spacing:3px;color:var(--gold-light);margin-bottom:1.2rem}
+.tut-title{font-family:'Cinzel','Noto Serif TC',serif;font-size:1.3rem;font-weight:900;letter-spacing:3px;color:var(--gold-light);margin-bottom:1.2rem}
 .tut-title span{display:block;font-family:'Noto Serif TC',serif;font-size:.8rem;color:var(--text-dim);letter-spacing:5px;margin-top:.2rem}
 .tut-list{text-align:left;margin:0 0 1.4rem 1.2rem;display:flex;flex-direction:column;gap:.6rem;font-size:.9rem}
 .tut-list b{color:var(--gold-light)}
@@ -728,7 +736,7 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
 @media(max-width:480px){
   .skill-fx-standimg{width:clamp(150px,50vw,240px)}
   .battle-img-panel{flex:0 0 28vh;min-height:28vh}
-  .screen{padding:4.6rem .8rem 3rem}
+  .screen{padding:4.6rem .8rem calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + .8rem)}
   .enemy-hud{flex-direction:column;gap:.4rem;padding-top:4rem}
   .battle-round{padding-top:0}
   .retreat-btn{margin-left:0}

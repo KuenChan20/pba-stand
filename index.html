@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=90">
+<link rel="stylesheet" href="css/style.css?v=91">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -188,9 +188,11 @@
     <h2 class="screen-title">BALL RUN<span class="screen-title-zh">自選課題</span></h2>
     <p class="screen-sub">按領域分組選擇科學家課題，最少 2 個、最多 10 個。混合選擇時，賽道主題跟隨第一個課題所屬領域。</p>
     <div class="sci-groups" id="run-topic-grid"></div>
-    <p class="pbr-note" id="run-topic-note" aria-live="polite"></p>
-    <div class="result-btns">
-      <button class="big-cta" id="btn-run-topics-start" type="button" disabled>開始比賽 START RACE</button>
+    <div class="picker-actions">
+      <p class="pbr-note" id="run-topic-note" aria-live="polite"></p>
+      <div class="result-btns">
+        <button class="big-cta" id="btn-run-topics-start" type="button" disabled>開始比賽 START RACE</button>
+      </div>
     </div>
   </div>
 </section>
@@ -376,9 +378,11 @@
     <h2 class="screen-title">MIXED BANK<span class="screen-title-zh">自選課題</span></h2>
     <p class="screen-sub">按領域分組選擇科學家課題，最少 2 個、最多 10 個。混合選擇會以第一個課題的領域作為賽道。</p>
     <div class="sci-groups" id="pbr-sci-grid"></div>
-    <p class="pbr-note" id="pbr-sci-note"></p>
-    <div class="result-btns">
-      <button class="big-cta" id="pbr-sci-create" type="button">開設課題房 ROOM</button>
+    <div class="picker-actions">
+      <p class="pbr-note" id="pbr-sci-note"></p>
+      <div class="result-btns">
+        <button class="big-cta" id="pbr-sci-create" type="button">開設課題房 ROOM</button>
+      </div>
     </div>
   </div>
 </section>
@@ -789,9 +793,9 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=17"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=94"></script>
+<script src="js/app.js?v=95"></script>
 <script src="js/pbr-logic.js?v=6"></script>
-<script src="js/pbr-online.js?v=17"></script>
+<script src="js/pbr-online.js?v=18"></script>
 <script type="importmap">
 {
   "imports": {

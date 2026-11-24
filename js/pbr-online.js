@@ -890,6 +890,8 @@
     if (!state || !state.room) { show('mode'); return; }
     ensureLoops();
     var phase = state.room.status;
+    /* v7.11.1: never leave a briefing modal over the server-timed countdown. */
+    if (phase !== 'lobby' && window.PBARunBrief && PBARunBrief.close) PBARunBrief.close();
     if (phase !== 'lobby') uploadedLobby = '';
     if (phase === 'lobby') {
       go('pbr');
@@ -914,6 +916,8 @@
           ? '已就緒 ' + ready + ' / 真人 ' + humans + '：至少兩人就緒才可開賽。未按就緒者開賽時會被移出。'
           : '已就緒 ' + ready + ' / 真人 ' + humans + '：可以開賽。未按就緒者開賽時會被移出。')
         : '等候房主開賽。未按就緒者開賽時會被移出。');
+      /* v7.11.1: skill briefing on first lobby entry per session, not on mode entry. */
+      if (window.PBARunBrief && PBARunBrief.maybeShow) PBARunBrief.maybeShow();
       maybeUpload();
       return;
     }
@@ -1011,7 +1015,6 @@
 
   function openMode() {
     if (inRoom()) { render(); return; }
-    if (window.PBARunBrief) window.PBARunBrief.show();
     var token = ++restoreToken;
     stopLoops();
     show('mode');

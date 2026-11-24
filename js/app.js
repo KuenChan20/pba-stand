@@ -1487,24 +1487,42 @@ function openTutorial(next, force){
   if (skip) skip.onclick = () => close(false);
   modal.onclick = (e) => { if (e.target === modal) close(false); };
 }
-/* v7.9.1: one-page skill briefing shown on every Ball Run entry. */
-function openRaceBrief(){
+/* v7.11.1: shown once per session at the real race start / online lobby entry. */
+let raceBriefSeen = false;
+let closeRaceBrief = null;
+function openRaceBrief(opts){
+  const o = (opts && typeof opts === 'object' && typeof opts.onConfirm !== 'undefined') ? opts : {};
   const modal = $('#modal-race-brief');
   if (!modal) return;
+  const onConfirm = typeof o.onConfirm === 'function' ? o.onConfirm : null;
   modal.style.display = 'flex';
   document.body.classList.add('modal-open');
   setScreensInert(true);
-  const close = () => {
+  const close = (confirmed) => {
+    if (modal.style.display === 'none') return;
     modal.style.display = 'none';
     document.body.classList.remove('modal-open');
     setScreensInert(false);
+    closeRaceBrief = null;
+    if (confirmed && onConfirm) onConfirm();
   };
+  closeRaceBrief = (confirmed) => close(!!confirmed);
   const ok = $('#btn-race-brief-ok');
-  if (ok) ok.onclick = close;
-  modal.onclick = (e) => { if (e.target === modal) close(); };
+  if (ok) ok.onclick = () => close(true);
+  modal.onclick = (e) => { if (e.target === modal) close(false); };
   if (ok) ok.focus();
 }
-window.PBARunBrief = { show: openRaceBrief };
+/* Only the explicit OK button continues a gated race start; Esc / backdrop cancels. */
+function maybeRaceBrief(onConfirm){
+  if (raceBriefSeen){ if (typeof onConfirm === 'function') onConfirm(); return; }
+  raceBriefSeen = true;
+  openRaceBrief({ onConfirm: onConfirm });
+}
+window.PBARunBrief = {
+  show: () => openRaceBrief(),
+  maybeShow: (onConfirm) => maybeRaceBrief(onConfirm),
+  close: () => { if (closeRaceBrief) closeRaceBrief(false); }
+};
 
 function setScreensInert(on){
   const screens = $$('.screen');
@@ -3310,7 +3328,9 @@ function startRunTopics(){
     descZh: '', color: z.color || '#c9a84c', topic: z.topic || '',
     sids, topics: picked.map(x => x.tid), bg: first.sc.file || '',
   };
-  initRace(-1, custom);
+  const begin = () => initRace(-1, custom);
+  if (window.PBARunBrief && PBARunBrief.maybeShow) PBARunBrief.maybeShow(begin);
+  else begin();
 }
 
 function bindRaceButtons(){
@@ -3924,7 +3944,8 @@ function bindGlobal(){
       if ($('#modal-skill').style.display !== 'none'){ closeSkillSelect(); return; }
       if ($('#modal-card').style.display !== 'none'){ closeCardModal(); return; }
       if ($('#modal-race-brief') && $('#modal-race-brief').style.display !== 'none'){
-        const m=$('#modal-race-brief'); m.style.display='none'; document.body.classList.remove('modal-open'); setScreensInert(false); return;
+        if (window.PBARunBrief && PBARunBrief.close) PBARunBrief.close();
+        return;
       }
       if ($('#modal-tutorial').style.display !== 'none'){ const m=$('#modal-tutorial'); m.style.display='none'; document.body.classList.remove('modal-open'); return; }
       if ($('#modal-domain').style.display !== 'none'){ closeDomainSelect(); return; }

@@ -71,7 +71,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
   答錯唔儲力，但**開題用咗嗰次黃金會即時退回**（已有次數唔扣）；
   聯機由 `sql/pbr_answer_no_penalty.sql` 處理。
 - 兩個按button放大並固定右下角 `.race-skill-stack`；聯機按鈕唔再喺題目卡入面。
-- 開跑前 `#modal-race-brief` 說明技能用途；**每次進入 Ball Run 模式選單前都會顯示**，右上 `?` 可重開；已移除「下次不再顯示」及 `save.raceBriefSeen`。
+- 開跑前 `#modal-race-brief` 說明技能用途（v7.11.1 起：單人喺按「開始比賽」後顯示、聯機喺首次入大廳顯示；每節 session 一次，右上 `?` 可重開；已移除「下次不再顯示」及 `save.raceBriefSeen`）。
 - 聯機充能由 server 決定：`state_json.you.stand_left` 係權威數值，
   `submit_answer_guarded()` 答啱時同時回充 golden/stand；需執行
   `sql/pbr_skills_recharge.sql`。**答錯唔回充** — 若 gold 用盡，
@@ -95,8 +95,12 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 
 ## 3.8 v7.9.1 開跑前說明與文案
 
-- `#modal-race-brief` 由 `PBARunBrief.show()` 每次開啟，不再記錄已讀；
-  由 HOME／底部 RUN tab 或結算後「再跑一次」入 Ball Run 模式選單前都會先顯示。
+- `#modal-race-brief` 由 `PBARunBrief.show()` 每次手動開啟，不再記錄已讀。
+  v7.11.1 修正：唔再喺入 Ball Run 模式選單時自動彈；改用
+  `PBARunBrief.maybeShow(onConfirm)` + session flag `raceBriefSeen` —
+  單人喺 `startRunTopics()` 按開始後、聯機喺首次進大廳時各顯示一次。
+  自動模式只有確認按鈕會 `onConfirm()`（開始單人賽事）；背景／Esc 只關閉。
+  聯機房離開 `lobby` 時 `PBARunBrief.close()` 避免遮住 3 秒倒數。
 - 說明文案改書面語；同步清理 Ball Run 周邊口語（tooltip、賽道選擇、
   自選科學家、3D fallback、場內提示、聯機錯誤）。
 - 賽道選擇說明不再寫死 60 KM（單人終點由 `RUN_STATE.goal` 決定，現為 130 KM）；
@@ -135,6 +139,15 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
   標記、移除題數；科學家 `thumbOf(file)` 作半透明背景圖，加深色漸變。
 - 英文領域名作分組主標題、中文作副標題。
 - `style.css?v=90`、`app.js?v=94`、`pbr-logic.js?v=6`、`pbr-online.js?v=17`。
+
+## 3.11 v7.11.1  Ball Run UX
+
+- 須知時機見 §3.8；`PBARunBrief` 公開 `show()` / `maybeShow(onConfirm)` / `close()`。
+- 課題卡頁 `#screen-routes` 同 `#screen-pbr-sci` 的說明＋CTA 包入 `.picker-actions`，
+  `position:sticky` 固定喺 bottom tab 上方（`--tab-h` + `env(safe-area-inset-bottom)`）。
+  改課題選擇版面時唔好拆走呢個 wrapper，否則手機／平板又要捲落去先見到開始／開房 button。
+- `.tut-title` 字型加入 `'Noto Serif TC'`；中文標題唔好再 fallback 去 generic serif。
+- `style.css?v=91`、`app.js?v=95`、`pbr-online.js?v=18`。
 
 ## 4. 玩法常數（`js/app.js`）
 
