@@ -45,6 +45,9 @@
   var pickedTopics = [];
   var standSlowUntil = 0;
   var standPending = false;
+  var goldenPending = false;
+  var standReadyAt = 0;
+  var goldenReadyAt = 0;
   var plates = [];
   var plateKeys = '';
   var ONLINE_HOST = {
@@ -75,17 +78,19 @@
     document.body.classList.remove('race3d-on');
     pbr3dStarted = false;
   }
+  function runnerKey(r) {
+    return String((r && (r.id || r.seat_no || r.user_id)) || 'me');
+  }
   function detectBoosts() {
     var rows = (state && state.race && state.race.runners) || [];
-    var me = youRunner();
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
-      var key = String(r.id || r.seat_no || r.user_id || i);
+      var key = runnerKey(r);
       var scored = Number(r.scored_km) || 0;
       var prev = lastScored[key];
       var now = serverNow();
       if (prev != null && scored > prev + 0.5) boostUntil[key] = now + 2200;
-      if (prev != null && scored > prev + 3.5) goldenBoostUntil = now + 3200;
+      if (prev != null && scored > prev + 3.5 && r === youRunner()) goldenBoostUntil = now + 3200;
       lastScored[key] = scored;
     }
   }
@@ -160,6 +165,7 @@
       goldenActive: !!you.golden_armed,
       goldenBursting: now < goldenBoostUntil,
       goldenBoost: now < goldenBoostUntil,
+      pickup: now < (boostUntil[runnerKey(me)] || 0),
     };
   }
   function note(id, text) { var el = $(id); if (el) el.textContent = text || ''; }
@@ -187,7 +193,8 @@
     not_host: '只有房主可以操作。',
     stumble: '請稍候再答。',
     bad_ord: '題目已更新，請再答一次。',
-    no_golden: '黃金回旋已經用完。',
+    no_golden: '黃金迴旋已經用完。',
+    golden_cooldown: '黃金迴旋冷卻中。',
     already_in_room: '你仍在另一個房間。請先離開。',
     bad_code: '請輸入四位房號。',
     code_exhausted: '暫無空房號。請稍後再試。',
@@ -320,14 +327,21 @@
     channel.on('broadcast', { event: 'stand' }, function (msg) {
       var payload = (msg && msg.payload) || {};
       if (window.PBR3D && PBR3D.standBurst) {
-        var others = rows3D().others;
-        for (var k = 0; k < others.length; k++) {
-          var r = others[k];
-          if (String(r.user_id || r.id || r.seat_no) === String(payload.target)) {
-            PBR3D.standBurst(k);
-            break;
+        /* v7.12.0: resolve BOTH ends on every client. Without the attacker id
+           an older client cannot draw a truthful beam, so it shows no beam. */
+        var data = rows3D();
+        function horseIndexOf(userId) {
+          if (!userId) return -1;
+          if (String(userId) === String(uid())) return 0;
+          for (var k = 0; k < data.others.length; k++) {
+            var r = data.others[k];
+            if (String(r.user_id || r.id || r.seat_no) === String(userId)) return k + 1;
           }
+          return -1;
         }
+        var fromIdx = horseIndexOf(payload.attacker);
+        var toIdx = horseIndexOf(payload.target);
+        if (toIdx > 0 && fromIdx >= 0 && fromIdx !== toIdx) PBR3D.standBurst(fromIdx, toIdx);
       }
       if (typeof playSfx === 'function') playSfx('stand_attack', 0.55);
       if (String(payload.target || '') === String(uid())) {
@@ -487,6 +501,7 @@
     if (badge) badge.classList.toggle('r1', rank === 1);
     paintGap();
     updateStandUI();
+    updateGoldenUI();
     var count = $('pbr-countdown');
     if (count && state.room.status === 'countdown') {
       var remain = parseTime(state.race.starts_at) - serverNow();
@@ -697,7 +712,7 @@
     document.body.classList.add('shake');
     if (typeof gifFX === 'function') gifFX(gif, fxSide(), box);
     burst([prevCombo >= 4 ? '無駄無駄!' : '無駄ッ!'], 'ora-burst muda');
-    if (typeof dmgNumber === 'function' && box) dmgNumber(box.left + box.width / 2, box.bottom - 34, 'COMBO ×0', true, typeof sfxMs === 'function' ? sfxMs(failKey) : 1400);
+    if (typeof dmgNumber === 'function' && box) dmgNumber(box.left + box.width / 2, box.bottom - 34, 'COMBO 0', true, typeof sfxMs === 'function' ? sfxMs(failKey) : 1400);
     if (typeof playSfx === 'function') playSfx(failKey, 0.4);
     var consoleEl = $('pbr-console');
     if (consoleEl) consoleEl.classList.add('stumbling');
@@ -715,8 +730,10 @@
       fast = gained + 0.05 >= plain + 1;
       kmShown = Math.max(0, Math.round(gained));
       if (v) {
-        if ((you.combo || 0) >= 7 && (prev.combo || 0) < 7) v.textContent = 'GOLDEN SPIN — 黃金回旋・額外速度!!';
-        else v.textContent = (prev.golden ? 'GOLDEN SPIN! ' : '') + (fast ? '⚡快答 — ' : '') + 'COMBO ×' + (you.combo || 0) + (kmShown >= 18 ? ' オラオラオラ!!' : ' オラ!');
+        if (prev.golden && typeof playSfx === 'function') playSfx('golden_spin', 0.45);
+        if ((you.combo || 0) >= 7 && (prev.combo || 0) < 7) v.textContent = '黃金迴旋 — 發動！';
+        else v.textContent = (prev.golden ? '黃金迴旋 — 發動！ ' : '')
+          + (fast ? '⚡快答 — ' : '') + 'COMBO ' + (you.combo || 0) + (kmShown >= 18 ? ' オラオラオラ!!' : ' オラ!');
         v.className = 'quiz-verdict good';
       }
       if (typeof flashScreen === 'function') flashScreen(prev.golden || kmShown >= 15 ? '#FFD700' : '#2ECC66');
@@ -731,7 +748,8 @@
       }
       if (reveal >= 0 && opts[reveal]) opts[reveal].classList.add('reveal-correct');
       if (v) {
-        v.textContent = prev.golden ? 'GOLDEN SPIN 消耗 — 答錯 · 踉蹌 STUMBLE' : '答錯 — COMBO 中斷 · 踉蹌 STUMBLE';
+        v.textContent = prev.golden ? '答錯 — 黃金迴旋冷卻 5 秒 · 踉蹌'
+          : '答錯 — COMBO 中斷 · 踉蹌';
         v.className = 'quiz-verdict bad';
       }
       playHurtFx(prev.combo || 0);
@@ -756,7 +774,7 @@
     if (raceAudioKey === key) return;
     raceAudioKey = key;
     wrongCount = 0;
-    standLeft = 1; standReadyAt = 0; standRechargeAt = 0; standSlowUntil = 0; standPending = false;
+    standReadyAt = 0; goldenReadyAt = 0; standSlowUntil = 0; standPending = false; goldenPending = false;
     paintedOrd = null;
     if (typeof playSfx === 'function') playSfx('ball_run_start', 0.42);
     if (typeof playBallRunBGM === 'function') playBallRunBGM();
@@ -813,9 +831,7 @@
     var stumble = parseTime(you.lock_until) > serverNow();
     $('pbr-qnum').textContent = Math.round(runnerKm(youRunner() || { scored_km: you.scored_km, status: you.status, distance_km: you.distance_km })) + ' / 60 KM';
     $('pbr-combo-num').textContent = String(you.combo || 0);
-    $('pbr-golden-left').textContent = '使用黃金回旋 ×' + String(you.golden_left == null ? 1 : you.golden_left);
-    $('pbr-golden').disabled = busy || locked || stumble || you.golden_armed || !(you.golden_left > 0);
-    $('pbr-golden').classList.toggle('active', !!you.golden_armed);
+    updateGoldenUI();
     if (!holdQuestion) {
       var ord = you.next_ord || 0;
       var fresh = paintedOrd !== ord || !$('pbr-options').children.length;
@@ -1207,12 +1223,10 @@
       if ($('pbr-golden').disabled || busy || holdQuestion) return;
       rpc('pba_pbr_arm').then(function (next) {
         after(next);
-        if (window.PBARunGoldenFX) window.PBARunGoldenFX('pbr-golden-fx');
-        else if (typeof goldenFX === 'function') goldenFX();
-        if (typeof playSfx === 'function') playSfx('golden_spin', 0.45);
+        /* v7.12.0: no image popup, and no effect until the answer is correct. */
         v = $('pbr-verdict');
         if (v) {
-          v.textContent = 'GOLDEN SPIN — 黃金回旋!! 答對即發動';
+          v.textContent = '黃金迴旋 — 答對即刻發動';
           v.className = 'quiz-verdict good';
         }
       }).catch(fail);
@@ -1278,21 +1292,37 @@
     }).catch(function (err) { busy = false; note('pbr-sci-note', ERR[errCode(err)] || ERR.unknown); });
   }
 
+  /* v7.12.0: no charge counts on either side. The server owns the cooldown
+     timestamps; the client only renders them and gates the buttons. */
   function updateStandUI() {
     var btn = $('pbr-stand');
     if (!btn) return;
-    var now = Date.now();
-    /* v7.8.0: authoritative charge count from the server; no time recharge. */
-    var you = state && state.race && state.race.you;
-    if (you && typeof you.stand_left === 'number') standLeft = you.stand_left;
-    standPending = !!(you && you.stand_pending);
-    var cd = Math.max(0, standReadyAt - now);
-    var racing = state && state.room && state.race && state.room.status === 'racing';
-    btn.disabled = !racing || standPending || standLeft <= 0 || cd > 0 || now < standSlowUntil;
+    var you = (state && state.race && state.race.you) || {};
+    standPending = !!you.stand_pending;
+    standReadyAt = parseTime(you.stand_ready_at);
+    var cd = Math.max(0, standReadyAt - serverNow());
+    var racing = !!(state && state.room && state.race && state.room.status === 'racing');
+    btn.disabled = !racing || standPending || cd > 0 || Date.now() < standSlowUntil;
     var label = $('pbr-stand-left');
     if (label) label.textContent = standPending ? '答題中…'
-      : (cd > 0 ? (Math.ceil(cd / 1000) + 's')
-      : (standLeft > 0 ? ('替身攻擊 ×' + standLeft) : '答對回充'));
+      : (cd > 0 ? 'CD ' + Math.ceil(cd / 1000) + 's' : '替身攻擊');
+  }
+
+  function updateGoldenUI() {
+    var btn = $('pbr-golden');
+    if (!btn) return;
+    var you = (state && state.race && state.race.you) || {};
+    goldenPending = !!you.golden_armed;
+    goldenReadyAt = parseTime(you.golden_ready_at);
+    var cd = Math.max(0, goldenReadyAt - serverNow());
+    var locked = you.status && you.status !== 'racing';
+    var stumble = parseTime(you.lock_until) > serverNow();
+    var racing = !!(state && state.room && state.race && state.room.status === 'racing');
+    btn.disabled = busy || locked || stumble || goldenPending || cd > 0 || !racing;
+    btn.classList.toggle('active', goldenPending);
+    var label = $('pbr-golden-left');
+    if (label) label.textContent = goldenPending ? '答題中…'
+      : (cd > 0 ? 'CD ' + Math.ceil(cd / 1000) + 's' : '黃金迴旋');
   }
 
   /* v7.9.0: arm Stand Attack; the server fires it on the next correct answer. */
@@ -1301,7 +1331,6 @@
     busy = true;
     rpc('pba_pbr_arm_stand', {}).then(function (next) {
       busy = false;
-      standReadyAt = Date.now() + 6000;
       note('pbr-stand-note', '替身攻擊已準備 — 答對題目後發動');
       setTimeout(function () { note('pbr-stand-note', ''); }, 2400);
       if (next) remember(next);

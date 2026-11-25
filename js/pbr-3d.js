@@ -81,6 +81,14 @@ let standTrailAt = 0;
 let standBeam = null;
 let standBeamAt = 0;
 let standBeamLen = 0;
+let standArrow = null;
+let standArrowAt = 0;
+let sideRingTex = null;
+let sideRings = [];
+let sideRingCursor = 0;
+let sideRingAt = 0;
+let sideRingSide = 1;
+let pickupFxAt = 0;
 let trailAt = 0;
 let bumpUntil = 0;
 let bumpAt = 0;
@@ -375,10 +383,35 @@ function build() {
     horses.push(horse);
   }
   dust = createDust(THREE, scene);
+  /* v7.12.0: expanding light rings on both sides of the rider. They read as
+     speed while cruising and flare up on Golden Spin / horseshoe pickups. */
+  sideRings = [];
+  const ringCanvas = document.createElement("canvas");
+  ringCanvas.width = ringCanvas.height = 64;
+  const ringCtx = ringCanvas.getContext("2d");
+  ringCtx.strokeStyle = "rgba(255,242,200,0.95)";
+  ringCtx.lineWidth = 5;
+  ringCtx.shadowColor = "rgba(255,208,80,0.9)";
+  ringCtx.shadowBlur = 10;
+  ringCtx.beginPath();
+  ringCtx.arc(32, 32, 23, 0, Math.PI * 2);
+  ringCtx.stroke();
+  sideRingTex = new THREE.CanvasTexture(ringCanvas);
+  sideRingTex.colorSpace = THREE.SRGBColorSpace;
+  for (let i = 0; i < 28; i++) {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: sideRingTex, transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+      toneMapped: false, fog: false,
+    }));
+    sprite.visible = false;
+    scene.add(sprite);
+    sideRings.push({ sprite, life: 0, max: 0.6, strong: false });
+  }
 
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
-    showFail("WebGL 畫面中斷，正在自動恢復。賽事仍會繼續，按 黃金回旋 答題即可短暫加速。");
+    showFail("WebGL 畫面中斷，正在自動恢復。賽事仍會繼續，按 黃金迴旋 答題即可短暫加速。");
   });
   canvas.addEventListener("webglcontextrestored", () => {
     try { gradientEnvTexture(renderer); } catch (err) { console.error(err); }
@@ -444,6 +477,17 @@ function build() {
   );
   standBeam.visible = false;
   scene.add(standBeam);
+  /* v7.12.0: purple arrowhead flies from the caster to the chosen rival. */
+  standArrow = new THREE.Mesh(
+    new THREE.ConeGeometry(0.3, 0.9, 8),
+    new THREE.MeshBasicMaterial({
+      color: 0xd9a2ff, transparent: true, opacity: 0.95,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+      fog: false, toneMapped: false,
+    }),
+  );
+  standArrow.visible = false;
+  scene.add(standArrow);
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       if (world) world.repaintBanners();
@@ -467,7 +511,7 @@ function ensure() {
     return true;
   } catch (err) {
     console.error(err);
-    showFail("這台裝置開不了 WebGL。賽事仍會繼續：你會自動向前奔跑，按 黃金回旋 答題即可短暫加速。");
+    showFail("這台裝置開不了 WebGL。賽事仍會繼續：你會自動向前奔跑，按 黃金迴旋 答題即可短暫加速。");
     return false;
   }
 }
@@ -493,6 +537,11 @@ function resetMotion() {
   bumpAt = 0;
   bumpPending = false;
   ringCooldown = 0;
+  sideRingAt = 0;
+  sideRingSide = 1;
+  pickupFxAt = 0;
+  for (const ring of sideRings){ ring.life = 0; ring.sprite.visible = false; }
+  if (standArrow){ standArrow.visible = false; standArrowAt = 0; }
   tumbleFx = null;
   if (tumbleMesh) tumbleMesh.visible = false;
   boostPending = false;
@@ -533,7 +582,8 @@ function sync(snap) {
   /* v7.0.8: with 22 m/s glide the progress rate no longer spikes during a
      burst, so the old realBurst detector went quiet and the Golden Spin lost
      its whole visual flourish. Drive it from the authoritative snapshot. */
-  const punch = latest && latest.goldenBoost ? 0.85 : latest && latest.goldenBursting ? 0.5 : 0;
+  const punch = latest && latest.goldenBoost ? 0.85
+    : latest && (latest.goldenBursting || latest.pickup) ? 0.5 : 0;
   if (punch) dash = Math.max(dash, punch);
   if (!built) return;
   const now = performance.now();
@@ -591,6 +641,38 @@ function emitRing(pose, angle, radius, speedBack, lift, life) {
     life,
     true,
   );
+}
+
+/* v7.12.0: visible light rings on both sides of the player. side = -1 / +1,
+   or 0 for a pickup burst at the rider's centre. */
+function emitSideRing(pose, side, strong) {
+  if (!sideRings.length) return;
+  const ring = sideRings[sideRingCursor];
+  sideRingCursor = (sideRingCursor + 1) % sideRings.length;
+  ring.life = strong ? 0.62 : 0.5;
+  ring.max = ring.life;
+  ring.strong = strong;
+  ring.sprite.position.set(
+    pose.x + pose.right.x * side * 1.5,
+    strong ? 0.78 : 0.42,
+    pose.z + pose.right.z * side * 1.5,
+  );
+  ring.sprite.material.color.setHex(strong ? 0xffefb0 : 0xfff2d0);
+  ring.sprite.material.opacity = strong ? 0.7 : 0.28;
+  ring.sprite.scale.setScalar(strong ? 0.6 : 0.4);
+  ring.sprite.visible = true;
+}
+
+function updateSideRings(dt) {
+  for (const ring of sideRings) {
+    if (ring.life <= 0) continue;
+    ring.life -= dt;
+    if (ring.life <= 0) { ring.sprite.visible = false; continue; }
+    const k = 1 - ring.life / ring.max;
+    ring.sprite.scale.setScalar((ring.strong ? 0.6 : 0.4) + k * (ring.strong ? 1.6 : 0.9));
+    ring.sprite.material.opacity = (ring.strong ? 0.7 : 0.28) * (1 - k);
+    ring.sprite.position.y += dt * 0.45;
+  }
 }
 
 function updateCamera(pose, dt, cam) {
@@ -695,10 +777,10 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
   horse.group.position.set(pose.x, 0, pose.z);
   horse.group.rotation.y = pose.rotY;
 
-  /* Only a real Golden Spin paints the gold hoop on the player; ordinary
-     correct answers keep the screen clean. AI boosts always show it. */
+  /* v7.12.0: the gold ring only shines after the answer actually fires —
+     Golden Spin burst or a horseshoe pickup. No pre-activation glow. */
   const ringLevel = index === 0
-    ? (latest && latest.goldenBoost ? 1 : latest && latest.goldenActive ? 0.7 : 0)
+    ? (latest && latest.goldenBoost ? 1 : latest && latest.pickup ? 0.7 : 0)
     : ribbon;
   horse.group.userData.isPlayer = index === 0;
   horse.animate(rider.phase, speed, stumble, ribbon, dt, ringLevel);
@@ -707,7 +789,7 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
      on screen; colour, hat and gait already separate rivals from the sand. */
   horse.setInk(index === 0);
   /* v7.0.6: the burst reads as a forward surge, not a screen-wide flash. */
-  const goldDust = index === 0 ? !!(latest && latest.goldenBoost) : ribbon > 0.4;
+  const goldDust = index === 0 ? !!(latest && (latest.goldenBoost || latest.pickup)) : ribbon > 0.4;
   if (ribbon > 0.15) {
     for (let k = 0; k < 3; k++) {
       const side = (k - 1) * 0.5;
@@ -811,36 +893,51 @@ function checkObstacleHits(now, playerS) {
   }
 }
 
-function standBurst(index) {
+/* v7.12.0: both ends are explicit horse indices (0 = local player).
+   Online passes the caster and the target resolved from the broadcast, so a
+   third client never draws the beam starting from its own rider. */
+function standBurst(fromIndex, toIndex) {
   if (!standFx || !built) return;
-  const horse = horses[index + 1];
-  if (!horse) return;
+  const fromSlot = Number.isFinite(fromIndex) ? fromIndex : 0;
+  const toSlot = Number.isFinite(toIndex) ? toIndex : fromSlot + 1;
+  const fromHorse = horses[fromSlot] || horses[0];
+  const toHorse = horses[toSlot] || horses[fromSlot] || horses[0];
+  if (!fromHorse || !toHorse || fromHorse === toHorse) return;
   const now = performance.now();
-  standFx.position.copy(horse.group.position);
+  standFx.position.copy(toHorse.group.position);
   standFx.position.y += 1.1;
   standFxAt = now;
-  if (standBeam && horses[0]) {
-    const from = horses[0].group.position.clone();
-    from.y += 1.3;
-    const to = horse.group.position.clone();
-    to.y += 1.2;
-    const dir = to.clone().sub(from);
-    standBeamLen = Math.max(0.1, dir.length());
+  const from = fromHorse.group.position.clone();
+  from.y += 1.3;
+  const to = toHorse.group.position.clone();
+  to.y += 1.2;
+  const dir = to.clone().sub(from);
+  const unit = dir.clone().normalize();
+  standBeamLen = Math.max(0.1, dir.length());
+  if (standBeam) {
     standBeam.position.copy(from).add(to).multiplyScalar(0.5);
-    standBeam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    standBeam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
     standBeam.scale.set(1, standBeamLen, 1);
     standBeam.visible = true;
     standBeamAt = now;
   }
-  if (standTrail && horses[0]) {
-    standTrail.userData.from = horses[0].group.position.clone();
-    standTrail.userData.to = horse.group.position.clone();
-    standTrail.position.copy(standTrail.userData.from);
+  if (standTrail) {
+    standTrail.userData.from = from;
+    standTrail.userData.to = to;
+    standTrail.position.copy(from);
     standTrail.visible = true;
     standTrailAt = now;
-  } else {
-    standFx.visible = true;
   }
+  if (standArrow) {
+    standArrow.userData.from = from;
+    standArrow.userData.to = to;
+    standArrow.position.copy(from);
+    standArrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+    standArrow.material.opacity = 0.95;
+    standArrow.visible = true;
+    standArrowAt = now;
+  }
+  if (!standTrail && !standArrow) standFx.visible = true;
 }
 
 function updateStandFx(now) {
@@ -850,6 +947,20 @@ function updateStandFx(now) {
     else {
       standBeam.material.opacity = 0.9 * (1 - k);
       standBeam.scale.set(1 + k * 1.8, standBeamLen, 1 + k * 1.8);
+    }
+  }
+  if (standArrow && standArrow.visible) {
+    const t = Math.min(1, (now - standArrowAt) / 420);
+    const from = standArrow.userData.from;
+    const to = standArrow.userData.to;
+    if (from && to) {
+      standArrow.position.lerpVectors(from, to, t);
+      standArrow.position.y += Math.sin(t * Math.PI) * 1.3;
+    }
+    standArrow.material.opacity = 0.95 * (1 - t * 0.25);
+    if (t >= 1) {
+      standArrow.visible = false;
+      if (!standTrail || !standTrail.visible) { standFx.visible = true; standFxAt = now; }
     }
   }
   if (standTrail && standTrail.visible) {
@@ -895,7 +1006,11 @@ function checkBoostPickups(now, playerS) {
     if (b.hit || Math.abs(b.s - playerS) >= 2.2 || Math.abs(b.lat - player.x) >= 1.3) continue;
     b.hit = true;
     boostPending = true;
+    pickupFxAt = now;
     const pose = poseOf(b.s, b.lat, 0);
+    emitSideRing(pose, 0, true);
+    emitSideRing(pose, 1, true);
+    emitSideRing(pose, -1, true);
     for (let k = 0; k < 8; k++) {
       dust.emit(
         pose.x + (Math.random() - 0.5),
@@ -1048,9 +1163,20 @@ function stepFrame(now, dt) {
   } else {
     ringCooldown = 0;
   }
+  /* v7.12.0: left/right light rings are always there while running, and get
+     brighter and denser during Golden Spin or a horseshoe pickup. */
+  if (playerPose && shownSpeed > 4) {
+    const strong = !!(latest && (latest.goldenBoost || latest.pickup || now - pickupFxAt < 700));
+    if (now - sideRingAt > (strong ? 75 : 190)) {
+      sideRingAt = now;
+      sideRingSide = -sideRingSide;
+      emitSideRing(playerPose, sideRingSide, strong);
+    }
+  }
   checkObstacleHits(now, playerS);
   checkBoostPickups(now, playerS);
   updateTumbleRoll(dt);
+  updateSideRings(dt);
   updateStandFx(now);
   /* v7.2.0: animate the flags nearest the player so the wind has a visual tell. */
   if (world && world.windFlags) {
@@ -1317,6 +1443,8 @@ function debug() {
     draft: draftFactor,
     standFx: !!(standFx && standFx.visible),
     standBeam: !!(standBeam && standBeam.visible),
+    standArrow: !!(standArrow && standArrow.visible),
+    sideRings: sideRings.filter((r) => r.life > 0).length,
     intro: Math.max(0, Math.min(1, (performance.now() - introStart - 900) / INTRO_MS)),
     renderer,
     opponents: opponents.map((o) => ({ x: o.rider.x, s: sampleProgress(o.prog, performance.now()) })),

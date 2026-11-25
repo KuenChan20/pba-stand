@@ -149,6 +149,20 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - `.tut-title` 字型加入 `'Noto Serif TC'`；中文標題唔好再 fallback 去 generic serif。
 - `style.css?v=91`、`app.js?v=95`、`pbr-online.js?v=18`。
 
+## 3.12 v7.12.0  技能閘門與特效（現行）
+
+- **技能冇次數**：單人同聯機都移除 `goldenLeft`／`standLeft`／`golden_left`／`stand_left` 的前端依賴。按掣即出題；答對即刻發動，答錯即刻 CD。
+  - 單人：黃金答對 3 秒／答錯 5 秒；替身答對／答錯 6 秒（`RUN_GOLDEN_COOLDOWN`、`RUN_GOLDEN_WRONG_COOLDOWN`、`RUN_STAND_COOLDOWN_MS`、`RUN_STAND_WRONG_COOLDOWN_MS`）。
+  - 聯機：server 權威 `runners.golden_ready_at/stand_ready_at` 經 `state_json.you` 傳出；client `updateGoldenUI()`／`updateStandUI()` 每秒 4 次更新 button label 同 disabled。SQL 見 `sql/pbr_cooldown_skills.sql`（附錄）。
+- **冇中央圖片彈窗**：`#race-golden-fx`／`#pbr-golden-fx` 同 `.rg-*` CSS 已移除；`playRaceGoldenFX()`／`window.PBARunGoldenFX` 已刪。特效只喺 3D 世界入面、答對之後先出現。
+- **按鈕文案**：ready 時只係「黃金迴旋」「替身攻擊」；CD 時「CD Ns」；答題中「答題中…」；任何 Race UI／verdict／briefing 都唔再寫 `×N`、`COMBO ×N`、`×3.0`。
+- **3D 特效**：
+  - 左右光圈：`pbr-3d.js` 的 `sideRings` Sprite pool（28 個），平常每 190ms 交替左右淡金色光圈；`goldenBoost`／`pickup` 時每 75ms 加亮加密。
+  - 金馬蹄拾取：`checkBoostPickups()` 額外發 3 個強光圈，`raceSnapshot.pickup`／`snapshot3D.pickup` 令馬匹金環著 3 秒。
+  - 紫色箭嘴：`standArrow` ConeGeometry 由施術者飛向目標， beam／trail 同源同目標；`standBurst(fromHorse, toHorse)` 兩個 index 都係明確傳入（0 = 本地玩家）。
+  - 聯機 `stand` broadcast payload 加 `attacker`；client 用 `rows3D()` 把 attacker/target 映射到 `horses[0..]`。未跑 v7.12.0 SQL 時，舊 payload 冇 attacker → client 唔畫 beam（唔會再畫成由自己飛出）。
+- `style.css?v=92`、`app.js?v=96`、`theme.js?v=25`（成就名「黃金迴旋」）、`pbr-online.js?v=19`、`pbr-3d.js?v=29`；無 race3d 模組改動。
+
 ## 4. 玩法常數（`js/app.js`）
 
 | 常數 | 值 | 意義 |
@@ -251,7 +265,7 @@ initRace(0);
 
 檢查：
 - 倒數期間 dist = 0；GO 之後才推進
-- 開場 `goldenLeft = 1`；答對變 2；答錯扣 1 並顯示「回充 10s」；回充後變 1
+- 技能冇次數：連續撳黃金／替身都即時出題；答對即刻見到爆發／紫箭，答錯按鈕顯示 CD 5s／6s
 - 全程無自動彈題
 - 用 `window.playSfx` spy 確認只有 `ball_run_start`、`golden_spin`、`hit*`、`win/lose`
 - 搖桿左右改變 `playerX`；鍵盤 A/D 仍有效

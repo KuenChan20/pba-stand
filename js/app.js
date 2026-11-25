@@ -2286,9 +2286,8 @@ const RUN_GOLDEN_BURST_DURATION = 3.6; /* 黃金回旋爆發秒數 */
 const RUN_GOLDEN_COOLDOWN = 3;       /* 答對後由答題嗰刻計 3 秒可再用 */
 const RUN_GOLDEN_WRONG_COOLDOWN = 5; /* 答錯後 5 秒(v7.1.2) */
 const RUN_GOLDEN_RETRY_MS = 500;     /* 答錯後短暫防連按(ms) */
-const RUN_STAND_START = 1;           /* v7.8.0 開場 1 次；只靠答啱題回充 */
-const RUN_STAND_MAX = 3;
-const RUN_STAND_COOLDOWN_MS = 6000;
+const RUN_STAND_COOLDOWN_MS = 6000;  /* 答對後 6 秒可再用 */
+const RUN_STAND_WRONG_COOLDOWN_MS = 6000; /* 答錯後 6 秒(v7.12.0) */
 const RUN_STAND_SLOW_MS = 2500;
 const RUN_STAND_SLOW_MULT = 0.55;
 const RUN_STAND_RANGE = 25;          /* 只打前方 25 KM 內 */
@@ -2306,9 +2305,7 @@ const RUN_AI_BOOST_MS = 2000;        /* AI 加速時間(v7.1.0) */
 const RUN_AI_SPRINT = 1.1;           /* 最後 25% 全體加速 */
 const RUN_AI_CRUISE = 1.14;          /* AI 巡航 = 玩家基礎 × 1.14（v7.5.0 提速） */
 const RUN_AI_CRUISE_STEP = 0.008;    /* 每名 AI 再加 0.8% */
-/* v7.0.1:題目只由玩家按黃金回旋觸發,冇自動題目閘。 */
-const RUN_GOLDEN_START = 1;          /* 開場可用次數 */
-const RUN_GOLDEN_MAX = 3;            /* 最多儲存次數 */
+/* v7.0.1:題目只由玩家按技能觸發,冇自動題目閘。v7.12.0:技能冇次數,只靠 CD。 */
 const RUN_COUNTDOWN_MS = 3200;       /* 3・2・1・GO */
 
 /* 路線 = ZONES 全部 9 個領域(1–5 + E1–E4),對手 = 該領域科學家(scientists.zone) */
@@ -2368,8 +2365,8 @@ function questionKey(q){ return String((q && q.qid) || (q && q.q) || ''); }
 
 const RUN_STATE = {
   over:false, route:null, routeIdx:-1, goal:RUN_DIST_GOAL, questions:[], qIdx:0, answered:false, busy:false,
-  questionOpen:false, burstUntil:0, burstMult:RUN_BURST_MULT, goldenReadyAt:0, retryUntil:0, goldenUses:0,
-  goldenLeft:RUN_GOLDEN_START, goldenRechargeAt:0, pendingSkill:null,
+  questionOpen:false, burstUntil:0, burstMult:RUN_BURST_MULT, goldenReadyAt:0, standReadyAt:0, retryUntil:0, goldenUses:0,
+  pendingSkill:null,
   served:{}, lastQKey:'',
   combo:0, maxCombo:0, correct:0, wrong:0, results:[], answeredCount:0,
   dist:0, rank:1, racers:[], goldenActive:false,
@@ -2396,6 +2393,7 @@ function raceSnapshot(){
     goldenActive: !!RUN_STATE.goldenActive,
     goldenBursting: bursting,
     goldenBoost: bursting && (RUN_STATE.burstMult || 0) >= RUN_GOLDEN_BURST_MULT,
+    pickup: now < RUN_STATE.pickupUntil,
     goldenReady: !RUN_STATE.over && !RUN_STATE.questionOpen && !RUN_STATE.busy &&
       !bursting && now >= RUN_STATE.goldenReadyAt && now >= RUN_STATE.retryUntil,
     goldenCdLeft: goldenCdSeconds(now),
@@ -2458,15 +2456,15 @@ function initRace(routeIdx, customRoute){
   RUN_STATE.combo = 0; RUN_STATE.maxCombo = 0; RUN_STATE.correct = 0; RUN_STATE.wrong = 0;
   RUN_STATE.results = []; RUN_STATE.answeredCount = 0; RUN_STATE.dist = 0; RUN_STATE.rank = 1;
   RUN_STATE.prevRank = 1; RUN_STATE.stumbleUntil = 0; RUN_STATE.qStart = 0;
-  RUN_STATE.goldenActive = false; RUN_STATE.goldenUses = 0; RUN_STATE.goldenLeft = RUN_GOLDEN_START;
+  RUN_STATE.goldenActive = false; RUN_STATE.goldenUses = 0;
   RUN_STATE.pendingSkill = null;
   RUN_STATE.served = {}; RUN_STATE.lastQKey = '';
   RUN_STATE.questionOpen = false; RUN_STATE.burstUntil = 0; RUN_STATE.burstMult = RUN_BURST_MULT;
-  RUN_STATE.goldenReadyAt = 0; RUN_STATE.retryUntil = 0; RUN_STATE.goldenRechargeAt = 0;
+  RUN_STATE.goldenReadyAt = 0; RUN_STATE.retryUntil = 0;
   RUN_STATE.rankFxAt = 0;
   RUN_STATE.propStumbleUntil = 0;
   RUN_STATE.retryQueue = []; RUN_STATE.sinceRetry = 0; RUN_STATE.pickupUntil = 0;
-  RUN_STATE.standLeft = RUN_STAND_START; RUN_STATE.standReadyAt = 0; RUN_STATE.standRechargeAt = 0;
+  RUN_STATE.standReadyAt = 0;
   RUN_STATE.windAngle = Math.random() * Math.PI * 2;
   RUN_STATE.windUntil = Date.now() + 18000;
   RUN_STATE.windFactor = 1;
@@ -2649,64 +2647,36 @@ function renderGoldenBtn(){
   const bursting = now < RUN_STATE.burstUntil;
   const cdLeft = goldenCdSeconds(now);
   const usable = ready && !RUN_STATE.over && !RUN_STATE.questionOpen && !RUN_STATE.busy &&
-    !bursting && now >= RUN_STATE.goldenReadyAt && now >= RUN_STATE.retryUntil &&
-    RUN_STATE.goldenLeft > 0;
-  const left = $('#golden-spin-left');
-  if (left) left.textContent = RUN_STATE.goldenLeft;
-  const label = bursting ? '爆發中'
-    : (cdLeft > 0 ? 'CD ' + Math.ceil(cdLeft)
-    : (RUN_STATE.pendingSkill === 'golden' ? '發動中…'
-    : (RUN_STATE.goldenLeft > 0 ? '使用黃金回旋 ×' + RUN_STATE.goldenLeft : '答對回充')));
+    !bursting && now >= RUN_STATE.goldenReadyAt && now >= RUN_STATE.retryUntil;
+  const label = RUN_STATE.pendingSkill === 'golden' ? '答題中…'
+    : bursting ? '發動中'
+    : (cdLeft > 0 ? 'CD ' + Math.ceil(cdLeft) : '黃金迴旋');
   if (burst){
     burst.disabled = !usable;
-    burst.classList.toggle('active', RUN_STATE.goldenActive);
+    burst.classList.toggle('active', bursting);
     const burstLabel = burst.querySelector('.race-burst-label');
     if (burstLabel){ if (burstLabel.textContent !== label) burstLabel.textContent = label; }
     else if (burst.textContent !== label) burst.textContent = label;
   }
   if (b){
     b.disabled = !usable;
-    b.classList.toggle('active', RUN_STATE.goldenActive);
+    b.classList.toggle('active', bursting);
     if (b.title !== label) b.title = label;
   }
   if (race3dMode) pushRace3D();
 }
-/* v7.9.0: centred 0.9 s Golden Spin activation burst. The question card
-   opens after it so the animation is actually visible. */
-function playRaceGoldenFX(elId, done){
-  const el = document.getElementById(elId || 'race-golden-fx');
-  if (!el){ if (done) done(); return; }
-  el.hidden = false;
-  el.style.animation = 'none';
-  void el.offsetWidth;
-  el.style.animation = '';
-  setTimeout(() => { el.hidden = true; if (done) done(); }, 900);
-}
-function showRaceGoldenFX(elId){
-  playRaceGoldenFX(elId || 'pbr-golden-fx', null);
-}
-window.PBARunGoldenFX = showRaceGoldenFX;
-
+/* v7.12.0: no image popup. Pressing the skill opens the question immediately;
+   the 3D burst only fires after a correct answer. */
 function useGoldenSpin(){
   const now = Date.now();
   if (now < RUN_STATE.goAt || RUN_STATE.over || RUN_STATE.questionOpen || RUN_STATE.busy ||
       now < RUN_STATE.burstUntil || now < RUN_STATE.goldenReadyAt || now < RUN_STATE.retryUntil) return;
-  if (RUN_STATE.goldenLeft <= 0) return;
-  RUN_STATE.goldenLeft--;
-  RUN_STATE.goldenActive = true;
   RUN_STATE.pendingSkill = 'golden';
-  RUN_STATE.busy = true;
-  renderGoldenBtn(); renderStandBtn();
-  playSfx('golden_spin', .45);
-  playRaceGoldenFX('race-golden-fx', () => {
-    if (RUN_STATE.over || currentScreen !== 'race') return;
-    RUN_STATE.busy = false;
-    RUN_STATE.questionOpen = true;
-    RUN_STATE.qStart = Date.now();
-    const v = $('#run-verdict');
-    if (v){ v.textContent = 'GOLDEN SPIN — 答對可發動黃金回旋'; v.className = 'quiz-verdict good'; }
-    renderGoldenBtn(); renderRunCombo(); renderRunQuestion();
-  });
+  RUN_STATE.questionOpen = true;
+  RUN_STATE.qStart = now;
+  const v = $('#run-verdict');
+  if (v){ v.textContent = '黃金迴旋 — 答對即刻發動'; v.className = 'quiz-verdict good'; }
+  renderGoldenBtn(); renderStandBtn(); renderRunCombo(); renderRunQuestion();
 }
 
 function updateRaceCorner(){
@@ -2800,22 +2770,19 @@ function runAnswer(i){
     RUN_STATE.dist = Math.min(RUN_STATE.goal, RUN_STATE.dist + gain);
     RUN_STATE.burstMult = wasGolden ? RUN_GOLDEN_BURST_MULT : RUN_BURST_MULT;
     RUN_STATE.burstUntil = Date.now() + (wasGolden ? RUN_GOLDEN_BURST_DURATION : RUN_BURST_DURATION) * 1000;
-    /* v7.9.0: every correct answer recharges BOTH skills (max 3). */
-    RUN_STATE.goldenLeft = Math.min(RUN_GOLDEN_MAX, RUN_STATE.goldenLeft + 1);
-    RUN_STATE.goldenRechargeAt = 0;
-    RUN_STATE.standLeft = Math.min(RUN_STAND_MAX, RUN_STATE.standLeft + 1);
-    RUN_STATE.standRechargeAt = 0;
+    /* v7.12.0: skills have no charge counter — only a cooldown after the answer. */
     if (wasGolden){
-      /* v7.1.2: cooldown starts at the answer, not after the 3.2 s burst. */
       RUN_STATE.goldenReadyAt = Date.now() + RUN_GOLDEN_COOLDOWN * 1000;
       RUN_STATE.goldenUses++;
       if (RUN_STATE.goldenUses === 1) unlockAchv('run_spin');
-      v.textContent = 'GOLDEN SPIN — 黃金回旋!! 速度爆發!' + (quick ? ' ⚡快答' : '');
+      playSfx('golden_spin', .45);
+      v.textContent = '黃金迴旋 — 發動！' + (quick ? ' ⚡快答' : '');
     } else if (wasStand) {
+      RUN_STATE.standReadyAt = Date.now() + RUN_STAND_COOLDOWN_MS;
       const fired = executeStandAttack(Date.now());
-      v.textContent = fired ? 'STAND ATTACK — 對手減速!' : '答對 — 前方沒有目標';
+      v.textContent = fired ? '替身攻擊 — 對手減速!' : '答對 — 前方沒有目標';
     } else {
-      v.textContent = '答對 — ' + (RUN_STATE.combo > 1 ? 'COMBO ×' + RUN_STATE.combo : '加速!') + (quick ? ' ⚡快答' : '');
+      v.textContent = '答對 — ' + (RUN_STATE.combo > 1 ? 'COMBO ' + RUN_STATE.combo : '加速!') + (quick ? ' ⚡快答' : '');
       playSfx('hit' + ((RUN_STATE.combo - 1) % 3 + 1), .4, 1 + (Math.random() - 0.5) * 0.12);
     }
     v.className = 'quiz-verdict good';
@@ -2836,15 +2803,11 @@ function runAnswer(i){
     RUN_STATE.retryUntil = Date.now() + RUN_GOLDEN_RETRY_MS; /* 只防連按 */
     if (wasGolden){
       RUN_STATE.goldenReadyAt = Date.now() + RUN_GOLDEN_WRONG_COOLDOWN * 1000;
-      /* v7.8.1: a wrong answer earns no charge, but the charge spent to open
-         the question is refunded — existing charges are never deducted. */
-      RUN_STATE.goldenLeft = Math.min(RUN_GOLDEN_MAX, RUN_STATE.goldenLeft + 1);
-      RUN_STATE.goldenRechargeAt = 0;
     } else if (wasStand) {
-      RUN_STATE.standLeft = Math.min(RUN_STAND_MAX, RUN_STATE.standLeft + 1);
-      RUN_STATE.standRechargeAt = 0;
+      RUN_STATE.standReadyAt = Date.now() + RUN_STAND_WRONG_COOLDOWN_MS;
     }
-    v.textContent = wasGolden ? '答錯 — 不回充，次數已退回' : '答錯 — 不回充';
+    v.textContent = wasGolden ? '答錯 — 冷卻 5 秒'
+      : wasStand ? '答錯 — 冷卻 6 秒' : '答錯 — 減速';
     v.className = 'quiz-verdict bad';
     flashScreen('#e74c3c');
     runHurtFX(prevCombo);
@@ -2856,7 +2819,7 @@ function runAnswer(i){
   if (consoleEl) consoleEl.classList.remove('open');
   renderRunCombo();
   renderGoldenBtn();
-  renderStandBtn(); /* v7.8.0: show the answer-recharged Stand charge immediately */
+  renderStandBtn();
   updateRaceCorner();
   recomputeRank();
   renderRaceGap();
@@ -2869,10 +2832,9 @@ function renderStandBtn(){
   const now = Date.now();
   const cd = Math.max(0, RUN_STATE.standReadyAt - now);
   const label = $('#race-stand-left');
-  if (label) label.textContent = cd > 0 ? ('CD ' + Math.ceil(cd / 1000) + 's')
-    : (RUN_STATE.pendingSkill === 'stand' ? '答題中…'
-    : (RUN_STATE.standLeft > 0 ? ('替身攻擊 ×' + RUN_STATE.standLeft) : '答對回充'));
-  btn.disabled = RUN_STATE.over || now < RUN_STATE.goAt || cd > 0 || RUN_STATE.standLeft <= 0 ||
+  if (label) label.textContent = RUN_STATE.pendingSkill === 'stand' ? '答題中…'
+    : (cd > 0 ? 'CD ' + Math.ceil(cd / 1000) + 's' : '替身攻擊');
+  btn.disabled = RUN_STATE.over || now < RUN_STATE.goAt || cd > 0 ||
     RUN_STATE.questionOpen || RUN_STATE.busy || now < RUN_STATE.burstUntil ||
     !RUN_STATE.racers.some(r => r.dist > RUN_STATE.dist && r.dist <= RUN_STATE.dist + RUN_STAND_RANGE);
 }
@@ -2883,7 +2845,8 @@ function executeStandAttack(now){
   if (!targets.length) return false;
   const target = targets[Math.floor(Math.random() * targets.length)];
   target.slowUntil = now + RUN_STAND_SLOW_MS;
-  if (race3dMode && window.PBR3D && PBR3D.standBurst) PBR3D.standBurst(RUN_STATE.racers.indexOf(target));
+  /* v7.12.0: explicit source (player = horse 0) → target horse. */
+  if (race3dMode && window.PBR3D && PBR3D.standBurst) PBR3D.standBurst(0, RUN_STATE.racers.indexOf(target) + 1);
   playStandHit();
   pushRace3D();
   return true;
@@ -2891,17 +2854,14 @@ function executeStandAttack(now){
 function useStandAttack(){
   const now = Date.now();
   if (now < RUN_STATE.goAt || RUN_STATE.over || RUN_STATE.questionOpen || RUN_STATE.busy ||
-      now < RUN_STATE.burstUntil || RUN_STATE.standLeft <= 0 || now < RUN_STATE.standReadyAt) return;
+      now < RUN_STATE.burstUntil || now < RUN_STATE.standReadyAt) return;
   const targets = RUN_STATE.racers.filter(r => r.dist > RUN_STATE.dist && r.dist <= RUN_STATE.dist + RUN_STAND_RANGE);
   if (!targets.length) return;
-  RUN_STATE.standLeft--;
-  RUN_STATE.standReadyAt = now + RUN_STAND_COOLDOWN_MS;
-  RUN_STATE.standRechargeAt = 0;
   RUN_STATE.pendingSkill = 'stand';
   RUN_STATE.questionOpen = true;
   RUN_STATE.qStart = now;
   const v = $('#run-verdict');
-  if (v){ v.textContent = 'STAND ATTACK — 答對題目後方可發動'; v.className = 'quiz-verdict good'; }
+  if (v){ v.textContent = '替身攻擊 — 答對即刻發動'; v.className = 'quiz-verdict good'; }
   renderStandBtn(); renderGoldenBtn(); renderRunCombo(); renderRunQuestion();
 }
 

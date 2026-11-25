@@ -720,6 +720,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v7.3.1 | Nov 20 2026 | **聯機頭頂名牌**：`pbr-3d.js stepFrame()` 加 `host.onFrame` 每格回調，推 `{riders:[{x,y,dist,visible}], player}` 屏幕座標（重用 `projVec`／`frameRiders` pool，零額外配置）；`pbr-online.js` 加 `rows3D()`（同 snapshot 共用對手次序）、`ensurePlates()`／`updatePlates()`：用 **DOM 名牌**（`faceHTML()` 重用 Google `avatar_url`／科學家縮圖＋`display_name`）喺每位對手頭頂顯示，自己灰框＋`· 你`，`dist>180m` 淡出；`stop3D()` 清理名牌。用 DOM 而唔用 3D Sprite：字清晰、Google 頭像 `<img>` 無 CORS 問題。2D fallback 名牌唔顯示（車道已有頭像）。零後端／SQL 改動。`style.css?v=83`、`pbr-3d.js?v=16`、`pbr-online.js?v=10`。 |
 | v7.4.0 | Nov 20 2026 | **騎手比例修正＋Kenney 素材評估**：`horse.js` 頭 0.105→**0.155（+47%）**、加頸（r0.075×h0.18）、胸 0.17→0.19、加肩球＋兩條手臂、帽放大 12% 並上移至 y2.52／冠 2.54；斗篷由 0.82×0.95–1.35 改 **0.6×0.85–1.15 梯形裁剪**（肩窄腳闊），poncho 由 0.98×0.78 大板改**圓錐形**＋裙邊、前面板 0.6×0.34。目的：解決「頭細袍大」。`kenney.nl` 全套 CC0（免署名）：Impact Sounds 啱撞擊／whoosh，但官網 download 被 403 擋住（curl 拎唔到 zip）→ 今輪**保留 WebAudio 合成聲**，如日後手動放入 CC0 mp3 再接入；Kenney 3D 冇西部馬／騎手，Mini Characters 風格唔夾，GLB 要另外 vendored GLTFLoader → **唔整合 3D 模型**。不影響玩法／server。`pbr-3d.js?v=17`、race3d `?v=16`。 |
 | v7.5.0 | Nov 20 2026 | **速度感＋密度＋拾取＋簡化回饋**：base 0.44→**0.56 km/s**（+27%，180s 100.8KM）；普通爆發 2.0×2s→**2.2×2.2s**、黃金 2.6×3.2s→**3.0×3.6s**；AI 巡航 1.20→**1.14**；步頻除數 8→7。500 場模擬：玩家 ~1:57、勝率 89%、AI ~2:15。障礙物 40→**~69**（間距 36–45m）、懲罰 0.5s×0.6→**0.4s×0.7**。新增**金馬蹄拾取** ~13 個（`course.js boosts`、`track.js addBoostPads()`、`pbr-3d checkBoostPickups()/consumeBoost()`），搶到 **3 秒 ×1.6**＋合成 rising chime＋`加速 +60%` 浮字；刷新後重置。**移除 OVERTAKE** 浮字／whoosh（10 AI 名次跳動會誤報）。答錯只顯示「答錯 — 減速」，唔再顯示 COMBO ×0／連打歸零。`app.js?v=83`、`pbr-3d.js?v=18`、race3d `?v=17`。 |
+| v7.12.0 | Nov 25 2026 | **Ball Run 技能流程與特效**：單人＋聯機技能**移除所有使用次數**，只靠冷卻（黃金答對 3 秒／答錯 5 秒；替身答對／答錯 6 秒）；按掣即出題，答對即刻在 3D 世界發動，答錯即刻冷卻。移除 `#race-golden-fx`／`#pbr-golden-fx` 中央圖片彈窗及 `.rg-*` CSS，技能卡／verdict／教學不再寫 `×N`、`COMBO ×N`、`×3.0`；右下按鈕只寫「黃金迴旋」「替身攻擊」。3D 新增：跑步時左右兩側淡金色光圈（爆發／拾取時加密加亮）、金馬蹄拾取三重光圈＋馬匹金環、紫色箭嘴（ConeGeometry）由施術者飛向目標，命中環才在目標爆開。`standBurst(fromHorse, toHorse)` 改明確起點／終點；聯機 broadcast 加 `attacker`，client 用 attacker＋target 映射馬匹，避免第三方見到箭嘴由自己飛出。SQL migration `sql/pbr_cooldown_skills.sql`（需人手執行）：`runners.golden_ready_at/stand_ready_at`、改 `arm_golden()`／`arm_stand()`／`submit_answer_guarded()`／`state_json()`，詳見附錄。`style.css?v=92`、`app.js?v=96`、`theme.js?v=25`、`pbr-online.js?v=19`、`pbr-3d.js?v=29`。 |
 | v7.11.1 | Nov 24 2026 | **Ball Run UX 修正**：`開跑前須知` 唔再喺撳 Ball Run 入口時彈出 — 移除 `pbr-online.js openMode()` 的 `PBARunBrief.show()`；單人改喺 `startRunTopics()` 按「開始比賽」後、`initRace()` 前顯示（`maybeRaceBrief()` + session flag `raceBriefSeen`，每節 session 一次，右上 `?` 仍可手動開）；聯機改喺首次進入大廳（`render()` 的 `lobby` 分支）顯示，房間離開 `lobby` 時自動關閉，避免遮住伺服器 3 秒倒數。確認按鈕先會開始單人賽事；背景／Esc 只關閉唔開賽。`.tut-title` 加 `'Noto Serif TC'`，修正中文標題 fallback 去 serif 的字體不一致（同時影響戰鬥教學）。課題選擇頁 `#run-topic-grid`／`#pbr-sci-grid` 下的說明＋CTA 包入 `.picker-actions`，`position:sticky` 固定在 bottom tab 上方，解決手機／平板要再捲先見到開始／開房按鈕；480px `.screen` padding shorthand 改為保留 tab 底部留白。無 SQL／後端改動。`style.css?v=91`、`app.js?v=95`、`pbr-online.js?v=18`。 |
 | v7.11.0 | Nov 23 2026 | **聯機課題房＋課題卡英文主名**：新增 `rooms.topics text[]`、`pba_pbr_create_topic_room(p_route,p_sids,p_topics)`、`state_json.room.topics`（migration 見附錄，需人手執行）；聯機 HOST 改為同單人一樣的課題卡選擇，2–10 個課題，移除科學家 picker 及 9 路線 host，`localBank()` 用 `room.topics` 過濾。單人＋聯機共用 `topicCardHTML()`：英文課題名主標題、中文副標題、`SCIENTIST · English Name` 標記、移除題數、科學家頭像作半透明背景卡。`collectRouteBank()` 加 topics filter。`style.css?v=90`、`app.js?v=94`、`pbr-logic.js?v=6`、`pbr-online.js?v=17`。 |
 | v7.10.0 | Nov 23 2026 | **Ball Run 自選課題＋Online HOST 導航修正**：單人 Ball Run 移除 9 張領域路線卡，改為按 9 個領域分組的 **43 個科學家課題卡**（`T.topics`，例如焦耳 1B-1 內能／1B-2 物態變化），可跨領域選 2–10 個；`route.topics`＋去重 `route.sids`，`buildRoutePool()` 按 `q.topic` 過濾（無 topic 標記時 fallback 科學家全池），賽道主題跟第一個課題領域，賽事標題顯示 MIXED 課題；移除 `#screen-run-sci`、`#modal-route`、舊 route card 邏輯。Online HOST：`SCREENS` 加 `pbr-sci`、HOST→`go('pbr-sci')`、返回→`show('pbr-join'); go('pbr')`、用領域開房→`show('pbr-routes'); go('pbr')`，修好 `#screen-pbr-sci` 獨立 screen 從未導航的問題。`style.css?v=89`、`app.js?v=93`、`pbr-online.js?v=16`。無 SQL／後端改動。 |
@@ -812,7 +813,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 - `node --check js/app.js`、`node --check js/theme.js`
 - `for f in js/pbr-3d.js js/race3d/*.js; do node --input-type=module --check < "$f"; done`
 - 本機：`python3 -m http.server 8811`，登入 gate 可用 `SupabaseAuth.user` + `isConfigured=false` 繞過（只限本機測試）
-- 手動：正常一場（5 閘）、黃金回旋 3 次、答錯減速、`?race3d=0` 2D fallback、完成結算
+- 手動：正常一場、黃金迴旋／替身攻擊各連按（睇 CD 5s／6s）、答錯減速、紫色箭嘴由自己飛向對手、`?race3d=0` 2D fallback、完成結算
 - 裝置：iPhone SE 375×667、iPad 768×1024、iPad 橫向、桌面
 
 **已知限制：** 聯機仍 2D；未有尾流／拾取／鬼影（M3/M4）；Safari < 16.4 冇 import map → 自動 2D；3D 世界係原創西部美術，不含 JoJo 專有名詞。
@@ -2683,4 +2684,188 @@ begin
   );
 end;
 $$;
+```
+
+## 附錄：v7.12.0 SQL migration（需人手執行）
+
+> 先執行 v7.6.0 → v7.8.0 → v7.8.1 → v7.9.0 → v7.11.0，再執行呢份。檔案：`sql/pbr_cooldown_skills.sql`。
+> 完成後技能冇次數，只有 server 權威的冷卻時間；`golden_left`／`stand_left` 欄位保留但前端唔再使用。
+
+```sql
+-- v7.12.0: Ball Run skills are cooldown-only (no charge counters), and the
+-- Stand Attack broadcast carries the attacker so every client draws the
+-- purple arrow from the caster to the target.
+-- Run once in Supabase Dashboard SQL Editor.
+-- Requires v7.6.0 -> v7.8.0 -> v7.8.1 -> v7.9.0 -> v7.11.0 to be applied.
+
+alter table pba_pbr.runners add column if not exists golden_ready_at timestamptz;
+alter table pba_pbr.runners add column if not exists stand_ready_at timestamptz;
+
+create or replace function pba_pbr.arm_golden()
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, pba_pbr, public, pg_temp
+as $$
+declare
+  v_uid uuid := pba_pbr.require_user();
+  v_room uuid;
+  v_race pba_pbr.races%rowtype;
+  v_run pba_pbr.runners%rowtype;
+  v_now timestamptz := clock_timestamp();
+begin
+  perform pba_pbr.enforce_rate('arm', 10, interval '1 minute');
+  v_room := pba_pbr.current_room(v_uid);
+  if v_room is null then
+    perform pba_pbr.boom('not_in_room');
+  end if;
+  select id into v_room from pba_pbr.rooms where id = v_room for update;
+  perform pba_pbr.tick(v_room, v_uid);
+  select * into v_race from pba_pbr.races
+   where room_id = v_room and status = 'racing'
+   order by created_at desc limit 1;
+  if not found then
+    perform pba_pbr.boom('not_racing');
+  end if;
+  select * into v_run from pba_pbr.runners
+   where race_id = v_race.id and user_id = v_uid
+   for update;
+  if v_run.status <> 'racing' then
+    perform pba_pbr.boom('not_racing');
+  end if;
+  if v_run.lock_until is not null and v_now < v_run.lock_until then
+    perform pba_pbr.boom('stumble');
+  end if;
+  if v_run.golden_armed then
+    return pba_pbr.state_json(v_room, v_uid);
+  end if;
+  if v_run.golden_ready_at is not null and v_now < v_run.golden_ready_at then
+    perform pba_pbr.boom('golden_cooldown');
+  end if;
+  update pba_pbr.runners
+     set golden_armed = true
+   where race_id = v_race.id and user_id = v_uid;
+  return pba_pbr.publish(v_room, v_uid);
+end;
+$$;
+
+create or replace function pba_pbr.arm_stand()
+returns jsonb
+language plpgsql security definer
+set search_path = pg_catalog, pba_pbr, public, pg_temp
+as $$
+declare
+  v_uid uuid := pba_pbr.require_user();
+  v_room uuid := pba_pbr.current_room(v_uid);
+  v_race_id uuid;
+  v_now timestamptz := clock_timestamp();
+  v_mykm numeric;
+begin
+  perform pba_pbr.enforce_rate('stand', 8, interval '1 minute');
+  if v_room is null then perform pba_pbr.boom('not_in_room'); end if;
+  select id into v_race_id from pba_pbr.races where room_id = v_room and status = 'racing';
+  if v_race_id is null then perform pba_pbr.boom('race_locked'); end if;
+  if not exists (select 1 from pba_pbr.seats where room_id = v_room and user_id = v_uid) then
+    perform pba_pbr.boom('not_in_room');
+  end if;
+  if exists (select 1 from pba_pbr.runners
+              where race_id = v_race_id and user_id = v_uid
+                and (coalesce(stand_pending, false)
+                     or (stand_ready_at is not null and v_now < stand_ready_at))) then
+    perform pba_pbr.boom('stand_cooldown');
+  end if;
+  select scored_km into v_mykm from pba_pbr.runners where race_id = v_race_id and user_id = v_uid;
+  if v_mykm is null then perform pba_pbr.boom('race_locked'); end if;
+  if exists (select 1 from pba_pbr.runners
+              where race_id = v_race_id and user_id = v_uid and slow_until > v_now) then
+    perform pba_pbr.boom('stand_slowed');
+  end if;
+  if not exists (select 1 from pba_pbr.runners
+              where race_id = v_race_id and user_id <> v_uid and status = 'racing'
+                and scored_km > v_mykm and scored_km <= v_mykm + 25) then
+    perform pba_pbr.boom('no_target');
+  end if;
+  update pba_pbr.runners set stand_pending = true
+   where race_id = v_race_id and user_id = v_uid;
+  return pba_pbr.publish(v_room, v_uid);
+end;
+$$;
+
+create or replace function pba_pbr.submit_answer_guarded(p_ord integer, p_choice integer, p_idem uuid, p_arm boolean)
+returns jsonb language plpgsql security definer set search_path = pg_catalog, pba_pbr, public, pg_temp
+as $$
+declare
+  v_uid uuid := pba_pbr.require_user();
+  v_room uuid := pba_pbr.current_room(v_uid);
+  v_race_id uuid;
+  v_before integer;
+  v_after integer;
+  v_armed boolean := false;
+  v_stand_pending boolean := false;
+  v_mykm numeric;
+  v_target pba_pbr.runners%rowtype;
+  v_now timestamptz := clock_timestamp();
+  v_res jsonb;
+begin
+  if v_room is not null then
+    select id into v_race_id from pba_pbr.races where room_id = v_room and status = 'racing';
+    if v_race_id is not null and exists (
+      select 1 from pba_pbr.runners
+       where race_id = v_race_id and user_id = v_uid and slow_until > v_now
+    ) then perform pba_pbr.boom('stand_slowed'); end if;
+  end if;
+  if v_race_id is not null then
+    select coalesce(correct_n, 0), coalesce(golden_armed, false), coalesce(stand_pending, false)
+      into v_before, v_armed, v_stand_pending from pba_pbr.runners
+     where race_id = v_race_id and user_id = v_uid;
+  end if;
+  v_res := pba_pbr.submit_answer(p_ord, p_choice, p_idem, p_arm);
+  if v_race_id is not null then
+    select coalesce(correct_n, 0) into v_after from pba_pbr.runners
+     where race_id = v_race_id and user_id = v_uid;
+    if v_after > v_before then
+      if v_stand_pending then
+        select scored_km into v_mykm from pba_pbr.runners
+         where race_id = v_race_id and user_id = v_uid;
+        select * into v_target from pba_pbr.runners
+         where race_id = v_race_id and user_id <> v_uid and status = 'racing'
+           and scored_km > v_mykm and scored_km <= v_mykm + 25
+         order by random() limit 1;
+        if found then
+          update pba_pbr.runners set slow_until = v_now + interval '2.5 seconds' where id = v_target.id;
+          if to_regprocedure('realtime.send(jsonb,text,text,boolean)') is not null then
+            begin
+              perform realtime.send(
+                payload => jsonb_build_object(
+                  'attacker', v_uid::text,
+                  'target', v_target.user_id::text,
+                  'at', v_now::text
+                ),
+                event => 'stand', topic => 'pbr:' || v_room::text, private => true
+              );
+            exception when others then raise warning 'pbr stand broadcast skipped: %', sqlerrm;
+            end;
+          end if;
+        end if;
+      end if;
+      update pba_pbr.runners
+         set stand_pending = false,
+             stand_ready_at = case when v_stand_pending then v_now + interval '6 seconds' else stand_ready_at end,
+             golden_ready_at = case when v_armed then v_now + interval '3 seconds' else golden_ready_at end
+       where race_id = v_race_id and user_id = v_uid;
+      return pba_pbr.publish(v_room, v_uid);
+    end if;
+    update pba_pbr.runners
+       set stand_pending = false,
+           stand_ready_at = case when v_stand_pending then v_now + interval '6 seconds' else stand_ready_at end,
+           golden_ready_at = case when v_armed then v_now + interval '5 seconds' else golden_ready_at end
+     where race_id = v_race_id and user_id = v_uid;
+    return pba_pbr.publish(v_room, v_uid);
+  end if;
+  return v_res;
+end;
+$$;
+
+-- state_json: add golden_ready_at / stand_ready_at to state.race.you.
+-- Full definition: sql/pbr_cooldown_skills.sql (based on v7.11.0 rooms.topics version).
 ```

@@ -301,8 +301,8 @@ window.PBA_THEME = {
       "id": "run_spin",
       "icon": "spiral",
       "name": "GOLDEN SPIN",
-      "zh": "黃金回旋",
-      "desc": "鋼鐵球競速中觸發黃金回旋加成 Get the Golden Spin bonus in a Ball Run"
+      "zh": "黃金迴旋",
+      "desc": "鋼鐵球競速中觸發黃金迴旋加成 Get the Golden Spin bonus in a Ball Run"
     },
     {
       "id": "run_combo10",

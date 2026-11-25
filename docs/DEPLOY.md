@@ -210,6 +210,7 @@ sheets: {
 7. 電腦補位和四位數字房號是同一個增量：在已經跑過 setup 的正式庫貼上 `sql/pbr_bot_fill_upgrade.sql`（可重複執行）。不要再跑完整 setup。它加 `rooms.bot_fill`、`pba_pbr.bots`，把房號改成 4 位數字，並只對未關閉的房保持房號唯一。舊的 6 位房號會被拒。要拆除這部分：貼上 `sql/pbr_bot_fill_rollback.sql`。不要改 Realtime 設定或 Exposed schemas。
 8. Ball Run 技能／題庫增量 migration 次序（只喺已跑過 setup 嘅正式庫執行一次）：`sql/pbr_scientist_stand.sql`（混合房＋替身）→ `sql/pbr_skills_recharge.sql`（答啱回充）→ `sql/pbr_answer_no_penalty.sql`（答錯退還黃金）→ `sql/pbr_stand_answer_gate.sql`（替身改答啱先發動、紫色射線）。全部唔改 Realtime 設定或 Exposed schemas。未執行最後一份時，聯機替身按鈕會 call 唔到 `pba_pbr_arm_stand`。
 9. v7.11.0 課題房：在步驟 8 之後貼上 `sql/pbr_topic_rooms.sql`（可重複執行）。它新增 `rooms.topics`、`pba_pbr.create_topic_room`、公開 RPC `pba_pbr_create_topic_room`，並更新 `state_json` 回傳 `room.topics`。**未執行時，聯機 HOST 的課題房會回 backend 錯誤，單人模式不受影響。** 舊的 scientist／route rooms 仍可加入。
+10. v7.12.0 技能冷卻：在步驟 9 之後貼上 `sql/pbr_cooldown_skills.sql`（可重複執行）。它加 `runners.golden_ready_at/stand_ready_at`、remove 技能次數門檻、喺答題時寫入 server 權威 CD，並喺 `stand` broadcast 加 `attacker`（紫色箭嘴的起點）。同時更新 `state_json` 回傳 `golden_ready_at/stand_ready_at`。**未執行時，聯機技能仍有次數限制、紫色箭嘴可能由錯誤起點飛出；單人模式不受影響。** 詳情見 `docs/ARCHITECTURE.md` 附錄。
 
 本機驗證用獨立資料庫 `pba_pbr_test`，見 `tests/pbr/`。那些測試不是正式多帳號、iPad 或 Wi‑Fi 驗收。`sql/` 同 `tests/` 留在 git，不會進 Vercel 或 Pages 的靜態檔；這兩個前綴在 `vercel.json` 直接回 HTTP 404。
 

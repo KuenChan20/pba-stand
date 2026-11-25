@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=91">
+<link rel="stylesheet" href="css/style.css?v=92">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -419,13 +419,13 @@
         <div class="race-stick-knob" id="pbr-race-stick-knob"></div>
       </div>
       <div class="race-skill-stack">
-        <button type="button" class="ui-btn race-burst-btn" id="pbr-stand" title="替身攻擊：阻撓前方對手（答對題目回充）">
+        <button type="button" class="ui-btn race-burst-btn" id="pbr-stand" title="替身攻擊：答對後射向對手，使其減速">
           <img class="race-burst-icon" src="img/skills/skill_stand%20attack.webp" width="480" height="271" alt="">
-          <span class="race-burst-label" id="pbr-stand-left">替身攻擊 ×1</span>
+          <span class="race-burst-label" id="pbr-stand-left">替身攻擊</span>
         </button>
-        <button type="button" class="ui-btn race-burst-btn" id="pbr-golden" title="黃金回旋：自己加速（答對題目回充）">
+        <button type="button" class="ui-btn race-burst-btn" id="pbr-golden" title="黃金迴旋：答對後為自己加速">
           <img class="race-burst-icon" src="img/skills/skill_golden%20spin.webp" width="480" height="271" alt="">
-          <span class="race-burst-label" id="pbr-golden-left">使用黃金回旋 ×1</span>
+          <span class="race-burst-label" id="pbr-golden-left">黃金迴旋</span>
         </button>
       </div>
     </div>
@@ -435,11 +435,6 @@
   <div class="pbr-count" id="pbr-countdown" hidden>
     <p>準備</p>
     <b id="pbr-count-num">3</b>
-  </div>
-  <div class="race-golden-fx" id="pbr-golden-fx" hidden>
-    <div class="rg-ring"></div><div class="rg-ring rg-ring2"></div>
-    <img src="img/skills/skill_golden%20spin.webp" width="480" height="271" alt="">
-    <span>GOLDEN SPIN</span>
   </div>
 </section>
 
@@ -461,23 +456,18 @@
           <div class="race-stick-knob" id="race-stick-knob"></div>
         </div>
         <div class="race-skill-stack">
-          <button type="button" class="ui-btn race-burst-btn" id="race-btn-burst" title="黃金回旋：自己加速（答對題目回充）">
+          <button type="button" class="ui-btn race-burst-btn" id="race-btn-burst" title="黃金迴旋：答對後為自己加速">
             <img class="race-burst-icon" src="img/skills/skill_golden%20spin.webp" width="480" height="271" loading="lazy" decoding="async" alt="">
-            <span class="race-burst-label">使用黃金回旋 ×1</span>
+            <span class="race-burst-label">黃金迴旋</span>
           </button>
-          <button type="button" class="ui-btn race-burst-btn race-stand-btn" id="race-btn-stand" title="替身攻擊：阻撓前方對手（答對題目回充）">
+          <button type="button" class="ui-btn race-burst-btn race-stand-btn" id="race-btn-stand" title="替身攻擊：答對後射向對手，使其減速">
             <img class="race-burst-icon" src="img/skills/skill_stand%20attack.webp" width="480" height="271" loading="lazy" decoding="async" alt="">
-            <span class="race-burst-label" id="race-stand-left">替身攻擊 ×1</span>
+            <span class="race-burst-label" id="race-stand-left">替身攻擊</span>
           </button>
         </div>
       </div>
     </div>
 
-    <div class="race-golden-fx" id="race-golden-fx" hidden>
-      <div class="rg-ring"></div><div class="rg-ring rg-ring2"></div>
-      <img src="img/skills/skill_golden%20spin.webp" width="480" height="271" alt="">
-      <span>GOLDEN SPIN</span>
-    </div>
     <div class="race-count3d" id="race-count3d" hidden>
       <b id="race-count3d-num">3</b>
       <span>準備 START</span>
@@ -515,10 +505,10 @@
             <span class="run-combo-label">COMBO 連打</span>
           </div>
           <div class="tusk-act" id="tusk-act">TUSK ACT1</div>
-          <button class="golden-spin-btn" id="btn-golden-spin" type="button" title="黃金回旋：答對短暫爆發">
+          <button class="golden-spin-btn" id="btn-golden-spin" type="button" title="黃金迴旋：答對後短暫爆發">
             <img class="gs-thumb" src="img/skills/thumb/skill_golden spin.webp" data-full="img/skills/skill_golden spin.webp" width="480" height="271" loading="lazy" decoding="async" alt="">
             <span class="gs-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
-            GOLDEN SPIN ×<b id="golden-spin-left">3</b>
+            黃金迴旋 GOLDEN SPIN
           </button>
         </div>
         <div class="quiz-question" id="run-question"></div>
@@ -687,9 +677,9 @@
   <div class="modal-content tutorial-modal race-brief">
     <h3 class="tut-title" id="race-brief-title">開跑前須知：兩種替身能力 <span>SKILL BRIEFING</span></h3>
     <ul class="tut-list">
-      <li><b>黃金回旋 GOLDEN SPIN — 為自己加速</b>：按下後會消耗 1 次並出題；<b>答對可獲得 +4 KM 及 3.6 秒 ×3.0 速度爆發</b>。開賽時持有 <b>1 次</b>，上限 3 次；每次答對兩種技能各回復 1 次，不會隨時間自動回復。</li>
-      <li><b>替身攻擊 STAND ATTACK — 干擾對手</b>：按下後會消耗 1 次並出題；<b>答對會射出紫色射線，擊中前方 25 KM 內一位對手並使其減速 2.5 秒</b>（聯機模式由伺服器決定目標）。開賽時持有 <b>1 次</b>，上限 3 次。</li>
-      <li><b>題目不會自動出現</b>：必須按下黃金回旋才會出題。答錯不會回復技能次數，但會退回該次已消耗的次數，現有次數不會減少，只會短暫減速。</li>
+      <li><b>黃金迴旋 GOLDEN SPIN — 為自己加速</b>：按下即出題，<b>答對即刻獲得速度爆發</b>；答錯則進入冷卻，沒有任何次數限制。</li>
+      <li><b>替身攻擊 STAND ATTACK — 干擾對手</b>：按下即出題，<b>答對會由自己射出紫色箭嘴，命中前方 25 KM 內一位對手並使其減速 2.5 秒</b>（聯機模式由伺服器決定目標）；答錯進入冷卻。</li>
+      <li><b>題目不會自動出現</b>：必須按下技能才會出題。技能沒有使用次數，只受冷卻限制；答對即時發動，答錯即時冷卻。</li>
       <li>兩個技能圖示位於<b>右下角</b>；右上角的 <b>?</b> 可隨時重新開啟本說明。</li>
     </ul>
     <div class="tut-actions">
@@ -768,7 +758,7 @@
 <!-- ======================= SSO NOTICE ======================= -->
 <div id="sso-notice" style="display:none" role="alert"></div>
 
-<script src="js/theme.js?v=24"></script>
+<script src="js/theme.js?v=25"></script>
 <script>
 /* 從 theme.js 注入動態 UI 文字 */
 (function(){
@@ -793,9 +783,9 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=17"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=95"></script>
+<script src="js/app.js?v=96"></script>
 <script src="js/pbr-logic.js?v=6"></script>
-<script src="js/pbr-online.js?v=18"></script>
+<script src="js/pbr-online.js?v=19"></script>
 <script type="importmap">
 {
   "imports": {
@@ -803,6 +793,6 @@
   }
 }
 </script>
-<script type="module" src="js/pbr-3d.js?v=28"></script>
+<script type="module" src="js/pbr-3d.js?v=29"></script>
 </body>
 </html>
