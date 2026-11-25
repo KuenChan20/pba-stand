@@ -220,7 +220,7 @@
     stand_empty: '替身攻擊次數用完。',
     stand_cooldown: '替身攻擊冷卻中。',
     stand_slowed: '你被替身攻擊減速，暫時不能作答。',
-    no_target: '前方沒有可攻擊的對手。',
+    no_target: '沒有可攻擊的對手。',
     unknown: '聯機暫時失敗。可返回單人模式。'
   };
 
@@ -684,15 +684,21 @@
     return window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right');
   }
 
-  function trackBox() {
-    var track = $('pbr-track');
-    return track ? track.getBoundingClientRect() : null;
+  /* Answer bursts hang on the open question frame. #pbr-track is display:none
+     in 3D, so its rect collapses to the top-left. Do not use it. */
+  function questionBox() {
+    var shell = $('pbr-console');
+    var rect;
+    if (!shell || !shell.classList.contains('open')) return null;
+    rect = shell.getBoundingClientRect();
+    if (rect.width > 40 && rect.height > 40) return rect;
+    return null;
   }
 
   function burst(words, cls) {
     var rect, k;
     if (typeof reducedMotion !== 'undefined' && reducedMotion) return;
-    rect = trackBox();
+    rect = questionBox();
     if (!rect || !document.getElementById('fx-layer')) return;
     for (k = 0; k < words.length; k++) {
       (function (word, delay) {
@@ -713,7 +719,7 @@
 
   function playHitFx(combo, km) {
     var hitGif = typeof SFX_GIF === 'undefined' ? null : (combo >= 3 ? SFX_GIF.hit3 : (combo === 2 ? SFX_GIF.hit2 : null));
-    var box = trackBox();
+    var box = questionBox();
     var hitKey = combo >= 3 ? 'hit3' : (combo === 2 ? 'hit2' : 'hit1');
     if (hitGif && typeof gifFX === 'function') gifFX(hitGif, fxSide(), box);
     burst(km >= 18 ? ['オラ!', 'オラオラ!', 'オラッ!'] : ['オラ!', 'オラ!'], 'ora-burst');
@@ -722,7 +728,7 @@
   }
 
   function playHurtFx(prevCombo) {
-    var box = trackBox();
+    var box = questionBox();
     var failKey = prevCombo >= 4 ? 'fail3' : 'fail1';
     var gif = typeof SFX_GIF === 'undefined' ? null : (wrongCount >= 2 ? SFX_GIF.fail2 : SFX_GIF.fail1);
     if (typeof flashScreen === 'function') flashScreen('#e74c3c');
@@ -943,9 +949,25 @@
       show('pbr-lobby');
       var route = routeOf(state.room.route_id);
       var lobbyTopics = state.room.topics || [];
+      var topicList = $('pbr-lobby-topics');
+      var topicMap = window.PBARunBridge && PBARunBridge.getTopicMap ? PBARunBridge.getTopicMap() : {};
       $('pbr-lobby-route').textContent = lobbyTopics.length
         ? (lobbyTopics.length + ' 個課題')
         : (route ? (route.zh || route.en) : state.room.route_id);
+      if (topicList) {
+        if (lobbyTopics.length) {
+          topicList.hidden = false;
+          topicList.innerHTML = lobbyTopics.map(function (tid) {
+            var item = topicMap[tid];
+            var topic = item && item.topic;
+            var name = topic ? (topic.zh || topic.en || tid) : tid;
+            return '<li>' + esc(name) + '</li>';
+          }).join('');
+        } else {
+          topicList.hidden = true;
+          topicList.innerHTML = '';
+        }
+      }
       $('pbr-room-code').textContent = state.room.code || '----';
       renderSeats();
       var me = null;

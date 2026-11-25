@@ -143,9 +143,9 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 ## 3.11 v7.11.1  Ball Run UX
 
 - 須知時機見 §3.8；`PBARunBrief` 公開 `show()` / `maybeShow(onConfirm)` / `close()`。
-- 課題卡頁 `#screen-routes` 同 `#screen-pbr-sci` 的說明＋CTA 包入 `.picker-actions`，
-  `position:sticky` 固定喺 bottom tab 上方（`--tab-h` + `env(safe-area-inset-bottom)`）。
-  改課題選擇版面時唔好拆走呢個 wrapper，否則手機／平板又要捲落去先見到開始／開房 button。
+- 課題卡頁 `#screen-routes` 同 `#screen-pbr-sci` 的數量說明＋CTA 仍然包在 `.picker-actions`。
+  v7.15.0 起這個 wrapper 放在頂部 `.picker-toolbar`（返回在左，數量同 CTA 在右），不再貼底。
+  改版面時保留 toolbar 同 `.picker-actions`，否則 iPad 又要捲動先見到開始／開房。
 - `.tut-title` 字型加入 `'Noto Serif TC'`；中文標題唔好再 fallback 去 generic serif。
 - `style.css?v=91`、`app.js?v=95`、`pbr-online.js?v=18`。
 
@@ -175,7 +175,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 ## 3.14 v7.13.0 聯機 180 秒／130 KM（正式庫已於 2026-11-25 套用）
 
 - 單人玩法常數不變（180 秒、130 KM、巡航 0.56）。聯機客戶端 `js/pbr-logic.js` 改為同一組時間同終點：巡航 `DRIFT 0.56`、`GOAL 130`、`scoreCorrect` 見下。
-- 伺服器腳本 `sql/pbr_online_180s_130km.sql` 要老師稍後在 SQL Editor 執行。未執行前正式庫仍是 120 秒／60 KM／0.05 km/s。先跑 SQL，再發佈 `pbr-logic.js?v=7`、`pbr-online.js?v=20`。
+- 伺服器腳本 `sql/pbr_online_180s_130km.sql` 已於 2026-11-25 套用。不要重跑。重跑 setup、bot fill 或 score tighten 會把 120 秒／60 KM 寫回去。
 - 3D 仍然只畫伺服器距離。轉向、障礙、風向、尾流在聯機不是權威距離。
 - `drive.js` 註釋由「60 KM」改為 130 KM（`drive.js?v=28`，`pbr-3d.js?v=31`）。`app.js` 未改。
 
@@ -192,6 +192,16 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 進入頁改為兩張模式卡（單人／聯機）加同頁四位房號（Cinzel）。帳號仍在房時，頁頂橫幅可返回或離開，不再只出死路錯誤。
 - 選課題：單一捲動、更密卡片、科學家肖像保留作淡底水印。聯機撳「聯機模式」直接去選課題開房。
 - 無新 SQL。玩法仍是 180 秒／130 KM。`style.css?v=94`、`app.js?v=98`、`pbr-online.js?v=22`、`pbr-3d.js?v=33`，race3d import：`horse.js?v=30`、`track.js?v=29`、`course.js?v=28`、`frame.js?v=28`、`drive.js?v=29`。
+
+## 3.17 v7.15.0 大廳、沙丘、水平金圈、題目框特效
+
+- 課題頁（單人 `#screen-routes`、聯機 `#screen-pbr-sci`）頂部工具列：返回在左，已選數量同 CTA 在右。科學家肖像淡底水印保留。
+- 大廳房號改為 Cinzel 約 1.6–2rem，上方有「房號」。`#pbr-lobby-topics` 列出全部已選課題（中文優先，`topic.zh || topic.en`）。真人座位約 32px 頭像；`#pbr-computers` 是更小的橫向換行。就緒／開賽在 `#pbr-lobby` 底部固定列，離開房間仍在頂部。開賽仍要房主同至少兩名真人就緒。
+- 沙丘（`js/race3d/frame.js` 的 `heightAt`／`slopeAt`）：主波長約 150 m，巡航約 3 秒爬完四分之一波。沿 2860 m 賽道掃描，峰值坡度約 **9.4°**（`atan(dy/ds)`），在 8–12° 內。路面最低點仍高於 y=0。官方距離參數 `s`、180 秒、130 KM、巡航 0.56 不變。聯機坡度只係畫面，不上傳伺服器。馬匹 `placeRider` 同鏡頭 `cameraRig` 仍然讀同一組 `poseOf`／`slopeAt`。`frame.js?v=29` 要同時出現在 `pbr-3d.js`、`track.js`、`drive.js`，否則路面同馬匹會各用一份高度。
+- 黃金迴旋：`makeGoldRing` 的圓環子物件 `rotation.x = -π/2`，躺在馬匹局部 XZ；父物件 `rotation.y` 繞垂直軸轉。唔好在同一個物件上又傾側又加 `rotation.y`（Euler XYZ 會把環翻起）。沒有第二個環、左右側光圈或直立擴散光圈。金塵同馬蹄粒子 puff 保留。
+- 答對／答錯的 オラ、+KM、GIF 掛在打開的題目框（聯機 `#pbr-console.open`，單人優先 `#race-console .race-qwrap`）。3D 下 `#pbr-track` 是 `display:none`，不能再拿它的矩形。題目框仍然要先發動黃金迴旋或替身攻擊先出現。
+- SQL（尚未在正式庫執行，見 `docs/DEPLOY.md` 步驟 12–13）：替身改為 25 KM 內最近的其他真人；每位真人自己的題序。客戶端 `ERR.no_target` 改為「沒有可攻擊的對手。」單人替身同樣改為 25 KM 內最近對手（前方或後方；電腦對手仍可打）。
+- `style.css?v=95`、`app.js?v=99`、`pbr-online.js?v=23`、`pbr-3d.js?v=34`、`horse.js?v=31`、`frame.js?v=29`、`track.js?v=30`、`drive.js?v=30`。`course.js?v=28`、`theme.js?v=25`、`pbr-logic.js?v=7` 未改。
 
 ## 4. 玩法常數（`js/app.js`）
 

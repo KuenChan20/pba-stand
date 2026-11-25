@@ -15,16 +15,19 @@ const AMP_A = 26;
 const AMP_B = 11;
 const PHASE_B = 1.3;
 
-/* Gentle desert swells. Wavelengths are hundreds of metres, peak slope
-   about 2°, always a little above the flat ground plane so the road never
-   clips. Official race distance is unchanged: s is still the road parameter. */
-const HILL_A = 0.0072;
-const HILL_B = 0.0165;
-const HILL_C = 0.031;
-const HILL_AMP_A = 1.55;
-const HILL_AMP_B = 0.95;
-const HILL_AMP_C = 0.4;
-const HILL_BASE = 2.2;
+/* Desert rises a rider can feel. s is still metres along the 2860 m picture
+   of the 130 KM race (cruise 0.56 km/s is about 12.3 m/s on that picture).
+   The main swell is about 150 m, so a climb or descent lasts a few seconds
+   (about 3 s for a quarter of the main wave at cruise). A scan of the
+   2860 m course peaks near 9.4° (atan of dy/ds), inside 8–12°. HILL_BASE
+   keeps every sample above the flat y=0 ground. Official distance is unchanged. */
+const HILL_A = 0.04189;
+const HILL_B = 0.06981;
+const HILL_C = 0.11424;
+const HILL_AMP_A = 2.53;
+const HILL_AMP_B = 0.76;
+const HILL_AMP_C = 0.154;
+const HILL_BASE = 4.15;
 
 export function heightAt(s) {
   return HILL_BASE

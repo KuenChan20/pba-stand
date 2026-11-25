@@ -720,6 +720,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v7.3.1 | Nov 20 2026 | **聯機頭頂名牌**：`pbr-3d.js stepFrame()` 加 `host.onFrame` 每格回調，推 `{riders:[{x,y,dist,visible}], player}` 屏幕座標（重用 `projVec`／`frameRiders` pool，零額外配置）；`pbr-online.js` 加 `rows3D()`（同 snapshot 共用對手次序）、`ensurePlates()`／`updatePlates()`：用 **DOM 名牌**（`faceHTML()` 重用 Google `avatar_url`／科學家縮圖＋`display_name`）喺每位對手頭頂顯示，自己灰框＋`· 你`，`dist>180m` 淡出；`stop3D()` 清理名牌。用 DOM 而唔用 3D Sprite：字清晰、Google 頭像 `<img>` 無 CORS 問題。2D fallback 名牌唔顯示（車道已有頭像）。零後端／SQL 改動。`style.css?v=83`、`pbr-3d.js?v=16`、`pbr-online.js?v=10`。 |
 | v7.4.0 | Nov 20 2026 | **騎手比例修正＋Kenney 素材評估**：`horse.js` 頭 0.105→**0.155（+47%）**、加頸（r0.075×h0.18）、胸 0.17→0.19、加肩球＋兩條手臂、帽放大 12% 並上移至 y2.52／冠 2.54；斗篷由 0.82×0.95–1.35 改 **0.6×0.85–1.15 梯形裁剪**（肩窄腳闊），poncho 由 0.98×0.78 大板改**圓錐形**＋裙邊、前面板 0.6×0.34。目的：解決「頭細袍大」。`kenney.nl` 全套 CC0（免署名）：Impact Sounds 啱撞擊／whoosh，但官網 download 被 403 擋住（curl 拎唔到 zip）→ 今輪**保留 WebAudio 合成聲**，如日後手動放入 CC0 mp3 再接入；Kenney 3D 冇西部馬／騎手，Mini Characters 風格唔夾，GLB 要另外 vendored GLTFLoader → **唔整合 3D 模型**。不影響玩法／server。`pbr-3d.js?v=17`、race3d `?v=16`。 |
 | v7.5.0 | Nov 20 2026 | **速度感＋密度＋拾取＋簡化回饋**：base 0.44→**0.56 km/s**（+27%，180s 100.8KM）；普通爆發 2.0×2s→**2.2×2.2s**、黃金 2.6×3.2s→**3.0×3.6s**；AI 巡航 1.20→**1.14**；步頻除數 8→7。500 場模擬：玩家 ~1:57、勝率 89%、AI ~2:15。障礙物 40→**~69**（間距 36–45m）、懲罰 0.5s×0.6→**0.4s×0.7**。新增**金馬蹄拾取** ~13 個（`course.js boosts`、`track.js addBoostPads()`、`pbr-3d checkBoostPickups()/consumeBoost()`），搶到 **3 秒 ×1.6**＋合成 rising chime＋`加速 +60%` 浮字；刷新後重置。**移除 OVERTAKE** 浮字／whoosh（10 AI 名次跳動會誤報）。答錯只顯示「答錯 — 減速」，唔再顯示 COMBO ×0／連打歸零。`app.js?v=83`、`pbr-3d.js?v=18`、race3d `?v=17`。 |
+| v7.15.0 | Nov 25 2026 | **大廳 UI 與遊玩手感（客戶端已改；兩份 SQL 尚未在正式庫執行；仍是 180 秒／130 KM／巡航 0.56，真人上限 6）**：課題頁把已選數量同 CTA 移到頂部 `.picker-toolbar`（返回留左）。大廳房號改為 Cinzel 標題尺寸並列出全部課題中文名。真人座位收緊，電腦座位更小並橫向換行。就緒／開賽固定在大廳底部，開賽規則不變（房主、至少兩名真人就緒）。沙丘峰值約 9.4°（只影響畫面）。黃金迴旋改為繞角色的一道水平金圈。答對／答錯特效掛在打開的題目框。`sql/pbr_stand_nearest.sql` 把替身目標改為 25 KM 內最近的其他真人（前後皆可，不含電腦）。`sql/pbr_per_player_shuffle.sql` 讓每位真人有自己的題序同選項排列（`snapshot_items` 主鍵改為 `(race_id, user_id, ord)`）。老師須在無人倒數或比賽時先貼 nearest、再貼 shuffle。不要重跑 setup、bot fill、score tighten、整份 cooldown 或 180 秒檔。`style.css?v=95`、`app.js?v=99`、`pbr-online.js?v=23`、`pbr-3d.js?v=34`、`horse.js?v=31`、`frame.js?v=29`、`track.js?v=30`、`drive.js?v=30`。`theme.js` 同 `pbr-logic.js` 未改。 |
 | v7.14.0 | Nov 25 2026 | **鋼鐵球競速進入體驗＋離房修正＋遊玩打磨（無新 SQL，仍是 180 秒／130 KM）**：答題框改為先發動黃金迴旋或替身攻擊才打開（`.race-console.open`，單人同聯機）。黃金迴旋只留角色腰際一個金圈。沙漠跑道加闊、障礙更密、輕微起伏。聯機客戶端修正殘餘房間：進入頁橫幅可「返回房間」或真正「離開房間」（沿用 `leaveRoom`／`restoreRoom`，唔再開新表）。進入頁改為 HOME 式任務中心：兩張模式卡（單人 `background_ball run.webp`、聯機 `background_front.webp`），同頁 Cinzel 四位房號，聯機直接去選課題開房。課題卡更密、單一捲動、科學家肖像作淡底水印。`style.css?v=94`、`app.js?v=98`、`pbr-online.js?v=22`、`pbr-3d.js?v=33`、`horse.js?v=30`、`track.js?v=29`、`course.js?v=28`、`frame.js?v=28`、`drive.js?v=29`。 |
 | v7.13.1 | Nov 25 2026 | **黃金迴旋金圈＋移除路段龍門（純視覺）**：黃金迴旋改為角色腰際直立金圈（沿馬匹局部 ±Z，追逐鏡頭見到圓圈圍住軀幹）加水平金環，擴散光圈與光暈移到 y=1.9；移除 v7.12 左右側 `sideRings` 光圈。起點「STEEL BALL RUN」與分段「第二段／第三段」龍門整座去掉，終點「終點」拱門保留。玩法仍是 180 秒／130 KM，無 SQL 改動。`pbr-3d.js?v=32`、`horse.js?v=29`、`track.js?v=28`。 |
 | v7.13.0 | Nov 25 2026 | **聯機 180 秒／130 KM（正式庫已於 2026-11-25 套用 `sql/pbr_online_180s_130km.sql`）**：單人本來已是 180 秒、130 KM、巡航 0.56 km/s。聯機對齊：`sql/pbr_online_180s_130km.sql`（人手執行，正式庫已於 2026-11-25 套用）改 `official_km` 巡航 0.05→**0.56** 並封頂 130、`score_answer`、`bot_km` 封頂 130、`bot_pace`×13/9、`bot_finish_seconds` 搜尋 180 秒、`start_race` 的 `ends_at` +180 秒、`tick` 衝線 130、`submit_answer` 改為 `official_km >= 130` 才完賽（不再用 `scored_km >= 60`）。分數＝`2.5 + least(greatest(combo−1,0)×0.3, 1.5) + (≤4 秒 ? 0.5 : 0) + (黃金 ? 6.5 : 0)`。不答題 100.8 KM。先到 130 KM 為冠軍，時鐘走到其餘人完結或 180 秒；DNF 不能當冠軍；成績仍只留在房。轉向／障礙／風／尾流仍是視覺。另修正 `sql/pbr_cooldown_skills.sql` 的 `state_json` stand_left 子查詢 `v_uid`→`p_uid`（正式庫已套用；記錄檔 `sql/pbr_state_json_stand_left_p_uid.sql`，不要為這個錯字重跑整份冷卻腳本）。`pbr-logic.js?v=7`、`pbr-online.js?v=20`、`pbr-3d.js?v=31`（`drive.js?v=28` 註釋）。單人 `app.js` 常數未改。 |
@@ -748,7 +749,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 ### 19. Ball Run online 同學聯機（已上線）
 
-**狀態：** `theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=22`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已由人手套用。電腦補位的增量 `sql/pbr_bot_fill_upgrade.sql` 同計分收緊 `sql/pbr_score_tighten.sql` 都已在正式庫執行。`sql/pbr_online_180s_130km.sql` 已寫入 repo，**尚未**在正式庫執行。未執行前伺服器仍是 120 秒／60 KM／巡航 0.05 km/s。客戶端 `pbr-logic.js?v=7`、`pbr-online.js?v=20` 已改新公式，必須先跑這份 SQL 再發佈靜態檔，否則 HUD 會同伺服器不一致。進行中的房不要在中途執行。靜態站仍然不提供 `sql/` 或 `tests/`。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
+**狀態：** `theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=22`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已由人手套用。電腦補位的增量 `sql/pbr_bot_fill_upgrade.sql` 同計分收緊 `sql/pbr_score_tighten.sql` 都已在正式庫執行。`sql/pbr_online_180s_130km.sql` 已於 2026-11-25 在正式庫執行（180 秒／130 KM／巡航 0.56 km/s）。不要重跑。v7.15.0 的 `sql/pbr_stand_nearest.sql` 同 `sql/pbr_per_player_shuffle.sql` **尚未**在正式庫執行。進行中的房不要在中途執行。靜態站仍然不提供 `sql/` 或 `tests/`。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
 
 **開關與入口：** `js/pbr-online.js` 只有在旗標為 `true` 時才包住 `openBallRun`。模式名稱是「單人模式」同「聯機模式」。單人呼叫原本的 `openBallRun`。聯機畫面是新的 `#screen-pbr` / `#screen-pbr-race`，不改 `#screen-race` 的單機 DOM。
 
@@ -2900,4 +2901,43 @@ select numeric '2.5'
   + least(greatest(p_combo - 1, 0) * numeric '0.3', numeric '1.5')
   + case when p_elapsed <= numeric '4' then numeric '0.5' else 0 end
   + case when p_golden then numeric '6.5' else 0 end;
+```
+
+## 附錄：v7.15.0 替身最近目標＋每人題序（人手 SQL，尚未在正式庫執行）
+
+> 完整腳本：`sql/pbr_stand_nearest.sql`，然後 `sql/pbr_per_player_shuffle.sql`。無人正在倒數或比賽時，以 postgres 在 SQL Editor 各跑一次。需要 v7.12.0 冷卻同 v7.13.0 的 180 秒／130 KM 已經套用。不要重跑 `sql/pbr_setup.sql`、`sql/pbr_bot_fill_upgrade.sql`、`sql/pbr_bot_fill_rollback.sql`、`sql/pbr_score_tighten.sql`、整份 `sql/pbr_cooldown_skills.sql` 或 `sql/pbr_online_180s_130km.sql`。
+>
+> 兩份檔替換的函數簽名不變，`CREATE OR REPLACE` 會保留原有 grant。真人座位仍然 1–6。
+
+`sql/pbr_stand_nearest.sql` 只替換 `pba_pbr.arm_stand()` 同 `pba_pbr.submit_answer_guarded(integer, integer, uuid, boolean)`。目標由「前方 25 KM」改為距離 25 KM 以內最近的其他真人：
+
+```sql
+-- arm_stand existence check, and the same predicate in submit_answer_guarded:
+where race_id = v_race_id
+  and user_id is not null
+  and user_id <> v_uid
+  and status = 'racing'
+  and abs(scored_km - v_mykm) <= 25
+-- guarded pick, replacing order by random():
+order by abs(scored_km - v_mykm) asc, seat_no asc, user_id asc
+limit 1;
+```
+
+`boom('no_target')` 代碼不變。客戶端文案改為「沒有可攻擊的對手。」減速仍是 `slow_until = now + interval '2.5 seconds'`。廣播仍是 `attacker`、`target`、`event = 'stand'`。答對黃金冷卻 3 秒、替身 6 秒；答錯黃金 5 秒、替身 6 秒。電腦不在 `runners`，不是目標。
+
+`sql/pbr_per_player_shuffle.sql` 在有人處於 `countdown` 或 `racing` 時會 `raise` 並不改資料。通過後：
+
+- `snapshot_items` 加 `user_id uuid not null`。主鍵由 `(race_id, ord)` 改為 `(race_id, user_id, ord)`。`user_id` 為空的舊共用牌組（已結束賽事）會刪掉，成績頁不讀題目。
+- `shuffle_snapshot(uuid, jsonb)`：先刪該場舊列，再為每個 `runners.user_id` 各洗一次題序同選項。沒有 runner 時 `boom('bad_phase')`。雜湊含公開欄位同 `user_id`，不含 `answer_idx`。
+- `start_race()`：沿用 v7.13.0 本體（`ends_at = starts_at + interval '180 seconds'`、就緒門檻、題庫一致、`lock_bots`）。先插入 runners 同 `lock_bots`，再呼叫 `shuffle_snapshot`。
+- `submit_answer(...)`：`count(*)` 同 `answer_idx` 都加 `user_id = v_uid`，`ord = p_ord % v_count`。完賽仍是 `official_km >= numeric '130'`。`score_answer`、連打、黃金、冪等、答錯鎖 2 秒不變。
+- `state_json(uuid, uuid)`：`race.questions` 只回傳呼叫者的公開列表（`qid`、`prompt`、`options`、`ord`），仍然沒有 `answer_idx`。`stand_left` 子查詢保持 `s.user_id = p_uid`。課題、電腦、冷卻、黃金／替身 ready 欄位保留。
+
+```sql
+-- Canonical files: sql/pbr_stand_nearest.sql , sql/pbr_per_player_shuffle.sql
+-- questions filter inside state_json:
+where race_id = v_race.id
+  and user_id = p_uid;
+-- submit_answer finish check is unchanged:
+if v_official >= numeric '130' then
 ```

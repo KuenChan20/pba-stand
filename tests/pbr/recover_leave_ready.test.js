@@ -97,6 +97,7 @@ make('pbr-lobby-note', 'p');
 make('pbr-routes-note', 'p');
 make('pbr-route-grid', 'div');
 make('pbr-lobby-route', 'span');
+make('pbr-lobby-topics', 'ul');
 make('pbr-room-code', 'p');
 make('pbr-seat-count', 'p');
 make('pbr-seats', 'div');
@@ -172,7 +173,8 @@ global.showConfirm = function (opts) {
 global.PBARunBridge = {
   getRoutes: function () { return [{ zone: '1', en: 'Heat', zh: '熱學', color: '#f00', sids: [] }]; },
   getScientists: function () { return []; },
-  getBank: function () { return {}; }
+  getBank: function () { return {}; },
+  getTopicMap: function () { return {}; }
 };
 global.SupabaseAuth = {
   user: { id: 'u1' },
@@ -228,6 +230,8 @@ function flush() {
   assert.strictEqual(document.getElementById('pbr-lobby').hidden, false);
   assert.strictEqual(document.getElementById('pbr-mode').hidden, true);
   assert.strictEqual(document.getElementById('pbr-join').hidden, true);
+  assert.strictEqual(document.getElementById('pbr-lobby-topics').hidden, true);
+  assert.strictEqual(document.getElementById('pbr-room-code').textContent, '2468');
 
   /* A3: one ready human (bots ignored) keeps Start disabled and shows the count. */
   assert.strictEqual(document.getElementById('pbr-seat-count').textContent, '已就緒 1 / 真人 2');
@@ -242,11 +246,24 @@ function flush() {
     { user_id: 'u1', seat_no: 1, display_name: '甲', ready: true, self: true, host: true },
     { user_id: 'u2', seat_no: 2, display_name: '乙', ready: true, self: false, host: false }
   ], [{ bot: true, bot_no: 1, scientist_id: '1D', display_name: 'Boltzmann' }]);
+  currentData.room.topics = ['1B-1', '2A-1'];
+  global.PBARunBridge.getTopicMap = function () {
+    return {
+      '1B-1': { topic: { zh: '內能', en: 'Internal Energy' } },
+      '2A-1': { topic: { en: 'Kinematics' } }
+    };
+  };
   await global.PBROnline.resume();
   await flush();
   assert.strictEqual(document.getElementById('pbr-seat-count').textContent, '已就緒 2 / 真人 2');
   assert.strictEqual(document.getElementById('pbr-start').disabled, false);
   assert.ok(document.getElementById('pbr-lobby-note').textContent.indexOf('可以開賽') >= 0);
+  var topicsEl = document.getElementById('pbr-lobby-topics');
+  assert.ok(topicsEl, 'pbr-lobby-topics');
+  assert.strictEqual(topicsEl.hidden, false);
+  assert.ok(topicsEl.innerHTML.indexOf('內能') >= 0, topicsEl.innerHTML);
+  assert.ok(topicsEl.innerHTML.indexOf('Kinematics') >= 0, topicsEl.innerHTML);
+  assert.ok(topicsEl.innerHTML.indexOf('Internal Energy') < 0, topicsEl.innerHTML);
 
   /* A2: Home/nav leaving asks first; cancel keeps the room, confirm leaves. */
   assert.strictEqual(global.PBROnline.inRoom(), true);
@@ -337,6 +354,16 @@ function flush() {
   assert.strictEqual(global.PBROnline.inRoom(), false);
   assert.strictEqual(document.getElementById('pbr-mode').hidden, false);
   assert.strictEqual(document.getElementById('pbr-lobby').hidden, true);
+
+  /* v7.15.0: no_target drops 前方; lobby markup is in the page. */
+  assert.ok(online.indexOf("no_target: '沒有可攻擊的對手。'") >= 0);
+  assert.ok(online.indexOf('前方沒有可攻擊的對手') < 0);
+  var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(html.indexOf('id="pbr-lobby-topics"') >= 0);
+  assert.ok(html.indexOf('picker-toolbar') >= 0);
+  assert.ok(html.indexOf('pbr-lobby-dock') >= 0);
+  assert.ok(html.indexOf('開設課題房') >= 0);
+  assert.ok(html.indexOf('開始比賽') >= 0);
 
   console.log('pbr recover/leave/ready tests passed');
   process.exit(0);

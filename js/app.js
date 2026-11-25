@@ -2005,6 +2005,20 @@ function dmgNumber(x, y, text, player, dur){
   setTimeout(() => el.remove(), Math.max(2500, dur || 0));
 }
 function raceFxRect(){
+  /* Answer bursts hang on the open question card. #race-console.open is a
+     full-screen shell in 3D; the visible card is .race-qwrap. display:contents
+     makes that wrap's rect empty in 2D, so fall through to the shell, then
+     the stage. Do not use horse-anchored runFloat3D for verdicts. */
+  const shell = $('#race-console');
+  if (shell && shell.classList.contains('open')) {
+    const card = shell.querySelector('.race-qwrap');
+    if (card) {
+      const box = card.getBoundingClientRect();
+      if (box.width > 40 && box.height > 40) return box;
+    }
+    const shellBox = shell.getBoundingClientRect();
+    if (shellBox.width > 40 && shellBox.height > 40) return shellBox;
+  }
   const el = $('#race-stage3d');
   if (!el) return { left: 0, top: 72, width: window.innerWidth, height: 220, right: window.innerWidth, bottom: 292 };
   return el.getBoundingClientRect();
@@ -2012,7 +2026,7 @@ function raceFxRect(){
 function runAttackFX(km){
   /* 答對 GIF 按音效對應(與冒險模式相同):連打 2 → yes yes,連打 3+ → ora ora */
   const hitGif = RUN_STATE.combo >= 3 ? SFX_GIF.hit3 : (RUN_STATE.combo === 2 ? SFX_GIF.hit2 : null);
-  /* 特效放喺 3D 賽道上,唔遮題目、選項同答案 */
+  /* 特效掛在打開的題目框上 */
   const track = raceFxRect();
   if (hitGif) gifFX(hitGif, window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right'), track);
   if (!reducedMotion){
@@ -2292,7 +2306,7 @@ const RUN_STAND_COOLDOWN_MS = 6000;  /* 答對後 6 秒可再用 */
 const RUN_STAND_WRONG_COOLDOWN_MS = 6000; /* 答錯後 6 秒(v7.12.0) */
 const RUN_STAND_SLOW_MS = 2500;
 const RUN_STAND_SLOW_MULT = 0.55;
-const RUN_STAND_RANGE = 25;          /* 只打前方 25 KM 內 */
+const RUN_STAND_RANGE = 25;          /* 25 KM 內最近對手，前方或後方都可 */
 const RUN_STUMBLE_MS = 900;          /* 答錯原地停(ms) */
 const RUN_STUMBLE_MULT = 0;          /* 答錯原地停,速度 0 */
 const RUN_WOBBLE_AMP = 0.06;         /* 自動奔跑的輕微擺動 */
@@ -2782,7 +2796,7 @@ function runAnswer(i){
     } else if (wasStand) {
       RUN_STATE.standReadyAt = Date.now() + RUN_STAND_COOLDOWN_MS;
       const fired = executeStandAttack(Date.now());
-      v.textContent = fired ? '替身攻擊 — 對手減速!' : '答對 — 前方沒有目標';
+      v.textContent = fired ? '替身攻擊 — 對手減速!' : '答對 — 沒有可攻擊的對手';
     } else {
       v.textContent = '答對 — ' + (RUN_STATE.combo > 1 ? 'COMBO ' + RUN_STATE.combo : '加速!') + (quick ? ' ⚡快答' : '');
       playSfx('hit' + ((RUN_STATE.combo - 1) % 3 + 1), .4, 1 + (Math.random() - 0.5) * 0.12);
@@ -2795,6 +2809,8 @@ function runAnswer(i){
       for (let k = 0; k < 6; k++) setTimeout(() => spawnMenace(Math.random()*70+15, Math.random()*50+15, 2.4), k*90);
       playSound('ora');
     }
+    /* Console still has .open here, so オラ / +KM land on the question card. */
+    runAttackFX(Math.round(gain * 10) / 10);
   } else {
     opts[i].classList.add('wrong');
     opts[q.answer].classList.add('reveal-correct');
@@ -2838,14 +2854,24 @@ function renderStandBtn(){
     : (cd > 0 ? 'CD ' + Math.ceil(cd / 1000) + 's' : '替身攻擊');
   btn.disabled = RUN_STATE.over || now < RUN_STATE.goAt || cd > 0 ||
     RUN_STATE.questionOpen || RUN_STATE.busy || now < RUN_STATE.burstUntil ||
-    !RUN_STATE.racers.some(r => r.dist > RUN_STATE.dist && r.dist <= RUN_STATE.dist + RUN_STAND_RANGE);
+    !nearestStandTarget();
 }
 
 /* v7.9.0: pressing either skill now arms it; a correct answer executes it. */
+function nearestStandTarget(){
+  /* v7.15.0: nearest rival within 25 KM, ahead or behind. Solo AI racers stay valid targets. */
+  const origin = RUN_STATE.dist;
+  let best = null, bestAbs = Infinity;
+  for (let i = 0; i < RUN_STATE.racers.length; i++){
+    const r = RUN_STATE.racers[i];
+    const d = Math.abs(r.dist - origin);
+    if (d <= RUN_STAND_RANGE && d < bestAbs){ best = r; bestAbs = d; }
+  }
+  return best;
+}
 function executeStandAttack(now){
-  const targets = RUN_STATE.racers.filter(r => r.dist > RUN_STATE.dist && r.dist <= RUN_STATE.dist + RUN_STAND_RANGE);
-  if (!targets.length) return false;
-  const target = targets[Math.floor(Math.random() * targets.length)];
+  const target = nearestStandTarget();
+  if (!target) return false;
   target.slowUntil = now + RUN_STAND_SLOW_MS;
   /* v7.12.0: explicit source (player = horse 0) → target horse. */
   if (race3dMode && window.PBR3D && PBR3D.standBurst) PBR3D.standBurst(0, RUN_STATE.racers.indexOf(target) + 1);
@@ -2857,8 +2883,7 @@ function useStandAttack(){
   const now = Date.now();
   if (now < RUN_STATE.goAt || RUN_STATE.over || RUN_STATE.questionOpen || RUN_STATE.busy ||
       now < RUN_STATE.burstUntil || now < RUN_STATE.standReadyAt) return;
-  const targets = RUN_STATE.racers.filter(r => r.dist > RUN_STATE.dist && r.dist <= RUN_STATE.dist + RUN_STAND_RANGE);
-  if (!targets.length) return;
+  if (!nearestStandTarget()) return;
   RUN_STATE.pendingSkill = 'stand';
   RUN_STATE.questionOpen = true;
   RUN_STATE.qStart = now;

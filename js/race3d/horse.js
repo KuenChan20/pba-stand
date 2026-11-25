@@ -276,16 +276,16 @@ function hatBits(THREE, look) {
   return bits;
 }
 
-/* Golden Spin: a single gold circle around the rider's midsection.
-   Player and AI share the geos, so a rival's burst is readable without
-   clutter. The ring lives in the horse's local XY plane (facing ±Z) so the
-   chase camera sees one circle enclosing the torso. No second hoop. */
+/* Golden Spin: one gold circle on the horizontal plane around the rider.
+   RingGeometry is born in XY. The disc is tilted once (rotation.x = -π/2)
+   so it lies in the horse's local XZ, and the parent spins about local Y
+   (up). Chase camera sees a flat whirlwind, not a vertical hoop.
+   No second ring, no side ripples, no upright pulse hoops. */
 let sharedGoldGeos = null;
 function goldGeos(THREE) {
   if (!sharedGoldGeos) {
     sharedGoldGeos = {
       disc: new THREE.RingGeometry(0.98, 1.28, 48),
-      pulse: new THREE.RingGeometry(0.98, 1.14, 40),
     };
   }
   return sharedGoldGeos;
@@ -305,6 +305,8 @@ function makeGoldRing(THREE) {
     blending: THREE.AdditiveBlending,
   });
   const disc = new THREE.Mesh(gg.disc, material);
+  /* Local +Y becomes local -Z, so the ring lies in XZ. Parent rotation.y spins it. */
+  disc.rotation.x = -Math.PI / 2;
   root.add(disc);
   root.visible = false;
   root.userData.material = material;
@@ -579,23 +581,6 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
     goldGlow.visible = false;
     group.add(goldGlow);
   }
-  /* Expanding upright rings on Golden Spin activation, centered on the rider. */
-  const goldPulses = [];
-  for (let i = 0; i < (low ? 0 : 3); i++) {
-    const mesh = new THREE.Mesh(
-      goldGeos(THREE).pulse,
-      new THREE.MeshBasicMaterial({
-        color: 0xffd86a, transparent: true, opacity: 0,
-        depthWrite: false, fog: false, side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
-    mesh.position.y = 1.9;
-    mesh.visible = false;
-    group.add(mesh);
-    goldPulses.push({ mesh, age: 1 });
-  }
-  let pulseAt = 0;
 
   let inkOn = true;
   function setInk(on) {
@@ -666,35 +651,9 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
     group.userData.ringVisible = ringOn;
     if (ringOn) {
       goldRing.userData.material.opacity = 0.85 * k;
+      /* Spin the flat ring about the rider's up axis. Do not tilt rotation.x here. */
       goldRing.rotation.y += dt * (2.4 + k * 4.5);
       goldRing.scale.setScalar(1 + Math.sin(phase * 2.4) * 0.05 * k);
-    }
-    if (ringOn && group.userData.isPlayer) {
-      if (!group.userData.ringPrev) pulseAt = 0.5;
-      pulseAt += dt;
-      if (pulseAt >= 0.5) {
-        pulseAt = 0;
-        const slot = goldPulses.find((pulse) => pulse.age >= 0.62) || goldPulses[0];
-        /* Rivals use the lighter rig with no pulses; never assume a slot. */
-        if (slot) {
-          slot.age = 0;
-          slot.mesh.visible = true;
-        }
-      }
-    } else {
-      pulseAt = 0;
-    }
-    group.userData.ringPrev = ringOn;
-    for (const pulse of goldPulses) {
-      if (pulse.age >= 0.62) {
-        pulse.mesh.visible = false;
-        continue;
-      }
-      pulse.age += dt;
-      const k = pulse.age / 0.62;
-      pulse.mesh.scale.setScalar(1 + k * 1.9);
-      pulse.mesh.material.opacity = 0.5 * (1 - k);
-      pulse.mesh.rotation.z = k * 1.4;
     }
     const showGlow = ringOn && !!group.userData.isPlayer;
     if (goldGlow) goldGlow.visible = showGlow;

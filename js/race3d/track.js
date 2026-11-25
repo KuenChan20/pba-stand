@@ -1,4 +1,4 @@
-import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=28";
+import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=29";
 import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=28";
 import { toonMat } from "./shade.js?v=27";
 
