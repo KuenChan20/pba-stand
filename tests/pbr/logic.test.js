@@ -2,17 +2,27 @@
 var assert = require('assert');
 var L = require('../../js/pbr-logic.js');
 
-assert.strictEqual(L.scoreCorrect(1, 6, true), 7);
-assert.strictEqual(L.scoreCorrect(1, 6.01, false), 2);
-assert.strictEqual(L.scoreCorrect(6, 9, false), 6);
-assert.strictEqual(L.scoreCorrect(8, 9, false), 6);
+assert.strictEqual(L.GOAL, 130);
+assert.strictEqual(L.DRIFT, 0.56);
+assert.strictEqual(L.RACE_SECONDS, 180);
+assert.strictEqual(L.scoreCorrect(1, 6, true), 9);
+assert.strictEqual(L.scoreCorrect(1, 4, true), 9.5);
+assert.strictEqual(L.scoreCorrect(1, 6.01, false), 2.5);
+assert.strictEqual(L.scoreCorrect(1, 4, false), 3);
+assert.strictEqual(L.scoreCorrect(6, 9, false), 4);
+assert.strictEqual(L.scoreCorrect(6, 4, false), 4.5);
+assert.strictEqual(L.scoreCorrect(8, 9, false), 4);
+assert.strictEqual(L.scoreCorrect(6, 4, true), 11);
 
-assert.strictEqual(L.displayKm(10, 1000, 5000, null, null), 10.2);
-assert.strictEqual(L.displayKm(10, 1000, 9000, 5000, null), 10.2);
+assert.strictEqual(L.displayKm(10, 1000, 5000, null, null), 12.24);
+assert.strictEqual(L.displayKm(10, 1000, 9000, 5000, null), 12.24);
 assert.strictEqual(L.displayKm(10, 1000, 9000, 5000, 60), 60);
+assert.strictEqual(L.displayKm(200, 0, 0, null, null), 130);
+assert.strictEqual(Math.round(L.DRIFT * L.RACE_SECONDS * 10) / 10, 100.8);
 assert.strictEqual(L.botKm(0.508, 0.3, 10), 5.2014);
 assert.strictEqual(L.botKm(0.508, 0.3, 0), 0);
 assert.strictEqual(L.botKm(0.508, 0.3, -4), 0);
+assert.strictEqual(L.botKm(0.508, 0.3, 400), 130);
 
 assert.strictEqual(L.initials('廖梓聰'), '廖');
 assert.strictEqual(L.initials('LEE YAN'), 'LY');

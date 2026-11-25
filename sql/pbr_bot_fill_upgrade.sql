@@ -1,3 +1,8 @@
+-- WARNING (v7.13): do not re-run this file after sql/pbr_online_180s_130km.sql.
+-- The copies of start_race, tick, bot_km, bot_pace, and bot_finish_seconds
+-- below are the historical 120-second / 60 KM rules and would put them back.
+-- Current race length and goal live in sql/pbr_online_180s_130km.sql.
+--
 -- Idempotent upgrade for computer fill. Run once in the SQL Editor as postgres
 -- AFTER sql/pbr_setup.sql is already installed. Do not re-run the full setup.
 -- Does not change Realtime settings, Exposed schemas, public.results, or pba_is_school().

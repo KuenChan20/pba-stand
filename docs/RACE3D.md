@@ -172,6 +172,13 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - **鏡頭**：`pbr-3d.js` 爆發時唔再升高，改為略降＋看遠（`height 2.8 - speedNorm*0.08 + flourish*0.04`、`lookAhead 8 + speedNorm*2 + flourish*0.7`、`back 6.6 + speedNorm*0.3 + flourish*0.45`、fov 微升至 `54 + speedNorm*10 + flourish*5`）。
 - `debug()` 加 `bodyRoll`／`riderLean` 方便驗證；`js/race3d/horse.js?v=28`、`js/pbr-3d.js?v=30`。無 SQL／玩法／2D／聯機邏輯改動。
 
+## 3.14 v7.13.0 聯機 180 秒／130 KM（正式庫已於 2026-11-25 套用）
+
+- 單人玩法常數不變（180 秒、130 KM、巡航 0.56）。聯機客戶端 `js/pbr-logic.js` 改為同一組時間同終點：巡航 `DRIFT 0.56`、`GOAL 130`、`scoreCorrect` 見下。
+- 伺服器腳本 `sql/pbr_online_180s_130km.sql` 要老師稍後在 SQL Editor 執行。未執行前正式庫仍是 120 秒／60 KM／0.05 km/s。先跑 SQL，再發佈 `pbr-logic.js?v=7`、`pbr-online.js?v=20`。
+- 3D 仍然只畫伺服器距離。轉向、障礙、風向、尾流在聯機不是權威距離。
+- `drive.js` 註釋由「60 KM」改為 130 KM（`drive.js?v=28`，`pbr-3d.js?v=31`）。`app.js` 未改。
+
 ## 4. 玩法常數（`js/app.js`）
 
 | 常數 | 值 | 意義 |
@@ -188,6 +195,8 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 | `RUN_COUNTDOWN_MS` | 3200 | 3・2・1・GO |
 | `RUN_STUMBLE_MS` / `MULT` | 900ms / 0 | 答錯原地停 |
 | `RUN_AI_*` | 見檔案 | 10 名 AI、巡航 1.14–1.21×、答題 6–9s、2.0s ×2.8、12% skip、末段 ×1.10 |
+
+聯機（`js/pbr-logic.js`，配合已套用的 `sql/pbr_online_180s_130km.sql`）同樣 **180 秒、130 KM、巡航 0.56 km/s**。不答題 100.8 KM。答對 `2.5 + min(0.3×(combo−1), 1.5) + (≤4 秒 ? 0.5 : 0) + (黃金 ? 6.5 : 0)`。3D 不負責結束賽事。
 
 題目流程（玩家觸發，冇自動閘）：
 `useGoldenSpin()`／`useStandAttack()` → `renderRunQuestion()` → `runAnswer()` → `raceAdvance()`。
@@ -305,5 +314,5 @@ initRace(0);
 - 不要 `git add -f` `supabase/`、`data/`、`docs/`（除白名單）
 - 不要把 Three.js 改成 CDN；不要加新 CDN 而不更新 `_headers` / `vercel.json`
 - 不要刪 `#race-track` / `#race-console`（fallback）
-- 不要在 `pbr-3d.js` 內結束賽事；60 KM／100 秒仍由 `app.js` 控制
+- 不要在 `pbr-3d.js` 內結束賽事；單人 130 KM／180 秒由 `app.js` 控制，聯機 130 KM／180 秒由伺服器控制（`sql/pbr_online_180s_130km.sql`）
 - 不要改聯機 `js/pbr-online.js` 當作 3D 的一部分

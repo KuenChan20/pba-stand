@@ -1,5 +1,5 @@
 // Visual motion for the solo 3D race.
-// Distance along the road is only a picture of the 60 KM race.
+// Distance along the road is only a picture of the 130 KM race.
 // Steering changes lane (lateral x). It does not add kilometres.
 //
 // Frame (y-up, right-handed), same as frame.js:

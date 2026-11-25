@@ -142,7 +142,7 @@
       var ans = await fetch('/answer').then(function (r) { return r.json(); });
       document.querySelector('#pbr-options button[data-i="' + ans.choice + '"]').click();
       await wait(400);
-      step('server score shown', document.getElementById('pbr-qnum').textContent.indexOf('5 / 60') >= 0);
+      step('server score shown', document.getElementById('pbr-qnum').textContent.indexOf('/ 130 KM') >= 0);
       var forged = 'FORGED-999-KM';
       window.__handlers.broadcast({ payload: { seq: 999, runners: [{ distance_km: 999, display_name: forged }] } });
       step('forged broadcast ignored', document.getElementById('pbr-track').textContent.indexOf(forged) < 0 && document.getElementById('pbr-qnum').textContent.indexOf('999') < 0);

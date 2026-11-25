@@ -3,6 +3,12 @@
 -- purple arrow from the caster to the target.
 -- Run once in Supabase Dashboard SQL Editor.
 -- Requires v7.6.0 -> v7.8.0 -> v7.8.1 -> v7.9.0 -> v7.11.0 to be applied.
+--
+-- 2026-11-25: state_json's stand_left subquery uses p_uid (the function
+-- argument). An earlier copy said v_uid, which is not declared in state_json.
+-- Production (rfmzuojgofcmjbestzfn) already has that one-line fix.
+-- Do not re-run this whole file just to correct the typo. The typo-only
+-- record is sql/pbr_state_json_stand_left_p_uid.sql.
 
 alter table pba_pbr.runners add column if not exists golden_ready_at timestamptz;
 alter table pba_pbr.runners add column if not exists stand_ready_at timestamptz;
@@ -310,7 +316,7 @@ begin
       'correct_n', r.correct_n,
       'wrong_n', r.wrong_n,
       'golden_left', r.golden_left,
-      'stand_left', coalesce((select s.stand_left from pba_pbr.seats s where s.room_id = v_room.id and s.user_id = v_uid), 0),
+      'stand_left', coalesce((select s.stand_left from pba_pbr.seats s where s.room_id = v_room.id and s.user_id = p_uid), 0),
       'golden_ready_at', r.golden_ready_at,
       'stand_ready_at', r.stand_ready_at,
       'stand_pending', coalesce(r.stand_pending, false),

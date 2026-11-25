@@ -37,7 +37,8 @@
   var restoreToken = 0;
 
   function $(id) { return document.getElementById(id); }
-  /* v7.3.0: 3D is a visual layer over the unchanged server race. */
+  /* 3D is a visual layer. Distance, the 180s clock, and the 130 KM line come from the server
+     (sql/pbr_online_180s_130km.sql). Steering, obstacles, wind, and draft stay visual. */
   var pbr3dStarted = false;
   var boostUntil = {};
   var lastScored = {};
@@ -158,7 +159,7 @@
       return { dist: runnerKm(r), boost: now < (boostUntil[String(r.id || r.seat_no || r.user_id)] || 0) };
     });
     return {
-      goal: L.GOAL || 60,
+      goal: L.GOAL || 130,
       dist: me ? runnerKm(me) : 0,
       over: !!(state && state.room && state.room.status !== 'racing' && state.room.status !== 'countdown'),
       racers: others,
@@ -727,8 +728,8 @@
       if (opts[choice]) opts[choice].classList.add('correct');
       gained = Math.round(((Number(you.scored_km) || 0) - (Number(prev.scored_km) || 0)) * 1000) / 1000;
       plain = L.scoreCorrect(you.combo || 1, 99, !!prev.golden);
-      fast = gained + 0.05 >= plain + 1;
-      kmShown = Math.max(0, Math.round(gained));
+      fast = gained + 0.001 >= plain + L.QUICK_KM;
+      kmShown = Math.max(0, Math.round(gained * 10) / 10);
       if (v) {
         if (prev.golden && typeof playSfx === 'function') playSfx('golden_spin', 0.45);
         if ((you.combo || 0) >= 7 && (prev.combo || 0) < 7) v.textContent = '黃金迴旋 — 發動！';
@@ -801,13 +802,13 @@
     }) : [];
     var head, sub;
     if (topics.length) {
-      head = 'MIXED · ' + topics.length + ' 個課題 · 60 KM';
+      head = 'MIXED · ' + topics.length + ' 個課題 · ' + L.GOAL + ' KM';
       sub = topicNames.slice(0, 3).join(' · ') + (topicNames.length > 3 ? ' + ' + (topicNames.length - 3) : '');
     } else if (sids.length) {
-      head = 'MIXED · ' + sids.length + ' 位科學家 · 60 KM';
+      head = 'MIXED · ' + sids.length + ' 位科學家 · ' + L.GOAL + ' KM';
       sub = names.join('、');
     } else {
-      head = 'ROUTE ' + esc((route.en || route.zone || '').toUpperCase()) + ' · 60 KM';
+      head = 'ROUTE ' + esc((route.en || route.zone || '').toUpperCase()) + ' · ' + L.GOAL + ' KM';
       sub = route.zh || '';
     }
     $('pbr-stage').innerHTML = head + '<span class="stage-zh">' + esc(sub) + ' · 遠路才是最近的秘徑</span>';
@@ -829,7 +830,7 @@
     var q = (race.questions || [])[you.next_ord % Math.max(1, (race.questions || []).length)] || null;
     var locked = you.status && you.status !== 'racing';
     var stumble = parseTime(you.lock_until) > serverNow();
-    $('pbr-qnum').textContent = Math.round(runnerKm(youRunner() || { scored_km: you.scored_km, status: you.status, distance_km: you.distance_km })) + ' / 60 KM';
+    $('pbr-qnum').textContent = Math.round(runnerKm(youRunner() || { scored_km: you.scored_km, status: you.status, distance_km: you.distance_km })) + ' / ' + L.GOAL + ' KM';
     $('pbr-combo-num').textContent = String(you.combo || 0);
     updateGoldenUI();
     if (!holdQuestion) {

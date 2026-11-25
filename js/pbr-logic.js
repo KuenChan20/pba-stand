@@ -6,8 +6,12 @@
   root.PBRLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   var ROUTE_IDS = { '1': 1, '2': 1, '3': 1, '4': 1, '5': 1, E1: 1, E2: 1, E3: 1, E4: 1 };
-  var DRIFT = 0.05;
-  var GOAL = 60;
+  /* Matches sql/pbr_online_180s_130km.sql. Solo app.js is not called from here. */
+  var DRIFT = 0.56;
+  var GOAL = 130;
+  var RACE_SECONDS = 180;
+  var QUICK_SEC = 4;
+  var QUICK_KM = 0.5;
 
   function qidFallback(sid, text) {
     var h = 5381;
@@ -146,8 +150,11 @@
   }
 
   function scoreCorrect(comboAfter, elapsedSec, golden) {
-    var bonus = Math.min(Math.max(comboAfter - 1, 0), 4);
-    return 2 + bonus + (elapsedSec <= 6 ? 1 : 0) + (golden ? 4 : 0);
+    /* 2.5 = solo instant 1 + normal burst ~1.5. Combo matches solo 0.3, cap 1.5.
+       Quick is solo's 4s +0.5. Golden 6.5 folds solo's +4 and the longer burst. */
+    var steps = Math.min(Math.max(comboAfter - 1, 0), 5);
+    var tenths = 25 + steps * 3 + (elapsedSec <= QUICK_SEC ? 5 : 0) + (golden ? 65 : 0);
+    return tenths / 10;
   }
 
   function answerWasCorrect(prev, next) {
@@ -170,12 +177,16 @@
   }
 
   function displayKm(scored, startsAtMs, nowMs, endsAtMs, frozen) {
-    var end, elapsed;
+    var end, elapsed, km;
     if (frozen != null && frozen !== '') return Number(frozen);
-    if (!startsAtMs) return Number(scored) || 0;
-    end = endsAtMs == null ? nowMs : Math.min(nowMs, endsAtMs);
-    elapsed = Math.max(0, (end - startsAtMs) / 1000);
-    return Math.round(((Number(scored) || 0) + DRIFT * elapsed) * 10000) / 10000;
+    if (!startsAtMs) km = Number(scored) || 0;
+    else {
+      end = endsAtMs == null ? nowMs : Math.min(nowMs, endsAtMs);
+      elapsed = Math.max(0, (end - startsAtMs) / 1000);
+      km = Math.round(((Number(scored) || 0) + DRIFT * elapsed) * 10000) / 10000;
+    }
+    if (km > GOAL) km = GOAL;
+    return km;
   }
 
   function bucketOf(outcome) {
@@ -231,7 +242,7 @@
     omega = 2 * Math.PI / 8;
     raw = speed * (t + (0.15 / omega) * (Math.cos(ph) - Math.cos(omega * t + ph)));
     if (raw < 0) raw = 0;
-    if (raw > 60) raw = 60;
+    if (raw > GOAL) raw = GOAL;
     return Math.round(raw * 10000) / 10000;
   }
 
@@ -247,6 +258,9 @@
     ROUTE_IDS: ROUTE_IDS,
     DRIFT: DRIFT,
     GOAL: GOAL,
+    RACE_SECONDS: RACE_SECONDS,
+    QUICK_SEC: QUICK_SEC,
+    QUICK_KM: QUICK_KM,
     qidFallback: qidFallback,
     collectRouteBank: collectRouteBank,
     questionsAgree: questionsAgree,

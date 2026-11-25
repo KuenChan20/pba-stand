@@ -1,3 +1,6 @@
+-- WARNING (v7.13): this rollback restores the pre-bot 120-second / 60 KM
+-- start_race and tick. Do not run it to undo sql/pbr_online_180s_130km.sql.
+--
 -- Removes computer fill. Restores the race functions from before this upgrade.
 -- Does not drop pba_pbr, public wrappers other than pba_pbr_bot_fill,
 -- Realtime policies, public.results, or pba_is_school().

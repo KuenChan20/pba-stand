@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=27";
+} from "./race3d/drive.js?v=28";
 
 let canvas = document.getElementById("race-view");
 let stage = document.getElementById("race-stage3d");

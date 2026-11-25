@@ -1,3 +1,8 @@
+-- WARNING (v7.13): do not re-run this file on a database that already has
+-- Ball Run online. It restores the historical 120-second / 60 KM race
+-- (official_km cruise 0.05, start_race, tick, submit_answer, score_answer).
+-- Current duration, goal, cruise, and score live in sql/pbr_online_180s_130km.sql.
+--
 -- Ball Run online (PBR) — manual setup. The user runs this in the Supabase SQL Editor.
 -- This file does not change Realtime Settings and does not replace public.pba_is_school().
 -- Run sql/pbr_preflight.sql first. It only reads the catalog.
