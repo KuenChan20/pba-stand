@@ -3959,7 +3959,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "\\(3.0 \\times 10^{23} \\div 6.0 \\times 10^{23}\\)",
+              "en": "\\(\\frac{3.0 \\times 10^{23}}{6.0 \\times 10^{23}}\\)",
               "zh": ""
             },
             {
@@ -8207,7 +8207,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "square of the distance between them",
+              "en": "inversely proportional to the square of the distance between them",
               "zh": ""
             },
             {
