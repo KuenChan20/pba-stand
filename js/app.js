@@ -1137,7 +1137,9 @@ const SCREENS = ['title','home','adv','routes','zone','battle','race','pbr','pbr
 let currentScreen = 'title';
 let lbRefreshTimer = null;
 function showScreen(name){
-  var leavingPbr = (currentScreen === 'pbr' || currentScreen === 'pbr-race') && name !== 'pbr' && name !== 'pbr-race';
+  var onPbr = (currentScreen === 'pbr' || currentScreen === 'pbr-sci' || currentScreen === 'pbr-race');
+  var stayPbr = (name === 'pbr' || name === 'pbr-sci' || name === 'pbr-race');
+  var leavingPbr = onPbr && !stayPbr;
   var leavingRace = currentScreen === 'race' && name !== 'race';
   /* Online room guard: Home / tabs / Esc / H must not silently drop the server seat. */
   if (leavingPbr && window.PBROnline && PBROnline.onLeaveScreen && PBROnline.onLeaveScreen(name) === false) return;
@@ -1185,7 +1187,7 @@ function syncBottomTab(screen){
   });
 }
 function goHome(target, keepSfx){
-  if (currentScreen === 'pbr' || currentScreen === 'pbr-race'){
+  if (currentScreen === 'pbr' || currentScreen === 'pbr-sci' || currentScreen === 'pbr-race'){
     if (window.PBROnline && PBROnline.onLeaveScreen && PBROnline.onLeaveScreen(target || 'home') === false) return;
   }
   stopAllSfx(keepSfx);
@@ -3232,8 +3234,9 @@ function runTopicCardHTML(item, picked){
       '<span class="topic-code">' + esc(item.tid) + '</span>' +
       '<div class="topic-name-en">' + esc(en) + '</div>' +
       (zh ? '<div class="topic-name-zh">' + esc(zh) + '</div>' : '') +
-      '<div class="topic-sci-en"><span class="topic-sci-label">SCIENTIST</span> ' + esc(sciEn) + '</div>' +
-      (sciZh ? '<div class="topic-sci-zh">' + esc(sciZh) + '</div>' : '') +
+      '<div class="topic-sci"><span class="topic-sci-label">SCIENTIST</span> <span class="topic-sci-en">' + esc(sciEn) + '</span>' +
+      (sciZh ? '<span class="topic-sci-zh"> / ' + esc(sciZh) + '</span>' : '') +
+      '</div>' +
     '</div></div>';
 }
 function renderRunTopicPick(){
@@ -3252,15 +3255,17 @@ function renderRunTopicPick(){
 }
 function updateRunTopicNote(limitHit){
   const note = $('#run-topic-note');
+  const n = pickedRunTopics.length;
   if (note){
     note.textContent = limitHit
-      ? '最多可選 10 個課題。'
-      : (pickedRunTopics.length
-        ? '已選 ' + pickedRunTopics.length + ' / 10 個課題（最少 2 個）'
-        : '請選擇至少兩個課題，可跨領域混合。');
+      ? (n + ' / 10 · 最多 10 個')
+      : (n < 2 ? (n + ' / 10 · 至少選 2 個課題') : (n + ' / 10'));
   }
   const btn = $('#btn-run-topics-start');
-  if (btn) btn.disabled = pickedRunTopics.length < 2;
+  if (btn){
+    btn.disabled = n < 2;
+    btn.title = n < 2 ? '至少選 2 個課題' : '';
+  }
 }
 function toggleRunTopic(tid, card){
   const i = pickedRunTopics.indexOf(tid);

@@ -104,6 +104,10 @@ make('pbr-computers', 'div');
 make('pbr-fill-label', 'label');
 make('pbr-mode', 'div');
 make('pbr-join', 'div');
+make('pbr-leftover', 'div');
+make('pbr-leftover-text', 'p');
+make('pbr-leftover-return', 'button');
+make('pbr-leftover-leave', 'button');
 make('pbr-routes', 'div');
 make('pbr-lobby', 'div');
 make('pbr-results', 'div');
@@ -201,15 +205,26 @@ function flush() {
 }
 
 (async function () {
-  /* A1: entering online mode restores the lobby instead of the picker/join form. */
+  /* A1: entry stays on the hub and offers the leftover room. Return restores the lobby. */
   currentData = lobby([
     { user_id: 'u1', seat_no: 1, display_name: '甲', ready: true, self: true, host: true },
     { user_id: 'u2', seat_no: 2, display_name: '乙', ready: false, self: false, host: false },
     { bot: true, ready: true }
   ], [{ bot: true, bot_no: 1, scientist_id: '1D', display_name: 'Boltzmann' }]);
+  document.getElementById('pbr-leftover').hidden = true;
   global.PBROnline.openMode();
   await flush();
   assert.ok(screens.indexOf('pbr') >= 0, screens.join(','));
+  assert.strictEqual(document.getElementById('pbr-mode').hidden, false);
+  assert.strictEqual(document.getElementById('pbr-lobby').hidden, true);
+  assert.strictEqual(document.getElementById('pbr-join').hidden, true);
+  assert.strictEqual(document.getElementById('pbr-leftover').hidden, false);
+  assert.ok(document.getElementById('pbr-leftover-text').innerHTML.indexOf('2468') >= 0);
+  assert.ok(document.getElementById('pbr-leftover-text').innerHTML.indexOf('pbr-code-digits') >= 0);
+  assert.ok(document.getElementById('pbr-leftover-text').innerHTML.indexOf('候賽') >= 0);
+  fire(document.getElementById('pbr-leftover-return'), 'click');
+  await flush();
+  await flush();
   assert.strictEqual(document.getElementById('pbr-lobby').hidden, false);
   assert.strictEqual(document.getElementById('pbr-mode').hidden, true);
   assert.strictEqual(document.getElementById('pbr-join').hidden, true);
@@ -276,6 +291,52 @@ function flush() {
   assert.strictEqual(leaveCalls, 2);
   assert.strictEqual(confirmCalls, confirmsBefore);
   assert.strictEqual(document.getElementById('pbr-mode').hidden, false);
+
+  /* Leftover banner: lobby leave stays on the entry page and does not confirm. */
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '甲', ready: false, self: true, host: true }
+  ]);
+  currentData.room.code = '1234';
+  global.PBROnline.openMode();
+  await flush();
+  assert.strictEqual(document.getElementById('pbr-mode').hidden, false);
+  assert.ok(document.getElementById('pbr-leftover-text').innerHTML.indexOf('1234') >= 0);
+  confirmsBefore = confirmCalls;
+  fire(document.getElementById('pbr-leftover-leave'), 'click');
+  await flush();
+  await flush();
+  assert.strictEqual(confirmCalls, confirmsBefore);
+  assert.strictEqual(leaveCalls, 3);
+  assert.strictEqual(global.PBROnline.inRoom(), false);
+  assert.strictEqual(document.getElementById('pbr-mode').hidden, false);
+  assert.strictEqual(document.getElementById('pbr-lobby').hidden, true);
+
+  /* Mid-race leftover leave keeps the drop-out confirm, then stays on the entry page. */
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '甲', ready: true, self: true, host: true }
+  ]);
+  currentData.room.status = 'racing';
+  currentData.room.code = '5555';
+  global.PBROnline.openMode();
+  await flush();
+  assert.ok(document.getElementById('pbr-leftover-text').innerHTML.indexOf('5555') >= 0);
+  assert.ok(document.getElementById('pbr-leftover-text').innerHTML.indexOf('比賽中') >= 0);
+  fire(document.getElementById('pbr-leftover-leave'), 'click');
+  assert.strictEqual(confirmCalls, confirmsBefore + 1);
+  assert.ok(lastConfirm.msg.indexOf('進度不會保存') >= 0);
+  assert.strictEqual(leaveCalls, 3);
+  confirmResolve(false);
+  await flush();
+  assert.strictEqual(global.PBROnline.inRoom(), true);
+  fire(document.getElementById('pbr-leftover-leave'), 'click');
+  assert.strictEqual(confirmCalls, confirmsBefore + 2);
+  confirmResolve(true);
+  await flush();
+  await flush();
+  assert.strictEqual(leaveCalls, 4);
+  assert.strictEqual(global.PBROnline.inRoom(), false);
+  assert.strictEqual(document.getElementById('pbr-mode').hidden, false);
+  assert.strictEqual(document.getElementById('pbr-lobby').hidden, true);
 
   console.log('pbr recover/leave/ready tests passed');
   process.exit(0);

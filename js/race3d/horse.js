@@ -276,16 +276,15 @@ function hatBits(THREE, look) {
   return bits;
 }
 
-/* Golden Spin: a gold circle around the rider's midsection. Player and AI
-   share the geos, so a rival's burst is readable without screen clutter.
-   The upright ring faces along the horse (local ±Z) and encloses the torso
-   as seen from the chase camera; a horizontal hoop stays readable from the side. */
+/* Golden Spin: a single gold circle around the rider's midsection.
+   Player and AI share the geos, so a rival's burst is readable without
+   clutter. The ring lives in the horse's local XY plane (facing ±Z) so the
+   chase camera sees one circle enclosing the torso. No second hoop. */
 let sharedGoldGeos = null;
 function goldGeos(THREE) {
   if (!sharedGoldGeos) {
     sharedGoldGeos = {
       disc: new THREE.RingGeometry(0.98, 1.28, 48),
-      hoop: new THREE.TorusGeometry(1.12, 0.038, 6, 48),
       pulse: new THREE.RingGeometry(0.98, 1.14, 40),
     };
   }
@@ -307,12 +306,8 @@ function makeGoldRing(THREE) {
   });
   const disc = new THREE.Mesh(gg.disc, material);
   root.add(disc);
-  const hoop = new THREE.Mesh(gg.hoop, material);
-  hoop.rotation.x = Math.PI / 2;
-  root.add(hoop);
   root.visible = false;
   root.userData.material = material;
-  root.userData.hoop = hoop;
   return root;
 }
 
@@ -673,7 +668,6 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
       goldRing.userData.material.opacity = 0.85 * k;
       goldRing.rotation.y += dt * (2.4 + k * 4.5);
       goldRing.scale.setScalar(1 + Math.sin(phase * 2.4) * 0.05 * k);
-      goldRing.userData.hoop.rotation.z += dt * (1.8 + k * 3.2);
     }
     if (ringOn && group.userData.isPlayer) {
       if (!group.userData.ringPrev) pulseAt = 0.5;

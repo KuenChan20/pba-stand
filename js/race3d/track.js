@@ -1,5 +1,5 @@
-import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=27";
-import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=27";
+import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=28";
+import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=28";
 import { toonMat } from "./shade.js?v=27";
 
 function hash01(n) {
@@ -63,16 +63,16 @@ function roadMaps(THREE) {
   const image = draw.createImageData(size, size);
   for (let y = 0; y < size; y++) {
     const wave = Math.sin((y / size) * Math.PI * 2);
-    const rutA = 0.34 + wave * 0.012;
-    const rutB = 0.67 + wave * 0.01;
+    const rutA = 0.38 + wave * 0.02;
+    const rutB = 0.62 + wave * 0.018;
     for (let x = 0; x < size; x++) {
       const u = x / size;
       const i = y * size + x;
       let h = hash01(i + 4) * 0.22;
-      const groove = (center) => Math.exp(-((u - center) * (u - center)) * 900);
-      h -= groove(rutA) * 0.46;
-      h -= groove(rutB) * 0.42;
-      h += Math.exp(-(((u - 0.5) * 6.5) ** 2)) * 0.18;
+      const groove = (center) => Math.exp(-((u - center) * (u - center)) * 280);
+      h -= groove(rutA) * 0.16;
+      h -= groove(rutB) * 0.14;
+      h += Math.exp(-(((u - 0.5) * 4.2) ** 2)) * 0.1;
       if (hash01(i * 3.7) > 0.94) h += 0.28;
       height[i] = h;
       /* v7.7.0: compacted dirt reads darker than the loose sand shoulder,
@@ -150,7 +150,7 @@ function buildRibbon(THREE, half, y, material, samples, tint) {
   const color = new THREE.Color();
   for (let i = 0; i < samples.length; i++) {
     const edge = roadEdges(samples[i], half);
-    positions.push(edge.left.x, y, edge.left.z, edge.right.x, y, edge.right.z);
+    positions.push(edge.left.x, edge.left.y + y, edge.left.z, edge.right.x, edge.right.y + y, edge.right.z);
     const v = samples[i] / 22;
     uvs.push(0, v, 1, v);
     if (tint) {
@@ -209,7 +209,7 @@ function labelTexture(THREE, text) {
 function addBanner(THREE, scene, s, text) {
   const pose = poseOf(s, 0, 0);
   const group = new THREE.Group();
-  group.position.set(pose.x, 0, pose.z);
+  group.position.set(pose.x, pose.y, pose.z);
   // Same yaw as a horse facing along the road, so local -Z is forward
   // and a default plane (facing local +Z) looks back toward the riders.
   group.rotation.y = pose.rotY;
@@ -304,7 +304,7 @@ function addMesas(THREE, scene, mesas) {
         items,
         (dummy, mesa) => {
           const pose = poseOf(mesa.s, mesa.lat, 0);
-          dummy.position.set(pose.x, mesa.lift - 0.2, pose.z);
+          dummy.position.set(pose.x, pose.y + mesa.lift - 0.2, pose.z);
           dummy.rotation.set(0, pose.rotY, 0);
           dummy.scale.set(mesa.w, mesa.h, mesa.d);
         },
@@ -324,7 +324,7 @@ function addTufts(THREE, scene, tufts) {
   const dry = tufts.filter((tuft) => tuft.dry);
   const place = (dummy, tuft) => {
     const pose = poseOf(tuft.s, tuft.lat, 0);
-    dummy.position.set(pose.x, 0.02, pose.z);
+    dummy.position.set(pose.x, pose.y + 0.02, pose.z);
     dummy.rotation.set(0, pose.rotY + tuft.s * 0.17, 0);
     dummy.scale.setScalar(tuft.scale);
   };
@@ -343,7 +343,7 @@ function addRocks(THREE, scene, rocks) {
     const items = rocks.filter((rock) => rock.hue === hue);
     instanceProps(THREE, scene, geometry, toonMat(THREE, colors[hue]), items, (dummy, rock) => {
       const pose = poseOf(rock.s, rock.lat, 0);
-      dummy.position.set(pose.x, rock.scale * 0.22, pose.z);
+      dummy.position.set(pose.x, pose.y + rock.scale * 0.22, pose.z);
       dummy.rotation.set(hash01(rock.s) * 0.4, pose.rotY, hash01(rock.s + 2) * 0.5);
       dummy.scale.set(rock.scale * 1.3, rock.scale * 0.45, rock.scale);
     });
@@ -370,7 +370,7 @@ function addTrees(THREE, scene, trees) {
   const dusk = trees.filter((tree) => tree.dusk);
   const place = (dummy, tree) => {
     const pose = poseOf(tree.s, tree.lat, 0);
-    dummy.position.set(pose.x, 0, pose.z);
+    dummy.position.set(pose.x, pose.y, pose.z);
     dummy.rotation.set(0, pose.rotY + tree.yaw, 0);
     dummy.scale.setScalar(tree.scale);
   };
@@ -392,7 +392,7 @@ function addCacti(THREE, scene, cacti) {
   const geometry = mergeGeos(THREE, [trunk, left, right]);
   instanceProps(THREE, scene, geometry, toonMat(THREE, 0x5d7044), cacti, (dummy, cactus) => {
     const pose = poseOf(cactus.s, cactus.lat, 0);
-    dummy.position.set(pose.x, 0, pose.z);
+    dummy.position.set(pose.x, pose.y, pose.z);
     dummy.rotation.set(0, pose.rotY, 0);
     dummy.scale.setScalar(cactus.scale);
   });
@@ -405,7 +405,7 @@ function addMounds(THREE, scene, mounds) {
     const items = mounds.filter((mound) => mound.hue === hue);
     instanceProps(THREE, scene, geometry, toonMat(THREE, colors[hue]), items, (dummy, mound) => {
       const pose = poseOf(mound.s, mound.lat, 0);
-      dummy.position.set(pose.x, mound.r * 0.08, pose.z);
+      dummy.position.set(pose.x, pose.y + mound.r * 0.08, pose.z);
       dummy.rotation.set(0, pose.rotY, 0);
       dummy.scale.set(mound.r, mound.r * 0.32, mound.r * 0.85);
     });
@@ -459,7 +459,7 @@ function addRoadProps(THREE, scene, props) {
   const colors = { saguaro: 0x527a45, crate: 0x8a6238, tumble: 0xa88a5c, driftwood: 0x92806a };
   const place = (dummy, prop) => {
     const pose = poseOf(prop.s, prop.lat, 0);
-    dummy.position.set(pose.x, 0, pose.z);
+    dummy.position.set(pose.x, pose.y, pose.z);
     dummy.rotation.set(0, pose.rotY + prop.yaw, 0);
     dummy.scale.setScalar(prop.scale);
   };
@@ -505,7 +505,7 @@ function addBoostPads(THREE, scene, boosts) {
   boosts.forEach((b, i) => {
     b.index = i;
     const pose = poseOf(b.s, b.lat, 0);
-    dummy.position.set(pose.x, 0.35, pose.z);
+    dummy.position.set(pose.x, pose.y + 0.35, pose.z);
     dummy.rotation.set(0, pose.rotY, 0);
     dummy.scale.setScalar(1);
     dummy.updateMatrix();
@@ -540,7 +540,7 @@ function addBoostPads(THREE, scene, boosts) {
   beam.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   boosts.forEach((b, i) => {
     const pose = poseOf(b.s, b.lat, 0);
-    dummy.position.set(pose.x, 3.5, pose.z);
+    dummy.position.set(pose.x, pose.y + 3.5, pose.z);
     dummy.rotation.set(0, pose.rotY, 0);
     dummy.scale.setScalar(1);
     dummy.updateMatrix();
@@ -557,7 +557,7 @@ function addWindFlags(THREE, scene, flags) {
   const clothGeo = new THREE.PlaneGeometry(1.5, 0.85).translate(0.75, 2.7, 0);
   const place = (dummy, flag) => {
     const pose = poseOf(flag.s, flag.lat, 0);
-    dummy.position.set(pose.x, 0, pose.z);
+    dummy.position.set(pose.x, pose.y, pose.z);
     dummy.rotation.set(0, pose.rotY, 0);
     dummy.scale.setScalar(1);
   };
@@ -594,7 +594,7 @@ function addFences(THREE, scene) {
   }
   instanceProps(THREE, scene, geometry, toonMat(THREE, 0xe4d8c4), spots, (dummy, spot) => {
     const pose = poseOf(spot[0], spot[1], 0);
-    dummy.position.set(pose.x, 0, pose.z);
+    dummy.position.set(pose.x, pose.y, pose.z);
     dummy.rotation.set((hash01(spot[0] + spot[1]) - 0.5) * 0.08, pose.rotY, (hash01(spot[0] * 2) - 0.5) * 0.14);
     dummy.scale.set(1, 0.85 + hash01(spot[0] + 4) * 0.35, 1);
   });
@@ -610,7 +610,7 @@ function buildEdgeStrip(THREE, lat, width, y, material, samples) {
   for (let i = 0; i < samples.length; i++) {
     const left = poseOf(samples[i], lat - width * 0.5, 0);
     const right = poseOf(samples[i], lat + width * 0.5, 0);
-    positions.push(left.x, y, left.z, right.x, y, right.z);
+    positions.push(left.x, left.y + y, left.z, right.x, right.y + y, right.z);
   }
   for (let i = 0; i < samples.length - 1; i++) pushRibbonIndices(indices, i);
   const geometry = new THREE.BufferGeometry();
@@ -624,35 +624,11 @@ function buildEdgeStrip(THREE, lat, width, y, material, samples) {
 }
 
 function addTrackEdges(THREE, scene, samples) {
-  const dark = new THREE.MeshStandardMaterial({ color: 0x6b4a30, roughness: 1, metalness: 0 });
-  const ropeMat = new THREE.MeshStandardMaterial({ color: 0xbba077, roughness: 1, metalness: 0 });
-  scene.add(buildEdgeStrip(THREE, -ROAD_HALF, 0.55, 0.075, dark, samples));
-  scene.add(buildEdgeStrip(THREE, ROAD_HALF, 0.55, 0.075, dark, samples));
-  scene.add(buildEdgeStrip(THREE, -(ROAD_HALF + 2.4), 0.1, 1.18, ropeMat, samples));
-  scene.add(buildEdgeStrip(THREE, ROAD_HALF + 2.4, 0.1, 1.18, ropeMat, samples));
-
-  const postGeo = mergeGeos(THREE, [
-    new THREE.CylinderGeometry(0.13, 0.16, 1.5, 6).translate(0, 0.75, 0),
-    new THREE.CylinderGeometry(0.19, 0.19, 0.1, 6).translate(0, 1.48, 0),
-    new THREE.BoxGeometry(0.16, 0.12, 0.16).translate(0, 1.04, 0),
-  ]);
-  const count = Math.ceil(TOTAL_LENGTH / 16) * 2;
-  const posts = new THREE.InstancedMesh(postGeo, toonMat(THREE, 0x6f4f33), count);
-  const dummy = new THREE.Object3D();
-  let n = 0;
-  for (let s = 8; s < TOTAL_LENGTH && n < count; s += 16) {
-    for (const side of [-1, 1]) {
-      const pose = poseOf(s, side * (ROAD_HALF + 2.4), 0);
-      dummy.position.set(pose.x, 0, pose.z);
-      dummy.rotation.set(0, pose.rotY, side * -0.06);
-      dummy.scale.setScalar(1);
-      dummy.updateMatrix();
-      posts.setMatrixAt(n++, dummy.matrix);
-    }
-  }
-  posts.count = n;
-  posts.instanceMatrix.needsUpdate = true;
-  scene.add(posts);
+  /* Open desert: no rope fence, posts, or dark curbs. A wide, low sand lip
+     is the only hint of a packed racing line. */
+  const lip = new THREE.MeshStandardMaterial({ color: 0xc9a56a, roughness: 1, metalness: 0 });
+  scene.add(buildEdgeStrip(THREE, -(ROAD_HALF + 1.6), 3.2, 0.04, lip, samples));
+  scene.add(buildEdgeStrip(THREE, ROAD_HALF + 1.6, 3.2, 0.04, lip, samples));
 }
 
 function addGates(THREE, scene) {
@@ -665,7 +641,7 @@ function addGates(THREE, scene) {
   for (const gate of gates) {
     const pose = poseOf(gate.s, 0, 0);
     const group = new THREE.Group();
-    group.position.set(pose.x, 0, pose.z);
+    group.position.set(pose.x, pose.y, pose.z);
     group.rotation.y = pose.rotY;
     const span = ROAD_HALF + 4;
     const frame = mergeGeos(THREE, [
@@ -713,7 +689,7 @@ function addLandmarks(THREE, scene) {
     const mesh = new THREE.InstancedMesh(set.geo, toonMat(THREE, set.color), set.spots.length);
     set.spots.forEach(([s, lat], i) => {
       const pose = poseOf(s, lat, 0);
-      dummy.position.set(pose.x, 0, pose.z);
+      dummy.position.set(pose.x, pose.y, pose.z);
       dummy.rotation.set(0, pose.rotY + (i % 2 ? 0.5 : -0.4), 0);
       dummy.scale.setScalar(1.15 + (i % 3) * 0.22);
       dummy.updateMatrix();
@@ -826,15 +802,8 @@ export function buildWorld(THREE, scene) {
     metalness: 0,
     normalScale: new THREE.Vector2(0.34, 0.34),
   });
-  const centerMap = canvasTexture(THREE, 256, (data, size) => paintNoise(data, size, 203, 168, 118, 0.14));
-  const center = new THREE.MeshStandardMaterial({
-    map: centerMap,
-    roughness: 1,
-    metalness: 0,
-  });
   scene.add(buildRibbon(THREE, SHOULDER_HALF, 0.02, shoulder, samples, tintShoulder));
   scene.add(buildRibbon(THREE, ROAD_HALF, 0.035, roadMat, samples));
-  scene.add(buildRibbon(THREE, ROAD_HALF * 0.42, 0.05, center, samples));
 
   const specs = scenerySpecs();
   addMounds(THREE, scene, specs.mounds);

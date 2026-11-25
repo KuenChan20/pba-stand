@@ -3,11 +3,11 @@
 // Camera follows the road heading with camera.up fixed at (0, 1, 0). No Dutch tilt.
 
 import * as THREE from "three";
-import { cameraRig, poseOf } from "./race3d/frame.js?v=27";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=27";
-import { createHorse } from "./race3d/horse.js?v=29";
+import { cameraRig, poseOf, slopeAt } from "./race3d/frame.js?v=28";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=28";
+import { createHorse } from "./race3d/horse.js?v=30";
 import { createDust } from "./race3d/particles.js?v=27";
-import { buildWorld } from "./race3d/track.js?v=28";
+import { buildWorld } from "./race3d/track.js?v=29";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=28";
+} from "./race3d/drive.js?v=29";
 
 let canvas = document.getElementById("race-view");
 let stage = document.getElementById("race-stage3d");
@@ -39,7 +39,7 @@ const DEFAULT_HOST = {
   maxOpponents: 6,
 };
 let host = Object.assign({}, DEFAULT_HOST);
-const LANES = [-16, -12.8, -9.6, -6.4, -3.2, 3.2, 6.4, 9.6, 12.8, 16];
+const LANES = [-24, -19.2, -14.4, -9.6, -4.8, 4.8, 9.6, 14.4, 19.2, 24];
 
 const keys = { left: false, right: false };
 const pad = { steer: 0 };
@@ -521,7 +521,7 @@ function resetMotion() {
     kit.boosts.forEach((b, i) => {
       b.hit = false;
       const pose = poseOf(b.s, b.lat, 0);
-      flagDummy.position.set(pose.x, 0.35, pose.z);
+      flagDummy.position.set(pose.x, pose.y + 0.35, pose.z);
       flagDummy.rotation.set(0, pose.rotY, 0);
       flagDummy.scale.setScalar(1);
       flagDummy.updateMatrix();
@@ -709,8 +709,10 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
   if (!horse) return null;
   const pose = poseOf(s, rider.x, rider.yaw);
   horse.group.visible = true;
-  horse.group.position.set(pose.x, 0, pose.z);
+  horse.group.position.set(pose.x, pose.y, pose.z);
+  horse.group.rotation.x = -Math.atan(slopeAt(s));
   horse.group.rotation.y = pose.rotY;
+  horse.group.rotation.z = 0;
 
   /* v7.12.0: the gold ring only shines after the answer actually fires —
      Golden Spin burst or a horseshoe pickup. No pre-activation glow. */
@@ -730,7 +732,7 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
       const side = (k - 1) * 0.5;
       dust.emit(
         pose.x - pose.forward.x * 1.3 + pose.right.x * side,
-        0.35,
+        pose.y + 0.35,
         pose.z - pose.forward.z * 1.3 + pose.right.z * side,
         -pose.forward.x * 3.2,
         0.8 + Math.random() * 0.6,
@@ -784,7 +786,7 @@ function updateTumbleRoll(dt) {
   }
   tumbleMesh.position.set(
     tumbleFx.x + tumbleFx.sx * tumbleFx.dir * k * 6,
-    0.45 + Math.sin(k * Math.PI) * 0.45,
+    (tumbleFx.y || 0) + 0.45 + Math.sin(k * Math.PI) * 0.45,
     tumbleFx.z + tumbleFx.sz * tumbleFx.dir * k * 6,
   );
   tumbleMesh.rotation.set(k * 9, tumbleFx.yaw, 0);
@@ -807,7 +809,7 @@ function checkObstacleHits(now, playerS) {
     for (let k = 0; k < 6; k++) {
       dust.emit(
         pose.x + (Math.random() - 0.5) * 1.2,
-        0.2 + Math.random() * 0.5,
+        pose.y + 0.2 + Math.random() * 0.5,
         pose.z + (Math.random() - 0.5) * 1.2,
         (Math.random() - 0.5) * 3,
         1 + Math.random() * 1.4,
@@ -819,7 +821,7 @@ function checkObstacleHits(now, playerS) {
     if (prop.kind === "tumble") {
       hidePropInstance(prop);
       tumbleFx = {
-        x: pose.x, z: pose.z, yaw: pose.rotY,
+        x: pose.x, y: pose.y, z: pose.z, yaw: pose.rotY,
         sx: pose.right.x, sz: pose.right.z,
         dir, t: 0, scale: prop.scale,
       };
@@ -1107,7 +1109,7 @@ function stepFrame(now, dt) {
       const flag = wf.flags[i];
       if (Math.abs(flag.s - playerS) > 220) continue;
       const pose = poseOf(flag.s, flag.lat, 0);
-      flagDummy.position.set(pose.x, 0, pose.z);
+      flagDummy.position.set(pose.x, pose.y, pose.z);
       flagDummy.rotation.set(0, pose.rotY + windX * 0.7 + Math.sin(now * 0.004 + flag.s * 0.06) * 0.28, 0);
       flagDummy.scale.setScalar(1);
       flagDummy.updateMatrix();
@@ -1123,12 +1125,12 @@ function stepFrame(now, dt) {
       const b = kit.boosts[i];
       if (b.hit || Math.abs(b.s - playerS) > 200) continue;
       const pose = poseOf(b.s, b.lat, 0);
-      flagDummy.position.set(pose.x, 0.35 + Math.sin(now * 0.004 + b.s) * 0.12, pose.z);
+      flagDummy.position.set(pose.x, pose.y + 0.35 + Math.sin(now * 0.004 + b.s) * 0.12, pose.z);
       flagDummy.rotation.set(0, pose.rotY + now * 0.002, 0);
       flagDummy.scale.setScalar(1 + Math.sin(now * 0.005 + b.s) * 0.06);
       flagDummy.updateMatrix();
       kit.mesh.setMatrixAt(i, flagDummy.matrix);
-      flagDummy.position.y = 3.5 + Math.sin(now * 0.003 + b.s) * 0.25;
+      flagDummy.position.y = pose.y + 3.5 + Math.sin(now * 0.003 + b.s) * 0.25;
       flagDummy.rotation.set(0, pose.rotY, 0);
       flagDummy.scale.setScalar(1);
       flagDummy.updateMatrix();

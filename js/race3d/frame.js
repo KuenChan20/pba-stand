@@ -15,6 +15,30 @@ const AMP_A = 26;
 const AMP_B = 11;
 const PHASE_B = 1.3;
 
+/* Gentle desert swells. Wavelengths are hundreds of metres, peak slope
+   about 2°, always a little above the flat ground plane so the road never
+   clips. Official race distance is unchanged: s is still the road parameter. */
+const HILL_A = 0.0072;
+const HILL_B = 0.0165;
+const HILL_C = 0.031;
+const HILL_AMP_A = 1.55;
+const HILL_AMP_B = 0.95;
+const HILL_AMP_C = 0.4;
+const HILL_BASE = 2.2;
+
+export function heightAt(s) {
+  return HILL_BASE
+    + Math.sin(s * HILL_A) * HILL_AMP_A
+    + Math.sin(s * HILL_B + 1.15) * HILL_AMP_B
+    + Math.sin(s * HILL_C + 0.5) * HILL_AMP_C;
+}
+
+export function slopeAt(s) {
+  return Math.cos(s * HILL_A) * HILL_AMP_A * HILL_A
+    + Math.cos(s * HILL_B + 1.15) * HILL_AMP_B * HILL_B
+    + Math.cos(s * HILL_C + 0.5) * HILL_AMP_C * HILL_C;
+}
+
 export function sample(s) {
   const x = Math.sin(s * WAVE_A) * AMP_A + Math.sin(s * WAVE_B + PHASE_B) * AMP_B;
   const dx = Math.cos(s * WAVE_A) * AMP_A * WAVE_A + Math.cos(s * WAVE_B + PHASE_B) * AMP_B * WAVE_B;
@@ -25,7 +49,7 @@ export function sample(s) {
   // right = forward × up
   const rx = -tz;
   const rz = tx;
-  return { x, z: -s, tx, tz, rx, rz, stretch };
+  return { x, y: heightAt(s), z: -s, tx, tz, rx, rz, stretch };
 }
 
 export function poseOf(s, lateral, yaw) {
@@ -38,7 +62,7 @@ export function poseOf(s, lateral, yaw) {
   const rotY = Math.atan2(-fx, -fz);
   return {
     x: frame.x + frame.rx * lateral,
-    y: 0,
+    y: frame.y,
     z: frame.z + frame.rz * lateral,
     rotY,
     forward: { x: fx, y: 0, z: fz },
@@ -62,12 +86,12 @@ export function roadEdges(s, half) {
   return {
     left: {
       x: pose.x - pose.right.x * half,
-      y: 0,
+      y: pose.y,
       z: pose.z - pose.right.z * half,
     },
     right: {
       x: pose.x + pose.right.x * half,
-      y: 0,
+      y: pose.y,
       z: pose.z + pose.right.z * half,
     },
   };

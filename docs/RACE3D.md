@@ -185,6 +185,14 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 賽道龍門：移除起點「STEEL BALL RUN」同分段「第二段／第三段」嘅 3D banner／柱；終點「終點」拱門保留。
 - 單人同聯機共用同一 3D 層。無 SQL／計分／180 秒／130 KM 改動。`pbr-3d.js?v=32`、`horse.js?v=29`、`track.js?v=28`。
 
+## 3.16 v7.14.0 進入與開房 UX、離房修正、遊玩打磨
+
+- 答題框預設收起，先撳黃金迴旋或替身攻擊先打開（單人同聯機 `.race-console.open`）。
+- 黃金迴旋只圍住角色腰際一個金圈；跑道更開闊、障礙更密、有輕微沙丘起伏。
+- 進入頁改為兩張模式卡（單人／聯機）加同頁四位房號（Cinzel）。帳號仍在房時，頁頂橫幅可返回或離開，不再只出死路錯誤。
+- 選課題：單一捲動、更密卡片、科學家肖像保留作淡底水印。聯機撳「聯機模式」直接去選課題開房。
+- 無新 SQL。玩法仍是 180 秒／130 KM。`style.css?v=94`、`app.js?v=98`、`pbr-online.js?v=22`、`pbr-3d.js?v=33`，race3d import：`horse.js?v=30`、`track.js?v=29`、`course.js?v=28`、`frame.js?v=28`、`drive.js?v=29`。
+
 ## 4. 玩法常數（`js/app.js`）
 
 
