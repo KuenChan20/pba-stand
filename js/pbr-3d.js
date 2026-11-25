@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { cameraRig, poseOf } from "./race3d/frame.js?v=27";
 import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=27";
-import { createHorse } from "./race3d/horse.js?v=27";
+import { createHorse } from "./race3d/horse.js?v=28";
 import { createDust } from "./race3d/particles.js?v=27";
 import { buildWorld } from "./race3d/track.js?v=27";
 import {
@@ -87,7 +87,6 @@ let sideRingTex = null;
 let sideRings = [];
 let sideRingCursor = 0;
 let sideRingAt = 0;
-let sideRingSide = 1;
 let pickupFxAt = 0;
 let trailAt = 0;
 let bumpUntil = 0;
@@ -538,7 +537,6 @@ function resetMotion() {
   bumpPending = false;
   ringCooldown = 0;
   sideRingAt = 0;
-  sideRingSide = 1;
   pickupFxAt = 0;
   for (const ring of sideRings){ ring.life = 0; ring.sprite.visible = false; }
   if (standArrow){ standArrow.visible = false; standArrowAt = 0; }
@@ -1163,14 +1161,15 @@ function stepFrame(now, dt) {
   } else {
     ringCooldown = 0;
   }
-  /* v7.12.0: left/right light rings are always there while running, and get
-     brighter and denser during Golden Spin or a horseshoe pickup. */
+  /* v7.12.1: both sides pulse together. The old alternating emission read as
+     a left-right flicker on top of the horse's stride; bursts just get brighter
+     and denser rather than strobing from one side to the other. */
   if (playerPose && shownSpeed > 4) {
     const strong = !!(latest && (latest.goldenBoost || latest.pickup || now - pickupFxAt < 700));
-    if (now - sideRingAt > (strong ? 75 : 190)) {
+    if (now - sideRingAt > (strong ? 90 : 220)) {
       sideRingAt = now;
-      sideRingSide = -sideRingSide;
-      emitSideRing(playerPose, sideRingSide, strong);
+      emitSideRing(playerPose, -1, strong);
+      emitSideRing(playerPose, 1, strong);
     }
   }
   checkObstacleHits(now, playerS);
@@ -1263,12 +1262,13 @@ function stepFrame(now, dt) {
   const wide = Math.max(0, Math.min(1, (aspect - 1.7) / 2.2));
   const fovScale = 1 - wide * 0.5;
   updateCamera(camPose, dt, {
-    /* v7.7.0: closer, lower chase camera. The old 7.7 m / 3.15 m rig left
-       half the frame as empty sand; the rider now reads as the hero. */
-    fov: (54 + speedNorm * 9 + flourish * 4) * fovScale,
-    back: 6.6 + speedNorm * 0.45 + flourish * 0.55,
-    height: 2.8 + flourish * 0.22,
-    lookAhead: 8.0 + speedNorm * 1.6,
+    /* v7.12.1: a burst now dips the camera and looks further down the road
+       instead of lifting it away. Together with the rider's forward lean this
+       reads as acceleration rather than the horse rocking in place. */
+    fov: (54 + speedNorm * 10 + flourish * 5) * fovScale,
+    back: 6.6 + speedNorm * 0.3 + flourish * 0.45,
+    height: 2.8 - speedNorm * 0.08 + flourish * 0.04,
+    lookAhead: 8.0 + speedNorm * 2.0 + flourish * 0.7,
     lookUp: 1.35,
   });
   updateAtmosphere(camPose, playerS);
@@ -1467,6 +1467,8 @@ function debug() {
     lastDelta: playerProg.lastDelta,
     lastDt: playerProg.lastDt,
     flourish,
+    bodyRoll: horses[0] ? Number(horses[0].group.userData.bodyRoll || 0) : 0,
+    riderLean: horses[0] ? Number(horses[0].group.userData.riderLean || 0) : 0,
     dash,
     horse: horsePos ? horsePos.toArray() : null,
     camera: cam ? cam.toArray() : null,

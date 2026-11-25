@@ -425,9 +425,19 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
     return mesh;
   }
 
+  const HIP_Y = 1.52;
+  const HIP_Z = 0.04;
   const group = new THREE.Group();
   const body = new THREE.Group();
   group.add(body);
+  /* v7.12.1: the rider is its own pivot at the saddle. The horse can roll and
+     pitch with the stride while the jockey stays steady and leans forward. */
+  const riderPivot = new THREE.Group();
+  riderPivot.position.set(0, HIP_Y, HIP_Z);
+  body.add(riderPivot);
+  function placeRider(geometry, material, x, y, z, opts) {
+    return place(riderPivot, geometry, material, x, y - HIP_Y, z - HIP_Z, opts);
+  }
 
   const bodyCenter = geos.bodyCenter;
   place(body, geos.bodyGeo, coat, bodyCenter.x, bodyCenter.y, bodyCenter.z, { inkScale: 1.05, shadow: true });
@@ -463,15 +473,15 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   const riderGeo = mergeGeos(THREE, riderBits(THREE, look.style));
   riderGeo.scale(look.shoulder || 1, 1, 1);
   const riderCenter = centerOf(THREE, riderGeo);
-  place(body, riderGeo, cloth, riderCenter.x, riderCenter.y, riderCenter.z, { inkScale: 1.05, shadow: true });
+  placeRider(riderGeo, cloth, riderCenter.x, riderCenter.y, riderCenter.z, { inkScale: 1.05, shadow: true });
   /* v7.4.0: visible neck + 47% larger head. */
-  place(body, cap(THREE, 0.075, 0.18, 0, 2.12, -0.01), skin, 0, 0, 0, { inkScale: 1.03, shadow: false });
-  place(body, sph(THREE, 0.155, 1.0, 1.08, 1.0, 0, 0, 0), skin, 0, 2.3, -0.02, { inkScale: 1.03, shadow: false });
+  placeRider(cap(THREE, 0.075, 0.18, 0, 2.12, -0.01), skin, 0, 0, 0, { inkScale: 1.03, shadow: false });
+  placeRider(sph(THREE, 0.155, 1.0, 1.08, 1.0, 0, 0, 0), skin, 0, 2.3, -0.02, { inkScale: 1.03, shadow: false });
 
   const hatGeo = mergeGeos(THREE, hatBits(THREE, look));
   const hatCenter = centerOf(THREE, hatGeo);
-  place(body, hatGeo, leather, hatCenter.x, hatCenter.y, hatCenter.z, { inkScale: 1.035, shadow: true });
-  place(body, cyl(THREE, look.crownR * 1.15, look.crownR * 1.15, 0.045, 24, 0, 2.54 + look.crownH * 0.22, -0.03), gold, 0, 0, 0, { shadow: false, ink: false });
+  placeRider(hatGeo, leather, hatCenter.x, hatCenter.y, hatCenter.z, { inkScale: 1.035, shadow: true });
+  placeRider(cyl(THREE, look.crownR * 1.15, look.crownR * 1.15, 0.045, 24, 0, 2.54 + look.crownH * 0.22, -0.03), gold, 0, 0, 0, { shadow: false, ink: false });
   place(body, box(THREE, 0.38, 0.05, 0.26, 0, 0, 0), gold, 0, 1.62, 0.03, { shadow: false, ink: false });
   place(body, box(THREE, 0.54, 0.03, 0.64, 0, 0, 0), gold, 0, 1.55, 0.02, { shadow: false, ink: false });
 
@@ -479,8 +489,8 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   if (!low && look.style === "duster") {
     for (const side of [-1, 1]) {
       const pivot = new THREE.Group();
-      pivot.position.set(side * 0.16, 1.96, 0.16);
-      body.add(pivot);
+      pivot.position.set(side * 0.16, 1.96 - HIP_Y, 0.16 - HIP_Z);
+      riderPivot.add(pivot);
       const tail = box(THREE, 0.2, 0.045, 1.05, 0, -0.08, 0.52, 0.2);
       place(pivot, tail, cloth, 0, 0, 0, { shadow: false, inkScale: 1.04 });
       coatTails.push(pivot);
@@ -490,8 +500,8 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   let scarfPivot = null;
   if (!low && (look.scarf === "long" || look.scarf === "wrap")) {
     scarfPivot = new THREE.Group();
-    scarfPivot.position.set(0, 2.1, 0.04);
-    body.add(scarfPivot);
+    scarfPivot.position.set(0, 2.1 - HIP_Y, 0.04 - HIP_Z);
+    riderPivot.add(scarfPivot);
     const scarfMat = pbrMat(THREE, look.scarfColor, { roughness: 0.8, map: clothMap });
     const scarfGeo = look.scarf === "long"
       ? box(THREE, 0.14, 0.045, 1.2, 0.28, -0.02, 0.58)
@@ -502,7 +512,7 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
       ? box(THREE, 0.3, 0.1, 0.22, 0, 2.08, 0.04)
       : box(THREE, 0.36, 0.07, 0.16, 0, 2.06, 0.06);
     const knotCenter = centerOf(THREE, knot);
-    place(body, knot, pbrMat(THREE, look.scarfColor, { roughness: 0.8, map: clothMap }), knotCenter.x, knotCenter.y, knotCenter.z, {
+    placeRider(knot, pbrMat(THREE, look.scarfColor, { roughness: 0.8, map: clothMap }), knotCenter.x, knotCenter.y, knotCenter.z, {
       shadow: false,
       inkScale: 1.04,
     });
@@ -511,9 +521,9 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   const clothPanels = [];
   function addPanel(width, length, x, y, z, base, phase) {
     const pivot = new THREE.Group();
-    pivot.position.set(x, y, z);
+    pivot.position.set(x, y - HIP_Y, z - HIP_Z);
     pivot.rotation.x = base;
-    body.add(pivot);
+    riderPivot.add(pivot);
     const geo = new THREE.PlaneGeometry(width, length, 3, 5);
     geo.translate(0, -length / 2, 0);
     /* Taper: narrow at the shoulders, full width at the hem. */
@@ -541,15 +551,15 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
     addPanel(0.24, len, 0.22, 1.9, 0.14, 0.12, 2.3);
   }
   if (!low && look.sash) {
-    place(body, box(THREE, 0.07, 0.56, 0.05, 0, 0, 0, 0, 0, 0.72), cloth, 0, 1.84, 0.14, { shadow: false, ink: false });
+    placeRider(box(THREE, 0.07, 0.56, 0.05, 0, 0, 0, 0, 0, 0.72), cloth, 0, 1.84, 0.14, { shadow: false, ink: false });
   }
   if (!low && look.bandolier) {
-    place(body, box(THREE, 0.06, 0.62, 0.05, 0, 0, 0, 0, 0, -0.78), leather, 0, 1.83, 0.12, { shadow: false, ink: false });
-    place(body, box(THREE, 0.08, 0.08, 0.06, 0, 0, 0), gold, 0.13, 1.72, 0.15, { shadow: false, ink: false });
+    placeRider(box(THREE, 0.06, 0.62, 0.05, 0, 0, 0, 0, 0, -0.78), leather, 0, 1.83, 0.12, { shadow: false, ink: false });
+    placeRider(box(THREE, 0.08, 0.08, 0.06, 0, 0, 0), gold, 0.13, 1.72, 0.15, { shadow: false, ink: false });
   }
   if (!low) {
-    place(body, cap(THREE, 0.09, 0.1, -0.24, 1.92, 0.02, 0, 0, 0.45), cloth, 0, 0, 0, { shadow: false, ink: false });
-    place(body, cap(THREE, 0.09, 0.1, 0.24, 1.92, 0.02, 0, 0, -0.45), cloth, 0, 0, 0, { shadow: false, ink: false });
+    placeRider(cap(THREE, 0.09, 0.1, -0.24, 1.92, 0.02, 0, 0, 0.45), cloth, 0, 0, 0, { shadow: false, ink: false });
+    placeRider(cap(THREE, 0.09, 0.1, 0.24, 1.92, 0.02, 0, 0, -0.45), cloth, 0, 0, 0, { shadow: false, ink: false });
   }
   place(body, box(THREE, 0.64, 0.05, 0.82, 0, 0, 0), cloth, 0, 1.52, 0.03, { shadow: false, ink: false });
   if (!low) place(body, box(THREE, 0.66, 0.02, 0.84, 0, 0, 0), gold, 0, 1.49, 0.03, { shadow: false, ink: false });
@@ -600,17 +610,35 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
     for (const shell of inks) shell.visible = on;
   }
 
+  let riderLean = 0;
+  let bodyPitch = 0;
   function animate(phase, speed, stumble, flourish, dt, ringLevel) {
-    /* v7.0.6: a burst is a forward lunge (faster stride + nose down), not a
-       side-to-side roll. `ring` is only non-zero during Golden Spin / AI boost. */
+    /* v7.12.1: the old whole-body roll reached ±11.6° and the rider was rigidly
+       merged into it, so galloping read as left-right wobble and a burst only
+       dipped the nose 1.7°. Now the horse rolls lightly and the jockey leans. */
     const surge = typeof ringLevel === "number" ? Math.max(0, Math.min(1, ringLevel)) : 0;
     const gait = Math.min(1.35, Math.max(0.28, (speed + 1.2 * surge) / 7));
-    const bob = Math.abs(Math.sin(phase * 2)) * 0.075 * gait;
+    const stride = Math.min(1, gait);
+    const speedK = Math.max(0, Math.min(1, (speed - 6) / 14));
+    const leanTarget = -(0.05 + 0.12 * speedK + 0.05 * surge) + (stumble ? 0.07 : 0);
+    const pitchTarget = -(0.01 + 0.04 * speedK + 0.03 * surge);
+    if (dt > 0) {
+      riderLean += (leanTarget - riderLean) * (1 - Math.exp(-6 * dt));
+      bodyPitch += (pitchTarget - bodyPitch) * (1 - Math.exp(-5 * dt));
+    }
+    const bob = Math.abs(Math.sin(phase * 2)) * 0.065 * stride;
     body.position.y = bob + (stumble ? -0.09 : 0);
-    body.rotation.x = Math.sin(phase * 2) * 0.08 * gait
-      - 0.03 * surge + (stumble ? Math.sin(phase * 4.5) * 0.07 : 0);
-    body.rotation.z = Math.sin(phase) * 0.15 * gait + (stumble ? Math.sin(phase * 5.2) * 0.12 : 0);
+    const gaitRoll = Math.sin(phase + 0.45) * (0.075 - 0.02 * speedK) * stride;
+    body.rotation.x = Math.sin(phase * 2 + 0.35) * 0.055 * stride
+      + bodyPitch + (stumble ? Math.sin(phase * 4.5) * 0.07 : 0);
+    body.rotation.z = gaitRoll + (stumble ? Math.sin(phase * 5.2) * 0.12 : 0);
     body.rotation.y = 0;
+    riderPivot.rotation.x = riderLean + Math.sin(phase * 2) * 0.015 * stride;
+    riderPivot.rotation.z = -gaitRoll * 0.55 + Math.sin(phase + 1.1) * 0.02 * stride
+      + (stumble ? Math.sin(phase * 5.2) * 0.05 : 0);
+    riderPivot.position.y = HIP_Y - bob * 0.18;
+    group.userData.bodyRoll = body.rotation.z;
+    group.userData.riderLean = riderLean;
     manePivot.rotation.x = -0.15 + Math.sin(phase * 2) * 0.72 * gait;
     manePivot.rotation.z = Math.sin(phase) * 0.24 * gait;
     tailPivot.rotation.x = 0.35 - 0.08 * surge + Math.sin(phase * 2 + 0.7) * 0.95 * gait;

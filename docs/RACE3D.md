@@ -157,11 +157,20 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - **冇中央圖片彈窗**：`#race-golden-fx`／`#pbr-golden-fx` 同 `.rg-*` CSS 已移除；`playRaceGoldenFX()`／`window.PBARunGoldenFX` 已刪。特效只喺 3D 世界入面、答對之後先出現。
 - **按鈕文案**：ready 時只係「黃金迴旋」「替身攻擊」；CD 時「CD Ns」；答題中「答題中…」；任何 Race UI／verdict／briefing 都唔再寫 `×N`、`COMBO ×N`、`×3.0`。
 - **3D 特效**：
-  - 左右光圈：`pbr-3d.js` 的 `sideRings` Sprite pool（28 個），平常每 190ms 交替左右淡金色光圈；`goldenBoost`／`pickup` 時每 75ms 加亮加密。
+  - 左右光圈：`pbr-3d.js` 的 `sideRings` Sprite pool（28 個）；v7.12.1 起**兩邊同時出**（巡航 220ms／爆發 90ms），唔再左右交替閃。
   - 金馬蹄拾取：`checkBoostPickups()` 額外發 3 個強光圈，`raceSnapshot.pickup`／`snapshot3D.pickup` 令馬匹金環著 3 秒。
   - 紫色箭嘴：`standArrow` ConeGeometry 由施術者飛向目標， beam／trail 同源同目標；`standBurst(fromHorse, toHorse)` 兩個 index 都係明確傳入（0 = 本地玩家）。
   - 聯機 `stand` broadcast payload 加 `attacker`；client 用 `rows3D()` 把 attacker/target 映射到 `horses[0..]`。未跑 v7.12.0 SQL 時，舊 payload 冇 attacker → client 唔畫 beam（唔會再畫成由自己飛出）。
 - `style.css?v=92`、`app.js?v=96`、`theme.js?v=25`（成就名「黃金迴旋」）、`pbr-online.js?v=19`、`pbr-3d.js?v=29`；無 race3d 模組改動。
+
+## 3.13 v7.12.1  跑步動畫（現行）
+
+- **問題根源**：舊 `animate()` 將馬同騎師綁喺同一個 `body`，`body.rotation.z = sin(phase) * 0.15 * gait`（`gait` 上限 1.35 → **±11.6°**），而 `stepGait()` 嘅 phase 頻率隨 speed 由約 1.5Hz 升到 2.7Hz，所以衝刺時成個人左右晃得好明顯；前傾得 `-0.03 * surge`（1.7°），完全唔似騎師加速。
+- **騎師獨立 pivot**：`horse.js` 新增 `riderPivot`（鞍位 `y=1.52, z=0.04`）。rider torso／頭／帽／帽帶／scarf／coat tails／cape／coat panels／sash／bandolier／手臂裝飾全部掛入 pivot；馬身、四腿、鬃毛、尾巴、鞍墊留喺 `body`。`placeRider()` 負責座標偏移，外觀同以前一樣。
+- **晃動**：馬身 roll 改 `sin(phase + 0.45) * (0.075 - 0.02 * speedK) * min(1, gait)` → 巡航約 **3.8°**、爆發約 **3.1°**；bob 由 `0.075*gait` 減到 `0.065*stride`。騎師再 `rotation.z = -gaitRoll * 0.55 + 少量獨立擺動`，頭部保持穩定。Stumble 保留額外晃動。
+- **前傾**：騎師 `leanTarget = -(0.05 + 0.12*speedK + 0.05*surge)`，馬身 `pitchTarget = -(0.01 + 0.04*speedK + 0.03*surge)`；以 `dt` 做 6/s／5/s 平滑。合計巡航約 **7–8°**、Golden／爆發約 **16–18°**。`riderPivot.position.y` 吸收 18% bob。
+- **鏡頭**：`pbr-3d.js` 爆發時唔再升高，改為略降＋看遠（`height 2.8 - speedNorm*0.08 + flourish*0.04`、`lookAhead 8 + speedNorm*2 + flourish*0.7`、`back 6.6 + speedNorm*0.3 + flourish*0.45`、fov 微升至 `54 + speedNorm*10 + flourish*5`）。
+- `debug()` 加 `bodyRoll`／`riderLean` 方便驗證；`js/race3d/horse.js?v=28`、`js/pbr-3d.js?v=30`。無 SQL／玩法／2D／聯機邏輯改動。
 
 ## 4. 玩法常數（`js/app.js`）
 
