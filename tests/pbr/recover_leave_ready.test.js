@@ -13,6 +13,7 @@ var byId = {};
 var screens = [];
 var rpcCalls = [];
 var leaveCalls = 0;
+var joinFailOnce = false;
 var confirmCalls = 0;
 var confirmResolve = null;
 var lastConfirm = null;
@@ -182,7 +183,11 @@ global.SupabaseAuth = {
     rpc: function (name) {
       rpcCalls.push(name);
       if (name === 'pba_pbr_join') {
-        return Promise.resolve({ data: null, error: { message: 'pbr:already_in_room' } });
+        if (joinFailOnce) {
+          joinFailOnce = false;
+          return Promise.resolve({ data: null, error: { message: 'pbr:already_in_room' } });
+        }
+        return Promise.resolve({ data: currentData, error: null });
       }
       if (name === 'pba_pbr_leave') {
         leaveCalls++;
@@ -287,25 +292,32 @@ function flush() {
   assert.strictEqual(screens[screens.length - 1], 'home');
   assert.strictEqual(global.PBROnline.onLeaveScreen('home'), true);
 
-  /* A1: already_in_room is not a dead end; restore the server room UI. */
-  var stateBefore = rpcCalls.filter(function (n) { return n === 'pba_pbr_state'; }).length;
+  /* already_in_room on join: leave the leftover seat, then retry the join. */
+  var joinsBefore = rpcCalls.filter(function (n) { return n === 'pba_pbr_join'; }).length;
+  var leavesBefore = leaveCalls;
   currentData = lobby([
     { user_id: 'u1', seat_no: 1, display_name: '甲', ready: false, self: true, host: true }
   ]);
+  currentData.room.code = '1234';
+  joinFailOnce = true;
   document.getElementById('pbr-code').value = '1234';
   fire(document.getElementById('pbr-join-form'), 'submit');
   await flush();
   await flush();
-  assert.ok(rpcCalls.filter(function (n) { return n === 'pba_pbr_state'; }).length > stateBefore);
+  await flush();
+  assert.strictEqual(rpcCalls.filter(function (n) { return n === 'pba_pbr_join'; }).length, joinsBefore + 2);
+  assert.strictEqual(leaveCalls, leavesBefore + 1);
+  assert.strictEqual(global.PBROnline.inRoom(), true);
   assert.strictEqual(document.getElementById('pbr-lobby').hidden, false);
-  assert.ok(document.getElementById('pbr-flag-note').textContent.indexOf('已返回該房') >= 0);
+  assert.ok(document.getElementById('pbr-flag-note').textContent.indexOf('已返回該房') < 0);
+  assert.ok(document.getElementById('pbr-flag-note').textContent.indexOf('已離開先前的房間') < 0);
 
   /* A2: the explicit leave button still leaves without a confirm prompt. */
   var confirmsBefore = confirmCalls;
   fire(document.getElementById('pbr-lobby-leave'), 'click');
   await flush();
   await flush();
-  assert.strictEqual(leaveCalls, 2);
+  assert.strictEqual(leaveCalls, 3);
   assert.strictEqual(confirmCalls, confirmsBefore);
   assert.strictEqual(document.getElementById('pbr-mode').hidden, false);
 
@@ -323,7 +335,7 @@ function flush() {
   await flush();
   await flush();
   assert.strictEqual(confirmCalls, confirmsBefore);
-  assert.strictEqual(leaveCalls, 3);
+  assert.strictEqual(leaveCalls, 4);
   assert.strictEqual(global.PBROnline.inRoom(), false);
   assert.strictEqual(document.getElementById('pbr-mode').hidden, false);
   assert.strictEqual(document.getElementById('pbr-lobby').hidden, true);
@@ -341,7 +353,7 @@ function flush() {
   fire(document.getElementById('pbr-leftover-leave'), 'click');
   assert.strictEqual(confirmCalls, confirmsBefore + 1);
   assert.ok(lastConfirm.msg.indexOf('進度不會保存') >= 0);
-  assert.strictEqual(leaveCalls, 3);
+  assert.strictEqual(leaveCalls, 4);
   confirmResolve(false);
   await flush();
   assert.strictEqual(global.PBROnline.inRoom(), true);
@@ -350,10 +362,65 @@ function flush() {
   confirmResolve(true);
   await flush();
   await flush();
-  assert.strictEqual(leaveCalls, 4);
+  assert.strictEqual(leaveCalls, 5);
   assert.strictEqual(global.PBROnline.inRoom(), false);
   assert.strictEqual(document.getElementById('pbr-mode').hidden, false);
   assert.strictEqual(document.getElementById('pbr-lobby').hidden, true);
+
+  /* Mid-race leftover: joining another room asks first; cancel keeps the seat. */
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '甲', ready: true, self: true, host: true }
+  ]);
+  currentData.room.status = 'racing';
+  currentData.room.code = '5555';
+  global.PBROnline.openMode();
+  await flush();
+  leavesBefore = leaveCalls;
+  confirmsBefore = confirmCalls;
+  var joinsAtRace = rpcCalls.filter(function (n) { return n === 'pba_pbr_join'; }).length;
+  joinFailOnce = true;
+  document.getElementById('pbr-code').value = '1234';
+  fire(document.getElementById('pbr-join-form'), 'submit');
+  await flush();
+  await flush();
+  assert.strictEqual(confirmCalls, confirmsBefore + 1);
+  assert.ok(lastConfirm && lastConfirm.msg.indexOf('進度不會保存') >= 0);
+  confirmResolve(false);
+  await flush();
+  await flush();
+  assert.strictEqual(leaveCalls, leavesBefore);
+  assert.strictEqual(global.PBROnline.inRoom(), true);
+  assert.strictEqual(rpcCalls.filter(function (n) { return n === 'pba_pbr_join'; }).length, joinsAtRace + 1);
+
+  /* Confirming the mid-race leave then retries the join. */
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '甲', ready: true, self: true, host: true }
+  ]);
+  currentData.room.status = 'racing';
+  currentData.room.code = '5555';
+  global.PBROnline.openMode();
+  await flush();
+  leavesBefore = leaveCalls;
+  confirmsBefore = confirmCalls;
+  joinsAtRace = rpcCalls.filter(function (n) { return n === 'pba_pbr_join'; }).length;
+  joinFailOnce = true;
+  document.getElementById('pbr-code').value = '1234';
+  fire(document.getElementById('pbr-join-form'), 'submit');
+  await flush();
+  await flush();
+  assert.strictEqual(confirmCalls, confirmsBefore + 1);
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '甲', ready: false, self: true, host: true }
+  ]);
+  currentData.room.code = '1234';
+  confirmResolve(true);
+  await flush();
+  await flush();
+  await flush();
+  assert.strictEqual(leaveCalls, leavesBefore + 1);
+  assert.strictEqual(rpcCalls.filter(function (n) { return n === 'pba_pbr_join'; }).length, joinsAtRace + 2);
+  assert.strictEqual(global.PBROnline.inRoom(), true);
+  assert.strictEqual(document.getElementById('pbr-lobby').hidden, false);
 
   /* v7.15.0: no_target drops 前方; lobby markup is in the page. */
   assert.ok(online.indexOf("no_target: '沒有可攻擊的對手。'") >= 0);

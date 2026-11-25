@@ -1005,7 +1005,10 @@
     var msg = ERR[code] || ERR.unknown;
     busy = false;
     if (code === 'already_in_room') {
-      handleAlreadyInRoom('pbr-flag-note').catch(function () {});
+      /* Create/join handle this themselves (leave, then retry). Do not
+         pull the player back into the previous room. */
+      note('pbr-flag-note', msg);
+      note('pbr-lobby-note', msg);
       return;
     }
     note('pbr-flag-note', msg);
@@ -1113,7 +1116,7 @@
       return;
     }
     if (text) {
-      text.innerHTML = '你仍在房間 <span class="pbr-code-digits">' + esc(roomCodeText(state.room.code)) + '</span>（' + roomPhaseLabel(state.room.status) + '）。要開新房或加入其他房間，請先按「離開房間」。';
+      text.innerHTML = '你仍在房間 <span class="pbr-code-digits">' + esc(roomCodeText(state.room.code)) + '</span>（' + roomPhaseLabel(state.room.status) + '）。可按「返回房間」，或直接開設／加入另一個房間（會先離開此房）。';
     }
     box.hidden = false;
   }
@@ -1194,29 +1197,68 @@
     });
     return leavePromise;
   }
-  /* If create/join say the player still has a seat, put them back in that
-     room so they can leave it. Only auto-leave when state says they are not
-     in a room (stale local cleanup) so an active race is never dropped. */
-  function handleAlreadyInRoom(noteId) {
+  function roomIsRacing(room) {
+    var status = room && room.status;
+    return status === 'countdown' || status === 'racing';
+  }
+
+  /* Mid-race leftover still needs a confirm. Lobby / results just leave. */
+  function askLeaveOldRoom(room) {
+    var msg, ask;
+    if (!roomIsRacing(room)) return Promise.resolve(true);
+    if (confirmingLeave) return Promise.resolve(false);
+    msg = '賽事進行中，離開即視為放棄，進度不會保存。\nLeave the race? Progress will not be saved.';
+    ask = (typeof showConfirm === 'function')
+      ? showConfirm({ title: '放棄退出 DROP OUT', msg: msg, okText: '放棄 DROP OUT' })
+      : Promise.resolve(typeof window.confirm === 'function' ? window.confirm(msg) : false);
+    confirmingLeave = true;
+    return Promise.resolve(ask).then(function (ok) {
+      confirmingLeave = false;
+      return !!ok;
+    }, function () {
+      confirmingLeave = false;
+      return false;
+    });
+  }
+
+  /* After create/join returns already_in_room: leave the leftover seat,
+     then retry the action once. Never auto-restore into the old room. */
+  function leaveThenRetry(retryFn, noteId) {
     var el = noteId || 'pbr-flag-note';
-    note(el, '你仍在一個房間。正在返回該房…');
-    return restoreRoom('你仍在房間。已返回該房。').then(function (room) {
-      if (room) return room;
-      note(el, '正在離開先前的房間…');
+    function afterLeave() {
+      if (el) note(el, '正在離開先前的房間…');
       return leaveRoom().then(function () {
-        var msg = '已離開先前的房間。可以開設或加入新房。';
-        note(el, msg);
+        if (el) note(el, '');
+        note('pbr-flag-note', '');
+        return retryFn();
+      }).catch(function (err) {
+        var msg = ERR[errCode(err)] || ERR.unknown;
+        if (el) note(el, msg);
         note('pbr-flag-note', msg);
-        return null;
       });
+    }
+    function withRoom(room) {
+      return askLeaveOldRoom(room).then(function (ok) {
+        if (!ok) {
+          if (view === 'pbr-mode') paintLeftover();
+          return;
+        }
+        return afterLeave();
+      });
+    }
+    if (state && state.room) return withRoom(state.room);
+    return rpc('pba_pbr_state').then(function (next) {
+      remember(next);
+      if (state && state.room) return withRoom(state.room);
+      return afterLeave();
     }).catch(function (err) {
-      note(el, ERR[errCode(err)] || ERR.already_in_room);
-      if (state && state.room) {
-        show('mode');
-        go('pbr');
-        paintLeftover();
+      if (errCode(err) === 'not_in_room') {
+        clearLocalRoom();
+        return retryFn();
       }
-      throw err;
+      var msg = ERR[errCode(err)] || ERR.unknown;
+      if (el) note(el, msg);
+      note('pbr-flag-note', msg);
     });
   }
 
@@ -1326,19 +1368,7 @@
     }
     $('pbr-join-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      if (!requireClient()) return;
-      var code = String($('pbr-code').value || '').replace(/\D/g, '');
-      if (!/^\d{4}$/.test(code)) {
-        note('pbr-flag-note', ERR.bad_code);
-        $('pbr-code').focus();
-        return;
-      }
-      busy = true;
-      rpc('pba_pbr_join', { p_code: code }).then(function (next) {
-        busy = false;
-        after(next);
-        return uploadBank();
-      }).catch(fail);
+      joinByCode(false);
     });
     $('pbr-ready').addEventListener('click', function () {
       var me = null;
@@ -1442,7 +1472,32 @@
     updateTopicNote();
   }
 
-  function createTopicRoom() {
+  function joinByCode(retried) {
+    var code;
+    if (!requireClient() || busy) return;
+    code = String(($('pbr-code') && $('pbr-code').value) || '').replace(/\D/g, '');
+    if (!/^\d{4}$/.test(code)) {
+      note('pbr-flag-note', ERR.bad_code);
+      if ($('pbr-code')) $('pbr-code').focus();
+      return;
+    }
+    busy = true;
+    note('pbr-flag-note', retried ? '正在加入…' : '');
+    rpc('pba_pbr_join', { p_code: code }).then(function (next) {
+      busy = false;
+      after(next);
+      return uploadBank();
+    }).catch(function (err) {
+      busy = false;
+      if (errCode(err) === 'already_in_room' && !retried) {
+        leaveThenRetry(function () { joinByCode(true); }, 'pbr-flag-note');
+        return;
+      }
+      fail(err);
+    });
+  }
+
+  function createTopicRoom(retried) {
     if (pickedTopics.length < 2) { note('pbr-sci-note', ERR.bad_topics); return; }
     if (!requireClient() || busy) return;
     var groups = window.PBARunBridge && PBARunBridge.getTopicGroups ? PBARunBridge.getTopicGroups() : [];
@@ -1463,8 +1518,8 @@
       return uploadBank();
     }).catch(function (err) {
       busy = false;
-      if (errCode(err) === 'already_in_room') {
-        handleAlreadyInRoom('pbr-sci-note').catch(function () {});
+      if (errCode(err) === 'already_in_room' && !retried) {
+        leaveThenRetry(function () { createTopicRoom(true); }, 'pbr-sci-note');
         return;
       }
       note('pbr-sci-note', ERR[errCode(err)] || ERR.unknown);
