@@ -1113,7 +1113,7 @@
       return;
     }
     if (text) {
-      text.innerHTML = '你仍在房間 <span class="pbr-code-digits">' + esc(roomCodeText(state.room.code)) + '</span>（' + roomPhaseLabel(state.room.status) + '）。';
+      text.innerHTML = '你仍在房間 <span class="pbr-code-digits">' + esc(roomCodeText(state.room.code)) + '</span>（' + roomPhaseLabel(state.room.status) + '）。要開新房或加入其他房間，請先按「離開房間」。';
     }
     box.hidden = false;
   }
