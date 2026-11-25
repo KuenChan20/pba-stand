@@ -887,7 +887,7 @@
           if (typeof renderMathInElement === 'function') {
             var mathOpts = { delimiters: [
               { left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false },
-              { left: '\(', right: '\)', display: false }, { left: '\[', right: '\]', display: true }
+              { left: '\\(', right: '\\)', display: false }, { left: '\\[', right: '\\]', display: true }
             ], throwOnError: false };
             renderMathInElement($('pbr-question'), mathOpts);
             renderMathInElement($('pbr-options'), mathOpts);
