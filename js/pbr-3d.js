@@ -5,9 +5,9 @@
 import * as THREE from "three";
 import { cameraRig, poseOf } from "./race3d/frame.js?v=27";
 import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=27";
-import { createHorse } from "./race3d/horse.js?v=28";
+import { createHorse } from "./race3d/horse.js?v=29";
 import { createDust } from "./race3d/particles.js?v=27";
-import { buildWorld } from "./race3d/track.js?v=27";
+import { buildWorld } from "./race3d/track.js?v=28";
 import {
   consumeJump,
   createProgress,
@@ -83,10 +83,6 @@ let standBeamAt = 0;
 let standBeamLen = 0;
 let standArrow = null;
 let standArrowAt = 0;
-let sideRingTex = null;
-let sideRings = [];
-let sideRingCursor = 0;
-let sideRingAt = 0;
 let pickupFxAt = 0;
 let trailAt = 0;
 let bumpUntil = 0;
@@ -382,31 +378,6 @@ function build() {
     horses.push(horse);
   }
   dust = createDust(THREE, scene);
-  /* v7.12.0: expanding light rings on both sides of the rider. They read as
-     speed while cruising and flare up on Golden Spin / horseshoe pickups. */
-  sideRings = [];
-  const ringCanvas = document.createElement("canvas");
-  ringCanvas.width = ringCanvas.height = 64;
-  const ringCtx = ringCanvas.getContext("2d");
-  ringCtx.strokeStyle = "rgba(255,242,200,0.95)";
-  ringCtx.lineWidth = 5;
-  ringCtx.shadowColor = "rgba(255,208,80,0.9)";
-  ringCtx.shadowBlur = 10;
-  ringCtx.beginPath();
-  ringCtx.arc(32, 32, 23, 0, Math.PI * 2);
-  ringCtx.stroke();
-  sideRingTex = new THREE.CanvasTexture(ringCanvas);
-  sideRingTex.colorSpace = THREE.SRGBColorSpace;
-  for (let i = 0; i < 28; i++) {
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: sideRingTex, transparent: true, opacity: 0,
-      depthWrite: false, blending: THREE.AdditiveBlending,
-      toneMapped: false, fog: false,
-    }));
-    sprite.visible = false;
-    scene.add(sprite);
-    sideRings.push({ sprite, life: 0, max: 0.6, strong: false });
-  }
 
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
@@ -536,9 +507,7 @@ function resetMotion() {
   bumpAt = 0;
   bumpPending = false;
   ringCooldown = 0;
-  sideRingAt = 0;
   pickupFxAt = 0;
-  for (const ring of sideRings){ ring.life = 0; ring.sprite.visible = false; }
   if (standArrow){ standArrow.visible = false; standArrowAt = 0; }
   tumbleFx = null;
   if (tumbleMesh) tumbleMesh.visible = false;
@@ -639,38 +608,6 @@ function emitRing(pose, angle, radius, speedBack, lift, life) {
     life,
     true,
   );
-}
-
-/* v7.12.0: visible light rings on both sides of the player. side = -1 / +1,
-   or 0 for a pickup burst at the rider's centre. */
-function emitSideRing(pose, side, strong) {
-  if (!sideRings.length) return;
-  const ring = sideRings[sideRingCursor];
-  sideRingCursor = (sideRingCursor + 1) % sideRings.length;
-  ring.life = strong ? 0.62 : 0.5;
-  ring.max = ring.life;
-  ring.strong = strong;
-  ring.sprite.position.set(
-    pose.x + pose.right.x * side * 1.5,
-    strong ? 0.78 : 0.42,
-    pose.z + pose.right.z * side * 1.5,
-  );
-  ring.sprite.material.color.setHex(strong ? 0xffefb0 : 0xfff2d0);
-  ring.sprite.material.opacity = strong ? 0.7 : 0.28;
-  ring.sprite.scale.setScalar(strong ? 0.6 : 0.4);
-  ring.sprite.visible = true;
-}
-
-function updateSideRings(dt) {
-  for (const ring of sideRings) {
-    if (ring.life <= 0) continue;
-    ring.life -= dt;
-    if (ring.life <= 0) { ring.sprite.visible = false; continue; }
-    const k = 1 - ring.life / ring.max;
-    ring.sprite.scale.setScalar((ring.strong ? 0.6 : 0.4) + k * (ring.strong ? 1.6 : 0.9));
-    ring.sprite.material.opacity = (ring.strong ? 0.7 : 0.28) * (1 - k);
-    ring.sprite.position.y += dt * 0.45;
-  }
 }
 
 function updateCamera(pose, dt, cam) {
@@ -1006,9 +943,6 @@ function checkBoostPickups(now, playerS) {
     boostPending = true;
     pickupFxAt = now;
     const pose = poseOf(b.s, b.lat, 0);
-    emitSideRing(pose, 0, true);
-    emitSideRing(pose, 1, true);
-    emitSideRing(pose, -1, true);
     for (let k = 0; k < 8; k++) {
       dust.emit(
         pose.x + (Math.random() - 0.5),
@@ -1161,21 +1095,9 @@ function stepFrame(now, dt) {
   } else {
     ringCooldown = 0;
   }
-  /* v7.12.1: both sides pulse together. The old alternating emission read as
-     a left-right flicker on top of the horse's stride; bursts just get brighter
-     and denser rather than strobing from one side to the other. */
-  if (playerPose && shownSpeed > 4) {
-    const strong = !!(latest && (latest.goldenBoost || latest.pickup || now - pickupFxAt < 700));
-    if (now - sideRingAt > (strong ? 90 : 220)) {
-      sideRingAt = now;
-      emitSideRing(playerPose, -1, strong);
-      emitSideRing(playerPose, 1, strong);
-    }
-  }
   checkObstacleHits(now, playerS);
   checkBoostPickups(now, playerS);
   updateTumbleRoll(dt);
-  updateSideRings(dt);
   updateStandFx(now);
   /* v7.2.0: animate the flags nearest the player so the wind has a visual tell. */
   if (world && world.windFlags) {
@@ -1444,7 +1366,6 @@ function debug() {
     standFx: !!(standFx && standFx.visible),
     standBeam: !!(standBeam && standBeam.visible),
     standArrow: !!(standArrow && standArrow.visible),
-    sideRings: sideRings.filter((r) => r.life > 0).length,
     intro: Math.max(0, Math.min(1, (performance.now() - introStart - 900) / INTRO_MS)),
     renderer,
     opponents: opponents.map((o) => ({ x: o.rider.x, s: sampleProgress(o.prog, performance.now()) })),

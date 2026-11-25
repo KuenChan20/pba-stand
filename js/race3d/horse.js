@@ -276,15 +276,17 @@ function hatBits(THREE, look) {
   return bits;
 }
 
-/* v7.0.5: one small gold hoop that hugs the horse. Player and AI share it,
-   so a rival's Golden Spin is readable from a distance without screen clutter. */
+/* Golden Spin: a gold circle around the rider's midsection. Player and AI
+   share the geos, so a rival's burst is readable without screen clutter.
+   The upright ring faces along the horse (local ±Z) and encloses the torso
+   as seen from the chase camera; a horizontal hoop stays readable from the side. */
 let sharedGoldGeos = null;
 function goldGeos(THREE) {
   if (!sharedGoldGeos) {
     sharedGoldGeos = {
-      disc: new THREE.RingGeometry(0.82, 1.12, 40),
-      hoop: new THREE.TorusGeometry(1.0, 0.032, 5, 36),
-      pulse: new THREE.RingGeometry(0.95, 1.08, 32),
+      disc: new THREE.RingGeometry(0.98, 1.28, 48),
+      hoop: new THREE.TorusGeometry(1.12, 0.038, 6, 48),
+      pulse: new THREE.RingGeometry(0.98, 1.14, 40),
     };
   }
   return sharedGoldGeos;
@@ -293,6 +295,7 @@ function goldGeos(THREE) {
 function makeGoldRing(THREE) {
   const gg = goldGeos(THREE);
   const root = new THREE.Group();
+  root.position.y = 1.9;
   const material = new THREE.MeshBasicMaterial({
     color: 0xffcf55,
     transparent: true,
@@ -303,12 +306,9 @@ function makeGoldRing(THREE) {
     blending: THREE.AdditiveBlending,
   });
   const disc = new THREE.Mesh(gg.disc, material);
-  disc.rotation.x = -Math.PI / 2;
-  disc.position.y = 0.1;
   root.add(disc);
   const hoop = new THREE.Mesh(gg.hoop, material);
-  hoop.rotation.x = -Math.PI / 2 + 0.2;
-  hoop.position.y = 0.34;
+  hoop.rotation.x = Math.PI / 2;
   root.add(hoop);
   root.visible = false;
   root.userData.material = material;
@@ -580,11 +580,11 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   }));
   if (goldGlow) {
     goldGlow.scale.set(4.2, 3, 1);
-    goldGlow.position.set(0, 1.3, 0);
+    goldGlow.position.set(0, 1.9, 0);
     goldGlow.visible = false;
     group.add(goldGlow);
   }
-  /* v7.1.2: a few small expanding rings on Golden Spin activation. */
+  /* Expanding upright rings on Golden Spin activation, centered on the rider. */
   const goldPulses = [];
   for (let i = 0; i < (low ? 0 : 3); i++) {
     const mesh = new THREE.Mesh(
@@ -595,8 +595,7 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
         blending: THREE.AdditiveBlending,
       }),
     );
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.position.y = 0.55 + i * 0.35;
+    mesh.position.y = 1.9;
     mesh.visible = false;
     group.add(mesh);
     goldPulses.push({ mesh, age: 1 });

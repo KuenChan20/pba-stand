@@ -656,11 +656,9 @@ function addTrackEdges(THREE, scene, samples) {
 }
 
 function addGates(THREE, scene) {
-  const stages = stageTable();
+  /* Start and mid-stage text banners (STEEL BALL RUN / 第二段 / 第三段)
+     were removed because the lettering read poorly. The finish arch stays. */
   const gates = [
-    { s: 4, label: "STEEL BALL RUN" },
-    { s: stages[1].start, label: "第二段" },
-    { s: stages[2].start, label: "第三段" },
     { s: TOTAL_LENGTH - 12, label: "終點" },
   ];
   const wood = toonMat(THREE, 0x4a3324);

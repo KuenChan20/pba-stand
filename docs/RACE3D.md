@@ -81,7 +81,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 
 - 轉向：`MAX_YAW .52`、`YAW_RATE 12`、`GRIP 7.5`、`STEER_SPEED 24`；
   搖桿死區 8%、幅度 42%。44m 賽道下約 0.7 秒可橫越半幅。
-- 起點龍門文字「STEEL BALL RUN」，分段「第二段／第三段」，終點「終點」。
+- 起點龍門文字「STEEL BALL RUN」，分段「第二段／第三段」，終點「終點」。（v7.13.1 已移除起點／分段龍門，只留終點拱門。）
 - 題目：每場 `served` 記錄用 `qid` 防重複；全部出完先 reshuffle；`retryQueue` 已停用。
 - 單人自選科學家：`#screen-run-sci`，2–10 位，`route.custom=true`、
   `route.sids` 餵 `buildRoutePool()`；標題 MIXED；對手以所選科學家打頭。
@@ -179,7 +179,14 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 3D 仍然只畫伺服器距離。轉向、障礙、風向、尾流在聯機不是權威距離。
 - `drive.js` 註釋由「60 KM」改為 130 KM（`drive.js?v=28`，`pbr-3d.js?v=31`）。`app.js` 未改。
 
+## 3.15 v7.13.1 黃金金圈與路段龍門（純視覺）
+
+- 黃金迴旋：角色中段（y=1.9）有一圈面向馬匹前方的金色圓環，另有水平金環從側面都睇到；發動時的擴散光圈同光暈都圍住腰際。移除 v7.12 左右兩側的 `sideRings` 光圈（巡航／爆發都唔再喺角色旁邊噴圓圈）。
+- 賽道龍門：移除起點「STEEL BALL RUN」同分段「第二段／第三段」嘅 3D banner／柱；終點「終點」拱門保留。
+- 單人同聯機共用同一 3D 層。無 SQL／計分／180 秒／130 KM 改動。`pbr-3d.js?v=32`、`horse.js?v=29`、`track.js?v=28`。
+
 ## 4. 玩法常數（`js/app.js`）
+
 
 | 常數 | 值 | 意義 |
 |---|---|---|
