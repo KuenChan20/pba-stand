@@ -64,6 +64,15 @@ let realBurst = false;
 let playerProg = createProgress();
 let player = createRider();
 let opponents = [];
+/* v7.16.0: rider look chosen in the Ball Run hub (local v1). */
+function riderLook(){
+  let n = 0;
+  try { n = parseInt(localStorage.getItem('pba_race_look') || '0', 10); } catch (e) { n = 0; }
+  return (Number.isFinite(n) && n >= 0 && n < 11) ? n : 0;
+}
+function hasRiderLook(){
+  try { return localStorage.getItem('pba_race_look') !== null; } catch (e) { return false; }
+}
 
 let renderer = null;
 let scene = null;
@@ -371,8 +380,8 @@ function build() {
 
   horses = [];
   for (let i = 0; i < 11; i++) {
-    /* v7.7.0: index 0 is the player; rivals get the lighter rig. */
-    const horse = createHorse(THREE, i, i !== 0);
+    /* v7.16.0: index 0 is the player and uses the chosen rider look. */
+    const horse = createHorse(THREE, i === 0 ? riderLook() : i, i !== 0);
     horse.group.visible = false;
     scene.add(horse.group);
     horses.push(horse);
@@ -1271,8 +1280,11 @@ function sleep() {
 }
 
 function shuffleHorses() {
-  for (let i = horses.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+  /* v7.16.0: if the hub picked a rider look, keep it in slot 0 and shuffle
+     only rivals; otherwise keep the old "a different rider leads each race". */
+  const keep = hasRiderLook() ? 1 : 0;
+  for (let i = horses.length - 1; i > keep; i--) {
+    const j = keep + Math.floor(Math.random() * (i - keep + 1));
     const swap = horses[i];
     horses[i] = horses[j];
     horses[j] = swap;
@@ -1288,8 +1300,8 @@ function start(snap, opts) {
   if (stage && canvas && canvas.parentElement !== stage) stage.appendChild(canvas);
   bindStick();
   if (!ensure()) return false;
-  /* v7.0.5: a different rider leads every race, so the player never looks
-     like the same red duster. Opponents get the remaining ten looks. */
+  /* v7.16.0: a hub-chosen rider look stays on the player; without a choice,
+     a different rider leads each race. Opponents get the remaining looks. */
   shuffleHorses();
   introStart = performance.now();
   resetMotion();
@@ -1513,6 +1525,20 @@ window.PBR3D = {
   consumePropHit,
   bumpActive,
   consumeBumpHit,
+  /* v7.16.0: apply a hub rider-look change without reloading the page. */
+  setRiderLook(index) {
+    if (!scene || !horses.length) return false;
+    const i = ((Number(index) % 11) + 11) % 11;
+    const prev = horses[0];
+    const next = createHorse(THREE, i, false);
+    next.group.visible = prev.group.visible;
+    next.group.position.copy(prev.group.position);
+    next.group.rotation.copy(prev.group.rotation);
+    scene.remove(prev.group);
+    scene.add(next.group);
+    horses[0] = next;
+    return true;
+  },
   setSteer(value) {
     pad.steer = Math.max(-1, Math.min(1, Number(value) || 0));
   },

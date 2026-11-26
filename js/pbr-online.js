@@ -507,6 +507,13 @@
       if (runner) runner.style.left = pct.toFixed(1) + '%';
       if (dist) dist.textContent = Math.round(km) + ' KM';
     }
+    /* v7.16.0: persistent 130 KM progress (the 2D lane readout is hidden in 3D). */
+    var me = youRunner();
+    var myKm = me ? runnerKm(me) : 0;
+    var dtxt = $('pbr-dist-text');
+    if (dtxt) dtxt.textContent = '已跑 ' + Math.round(myKm) + ' / ' + Math.round(goal) + ' KM';
+    var dfill = $('pbr-dist-fill');
+    if (dfill) dfill.style.width = Math.max(0, Math.min(100, myKm / goal * 100)).toFixed(1) + '%';
     var left = Math.max(0, (parseTime(state.race.ends_at) - serverNow()) / 1000);
     var timer = $('pbr-timer');
     if (timer && state.room.status === 'racing') {
@@ -621,6 +628,12 @@
   function paintCombo(you) {
     var combo = (you && you.combo) || 0;
     var golden = combo >= 7 || !!(you && you.golden_armed);
+    var chip = $('pbr-combo-chip');
+    if (chip) {
+      chip.hidden = combo < 2;
+      var cb = chip.querySelector('b');
+      if (cb) cb.textContent = String(combo);
+    }
     var box = $('pbr-combo');
     if (box) {
       box.classList.toggle('on', combo >= 2);
@@ -893,6 +906,15 @@
             renderMathInElement($('pbr-options'), mathOpts);
           }
         }
+        /* v7.16.0: match the solo question dialog for keyboard / screen readers. */
+        var wrap = document.querySelector('#pbr-console .race-qwrap');
+        if (wrap && document.body.classList.contains('race3d-on')) {
+          wrap.setAttribute('role', 'dialog');
+          wrap.setAttribute('aria-modal', 'true');
+          wrap.setAttribute('aria-label', '物理題目');
+        }
+        var first = document.querySelector('#pbr-options .quiz-option');
+        if (first && document.body.classList.contains('race3d-on') && !busy) first.focus({ preventScroll: true });
         var verdict = $('pbr-verdict');
         if (!agree.ok && (race.questions || []).length) {
           if (verdict) {
@@ -922,6 +944,20 @@
   function renderResults() {
     var rows = (state.race && state.race.runners) || [];
     rows = rows.slice().sort(function (a, b) { return (a.place || 99) - (b.place || 99); });
+    /* v7.16.0: give online results the same result-panel language as solo. */
+    var hero = $('pbr-result-hero');
+    var meRow = youRunner();
+    if (hero) {
+      if (meRow) {
+        var place = Number(meRow.place) || 0;
+        var stampCls = (place > 0 && place <= 11) ? (' r' + place) : '';
+        hero.innerHTML = '<div class="rr-stamp' + stampCls + '">' + (place || '–') + '</div>' +
+          '<div class="result-title">BALL RUN COMPLETE<span>鋼鐵球競速 · 完賽</span></div>' +
+          '<div class="pbr-result-stats"><span>' + (Number(meRow.distance_km) || 0).toFixed(1) + ' KM</span>' +
+          '<span>答對 ' + (meRow.correct_n || 0) + '</span><span>最高連打 ' + (meRow.max_combo || 0) + '</span></div>';
+        hero.hidden = false;
+      } else hero.hidden = true;
+    }
     $('pbr-results-list').innerHTML = rows.map(function (r) {
       var mine = r.user_id === uid() || r.self;
       var label = (r.status === 'dnf' || r.status === 'quit') ? 'DNF' : (r.tied ? '並列 #' + r.place : '#' + (r.place || '–'));
@@ -1059,9 +1095,9 @@
     });
   }
 
-  function requireClient() {
+  function requireClient(noteId) {
     if (!window.SupabaseAuth || !SupabaseAuth.user || !sb()) {
-      note('pbr-flag-note', ERR.backend);
+      note(noteId || 'pbr-flag-note', ERR.backend);
       return false;
     }
     return true;
@@ -1401,6 +1437,15 @@
       e.preventDefault();
       joinByCode(false);
     });
+    on('pbr-copy-code', 'click', function () {
+      var code = roomCodeText(state && state.room && state.room.code);
+      if (!/^\d{4}$/.test(code)) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () {
+          note('pbr-lobby-note', '已複製房號 ' + code);
+        }).catch(function () { note('pbr-lobby-note', '房號：' + code); });
+      } else note('pbr-lobby-note', '房號：' + code);
+    });
     $('pbr-ready').addEventListener('click', function () {
       var me = null;
       (state && state.seats || []).forEach(function (s) { if (s.self || s.user_id === uid()) me = s; });
@@ -1484,8 +1529,8 @@
   function updateTopicNote(limitHit) {
     var n = pickedTopics.length;
     note('pbr-sci-note', limitHit
-      ? (n + ' / 10 · 最多 10 個')
-      : (n < 2 ? (n + ' / 10 · 至少選 2 個課題') : (n + ' / 10')));
+      ? ('已選 ' + n + ' / 10 · 最多 10 個')
+      : ('已選 ' + n + ' / 10 · 最少 2 個課題'));
     var btn = $('pbr-sci-create');
     if (btn) {
       btn.disabled = n < 2;
@@ -1533,7 +1578,8 @@
 
   function createTopicRoom(retried) {
     if (pickedTopics.length < 2) { note('pbr-sci-note', ERR.bad_topics); return; }
-    if (!requireClient() || busy) return;
+    if (busy) { note('pbr-sci-note', '正在開房…'); return; }
+    if (!requireClient('pbr-sci-note')) return;
     var groups = window.PBARunBridge && PBARunBridge.getTopicGroups ? PBARunBridge.getTopicGroups() : [];
     var byId = {};
     groups.forEach(function (g) { g.items.forEach(function (item) { byId[item.tid] = item; }); });

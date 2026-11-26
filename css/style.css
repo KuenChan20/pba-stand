@@ -1329,3 +1329,100 @@ body.race3d-on .race-stage3d::after{content:'';position:absolute;inset:0;z-index
   .pbr-choice .big-cta,.pbr-lobby-actions .big-cta{width:100%}
   .pbr-mode-grid{grid-template-columns:1fr}
 }
+
+/* ================= v7.16.0 — BALL RUN UI PASS ================= */
+/* Hub: put the join form above the mode cards on small screens. */
+@media(max-width:860px){
+  #pbr-mode{display:flex;flex-direction:column}
+  #pbr-mode .back-btn{order:0}
+  .pbr-leftover{order:1}
+  #pbr-mode .screen-title{order:2}
+  #pbr-mode .screen-sub{order:3}
+  #pbr-join-form{order:4}
+  .pbr-look{order:5}
+  .pbr-mode-grid{order:6}
+  #pbr-flag-note{order:7}
+  .pbr-join-form{margin:.2rem auto .5rem;padding:.7rem;border:1px solid rgba(201,168,76,.3);border-radius:12px;background:rgba(20,18,28,.8);max-width:100%}
+  .pbr-join-form .pbr-join-lead{font-size:.82rem;color:var(--gold-light);letter-spacing:.08em}
+  .pbr-join-form input{min-height:56px;font-size:1.6rem}
+  .pbr-join-form .big-cta{min-height:48px;min-width:0;width:100%;padding:.6rem 1rem}
+  .pbr-mode-card,.pbr-mode-body{min-height:150px}
+  .pbr-mode-body{padding:.9rem}
+  .pbr-mode-desc{font-size:.8rem}
+}
+@media(max-width:375px){
+  .pbr-mode-card,.pbr-mode-body{min-height:138px}
+}
+/* Rider look picker in the hub. */
+.pbr-look{margin:.4rem 0 .8rem;border:1px solid rgba(201,168,76,.3);border-radius:12px;background:rgba(20,18,28,.7);overflow:hidden}
+.pbr-look summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.6rem;padding:.65rem .8rem;font-size:.9rem;color:var(--text)}
+.pbr-look summary::-webkit-details-marker{display:none}
+.pbr-look summary::after{content:'▸';color:var(--gold)}
+.pbr-look[open] summary::after{content:'▾'}
+.pbr-look-label{font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.16em;color:var(--gold-dark)}
+.pbr-look-name{color:var(--gold-light);margin-left:auto}
+.pbr-look-list{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 .8rem .8rem}
+.pbr-look-btn{min-height:44px;padding:.4rem .7rem;border-radius:8px;border:1px solid rgba(201,168,76,.35);background:rgba(10,10,15,.6);color:var(--text);font-family:'Noto Serif TC',serif;font-size:.82rem;cursor:pointer;transition:all .18s}
+.pbr-look-btn:hover{border-color:var(--gold);background:rgba(201,168,76,.12)}
+.pbr-look-btn:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
+.pbr-look-btn.on{border-color:#ffd700;background:rgba(255,215,0,.16);color:#ffd700;box-shadow:0 0 12px rgba(255,215,0,.25)}
+/* Room code copy */
+.pbr-copy{display:block;margin:0 auto .4rem;padding:.3rem .7rem;min-height:36px;border-radius:8px;border:1px solid rgba(201,168,76,.35);background:rgba(10,10,15,.6);color:var(--gold-light);font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.1em;cursor:pointer}
+.pbr-copy:hover{background:rgba(201,168,76,.14);border-color:var(--gold)}
+.pbr-copy:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
+/* Online race progress bar */
+.pbr-dist{position:absolute;top:4rem;right:.9rem;z-index:6;width:min(11.5rem,46vw);padding:.24rem .45rem;border-radius:8px;background:rgba(10,10,15,.62);border:1px solid rgba(201,168,76,.35);font-family:'Cinzel',serif;font-size:11px;color:var(--gold-light);text-align:right;pointer-events:none}
+.pbr-dist .race-dist-bar{margin-top:.2rem}
+/* Race menu (compact help + retreat) and persistent combo chip */
+.race-menu-btn{display:none;position:absolute;top:max(.7rem,env(safe-area-inset-top));right:.8rem;z-index:8;width:44px;height:44px;padding:0;border-radius:10px;border:1px solid rgba(201,168,76,.5);background:rgba(10,10,15,.72);color:var(--gold-light);align-items:center;justify-content:center;cursor:pointer}
+.race-menu-btn svg{width:22px;height:22px;fill:currentColor}
+.race-menu-btn:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
+.race-menu-pop{position:absolute;top:calc(max(.7rem,env(safe-area-inset-top)) + 48px);right:.8rem;z-index:9;display:flex;flex-direction:column;gap:.3rem;padding:.4rem;border:1px solid rgba(201,168,76,.45);border-radius:10px;background:rgba(12,11,18,.97);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.race-menu-pop[hidden]{display:none}
+.race-menu-pop button{min-height:44px;padding:.4rem .8rem;border-radius:8px;border:1px solid rgba(201,168,76,.28);background:rgba(20,18,28,.9);color:var(--text);font-family:'Noto Serif TC',serif;font-size:.85rem;white-space:nowrap;cursor:pointer}
+.race-menu-pop button:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
+.race-combo-chip{position:absolute;top:4.9rem;left:.9rem;z-index:6;padding:.25rem .55rem;border-radius:8px;border:1px solid rgba(255,157,0,.5);background:rgba(10,10,15,.65);font-family:'Cinzel',serif;font-size:11px;letter-spacing:.08em;color:#ffb84d;pointer-events:none}
+.race-combo-chip[hidden]{display:none}
+.race-combo-chip b{font-size:1.15rem;color:#ffd700;text-shadow:0 0 10px rgba(255,215,0,.7)}
+/* Question card: legible and tall enough for all four options on phones. */
+body.race3d-on #screen-race .race-console .race-qwrap,
+body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,rgba(14,14,22,.86),rgba(24,22,34,.88))}
+@media(max-width:700px){
+  .race-help-btn,.run-retreat{display:none}
+  .race-menu-btn{display:flex}
+  body.race3d-on #screen-race .race-topbar,
+  body.race3d-on #screen-pbr-race .race-topbar{padding-right:3.6rem}
+  body.race3d-on #screen-race .race-wind{display:none}
+  .race-gap,.race-wind,.race-qnum,.run-combo-label{font-size:11px}
+  .race-dist,.pbr-dist{top:4rem;font-size:11px}
+  body.race3d-on #screen-race .race-console .race-qwrap{max-height:min(80dvh,700px)}
+  body.race3d-on #screen-pbr-race .race-console{max-height:min(80dvh,700px);bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  body.race3d-on #screen-race .race-console{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .quiz-option{min-height:56px;line-height:1.4}
+}
+@media(min-width:360px) and (max-width:700px){
+  body.race3d-on #screen-race #run-options.quiz-options,
+  body.race3d-on #screen-pbr-race #pbr-options.quiz-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quiz-option{font-size:.9rem;padding:.5rem .5rem .5rem 2.1rem}
+  .quiz-option .opt-key{left:.35rem;width:1.35rem;height:1.35rem}
+}
+@media(max-width:480px){
+  body.race3d-on .race-stage{display:none}
+}
+@media(max-width:359px){.race-combo-chip{top:4.6rem}}
+/* Topic cards: lazy images and a visible keyboard focus ring. */
+.topic-bg{object-fit:cover}
+.sci-card:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
+/* Online results: same result-panel language as solo. */
+.pbr-result-hero{max-width:40rem;margin:.2rem auto .8rem;padding:1rem;text-align:center;border:1px solid rgba(201,168,76,.38);border-radius:14px;background:linear-gradient(135deg,rgba(42,40,56,.94),rgba(52,50,72,.92))}
+.pbr-result-hero[hidden]{display:none}
+.pbr-result-hero .rr-stamp{width:5.2rem;height:5.2rem;font-size:2.6rem;border-width:4px;margin:0 auto .6rem}
+.pbr-result-hero .result-title{font-size:1.05rem;letter-spacing:2px}
+.pbr-result-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem .8rem;margin-top:.6rem;color:var(--gold-light);font-size:.9rem}
+/* 320px title: keep the logo and CTA inside the viewport. */
+@media(max-width:375px){
+  .title-content{padding:1rem}
+  #btn-start{max-width:100%;font-size:1rem;letter-spacing:1px;padding:.8rem 1rem}
+  .game-logo{font-size:clamp(2rem,7vw,2.8rem);letter-spacing:2px}
+  .game-logo span{letter-spacing:3px}
+}

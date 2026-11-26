@@ -1510,12 +1510,22 @@ function openRaceBrief(opts){
   };
   closeRaceBrief = (confirmed) => close(!!confirmed);
   const ok = $('#btn-race-brief-ok');
-  if (ok) ok.onclick = () => close(true);
+  if (ok) ok.onclick = () => {
+    const no = $('#race-brief-no-show');
+    if (no && no.checked){ try{ localStorage.setItem('pba_race_brief_seen', '1'); }catch(e){} }
+    close(true);
+  };
   modal.onclick = (e) => { if (e.target === modal) close(false); };
   if (ok) ok.focus();
 }
 /* Only the explicit OK button continues a gated race start; Esc / backdrop cancels. */
 function maybeRaceBrief(onConfirm){
+  try{
+    if (localStorage.getItem('pba_race_brief_seen') === '1'){
+      if (typeof onConfirm === 'function') onConfirm();
+      return;
+    }
+  }catch(e){}
   if (raceBriefSeen){ if (typeof onConfirm === 'function') onConfirm(); return; }
   raceBriefSeen = true;
   openRaceBrief({ onConfirm: onConfirm });
@@ -1540,6 +1550,33 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('#btn-battle-help')){
     e.preventDefault();
     openTutorial(null, true);
+  }
+});
+/* v7.16.0: compact race menu (help / retreat) replaces the wide top-bar
+   button on phones, so it no longer covers POS and the gap pill. */
+document.addEventListener('click', (e) => {
+  const opener = e.target.closest('.race-menu-btn');
+  const action = e.target.closest('.race-menu-pop button');
+  if (!opener && !action){
+    $$('.race-menu-pop').forEach(p => { p.hidden = true; });
+    return;
+  }
+  if (opener){
+    const pop = document.getElementById(opener.id === 'pbr-menu-btn' ? 'pbr-menu-pop' : 'race-menu-pop');
+    if (!pop) return;
+    const willOpen = pop.hidden;
+    $$('.race-menu-pop').forEach(p => { p.hidden = true; });
+    pop.hidden = !willOpen;
+    return;
+  }
+  const pop = action.closest('.race-menu-pop');
+  if (pop) pop.hidden = true;
+  if (action.getAttribute('data-act') === 'help'){
+    const h = document.getElementById(pop && pop.id === 'pbr-menu-pop' ? 'pbr-help' : 'btn-race-help');
+    if (h) h.click();
+  } else {
+    const q = document.getElementById(pop && pop.id === 'pbr-menu-pop' ? 'pbr-dropout' : 'btn-run-retreat');
+    if (q) q.click();
   }
 });
 
@@ -2605,6 +2642,12 @@ function renderRaceTrack(){
 }
 
 function renderRunCombo(){
+  const chip = $('#race-combo-chip');
+  if (chip){
+    chip.hidden = RUN_STATE.combo < 2;
+    const b = chip.querySelector('b');
+    if (b) b.textContent = String(RUN_STATE.combo);
+  }
   const c = $('#run-combo');
   if (c) c.classList.toggle('on', RUN_STATE.combo >= 2);
   const golden = RUN_STATE.combo >= 7 || RUN_STATE.goldenActive;
@@ -3078,8 +3121,7 @@ function updateRaceDist(){
   const txt = $('#race-dist-text');
   if (!txt) return;
   const goal = RUN_STATE.goal || RUN_DIST_GOAL;
-  const remain = Math.max(0, goal - RUN_STATE.dist);
-  const label = '終點 ' + remain.toFixed(1) + ' KM';
+  const label = '已跑 ' + Math.round(RUN_STATE.dist) + ' / ' + Math.round(goal) + ' KM';
   if (txt.textContent !== label) txt.textContent = label;
   const fillEl = $('#race-dist-fill');
   if (fillEl) fillEl.style.width = Math.max(0, Math.min(100, RUN_STATE.dist / goal * 100)).toFixed(1) + '%';
@@ -3251,9 +3293,8 @@ function runTopicCardHTML(item, picked){
   const sciEn = sc.englishName || sc.id;
   const sciZh = sc.chineseName || '';
   const bg = sc.file ? thumbOf(sc.file) : '';
-  const bgStyle = bg ? ' style="background-image:url(\'' + esc(bg) + '\')"' : '';
   return '<div class="sci-card topic-card' + (picked ? ' picked' : '') + '" role="button" tabindex="0" data-topic="' + esc(item.tid) + '" data-sid="' + esc(sc.id) + '" aria-pressed="' + (picked ? 'true' : 'false') + '" aria-label="' + esc(en + (zh ? ' / ' + zh : '') + ' — ' + sciEn + ' — ' + item.tid) + '">' +
-    '<div class="topic-bg"' + bgStyle + ' aria-hidden="true"></div>' +
+    (bg ? '<img class="topic-bg" src="' + esc(bg) + '" alt="" width="960" height="540" loading="lazy" decoding="async" aria-hidden="true">' : '') +
     '<div class="topic-shade" aria-hidden="true"></div>' +
     '<div class="topic-body">' +
       '<span class="topic-code">' + esc(item.tid) + '</span>' +
@@ -3283,8 +3324,8 @@ function updateRunTopicNote(limitHit){
   const n = pickedRunTopics.length;
   if (note){
     note.textContent = limitHit
-      ? (n + ' / 10 · 最多 10 個')
-      : (n < 2 ? (n + ' / 10 · 至少選 2 個課題') : (n + ' / 10'));
+      ? ('已選 ' + n + ' / 10 · 最多 10 個')
+      : ('已選 ' + n + ' / 10 · 最少 2 個課題');
   }
   const btn = $('#btn-run-topics-start');
   if (btn){
@@ -3325,7 +3366,10 @@ function startRunTopics(){
 
 function bindRaceButtons(){
   const routesBack = $('#btn-routes-back');
-  if (routesBack) routesBack.onclick = () => { playSound('click'); showScreen('home'); };
+  if (routesBack) routesBack.onclick = () => {
+    playSound('click');
+    if (window.PBROnline && PBROnline.openMode) PBROnline.openMode(); else showScreen('home');
+  };
   const topicStart = $('#btn-run-topics-start');
   if (topicStart) topicStart.onclick = startRunTopics;
   const topicGrid = $('#run-topic-grid');
@@ -4040,3 +4084,36 @@ window.PBARunBridge = {
   getTopicMap: function () { return runTopicMap(); },
   topicCardHTML: function (item, picked) { return runTopicCardHTML(item, picked); }
 };
+
+/* v7.16.0: rider look presets reuse the existing 3D palettes. v1 is local. */
+const RIDER_LOOKS = [
+  { i: 0, name: '無名牛仔' }, { i: 1, name: '沙暴浪人' }, { i: 2, name: '龐喬旅人' },
+  { i: 3, name: '鋼鐵騎士' }, { i: 4, name: '斗篷客' }, { i: 5, name: '荒野劍士' }
+];
+function riderLookIndex(){
+  let n = 0;
+  try { n = parseInt(localStorage.getItem('pba_race_look') || '0', 10); } catch (e) { n = 0; }
+  return (Number.isFinite(n) && n >= 0 && n < RIDER_LOOKS.length) ? n : 0;
+}
+function renderRiderLook(){
+  const list = $('#pbr-look-list');
+  if (!list) return;
+  const cur = riderLookIndex();
+  list.innerHTML = RIDER_LOOKS.map((l, k) =>
+    '<button type="button" class="pbr-look-btn' + (k === cur ? ' on' : '') + '" data-look="' + l.i + '" aria-pressed="' + (k === cur) + '">' + esc(l.name) + '</button>').join('');
+  const name = $('#pbr-look-name');
+  if (name) name.textContent = RIDER_LOOKS[cur].name;
+  list.onclick = (e) => {
+    const b = e.target.closest('.pbr-look-btn');
+    if (!b) return;
+    const i = Number(b.getAttribute('data-look'));
+    try { localStorage.setItem('pba_race_look', String(i)); } catch (err) {}
+    save.raceLook = i;
+    persist();
+    renderRiderLook();
+    if (window.PBR3D && PBR3D.setRiderLook) PBR3D.setRiderLook(i);
+    if (typeof playSound === 'function') playSound('click');
+  };
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderRiderLook);
+else renderRiderLook();

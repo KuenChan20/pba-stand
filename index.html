@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=95">
+<link rel="stylesheet" href="css/style.css?v=96">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -185,9 +185,9 @@
 <section id="screen-routes" class="screen">
   <div class="wrap wide">
     <div class="picker-toolbar">
-      <button class="back-btn" id="btn-routes-back" type="button">返回 HOME</button>
+      <button class="back-btn" id="btn-routes-back" type="button">返回 BALL RUN</button>
       <div class="picker-actions">
-        <p class="pbr-note" id="run-topic-note" aria-live="polite">0 / 10 · 至少選 2 個課題</p>
+        <p class="pbr-note" id="run-topic-note" aria-live="polite">已選 0 / 10 · 最少 2 個課題</p>
         <button class="big-cta" id="btn-run-topics-start" type="button" disabled aria-describedby="run-topic-note">開始比賽</button>
       </div>
     </div>
@@ -348,10 +348,14 @@
         <span class="pbr-mode-body">
           <span class="pbr-mode-kicker">ONLINE</span>
           <span class="pbr-mode-title">聯機模式</span>
-          <span class="pbr-mode-desc">開設房間，等候同學加入。下一步：選擇課題並開設房間。</span>
+          <span class="pbr-mode-desc">2–6 人同場競速，3 分鐘 / 130 KM。下一步：選擇課題並開設房間。</span>
         </span>
       </button>
     </div>
+    <details class="pbr-look" id="pbr-look">
+      <summary><span class="pbr-look-label">騎師造型 RIDER LOOK</span><span class="pbr-look-name" id="pbr-look-name">無名牛仔</span></summary>
+      <div class="pbr-look-list" id="pbr-look-list"></div>
+    </details>
     <form id="pbr-join-form" class="pbr-join-form">
       <p class="pbr-join-lead">已有房號，直接加入</p>
       <label for="pbr-code">房號 CODE</label>
@@ -372,6 +376,7 @@
     <h2 class="screen-title">ROOM<span class="screen-title-zh" id="pbr-lobby-route">候賽</span></h2>
     <p class="pbr-room-kicker">房號</p>
     <p class="pbr-code" id="pbr-room-code" aria-live="polite">----</p>
+    <button class="pbr-copy" id="pbr-copy-code" type="button" aria-label="複製房號">複製房號 COPY</button>
     <ul class="pbr-lobby-topics" id="pbr-lobby-topics" hidden></ul>
     <p class="screen-sub" id="pbr-seat-count">真人 1 / 6</p>
     <label class="pbr-fill" id="pbr-fill-label" for="pbr-bot-fill">
@@ -383,14 +388,15 @@
     <div class="pbr-lobby-dock">
       <p class="pbr-note" id="pbr-lobby-note"></p>
       <div class="pbr-lobby-actions">
-        <button class="big-cta" id="pbr-ready" type="button">就緒 READY</button>
-        <button class="big-cta alt" id="pbr-start" type="button">開賽 START</button>
+        <button class="big-cta alt" id="pbr-ready" type="button">就緒 READY</button>
+        <button class="big-cta" id="pbr-start" type="button">開賽 START</button>
       </div>
     </div>
   </div>
   <div class="wrap" id="pbr-results" hidden>
     <h2 class="screen-title">RESULT<span class="screen-title-zh">今場名次</span></h2>
     <p class="screen-sub">只計今場。不入排行榜，不計成就</p>
+    <div class="pbr-result-hero" id="pbr-result-hero" hidden></div>
     <div class="pbr-results" id="pbr-results-list"></div>
     <div class="pbr-lobby-actions">
       <button class="big-cta" id="pbr-rematch" type="button" hidden>同課題再賽 REMATCH</button>
@@ -405,11 +411,11 @@
     <div class="picker-toolbar">
       <button class="back-btn" id="pbr-sci-back" type="button">返回 BACK</button>
       <div class="picker-actions">
-        <p class="pbr-note" id="pbr-sci-note" aria-live="polite">0 / 10 · 至少選 2 個課題</p>
-        <button class="big-cta" id="pbr-sci-create" type="button" disabled aria-describedby="pbr-sci-note">開設課題房</button>
+        <p class="pbr-note" id="pbr-sci-note" aria-live="polite">已選 0 / 10 · 最少 2 個課題</p>
+        <button class="big-cta" id="pbr-sci-create" type="button" disabled aria-describedby="pbr-sci-note">開設房間 HOST</button>
       </div>
     </div>
-    <h2 class="screen-title">MIXED BANK<span class="screen-title-zh">自選課題</span></h2>
+    <h2 class="screen-title">BALL RUN<span class="screen-title-zh">自選課題</span></h2>
     <p class="screen-sub">按領域分組選擇科學家課題，最少 2 個、最多 10 個。混合選擇會以第一個課題的領域作為賽道。</p>
     <div class="sci-groups" id="pbr-sci-grid"></div>
   </div>
@@ -430,6 +436,18 @@
       <div class="race-rank-badge" id="pbr-rank-badge"><b id="pbr-rank">–</b><span>POS</span></div>
       <div class="race-gap" id="pbr-gap"></div>
       <button class="race-help-btn" id="pbr-help" type="button" aria-label="技能說明 HELP">?</button>
+    </div>
+    <div class="pbr-dist" id="pbr-dist">
+      <span id="pbr-dist-text">已跑 0 / 130 KM</span>
+      <span class="race-dist-bar"><i id="pbr-dist-fill"></i></span>
+    </div>
+    <div class="race-combo-chip" id="pbr-combo-chip" hidden>COMBO <b>0</b></div>
+    <button class="race-menu-btn" id="pbr-menu-btn" type="button" aria-label="比賽選單 MENU">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+    </button>
+    <div class="race-menu-pop" id="pbr-menu-pop" hidden>
+      <button type="button" data-act="help">技能說明 HELP</button>
+      <button type="button" data-act="quit">撤退 RETREAT</button>
     </div>
     <div class="race-track" id="pbr-track"></div>
     <div class="race-console panel" id="pbr-console">
@@ -458,7 +476,7 @@
       </div>
     </div>
     <p class="pbr-note race-skill-note" id="pbr-stand-note"></p>
-    <button class="retreat-btn run-retreat" id="pbr-dropout" type="button">放棄退出 DROP OUT</button>
+    <button class="retreat-btn run-retreat" id="pbr-dropout" type="button">撤退 RETREAT</button>
   </div>
   <div class="pbr-count" id="pbr-countdown" hidden>
     <p>準備</p>
@@ -514,8 +532,17 @@
       <button class="race-help-btn" id="btn-race-help" type="button" aria-label="技能說明 HELP">?</button>
     </div>
 
+    <div class="race-combo-chip" id="race-combo-chip" hidden>COMBO <b>0</b></div>
+    <button class="race-menu-btn" id="race-menu-btn" type="button" aria-label="比賽選單 MENU">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+    </button>
+    <div class="race-menu-pop" id="race-menu-pop" hidden>
+      <button type="button" data-act="help">技能說明 HELP</button>
+      <button type="button" data-act="quit">撤退 RETREAT</button>
+    </div>
+
     <div class="race-dist" id="race-dist">
-      <span id="race-dist-text">終點 130.0 KM</span>
+      <span id="race-dist-text">已跑 0 / 130 KM</span>
       <span class="race-dist-bar"><i id="race-dist-fill"></i></span>
     </div>
 
@@ -545,7 +572,7 @@
       </div>
     </div>
 
-    <button class="retreat-btn run-retreat" id="btn-run-retreat">放棄退出 DROP OUT</button>
+    <button class="retreat-btn run-retreat" id="btn-run-retreat">撤退 RETREAT</button>
   </div>
 
   <!-- Run result overlay -->
@@ -708,8 +735,9 @@
       <li><b>黃金迴旋 GOLDEN SPIN — 為自己加速</b>：按下即出題，<b>答對即刻獲得速度爆發</b>；答錯則進入冷卻，沒有任何次數限制。</li>
       <li><b>替身攻擊 STAND ATTACK — 干擾對手</b>：按下即出題，<b>答對會由自己射出紫色箭嘴，命中前方 25 KM 內一位對手並使其減速 2.5 秒</b>（聯機模式由伺服器決定目標）；答錯進入冷卻。</li>
       <li><b>題目不會自動出現</b>：必須按下技能才會出題。技能沒有使用次數，只受冷卻限制；答對即時發動，答錯即時冷卻。</li>
-      <li>兩個技能圖示位於<b>右下角</b>；右上角的 <b>?</b> 可隨時重新開啟本說明。</li>
+      <li>兩個技能圖示位於<b>右下角</b>；右上角 <b>?</b>（手機在選單）可隨時重新開啟本說明。</li>
     </ul>
+    <label class="tut-check"><input type="checkbox" id="race-brief-no-show"> 下次不再顯示 Don't show again</label>
     <div class="tut-actions">
       <button class="big-cta small" id="btn-race-brief-ok">明白了，開跑！ORA！</button>
     </div>
@@ -811,9 +839,9 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=17"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=99"></script>
+<script src="js/app.js?v=100"></script>
 <script src="js/pbr-logic.js?v=7"></script>
-<script src="js/pbr-online.js?v=27"></script>
+<script src="js/pbr-online.js?v=28"></script>
 <script type="importmap">
 {
   "imports": {
@@ -821,6 +849,6 @@
   }
 }
 </script>
-<script type="module" src="js/pbr-3d.js?v=34"></script>
+<script type="module" src="js/pbr-3d.js?v=36"></script>
 </body>
 </html>
