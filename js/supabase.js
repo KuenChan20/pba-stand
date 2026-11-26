@@ -366,6 +366,27 @@
         }).catch(function () { return { ok: false, rows: [] }; });
     },
 
+    /* v7.18.0: teacher Ball Run archive list + human roster (nicknames only) */
+    adminPbrRaces: function () {
+      return sb.rpc('pba_pbr_teacher_races')
+        .then(function (res) {
+          if (res.error) { _log('adminPbrRaces error', res.error); return { ok: false, rows: [] }; }
+          var rows = res.data;
+          if (!Array.isArray(rows)) rows = [];
+          return { ok: true, rows: rows };
+        }).catch(function (e) { _log('adminPbrRaces error', e); return { ok: false, rows: [] }; });
+    },
+
+    adminPbrRaceRoster: function (archiveId) {
+      return sb.rpc('pba_pbr_teacher_race_roster', { p_archive_id: archiveId })
+        .then(function (res) {
+          if (res.error) { _log('adminPbrRaceRoster error', res.error); return { ok: false, rows: [] }; }
+          var rows = res.data;
+          if (!Array.isArray(rows)) rows = [];
+          return { ok: true, rows: rows };
+        }).catch(function (e) { _log('adminPbrRaceRoster error', e); return { ok: false, rows: [] }; });
+    },
+
     leaderboardRun: function (limit) {
       var maxRows = limit || 50;
       return sb.rpc('pba_leaderboard_run', { p_limit: maxRows })

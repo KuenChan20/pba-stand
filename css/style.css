@@ -550,6 +550,15 @@ img{user-select:none;-webkit-user-drag:none}
 .admin-sub{font-family:'Cinzel','Noto Serif TC',serif;font-size:.78rem;font-weight:700;letter-spacing:2px;color:var(--gold);margin:1.2rem 0 .5rem}
 .admin-sub:first-of-type{margin-top:.4rem}
 #admin-section .lb-table td{font-size:.82rem}
+.admin-pbr-hint{font-family:'Noto Serif TC',serif;font-size:.78rem;color:var(--text-dim);margin:.2rem 0 .55rem;line-height:1.45}
+#admin-pbr-races-table tr.admin-pbr-race-row{cursor:pointer}
+#admin-pbr-races-table tr.admin-pbr-race-row:hover td,
+#admin-pbr-races-table tr.admin-pbr-race-row:focus td{background:rgba(201,168,76,.08)}
+.admin-pbr-roster{margin-top:.85rem;padding:.75rem .85rem;border:1px solid rgba(201,168,76,.22);border-radius:10px;background:rgba(20,16,12,.35)}
+.admin-pbr-roster-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.35rem}
+.admin-pbr-roster-title{font-family:'Noto Serif TC',serif;font-size:.92rem;color:var(--gold-light);margin:0;font-weight:700}
+.admin-pbr-roster-meta{font-family:'Noto Serif TC',serif;font-size:.78rem;color:var(--text-dim);margin:0 0 .55rem}
+.pbr-results-archive-note{font-family:'Noto Serif TC',serif;font-size:.78rem;color:var(--text-dim);margin:.15rem 0 .7rem;line-height:1.4;text-align:center}
 
 /* ================= SKILL FULLSCREEN FX ================= */
 .skill-fx-overlay{position:fixed;bottom:2rem;z-index:48;pointer-events:none;display:flex;align-items:center;gap:.6rem;max-width:min(480px,80vw);text-align:left;animation:skillFxIn 2.4s cubic-bezier(.2,1.4,.4,1) forwards}

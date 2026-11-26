@@ -3717,6 +3717,109 @@ function _adminDay(ts){
   if (isNaN(d)) return '—';
   return (d.getMonth() + 1) + '/' + d.getDate();
 }
+function _adminDateTime(ts){
+  const d = new Date(ts);
+  if (isNaN(d)) return '—';
+  const pad = n => (n < 10 ? '0' : '') + n;
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function _adminPbrOutcome(o){
+  if (o === 'finished') return '完賽';
+  if (o === 'time') return '時間到';
+  if (o === 'dnf') return '斷線放棄';
+  if (o === 'quit') return '主動退出';
+  return o || '—';
+}
+function _adminPbrTopics(row){
+  const topics = Array.isArray(row.topics) ? row.topics : [];
+  const map = runTopicMap();
+  if (topics.length){
+    const names = topics.map(tid => {
+      const item = map[tid];
+      const topic = item && item.topic;
+      return topic ? (topic.zh || topic.en || tid) : tid;
+    });
+    if (names.length <= 3) return names.join('、');
+    return names.slice(0, 3).join('、') + ' 等 ' + names.length + ' 個';
+  }
+  const rid = row.route_id || '';
+  const route = RUN_ROUTES.find(r => r.zone === rid || r.id === rid);
+  if (route) return (route.zh || route.en || rid);
+  return rid || '—';
+}
+function _adminPbrCode(code){
+  const c = String(code == null ? '' : code).replace(/\D/g, '').slice(-4);
+  return (c.length < 4 ? ('0000' + c).slice(-4) : c);
+}
+async function _adminPbrShowRoster(archiveId, metaHtml){
+  const panel = $('#admin-pbr-roster');
+  const meta = $('#admin-pbr-roster-meta');
+  const tbody = $('#admin-pbr-roster-tbody');
+  if (!panel || !tbody) return;
+  panel.hidden = false;
+  if (meta) meta.innerHTML = metaHtml || '';
+  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-dim)">載入中…</td></tr>';
+  try {
+    const res = await SupabaseAPI.adminPbrRaceRoster(archiveId);
+    if (!res.ok) throw new Error('roster');
+    tbody.innerHTML = res.rows.length ? res.rows.map(r => {
+      const place = r.place == null ? '—' : String(r.place);
+      const km = (Number(r.distance_km) || 0).toFixed(1);
+      return '<tr><td class="lb-rank">' + esc(place) + '</td><td>' + esc(r.nickname || '未命名') + '</td>' +
+        '<td>' + esc(km) + ' KM</td><td>' + esc(_adminPbrOutcome(r.outcome)) + '</td>' +
+        '<td>' + (r.correct_n | 0) + '</td><td>' + (r.max_combo | 0) + '</td></tr>';
+    }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-dim)">此場無真人名單</td></tr>';
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-dim)">名單暫時無法載入</td></tr>';
+  }
+}
+function _adminBindPbrRaces(rows){
+  const tbody = $('#admin-pbr-races-tbody');
+  const panel = $('#admin-pbr-roster');
+  const closeBtn = $('#btn-admin-pbr-roster-close');
+  if (!tbody) return;
+  if (closeBtn && !closeBtn._pbrBound){
+    closeBtn._pbrBound = true;
+    closeBtn.onclick = () => {
+      playSound('click');
+      if (panel) panel.hidden = true;
+    };
+  }
+  if (!rows.length){
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-dim)">暫無聯機場次（需先套用場次存檔 SQL）</td></tr>';
+    if (panel) panel.hidden = true;
+    return;
+  }
+  tbody.innerHTML = rows.map(row => {
+    const id = String(row.archive_id || '');
+    const code = _adminPbrCode(row.room_code);
+    const topics = _adminPbrTopics(row);
+    return '<tr class="admin-pbr-race-row" role="button" tabindex="0" data-archive-id="' + esc(id) + '">' +
+      '<td><span class="pbr-code-digits">' + esc(code) + '</span></td>' +
+      '<td>' + esc(_adminDateTime(row.finished_at)) + '</td>' +
+      '<td title="' + esc(topics) + '">' + esc(topics) + '</td>' +
+      '<td>' + (row.human_count | 0) + '</td></tr>';
+  }).join('');
+  tbody.onclick = (e) => {
+    const tr = e.target.closest('tr.admin-pbr-race-row');
+    if (!tr) return;
+    const id = tr.getAttribute('data-archive-id');
+    if (!id) return;
+    playSound('click');
+    const code = tr.querySelector('.pbr-code-digits');
+    const meta = '房號 <span class="pbr-code-digits">' + esc(code ? code.textContent : '----') + '</span> · ' +
+      esc(tr.children[1] ? tr.children[1].textContent : '') + ' · ' +
+      esc(tr.children[2] ? tr.children[2].textContent : '');
+    _adminPbrShowRoster(id, meta);
+  };
+  tbody.onkeydown = (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const tr = e.target.closest('tr.admin-pbr-race-row');
+    if (!tr) return;
+    e.preventDefault();
+    tr.click();
+  };
+}
 async function renderAdmin(){
   const sec = $('#admin-section');
   if (!sec) return;
@@ -3726,7 +3829,11 @@ async function renderAdmin(){
   const status = $('#admin-status');
   status.textContent = '載入中 LOADING…';
   try {
-    const [a, r] = await Promise.all([SupabaseAPI.adminAttempts(), SupabaseAPI.adminResults()]);
+    const [a, r, pbr] = await Promise.all([
+      SupabaseAPI.adminAttempts(),
+      SupabaseAPI.adminResults(),
+      SupabaseAPI.adminPbrRaces ? SupabaseAPI.adminPbrRaces() : Promise.resolve({ ok: true, rows: [] }),
+    ]);
     if (!a.ok || !r.ok) throw new Error('failed');
     /* --- 錯題榜:按 question_id 聚合,錯率高者先 --- */
     const qagg = {};
@@ -3772,6 +3879,8 @@ async function renderAdmin(){
     $('#admin-prog-tbody').innerHTML = byProg.length ? byProg.slice(0, 60).map(e =>
       '<tr><td>' + esc(e.name || _lbMask(e.email)) + '</td><td>' + e.battles + '</td><td>' + e.s + '</td><td>' + Object.keys(e.sids).length + ' / ' + scientists.length + '</td></tr>'
     ).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--text-dim)">暫無數據</td></tr>';
+    /* --- v7.18.0: 鋼鐵球競速 · 場次（暱稱／archive id only） --- */
+    _adminBindPbrRaces((pbr && pbr.ok && pbr.rows) ? pbr.rows : []);
     status.textContent = '';
   } catch (e) {
     status.textContent = '後台數據暫時無法載入,稍後再試。';

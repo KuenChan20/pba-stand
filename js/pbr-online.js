@@ -968,6 +968,12 @@
     /* v7.16.0: give online results the same result-panel language as solo. */
     var hero = $('pbr-result-hero');
     var meRow = youRunner();
+    /* v7.18.0: one short line — teachers can review later in Records admin. */
+    var archiveNote = $('pbr-results-archive-note');
+    if (archiveNote) {
+      archiveNote.textContent = '教師可於「紀錄 → 教師後台」稍後重溫本場。';
+      archiveNote.hidden = false;
+    }
     if (hero) {
       if (meRow) {
         var place = Number(meRow.place) || 0;
