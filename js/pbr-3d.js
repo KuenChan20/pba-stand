@@ -34,12 +34,22 @@ const DEFAULT_HOST = {
   knobId: "race-stick-knob",
   burstRowId: "race-burst-pips",
   speedId: "race-speed-num",
-  /* v7.7.0: 10 rivals stay in the ranking/HUD, but rendering all of them
-     on a 44 m road pushed draw calls to ~360. Show the nearest six. */
+  /* v7.17.0: field can be 19–20, but rendering all of them on a short road
+     is too expensive. Show the nearest six only. */
   maxOpponents: 6,
 };
 let host = Object.assign({}, DEFAULT_HOST);
-const LANES = [-24, -19.2, -14.4, -9.6, -4.8, 4.8, 9.6, 14.4, 19.2, 24];
+/* 19 distinct lateral slots so a full solo/online field never stacks two
+   opponents on the same offset when index wraps. Player stays near x=0. */
+const LANES = (() => {
+  const out = [];
+  for (let i = 0; i < 19; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const rank = Math.floor(i / 2) + 1;
+    out.push(side * rank * 2.85);
+  }
+  return out;
+})();
 
 const keys = { left: false, right: false };
 const pad = { steer: 0 };
@@ -55,6 +65,8 @@ let camReady = false;
 let fov = 56;
 let fovKick = 0;
 let shake = 0;
+/* v7.17.0: per-horse in-place jitter while stand-hit / slowed (ms on performance clock). */
+const hitShakeUntil = Object.create(null);
 let flourish = 0;
 let dash = 0;
 let burstSpeed = 0;
@@ -379,7 +391,8 @@ function build() {
   world.sun.material.fog = false;
 
   horses = [];
-  for (let i = 0; i < 11; i++) {
+  /* v7.17.0: pool covers online field of 20 / solo field of 19; draw cap stays 6. */
+  for (let i = 0; i < 20; i++) {
     /* v7.16.0: index 0 is the player and uses the chosen rider look. */
     const horse = createHorse(THREE, i === 0 ? riderLook() : i, i !== 0);
     horse.group.visible = false;
@@ -509,6 +522,7 @@ function resetMotion() {
   realBurst = false;
   fovKick = 0;
   shake = 0;
+  for (const k of Object.keys(hitShakeUntil)) delete hitShakeUntil[k];
   propHitPending = false;
   propStumbleUntil = 0;
   draftFactor = 1;
@@ -551,6 +565,22 @@ function paintPips(snap) {
   row.classList.toggle("ready", !!snap.goldenReady);
 }
 
+/* v7.17.0: in-place horse jitter for the stand-hit / slow window (~2.5s).
+   slot 0 = local player. Prefer this over freezing display distance. */
+function hitShake(slotOrMs, maybeMs) {
+  let slot = 0;
+  let ms = 2500;
+  if (maybeMs != null) {
+    slot = Number(slotOrMs) || 0;
+    ms = Number(maybeMs) || 2500;
+  } else if (Number.isFinite(slotOrMs)) {
+    ms = Number(slotOrMs);
+  }
+  const until = performance.now() + Math.max(0, ms);
+  hitShakeUntil[slot] = Math.max(hitShakeUntil[slot] || 0, until);
+  if (slot === 0) shake = Math.max(shake, 0.06);
+}
+
 function sync(snap) {
   if (!snap) return;
   latest = snap;
@@ -561,6 +591,11 @@ function sync(snap) {
   const punch = latest && latest.goldenBoost ? 0.85
     : latest && (latest.goldenBursting || latest.pickup) ? 0.5 : 0;
   if (punch) dash = Math.max(dash, punch);
+  /* Keep player hit-jitter alive across online sync ticks. */
+  if (latest && latest.hitUntil) {
+    const rem = Number(latest.hitUntil) - Date.now();
+    if (rem > 40) hitShake(0, rem);
+  }
   if (!built) return;
   const now = performance.now();
   pushProgress(playerProg, kmToS(snap.dist || 0, snap.goal), now);
@@ -722,6 +757,15 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
   horse.group.rotation.x = -Math.atan(slopeAt(s));
   horse.group.rotation.y = pose.rotY;
   horse.group.rotation.z = 0;
+  /* v7.17.0: stand-hit / slow window — vibrate in place (no distance rewind). */
+  const shakeEnd = hitShakeUntil[index] || 0;
+  if (performance.now() < shakeEnd) {
+    const t = performance.now() * 0.001;
+    const amp = 0.05;
+    horse.group.position.x += Math.sin(t * 44 + index * 1.3) * amp;
+    horse.group.position.y += Math.cos(t * 52 + index) * amp * 0.55;
+    horse.group.position.z += Math.sin(t * 38 + index * 1.7) * amp * 0.7;
+  }
 
   /* v7.12.0: the gold ring only shines after the answer actually fires —
      Golden Spin burst or a horseshoe pickup. No pre-activation glow. */
@@ -884,6 +928,8 @@ function standBurst(fromIndex, toIndex) {
     standArrowAt = now;
   }
   if (!standTrail && !standArrow) standFx.visible = true;
+  /* Target horse vibrates for the 2.5s slow window. */
+  hitShake(toSlot, 2500);
 }
 
 function updateStandFx(now) {
@@ -1521,6 +1567,7 @@ window.PBR3D = {
   horseScreenPos,
   draftFactor: draftBonus,
   standBurst,
+  hitShake,
   consumeBoost,
   consumePropHit,
   bumpActive,

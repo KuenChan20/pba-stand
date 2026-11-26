@@ -2438,6 +2438,13 @@ function goldenCdSeconds(now){
 function raceSnapshot(){
   const now = Date.now();
   const bursting = now < RUN_STATE.burstUntil;
+  const myDist = RUN_STATE.dist;
+  /* v7.17.0: field can be 19; 3D still draws only the nearest 6 opponents. */
+  const near = RUN_STATE.racers
+    .map(r => ({ dist: r.dist, boost: now < r.boostUntil, d: Math.abs(r.dist - myDist) }))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 6)
+    .map(r => ({ dist: r.dist, boost: r.boost }));
   return {
     goal: RUN_STATE.goal,
     dist: RUN_STATE.dist,
@@ -2451,7 +2458,7 @@ function raceSnapshot(){
       !bursting && now >= RUN_STATE.goldenReadyAt && now >= RUN_STATE.retryUntil,
     goldenCdLeft: goldenCdSeconds(now),
     stumble: now < RUN_STATE.stumbleUntil,
-    racers: RUN_STATE.racers.map(r => ({ dist: r.dist, boost: now < r.boostUntil })),
+    racers: near,
     windAngle: RUN_STATE.windAngle,
   };
 }
@@ -2531,7 +2538,8 @@ function initRace(routeIdx, customRoute){
   } else {
     zoneRivals = scientistsInZone(route.zone);
   }
-  const rivals = zoneRivals.slice(0, 10);
+  /* v7.17.0: you + 18 computers (19 on the track). */
+  const rivals = zoneRivals.slice(0, 18);
   RUN_STATE.racers = rivals.map((s, i) => {
     const spread = (Math.random() - 0.5) * 2 * RUN_AI_SPEED_SPREAD; /* ±8% 浮動 */
     return {
@@ -2621,10 +2629,12 @@ function renderRaceTrack(){
   if (badge) badge.classList.toggle('r1', RUN_STATE.rank === 1);
   const rankEl = $('#race-rank');
   if (rankEl) rankEl.textContent = RUN_STATE.rank;
+  paintRankRail('race', RUN_STATE.rank || 1, (RUN_STATE.racers.length || 0) + 1);
   if (race3dMode){ pushRace3D(); return; }
+  /* v7.17.0: 2D fallback lanes follow the full field (you + up to 18). */
   const all = [
     { id:'you', name:'YOU', zh:'賽手', img:'', dist:RUN_STATE.dist, you:true },
-  ].concat(RUN_STATE.racers.slice(0, 5).map(r => ({ id:r.id, name:r.name, zh:r.zh, img:r.img, dist:r.dist, you:false })));
+  ].concat(RUN_STATE.racers.map(r => ({ id:r.id, name:r.name, zh:r.zh, img:r.img, dist:r.dist, you:false })));
   const track = $('#race-track');
   if (!track) return;
   track.innerHTML = all.map(l => {
@@ -2943,6 +2953,30 @@ function recomputeRank(){
   return RUN_STATE.rank;
 }
 
+/* v7.17.0: shared right-edge live rank rail (solo + online).
+   prefix 'race' → #race-rank-rail*; 'pbr' → #pbr-rank-rail*.
+   Rank 1 sits at the top; the 「你」 marker glides with CSS transition. */
+function paintRankRail(prefix, rank, field){
+  const rail = document.getElementById(prefix + '-rank-rail');
+  const scale = document.getElementById(prefix + '-rank-rail-scale');
+  const you = document.getElementById(prefix + '-rank-rail-you');
+  const pos = document.getElementById(prefix + '-rank-rail-pos');
+  if (!rail || !scale || !you) return;
+  const n = Math.max(1, field | 0);
+  const place = Math.max(1, Math.min(n, rank | 0));
+  if (scale.childElementCount !== n){
+    let html = '';
+    for (let i = 0; i < n; i++) html += '<i class="rank-rail-dot" aria-hidden="true"></i>';
+    scale.innerHTML = html;
+  }
+  const pct = n <= 1 ? 0 : ((place - 1) / (n - 1)) * 100;
+  you.style.top = pct.toFixed(2) + '%';
+  if (pos) pos.textContent = String(place);
+  you.classList.toggle('r1', place === 1);
+  rail.hidden = false;
+  rail.setAttribute('data-field', String(n));
+}
+
 /* ============================== 實時競速引擎 ============================== */
 function fmtRaceClock(sec){
   const s = Math.max(0, Math.ceil(sec));
@@ -3058,9 +3092,16 @@ function raceTick(){
   updateRacePositions();
   renderGoldenBtn(); /* 爆發中 / CD 倒數 / 就緒 每 tick 更新 */
   recomputeRank();
+  paintRankRail('race', RUN_STATE.rank, RUN_STATE.racers.length + 1);
   renderRaceGap();
   updateRaceCorner();
   updateRaceDist();
+  /* Solo reusable hit-shake: vibrate the player horse while stumbling (wrong answer).
+     Stand-hit on AI targets is handled inside PBR3D.standBurst → hitShake. */
+  if (race3dMode && window.PBR3D && PBR3D.hitShake && stumbling){
+    const rem = RUN_STATE.stumbleUntil - now;
+    if (rem > 40) PBR3D.hitShake(0, rem);
+  }
   const statusEl = $('#race-status');
   if (statusEl && RUN_STATE.rank !== RUN_STATE.prevRank){
     statusEl.textContent = '名次 ' + RUN_STATE.rank + ' / ' + (RUN_STATE.racers.length + 1);
@@ -3189,10 +3230,12 @@ function finishRun(byTime){
   if (!save.routeRanks) save.routeRanks = {};
   save.routeRanks[RUN_STATE.routeIdx] = rank;
   save.runState = null;
-  /* v7.7.0: solo has 10 rivals (11 seats); the old 6-entry table went
-     undefined for rank 7-11, which produced '+NaN EXP' in the result panel. */
-  const XP_BY_RANK = [120, 90, 70, 55, 45, 38, 32, 27, 22, 17, 12];
-  const xpGain = (XP_BY_RANK[Math.max(1, Math.min(XP_BY_RANK.length, rank)) - 1] || 12)
+  /* v7.17.0: solo has 18 rivals (19 on the track); keep a defined XP for every place. */
+  const XP_BY_RANK = [
+    120, 90, 70, 55, 45, 38, 32, 27, 22, 17,
+    14, 12, 11, 10, 9, 8, 7, 6, 5
+  ];
+  const xpGain = (XP_BY_RANK[Math.max(1, Math.min(XP_BY_RANK.length, rank)) - 1] || 5)
     + RUN_STATE.maxCombo * 5 + Math.round(RUN_STATE.dist);
   const ups = gainXP(xpGain);
   if (ups.length) playSound('levelup');

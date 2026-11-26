@@ -111,12 +111,18 @@
     var rows = (state && state.race && state.race.runners) || [];
     var me = youRunner();
     var others = [];
-    for (var i = 0; i < rows.length && i < ONLINE_HOST.maxOpponents; i++) {
-      var r = rows[i];
+    var i, r, myKm;
+    for (i = 0; i < rows.length; i++) {
+      r = rows[i];
       if (me && (r === me || r.user_id === (me.user_id || me.self))) continue;
       others.push(r);
     }
-    return { me: me, others: others };
+    /* v7.17.0: field can be 20; still draw only the nearest 6 opponents. */
+    myKm = me ? runnerKm(me) : 0;
+    others.sort(function (a, b) {
+      return Math.abs(runnerKm(a) - myKm) - Math.abs(runnerKm(b) - myKm);
+    });
+    return { me: me, others: others.slice(0, ONLINE_HOST.maxOpponents) };
   }
 
   function ensurePlates() {
@@ -179,6 +185,8 @@
       goldenBursting: now < goldenBoostUntil,
       goldenBoost: now < goldenBoostUntil,
       pickup: now < (boostUntil[runnerKey(me)] || 0),
+      /* Wall-clock end of local stand-hit shake; keeps 3D jitter across sync ticks. */
+      hitUntil: standSlowUntil,
     };
   }
   function note(id, text) { var el = $(id); if (el) el.textContent = text || ''; }
@@ -340,6 +348,7 @@
     channel = client.channel('pbr:' + roomId, { config: { private: true, presence: { key: uid() || roomId } } });
     channel.on('broadcast', { event: 'stand' }, function (msg) {
       var payload = (msg && msg.payload) || {};
+      var iAmTarget = String(payload.target || '') === String(uid());
       if (window.PBR3D && PBR3D.standBurst) {
         /* v7.12.0: resolve BOTH ends on every client. Without the attacker id
            an older client cannot draw a truthful beam, so it shows no beam. */
@@ -355,11 +364,14 @@
         }
         var fromIdx = horseIndexOf(payload.attacker);
         var toIdx = horseIndexOf(payload.target);
-        if (toIdx > 0 && fromIdx >= 0 && fromIdx !== toIdx) PBR3D.standBurst(fromIdx, toIdx);
+        /* v7.17.0: allow toIdx === 0 so the local rider still sees the beam when hit. */
+        if (toIdx >= 0 && fromIdx >= 0 && fromIdx !== toIdx) PBR3D.standBurst(fromIdx, toIdx);
       }
       if (typeof playSfx === 'function') playSfx('stand_attack', 0.55);
-      if (String(payload.target || '') === String(uid())) {
+      if (iAmTarget) {
         standSlowUntil = Date.now() + 2500;
+        /* In-place hit feel for the full 2.5s slow window (no distance snap). */
+        if (window.PBR3D && PBR3D.hitShake) PBR3D.hitShake(0, 2500);
         note('pbr-stand-note', '被替身攻擊！短暫減速');
         setTimeout(function () { note('pbr-stand-note', ''); }, 2500);
       } else {
@@ -452,7 +464,9 @@
 
   function runnerKm(r) {
     if (!state || !state.race || !r) return 0;
-    if (r.user_id === uid() && Date.now() < standSlowUntil) return Number(r.scored_km) || 0;
+    /* v7.17.0: keep cruise-inclusive display distance while stand-slowed.
+       Freezing to scored_km caused a backward jump; server official_km /
+       cruise never stops, and slow_until only blocks answers. */
     if (r.status && r.status !== 'racing') return Number(r.distance_km) || 0;
     if (r.bot) {
       var elapsed = (serverNow() - parseTime(state.race.starts_at)) / 1000;
@@ -525,6 +539,13 @@
     if ($('pbr-rank') && rank) $('pbr-rank').textContent = String(rank);
     var badge = $('pbr-rank-badge');
     if (badge) badge.classList.toggle('r1', rank === 1);
+    /* v7.17.0: right-edge live rank rail (full field, including bots). */
+    if (typeof paintRankRail === 'function') {
+      paintRankRail('pbr', rank || 1, rows.length || 1);
+    }
+    /* 2D fallback: vibrate the local runner while stand-slowed. */
+    var youRunnerEl = document.querySelector('#pbr-track .lane-you .lane-runner');
+    if (youRunnerEl) youRunnerEl.classList.toggle('hit-shake', Date.now() < standSlowUntil);
     paintGap();
     updateStandUI();
     updateGoldenUI();
@@ -950,7 +971,7 @@
     if (hero) {
       if (meRow) {
         var place = Number(meRow.place) || 0;
-        var stampCls = (place > 0 && place <= 11) ? (' r' + place) : '';
+        var stampCls = (place > 0 && place <= 20) ? (' r' + place) : '';
         hero.innerHTML = '<div class="rr-stamp' + stampCls + '">' + (place || '–') + '</div>' +
           '<div class="result-title">BALL RUN COMPLETE<span>鋼鐵球競速 · 完賽</span></div>' +
           '<div class="pbr-result-stats"><span>' + (Number(meRow.distance_km) || 0).toFixed(1) + ' KM</span>' +

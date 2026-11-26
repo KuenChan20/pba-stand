@@ -172,7 +172,7 @@ begin
   v := public.pba_pbr_create_room('1');
   perform pbr_test.ok(v::text not like '%@%', 'create leaked email');
   perform pbr_test.ok(v #>> '{room,route_id}' = '1', 'route stored');
-  perform pbr_test.ok((v #>> '{room,cap}')::int = 6, 'cap is 6');
+  perform pbr_test.ok((v #>> '{room,cap}')::int = 20, 'cap is 20');
   perform pbr_test.ok(v #>> '{seats,0,display_name}' = 'Racer 1', 'display name');
   perform pbr_test.ok(v #>> '{seats,0,avatar_url}' = 'https://example.com/a1.png', 'avatar');
   code := v #>> '{room,code}';
@@ -544,26 +544,26 @@ begin
     end if;
   end;
 
-  -- Sixth seat fills; seventh is rejected; one account cannot hold two rooms.
+  -- Twentieth seat fills; twenty-first is rejected; one account cannot hold two rooms.
   perform pbr_test.as_user(31);
   v := public.pba_pbr_create_room('E2');
   code := v #>> '{room,code}';
   room := (v #>> '{room,id}')::uuid;
-  for i in 32..36 loop
+  for i in 32..50 loop
     perform pbr_test.as_user(i);
     perform public.pba_pbr_join(code);
   end loop;
   perform pbr_test.reset();
-  perform pbr_test.ok((select count(*) = 6 from pba_pbr.seats where room_id = room), 'six seats filled');
-  perform pbr_test.as_user(37);
+  perform pbr_test.ok((select count(*) = 20 from pba_pbr.seats where room_id = room), 'twenty seats filled');
+  perform pbr_test.as_user(51);
   begin
     perform public.pba_pbr_join(code);
-    raise exception 'FAIL: seventh joined';
+    raise exception 'FAIL: twenty-first joined';
   exception when others then
-    if sqlerrm not like '%pbr:room_full%' then raise exception 'FAIL: seventh %', sqlerrm; end if;
+    if sqlerrm not like '%pbr:room_full%' then raise exception 'FAIL: twenty-first %', sqlerrm; end if;
   end;
   perform pbr_test.reset();
-  perform pbr_test.ok((select count(*) = 6 from pba_pbr.seats where room_id = room), 'seventh did not take a seat');
+  perform pbr_test.ok((select count(*) = 20 from pba_pbr.seats where room_id = room), 'twenty-first did not take a seat');
   perform pbr_test.as_user(31);
   begin
     perform public.pba_pbr_create_room('E3');
