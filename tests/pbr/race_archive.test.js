@@ -53,7 +53,7 @@ assert.ok(html.indexOf('admin-pbr-races-tbody') >= 0, 'races tbody');
 assert.ok(html.indexOf('admin-pbr-roster-tbody') >= 0, 'roster tbody');
 assert.ok(html.indexOf('pbr-results-archive-note') >= 0, 'in-room archive note markup');
 assert.ok(html.indexOf('css/style.css?v=103') >= 0, 'style cache bump');
-assert.ok(html.indexOf('js/app.js?v=105') >= 0, 'app cache bump');
+assert.ok(html.indexOf('js/app.js?v=106') >= 0, 'app cache bump');
 assert.ok(html.indexOf('js/supabase.js?v=18') >= 0, 'supabase cache bump');
 assert.ok(html.indexOf('js/pbr-online.js?v=32') >= 0, 'online cache bump');
 

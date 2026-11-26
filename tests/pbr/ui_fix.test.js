@@ -20,7 +20,7 @@ assert.ok(online.indexOf('c.scientist_id') >= 0);
 assert.ok(online.indexOf('r.bot ? r.scientist_id') >= 0);
 assert.ok(solo.indexOf("cardImgAttrs(r.bg, i < 3)") >= 0);
 assert.ok(html.indexOf('css/style.css?v=103') >= 0);
-assert.ok(html.indexOf('js/app.js?v=105') >= 0);
+assert.ok(html.indexOf('js/app.js?v=106') >= 0);
 assert.ok(html.indexOf('js/pbr-online.js?v=32') >= 0);
 assert.ok(html.indexOf('js/pbr-logic.js?v=8') >= 0);
 assert.ok(html.indexOf('ADVENTURE LEADERBOARD') >= 0);

@@ -2758,6 +2758,7 @@ function renderGoldenBtn(){
    the 3D burst only fires after a correct answer. */
 function useGoldenSpin(){
   const now = Date.now();
+  if (!RUN_STATE.route) return; /* v7.21.1: skill pressed outside a race has no route to pool from. */
   if (now < RUN_STATE.goAt || RUN_STATE.over || RUN_STATE.questionOpen || RUN_STATE.busy ||
       now < RUN_STATE.burstUntil || now < RUN_STATE.goldenReadyAt || now < RUN_STATE.retryUntil) return;
   RUN_STATE.pendingSkill = 'golden';
@@ -2959,6 +2960,7 @@ function executeStandAttack(now){
 }
 function useStandAttack(){
   const now = Date.now();
+  if (!RUN_STATE.route) return; /* v7.21.1: same guard as Golden Spin. */
   if (now < RUN_STATE.goAt || RUN_STATE.over || RUN_STATE.questionOpen || RUN_STATE.busy ||
       now < RUN_STATE.burstUntil || now < RUN_STATE.standReadyAt) return;
   if (!nearestStandTarget()) return;
