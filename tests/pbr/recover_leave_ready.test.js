@@ -14,6 +14,7 @@ var screens = [];
 var rpcCalls = [];
 var leaveCalls = 0;
 var joinFailOnce = false;
+var stateNotInRoomOnce = false;
 var confirmCalls = 0;
 var confirmResolve = null;
 var lastConfirm = null;
@@ -88,7 +89,8 @@ document.body = create('body');
 [
   'pbr-pick-solo', 'pbr-pick-online', 'pbr-mode-back', 'pbr-join-back', 'pbr-go-create',
   'pbr-routes-back', 'pbr-ready', 'pbr-start', 'pbr-lobby-leave', 'pbr-dropout',
-  'pbr-results-leave', 'pbr-rematch', 'pbr-dismiss', 'pbr-golden'
+  'pbr-results-leave', 'pbr-rematch', 'pbr-dismiss', 'pbr-golden',
+  'pbr-sci-back', 'pbr-sci-create'
 ].forEach(function (id) { make(id, 'button'); });
 make('pbr-join-form', 'form');
 make('pbr-code', 'input');
@@ -115,6 +117,8 @@ make('pbr-lobby', 'div');
 make('pbr-results', 'div');
 make('pbr-results-list', 'div');
 make('pbr-verdict', 'div');
+make('pbr-sci-note', 'p');
+make('pbr-sci-grid', 'div');
 
 function fire(el, type, extra) {
   var ev = Object.assign({
@@ -194,6 +198,10 @@ global.SupabaseAuth = {
         return Promise.resolve({ data: { ok: true }, error: null });
       }
       if (name === 'pba_pbr_state') {
+        if (stateNotInRoomOnce) {
+          stateNotInRoomOnce = false;
+          return Promise.resolve({ data: null, error: { message: 'pbr:not_in_room' } });
+        }
         return Promise.resolve({ data: currentData, error: null });
       }
       return Promise.resolve({ data: { ok: true }, error: null });
@@ -421,6 +429,94 @@ function flush() {
   assert.strictEqual(rpcCalls.filter(function (n) { return n === 'pba_pbr_join'; }).length, joinsAtRace + 2);
   assert.strictEqual(global.PBROnline.inRoom(), true);
   assert.strictEqual(document.getElementById('pbr-lobby').hidden, false);
+
+  /* already_in_room when state lies with not_in_room: still leave, then retry. */
+  fire(document.getElementById('pbr-lobby-leave'), 'click');
+  await flush();
+  await flush();
+  assert.strictEqual(global.PBROnline.inRoom(), false);
+  leavesBefore = leaveCalls;
+  var joinsBeforeState = rpcCalls.filter(function (n) { return n === 'pba_pbr_join'; }).length;
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '甲', ready: false, self: true, host: true }
+  ]);
+  currentData.room.code = '1234';
+  joinFailOnce = true;
+  stateNotInRoomOnce = true;
+  document.getElementById('pbr-code').value = '1234';
+  fire(document.getElementById('pbr-join-form'), 'submit');
+  await flush();
+  await flush();
+  await flush();
+  await flush();
+  assert.strictEqual(leaveCalls, leavesBefore + 1);
+  assert.strictEqual(rpcCalls.filter(function (n) { return n === 'pba_pbr_join'; }).length, joinsBeforeState + 2);
+  assert.strictEqual(global.PBROnline.inRoom(), true);
+  assert.strictEqual(document.getElementById('pbr-lobby').hidden, false);
+
+  /* enterOnline with a leftover seat stays on the hub and shows the banner. */
+  fire(document.getElementById('pbr-lobby-leave'), 'click');
+  await flush();
+  await flush();
+  assert.strictEqual(global.PBROnline.inRoom(), false);
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '甲', ready: false, self: true, host: true }
+  ]);
+  currentData.room.code = '7777';
+  global.PBROnline.openMode();
+  await flush();
+  fire(document.getElementById('pbr-pick-online'), 'click');
+  await flush();
+  await flush();
+  assert.strictEqual(document.getElementById('pbr-leftover').hidden, false);
+  assert.ok(document.getElementById('pbr-leftover-text').innerHTML.indexOf('7777') >= 0);
+  assert.strictEqual(document.getElementById('pbr-mode').hidden, false);
+  assert.ok(screens[screens.length - 1] !== 'pbr-sci');
+
+  /* Topic-pick back peeks a leftover seat and shows the banner. */
+  fire(document.getElementById('pbr-lobby-leave'), 'click');
+  await flush();
+  await flush();
+  currentData = null;
+  global.PBROnline.openMode();
+  await flush();
+  fire(document.getElementById('pbr-pick-online'), 'click');
+  await flush();
+  await flush();
+  assert.strictEqual(screens[screens.length - 1], 'pbr-sci');
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '甲', ready: false, self: true, host: true }
+  ]);
+  currentData.room.code = '8888';
+  fire(document.getElementById('pbr-sci-back'), 'click');
+  await flush();
+  await flush();
+  assert.strictEqual(document.getElementById('pbr-mode').hidden, false);
+  assert.strictEqual(document.getElementById('pbr-leftover').hidden, false);
+  assert.ok(document.getElementById('pbr-leftover-text').innerHTML.indexOf('8888') >= 0);
+
+  /* Mid-race drop-out sends leave immediately; home waits for the FX delay. */
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '甲', ready: true, self: true, host: true }
+  ]);
+  currentData.room.status = 'racing';
+  global.PBROnline.openMode();
+  await flush();
+  fire(document.getElementById('pbr-leftover-return'), 'click');
+  await flush();
+  await flush();
+  leavesBefore = leaveCalls;
+  var screensAtDrop = screens.slice();
+  fire(document.getElementById('pbr-dropout'), 'click');
+  confirmResolve(true);
+  await flush();
+  await flush();
+  assert.strictEqual(leaveCalls, leavesBefore + 1);
+  assert.ok(screens[screens.length - 1] !== 'home' || screensAtDrop[screensAtDrop.length - 1] === 'home');
+  await new Promise(function (resolve) { setTimeout(resolve, 650); });
+  assert.strictEqual(leaveCalls, leavesBefore + 1);
+  assert.strictEqual(screens[screens.length - 1], 'home');
+  assert.strictEqual(global.PBROnline.inRoom(), false);
 
   /* v7.15.0: no_target drops 前方; lobby markup is in the page. */
   assert.ok(online.indexOf("no_target: '沒有可攻擊的對手。'") >= 0);

@@ -1070,8 +1070,27 @@
   /* Host goes straight to the topic picker. Spoken codes join from the entry field. */
   function enterOnline() {
     if (!requireClient()) return;
-    renderTopicPick();
-    go('pbr-sci');
+    function goPick() {
+      renderTopicPick();
+      go('pbr-sci');
+    }
+    function proceed(room) {
+      if (room && room.room) {
+        /* Leftover seat: show it. Do not silently walk into topic pick. */
+        show('mode');
+        go('pbr');
+        paintLeftover();
+        return;
+      }
+      goPick();
+    }
+    if (inRoom()) {
+      proceed(state);
+      return;
+    }
+    peekRoom().then(proceed).catch(function (err) {
+      note('pbr-flag-note', ERR[errCode(err)] || ERR.unknown);
+    });
   }
 
   function openMode() {
@@ -1253,8 +1272,10 @@
       return afterLeave();
     }).catch(function (err) {
       if (errCode(err) === 'not_in_room') {
+        /* State may have rolled back a seat drop and lied with not_in_room.
+           Still leave once; leave_room no-ops if the seat is truly gone. */
         clearLocalRoom();
-        return retryFn();
+        return afterLeave();
       }
       var msg = ERR[errCode(err)] || ERR.unknown;
       if (el) note(el, msg);
@@ -1346,7 +1367,17 @@
     on('pbr-go-create', 'click', function () { renderTopicPick(); go('pbr-sci'); });
     on('pbr-leftover-return', 'click', returnToLeftover);
     on('pbr-leftover-leave', 'click', leaveLeftover);
-    on('pbr-sci-back', 'click', function () { show('mode'); go('pbr'); });
+    on('pbr-sci-back', 'click', function () {
+      show('mode');
+      go('pbr');
+      if (inRoom()) {
+        paintLeftover();
+        return;
+      }
+      peekRoom().catch(function (err) {
+        note('pbr-flag-note', ERR[errCode(err)] || ERR.unknown);
+      });
+    });
     on('pbr-sci-create', 'click', createTopicRoom);
     on('pbr-stand', 'click', armStandOnline);
     var sciGrid = $('pbr-sci-grid');
@@ -1399,8 +1430,11 @@
         if (!ok) return;
         if (typeof playSfx === 'function') playSfx('retreat', 0.5);
         if (typeof retreatFX === 'function') retreatFX();
+        /* Send leave immediately; the 600ms is only for the retreat FX
+           and the home transition, so a killed tab still dropped the seat. */
+        var leaving = leaveRoom();
         setTimeout(function () {
-          leaveRoom().then(function () { go('home'); }).catch(fail);
+          leaving.then(function () { go('home'); }).catch(fail);
         }, 600);
       });
     });
