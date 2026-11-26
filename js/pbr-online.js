@@ -96,15 +96,33 @@
   }
   function detectBoosts() {
     var rows = (state && state.race && state.race.runners) || [];
-    for (var i = 0; i < rows.length; i++) {
-      var r = rows[i];
-      var key = runnerKey(r);
-      var scored = Number(r.scored_km) || 0;
-      var prev = lastScored[key];
-      var now = serverNow();
-      if (prev != null && scored > prev + 0.5) boostUntil[key] = now + 2200;
-      if (prev != null && scored > prev + 3.5 && r === youRunner()) goldenBoostUntil = now + 3200;
+    var me = youRunner();
+    var you = (state && state.race && state.race.you) || me || {};
+    var now = serverNow();
+    var i, r, key, scored, prev, burstUntil, burstMult, pickupUntil;
+    for (i = 0; i < rows.length; i++) {
+      r = rows[i];
+      key = runnerKey(r);
+      scored = Number(r.scored_km) || 0;
+      prev = lastScored[key];
+      /* Normal answer burst VFX for others (heuristic); self uses official windows. */
+      if (prev != null && scored > prev + 0.4 && r !== me) boostUntil[key] = now + 2200;
       lastScored[key] = scored;
+    }
+    /* Official burst windows drive VFX (not scored-jump heuristic). */
+    burstUntil = L.parseIsoMs(you.burst_until);
+    burstMult = Number(you.burst_mult) || 1;
+    if (burstUntil != null && now < burstUntil && burstMult >= 3) {
+      goldenBoostUntil = burstUntil;
+    } else if (!(burstUntil != null && now < burstUntil && burstMult >= 3)) {
+      goldenBoostUntil = 0;
+    }
+    if (me && burstUntil != null && now < burstUntil && burstMult > 1 && burstMult < 3) {
+      boostUntil[runnerKey(me)] = Math.max(boostUntil[runnerKey(me)] || 0, burstUntil);
+    }
+    pickupUntil = L.parseIsoMs(you.pickup_until);
+    if (pickupUntil != null && now < pickupUntil && me) {
+      boostUntil[runnerKey(me)] = Math.max(boostUntil[runnerKey(me)] || 0, pickupUntil);
     }
   }
   function rows3D() {
@@ -229,8 +247,13 @@
     stand_cooldown: '替身攻擊冷卻中。',
     stand_slowed: '你被替身攻擊減速，暫時不能作答。',
     no_target: '沒有可攻擊的對手。',
+    pickup_active: '加速效果仍在進行中。',
+    pickup_claimed: '這個馬蹄鐵你已經撿過了。',
+    pickup_far: '離馬蹄鐵太遠。',
+    bad_pickup: '無法撿起馬蹄鐵。',
     unknown: '聯機暫時失敗。可返回單人模式。'
   };
+  var pickupClaiming = false;
 
   function sb() {
     return window.SupabaseAuth && SupabaseAuth.client;
@@ -362,10 +385,24 @@
           }
           return -1;
         }
+        function horseIndexOfBot(botNo, botId) {
+          var k, r;
+          for (k = 0; k < data.others.length; k++) {
+            r = data.others[k];
+            if (!r || !r.bot) continue;
+            if (botNo != null && Number(r.bot_no) === Number(botNo)) return k + 1;
+            if (botId && String(r.bot_id) === String(botId)) return k + 1;
+            if (botNo != null && Number(r.seat_no) === 6 + Number(botNo)) return k + 1;
+          }
+          return -1;
+        }
         var fromIdx = horseIndexOf(payload.attacker);
-        var toIdx = horseIndexOf(payload.target);
+        var toIdx = payload.target_kind === 'bot'
+          ? horseIndexOfBot(payload.target_bot_no, payload.target_bot_id)
+          : horseIndexOf(payload.target);
         /* v7.17.0: allow toIdx === 0 so the local rider still sees the beam when hit. */
         if (toIdx >= 0 && fromIdx >= 0 && fromIdx !== toIdx) PBR3D.standBurst(fromIdx, toIdx);
+        if (toIdx > 0 && window.PBR3D && PBR3D.hitShake) PBR3D.hitShake(toIdx, 2500);
       }
       if (typeof playSfx === 'function') playSfx('stand_attack', 0.55);
       if (iAmTarget) {
@@ -464,13 +501,22 @@
 
   function runnerKm(r) {
     if (!state || !state.race || !r) return 0;
-    /* v7.17.0: keep cruise-inclusive display distance while stand-slowed.
-       Freezing to scored_km caused a backward jump; server official_km /
-       cruise never stops, and slow_until only blocks answers. */
+    /* v7.19.0: piecewise official KM (burst/pickup/slow).
+       Never freeze to scored_km — Freezing to scored_km caused a backward jump (v7.17.0). */
     if (r.status && r.status !== 'racing') return Number(r.distance_km) || 0;
     if (r.bot) {
+      /* While stand-slowed (or after a motion anchor), trust server distance_km. */
+      if (r.slow_until || r.motion_at) return Number(r.distance_km) || 0;
       var elapsed = (serverNow() - parseTime(state.race.starts_at)) / 1000;
       return L.botKm(r.pace, r.phase, elapsed);
+    }
+    if (typeof L.officialKmFromRow === 'function') {
+      return L.officialKmFromRow(
+        r,
+        parseTime(state.race.starts_at),
+        serverNow(),
+        parseTime(state.race.ends_at)
+      );
     }
     return L.displayKm(Number(r.scored_km) || 0, parseTime(state.race.starts_at), serverNow(), parseTime(state.race.ends_at), null);
   }
@@ -508,6 +554,34 @@
       document.body.classList.add('race3d-on');
       if (!pbr3dStarted) pbr3dStarted = !!window.PBR3D.start(snap3d, ONLINE_HOST);
       else window.PBR3D.sync(snap3d);
+      /* v7.19.0: horseshoe pickup is server-authoritative online. */
+      if (window.PBR3D && PBR3D.consumeBoost && !pickupClaiming && state.room.status === 'racing') {
+        var hit = PBR3D.consumeBoost();
+        if (hit && hit.index != null && hit.index >= 0) {
+          pickupClaiming = true;
+          rpc('pba_pbr_claim_pickup', {
+            p_boost_index: hit.index,
+            p_track_s: null
+          }).then(function (next) {
+            pickupClaiming = false;
+            if (!next) return;
+            remember(next);
+            detectBoosts();
+            var you = (state && state.race && state.race.you) || {};
+            var until = L.parseIsoMs(you.pickup_until);
+            if (until && until > serverNow()) {
+              var meRow = youRunner();
+              if (meRow) boostUntil[runnerKey(meRow)] = until;
+              if (typeof playChime === 'function') playChime();
+              else if (typeof playSfx === 'function') playSfx('hit1', 0.35);
+            }
+            render();
+          }).catch(function () {
+            pickupClaiming = false;
+            if (window.PBR3D && PBR3D.unhitBoost) PBR3D.unhitBoost(hit.index);
+          });
+        }
+      }
     }
     var rows = state.race.runners || [];
     var lanes = document.querySelectorAll('#pbr-track .lane');

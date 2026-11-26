@@ -95,6 +95,7 @@ let windX = 0;
 let windZ = 1;
 let propHitPending = false;
 let boostPending = false;
+let boostPendingIndex = -1;
 let standFx = null;
 let standFxAt = 0;
 let standTrail = null;
@@ -535,6 +536,7 @@ function resetMotion() {
   tumbleFx = null;
   if (tumbleMesh) tumbleMesh.visible = false;
   boostPending = false;
+  boostPendingIndex = -1;
   if (world && world.propKit) {
     for (const prop of world.propKit.props) prop.hit = false;
     world.propKit.restore();
@@ -998,6 +1000,7 @@ function checkBoostPickups(now, playerS) {
     if (b.hit || Math.abs(b.s - playerS) >= 2.2 || Math.abs(b.lat - player.x) >= 1.3) continue;
     b.hit = true;
     boostPending = true;
+    boostPendingIndex = b.index;
     pickupFxAt = now;
     const pose = poseOf(b.s, b.lat, 0);
     for (let k = 0; k < 8; k++) {
@@ -1023,9 +1026,20 @@ function checkBoostPickups(now, playerS) {
 }
 
 function consumeBoost() {
-  const hit = boostPending;
+  if (!boostPending) return null;
+  const hit = { index: boostPendingIndex };
   boostPending = false;
+  boostPendingIndex = -1;
   return hit;
+}
+
+/* Restore a rejected online claim so the pad can be retried. */
+function unhitBoost(index) {
+  const kit = world && world.boostKit;
+  if (!kit || index == null || index < 0) return;
+  const b = kit.boosts[index];
+  if (!b) return;
+  b.hit = false;
 }
 
 function consumePropHit() {
@@ -1569,6 +1583,7 @@ window.PBR3D = {
   standBurst,
   hitShake,
   consumeBoost,
+  unhitBoost,
   consumePropHit,
   bumpActive,
   consumeBumpHit,

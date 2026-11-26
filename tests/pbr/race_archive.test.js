@@ -55,7 +55,7 @@ assert.ok(html.indexOf('pbr-results-archive-note') >= 0, 'in-room archive note m
 assert.ok(html.indexOf('css/style.css?v=101') >= 0, 'style cache bump');
 assert.ok(html.indexOf('js/app.js?v=103') >= 0, 'app cache bump');
 assert.ok(html.indexOf('js/supabase.js?v=18') >= 0, 'supabase cache bump');
-assert.ok(html.indexOf('js/pbr-online.js?v=31') >= 0, 'online cache bump');
+assert.ok(html.indexOf('js/pbr-online.js?v=32') >= 0, 'online cache bump');
 
 const app = read('js/app.js');
 assert.ok(app.indexOf('adminPbrRaces') >= 0, 'app loads teacher races');

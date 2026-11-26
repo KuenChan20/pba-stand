@@ -150,11 +150,83 @@
   }
 
   function scoreCorrect(comboAfter, elapsedSec, golden) {
-    /* 2.5 = solo instant 1 + normal burst ~1.5. Combo matches solo 0.3, cap 1.5.
-       Quick is solo's 4s +0.5. Golden 6.5 folds solo's +4 and the longer burst. */
-    var steps = Math.min(Math.max(comboAfter - 1, 0), 5);
-    var tenths = 25 + steps * 3 + (elapsedSec <= QUICK_SEC ? 5 : 0) + (golden ? 65 : 0);
-    return tenths / 10;
+    /* Instant awards only (mirrors sql/pbr_skill_align.sql score_answer).
+       Live bursts are separate: golden ×3.0/3.6s, normal ×2.2/2.2s. */
+    var combo = Math.min(Math.max((Number(comboAfter) || 0) - 1, 0) * 0.3, 1.5);
+    var quick = (Number(elapsedSec) || 0) <= QUICK_SEC ? QUICK_KM : 0;
+    var gold = golden ? 4 : 0;
+    return Math.round((1 + combo + quick + gold) * 10000) / 10000;
+  }
+
+  function cruiseRateAt(tMs, windows) {
+    var w = windows || {};
+    var rate = DRIFT;
+    if (w.burstUntilMs != null && tMs < w.burstUntilMs) {
+      rate *= Math.max(Number(w.burstMult) || 1, 1);
+    }
+    if (w.pickupUntilMs != null && tMs < w.pickupUntilMs) rate *= 1.6;
+    if (w.slowUntilMs != null && tMs < w.slowUntilMs) rate *= 0.55;
+    return rate;
+  }
+
+  function accrueCruise(motionKm, motionAtMs, startsAtMs, endsAtMs, asofMs, windows) {
+    var from = motionAtMs != null ? motionAtMs : startsAtMs;
+    var to;
+    var edges;
+    var sum = Number(motionKm) || 0;
+    var i;
+    var prev;
+    var next;
+    var rate;
+    if (startsAtMs == null || startsAtMs === '') return sum;
+    if (from < startsAtMs) from = startsAtMs;
+    to = asofMs;
+    if (endsAtMs != null) to = Math.min(to, endsAtMs);
+    if (!(to > from)) return Math.round(sum * 10000) / 10000;
+    edges = [from, to];
+    wPushEdge(edges, windows && windows.burstUntilMs, from, to);
+    wPushEdge(edges, windows && windows.pickupUntilMs, from, to);
+    wPushEdge(edges, windows && windows.slowUntilMs, from, to);
+    edges.sort(function (a, b) { return a - b; });
+    edges = uniqTimes(edges);
+    prev = edges[0];
+    for (i = 1; i < edges.length; i++) {
+      next = edges[i];
+      rate = cruiseRateAt(prev, windows);
+      sum += rate * ((next - prev) / 1000);
+      prev = next;
+    }
+    return Math.round(sum * 10000) / 10000;
+  }
+
+  function wPushEdge(edges, t, from, to) {
+    if (t != null && t > from && t < to) edges.push(t);
+  }
+
+  function uniqTimes(arr) {
+    var out = [];
+    var i;
+    for (i = 0; i < arr.length; i++) {
+      if (!out.length || out[out.length - 1] !== arr[i]) out.push(arr[i]);
+    }
+    return out;
+  }
+
+  function parseIsoMs(v) {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number' && isFinite(v)) return v;
+    var t = Date.parse(v);
+    return isNaN(t) ? null : t;
+  }
+
+  function motionWindowsFromRow(row) {
+    row = row || {};
+    return {
+      burstUntilMs: parseIsoMs(row.burst_until),
+      burstMult: row.burst_mult != null ? Number(row.burst_mult) : 1,
+      pickupUntilMs: parseIsoMs(row.pickup_until),
+      slowUntilMs: parseIsoMs(row.slow_until)
+    };
   }
 
   function answerWasCorrect(prev, next) {
@@ -176,17 +248,42 @@
     return -1;
   }
 
-  function displayKm(scored, startsAtMs, nowMs, endsAtMs, frozen) {
-    var end, elapsed, km;
+  function displayKm(scored, startsAtMs, nowMs, endsAtMs, frozen, motion) {
+    var km;
+    var m = motion || {};
     if (frozen != null && frozen !== '') return Number(frozen);
-    if (!startsAtMs) km = Number(scored) || 0;
+    if (startsAtMs == null || startsAtMs === '') km = Number(scored) || 0;
     else {
-      end = endsAtMs == null ? nowMs : Math.min(nowMs, endsAtMs);
-      elapsed = Math.max(0, (end - startsAtMs) / 1000);
-      km = Math.round(((Number(scored) || 0) + DRIFT * elapsed) * 10000) / 10000;
+      km = (Number(scored) || 0) + accrueCruise(
+        m.motionKm != null ? m.motionKm : 0,
+        m.motionAtMs != null ? m.motionAtMs : startsAtMs,
+        startsAtMs,
+        endsAtMs,
+        nowMs,
+        m.windows || m
+      );
+      km = Math.round(km * 10000) / 10000;
     }
     if (km > GOAL) km = GOAL;
     return km;
+  }
+
+  /* Preferred client helper: same official KM as state_json / human_official_km. */
+  function officialKmFromRow(row, startsAtMs, nowMs, endsAtMs) {
+    row = row || {};
+    if (row.frozen_km != null && row.frozen_km !== '') return Number(row.frozen_km);
+    return displayKm(
+      Number(row.scored_km) || 0,
+      startsAtMs,
+      nowMs,
+      endsAtMs,
+      null,
+      {
+        motionKm: Number(row.motion_km) || 0,
+        motionAtMs: parseIsoMs(row.motion_at) != null ? parseIsoMs(row.motion_at) : startsAtMs,
+        windows: motionWindowsFromRow(row)
+      }
+    );
   }
 
   function bucketOf(outcome) {
@@ -272,6 +369,11 @@
     answerWasCorrect: answerWasCorrect,
     revealedIndex: revealedIndex,
     displayKm: displayKm,
+    cruiseRateAt: cruiseRateAt,
+    accrueCruise: accrueCruise,
+    officialKmFromRow: officialKmFromRow,
+    motionWindowsFromRow: motionWindowsFromRow,
+    parseIsoMs: parseIsoMs,
     botKm: botKm,
     placeRunners: placeRunners,
     broadcastHint: broadcastHint
