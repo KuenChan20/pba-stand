@@ -1407,7 +1407,7 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
   .quiz-option .opt-key{left:.35rem;width:1.35rem;height:1.35rem}
 }
 @media(max-width:480px){
-  body.race3d-on .race-stage{display:none}
+  .race-arena .race-stage{display:none}
 }
 @media(max-width:359px){.race-combo-chip{top:4.6rem}}
 /* Topic cards: lazy images and a visible keyboard focus ring. */
