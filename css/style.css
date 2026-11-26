@@ -1331,6 +1331,8 @@ body.race3d-on .race-stage3d::after{content:'';position:absolute;inset:0;z-index
 }
 
 /* ================= v7.16.0 — BALL RUN UI PASS ================= */
+/* The hub uses flex for mobile ordering; keep [hidden] stronger than display:flex. */
+#pbr-mode[hidden],#pbr-join[hidden],#pbr-lobby[hidden],#pbr-results[hidden]{display:none !important}
 /* Hub: put the join form above the mode cards on small screens. */
 @media(max-width:860px){
   #pbr-mode{display:flex;flex-direction:column}

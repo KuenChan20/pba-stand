@@ -209,7 +209,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - **賽中 HUD**：≤700px 長條退出／`?` 隱藏，改用 44×44 `.race-menu-btn` + `.race-menu-pop`（技能說明／撤退）；≤480px 隱藏 `.race-stage`，POS + 差距不再溢出或被遮。`race-combo-chip` 常駐。聯機新增 `#pbr-dist` + `#pbr-dist-fill`（`paintMotion()` 用 `youRunner()`／`L.GOAL` 更新）；單人 `updateRaceDist()` 改「已跑 X / 130 KM」，不再講剩餘。
 - **題目卡**：3D 手機 `max-height:min(80dvh,700px)`、背景不透明度 0.86–0.88、≥360px 2×2 選項；實測 320px 四個選項全部一屏可見。聯機出題設 `role=dialog`／`aria-modal` 並 focus 第一個選項（之前只有單人有）。
 - **流程／一致性**：`requireClient(noteId)` 讓開房失敗寫到可見的 `pbr-sci-note`；單人課題頁返回回 hub；簡報可鉤「下次不再顯示」；lobby START 金色、READY 改 alt，房號可複製；online results 加 `rr-stamp` + 個人成績 hero；課題卡改 lazy `<img loading="lazy">`（原本 30 張背景圖即載）；`.sci-card:focus-visible`；320px 標題 logo／CTA 不再溢出。
-- 無 SQL／玩法改動。`style.css?v=97`、`app.js?v=100`、`pbr-online.js?v=28`、`pbr-3d.js?v=36`。`shuffleHorses()` 在已選造型時只洗對手（slot 0 保留），未選時維持舊行為。
+- 無 SQL／玩法改動。`style.css?v=98`、`app.js?v=100`、`pbr-online.js?v=28`、`pbr-3d.js?v=36`。`shuffleHorses()` 在已選造型時只洗對手（slot 0 保留），未選時維持舊行為。
 
 ## 4. 玩法常數（`js/app.js`）
 
