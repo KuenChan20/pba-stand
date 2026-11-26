@@ -1,4 +1,4 @@
-# RACE3D — 單人 Ball Run 3D 交接文件（v7.0）
+# RACE3D — 單人 Ball Run 3D 交接文件（起源 v7.0，現行至 v7.19.0）
 
 > 給下一位 agent／將來的自己。正式架構說明在 `ARCHITECTURE.md` §20，玩法在
 > `GAME_DESIGN.txt` §11。改動前先讀本文件，避免破壞 fallback 或版本號。
@@ -149,7 +149,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - `.tut-title` 字型加入 `'Noto Serif TC'`；中文標題唔好再 fallback 去 generic serif。
 - `style.css?v=91`、`app.js?v=95`、`pbr-online.js?v=18`。
 
-## 3.12 v7.12.0  技能閘門與特效（現行）
+## 3.12 v7.12.0  技能閘門與特效
 
 - **技能冇次數**：單人同聯機都移除 `goldenLeft`／`standLeft`／`golden_left`／`stand_left` 的前端依賴。按掣即出題；答對即刻發動，答錯即刻 CD。
   - 單人：黃金答對 3 秒／答錯 5 秒；替身答對／答錯 6 秒（`RUN_GOLDEN_COOLDOWN`、`RUN_GOLDEN_WRONG_COOLDOWN`、`RUN_STAND_COOLDOWN_MS`、`RUN_STAND_WRONG_COOLDOWN_MS`）。
@@ -163,7 +163,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
   - 聯機 `stand` broadcast payload 加 `attacker`；client 用 `rows3D()` 把 attacker/target 映射到 `horses[0..]`。未跑 v7.12.0 SQL 時，舊 payload 冇 attacker → client 唔畫 beam（唔會再畫成由自己飛出）。
 - `style.css?v=92`、`app.js?v=96`、`theme.js?v=25`（成就名「黃金迴旋」）、`pbr-online.js?v=19`、`pbr-3d.js?v=29`；無 race3d 模組改動。
 
-## 3.13 v7.12.1  跑步動畫（現行）
+## 3.13 v7.12.1  跑步動畫
 
 - **問題根源**：舊 `animate()` 將馬同騎師綁喺同一個 `body`，`body.rotation.z = sin(phase) * 0.15 * gait`（`gait` 上限 1.35 → **±11.6°**），而 `stepGait()` 嘅 phase 頻率隨 speed 由約 1.5Hz 升到 2.7Hz，所以衝刺時成個人左右晃得好明顯；前傾得 `-0.03 * surge`（1.7°），完全唔似騎師加速。
 - **騎師獨立 pivot**：`horse.js` 新增 `riderPivot`（鞍位 `y=1.52, z=0.04`）。rider torso／頭／帽／帽帶／scarf／coat tails／cape／coat panels／sash／bandolier／手臂裝飾全部掛入 pivot；馬身、四腿、鬃毛、尾巴、鞍墊留喺 `body`。`placeRider()` 負責座標偏移，外觀同以前一樣。
@@ -200,7 +200,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 沙丘（`js/race3d/frame.js` 的 `heightAt`／`slopeAt`）：主波長約 150 m，巡航約 3 秒爬完四分之一波。沿 2860 m 賽道掃描，峰值坡度約 **9.4°**（`atan(dy/ds)`），在 8–12° 內。路面最低點仍高於 y=0。官方距離參數 `s`、180 秒、130 KM、巡航 0.56 不變。聯機坡度只係畫面，不上傳伺服器。馬匹 `placeRider` 同鏡頭 `cameraRig` 仍然讀同一組 `poseOf`／`slopeAt`。`frame.js?v=29` 要同時出現在 `pbr-3d.js`、`track.js`、`drive.js`，否則路面同馬匹會各用一份高度。
 - 黃金迴旋：`makeGoldRing` 的圓環子物件 `rotation.x = -π/2`，躺在馬匹局部 XZ；父物件 `rotation.y` 繞垂直軸轉。唔好在同一個物件上又傾側又加 `rotation.y`（Euler XYZ 會把環翻起）。沒有第二個環、左右側光圈或直立擴散光圈。金塵同馬蹄粒子 puff 保留。
 - 答對／答錯的 オラ、+KM、GIF 掛在打開的題目框（聯機 `#pbr-console.open`，單人優先 `#race-console .race-qwrap`）。3D 下 `#pbr-track` 是 `display:none`，不能再拿它的矩形。題目框仍然要先發動黃金迴旋或替身攻擊先出現。
-- SQL（尚未在正式庫執行，見 `docs/DEPLOY.md` 步驟 12–13）：替身改為 25 KM 內最近的其他真人；每位真人自己的題序。客戶端 `ERR.no_target` 改為「沒有可攻擊的對手。」單人替身同樣改為 25 KM 內最近對手（前方或後方；電腦對手仍可打）。
+- SQL（已於 2026-11-25 在正式庫執行，見 `docs/DEPLOY.md` 步驟 12–13；不要重跑）：替身改為 25 KM 內最近的其他真人；每位真人自己的題序。客戶端 `ERR.no_target` 改為「沒有可攻擊的對手。」單人替身同樣改為 25 KM 內最近對手（前方或後方；電腦對手仍可打）。
 - `style.css?v=95`、`app.js?v=99`、`pbr-online.js?v=23`、`pbr-3d.js?v=34`、`horse.js?v=31`、`frame.js?v=29`、`track.js?v=30`、`drive.js?v=30`。`course.js?v=28`、`theme.js?v=25`、`pbr-logic.js?v=7` 未改。
 
 ## 3.18 v7.16.0 Ball Run UI 對齊（純客戶端）
@@ -211,7 +211,28 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - **流程／一致性**：`requireClient(noteId)` 讓開房失敗寫到可見的 `pbr-sci-note`；單人課題頁返回回 hub；簡報可鉤「下次不再顯示」；lobby START 金色、READY 改 alt，房號可複製；online results 加 `rr-stamp` + 個人成績 hero；課題卡改 lazy `<img loading="lazy">`（原本 30 張背景圖即載）；`.sci-card:focus-visible`；320px 標題 logo／CTA 不再溢出。
 - 無 SQL／玩法改動。`style.css?v=98`、`app.js?v=100`、`pbr-online.js?v=28`、`pbr-3d.js?v=36`。`shuffleHorses()` 在已選造型時只洗對手（slot 0 保留），未選時維持舊行為。
 
-## 4. 玩法常數（`js/app.js`）
+## 3.19 v7.17.0–v7.19.0 現行聯機對齊（摘要）
+
+- **v7.17.0**：聯機真人上限 20；電腦仍只補到 6；單人你 + 18 電腦；右側 live 名次軌道。`sql/pbr_cap20.sql` 已於 2026-11-26 套用，不要重跑。
+- **v7.18.0**：完賽場次存檔 + 教師「鋼鐵球競速 · 場次」。`sql/pbr_race_archive.sql` 已於 2026-11-26 套用，不要重跑。
+- **v7.19.0**：聯機技能對齊單人。按鈕左／先＝黃金迴旋、右／後＝替身攻擊。即時分改為 1＋連打＋快答＋（黃金 +4），去掉烘焙 2.5／6.5。官方距離分段累積：黃金 ×3.0／3.6s、普通 ×2.2／2.2s、替身 ×0.55／2.5s（真人＋補位電腦，官方 KM ≤25）、馬蹄 pickup 經 `pba_pbr_claim_pickup` ×1.6／3s。`sql/pbr_skill_align.sql` 已於 2026-11-26 套用，不要重跑。現行 cache：`style.css?v=101`、`theme.js?v=26`、`supabase.js?v=18`、`app.js?v=103`、`pbr-logic.js?v=8`、`pbr-online.js?v=32`、`pbr-3d.js?v=39`。
+
+## 3.20 v7.20.0  HUD 準確性與回饋（Phase 1）
+
+- `paintRankRail()` 同步更新 legacy POS badge（`#race-rank`／`#pbr-rank`＋`.r1`）；之前 badge 只喺 `renderRaceTrack()` 開場更新一次，3D／聯機成場顯示開場名次，同右側 rank rail 矛盾。
+- `.race-rank-rail` bottom 156→196px（≤700px 118→188px），避免「你」marker 壓喺 `.race-skill-stack` 兩個技能鈕上面。
+- `runAnswer()` 唔再即刻 remove `#race-console.open`；收卡搬到同 `raceAdvance()` 同一個 timer，verdict 成個回饋視窗可見。`finishRun()` 結算仍收卡。
+- `style.css?v=103`、`app.js?v=104`。無 SQL／計分／常數改動。
+
+## 3.21 v7.21.0  手感＋場景（Phase 2+3，純客戶端）
+
+- **轉向回報**：`course.js boosts` 13 個隨機 → 6 組弧線共 18 個（組距 430–470m，lat 交替左右），gold pad 仍 ×1.6／3s。
+- **Near-miss**：`checkObstacleHits()` lat 命中 1.15→0.95m；0.95–2.2m 掠過設 `nearMissPending`，`PBR3D.consumeNearMiss()` → `raceTick()` 給 +0.2 KM、`playWhoosh()`、`runFloat3D('CLOSE +0.2 KM')`；500ms 節流，減速中唔給。
+- **爆發感官**：golden dash 期 FOV +3、fog near −24m、蹄塵 3→5 粒；蹄聲改 WebAudio `playHoof()` 跟 `rider.hoof`（零 mp3）；答錯鏡頭下沉 0.08m。
+- **場景**：`SKY[]` 三段大氣色盤分立（冷晨光／熱正午／橙午後）；地標 lat 48–58m、scale 2.0–2.5；新增車轍／中線／終點金旗；馬匹 barrel 0.30×0.52→0.34×0.72、頸 0.56→0.64。
+- 實測桌面 98–178 calls／189–269k tris／121fps；無 SQL／計分改動。Cache：`app.js?v=105`、`pbr-3d.js?v=40`、`course.js?v=29`、`track.js?v=31`、`horse.js?v=32`；`style.css?v=103`、`theme.js?v=26` 未改。
+
+## 4. 玩法常數（`js/app.js`；現行至 v7.21.0）
 
 
 | 常數 | 值 | 意義 |
@@ -220,21 +241,25 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 | `RUN_RACE_TIME` / `RUN_DIST_GOAL` | 180 / 130 | 3 分鐘、130 KM |
 | `TOTAL_LENGTH` | 2860 | 824+954+1082；1 KM = 22 m，base 0.56 km/s = 12.32 m/s 畫面速度 |
 | `RUN_DIST_CORRECT` | 1 | 每題即時 KM |
-| `RUN_COMBO_KM` / `CAP` | 0.3 / 1.5 | 連打加成 |
-| `RUN_BURST_MULT` / `DURATION` | 2.2 / 2.2s | 普通答對爆發 |
-| `RUN_GOLDEN_BURST_MULT` / `DURATION` | 3.0 / 3.6s | 黃金回旋爆發 |
-| `RUN_GOLDEN_START` / `MAX` | 1 / 3 | 開場次數／上限 |
-| `RUN_GOLDEN_COOLDOWN` / `WRONG` | 3s / 5s | 答對／答錯後冷卻 |
+| `RUN_COMBO_KM` / `RUN_COMBO_KM_CAP` | 0.3 / 1.5 | 連打加成 |
+| 快答 | ≤4 秒 +0.5 KM | 與連打、黃金即時分疊加 |
+| `RUN_BURST_MULT` / `RUN_BURST_DURATION` | 2.2 / 2.2s | 普通答對爆發 |
+| `RUN_GOLDEN_BURST_MULT` / `RUN_GOLDEN_BURST_DURATION` | 3.0 / 3.6s | 黃金迴旋爆發；答對另即時 +4 KM |
+| 技能次數 | 無 | 自 v7.12.0 起只看冷卻，已無 `RUN_GOLDEN_START`／`MAX` |
+| `RUN_GOLDEN_COOLDOWN` / `RUN_GOLDEN_WRONG_COOLDOWN` | 3s / 5s | 黃金迴旋答對／答錯後冷卻（由答題計） |
+| `RUN_STAND_COOLDOWN_MS` / `RUN_STAND_WRONG_COOLDOWN_MS` | 6s / 6s | 替身攻擊答對／答錯後冷卻 |
+| `RUN_STAND_SLOW_MULT` / `RUN_STAND_SLOW_MS` / `RUN_STAND_RANGE` | 0.55 / 2.5s / 25 KM | 命中減速；單人最近對手，聯機用官方 KM |
+| 金馬蹄 pickup | ×1.6 / 3s | 單人 `RUN_STATE.pickupUntil`；聯機經 `pba_pbr_claim_pickup` |
 | `RUN_COUNTDOWN_MS` | 3200 | 3・2・1・GO |
 | `RUN_STUMBLE_MS` / `MULT` | 900ms / 0 | 答錯原地停 |
-| `RUN_AI_*` | 見檔案 | 10 名 AI、巡航 1.14–1.21×、答題 6–9s、2.0s ×2.8、12% skip、末段 ×1.10 |
+| `RUN_AI_*` | 見檔案 | 單人 18 名電腦、巡航 1.14–1.21×、答題 6–9s、2.0s ×2.8、12% skip、末段 ×1.10 |
 
-聯機（`js/pbr-logic.js`，配合已套用的 `sql/pbr_online_180s_130km.sql`）同樣 **180 秒、130 KM、巡航 0.56 km/s**。不答題 100.8 KM。答對 `2.5 + min(0.3×(combo−1), 1.5) + (≤4 秒 ? 0.5 : 0) + (黃金 ? 6.5 : 0)`。3D 不負責結束賽事。
+聯機（`js/pbr-logic.js`，配合已套用的 `sql/pbr_online_180s_130km.sql` 與 `sql/pbr_skill_align.sql`）同樣 **180 秒、130 KM、巡航 0.56 km/s**。不答題 100.8 KM。即時答對 `1.0 + min(0.3×(combo−1), 1.5) + (≤4 秒 ? 0.5 : 0) + (黃金 ? 4.0 : 0)`，另加官方 live 視窗（黃金 ×3.0／3.6s、普通 ×2.2／2.2s、替身命中 ×0.55／2.5s、pickup ×1.6／3s）。舊聯機烘焙 2.5／6.5 已不再使用。3D 不負責結束賽事。
 
 題目流程（玩家觸發，冇自動閘）：
 `useGoldenSpin()`／`useStandAttack()` → `renderRunQuestion()` → `runAnswer()` → `raceAdvance()`。
-答對：+1 KM 即時＋連打加成＋2.2 秒 ×2.2（黃金 3.6 秒 ×3.0），兩種技能各 +1（上限 3）。
-答錯：不獲回充，但退回該次已消耗的次數，原地停 0.9 秒。
+答對：+1 KM 即時＋連打加成＋（黃金 +4）＋（快答 +0.5）＋2.2 秒 ×2.2（黃金 3.6 秒 ×3.0）；技能只進入冷卻，無次數回充。
+答錯：不獲即時分，連打歸零，原地停 0.9 秒；該技能進入冷卻。
 
 **不要**加回固定秒數或 10 KM 自動出題；節奏必須由玩家控制。
 
@@ -245,57 +270,36 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 `#golden-spin-left`、`#race-btn-burst`、`#race-stick`、`#race-stick-knob`、
 `#race-count3d`、`#race-status`（sr-only live region）、`#race-console`、`#race-track`。
 
-## 6. 渲染／效能
+## 6. 渲染／效能（現行至 v7.21.0）
 
-- `MeshStandardMaterial` + `scene.environmentIntensity = 0.85`（PMREM 由程序化天空生成）
-- 陰影：`PCFSoftShadowMap`，桌面 2048／觸控 1024
-- 自適應 DPR：`qualityCap` 1.25 → 0.72，frame-time EMA
-- 路面：`ROAD_HALF 48`、肩 62、可玩 46；外側軟沙 `PBR3D.surfaceFactor()`（1 → 0.93 → 0.85）
-- 清晰度（v7.0.7）：DPR 下限 1.0、升返 `dt<0.0185`、150 幀後先降質、`basePixelCap 1.25`；fog 270–290/900–980；hemi 0.55；路面 1024px、aniso 16／布料 8
+- `MeshStandardMaterial` + `scene.environmentIntensity = 0.85`（PMREM 由程序化天空生成）；ACES Filmic、sRGB 輸出
+- 陰影：`PCFSoftShadowMap`，桌面 2048／觸控 1024；只馬身／腿／騎手／帽／披風剪影 castShadow
+- 自適應 DPR：`qualityCap` 1.25 → **下限 1.0**，升返 `dt<0.0185`、150 幀後先降質、`basePixelCap 1.25`（舊 0.72 bug 已修）
+- 路面：`ROAD_HALF 34`、肩 56、可玩 32；外側軟沙 `PBR3D.surfaceFactor()`（1 → 0.93 → 0.85）；`GRIP_HALF 12`／`SAND_HALF 19`
+- 清晰度：fog near/far 270–290/900–980（v7.21 三段各異：240/900、270/1000、250/820；爆發再 −24m）；hemi 0.55；路面 1024px、aniso 16／布料 8
+- 三段大氣：`SKY[]` 的 top/horizon/bottom/fog/sun/hemi/ground/elev/lightElev 按 stage lerp（v7.21 冷晨光／熱正午／橙午後）
 - 材質：全沙地（路面 216,182,130、中心帶 203,168,118、沙丘 0xd8bb86/0xcfae78/0xc4a06c），`normalScale 0.34`
-- 風向：每 18 秒轉向；`PBR3D.windInfo(angle)` → `{factor ±10%, bearing}`；同時影響玩家與 AI；`#race-wind` 顯示順／逆／側風
-- 場景：沙地、遠景沙丘、路邊 56m 外仙人掌／乾草；三段皆日間
-- 角色（v7.4.0）：頭 r0.155＋頸、胸 r0.19、肩球＋手臂、帽 ×1.12 上移；斗篷 0.6 梯形（肩 70%→下擺 100%）；poncho 改圓錐＋裙邊；解決頭細袍大
-- 角色（M4）：11 組 palette/look、膠囊四肢、金／銀飾；程序化布料圖案集（weave／stripe／poncho／quilt／leather）；披風／外套下擺有獨立 pivot 隨步頻擺動；肩寬、披風長度、腰帶、斜肩帶、鞍布逐個不同
-- AI boost：snapshot `racers: [{dist, boost}]`；每匹馬有小金環 `makeGoldRing()`（`animate(..., ringLevel)`），玩家與 AI 共用，普通答對唔亮
-- 路面貼圖 512px + roughness map；馬匹分部位 roughness（毛 .62／鬃 .86／布 .82／皮 .55）
-- 名次變動只做 2.5 秒節流的視覺提示，**不播 SFX**
-- 玩家造型：每次 `PBR3D.start()` 都 `shuffleHorses()`，11 組造型輪流當主角
-- 3D HUD：topbar 右側預留 10.2rem（≤700px 為 8.6rem）避開 DROP OUT
-- 鏡頭（v7.0.6）：答題 22–88m 跳躍**唔 snap／唔震**；只有 ≥150m 重置先 snap；爆發 FOV 只 +6；普通答對／名次閃光喺 3D 受到抑制
-- 障礙物：`course.js roadProps` 40 個；命中 `latVel += 5.5`、0.5s ×0.6（saguaro / crate / tumble / driftwood），放在 AI 車道空隙；`addRoadProps()` InstancedMesh + castShadow；`PBR3D.consumePropHit()` → `RUN_STATE.propStumbleUntil = now+550`、速度 ×0.5，風滾草碌走
-- 騎手碰撞（v7.0.8）：前後 <2.6m 且橫向 <1.5m → `latVel += 5.5 / −4.5` 平滑彈開、玩家 0.3s ×0.9、800ms 冷卻；`PBR3D.bumpActive()`
-- 撞擊聲：`playThud()` WebAudio 165→62Hz sine，140ms 節流，無 mp3
-- 黃金光暈：玩家專用 additive Sprite（馬旁，脈動）；AI 只用金環
-- NPC 順滑：`opp.flourish/gait` exp 平滑、gait ≤16；步頻唔再每 250ms 跳
-- 答錯：`|cos(π·k)|` 平滑煞停（0.45s→0.45s），馬身搖動減半
-- 題目卡：半透明 rgba .62/.66、max-height 46dvh、760px；`#race-console` 同 `.race-qwrap` 嘅 backdrop-filter 都要 none（`.panel` 預設 blur 12px 會矇住成個畫面）
-- 開場：`introStart` + `INTRO_MS 1400`，對手每 90ms 由後方滑入；`debug().intro`
-- 距離讀數：`#race-dist` / `#race-dist-text` / `#race-dist-fill`（剩餘 KM + 進度）
-- 距離平滑（v7.0.8）：`sampleProgress()` view-based easing `exp(-8×dt)` + `CATCHUP_SPEED 22` m/s 上限；每格連續、答題 +KM 平滑滑入
-- 黃金特效：snapshot `goldenBoost/goldenBursting` → `dash`；金環 opacity 0.85、金光暈、螺旋金塵 0.14s；v7.1.2 加 3 個擴散光圈（0.62s，發動即出＋每 0.5s 補）
-- 黃金冷卻（v7.1.2）：答對由答題計 3s、答錯 5s（原本 6.2s／500ms）
-- 玩家速度（v7.1.2）：base 0.44 km/s、步頻除數 8
-- Context restore：`webglcontextrestored` → 重造 PMREM + `hideFail()` + `wake()`
-- **所有 race3d 內部 import 必須帶同一個 `?v=N`**（`drive.js`/`horse.js`/`track.js` → `course.js`/`frame.js`/`shade.js`）。無版本號會令瀏覽器同時快取新舊 `course.js`，`TOTAL_LENGTH` 出現 1320 與 2860 兩份，畫面速度腰斬（v7.1.1 bug）
-- 金馬蹄（v7.5.0）：`course.js boosts` ~13 個、`track.js addBoostPads()`、pbr-3d `consumeBoost()` → app.js 3 秒 ×1.6＋chime；solo only
-- 風旗：`course.js flags`（每 90m 兩側）+ `track.js addWindFlags()`，pbr-3d 每格更新最近 220m 嘅 cloth matrix
-- 尾流：`PBR3D.draftFactor()` 1.08（後方 2.5–8m、橫向 <1.6m）；`#race-draft` HUD
-- 浮字：`PBR3D.horseScreenPos()` → DOM `.run-float3d`（答題 +KM／OVERTAKE）
-- 場內溫習：`RUN_STATE.retryQueue`，答錯隔 2 題再問
-- 聯機名牌（v7.3.1）：`host.onFrame` 每格推屏幕座標 → `pbr-online updatePlates()` 更新 DOM `.pbr-nameplate`（Google 頭像＋名、自己灰框、>180m 淡出）；`rows3D()` 保證名牌次序同 snapshot.racers 一致
-- 聯機（v7.3.0）：`PBR3D.start(snap, ONLINE_HOST)`，canvas reparent 到 `#pbr-stage3d`；`pbr-online.js paintMotion()` 每次 sync；`snapshot3D()` 由 `runnerKm()`／`scored_km` 跳變計 boost；2D fallback 保留
-- 測試 hook：`PBR3D.debug()` 回傳 `renderer/fov/shake/props/opponents`（可改 `props.list[i].lat` 模擬碰撞）；`renderer.forceContextLoss()/forceContextRestore()` 驗證復原
-- 預算現況（v7.0.7 實測，含陰影 pass）：`debug().drawCalls ≈ 500`、`triangles ≈ 547k`（11 匹馬每匹數十個 mesh）。原本「<90 / <150k」係舊目標，已不準確；iPad 9 實測流暢度由用家確認。下一步可合併馬匹靜態 mesh／加 LOD
-- **所有 race3d 內部 import 必須帶同一個 `?v=N`**（`drive.js`/`horse.js`/`track.js` → `course.js`/`frame.js`/`shade.js`）。無版本號會令瀏覽器同時快取新舊 `course.js`，`TOTAL_LENGTH` 出現 1320 與 2860 兩份，畫面速度腰斬（v7.1.1 bug）
-- 金馬蹄（v7.5.0）：`course.js boosts` ~13 個、`track.js addBoostPads()`、pbr-3d `consumeBoost()` → app.js 3 秒 ×1.6＋chime；solo only
-- 風旗：`course.js flags`（每 90m 兩側）+ `track.js addWindFlags()`，pbr-3d 每格更新最近 220m 嘅 cloth matrix
-- 尾流：`PBR3D.draftFactor()` 1.08（後方 2.5–8m、橫向 <1.6m）；`#race-draft` HUD
-- 浮字：`PBR3D.horseScreenPos()` → DOM `.run-float3d`（答題 +KM／OVERTAKE）
-- 場內溫習：`RUN_STATE.retryQueue`，答錯隔 2 題再問
-- 聯機名牌（v7.3.1）：`host.onFrame` 每格推屏幕座標 → `pbr-online updatePlates()` 更新 DOM `.pbr-nameplate`（Google 頭像＋名、自己灰框、>180m 淡出）；`rows3D()` 保證名牌次序同 snapshot.racers 一致
-- 聯機（v7.3.0）：`PBR3D.start(snap, ONLINE_HOST)`，canvas reparent 到 `#pbr-stage3d`；`pbr-online.js paintMotion()` 每次 sync；`snapshot3D()` 由 `runnerKm()`／`scored_km` 跳變計 boost；2D fallback 保留
-- 測試 hook：`PBR3D.renderOnce()` 同步畫一格；`PBR3D.debug()` 回傳狀態
+- 路面標記（v7.21）：兩道車轍 ±3.2m、中線虛線每 12m；終點前 180m 兩側金旗（`addRoadMarkings()`／`addFinishFlags()`，共 3 個 draw call）
+- 沙丘：`frame.js heightAt/slopeAt`，主波長 ~150m、峰值 ~9.4°，只影響畫面不影響官方距離
+- 風向：每 18 秒；`windInfo()` ±10%，玩家與 AI 同時；路邊每 90m 風旗；`#race-wind`
+- 場景 kit：低沙唇路緣、終點龍門、風車／岩拱／廢鎮（v7.21 lat 48–58m、scale 2.0–2.5）、遠山／雲
+- 角色（`horse.js`）：11 組 palette/look、程序化布料、膠囊四肢、金銀飾；v7.21 barrel r0.34/len0.72、頸 0.64；只有玩家有墨線，對手 low-detail rig
+- 騎手（v7.12.1）：`riderPivot` 獨立，gait roll 約 3–4°、前傾巡航 7–8°／爆發 16–18°
+- 相機：back 6.6／height 2.8／lookAhead 8.0；FOV `54 + speedNorm×10 + flourish×5 + dash×3`；答錯下沉 0.08m；爆發唔升高、只向前衝；答題 22–88m 跳躍平滑 lerp
+- AI boost：金環 `makeGoldRing()`，玩家與 AI 共用；普通答對唔亮
+- 障礙物：`course.js roadProps` ~129 個（四種 InstancedMesh）；命中 lat 半徑 0.95m、`latVel += 5.5`、0.4s ×0.7；風滾草碌走；`consumePropHit()`。貼邊 0.95–2.2m 掠過 → `consumeNearMiss()` → +0.2 KM／whoosh（500ms 節流）
+- 騎手碰撞：`bumpActive()`／`consumeBumpHit()`，平滑互相彈開
+- 音效：撞擊 `playThud()` WebAudio 165→62Hz、蹄聲 `playHoof()` triangle 180→90Hz、near-miss `playWhoosh()` sawtooth 240→720Hz；全部即時合成，零新 mp3
+- 黃金特效：腰際水平金環＋螺旋金塵＋金光暈；爆發期蹄塵 ×2、FOV +3、fog 拉近；技能無次數只有冷卻（黃金 3s/5s、替身 6s/6s）
+- 題目卡：3D 半透明、桌面 max-height 46dvh／手機 min(80dvh,700px)、無 backdrop-filter；v7.20 起答完延遲收卡，verdict 可見
+- 開場：`introStart` + `INTRO_MS 1400`，對手每 90ms 滑入；距離讀數「已跑 X / 130 KM」；`sampleProgress()` exp(-8×dt) + 22 m/s 上限
+- 金馬蹄（v7.21）：18 個／6 組弧線，`addBoostPads()`、`consumeBoost()` → 3 秒 ×1.6；聯機 pickup 經 `pba_pbr_claim_pickup`
+- 尾流：`draftFactor()` 1.08（後方 2.5–8m、橫向 <1.6m）；`#race-draft`
+- 聯機 3D（v7.3）：`PBR3D.start(snap, ONLINE_HOST)`、canvas reparent `#pbr-stage3d`；名牌 `host.onFrame` → DOM `.pbr-nameplate`；2D fallback 保留
+- 距離平滑／測試 hook：`sampleProgress()` view-based easing；`PBR3D.debug()`／`renderOnce()`；`renderer.forceContextLoss()/forceContextRestore()` 驗證復原
+- **關鍵規則：所有 race3d 內部 import 必須帶對應 `?v=N`**（`course.js?v=29`／`track.js?v=31`／`horse.js?v=32`／`frame.js?v=29`／`shade.js?v=27`）。無版本號或新舊混用會令 `TOTAL_LENGTH` 出現兩份，畫面速度腰斬（v7.1.1 bug）
+
+**效能實測：** 2026-11-26 桌面（含陰影 pass）drawCalls 98–178、triangles 189–269k、121fps；v7.7 曾測 125/153 calls、225k。iPad 實測流暢度仍由用家確認；budget 目標 ≤200 calls／≤350k tris。舊「<90／<150k」係早期目標，唔再作準。
 
 ## 7. 本機驗證
 
@@ -336,10 +340,10 @@ initRace(0);
 
 - 超車慢鏡、名字 callout（音效要有 1 秒持續 + 3 秒冷卻）
 - 尾流 Draft 計量
-- 路邊鋼球拾取（+1 黃金回旋）
+- 路邊鋼球拾取（+1 黃金迴旋）— 已改為金馬蹄鐵 pickup（單人／聯機官方 ×1.6／3s），不是回充次數
 - 最佳成績鬼影
 - 新成就：`run_overtake5`、`run_draft`、`run_nowrong`、`run_sub90`
-- 聯機 3D（要另外評估，現時聯機 2D 正常）
+- 聯機 3D — 自 v7.3.0 起聯機已共用 3D，2D 只作 fallback
 - 更豐富的 PBR 貼圖與馬匹動畫
 
 ## 10. 禁區

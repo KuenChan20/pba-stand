@@ -168,10 +168,22 @@ export function scenerySpecs() {
 
   /* v7.0.6: road obstacles. They sit in the gaps between AI lanes (and a
      centre slalom corridor), so the pack never runs straight through them. */
-  /* v7.5.0: collectible gold horseshoes -> short speed boost. */
+  /* v7.21.0: gold horseshoes run in short arcs so steering has a visible
+     reward. Six arcs of three, alternating sweep, ~460 m between groups. */
   const boosts = [];
-  for (let s = 90; s < TOTAL_LENGTH - 40; s += 200 + hash01(s * 0.61) * 40) {
-    boosts.push({ s, lat: (hash01(s * 1.7) - 0.5) * 24, hit: false, index: 0 });
+  let boostS = 90;
+  for (let group = 0; group < 6 && boostS < TOTAL_LENGTH - 120; group++) {
+    const amp = 8 + hash01(group * 2.7) * 5;
+    const sign = group % 2 === 0 ? 1 : -1;
+    for (let k = 0; k < 3; k++) {
+      boosts.push({
+        s: boostS + k * 32,
+        lat: sign * amp * Math.sin((Math.PI * (k + 0.5)) / 3),
+        hit: false,
+        index: 0,
+      });
+    }
+    boostS += 430 + hash01(group * 3.9) * 40;
   }
 
   /* v7.2.0: wind flags along both shoulders, so the wind is visible in-world. */

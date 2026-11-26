@@ -969,7 +969,9 @@ body.race3d-on #screen-race .race-topbar{position:absolute;top:0;left:0;right:0;
 .race-rank-rail{
   position:absolute;
   top:max(5.6rem, calc(env(safe-area-inset-top, 0px) + 4.8rem));
-  bottom:calc(156px + env(safe-area-inset-bottom, 0px));
+  /* v7.20.0: clear the bottom-right skill stack so the 「你」 marker never
+     sits on top of 黃金迴旋 / 替身攻擊 (it did on phones and small desktops). */
+  bottom:calc(196px + env(safe-area-inset-bottom, 0px));
   right:max(.28rem, env(safe-area-inset-right, 0px));
   width:2.55rem;
   z-index:6;
@@ -1020,7 +1022,7 @@ body.race3d-on #screen-race .race-topbar{position:absolute;top:0;left:0;right:0;
 @media(max-width:700px){
   .race-rank-rail{
     top:max(5.1rem, calc(env(safe-area-inset-top, 0px) + 4.3rem));
-    bottom:calc(118px + env(safe-area-inset-bottom, 0px));
+    bottom:calc(188px + env(safe-area-inset-bottom, 0px));
     width:2.2rem;right:max(.18rem, env(safe-area-inset-right, 0px));
   }
   .rank-rail-you{min-width:1.95rem;padding:.14rem .14rem .16rem;border-radius:8px}

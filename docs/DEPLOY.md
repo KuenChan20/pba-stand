@@ -101,7 +101,7 @@ sheets: {
 - **檔案：** `js/pbr-3d.js`、`js/race3d/*`（7 個模組）、`js/vendor/three.module.js`（r170，約 1.28 MB）。三者都要部署；`tools/deploy_pages.sh` 的 `required` 已包含，缺檔會直接 fail。
 - **載入：** `index.html` 尾部的 inline import map + `<script type="module">`。現有 CSP `script-src 'self' 'unsafe-inline'` 已足夠。**不要把 Three.js 改成 CDN**。
 - **開關：** `theme.race3d`（預設 `true`）。`?race3d=0` 或 `localStorage.pba_race3d = '0'` 可強制 2D；舊 Safari（< 16.4，不支援 import map）、冇 WebGL、或 3D 啟動失敗會自動切回 2D，數值相同。
-- **只影響單人：** 聯機仍用 2D 車道，SQL／排行榜欄位不變。
+- **只影響單人畫面：** 聯機自 v7.3.0 起共用 3D 視覺層（`#pbr-track` 只作 2D fallback），SQL／排行榜欄位不變；轉向／障礙／風喺聯機只係畫面。
 - **驗收：** 3D 一場（5 道題目閘）、黃金回旋 3 次、答錯減速、`?race3d=0` 回 2D、iPad 直向 ≥30fps、完賽結算、BGM／SFX 正常。
 
 ## 步驟 6：驗收（2 分鐘）
@@ -199,7 +199,7 @@ sheets: {
 
 ## Ball Run 聯機（SQL 已套用，入口打開）
 
-`theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=22`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已在 SQL Editor 執行。電腦補位要另外貼上 `sql/pbr_bot_fill_upgrade.sql`，不要再跑完整 setup，不要改 Realtime 的 “Allow public access”，不要把 `pba_pbr` 加進 Exposed schemas。
+`theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=26`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已在 SQL Editor 執行。電腦補位要另外貼上 `sql/pbr_bot_fill_upgrade.sql`，不要再跑完整 setup，不要改 Realtime 的 “Allow public access”，不要把 `pba_pbr` 加進 Exposed schemas。
 
 1. 用 Supabase SQL Editor，以 postgres 身份先跑 `sql/pbr_preflight.sql` 的 BEFORE 段。它只讀 catalog，不讀學生列。通過後才貼上並執行 `sql/pbr_setup.sql`。腳本要求現有的 `public.pba_is_school()`，不會改寫該函數，亦不會改 `results` / `question_attempts` / `user_profiles` 的 policy，也不會動 `public.rooms` / `players` / `matches` / `answers` / `bot_matches`。
 2. **不要**把 schema `pba_pbr` 加進 Exposed schemas。

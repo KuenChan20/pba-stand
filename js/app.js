@@ -500,6 +500,26 @@ function playSfx(key, vol, rate){
 }
 /* v7.5.0: short rising chime when a gold horseshoe is collected. */
 let chimeCtx = null;
+/* v7.21.0: short rising whoosh for a near miss; WebAudio, no mp3. */
+function playWhoosh(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!chimeCtx) chimeCtx = new AC();
+    if (chimeCtx.state === 'suspended') chimeCtx.resume();
+    const t = chimeCtx.currentTime;
+    const osc = chimeCtx.createOscillator(), gain = chimeCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(240, t);
+    osc.frequency.exponentialRampToValueAtTime(720, t + 0.14);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.06, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+    osc.connect(gain).connect(chimeCtx.destination);
+    osc.start(t); osc.stop(t + 0.2);
+  }catch(e){}
+}
+
 function playChime(){
   try{
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -2886,15 +2906,20 @@ function runAnswer(i){
     playSfx(lastSfxKey, .4);
   }
   RUN_STATE.answeredCount++;
-  const consoleEl = $('#race-console');
-  if (consoleEl) consoleEl.classList.remove('open');
+  /* v7.20.0: keep the verdict visible for the whole feedback window.
+     The console used to close here, hiding 「黃金迴旋 — 發動！」 instantly.
+     finishRun() still closes it if the race ends on this answer. */
   renderRunCombo();
   renderGoldenBtn();
   renderStandBtn();
   updateRaceCorner();
   recomputeRank();
   renderRaceGap();
-  setTimeout(() => raceAdvance(), Math.max(correct ? 1100 : 1200, Math.min(sfxMs(lastSfxKey), 2000)));
+  setTimeout(() => {
+    const shell = $('#race-console');
+    if (shell) shell.classList.remove('open');
+    raceAdvance();
+  }, Math.max(correct ? 1100 : 1200, Math.min(sfxMs(lastSfxKey), 2000)));
 }
 
 function renderStandBtn(){
@@ -2973,6 +2998,12 @@ function paintRankRail(prefix, rank, field){
   you.style.top = pct.toFixed(2) + '%';
   if (pos) pos.textContent = String(place);
   you.classList.toggle('r1', place === 1);
+  /* v7.20.0: legacy POS badge used to be updated only at race init, so it
+     froze at rank 1 while the rail showed the live place. Keep both in sync. */
+  const legacyNum = document.getElementById(prefix + '-rank');
+  if (legacyNum && legacyNum.textContent !== String(place)) legacyNum.textContent = String(place);
+  const legacyBadge = document.getElementById(prefix + '-rank-badge');
+  if (legacyBadge) legacyBadge.classList.toggle('r1', place === 1);
   rail.hidden = false;
   rail.setAttribute('data-field', String(n));
 }
@@ -3050,6 +3081,14 @@ function raceTick(){
     if (PBR3D.consumePropHit && PBR3D.consumePropHit()){
       RUN_STATE.propStumbleUntil = now + 400;
       playThud(.14);
+    }
+    /* v7.21.0: a close shave is a small, throttled reward for steering. */
+    if (PBR3D.consumeNearMiss && PBR3D.consumeNearMiss()
+        && now > RUN_STATE.stumbleUntil && now - (RUN_STATE.lastNearMs || 0) > 500){
+      RUN_STATE.lastNearMs = now;
+      RUN_STATE.dist = Math.min(RUN_STATE.goal, RUN_STATE.dist + 0.2);
+      playWhoosh();
+      runFloat3D('CLOSE +0.2 KM', true);
     }
     if (PBR3D.consumeBumpHit && PBR3D.consumeBumpHit()) playThud(.08);
     if (PBR3D.bumpActive && PBR3D.bumpActive()) contactMult *= 0.9;

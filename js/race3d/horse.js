@@ -152,10 +152,12 @@ function centerOf(THREE, geometry) {
 function animalGeos(THREE) {
   if (animal) return animal;
   const bodyGeo = mergeGeos(THREE, [
-    cap(THREE, 0.30, 0.52, 0, 1.22, 0.02, Math.PI / 2, 0, 0),
+    /* v7.21.0: a longer, slightly broader barrel reads as a horse from the
+       chase camera instead of disappearing under the rider. */
+    cap(THREE, 0.34, 0.72, 0, 1.22, 0.02, Math.PI / 2, 0, 0),
     cap(THREE, 0.25, 0.22, 0, 1.16, -0.5, Math.PI / 2, 0, 0),
     cap(THREE, 0.27, 0.22, 0, 1.28, 0.52, Math.PI / 2, 0, 0),
-    cap(THREE, 0.17, 0.56, 0, 1.68, -0.86, Math.PI / 2 - 0.55, 0, 0),
+    cap(THREE, 0.17, 0.64, 0, 1.68, -0.86, Math.PI / 2 - 0.55, 0, 0),
     sph(THREE, 0.19, 1.0, 0.85, 1.7, 0, 1.96, -1.24, -0.22),
     box(THREE, 0.07, 0.2, 0.07, -0.1, 2.16, -1.12, 0, 0, 0.3),
     box(THREE, 0.07, 0.2, 0.07, 0.1, 2.16, -1.12, 0, 0, -0.3),

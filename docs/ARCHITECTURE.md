@@ -177,9 +177,9 @@
 | Backend (legacy) | **Google Apps Script** | Fallback SSO + score storage (deprecated) |
 | Question bank | **Google Sheets** (gviz API) | Teacher‑editable question source |
 | Frontend | **Vanilla JS** (no framework) | Zero build step, single `index.html` + `.js` files |
-| Config | **theme.js** (single file) | All subject content in one 401 KB file — swap for new subjects |
+| Config | **theme.js** (single file) | All subject content in one ~880 KB file — swap for new subjects |
 | Math rendering | **KaTeX** (CDN) | Physics formula display |
-| Styling | **Vanilla CSS** (62 KB single file) | Responsive, dark JoJo theme |
+| Styling | **Vanilla CSS** (~120 KB single file) | Responsive, dark JoJo theme |
 | Fonts | **Noto Serif TC** (local woff2) | Chinese/English typography |
 | Images | **WebP** (42 files, ~11 MB) | Scientist portraits (30), backgrounds (5), skill icons (7). Subdirs: scientists/ backgrounds/ skills/; `scientists/thumb/` = 960px thumbnails (v6.10, `tools/make_thumbs.sh`); `skills/thumb/` = 480px (v6.11, same script); `backgrounds/element/` = skill-select bg (v6.11); `backgrounds/small/` (640px) + `backgrounds/large/` (1280px) (v6.10, `tools/make_bg_small.sh`) |
 | Audio | **MP3** (25 files, ~35 MB) | SFX stay in both deploys (~1.2 MB). BGM (6 tracks, ~33 MB) lives only on Cloudflare Pages; both sites play `https://pba-stand.pages.dev/audio/bgm/…`. |
@@ -187,7 +187,7 @@
 ### Theme‑Driven Architecture 主題驅動架構 (v3)
 
 ```
-         js/theme.js (401 KB)  ← 唯一需編輯的檔案
+         js/theme.js (~880 KB)  ← 唯一需編輯的檔案
          ┌──────────────────────────────────┐
          │  window.PBA_THEME = {            │
          │    platform, supabase, sheets,   │
@@ -296,10 +296,10 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 ├── .vercelignore            # Excludes gas/, supabase/, docs/, sql/, tests/, .env*, AGENTS.md, audio/bgm/
 ├── .gitignore              # Excludes data/gas/supabase/tools/* (except tools/deploy_pages.sh)/demo/.wrangler/audio/bgm. docs/* ignored except ARCHITECTURE/DEPLOY/GAME_DESIGN/README/questions_v2.csv (wrangler 不吃此檔)
 ├── ARCHITECTURE.md          # This document 本文件
-├── css/style.css            # All styles (62 KB)
+├── css/style.css            # All styles (~120 KB)
 ├── js/
-│   ├── theme.js             # ★ SINGLE CONFIG: all content + settings (401 KB)
-│   ├── app.js               # Game engine: auth, battle, leaderboard, save, screens (~75 KB)
+│   ├── theme.js             # ★ SINGLE CONFIG: all content + settings (~880 KB)
+│   ├── app.js               # Game engine: auth, battle, leaderboard, save, screens (~190 KB)
 │   ├── supabase.js          # SupabaseAuth + SupabaseAPI (reads config from theme)
 │   ├── gas-sync.js          # Question bank loader (gviz only, retired: GAS SSO/scores/leaderboard — now Supabase)
 │   └── vendor/supabase.min.js # Supabase JS SDK (local vendored, no CDN fallback to GAS)
@@ -532,7 +532,7 @@ Internal:  {scientist_id: [{q: {en,zh}, options: [{en,zh}], answer: 0-3}]}
 
 ### 11. Game Content Data (Theme Configuration) 遊戲內容（主題設定檔）
 
-All game content except live questions and scores lives in a single file: **`js/theme.js`** (401 KB).
+All game content except live questions and scores lives in a single file: **`js/theme.js`** (~880 KB).
 除了即時題目和成績，所有遊戲內容集中在一個檔案：**`js/theme.js`**。
 
 The theme file exports `window.PBA_THEME` with all content. Engine files (`app.js`, `supabase.js`, `gas-sync.js`) read from this single source.
@@ -660,6 +660,8 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 ### 17. Architecture Evolution 架構演進
 
+> 本表係歷史記錄；SQL 現行是否已套用，一律以 §19 同 `DEPLOY.md` 為準，唔好靠呢啲舊字眼判斷。
+
 | Version | Date | Changes |
 |---------|------|---------|
 | v1 | Jul–Aug 2026 | Initial build: GAS auth + Google Sheet scores + gviz questions |
@@ -720,6 +722,8 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v7.3.1 | Nov 20 2026 | **聯機頭頂名牌**：`pbr-3d.js stepFrame()` 加 `host.onFrame` 每格回調，推 `{riders:[{x,y,dist,visible}], player}` 屏幕座標（重用 `projVec`／`frameRiders` pool，零額外配置）；`pbr-online.js` 加 `rows3D()`（同 snapshot 共用對手次序）、`ensurePlates()`／`updatePlates()`：用 **DOM 名牌**（`faceHTML()` 重用 Google `avatar_url`／科學家縮圖＋`display_name`）喺每位對手頭頂顯示，自己灰框＋`· 你`，`dist>180m` 淡出；`stop3D()` 清理名牌。用 DOM 而唔用 3D Sprite：字清晰、Google 頭像 `<img>` 無 CORS 問題。2D fallback 名牌唔顯示（車道已有頭像）。零後端／SQL 改動。`style.css?v=83`、`pbr-3d.js?v=16`、`pbr-online.js?v=10`。 |
 | v7.4.0 | Nov 20 2026 | **騎手比例修正＋Kenney 素材評估**：`horse.js` 頭 0.105→**0.155（+47%）**、加頸（r0.075×h0.18）、胸 0.17→0.19、加肩球＋兩條手臂、帽放大 12% 並上移至 y2.52／冠 2.54；斗篷由 0.82×0.95–1.35 改 **0.6×0.85–1.15 梯形裁剪**（肩窄腳闊），poncho 由 0.98×0.78 大板改**圓錐形**＋裙邊、前面板 0.6×0.34。目的：解決「頭細袍大」。`kenney.nl` 全套 CC0（免署名）：Impact Sounds 啱撞擊／whoosh，但官網 download 被 403 擋住（curl 拎唔到 zip）→ 今輪**保留 WebAudio 合成聲**，如日後手動放入 CC0 mp3 再接入；Kenney 3D 冇西部馬／騎手，Mini Characters 風格唔夾，GLB 要另外 vendored GLTFLoader → **唔整合 3D 模型**。不影響玩法／server。`pbr-3d.js?v=17`、race3d `?v=16`。 |
 | v7.5.0 | Nov 20 2026 | **速度感＋密度＋拾取＋簡化回饋**：base 0.44→**0.56 km/s**（+27%，180s 100.8KM）；普通爆發 2.0×2s→**2.2×2.2s**、黃金 2.6×3.2s→**3.0×3.6s**；AI 巡航 1.20→**1.14**；步頻除數 8→7。500 場模擬：玩家 ~1:57、勝率 89%、AI ~2:15。障礙物 40→**~69**（間距 36–45m）、懲罰 0.5s×0.6→**0.4s×0.7**。新增**金馬蹄拾取** ~13 個（`course.js boosts`、`track.js addBoostPads()`、`pbr-3d checkBoostPickups()/consumeBoost()`），搶到 **3 秒 ×1.6**＋合成 rising chime＋`加速 +60%` 浮字；刷新後重置。**移除 OVERTAKE** 浮字／whoosh（10 AI 名次跳動會誤報）。答錯只顯示「答錯 — 減速」，唔再顯示 COMBO ×0／連打歸零。`app.js?v=83`、`pbr-3d.js?v=18`、race3d `?v=17`。 |
+| v7.21.0 | Nov 26 2026 | **Ball Run 手感＋場景合併（Phase 2+3，純客戶端）**：金馬蹄由 13 個隨機改 **6 組弧線共 18 個**（`course.js boosts`，組距 430–470m），轉向有可見回報；障礙命中 lat 半徑 1.15→0.95m，貼邊 0.95–2.2m 掠過給 **+0.2 KM＋合成 whoosh＋`CLOSE +0.2 KM` 浮字**（`PBR3D.consumeNearMiss()` → `raceTick()`，500ms 節流，減速期間不給）；爆發期 FOV +3、fog near −24m、蹄塵 ×2，蹄聲改 WebAudio 合成跟 `rider.hoof`（與 `playWhoosh()` 一樣零 mp3）；答錯鏡頭下沉 0.08m。場景三段大氣色盤 `SKY[]` 改成冷晨光／熱正午／橙午後；地標拉近至 lat 48–58m、scale 2.0–2.5；新增車轍雙線＋中線虛線＋終點 180m 金旗（`track.js addRoadMarkings()`／`addFinishFlags()`）；馬匹 barrel r0.30/len0.52→0.34/0.72、頸 0.56→0.64。實測桌面 drawCalls 98–178、tris 189–269k、121fps；無 SQL／計分改動。`app.js?v=105`、`pbr-3d.js?v=40`、`course.js?v=29`、`track.js?v=31`、`horse.js?v=32`；style/theme 未改。 |
+| v7.20.0 | Nov 26 2026 | **Ball Run HUD 準確性與回饋（Phase 1，純客戶端）**：`paintRankRail(prefix, rank, field)` 現在同步更新 legacy POS badge（`#race-rank`／`#pbr-rank` 文字＋`.r1`），修正 3D／聯機成場凍結喺開場名次、同右側 rank rail 矛盾嘅 bug。右側 rank rail `bottom` 由 156px／118px 加到 196px／188px，令「你」marker 唔再同右下角的技能疊（黃金迴旋／替身攻擊）重疊。`runAnswer()` 唔再即刻收起 `#race-console.open`，改為同 `raceAdvance()` 同一個 timer 先收——verdict（「黃金迴旋 — 發動！」／「答錯 — 減速」）顯示成個回饋視窗；`finishRun()` 仍會收卡。無 SQL／玩法／計分改動。Cache：`style.css?v=103`、`app.js?v=104`。 |
 | v7.19.0 | Nov 26 2026 | **聯機技能對齊單人（增量 SQL `sql/pbr_skill_align.sql` 已於 2026-11-26 在正式庫執行；DEPLOY 步驟 21；不要重跑）**：聯機技能鈕順序改為左／上＝黃金迴旋、右／下＝替身攻擊。`score_answer`／`PBRLogic.scoreCorrect` 改為即時分 `1.0 + least(greatest(combo−1,0)×0.3, 1.5) + (≤4s ? 0.5 : 0) + (黃金 ? 4.0 : 0)`（去掉舊 2.5／6.5 烘焙爆發）。官方距離改分段累積：`motion_km`＋視窗邊緣積分；黃金 live ×3.0／3.6s、普通答對 ×2.2／2.2s、替身官方減速 ×0.55／2.5s（真人＋`bots`；距離用官方 KM≤25；真人寫入仍 `race_id+user_id`）、金馬蹄鐵 `pba_pbr_claim_pickup` ×1.6／3s（每用戶每 pad 一次、同時一個 window、速率＋接近檢查）。保留 archive hooks／cap20／fill-to-6。風／尾流／碰撞／轉向仍視覺。聯機仍不寫累計榜／成就／解鎖。Cache：`pbr-logic.js?v=8`、`pbr-online.js?v=32`、`pbr-3d.js?v=39`。 |
 | v7.18.0 | Nov 26 2026 | **聯機完賽場次存檔＋教師後台「鋼鐵球競速 · 場次」（Phase 1；增量 SQL 已於 2026-11-26 在正式庫執行；賽程仍是 180 秒／130 KM／巡航 0.56，真人上限 20）**：`sql/pbr_race_archive.sql` 新增不隨房間／比賽 CASCADE 刪除的 `pba_pbr.archive_races`／`archive_roster`／`archive_submissions`／`archive_snapshot_items`，以及 `race_nicknames`（離開／斷線刪座位前先記下暱稱）。`finalize_open_race`（以 `pbr_leave_finish_race.sql` 現行本體為底）完賽後呼叫冪等 `archive_finished_race(source_race_id)`；`leave_room`／`tick` DNF 路徑同樣記住暱稱。教師只經 `public.pba_pbr_teacher_races`／`public.pba_pbr_teacher_race_roster`（`pba_is_teacher()`、EXECUTE 只給 `authenticated`）讀暱稱名單——**無 email／user_id**。聯機仍不寫入 `public.results`／`pba_leaderboard_run`，不計成就、不解鎖課程；無短 TTL 自動刪存檔；本階段無逐題 UI、無學生「我的場次」。房內成績頁加一句提示教師可於紀錄後台重溫。`#admin-section` 新增場次表＋點擊展開真人名單（預設不含電腦）。Cache：`style.css?v=101`、`app.js?v=103`、`supabase.js?v=18`、`pbr-online.js?v=31`；`pbr-3d.js?v=38`、`theme.js?v=26`、`pbr-logic.js?v=7` 未改。 |
 | v7.17.0 | Nov 26 2026 | **真人上限 20＋單人 18 電腦＋右側名次軌道＋替身命中手感（增量 SQL 已於 2026-11-26 在正式庫執行；賽程仍是 180 秒／130 KM／巡航 0.56）**：`sql/pbr_cap20.sql` 把 `rooms.cap` 預設／約束改為 20，`seats.seat_no`／`runners.seat_no` 改為 1–20，`join_room` 空位分配改 `generate_series(1,20)`，`state_json.room.cap` 改 20；電腦補位目標仍是補到 **6** 人（2–5 真人時 `6−humans`；6–20 真人不補）。不要重跑 setup、bot fill、score tighten、180 秒檔、cleanup／leave／nearest／shuffle、read_state 修復。客戶端：大廳「真人 1 / 20」、座位改密網格；單人 `zoneRivals.slice(0, 18)`；3D 馬匹池 20、`LANES` 19 格互不重疊，**仍只畫最近 6 對手**（`maxOpponents: 6`）；2D fallback 跟場上人數；成績 stamp／XP 支援 1–20。**右側 live rank rail**（`#race-rank-rail`／`#pbr-rank-rail`）：全場小點＋「你」標記依 `recomputeRank()`／`liveRank()` 平滑上下滑動（聯機最多 20、單人 19）；舊 POS badge 隱藏以免搶位；`pointer-events: none`。**替身命中手感**：聯機 `runnerKm` 不再在 `standSlowUntil` 期間退回 `scored_km`（消除後退跳）；繼續顯示含巡航的官方距離；2.5 秒答題鎖不變；`PBR3D.hitShake` 令中招馬匹原地微震（3D＋2D fallback）；無新 SQL／不做官方巡航 ×0.55。`style.css?v=100`、`app.js?v=102`、`pbr-online.js?v=30`、`pbr-3d.js?v=38`；`theme.js?v=26`、`pbr-logic.js?v=7` 未改。 |
@@ -759,15 +763,15 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 ### 19. Ball Run online 同學聯機（已上線）
 
-**狀態：** `theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=22`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已由人手套用。電腦補位的增量 `sql/pbr_bot_fill_upgrade.sql` 同計分收緊 `sql/pbr_score_tighten.sql` 都已在正式庫執行。`sql/pbr_online_180s_130km.sql` 已於 2026-11-25 在正式庫執行（180 秒／130 KM／巡航 0.56 km/s）。不要重跑。v7.15.2 的 `sql/pbr_cleanup_stuck_races.sql`、`sql/pbr_leave_finish_race.sql`，以及 v7.15.0 的 `sql/pbr_stand_nearest.sql`、`sql/pbr_per_player_shuffle.sql`，都**尚未**在正式庫執行。老師順序：先清理卡住紀錄，再 leave／tick 修復，然後 nearest，最後 shuffle。進行中的房不要在中途執行。卡在 `racing` 而且房間已關的列會令 shuffle 拒絕，所以必須先清理。靜態站仍然不提供 `sql/` 或 `tests/`。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
+**狀態：** `theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=26`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已由人手套用。電腦補位的增量 `sql/pbr_bot_fill_upgrade.sql` 同計分收緊 `sql/pbr_score_tighten.sql` 都已在正式庫執行。`sql/pbr_online_180s_130km.sql` 已於 2026-11-25 在正式庫執行（180 秒／130 KM／巡航 0.56 km/s）。v7.15.2 的 `sql/pbr_cleanup_stuck_races.sql`、`sql/pbr_leave_finish_race.sql`，以及 v7.15.0 的 `sql/pbr_stand_nearest.sql`、`sql/pbr_per_player_shuffle.sql`，都已於 2026-11-25 在正式庫執行。其後步驟 16–21（`pbr_stand_guarded_fix.sql`、`pbr_read_state_left_fix.sql`、可選的閒置大廳清理、`pbr_cap20.sql`、`pbr_race_archive.sql`、`pbr_skill_align.sql`）亦已套用（16–17、19–21 於 2026-11-26）。**全部不要重跑**，尤其不要重跑 `pbr_stand_nearest.sql`（會蓋掉 guarded 修復）或 skill_align 之前的分數檔。進行中的房不要在中途執行舊增量。靜態站仍然不提供 `sql/` 或 `tests/`。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
 
 **開關與入口：** `js/pbr-online.js` 只有在旗標為 `true` 時才包住 `openBallRun`。模式名稱是「單人模式」同「聯機模式」。單人呼叫原本的 `openBallRun`。聯機畫面是新的 `#screen-pbr` / `#screen-pbr-race`，不改 `#screen-race` 的單機 DOM。
 
 **伺服器：** 權威邏輯在未暴露 schema `pba_pbr` 的 security definer 函數。`public.pba_pbr_*` 只是 security invoker 轉發。表有 RLS、沒有 policy（預設拒絕），而且沒有把表權限給 `anon` / `authenticated`。授權只用 `auth.uid()` 同現有 `public.pba_is_school()`，不用 `user_metadata` 做授權。顯示名先取 JWT `user_metadata` 的姓名，含 `@` 就改顯示「賽手」。頭像只接受無 `@` 的 `https` URL。廣播不放題目答案，RPC 回給會員的快照亦沒有 `answer`。
 
-**房間：** 房號是 4 位數字（0000–9999）。還在開的房不會共用房號；已關閉的房號可以再發。10000 個都在用時開房會回 `pbr:code_exhausted`，不會改寫別人的房。舊的 6 位英數房號會被拒，不會誤入另一間房。入座鎖住房列，真人座位 1–20 有 unique（v7.17.0；`sql/pbr_cap20.sql` 已於 2026-11-26 在正式庫執行）。第 21 位真人回 `pbr:room_full`。電腦補位不寫入 `seats`，所以不會擋住真人。同一 `auth.uid` 在同一房再入會回到原座。房主在大廳可以關「電腦補位」（預設開）。2–5 位真人開賽時，伺服器鎖定最多補到 6 人的科學家電腦；6–20 位真人就沒有電腦。電腦名單、速度同相位在開賽時寫入 `pba_pbr.bots`，之後距離只由 `bot_km(pace, phase, 經過秒數)` 決定，重複 tick、重新整理或房主離開都不會各算各的，也不會把斷線的真人改成電腦。電腦不寫 `pba_pbr.results`，不用 `auth.uid`，也不佔 Realtime presence。已上線的舊頁面會忽略不認識的 JSON 欄位；電腦名字在資料庫仍可帶「 · 電腦」，畫面改顯示科學家英文全名同中文名。要顯示開關、四位房號、路線圖和電腦頭像，而且開房頁路線圖卡可撳，開賽畫面要貼頂並在伺服器確認後先播答對／答錯特效，客戶端要載入 `style.css?v=65`、`app.js?v=67`、`pbr-logic.js?v=5` 同 `pbr-online.js?v=8`。倒數到起跑時刻會再要一次狀態，房間才由 `countdown` 轉成 `racing`。開賽前房主離開，由剩餘最小座位接任；開賽後比賽繼續，新房主只負責再賽或解散。未就緒的人在「至少兩名就緒」的同一個交易裡被移出；如果就緒不足 2 人，開賽失敗而且**不會**先把人移走。倒數 3 秒，比賽 **180 秒**，終點 **130 KM**，巡航／漂移 **0.56 km/s**（180 秒不答題 100.8 KM，餘下 29.2 KM 靠答題）用伺服器時鐘。**v7.19.0 意圖**（`sql/pbr_skill_align.sql`／DEPLOY 步驟 21 **尚未套用**前，正式庫分數仍是 v7.13 的烘焙式）：套用後 `score_answer`／`PBRLogic.scoreCorrect` ＝ `1.0 + least(greatest(combo−1,0)×0.3, 1.5) + (≤4 秒 ? 0.5 : 0) + (黃金 ? 4.0 : 0)`，另以 live burst（黃金 ×3.0／3.6s、普通 ×2.2／2.2s）、替身 ×0.55／2.5s、pickup ×1.6／3s 做分段巡航積分。**v7.13 舊式（套用步驟 21 前仍在正式庫）**曾把爆發折進即時分：`2.5 + least(greatest(combo−1, 0)×0.3, 1.5) + (作答≤4 秒 ? 0.5 : 0) + (黃金 ? 6.5 : 0)`。電腦 pace ×13/9，最快電腦仍大約在 180 秒碰到 130 KM。答錯不扣距離但鎖 2 秒。先被伺服器確認到達 130 KM 的人是冠軍（`frozen_km` 定為 130），時鐘繼續，直到其餘人都完結或 180 秒。DNF / 中途退出不能當冠軍。最後一個真人離開（即使仍有電腦）會先把比賽收到 `results` 並寫 `finished_at`，再關房間；`tick` 即使房間已 `closed` 也會收尾仍在 countdown／racing 的一場。斷線 30 秒後標 dnf 並刪座位（v7.15.2 SQL，尚未執行）。同距離而且伺服器時間戳與序號都相同先並列。聯機結果只寫 `pba_pbr.results`，不寫 `public.results`，不解鎖課程。
+**房間：** 房號是 4 位數字（0000–9999）。還在開的房不會共用房號；已關閉的房號可以再發。10000 個都在用時開房會回 `pbr:code_exhausted`，不會改寫別人的房。舊的 6 位英數房號會被拒，不會誤入另一間房。入座鎖住房列，真人座位 1–20 有 unique（v7.17.0；`sql/pbr_cap20.sql` 已於 2026-11-26 在正式庫執行）。第 21 位真人回 `pbr:room_full`。電腦補位不寫入 `seats`，所以不會擋住真人。同一 `auth.uid` 在同一房再入會回到原座。房主在大廳可以關「電腦補位」（預設開）。2–5 位真人開賽時，伺服器鎖定最多補到 6 人的科學家電腦；6–20 位真人就沒有電腦。電腦名單、速度同相位在開賽時寫入 `pba_pbr.bots`，之後距離只由 `bot_km(pace, phase, 經過秒數)` 決定，重複 tick、重新整理或房主離開都不會各算各的，也不會把斷線的真人改成電腦。電腦不寫 `pba_pbr.results`，不用 `auth.uid`，也不佔 Realtime presence。已上線的舊頁面會忽略不認識的 JSON 欄位；電腦名字在資料庫仍可帶「 · 電腦」，畫面改顯示科學家英文全名同中文名。要顯示開關、四位房號、路線圖和電腦頭像，而且開房頁路線圖卡可撳，開賽畫面要貼頂並在伺服器確認後先播答對／答錯特效，客戶端要載入 `style.css?v=101`、`theme.js?v=26`、`supabase.js?v=18`、`app.js?v=103`、`pbr-logic.js?v=8`、`pbr-online.js?v=32` 同 `pbr-3d.js?v=39`。倒數到起跑時刻會再要一次狀態，房間才由 `countdown` 轉成 `racing`。開賽前房主離開，由剩餘最小座位接任；開賽後比賽繼續，新房主只負責再賽或解散。未就緒的人在「至少兩名就緒」的同一個交易裡被移出；如果就緒不足 2 人，開賽失敗而且**不會**先把人移走。倒數 3 秒，比賽 **180 秒**，終點 **130 KM**，巡航／漂移 **0.56 km/s**（180 秒不答題 100.8 KM，餘下 29.2 KM 靠答題）用伺服器時鐘。**v7.19.0**（`sql/pbr_skill_align.sql`／DEPLOY 步驟 21，已於 2026-11-26 在正式庫執行，不要重跑）：即時分 `score_answer`／`PBRLogic.scoreCorrect` ＝ `1.0 + least(greatest(combo−1,0)×0.3, 1.5) + (≤4 秒 ? 0.5 : 0) + (黃金 ? 4.0 : 0)`，另以 live burst（黃金 ×3.0／3.6s、普通 ×2.2／2.2s）、替身官方巡航 ×0.55／2.5s（真人與補位電腦；距離用官方 KM ≤25）、馬蹄 pickup ×1.6／3s 做分段巡航積分。舊 v7.13 把爆發折進即時分的 `2.5`／`6.5` 已不再使用。電腦 pace ×13/9，最快電腦仍大約在 180 秒碰到 130 KM。答錯不扣距離但鎖 2 秒。先被伺服器確認到達 130 KM 的人是冠軍（`frozen_km` 定為 130），時鐘繼續，直到其餘人都完結或 180 秒。DNF / 中途退出不能當冠軍。最後一個真人離開（即使仍有電腦）會先把比賽收到 `results` 並寫 `finished_at`，再關房間；`tick` 即使房間已 `closed` 也會收尾仍在 countdown／racing 的一場。斷線 30 秒後標 dnf 並刪座位（v7.15.2 `leave_room`／`tick` 路徑，已套用）。同距離而且伺服器時間戳與序號都相同先並列。聯機結果只寫 `pba_pbr.results`，不寫 `public.results`，不解鎖課程。
 
-**房間復原與離開：** 開 Ball Run、按「聯機模式」、登入完成，或由首頁再入時，客戶端會 peek `pba_pbr_state`；v7.14.0 起進入頁只顯示殘餘房間橫幅（返回／離開），唔會自動入場。`join`／`create` 回 `already_in_room` 時，v7.15.3 起會先離開殘餘座位（倒數／比賽中仍先確認）再自動重試開房或加入，唔會把人送回舊房，亦唔會停在「已離開先前的房間」而第一次開不成。進入頁橫幅仍可「返回房間」。只要仲在房，Home、底部 tab、Esc、H、1–5 都經 `showScreen` 的 `PBROnline.onLeaveScreen` 攔截：取消就留在房，確認才 `pba_pbr_leave` 再轉頁；比賽畫面維持原本封鎖。底部「競速」tab 在房內只 `resume()`，不再用 `openMode()` 清走 state 但留住伺服器座位。大廳顯示「已就緒 x / 真人 y」，少過兩位真人就緒時房主「開賽 START」停用，並提示未按就緒者開賽時會被移出；電腦唔計入就緒或真人數。v7.15.2（SQL 尚未執行）之後：最後一個真人座位離開會先完賽再關房（電腦不留住房間）；成功 leave（座位已刪）就可以開新房或加入另一間未鎖定的房。斷線寬限 30 秒內仍可「返回房間」；寬限後標 dnf 並刪座位，不再擋 `already_in_room`。用房號加入已開賽的房仍是 `race_locked`。
+**房間復原與離開：** 開 Ball Run、按「聯機模式」、登入完成，或由首頁再入時，客戶端會 peek `pba_pbr_state`；v7.14.0 起進入頁只顯示殘餘房間橫幅（返回／離開），唔會自動入場。`join`／`create` 回 `already_in_room` 時，v7.15.3 起會先離開殘餘座位（倒數／比賽中仍先確認）再自動重試開房或加入，唔會把人送回舊房，亦唔會停在「已離開先前的房間」而第一次開不成。進入頁橫幅仍可「返回房間」。只要仲在房，Home、底部 tab、Esc、H、1–5 都經 `showScreen` 的 `PBROnline.onLeaveScreen` 攔截：取消就留在房，確認才 `pba_pbr_leave` 再轉頁；比賽畫面維持原本封鎖。底部「競速」tab 在房內只 `resume()`，不再用 `openMode()` 清走 state 但留住伺服器座位。大廳顯示「已就緒 x / 真人 y」，少過兩位真人就緒時房主「開賽 START」停用，並提示未按就緒者開賽時會被移出；電腦唔計入就緒或真人數。v7.15.2（`sql/pbr_leave_finish_race.sql` 已於 2026-11-25 在正式庫執行，不要重跑）之後：最後一個真人座位離開會先完賽再關房（電腦不留住房間）；成功 leave（座位已刪）就可以開新房或加入另一間未鎖定的房。斷線寬限 30 秒內仍可「返回房間」；寬限後標 dnf 並刪座位，不再擋 `already_in_room`。用房號加入已開賽的房仍是 `race_locked`。
 
 **題目：** 每位就緒會員上傳完整題文、選項同答案。伺服器比較 canonical JSON，再自己洗題序同選項，雜湊由伺服器對已存內容計算。客戶端如果本機題庫對不上，仍然只渲染伺服器快照，不會偷偷改用本機洗牌。公開 Google Sheet 仍然讀得到答案；伺服器只能阻止偽造分數，不能阻止查題庫。
 
@@ -815,13 +819,13 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 `body.race3d-on` / `body.race3d-off` 控制版面；2D 車道 DOM（`#race-track`）一直保留，3D 模式下由 CSS 隱藏。
 
-**玩法（Hybrid）：** 見 `GAME_DESIGN.txt` §11。常數集中在 `js/app.js` 的 `RUN_*`；題目只由 `useGoldenSpin()` 開啟；開場 1 次，答對 +1（上限 3），答錯扣 1，0 次後每 10 秒回 1。開場有 3・2・1・GO 倒數（`#race-count3d`）。
+**玩法（Hybrid）：** 見 `GAME_DESIGN.txt` §11。常數集中在 `js/app.js` 的 `RUN_*`；題目由玩家按黃金迴旋或替身攻擊開啟（`RUN_STATE.pendingSkill`，答啱先生效）；技能自 v7.12.0 起**無次數、只有冷卻**（黃金答啱 3s／答錯 5s，替身 6s／6s），舊「開場 1 次、每 10 秒回 1」已移除。開場有 3・2・1・GO 倒數（`#race-count3d`）。v7.21.0 起貼邊掠過障礙物有 +0.2 KM／whoosh 獎勵，金馬蹄改成 6 組弧線引導轉向。
 
-**渲染管線：** ACES Filmic、PMREM `scene.environment`（0.85）、PCFSoft 陰影（桌面 2048／觸控 1024）、`MeshStandardMaterial`、程序化 albedo+normal 貼圖、CSS 金／紫 grading + vignette（`body.race3d-on .race-stage3d::after`）、自適應 DPR（1.25 → 0.72，frame-time EMA）。
+**渲染管線：** ACES Filmic、PMREM `scene.environment`（0.85）、PCFSoft 陰影（桌面 2048／觸控 1024）、`MeshStandardMaterial`、程序化 albedo+normal 貼圖、CSS 金／紫 grading + vignette（`body.race3d-on .race-stage3d::after`）、自適應 DPR（1.25 → **下限 1.0**，frame-time EMA；v7.0.7 修好舊 0.72 卡住問題）。三段大氣色盤在 `SKY[]` 按 stage lerp（晨光／正午／午後），路緣木樁、地標、終點旗海同車轍線由 `track.js` 生成。
 
-**HUD：** 沿用平台元素 `#race-timer`、`#race-rank-badge`、`#race-gap`、`#run-combo`、`#tusk-act`、`#btn-golden-spin`、`#golden-spin-left`；3D 模式下 `.race-topbar` 絕對定位，題目浮層係 `#race-console.open` + `.race-qwrap`。左下 `#race-stick` 類比搖桿（`PBR3D.setSteer`），右下 `#race-btn-burst`。名次變化經 `#race-status`（`aria-live="polite"`）讀出；名次視覺提示 2.5 秒節流，不播 SFX。
+**HUD：** 沿用平台元素 `#race-timer`、`#race-rank-badge`（v7.20.0 起由 `paintRankRail()` 每 tick 同步，唔再凍結）、`#race-rank-rail`（右側 live 名次軌，"你" marker 避開右下技能疊）、`#race-gap`、`#run-combo`、`#tusk-act`、`#race-btn-burst`、`#race-btn-stand`；3D 模式下 `.race-topbar` 絕對定位，題目浮層係 `#race-console.open` + `.race-qwrap`（v7.20.0 起答完先延遲收卡，令 verdict 可見）。左下 `#race-stick` 類比搖桿（`PBR3D.setSteer`），右下 `#race-btn-burst`。名次變化經 `#race-status`（`aria-live="polite"`）讀出；名次視覺提示 2.5 秒節流，不播 SFX。
 
-**效能預算：** draw calls < 90、triangles < 150k、iPad 9 直向 ≥30fps、桌面 ≥55fps。`PBR3D.debug()` 回傳 frames／camera／horse 位置，`PBR3D.renderOnce()` 供本機 smoke test 用。
+**效能預算：** 實測（2026-11-26 桌面，含陰影 pass）draw calls ≈ 98–178、triangles ≈ 189–269k、121fps；v7.7 曾實測 125/153 calls、225k。現行目標：iPad ≤200 calls／≤350k tris、≥30fps。`PBR3D.debug()` 回傳 frames／camera／horse／drawCalls／triangles，`PBR3D.renderOnce()` 供本機 smoke test 用。舊「<90 / <150k」係早期目標，已不準確。
 
 **測試：**
 - `node --check js/app.js`、`node --check js/theme.js`
@@ -830,7 +834,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 - 手動：正常一場、黃金迴旋／替身攻擊各連按（睇 CD 5s／6s）、答錯減速、紫色箭嘴由自己飛向對手、`?race3d=0` 2D fallback、完成結算
 - 裝置：iPhone SE 375×667、iPad 768×1024、iPad 橫向、桌面
 
-**已知限制：** 聯機仍 2D；未有尾流／拾取／鬼影（M3/M4）；Safari < 16.4 冇 import map → 自動 2D；3D 世界係原創西部美術，不含 JoJo 專有名詞。
+**已知限制：** 聯機自 v7.3.0 起共用 3D 畫面（`#pbr-track` 只作 2D fallback）；尾流／金馬蹄拾取已有，**鬼影同最佳成績重播未做**；轉向／碰撞／風向喺聯機只係視覺，官方距離由 server 決定；Safari < 16.4 冇 import map → 自動 2D；3D 世界係原創西部美術，不含 JoJo 專有名詞。
 
 ---
 
@@ -2915,9 +2919,9 @@ select numeric '2.5'
 
 
 
-## 附錄：v7.19.0 聯機官方運動／技能對齊（人手 SQL，**尚未在正式庫執行**）
+## 附錄：v7.19.0 聯機官方運動／技能對齊（人手 SQL，**已於 2026-11-26 在正式庫執行，不要重跑**）
 
-> 完整腳本：`sql/pbr_skill_align.sql`（DEPLOY 步驟 21）。在步驟 20（archive）之後、無人比賽時貼上一次。不要重跑步驟 1–20。基線仍是 180 秒／130 KM／巡航 0.56。
+> 完整腳本：`sql/pbr_skill_align.sql`（DEPLOY 步驟 21）。已於 2026-11-26 在正式庫套用。不要重跑步驟 1–21。基線仍是 180 秒／130 KM／巡航 0.56。
 
 | 項目 | 內容 |
 |------|------|
@@ -2926,10 +2930,10 @@ select numeric '2.5'
 | 分段累積 | `scored_km` 只記即時獎；`motion_km`+`motion_at` 累積巡航；`official = min(130, scored + accrue)`。改視窗前先 accrue。 |
 | 替身 | 官方巡航 ×0.55／2.5s；目標含 fill-bots；距離用官方 KM；真人 `UPDATE ... WHERE race_id AND user_id`。 |
 | Pickup | `pba_pbr_claim_pickup`；表 `pickup_claims(race_id,user_id,boost_index)`；×1.6／3s；不可重疊 window；同 pad 同人一場一次。 |
-| 舊 v7.13 分數 | 2.5／6.5 烘焙爆發 **不再是現行意圖**；套用本檔後正式庫才切換。 |
+| 舊 v7.13 分數 | 2.5／6.5 烘焙爆發已不再使用；正式庫已切換至上列即時分與 live 視窗。 |
 
 
-## 附錄：v7.15.2 離開完賽＋卡住紀錄清理（人手 SQL，尚未在正式庫執行）
+## 附錄：v7.15.2 離開完賽＋卡住紀錄清理（人手 SQL，已於 2026-11-25 在正式庫執行；不要重跑）
 
 > 完整腳本：先 `sql/pbr_cleanup_stuck_races.sql`，再 `sql/pbr_leave_finish_race.sql`。然後才跑下面的 v7.15.0 nearest／shuffle。需要 v7.13.0 的 180 秒／130 KM 已經套用。不要重跑 setup、bot fill、score tighten、整份 cooldown 或 180 秒檔。不要把這兩份同 nearest／shuffle 混成一檔。
 
@@ -2937,7 +2941,7 @@ select numeric '2.5'
 
 `sql/pbr_leave_finish_race.sql` 新增同一份 `pba_pbr.finalize_open_race`，並替換現行（180 秒檔）的 `tick`、setup 裡的 `leave_room` 和 `sweep_limited`。最後一個真人座位離開時先完賽再關房；房主若不是最後一個離開，只交房主、比賽繼續。`tick` 在房間已關時仍會收尾。30 秒斷線寬限後刪 dnf 座位；`already_in_room` 本身不變。賽程仍是 180 秒／130 KM／巡航 0.56。
 
-## 附錄：v7.15.0 替身最近目標＋每人題序（人手 SQL，尚未在正式庫執行）
+## 附錄：v7.15.0 替身最近目標＋每人題序（人手 SQL，已於 2026-11-25 在正式庫執行；不要重跑）
 
 > 完整腳本：`sql/pbr_stand_nearest.sql`，然後 `sql/pbr_per_player_shuffle.sql`。先跑完上面的 v7.15.2 清理與 leave／tick 修復，再在無人正在倒數或比賽時，以 postgres 在 SQL Editor 各跑一次。卡住而仍是 `racing` 的列會令 shuffle 拒絕。需要 v7.12.0 冷卻同 v7.13.0 的 180 秒／130 KM 已經套用。不要重跑 `sql/pbr_setup.sql`、`sql/pbr_bot_fill_upgrade.sql`、`sql/pbr_bot_fill_rollback.sql`、`sql/pbr_score_tighten.sql`、整份 `sql/pbr_cooldown_skills.sql` 或 `sql/pbr_online_180s_130km.sql`。
 >

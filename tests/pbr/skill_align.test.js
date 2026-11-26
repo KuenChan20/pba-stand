@@ -142,7 +142,7 @@ assert.ok(online.indexOf('scored > prev + 3.5') < 0, 'no scored-jump golden heur
 /* Cache tags */
 assert.ok(html.indexOf('js/pbr-logic.js?v=8') >= 0, 'logic cache bump');
 assert.ok(html.indexOf('js/pbr-online.js?v=32') >= 0, 'online cache bump');
-assert.ok(html.indexOf('js/pbr-3d.js?v=39') >= 0, '3d cache bump');
+assert.ok(html.indexOf('js/pbr-3d.js?v=40') >= 0, '3d cache bump');
 
 /* Docs mention step 21 / v7.19.0 */
 const deploy = read('docs/DEPLOY.md');

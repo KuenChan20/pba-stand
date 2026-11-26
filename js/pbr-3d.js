@@ -4,10 +4,10 @@
 
 import * as THREE from "three";
 import { cameraRig, poseOf, slopeAt } from "./race3d/frame.js?v=29";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=28";
-import { createHorse } from "./race3d/horse.js?v=31";
+import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=29";
+import { createHorse } from "./race3d/horse.js?v=32";
 import { createDust } from "./race3d/particles.js?v=27";
-import { buildWorld } from "./race3d/track.js?v=30";
+import { buildWorld } from "./race3d/track.js?v=31";
 import {
   consumeJump,
   createProgress,
@@ -94,6 +94,7 @@ let horses = [];
 let windX = 0;
 let windZ = 1;
 let propHitPending = false;
+let nearMissPending = false;
 let boostPending = false;
 let boostPendingIndex = -1;
 let standFx = null;
@@ -107,6 +108,30 @@ let standArrow = null;
 let standArrowAt = 0;
 let pickupFxAt = 0;
 let trailAt = 0;
+/* v7.21.0: light WebAudio hoof click, synced to the gait, no new mp3. */
+let hoofAudio = null;
+let hoofAt = 0;
+function playHoof() {
+  const now = performance.now();
+  if (now - hoofAt < 110) return;
+  hoofAt = now;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!hoofAudio) hoofAudio = new Ctx();
+    if (hoofAudio.state === 'suspended') hoofAudio.resume();
+    const a = hoofAudio, t = a.currentTime;
+    const osc = a.createOscillator(), g = a.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(180 + Math.random() * 40, t);
+    osc.frequency.exponentialRampToValueAtTime(90, t + 0.07);
+    g.gain.setValueAtTime(0.035, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    osc.connect(g).connect(a.destination);
+    osc.start(t);
+    osc.stop(t + 0.1);
+  } catch (e) {}
+}
 let bumpUntil = 0;
 let bumpAt = 0;
 let bumpPending = false;
@@ -127,22 +152,25 @@ let skyCanvas = null;
 let skyTex = null;
 let sunGlow = null;
 const stages = stageTable();
+/* v7.21.0: three distinct chapters — cool dawn, harsh noon, amber afternoon.
+   The old three palettes were nearly identical cream, so the stages read as
+   one long flat desert. Values are tuned in this one table. */
 const SKY = [
   {
-    top: new THREE.Color(0x5f9fd8),
-    horizon: new THREE.Color(0xf2d9a8),
-    bottom: new THREE.Color(0xdcbd8a),
-    fog: new THREE.Color(0xead9b6),
-    sun: new THREE.Color(0xfff6dc),
-    hemi: new THREE.Color(0xfff2d8),
-    ground: new THREE.Color(0xa98a5e),
-    near: 280,
-    far: 940,
-    elev: 0.46,
-    lightElev: 0.5,
+    top: new THREE.Color(0x4e86c7),
+    horizon: new THREE.Color(0xdfd6c0),
+    bottom: new THREE.Color(0xc7b48d),
+    fog: new THREE.Color(0xcfcbb4),
+    sun: new THREE.Color(0xfff0d0),
+    hemi: new THREE.Color(0xe8e6dc),
+    ground: new THREE.Color(0x8e7854),
+    near: 240,
+    far: 900,
+    elev: 0.34,
+    lightElev: 0.36,
   },
   {
-    top: new THREE.Color(0x4f93d6),
+    top: new THREE.Color(0x5f9fd8),
     horizon: new THREE.Color(0xf6e0b4),
     bottom: new THREE.Color(0xe0c390),
     fog: new THREE.Color(0xefe0c0),
@@ -150,22 +178,22 @@ const SKY = [
     hemi: new THREE.Color(0xfff6e0),
     ground: new THREE.Color(0xab8c60),
     near: 270,
-    far: 900,
-    elev: 0.62,
-    lightElev: 0.66,
+    far: 1000,
+    elev: 0.68,
+    lightElev: 0.72,
   },
   {
-    top: new THREE.Color(0x6aa6dc),
-    horizon: new THREE.Color(0xf4d6a0),
-    bottom: new THREE.Color(0xdcb87e),
-    fog: new THREE.Color(0xecd6ac),
-    sun: new THREE.Color(0xfff0c8),
-    hemi: new THREE.Color(0xffefd0),
-    ground: new THREE.Color(0xa7875c),
-    near: 290,
-    far: 980,
-    elev: 0.4,
-    lightElev: 0.44,
+    top: new THREE.Color(0x6a7fc0),
+    horizon: new THREE.Color(0xf0b070),
+    bottom: new THREE.Color(0xc78a55),
+    fog: new THREE.Color(0xd9a878),
+    sun: new THREE.Color(0xffd08a),
+    hemi: new THREE.Color(0xffdcc0),
+    ground: new THREE.Color(0x8c6a46),
+    near: 250,
+    far: 820,
+    elev: 0.28,
+    lightElev: 0.3,
   },
 ];
 
@@ -525,6 +553,7 @@ function resetMotion() {
   shake = 0;
   for (const k of Object.keys(hitShakeUntil)) delete hitShakeUntil[k];
   propHitPending = false;
+  nearMissPending = false;
   propStumbleUntil = 0;
   draftFactor = 1;
   bumpUntil = 0;
@@ -716,7 +745,8 @@ function updateAtmosphere(pose, s) {
   const far = mixNum(SKY[0].far, SKY[1].far, SKY[2].far, intoRock, intoSun);
 
   scene.fog.color.copy(curFog);
-  scene.fog.near = near;
+  /* v7.21.0: pull the fog in slightly during a burst for a speed rush. */
+  scene.fog.near = Math.max(120, near - dash * 24);
   scene.fog.far = far;
   scene.background.copy(curFog);
   if (world && world.ridge) world.ridge.material.color.copy(curHor).multiplyScalar(0.8);
@@ -798,8 +828,10 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
     }
   }
   if (rider.hoof && Math.abs(s - playerS) < 34 && speed > 3) {
-    for (let k = 0; k < 3; k++) {
-      const side = (k - 1) * 0.34;
+    if (index === 0) playHoof();
+    const puffs = index === 0 && dash > 0.5 ? 5 : 3;
+    for (let k = 0; k < puffs; k++) {
+      const side = (k - (puffs - 1) / 2) * 0.34;
       dust.emit(
         pose.x - pose.forward.x * 1.05 + pose.right.x * side,
         0.22,
@@ -852,7 +884,17 @@ function checkObstacleHits(now, playerS) {
   const kit = world && world.propKit;
   if (!kit) return;
   for (const prop of kit.props) {
-    if (prop.hit || Math.abs(prop.s - playerS) >= 1.9 || Math.abs(prop.lat - player.x) >= 1.15) continue;
+    if (prop.hit) continue;
+    const ds = Math.abs(prop.s - playerS);
+    const dl = Math.abs(prop.lat - player.x);
+    if (ds >= 1.9 || dl >= 0.95) {
+      /* v7.21.0: a close shave (0.95–2.2 m lateral) rewards active steering. */
+      if (!prop.nearMissed && ds < 2.2 && dl < 2.2) {
+        prop.nearMissed = true;
+        nearMissPending = true;
+      }
+      continue;
+    }
     prop.hit = true;
     propHitPending = true;
     propStumbleUntil = now + 500;
@@ -1045,6 +1087,12 @@ function unhitBoost(index) {
 function consumePropHit() {
   const hit = propHitPending;
   propHitPending = false;
+  return hit;
+}
+
+function consumeNearMiss() {
+  const hit = nearMissPending;
+  nearMissPending = false;
   return hit;
 }
 
@@ -1258,9 +1306,11 @@ function stepFrame(now, dt) {
     /* v7.12.1: a burst now dips the camera and looks further down the road
        instead of lifting it away. Together with the rider's forward lean this
        reads as acceleration rather than the horse rocking in place. */
-    fov: (54 + speedNorm * 10 + flourish * 5) * fovScale,
+    /* v7.21.0: a small extra FOV punch on top of the burst reads as speed. */
+    fov: (54 + speedNorm * 10 + flourish * 5 + dash * 3) * fovScale,
     back: 6.6 + speedNorm * 0.3 + flourish * 0.45,
-    height: 2.8 - speedNorm * 0.08 + flourish * 0.04,
+    /* Wrong answers dip the camera briefly instead of shaking the screen. */
+    height: 2.8 - speedNorm * 0.08 + flourish * 0.04 - (stumble ? 0.08 : 0),
     lookAhead: 8.0 + speedNorm * 2.0 + flourish * 0.7,
     lookUp: 1.35,
   });
@@ -1585,6 +1635,7 @@ window.PBR3D = {
   consumeBoost,
   unhitBoost,
   consumePropHit,
+  consumeNearMiss,
   bumpActive,
   consumeBumpHit,
   /* v7.16.0: apply a hub rider-look change without reloading the page. */

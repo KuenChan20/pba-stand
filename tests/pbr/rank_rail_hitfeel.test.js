@@ -11,10 +11,10 @@ const html = read('index.html');
 assert.ok(html.indexOf('id="race-rank-rail"') >= 0, 'solo rank rail markup');
 assert.ok(html.indexOf('id="pbr-rank-rail"') >= 0, 'online rank rail markup');
 assert.ok(html.indexOf('rank-rail-label') >= 0, '你 label class present');
-assert.ok(html.indexOf('css/style.css?v=101') >= 0, 'style cache');
-assert.ok(html.indexOf('js/app.js?v=103') >= 0, 'app cache');
+assert.ok(html.indexOf('css/style.css?v=103') >= 0, 'style cache');
+assert.ok(html.indexOf('js/app.js?v=105') >= 0, 'app cache');
 assert.ok(html.indexOf('js/pbr-online.js?v=32') >= 0, 'online cache');
-assert.ok(html.indexOf('js/pbr-3d.js?v=39') >= 0, '3d cache');
+assert.ok(html.indexOf('js/pbr-3d.js?v=40') >= 0, '3d cache');
 
 const css = read('css/style.css');
 assert.ok(css.indexOf('.race-rank-rail{') >= 0, 'rank rail css');

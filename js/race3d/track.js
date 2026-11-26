@@ -1,5 +1,5 @@
 import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=29";
-import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=28";
+import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=29";
 import { toonMat } from "./shade.js?v=27";
 
 function hash01(n) {
@@ -631,6 +631,64 @@ function addTrackEdges(THREE, scene, samples) {
   scene.add(buildEdgeStrip(THREE, ROAD_HALF + 1.6, 3.2, 0.04, lip, samples));
 }
 
+/* v7.21.0: two faint wheel ruts plus a dashed centre line make the racing
+   line readable without adding a dark "road" look to the desert. */
+function addRoadMarkings(THREE, scene, samples) {
+  const rutMat = new THREE.MeshBasicMaterial({ color: 0x8d6c46, transparent: true, opacity: 0.5, depthWrite: false });
+  for (const lat of [-3.2, 3.2]) {
+    const positions = [], indices = [];
+    samples.forEach((s, i) => {
+      const a = poseOf(s, lat - 0.45, 0), b = poseOf(s, lat + 0.45, 0);
+      positions.push(a.x, a.y + 0.042, a.z, b.x, b.y + 0.042, b.z);
+      if (i < samples.length - 1) {
+        const k = i * 2;
+        indices.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+      }
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geo.setIndex(indices);
+    scene.add(new THREE.Mesh(geo, rutMat));
+  }
+  const dummy = new THREE.Object3D();
+  const dashGeo = new THREE.BoxGeometry(0.16, 0.02, 3.2);
+  const dashMat = new THREE.MeshBasicMaterial({ color: 0xe8d6ae, transparent: true, opacity: 0.45, depthWrite: false });
+  const spots = [];
+  for (let s = 24; s < TOTAL_LENGTH - 20; s += 12) spots.push(s);
+  const dashes = new THREE.InstancedMesh(dashGeo, dashMat, spots.length);
+  spots.forEach((s, i) => {
+    const p = poseOf(s, 0, 0);
+    dummy.position.set(p.x, p.y + 0.046, p.z);
+    dummy.rotation.set(0, p.rotY, 0);
+    dummy.updateMatrix();
+    dashes.setMatrixAt(i, dummy.matrix);
+  });
+  dashes.instanceMatrix.needsUpdate = true;
+  scene.add(dashes);
+}
+
+/* v7.21.0: gold pennants lining the final 180 m give the finish a moment. */
+function addFinishFlags(THREE, scene) {
+  const geo = new THREE.BoxGeometry(0.1, 2.6, 0.1);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xc9a84c, roughness: 0.7, metalness: 0.1 });
+  const spots = [];
+  for (let s = TOTAL_LENGTH - 180; s < TOTAL_LENGTH - 10; s += 6) {
+    spots.push([s, ROAD_HALF + 6], [s, -(ROAD_HALF + 6)]);
+  }
+  const mesh = new THREE.InstancedMesh(geo, mat, spots.length);
+  const dummy = new THREE.Object3D();
+  spots.forEach(([s, lat], i) => {
+    const p = poseOf(s, lat, 0);
+    dummy.position.set(p.x, p.y + 1.3, p.z);
+    dummy.rotation.set(0, p.rotY, 0);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.castShadow = false;
+  scene.add(mesh);
+}
+
 function addGates(THREE, scene) {
   /* Start and mid-stage text banners (STEEL BALL RUN / 第二段 / 第三段)
      were removed because the lettering read poorly. The finish arch stays. */
@@ -679,10 +737,12 @@ function addLandmarks(THREE, scene) {
     new THREE.BoxGeometry(3, 5.2, 3).translate(5.6, 2.6, -1),
     new THREE.BoxGeometry(8, 0.35, 0.35).rotateZ(0.12).translate(-3.8, 4.5, 2.1),
   ]);
+  /* v7.21.0: bring the landmarks inside the fog envelope and scale them up —
+     at 60–84 m with fog.far ~900 they were barely visible in a chase view. */
   const sets = [
-    { geo: windmill, color: 0x6b5b47, spots: [[260, -78], [640, 84]] },
-    { geo: arch, color: 0x9a6f4b, spots: [[1040, 62], [1410, -70]] },
-    { geo: town, color: 0x5e5042, spots: [[1950, -66], [2280, 72], [2660, -80]] },
+    { geo: windmill, color: 0x6b5b47, spots: [[260, -52], [640, 58]] },
+    { geo: arch, color: 0x9a6f4b, spots: [[1040, 48], [1410, -56]] },
+    { geo: town, color: 0x5e5042, spots: [[1950, -50], [2280, 56], [2660, -60]] },
   ];
   const dummy = new THREE.Object3D();
   for (const set of sets) {
@@ -691,7 +751,7 @@ function addLandmarks(THREE, scene) {
       const pose = poseOf(s, lat, 0);
       dummy.position.set(pose.x, pose.y, pose.z);
       dummy.rotation.set(0, pose.rotY + (i % 2 ? 0.5 : -0.4), 0);
-      dummy.scale.setScalar(1.15 + (i % 3) * 0.22);
+      dummy.scale.setScalar(2.0 + (i % 3) * 0.25);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     });
@@ -813,6 +873,8 @@ export function buildWorld(THREE, scene) {
   const windFlags = addWindFlags(THREE, scene, specs.flags || []);
   const boostKit = addBoostPads(THREE, scene, specs.boosts || []);
   addTrackEdges(THREE, scene, samples);
+  addRoadMarkings(THREE, scene, samples);
+  addFinishFlags(THREE, scene);
   addGates(THREE, scene);
   addLandmarks(THREE, scene);
   const ridge = addRidge(THREE, scene);
