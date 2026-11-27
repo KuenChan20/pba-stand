@@ -242,7 +242,13 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - **重跑**：`LAST_RUN_CUSTOM` 保存上次課題組；`#btn-run-again` 直接 `initRace(-1, LAST_RUN_CUSTOM)`，`#btn-run-change` 回課題頁。
 - 測試：`tests/pbr/gameplay_tuning.test.js`；`ui_fix.test.js` 的舊斷言已對齊現行 markup。Cache：`app.js?v=107`、`pbr-3d.js?v=42`、`course.js?v=30`、`drive.js?v=31`、`track.js?v=32`。
 
-## 4. 玩法常數（`js/app.js`；現行至 v7.22.0）
+## 3.22.1 v7.22.1 答題卡即關＋舞台 verdict（課堂 UX）
+
+- 答完即關題目卡（約 180ms 選項閃一下），verdict 改 `.race-verdict-toast` 舞台 chip；オラ／+KM／standBurst 在關卡後打，`raceFxRect()`／`questionBox()` 回退到 3D stage。
+- 取消舊 close／hold timer（新 arm／新 answer）；`raceAdvance()` 清 `questionOpen`；聯機 `fail()` 重開選項、唔自動單人；`answer()` 把 paint 例外與 RPC 失敗分開。
+- Cache：`style.css?v=104`、`app.js?v=108`、`pbr-online.js?v=33`。無 SQL／計分改動。
+
+## 4. 玩法常數（`js/app.js`；現行至 v7.22.1）
 
 
 | 常數 | 值 | 意義 |
@@ -301,7 +307,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 騎手碰撞：`bumpActive()`／`consumeBumpHit()`，平滑互相彈開
 - 音效：撞擊 `playThud()` WebAudio 165→62Hz、蹄聲 `playHoof()` triangle 180→90Hz、near-miss `playWhoosh()` sawtooth 240→720Hz；全部即時合成，零新 mp3
 - 黃金特效：腰際水平金環＋螺旋金塵＋金光暈；爆發期蹄塵 ×2、FOV +3、fog 拉近；技能無次數只有冷卻（黃金 3s/5s、替身 6s/6s）
-- 題目卡：3D 半透明、桌面 max-height 46dvh／手機 min(80dvh,700px)、無 backdrop-filter；v7.20 起答完延遲收卡，verdict 可見
+- 題目卡：3D 半透明、桌面 max-height 46dvh／手機 min(80dvh,700px)、無 backdrop-filter；v7.22.1 起答完即關，verdict 改舞台 toast
 - 開場：`introStart` + `INTRO_MS 1400`，對手每 90ms 滑入；距離讀數「已跑 X / 130 KM」；`sampleProgress()` exp(-8×dt) + 22 m/s 上限
 - 金馬蹄（v7.21）：18 個／6 組弧線，`addBoostPads()`、`consumeBoost()` → 3 秒 ×1.6；聯機 pickup 經 `pba_pbr_claim_pickup`
 - 尾流：`draftFactor()` 1.08（後方 2.5–8m、橫向 <1.6m）；`#race-draft`

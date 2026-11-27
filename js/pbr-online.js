@@ -211,14 +211,18 @@
   function serverNow() { return Date.now() + offset; }
   function parseTime(v) { var t = Date.parse(v || ''); return isNaN(t) ? 0 : t; }
   function errCode(err) {
-    var msg = String((err && (err.message || err.details || err)) || '');
-    var i = msg.indexOf('pbr:');
-    if (i < 0) {
-      if (/PGRST202|function .* does not exist|404/.test(msg)) return 'backend';
-      if (/JWT|not logged|session/i.test(msg)) return 'unauthenticated';
-      return 'unknown';
+    /* v7.22.1: scan message, details, and hint for the pbr: prefix. */
+    var candidates = [err && err.message, err && err.details, err && err.hint, err];
+    var c, msg, i, all;
+    for (c = 0; c < candidates.length; c++) {
+      msg = String(candidates[c] == null ? '' : candidates[c]);
+      i = msg.indexOf('pbr:');
+      if (i >= 0) return msg.slice(i + 4).split(/[^a-z0-9_]/i)[0] || 'unknown';
     }
-    return msg.slice(i + 4).split(/[^a-z0-9_]/i)[0] || 'unknown';
+    all = candidates.map(function (p) { return String(p == null ? '' : p); }).join(' ');
+    if (/PGRST202|function .* does not exist|404/.test(all)) return 'backend';
+    if (/JWT|not logged|session/i.test(all)) return 'unauthenticated';
+    return 'unknown';
   }
   var ERR = {
     room_full: '房間已滿 ROOM FULL',
@@ -232,6 +236,8 @@
     not_host: '只有房主可以操作。',
     stumble: '請稍候再答。',
     bad_ord: '題目已更新，請再答一次。',
+    bad_idem: '重複提交，請再試一次。',
+    bad_choice: '選項無效，請再選一次。',
     no_golden: '黃金迴旋已經用完。',
     golden_cooldown: '黃金迴旋冷卻中。',
     already_in_room: '你仍在另一個房間。請先離開。',
@@ -251,8 +257,11 @@
     pickup_claimed: '這個馬蹄鐵你已經撿過了。',
     pickup_far: '離馬蹄鐵太遠。',
     bad_pickup: '無法撿起馬蹄鐵。',
-    unknown: '聯機暫時失敗。可返回單人模式。'
+    unknown: '聯機暫時失敗。請再試一次，或按右上角選單「撤退」。'
   };
+  function clearHoldTimer() {
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+  }
   var pickupClaiming = false;
 
   function sb() {
@@ -548,12 +557,14 @@
     }
     /* v7.3.0: drive the shared 3D view from the live server snapshot. */
     if (pbr3dWanted()) {
-      detectBoosts();
-      var snap3d = snapshot3D();
-      ensurePlates();
-      document.body.classList.add('race3d-on');
-      if (!pbr3dStarted) pbr3dStarted = !!window.PBR3D.start(snap3d, ONLINE_HOST);
-      else window.PBR3D.sync(snap3d);
+      try {
+        detectBoosts();
+        var snap3d = snapshot3D();
+        ensurePlates();
+        document.body.classList.add('race3d-on');
+        if (!pbr3dStarted) pbr3dStarted = !!(window.PBR3D && PBR3D.start && PBR3D.start(snap3d, ONLINE_HOST));
+        else if (window.PBR3D && PBR3D.sync) window.PBR3D.sync(snap3d);
+      } catch (e) { /* 3D must not blank/lock the race */ }
       /* v7.19.0: horseshoe pickup is server-authoritative online. */
       if (window.PBR3D && PBR3D.consumeBoost && !pickupClaiming && state.room.status === 'racing') {
         var hit = PBR3D.consumeBoost();
@@ -792,15 +803,27 @@
     return window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right');
   }
 
-  /* Answer bursts hang on the open question frame. #pbr-track is display:none
-     in 3D, so its rect collapses to the top-left. Do not use it. */
+  /* v7.22.1: VFX fire after the card closes. Prefer open console, then #pbr-stage3d. */
   function questionBox() {
     var shell = $('pbr-console');
-    var rect;
-    if (!shell || !shell.classList.contains('open')) return null;
-    rect = shell.getBoundingClientRect();
-    if (rect.width > 40 && rect.height > 40) return rect;
-    return null;
+    var stage, rect;
+    if (shell && shell.classList.contains('open')) {
+      rect = shell.getBoundingClientRect();
+      if (rect.width > 40 && rect.height > 40) return rect;
+    }
+    stage = $('pbr-stage3d');
+    if (stage) {
+      rect = stage.getBoundingClientRect();
+      if (rect.width > 40 && rect.height > 40) return rect;
+    }
+    return {
+      left: 0,
+      top: 72,
+      width: window.innerWidth,
+      height: Math.max(220, window.innerHeight - 120),
+      right: window.innerWidth,
+      bottom: Math.max(292, window.innerHeight - 48)
+    };
   }
 
   function burst(words, cls) {
@@ -854,21 +877,24 @@
   function applyFeedback(correct, choice, prev, you) {
     var opts = document.querySelectorAll('#pbr-options .quiz-option');
     var v = $('pbr-verdict');
-    var gained, fast, plain, kmShown, reveal;
+    var gained, fast, plain, kmShown, reveal, toastText;
     Array.prototype.forEach.call(opts, function (b) { b.disabled = true; });
+    /* Card already closed at feedback start — VFX use questionBox() → stage. */
     if (correct) {
       if (opts[choice]) opts[choice].classList.add('correct');
       gained = Math.round(((Number(you.scored_km) || 0) - (Number(prev.scored_km) || 0)) * 1000) / 1000;
       plain = L.scoreCorrect(you.combo || 1, 99, !!prev.golden);
       fast = gained + 0.001 >= plain + L.QUICK_KM;
       kmShown = Math.max(0, Math.round(gained * 10) / 10);
+      if (prev.golden && typeof playSfx === 'function') playSfx('golden_spin', 0.45);
+      if (prev.stand) toastText = '替身命中';
+      else if (prev.golden) toastText = '黃金迴旋 — 發動！' + (fast ? ' ⚡快答' : '');
+      else toastText = (fast ? '⚡快答 — ' : '') + 'COMBO ' + (you.combo || 0);
       if (v) {
-        if (prev.golden && typeof playSfx === 'function') playSfx('golden_spin', 0.45);
-        if ((you.combo || 0) >= 7 && (prev.combo || 0) < 7) v.textContent = '黃金迴旋 — 發動！';
-        else v.textContent = (prev.golden ? '黃金迴旋 — 發動！ ' : '')
-          + (fast ? '⚡快答 — ' : '') + 'COMBO ' + (you.combo || 0) + (kmShown >= 18 ? ' オラオラオラ!!' : ' オラ!');
+        v.textContent = toastText;
         v.className = 'quiz-verdict good';
       }
+      if (typeof showRaceVerdictToast === 'function') showRaceVerdictToast(toastText, true, 'pbr-arena');
       if (typeof flashScreen === 'function') flashScreen(prev.golden || kmShown >= 15 ? '#FFD700' : '#2ECC66');
       playHitFx(you.combo || 1, kmShown);
       if ((you.combo || 0) >= 7 && (prev.combo || 0) < 7 && typeof playSound === 'function') playSound('ora');
@@ -880,22 +906,25 @@
         reveal = L.revealedIndex(localQuestion(prev.q), prev.q && prev.q.options);
       }
       if (reveal >= 0 && opts[reveal]) opts[reveal].classList.add('reveal-correct');
+      toastText = prev.golden ? '答錯 — 冷卻 5 秒'
+        : prev.stand ? '答錯 — 冷卻 6 秒' : '答錯';
       if (v) {
-        v.textContent = prev.golden ? '答錯 — 黃金迴旋冷卻 5 秒 · 踉蹌'
-          : '答錯 — COMBO 中斷 · 踉蹌';
+        v.textContent = toastText;
         v.className = 'quiz-verdict bad';
       }
+      if (typeof showRaceVerdictToast === 'function') showRaceVerdictToast(toastText, false, 'pbr-arena');
       playHurtFx(prev.combo || 0);
     }
   }
 
   function beginHold(ms) {
+    /* Soft lock only — does not keep #pbr-console.open (verdict is a stage toast). */
     holdQuestion = true;
-    if (holdTimer) clearTimeout(holdTimer);
+    clearHoldTimer();
     holdTimer = setTimeout(function () {
       holdTimer = null;
       holdQuestion = false;
-      render();
+      try { render(); } catch (e) {}
     }, ms);
   }
 
@@ -968,10 +997,10 @@
     updateGoldenUI();
     updateStandUI();
     /* Match solo: the question frame stays closed until Golden Spin or
-       Stand Attack is kicked. After an answer, holdQuestion keeps the
-       verdict visible briefly, then the frame closes. */
+       Stand Attack is kicked. After an answer the card closes immediately;
+       holdQuestion is only a soft lock (stage toast shows the verdict). */
     if (holdQuestion) {
-      setQuizOpen(true);
+      setQuizOpen(false);
     } else if (!skillArmed(you) || locked || state.room.status !== 'racing') {
       setQuizOpen(false);
     } else {
@@ -1141,6 +1170,13 @@
     var code = errCode(err);
     var msg = ERR[code] || ERR.unknown;
     busy = false;
+    holdQuestion = false;
+    clearHoldTimer();
+    /* Keep the same question for retry — never auto-leave or drop into solo. */
+    Array.prototype.forEach.call(document.querySelectorAll('#pbr-options .quiz-option'), function (b) {
+      b.disabled = false;
+      b.classList.remove('correct', 'wrong', 'reveal-correct');
+    });
     if (code === 'already_in_room') {
       /* Create/join handle this themselves (leave, then retry). Do not
          pull the player back into the previous room. */
@@ -1166,12 +1202,15 @@
     you = state.race.you;
     if (!skillArmed(you)) return;
     if (parseTime(you.lock_until) > serverNow()) return;
+    clearHoldTimer();
+    holdQuestion = false;
     ord = you.next_ord || 0;
     prev = {
       combo: you.combo || 0,
       correct_n: you.correct_n || 0,
       scored_km: Number(you.scored_km) || 0,
       golden: !!you.golden_armed,
+      stand: !!you.stand_pending,
       q: (state.race.questions || [])[ord % Math.max(1, (state.race.questions || []).length)] || null
     };
     if (!idem[ord]) idem[ord] = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : newId();
@@ -1179,13 +1218,18 @@
     buttons = document.querySelectorAll('#pbr-options .quiz-option');
     Array.prototype.forEach.call(buttons, function (b) { b.disabled = true; });
     rpc('pba_pbr_submit', { p_ord: ord, p_choice: choice, p_idem: idem[ord], p_arm: false }).then(function (next) {
+      /* RPC succeeded — client paint errors must not route through fail(). */
       var nextYou = next && next.race && next.race.you;
       var correct = L.answerWasCorrect(prev, nextYou || {});
       busy = false;
-      holdQuestion = true;
-      after(next);
-      if (nextYou) applyFeedback(correct, choice, prev, nextYou);
-      beginHold(correct ? 1100 : 1200);
+      setQuizOpen(false);
+      try {
+        after(next);
+      } catch (e) { /* keep race playable */ }
+      try {
+        if (nextYou) applyFeedback(correct, choice, prev, nextYou);
+      } catch (e) { /* feedback is best-effort */ }
+      beginHold(900);
     }).catch(function (err) { fail(err); refresh(); });
   }
 
@@ -1598,7 +1642,9 @@
     });
     $('pbr-golden').addEventListener('click', function () {
       var v;
-      if ($('pbr-golden').disabled || busy || holdQuestion) return;
+      clearHoldTimer();
+      holdQuestion = false;
+      if ($('pbr-golden').disabled || busy) return;
       rpc('pba_pbr_arm').then(function (next) {
         after(next);
         /* v7.12.0: no image popup, and no effect until the answer is correct. */
@@ -1743,6 +1789,8 @@
   /* v7.9.0: arm Stand Attack; the server fires it on the next correct answer. */
   function armStandOnline() {
     if (!inRoom() || busy) return;
+    clearHoldTimer();
+    holdQuestion = false;
     busy = true;
     rpc('pba_pbr_arm_stand', {}).then(function (next) {
       var v;

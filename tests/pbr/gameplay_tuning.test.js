@@ -32,7 +32,7 @@ assert.ok(app.indexOf('nearStreak') >= 0, 'near-miss streak state');
 assert.ok(app.indexOf('ARC +1 KM') >= 0, 'arc bonus float');
 assert.ok(app.indexOf('LAST_RUN_CUSTOM') >= 0, 'same-topic retry');
 assert.ok(html.indexOf('id="btn-run-change"') >= 0, 'change-topic button');
-assert.ok(html.indexOf('js/app.js?v=107') >= 0, 'app cache');
+assert.ok(html.indexOf('js/app.js?v=108') >= 0, 'app cache');
 assert.ok(html.indexOf('js/pbr-3d.js?v=42') >= 0, '3d cache');
 
 console.log('gameplay tuning tests passed');

@@ -2062,10 +2062,8 @@ function dmgNumber(x, y, text, player, dur){
   setTimeout(() => el.remove(), Math.max(2500, dur || 0));
 }
 function raceFxRect(){
-  /* Answer bursts hang on the open question card. #race-console.open is a
-     full-screen shell in 3D; the visible card is .race-qwrap. display:contents
-     makes that wrap's rect empty in 2D, so fall through to the shell, then
-     the stage. Do not use horse-anchored runFloat3D for verdicts. */
+  /* v7.22.1: VFX fire after the card closes, so prefer the 3D stage. While the
+     console is still briefly open (option blink), hang bursts on the card. */
   const shell = $('#race-console');
   if (shell && shell.classList.contains('open')) {
     const card = shell.querySelector('.race-qwrap');
@@ -2077,8 +2075,11 @@ function raceFxRect(){
     if (shellBox.width > 40 && shellBox.height > 40) return shellBox;
   }
   const el = $('#race-stage3d');
-  if (!el) return { left: 0, top: 72, width: window.innerWidth, height: 220, right: window.innerWidth, bottom: 292 };
-  return el.getBoundingClientRect();
+  if (el) {
+    const stageBox = el.getBoundingClientRect();
+    if (stageBox.width > 40 && stageBox.height > 40) return stageBox;
+  }
+  return { left: 0, top: 72, width: window.innerWidth, height: Math.max(220, window.innerHeight - 120), right: window.innerWidth, bottom: Math.max(292, window.innerHeight - 48) };
 }
 function runAttackFX(km){
   /* 答對 GIF 按音效對應(與冒險模式相同):連打 2 → yes yes,連打 3+ → ora ora */
@@ -2449,6 +2450,12 @@ const RUN_STATE = {
   nearStreak:0, nearUntil:0, lastNearMs:0,
 };
 let race3dWait = 0;
+/* v7.22.1: pending close after answer — cancel on new arm / new answer so a
+   stale timeout cannot shut a freshly opened card and ghost-lock skills. */
+let raceAnswerCloseTimer = 0;
+function clearRaceAnswerCloseTimer(){
+  if (raceAnswerCloseTimer){ clearTimeout(raceAnswerCloseTimer); raceAnswerCloseTimer = 0; }
+}
 
 /* 3 秒冷卻在爆發結束後才起算,爆發期間回報 0(爆發中由 goldenBursting 表示)。 */
 function goldenCdSeconds(now){
@@ -2484,7 +2491,8 @@ function raceSnapshot(){
   };
 }
 function pushRace3D(){
-  if (currentScreen === 'race' && window.PBR3D && PBR3D.sync) PBR3D.sync(raceSnapshot());
+  if (currentScreen !== 'race' || !window.PBR3D || !PBR3D.sync) return;
+  try { PBR3D.sync(raceSnapshot()); } catch (e) { /* 3D must not blank/lock the race */ }
 }
 function stopRace3dWait(){
   if (race3dWait){ clearInterval(race3dWait); race3dWait = 0; }
@@ -2540,6 +2548,7 @@ function initRace(routeIdx, customRoute){
   RUN_STATE.goldenActive = false; RUN_STATE.goldenUses = 0;
   RUN_STATE.pendingSkill = null;
   RUN_STATE.served = {}; RUN_STATE.lastQKey = '';
+  clearRaceAnswerCloseTimer();
   RUN_STATE.questionOpen = false; RUN_STATE.burstUntil = 0; RUN_STATE.burstMult = RUN_BURST_MULT;
   RUN_STATE.goldenReadyAt = 0; RUN_STATE.retryUntil = 0;
   RUN_STATE.rankFxAt = 0;
@@ -2765,6 +2774,7 @@ function useGoldenSpin(){
   if (!RUN_STATE.route) return; /* v7.21.1: skill pressed outside a race has no route to pool from. */
   if (now < RUN_STATE.goAt || RUN_STATE.over || RUN_STATE.questionOpen || RUN_STATE.busy ||
       now < RUN_STATE.burstUntil || now < RUN_STATE.goldenReadyAt || now < RUN_STATE.retryUntil) return;
+  clearRaceAnswerCloseTimer();
   RUN_STATE.pendingSkill = 'golden';
   RUN_STATE.questionOpen = true;
   RUN_STATE.qStart = now;
@@ -2837,6 +2847,7 @@ function renderRunQuestion(){
 
 function runAnswer(i){
   if (!RUN_STATE.questionOpen || RUN_STATE.answered || RUN_STATE.over || RUN_STATE.busy) return;
+  clearRaceAnswerCloseTimer();
   RUN_STATE.answered = true;
   const q = RUN_STATE.questions[RUN_STATE.qIdx];
   const correct = i === q.answer;
@@ -2850,7 +2861,10 @@ function runAnswer(i){
   opts.forEach(b => b.disabled = true);
   const v = $('#run-verdict');
   let prevCombo = RUN_STATE.combo;
-  let lastSfxKey = 'hit1';
+  let gainShown = 0;
+  let standFx = null;
+  let verdictText = '';
+  let verdictGood = false;
   if (correct){
     opts[i].classList.add('correct');
     RUN_STATE.combo++; RUN_STATE.maxCombo = Math.max(RUN_STATE.maxCombo, RUN_STATE.combo);
@@ -2861,6 +2875,7 @@ function runAnswer(i){
     /* v7.2.0: quick-answer bonus mirrors the online mode (<=4 s). */
     const quick = RUN_STATE.qStart > 0 && (Date.now() - RUN_STATE.qStart) <= 4000;
     const gain = RUN_DIST_CORRECT + comboKm + (wasGolden ? 4 : 0) + (quick ? 0.5 : 0);
+    gainShown = Math.round(gain * 10) / 10;
     RUN_STATE.dist = Math.min(RUN_STATE.goal, RUN_STATE.dist + gain);
     RUN_STATE.burstMult = wasGolden ? RUN_GOLDEN_BURST_MULT : RUN_BURST_MULT;
     RUN_STATE.burstUntil = Date.now() + (wasGolden ? RUN_GOLDEN_BURST_DURATION : RUN_BURST_DURATION) * 1000;
@@ -2870,25 +2885,22 @@ function runAnswer(i){
       RUN_STATE.goldenUses++;
       if (RUN_STATE.goldenUses === 1) unlockAchv('run_spin');
       playSfx('golden_spin', .45);
-      v.textContent = '黃金迴旋 — 發動！' + (quick ? ' ⚡快答' : '');
+      verdictText = '黃金迴旋 — 發動！' + (quick ? ' ⚡快答' : '');
     } else if (wasStand) {
       RUN_STATE.standReadyAt = Date.now() + RUN_STAND_COOLDOWN_MS;
-      const fired = executeStandAttack(Date.now());
-      v.textContent = fired ? '替身攻擊 — 對手減速!' : '答對 — 沒有可攻擊的對手';
+      standFx = executeStandAttack(Date.now(), { deferFx: true });
+      verdictText = standFx ? '替身命中' : '答對 — 沒有可攻擊的對手';
     } else {
-      v.textContent = '答對 — ' + (RUN_STATE.combo > 1 ? 'COMBO ' + RUN_STATE.combo : '加速!') + (quick ? ' ⚡快答' : '');
+      verdictText = '答對 — ' + (RUN_STATE.combo > 1 ? 'COMBO ' + RUN_STATE.combo : '加速!') + (quick ? ' ⚡快答' : '');
       playSfx('hit' + ((RUN_STATE.combo - 1) % 3 + 1), .4, 1 + (Math.random() - 0.5) * 0.12);
     }
-    v.className = 'quiz-verdict good';
+    verdictGood = true;
+    if (v){ v.textContent = verdictText; v.className = 'quiz-verdict good'; }
     if (!wasGolden && !race3dMode) flashScreen('#FFD700');
-    const hitIdx = ((RUN_STATE.combo - 1) % 3) + 1;
-    lastSfxKey = 'hit' + hitIdx;
     if (RUN_STATE.combo >= 7 && prevCombo < 7){
       for (let k = 0; k < 6; k++) setTimeout(() => spawnMenace(Math.random()*70+15, Math.random()*50+15, 2.4), k*90);
       playSound('ora');
     }
-    /* Console still has .open here, so オラ / +KM land on the question card. */
-    runAttackFX(Math.round(gain * 10) / 10);
   } else {
     opts[i].classList.add('wrong');
     opts[q.answer].classList.add('reveal-correct');
@@ -2902,29 +2914,40 @@ function runAnswer(i){
     } else if (wasStand) {
       RUN_STATE.standReadyAt = Date.now() + RUN_STAND_WRONG_COOLDOWN_MS;
     }
-    v.textContent = wasGolden ? '答錯 — 冷卻 5 秒'
+    verdictText = wasGolden ? '答錯 — 冷卻 5 秒'
       : wasStand ? '答錯 — 冷卻 6 秒' : '答錯 — 減速';
-    v.className = 'quiz-verdict bad';
+    if (v){ v.textContent = verdictText; v.className = 'quiz-verdict bad'; }
     flashScreen('#e74c3c');
-    runHurtFX(prevCombo);
-    lastSfxKey = prevCombo >= 4 ? 'fail3' : 'fail1';
-    playSfx(lastSfxKey, .4);
+    playSfx(prevCombo >= 4 ? 'fail3' : 'fail1', .4);
   }
   RUN_STATE.answeredCount++;
-  /* v7.20.0: keep the verdict visible for the whole feedback window.
-     The console used to close here, hiding 「黃金迴旋 — 發動！」 instantly.
-     finishRun() still closes it if the race ends on this answer. */
   renderRunCombo();
   renderGoldenBtn();
   renderStandBtn();
   updateRaceCorner();
   recomputeRank();
   renderRaceGap();
-  setTimeout(() => {
+  /* v7.22.1: brief option flash, then close the card and play stage VFX/toast.
+     Do not keep #race-console.open for 1.1–2.0s — that caused stale-timer ghost locks. */
+  raceAnswerCloseTimer = setTimeout(() => {
+    raceAnswerCloseTimer = 0;
     const shell = $('#race-console');
     if (shell) shell.classList.remove('open');
-    raceAdvance();
-  }, Math.max(correct ? 1100 : 1200, Math.min(sfxMs(lastSfxKey), 2000)));
+    try {
+      showRaceVerdictToast(verdictText, verdictGood, 'race-arena');
+      if (correct){
+        if (standFx && race3dMode && window.PBR3D && PBR3D.standBurst){
+          PBR3D.standBurst(0, standFx.horseIdx);
+          playStandHit();
+        }
+        runAttackFX(gainShown);
+      } else {
+        runHurtFX(prevCombo);
+      }
+    } finally {
+      raceAdvance();
+    }
+  }, 180);
 }
 
 function renderStandBtn(){
@@ -2952,15 +2975,19 @@ function nearestStandTarget(){
   }
   return best;
 }
-function executeStandAttack(now){
+function executeStandAttack(now, opts){
   const target = nearestStandTarget();
   if (!target) return false;
   target.slowUntil = now + RUN_STAND_SLOW_MS;
-  /* v7.12.0: explicit source (player = horse 0) → target horse. */
-  if (race3dMode && window.PBR3D && PBR3D.standBurst) PBR3D.standBurst(0, RUN_STATE.racers.indexOf(target) + 1);
-  playStandHit();
+  const horseIdx = RUN_STATE.racers.indexOf(target) + 1;
+  /* v7.22.1: gameplay slow applies immediately; standBurst VFX can wait until
+     the question card is closed so raceFxRect() lands on the 3D stage. */
+  if (!(opts && opts.deferFx)){
+    if (race3dMode && window.PBR3D && PBR3D.standBurst) PBR3D.standBurst(0, horseIdx);
+    playStandHit();
+  }
   pushRace3D();
-  return true;
+  return { horseIdx: horseIdx };
 }
 function useStandAttack(){
   const now = Date.now();
@@ -2968,6 +2995,7 @@ function useStandAttack(){
   if (now < RUN_STATE.goAt || RUN_STATE.over || RUN_STATE.questionOpen || RUN_STATE.busy ||
       now < RUN_STATE.burstUntil || now < RUN_STATE.standReadyAt) return;
   if (!nearestStandTarget()) return;
+  clearRaceAnswerCloseTimer();
   RUN_STATE.pendingSkill = 'stand';
   RUN_STATE.questionOpen = true;
   RUN_STATE.qStart = now;
@@ -3238,8 +3266,26 @@ function runFloat3D(text, gold){
   setTimeout(() => el.remove(), 1150);
 }
 
+/* v7.22.1: classroom-readable verdict chip on the race arena after the card closes. */
+function showRaceVerdictToast(text, good, hostId){
+  if (!text) return;
+  const arena = document.getElementById(hostId || 'race-arena') || $('#race-arena') || $('#pbr-arena');
+  if (!arena) return;
+  const prev = arena.querySelector('.race-verdict-toast');
+  if (prev) prev.remove();
+  const el = document.createElement('div');
+  el.className = 'race-verdict-toast' + (good ? '' : ' bad');
+  el.textContent = text;
+  arena.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.remove(); }, 1000);
+}
+window.showRaceVerdictToast = showRaceVerdictToast;
+
 function raceAdvance(){
   if (RUN_STATE.over) return;
+  /* v7.22.1: always clear the question lock so a cancelled/stale close cannot
+     leave skills disabled with no card on screen. */
+  RUN_STATE.questionOpen = false;
   if (RUN_STATE.dist >= RUN_STATE.goal || RUN_STATE.racers.some(r => r.dist >= RUN_STATE.goal)){
     return finishRun();
   }
@@ -3269,6 +3315,7 @@ function finishRun(byTime){
   RUN_STATE.over = true;
   RUN_STATE.busy = false;
   RUN_STATE.questionOpen = false;
+  clearRaceAnswerCloseTimer();
   clearRaceTick();
   const consoleEl = $('#race-console');
   if (consoleEl) consoleEl.classList.remove('open');
