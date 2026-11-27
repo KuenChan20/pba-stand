@@ -2446,6 +2446,7 @@ const RUN_STATE = {
   startTime:0, goAt:0, countedDown:false, timeLeft:RUN_RACE_TIME, tickTimer:null, qStart:0, stumbleUntil:0, prevRank:1,
   rankFxAt:0, windAngle:0, windUntil:0, windFactor:1, propStumbleUntil:0,
   retryQueue:[], sinceRetry:0, pickupUntil:0,
+  nearStreak:0, nearUntil:0, lastNearMs:0,
 };
 let race3dWait = 0;
 
@@ -2548,6 +2549,9 @@ function initRace(routeIdx, customRoute){
   RUN_STATE.windAngle = Math.random() * Math.PI * 2;
   RUN_STATE.windUntil = Date.now() + 18000;
   RUN_STATE.windFactor = 1;
+  RUN_STATE.nearStreak = 0;
+  RUN_STATE.nearUntil = 0;
+  RUN_STATE.lastNearMs = 0;
   RUN_STATE.questions = buildRoutePool(route);
   /* v7.9.0: custom bank puts selected scientists at the front of the grid. */
   let zoneRivals;
@@ -3073,9 +3077,17 @@ function raceTick(){
   const draft = (race3dMode && window.PBR3D && PBR3D.draftFactor ? PBR3D.draftFactor() : 1);
   updateDraftHud(draft);
   /* v7.5.0: gold horseshoe pickups grant a short speed boost. */
-  if (race3dMode && window.PBR3D && PBR3D.consumeBoost && PBR3D.consumeBoost()){
-    RUN_STATE.pickupUntil = now + 3000;
-    playChime();
+  if (race3dMode && window.PBR3D && PBR3D.consumeBoost){
+    const boost = PBR3D.consumeBoost();
+    if (boost){
+      RUN_STATE.pickupUntil = now + 3000;
+      playChime();
+      /* v7.22.0: clearing a whole 3-pad arc gives +1 KM. */
+      if (boost.arc){
+        RUN_STATE.dist = Math.min(RUN_STATE.goal, RUN_STATE.dist + 1);
+        runFloat3D('ARC +1 KM', true);
+      }
+    }
   }
   /* v7.0.6: obstacles and rider contact are soft penalties, never a full stop. */
   let contactMult = 1;
@@ -3084,13 +3096,16 @@ function raceTick(){
       RUN_STATE.propStumbleUntil = now + 400;
       playThud(.14);
     }
-    /* v7.21.0: a close shave is a small, throttled reward for steering. */
+    /* v7.22.0: close shaves stack for 3 s: +0.3 base, +0.1 per streak (cap 3). */
     if (PBR3D.consumeNearMiss && PBR3D.consumeNearMiss()
         && now > RUN_STATE.stumbleUntil && now - (RUN_STATE.lastNearMs || 0) > 500){
       RUN_STATE.lastNearMs = now;
-      RUN_STATE.dist = Math.min(RUN_STATE.goal, RUN_STATE.dist + 0.2);
+      RUN_STATE.nearStreak = now < RUN_STATE.nearUntil ? Math.min(3, RUN_STATE.nearStreak + 1) : 1;
+      RUN_STATE.nearUntil = now + 3000;
+      const nearGain = 0.3 + (RUN_STATE.nearStreak - 1) * 0.1;
+      RUN_STATE.dist = Math.min(RUN_STATE.goal, RUN_STATE.dist + nearGain);
       playWhoosh();
-      runFloat3D('CLOSE +0.2 KM', true);
+      runFloat3D('CLOSE +' + nearGain.toFixed(1) + ' KM' + (RUN_STATE.nearStreak > 1 ? ' ×' + RUN_STATE.nearStreak : ''), true);
     }
     if (PBR3D.consumeBumpHit && PBR3D.consumeBumpHit()) playThud(.08);
     if (PBR3D.bumpActive && PBR3D.bumpActive()) contactMult *= 0.9;
@@ -3345,6 +3360,7 @@ function renderRoutesScreen(){ renderRunTopicPick(); }
 /* v7.11.0: solo topic picker — one card per scientist topic, grouped by domain. */
 let pickedRunTopics = [];
 let RUN_TOPIC_MAP = null;
+let LAST_RUN_CUSTOM = null; /* v7.22.0: one-click retry with the same topic bank. */
 
 function runTopicGroups(){
   const groups = [];
@@ -3443,6 +3459,7 @@ function startRunTopics(){
     descZh: '', color: z.color || '#c9a84c', topic: z.topic || '',
     sids, topics: picked.map(x => x.tid), bg: first.sc.file || '',
   };
+  LAST_RUN_CUSTOM = custom;
   const begin = () => initRace(-1, custom);
   if (window.PBARunBrief && PBARunBrief.maybeShow) PBARunBrief.maybeShow(begin);
   else begin();
@@ -3486,6 +3503,14 @@ function bindRaceButtons(){
   };
   $('#btn-run-again').onclick = () => {
     playSound('open');
+    $('#overlay-run-result').style.display = 'none';
+    /* v7.22.0: retry reuses the last topic bank instead of the picker. */
+    if (LAST_RUN_CUSTOM) initRace(-1, LAST_RUN_CUSTOM);
+    else openBallRun();
+  };
+  const runChange = $('#btn-run-change');
+  if (runChange) runChange.onclick = () => {
+    playSound('click');
     $('#overlay-run-result').style.display = 'none';
     openBallRun();
   };

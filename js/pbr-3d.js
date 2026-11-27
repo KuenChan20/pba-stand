@@ -4,10 +4,10 @@
 
 import * as THREE from "three";
 import { cameraRig, poseOf, slopeAt } from "./race3d/frame.js?v=29";
-import { TOTAL_LENGTH, stageTable } from "./race3d/course.js?v=29";
+import { TOTAL_LENGTH, stageTable, playHalfAt } from "./race3d/course.js?v=30";
 import { createHorse } from "./race3d/horse.js?v=32";
 import { createDust } from "./race3d/particles.js?v=27";
-import { buildWorld } from "./race3d/track.js?v=31";
+import { buildWorld } from "./race3d/track.js?v=32";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=30";
+} from "./race3d/drive.js?v=31";
 
 let canvas = document.getElementById("race-view");
 let stage = document.getElementById("race-stage3d");
@@ -97,6 +97,8 @@ let propHitPending = false;
 let nearMissPending = false;
 let boostPending = false;
 let boostPendingIndex = -1;
+let arcPending = false;
+let arcPendingGroup = -1;
 let standFx = null;
 let standFxAt = 0;
 let standTrail = null;
@@ -566,8 +568,13 @@ function resetMotion() {
   if (tumbleMesh) tumbleMesh.visible = false;
   boostPending = false;
   boostPendingIndex = -1;
+  arcPending = false;
+  arcPendingGroup = -1;
   if (world && world.propKit) {
-    for (const prop of world.propKit.props) prop.hit = false;
+    for (const prop of world.propKit.props) {
+      prop.hit = false;
+      prop.nearMissed = false;
+    }
     world.propKit.restore();
   }
   if (world && world.boostKit) {
@@ -1044,6 +1051,14 @@ function checkBoostPickups(now, playerS) {
     boostPending = true;
     boostPendingIndex = b.index;
     pickupFxAt = now;
+    /* v7.22.0: clearing a whole 3-pad arc is worth an extra client-side KM. */
+    if (b.group != null) {
+      const mates = kit.boosts.filter((x) => x.group === b.group);
+      if (mates.length >= 3 && mates.every((x) => x.hit)) {
+        arcPending = true;
+        arcPendingGroup = b.group;
+      }
+    }
     const pose = poseOf(b.s, b.lat, 0);
     for (let k = 0; k < 8; k++) {
       dust.emit(
@@ -1069,9 +1084,11 @@ function checkBoostPickups(now, playerS) {
 
 function consumeBoost() {
   if (!boostPending) return null;
-  const hit = { index: boostPendingIndex };
+  const hit = { index: boostPendingIndex, group: arcPendingGroup, arc: arcPending };
   boostPending = false;
   boostPendingIndex = -1;
+  arcPending = false;
+  arcPendingGroup = -1;
   return hit;
 }
 
@@ -1127,8 +1144,8 @@ function windFactor(angle) {
 function surfaceFactor() {
   const x = Math.abs(player.x);
   if (x <= GRIP_HALF) return 1;
-  if (x <= SAND_HALF) return 1 - ((x - GRIP_HALF) / (SAND_HALF - GRIP_HALF)) * 0.07;
-  return 0.85;
+  if (x <= SAND_HALF) return 1 - ((x - GRIP_HALF) / (SAND_HALF - GRIP_HALF)) * 0.09;
+  return 0.78;
 }
 
 function heldNow() {
@@ -1159,7 +1176,19 @@ function stepFrame(now, dt) {
   if (frames < 3) resize();
   const held = heldNow();
   const stumble = !!(latest && ((latest.stumble && !latest.over) || now < propStumbleUntil));
-  stepSteer(player, dt, held.steer, stumble);
+  const playerS = sampleProgress(playerProg, now);
+  /* v7.22.0: the corridor narrows by stage; crosswind nudges the rider, so
+     the wind arrow becomes something the player can steer against. */
+  const stageHalf = playHalfAt(playerS);
+  stepSteer(player, dt, held.steer, stumble, stageHalf);
+  const windPose = poseOf(playerS, player.x, player.yaw);
+  /* Component of the wind along track-right: zero for pure head/tailwind,
+     even on a curve. Positive pushes the rider to screen-right. */
+  const crossWind = windX * windPose.right.x + windZ * windPose.right.z;
+  if (Math.abs(crossWind) > 0.01) {
+    const drift = crossWind * 1.15 * dt;
+    player.x = Math.max(-stageHalf, Math.min(stageHalf, player.x + drift));
+  }
   const cruise = Math.abs(playerProg.rate);
   const targetSpeed = Math.max(cruise, burstSpeed);
   if (realBurst) {
@@ -1176,7 +1205,6 @@ function stepFrame(now, dt) {
   dash = Math.max(0, dash - dt * 0.55);
   stepGait(player, dt, shownSpeed);
 
-  const playerS = sampleProgress(playerProg, now);
   const time = now * 0.001;
   for (let i = 0; i < opponents.length; i++) {
     const opp = opponents[i];

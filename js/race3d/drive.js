@@ -7,7 +7,7 @@
 //   right hold → yaw < 0 → lateralFromYaw > 0 → track-right (+X on a straight).
 //   The chase camera sits behind that heading, so +X is screen-right.
 
-import { PLAY_HALF, TOTAL_LENGTH } from "./course.js?v=29";
+import { PLAY_HALF, TOTAL_LENGTH } from "./course.js?v=30";
 import { lateralFromYaw, yawFromLateral } from "./frame.js?v=29";
 
 export const TRACK_METERS = TOTAL_LENGTH;
@@ -94,8 +94,9 @@ function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
-export function stepSteer(rider, dt, steer, stumble) {
+export function stepSteer(rider, dt, steer, stumble, halfLimit) {
   const input = clamp(Number(steer) || 0, -1, 1);
+  const half = Number.isFinite(halfLimit) ? Math.max(4, halfLimit) : PLAY_HALF;
   const targetYaw = -input * MAX_YAW;
   rider.yaw += (targetYaw - rider.yaw) * Math.min(1, YAW_RATE * dt);
   rider.yaw = clamp(rider.yaw, -MAX_YAW, MAX_YAW);
@@ -103,12 +104,12 @@ export function stepSteer(rider, dt, steer, stumble) {
   rider.latVel += (wanted - rider.latVel) * Math.min(1, GRIP * dt);
   if (stumble) rider.latVel += Math.sin(rider.phase * 6.5) * 8 * dt;
   rider.x += rider.latVel * dt;
-  if (rider.x > PLAY_HALF) {
-    rider.x = PLAY_HALF;
+  if (rider.x > half) {
+    rider.x = half;
     rider.latVel = Math.min(0, rider.latVel);
   }
-  if (rider.x < -PLAY_HALF) {
-    rider.x = -PLAY_HALF;
+  if (rider.x < -half) {
+    rider.x = -half;
     rider.latVel = Math.max(0, rider.latVel);
   }
 }

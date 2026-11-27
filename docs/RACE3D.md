@@ -232,7 +232,17 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - **場景**：`SKY[]` 三段大氣色盤分立（冷晨光／熱正午／橙午後）；地標 lat 48–58m、scale 2.0–2.5；新增車轍／中線／終點金旗；馬匹 barrel 0.30×0.52→0.34×0.72、頸 0.56→0.64。
 - 實測桌面 98–178 calls／189–269k tris／121fps；無 SQL／計分改動。Cache：`app.js?v=105`、`pbr-3d.js?v=40`、`course.js?v=29`、`track.js?v=31`、`horse.js?v=32`；`style.css?v=103`、`theme.js?v=26` 未改。
 
-## 4. 玩法常數（`js/app.js`；現行至 v7.21.0）
+## 3.22 v7.22.0 玩法深度（純客戶端）
+
+- **分段走廊**：`course.js` `STAGE_PLAY_HALF [26,22,19]`，`playHalfAt(s)` 在每段前 70m 由上一段寬度平滑過渡；`drive.js stepSteer(..., halfLimit)` 夾在該段半寬，`pbr-3d.js` 每格用 `playerS` 計算。可視路面仍 ±34，AI 不受影響。
+- **路肩**：`surfaceFactor()` 過渡 0.07→0.09、外側 0.85→**0.78**；stage 3 走廊只有 19m，貼邊已開始掉速。
+- **Near-miss**：基礎 +0.3 KM；3 秒內連續掠過 +0.1／次（上限 3 次）；500ms 節流、踉蹌期間不給。`resetMotion()` 會重設 `prop.nearMissed`，跨場不會失效。
+- **馬蹄弧線**：6 組 ×3 個，spec 加 `group`；`checkBoostPickups()` 完成一組設 `arcPending`，`consumeBoost()` 回傳 `{index, group, arc}`；solo `raceTick()` +1 KM 及 `ARC +1 KM` 浮字。Online 仍只 claim 單個 pad，`arc` 被忽略。
+- **側風**：`stepFrame()` 用 wind 在 track-right 的分量 ×1.15 m/s 橫移（順／逆風為 0），夾在分段走廊內；純視覺 lateral，官方 KM 不變。
+- **重跑**：`LAST_RUN_CUSTOM` 保存上次課題組；`#btn-run-again` 直接 `initRace(-1, LAST_RUN_CUSTOM)`，`#btn-run-change` 回課題頁。
+- 測試：`tests/pbr/gameplay_tuning.test.js`；`ui_fix.test.js` 的舊斷言已對齊現行 markup。Cache：`app.js?v=107`、`pbr-3d.js?v=42`、`course.js?v=30`、`drive.js?v=31`、`track.js?v=32`。
+
+## 4. 玩法常數（`js/app.js`；現行至 v7.22.0）
 
 
 | 常數 | 值 | 意義 |

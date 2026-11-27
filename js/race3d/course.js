@@ -22,6 +22,23 @@ export function stageTable() {
 
 export const TOTAL_LENGTH = STAGES.reduce((sum, stage) => sum + stage.length, 0);
 
+/* v7.22.0: the playable corridor narrows by stage, so steering choices
+   matter more as the race goes on. The visible road stays ±ROAD_HALF. */
+export const STAGE_PLAY_HALF = [26, 22, 19];
+const STAGE_ENDS = (() => {
+  let cursor = 0;
+  return STAGES.map((stage) => (cursor += stage.length));
+})();
+const PLAY_BLEND = 70;
+export function playHalfAt(s) {
+  const idx = s < STAGE_ENDS[0] ? 0 : s < STAGE_ENDS[1] ? 1 : 2;
+  const prevEnd = idx === 0 ? 0 : STAGE_ENDS[idx - 1];
+  const from = STAGE_PLAY_HALF[Math.max(0, idx - 1)];
+  const to = STAGE_PLAY_HALF[idx];
+  const k = Math.max(0, Math.min(1, (s - (prevEnd - PLAY_BLEND)) / PLAY_BLEND));
+  return from + (to - from) * k;
+}
+
 function hash01(n) {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
@@ -181,6 +198,7 @@ export function scenerySpecs() {
         lat: sign * amp * Math.sin((Math.PI * (k + 0.5)) / 3),
         hit: false,
         index: 0,
+        group,
       });
     }
     boostS += 430 + hash01(group * 3.9) * 40;
