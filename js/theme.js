@@ -593,34 +593,6 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Absolute zero (0 K) corresponds to approximately",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(0^\\circ\\text{C}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(-273^\\circ\\text{C}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(273^\\circ\\text{C}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(-100^\\circ\\text{C}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-1",
-          "qid": "1A-q4"
-        },
-        {
-          "title": "",
-          "q": {
             "en": "Why can a thermocouple respond faster than a liquid-in-glass thermometer?",
             "zh": ""
           },
@@ -649,90 +621,6 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A gas is at \\(25\\text{ °C}\\). Which expression gives its temperature in kelvin?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(25 + 273\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(25 - 273\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(273 - 25\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(25 \\times 273\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "1A-1",
-          "qid": "1A-q6"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A gas is at \\(300\\text{ K}\\). Which expression gives its temperature in degrees Celsius?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(300 \\times 273\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(300 - 273\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(300 + 273\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(273 - 300\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-1",
-          "qid": "1A-q7"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A liquid is heated from \\(20\\text{ °C}\\) to \\(75\\text{ °C}\\). Which expression gives the temperature rise in kelvin?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(75 - 20\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(273 + 75\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(20 + 75\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(273 - 20\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "1A-1",
-          "qid": "1A-q8"
-        },
-        {
-          "title": "",
-          "q": {
             "en": "A thermometer reading is \\(\\tfrac{1}{4}\\) of the way from the ice point (0 °C) to the steam point (100 °C). Which expression gives the temperature in °C?",
             "zh": ""
           },
@@ -757,34 +645,6 @@ window.PBA_THEME = {
           "answer": 3,
           "topic": "1A-1",
           "qid": "1A-q9"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A gas at \\(27\\text{ °C}\\) is warmed to \\(54\\text{ °C}\\). Which expression gives the ratio of its final to initial absolute temperature?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\frac{54}{27+273}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{54}{27}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{54+273}{27+273}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{54-273}{27-273}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1A-1",
-          "qid": "1A-q10"
         },
         {
           "title": "",
@@ -845,62 +705,6 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The average kinetic energy of the molecules of a gas doubles. Its absolute temperature",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "is unchanged",
-              "zh": ""
-            },
-            {
-              "en": "becomes four times",
-              "zh": ""
-            },
-            {
-              "en": "doubles",
-              "zh": ""
-            },
-            {
-              "en": "halves",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1A-1",
-          "qid": "1A-q13"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why must gas-law calculations use the kelvin scale rather than the Celsius scale?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "the Celsius degree is too large for the calculation",
-              "zh": ""
-            },
-            {
-              "en": "volume is proportional to absolute temperature",
-              "zh": ""
-            },
-            {
-              "en": "the kelvin scale is much easier to measure",
-              "zh": ""
-            },
-            {
-              "en": "the ice point is defined as 0 K on the scale",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-1",
-          "qid": "1A-q14"
-        },
-        {
-          "title": "",
-          "q": {
             "en": "Two objects are at the same temperature. They must also have the same",
             "zh": ""
           },
@@ -929,34 +733,6 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which of the following is the SI unit of temperature?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "degree Celsius (°C)",
-              "zh": ""
-            },
-            {
-              "en": "kelvin (K)",
-              "zh": ""
-            },
-            {
-              "en": "joule (J)",
-              "zh": ""
-            },
-            {
-              "en": "newton (N)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1A-1",
-          "qid": "1A-q16"
-        },
-        {
-          "title": "",
-          "q": {
             "en": "On the Celsius scale, the ice point and the steam point are taken as",
             "zh": ""
           },
@@ -966,11 +742,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "-273 °C and 0 °C",
+              "en": "-100 °C and 0 °C",
               "zh": ""
             },
             {
-              "en": "0 K and 273 K",
+              "en": "0 °C and 200 °C",
               "zh": ""
             },
             {
@@ -981,62 +757,6 @@ window.PBA_THEME = {
           "answer": 3,
           "topic": "1A-1",
           "qid": "1A-q17"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A temperature difference of 25 °C is equal to a temperature difference of",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "298 K",
-              "zh": ""
-            },
-            {
-              "en": "273 K",
-              "zh": ""
-            },
-            {
-              "en": "25 K",
-              "zh": ""
-            },
-            {
-              "en": "-25 K",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1A-1",
-          "qid": "1A-q18"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which expression gives a temperature of -73 °C in kelvin?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(273 + 73\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(73 - 273\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(273 - 73\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(-73 - 273\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1A-1",
-          "qid": "1A-q19"
         },
         {
           "title": "",
@@ -1433,34 +1153,6 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The surface area of a hot black body is doubled at the same temperature. The power it radiates",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "doubles",
-              "zh": ""
-            },
-            {
-              "en": "halves",
-              "zh": ""
-            },
-            {
-              "en": "is unchanged",
-              "zh": ""
-            },
-            {
-              "en": "becomes four times",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "1A-2",
-          "qid": "1A-q34"
-        },
-        {
-          "title": "",
-          "q": {
             "en": "Two identical cans, one painted black and one painted white, are filled with hot water. The black can cools faster because",
             "zh": ""
           },
@@ -1625,6 +1317,230 @@ window.PBA_THEME = {
           "answer": 1,
           "topic": "1A-2",
           "qid": "1A-q40"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which thermometer is most suitable for measuring the temperature of a moving machine part without touching it?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "liquid-in-glass thermometer",
+              "zh": ""
+            },
+            {
+              "en": "clinical thermometer",
+              "zh": ""
+            },
+            {
+              "en": "infrared thermometer",
+              "zh": ""
+            },
+            {
+              "en": "resistance thermometer",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1A-1",
+          "qid": "1A-q41"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Why is a thermistor suitable for measuring rapidly changing temperatures?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "It has a very wide range and a slow response.",
+              "zh": ""
+            },
+            {
+              "en": "It has a fast response and high sensitivity over a small range.",
+              "zh": ""
+            },
+            {
+              "en": "It has a uniform expansion over a wide range.",
+              "zh": ""
+            },
+            {
+              "en": "It needs no regular calibration.",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1A-1",
+          "qid": "1A-q42"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which thermometer is most suitable for measuring a slowly changing temperature over a wide range with high accuracy?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "clinical thermometer",
+              "zh": ""
+            },
+            {
+              "en": "resistance thermometer",
+              "zh": ""
+            },
+            {
+              "en": "thermistor",
+              "zh": ""
+            },
+            {
+              "en": "infrared thermometer",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1A-1",
+          "qid": "1A-q43"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which property is used in a resistance thermometer?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "electrical resistance",
+              "zh": ""
+            },
+            {
+              "en": "volume of a liquid",
+              "zh": ""
+            },
+            {
+              "en": "pressure of a gas",
+              "zh": ""
+            },
+            {
+              "en": "e.m.f. of a thermocouple",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1A-1",
+          "qid": "1A-q44"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "On a thermometer, 0 °C is at the 4 cm mark and 100 °C at the 24 cm mark. Which expression gives the temperature at the 14 cm mark?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "\\(100 \\times \\frac{24-4}{14-4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(100 \\times \\frac{14}{24}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(100 \\times \\frac{14-4}{24-4}\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(100 \\times \\frac{14-4}{24}\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1A-1",
+          "qid": "1A-q45"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The bore of a liquid-in-glass thermometer is made very narrow in order to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "increase its sensitivity",
+              "zh": ""
+            },
+            {
+              "en": "raise the boiling point of the liquid",
+              "zh": ""
+            },
+            {
+              "en": "reduce its manufacturing cost",
+              "zh": ""
+            },
+            {
+              "en": "make the liquid expand more",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1A-1",
+          "qid": "1A-q46"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A clinical thermometer must be shaken before use because",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the mercury freezes after each reading",
+              "zh": ""
+            },
+            {
+              "en": "the scale is not linear",
+              "zh": ""
+            },
+            {
+              "en": "the constriction prevents the mercury from returning by itself",
+              "zh": ""
+            },
+            {
+              "en": "the bulb has a very large heat capacity",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1A-1",
+          "qid": "1A-q47"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Why is alcohol used instead of mercury in a liquid-in-glass thermometer at very low temperatures?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "It expands more uniformly than mercury.",
+              "zh": ""
+            },
+            {
+              "en": "It has a lower freezing point.",
+              "zh": ""
+            },
+            {
+              "en": "It is opaque and easier to see.",
+              "zh": ""
+            },
+            {
+              "en": "It is a better conductor of heat.",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1A-1",
+          "qid": "1A-q48"
         }
       ]
     },
@@ -10021,34 +9937,6 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The power of a lens is measured in",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "newtons",
-              "zh": ""
-            },
-            {
-              "en": "joules",
-              "zh": ""
-            },
-            {
-              "en": "lumens",
-              "zh": ""
-            },
-            {
-              "en": "dioptres",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3A-3",
-          "qid": "3A-q45"
-        },
-        {
-          "title": "",
-          "q": {
             "en": "An object is 30 cm from a converging lens and its image is 60 cm away. Which expression gives \\(1/f\\) in cm⁻¹?",
             "zh": ""
           },
@@ -10105,34 +9993,6 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A lens has a focal length of 0.5 m. Which expression gives its power in dioptres?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(\\frac{1}{0.5}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(0.5^{2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(0.5\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{0.5}{1}\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "3A-3",
-          "qid": "3A-q48"
-        },
-        {
-          "title": "",
-          "q": {
             "en": "An image is 60 cm from a lens and the object is 20 cm from it. Which expression gives the magnification?",
             "zh": ""
           },
@@ -10157,34 +10017,6 @@ window.PBA_THEME = {
           "answer": 1,
           "topic": "3A-3",
           "qid": "3A-q49"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A convex lens has focal length 0.4 m. Which expression gives its power in dioptres?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "\\(0.4^{2}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(\\frac{1}{0.4}\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(0.4\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(2 \\times 0.4\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "3A-3",
-          "qid": "3A-q50"
         },
         {
           "title": "",
@@ -10273,34 +10105,6 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "If the power of a lens increases, its focal length",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "increases",
-              "zh": ""
-            },
-            {
-              "en": "becomes zero",
-              "zh": ""
-            },
-            {
-              "en": "stays the same",
-              "zh": ""
-            },
-            {
-              "en": "decreases",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3A-3",
-          "qid": "3A-q54"
-        },
-        {
-          "title": "",
-          "q": {
             "en": "For a magnifying glass, the object must be placed",
             "zh": ""
           },
@@ -10353,34 +10157,6 @@ window.PBA_THEME = {
           "answer": 2,
           "topic": "3A-3",
           "qid": "3A-q56"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which type of lens is used to correct long-sightedness?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "diverging lens",
-              "zh": ""
-            },
-            {
-              "en": "concave lens",
-              "zh": ""
-            },
-            {
-              "en": "plane lens",
-              "zh": ""
-            },
-            {
-              "en": "convex lens",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "3A-3",
-          "qid": "3A-q57"
         },
         {
           "title": "",
@@ -10465,6 +10241,90 @@ window.PBA_THEME = {
           "answer": 2,
           "topic": "3A-3",
           "qid": "3A-q60"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An object is placed 40 cm from a convex lens of focal length 20 cm. The image is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "virtual, upright and magnified",
+              "zh": ""
+            },
+            {
+              "en": "real, inverted and magnified",
+              "zh": ""
+            },
+            {
+              "en": "virtual, upright and the same size",
+              "zh": ""
+            },
+            {
+              "en": "real, inverted and the same size",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3A-3",
+          "qid": "3A-q61"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An object is placed 30 cm from a convex lens of focal length 20 cm. The image is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "virtual, upright and diminished",
+              "zh": ""
+            },
+            {
+              "en": "real, inverted and diminished",
+              "zh": ""
+            },
+            {
+              "en": "real, inverted and magnified",
+              "zh": ""
+            },
+            {
+              "en": "virtual, upright and magnified",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3A-3",
+          "qid": "3A-q62"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ray parallel to the principal axis of a convex lens passes through",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the principal focus after refraction",
+              "zh": ""
+            },
+            {
+              "en": "the optical centre without deviation",
+              "zh": ""
+            },
+            {
+              "en": "the centre of curvature of the lens",
+              "zh": ""
+            },
+            {
+              "en": "the same point on the principal axis as the object",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3A-3",
+          "qid": "3A-q63"
         }
       ]
     },
