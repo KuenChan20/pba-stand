@@ -40,8 +40,8 @@ assert.ok(css.indexOf('.pbr-mode-grid{order:5}') >= 0, 'mode cards follow join f
 assert.ok(css.indexOf('#pbr-mode .screen-title{font-size:clamp(1.9rem,3.2vw,2.35rem)}') >= 0, 'landscape title shrink');
 assert.ok(css.indexOf('.pbr-mode-card{') >= 0 && css.indexOf('min-height:160px') >= 0, 'mode cards shrink');
 assert.ok(css.indexOf('--obsidian:#1e1e2a') >= 0, 'menu surface lift');
-assert.ok(html.indexOf('css/style.css?v=108') >= 0, 'style cache bump');
-assert.ok(html.indexOf('js/app.js?v=110') >= 0, 'app cache bump');
+assert.ok(html.indexOf('css/style.css?v=109') >= 0, 'style cache bump');
+assert.ok(html.indexOf('js/app.js?v=111') >= 0, 'app cache bump');
 
 /* v7.23.1: touch / a11y polish. */
 assert.ok(html.indexOf('aria-label="以房號加入房間"') >= 0, 'join form label');
@@ -62,5 +62,13 @@ assert.ok(html.indexOf('role="tablist"') < 0, 'bottom nav is not a tablist');
 assert.ok(css.indexOf('.lane-sub{font-size:.62rem}') >= 0, 'type floor sample');
 assert.ok(css.indexOf('.title-bg{filter:brightness(.68)') >= 0, 'title lift');
 assert.ok(css.indexOf('#screen-pbr #pbr-mode-back{display:none}') >= 0, 'single home action on Ball Run hub');
+
+/* v7.24.0: low-brightness pass and high-contrast toggle. */
+assert.ok(css.indexOf('intrinsic 960x540') >= 0, 'topic image sizing fix');
+assert.ok(css.indexOf('--obsidian:#242430') >= 0, 'menu midtone lift');
+assert.ok(css.indexOf('.dex-card.unknown .dc-img img{filter:brightness(.34)') >= 0, 'dex silhouette lift');
+assert.ok(html.indexOf('id="contrast-btn"') >= 0, 'contrast control in markup');
+assert.ok(css.indexOf('body.high-contrast') >= 0, 'high contrast css');
+assert.ok(app.indexOf('function applyHighContrast') >= 0, 'high contrast js');
 
 console.log('iPad UI tests passed');

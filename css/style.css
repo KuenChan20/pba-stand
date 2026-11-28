@@ -1884,3 +1884,103 @@ body.race3d-on #screen-pbr-race .run-retreat{z-index:9}
   border-color:var(--gold-light);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
 }
+
+/* ================= v7.24.0 — P4 LOW-BRIGHTNESS / TOPIC IMAGES ================= */
+/* P4B: lift the menu midtones without touching the 3D race stage. */
+:root{
+  --obsidian:#242430;
+  --obsidian2:#333345;
+  --obsidian3:#424258;
+  --text-dim:#d6cab4;
+}
+body{
+  background-color:#20202b;
+  background-image:radial-gradient(ellipse at 50% 0%,#2b2b3b 0%,#20202b 55%);
+  background-attachment:fixed;
+}
+.screen-title-zh,
+.lb-title-zh,
+.notes-zone-header,
+.skill-select-topic,
+.topic-sci-label,
+.pbr-look-label,
+.lb-table th,
+#nick-editor label{color:var(--gold)}
+.topic-sci-label{font-size:.55rem}
+
+/* P4A: the topic background is an <img>; without an explicit box it keeps its
+   intrinsic 960x540 and gets clipped to the card corner. */
+.topic-bg{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  opacity:.4;
+}
+.topic-card:hover .topic-bg{opacity:.5}
+.topic-card{
+  background:#262536;
+  border-color:rgba(201,168,76,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.topic-shade{background:linear-gradient(180deg,rgba(8,8,14,.12) 0%,rgba(8,8,14,.58) 55%,rgba(8,8,14,.90) 100%)}
+
+/* P4C: Stand Dex locked silhouettes were almost black. */
+.dex-card{background:#2e2d3f;border-color:rgba(201,168,76,.26)}
+.dex-card.unknown .dc-img img{filter:brightness(.34) saturate(.55) blur(1.1px);opacity:.9}
+.dex-card .dc-shade{background:linear-gradient(transparent 34%,rgba(10,10,15,.86))}
+.dex-card .dc-stand{color:#cdb8ff;font-size:.8rem}
+.dex-card .dc-lock svg{stroke:rgba(220,205,180,.9)}
+
+/* P4D: a little more image presence on the existing cards. */
+.dash-adv .dash-card-bg,
+.dash-run .dash-card-bg{opacity:.38}
+.dash-mini-bg{opacity:.26}
+.pbr-mode-bg{opacity:.38}
+.lb-section{border-color:rgba(201,168,76,.3)}
+.notes-chapter-card{border-color:rgba(201,168,76,.24)}
+
+/* P4E: optional high-contrast mode. */
+#contrast-btn{
+  min-height:44px;padding:.5rem .7rem;font-size:.68rem;letter-spacing:1px;
+  color:var(--gold);border-color:var(--gold-dark)
+}
+#contrast-btn.on{
+  background:rgba(201,168,76,.22);border-color:var(--gold-light);
+  color:#fff6d4;box-shadow:0 0 12px rgba(240,208,96,.2)
+}
+body.high-contrast{
+  --obsidian:#2b2b38;
+  --obsidian2:#3d3d52;
+  --obsidian3:#4d4d63;
+  --text-dim:#e4d9c4;
+}
+body.high-contrast .panel{
+  background:linear-gradient(135deg,rgba(58,56,78,.98),rgba(70,68,92,.97));
+  border-color:rgba(232,204,130,.55);
+}
+body.high-contrast .dash-adv,
+body.high-contrast .dash-run,
+body.high-contrast .dash-mini,
+body.high-contrast .topic-card,
+body.high-contrast .dex-card,
+body.high-contrast .notes-chapter-card,
+body.high-contrast .lb-section{
+  background:#3b3a50;border-color:rgba(232,204,130,.45)
+}
+body.high-contrast .dash-adv{border-left-color:#b98cff}
+body.high-contrast .dash-run{border-left-color:#f0d060}
+body.high-contrast .dash-adv .dash-card-bg,
+body.high-contrast .dash-run .dash-card-bg,
+body.high-contrast .dash-mini-bg,
+body.high-contrast .pbr-mode-bg,
+body.high-contrast .topic-bg{opacity:.5}
+body.high-contrast .dex-card.unknown .dc-img img{filter:brightness(.45) saturate(.6) blur(1px)}
+body.high-contrast .dash-cta{
+  background:rgba(201,168,76,.28);border-color:var(--gold-light);color:#fff8e0
+}
+body.high-contrast .quiz-option{
+  background:rgba(255,248,230,.14);border-color:rgba(240,208,96,.75)
+}
+body.high-contrast .lb-table th,
+body.high-contrast .screen-title-zh{color:var(--gold-light)}
