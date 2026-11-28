@@ -42,22 +42,6 @@ function preloadFull(file){
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isTouchDevice = window.matchMedia('(pointer:coarse)').matches;
 
-/* v7.24.0: optional high-contrast mode for low-brightness classroom iPads. */
-let highContrast = false;
-function applyHighContrast(on){
-  highContrast = !!on;
-  document.body.classList.toggle('high-contrast', highContrast);
-  const btn = $('#contrast-btn');
-  if (btn){
-    btn.classList.toggle('on', highContrast);
-    btn.setAttribute('aria-pressed', String(highContrast));
-    btn.title = highContrast ? '關閉高對比模式' : '開啟高對比模式';
-    btn.setAttribute('aria-label', btn.title);
-  }
-  try { localStorage.setItem('pba_high_contrast', highContrast ? '1' : '0'); } catch (e) {}
-}
-window.applyHighContrast = applyHighContrast;
-
 function showError(msg){
   var el = document.getElementById('err-banner');
   if (!el) {
@@ -4206,10 +4190,6 @@ function bindGlobal(){
   };
   $('#music-mute').onclick = toggleMute;
   $('#music-next').onclick = nextTrack;
-  $('#contrast-btn').onclick = () => {
-    applyHighContrast(!highContrast);
-    playSound('click');
-  };
   const _ma = $('#menu-adventure'); if(_ma) _ma.onclick = () => { if (!requireSchoolLogin()) return; playSfx('adventure', .42); openDomainSelect(); };
   const _mr = $('#menu-run'); if(_mr) _mr.onclick = () => { if (!requireSchoolLogin()) return; openBallRun(); };
   const _md = $('#menu-dex'); if(_md) _md.onclick = () => { if (!requireSchoolLogin()) return; playSound('open'); showScreen('dex'); };
@@ -4367,7 +4347,6 @@ bindRaceButtons();
 bindLeaderboard();
 initAuth();
 updateMusicBtn();
-try { applyHighContrast(localStorage.getItem('pba_high_contrast') === '1'); } catch (e) {}
 spawnFloatingEqs();
 loadQuestionBank();
 showScreen('title');

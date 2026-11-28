@@ -1935,20 +1935,12 @@ body{
 /* P4D: a little more image presence on the existing cards. */
 .dash-adv .dash-card-bg,
 .dash-run .dash-card-bg{opacity:.38}
-.dash-mini-bg{opacity:.26}
+.dash-mini-bg{opacity:.4}
 .pbr-mode-bg{opacity:.38}
 .lb-section{border-color:rgba(201,168,76,.3)}
 .notes-chapter-card{border-color:rgba(201,168,76,.24)}
 
-/* P4E: optional high-contrast mode. */
-#contrast-btn{
-  min-height:44px;padding:.5rem .7rem;font-size:.68rem;letter-spacing:1px;
-  color:var(--gold);border-color:var(--gold-dark)
-}
-#contrast-btn.on{
-  background:rgba(201,168,76,.22);border-color:var(--gold-light);
-  color:#fff6d4;box-shadow:0 0 12px rgba(240,208,96,.2)
-}
+/* P4E: high contrast is now the permanent default (body class in index.html). */
 body.high-contrast{
   --obsidian:#2b2b38;
   --obsidian2:#3d3d52;
@@ -1984,3 +1976,17 @@ body.high-contrast .quiz-option{
 }
 body.high-contrast .lb-table th,
 body.high-contrast .screen-title-zh{color:var(--gold-light)}
+
+/* Home mini cards: show the scientist artwork as strongly as the two mode
+   tiles, with a light scrim so the centred numbers stay readable. */
+.dash-mini::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,rgba(12,10,18,.24),rgba(12,10,18,.58));
+}
+.dash-mini-num,
+.dash-mini-label{text-shadow:0 1px 4px rgba(0,0,0,.85)}
+.dash-mini-icon{filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
