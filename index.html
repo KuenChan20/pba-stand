@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=105">
+<link rel="stylesheet" href="css/style.css?v=106">
 </head>
 <body>
 <!-- ======================= FIXED UI ======================= -->
@@ -332,7 +332,7 @@
     </div>
     <h2 class="screen-title">BALL RUN<span class="screen-title-zh">選擇比賽方式</span></h2>
     <p class="screen-sub">先抵達終點即勝。獨自出賽，或與同學同場競速</p>
-    <form id="pbr-join-form" class="pbr-join-form">
+    <form id="pbr-join-form" class="pbr-join-form" aria-label="以房號加入房間">
       <p class="pbr-join-lead">已有房號，直接加入</p>
       <label for="pbr-code">房號 CODE</label>
       <input id="pbr-code" name="code" maxlength="4" minlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="0000" aria-describedby="pbr-code-hint" required>
@@ -363,7 +363,7 @@
       <summary><span class="pbr-look-label">騎師造型 RIDER LOOK</span><span class="pbr-look-name" id="pbr-look-name">無名牛仔</span></summary>
       <div class="pbr-look-list" id="pbr-look-list"></div>
     </details>
-    <p class="pbr-note" id="pbr-flag-note"></p>
+    <p class="pbr-note" id="pbr-flag-note" role="status" aria-live="polite"></p>
   </div>
   <div class="wrap" id="pbr-join" hidden>
     <button class="back-btn" id="pbr-join-back" type="button">返回 BACK</button>
@@ -386,7 +386,7 @@
     <div class="pbr-seats" id="pbr-seats"></div>
     <div class="pbr-seats pbr-computers" id="pbr-computers"></div>
     <div class="pbr-lobby-dock">
-      <p class="pbr-note" id="pbr-lobby-note"></p>
+      <p class="pbr-note" id="pbr-lobby-note" role="status" aria-live="polite"></p>
       <div class="pbr-lobby-actions">
         <button class="big-cta alt" id="pbr-ready" type="button">就緒 READY</button>
         <button class="big-cta" id="pbr-start" type="button">開賽 START</button>
@@ -484,7 +484,7 @@
         </button>
       </div>
     </div>
-    <p class="pbr-note race-skill-note" id="pbr-stand-note"></p>
+    <p class="pbr-note race-skill-note" id="pbr-stand-note" role="status" aria-live="polite"></p>
     <button class="retreat-btn run-retreat" id="pbr-dropout" type="button">撤退 RETREAT</button>
   </div>
   <div class="pbr-count" id="pbr-countdown" hidden>

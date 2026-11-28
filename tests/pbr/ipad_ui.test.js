@@ -40,7 +40,15 @@ assert.ok(css.indexOf('.pbr-mode-grid{order:5}') >= 0, 'mode cards follow join f
 assert.ok(css.indexOf('#pbr-mode .screen-title{font-size:clamp(1.9rem,3.2vw,2.35rem)}') >= 0, 'landscape title shrink');
 assert.ok(css.indexOf('.pbr-mode-card{') >= 0 && css.indexOf('min-height:160px') >= 0, 'mode cards shrink');
 assert.ok(css.indexOf('--obsidian:#1e1e2a') >= 0, 'menu surface lift');
-assert.ok(html.indexOf('css/style.css?v=105') >= 0, 'style cache bump');
+assert.ok(html.indexOf('css/style.css?v=106') >= 0, 'style cache bump');
 assert.ok(html.indexOf('js/app.js?v=109') >= 0, 'app cache bump');
+
+/* v7.23.1: touch / a11y polish. */
+assert.ok(html.indexOf('aria-label="以房號加入房間"') >= 0, 'join form label');
+assert.ok(html.indexOf('id="pbr-flag-note" role="status" aria-live="polite"') >= 0, 'join status live region');
+assert.ok(css.indexOf('.pbr-look summary:focus-visible') >= 0, 'rider look focus ring');
+assert.ok(css.indexOf('touch-action:manipulation') >= 0, 'touch action');
+assert.ok(css.indexOf('@media(pointer:coarse)') >= 0, 'coarse pointer guard');
+assert.ok(css.indexOf('@media(prefers-reduced-motion:reduce)') >= 0, 'reduced motion guard');
 
 console.log('iPad UI tests passed');

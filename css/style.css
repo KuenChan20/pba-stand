@@ -1716,3 +1716,32 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
 @media(max-width:375px){
   .pbr-mode-card,.pbr-mode-body{min-height:140px}
 }
+
+/* ================= v7.23.1 — iPad P2 TOUCH / A11Y ================= */
+.dash-card,
+.dash-mini,
+.pbr-mode-card,
+.dash-cta{
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.pbr-look summary:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
+.pbr-copy{min-height:44px}
+.race-help-btn{width:44px;height:44px;font-size:1rem}
+/* Touch screens: keep the :active press, but do not leave a sticky hover lift. */
+@media(pointer:coarse){
+  .dash-card:hover,
+  .dash-mini:hover,
+  .pbr-mode-card:hover,
+  .dash-cta:hover{transform:none}
+  .dash-card:hover .dash-cta-arrow{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .dash-card:hover,
+  .dash-mini:hover,
+  .pbr-mode-card:hover,
+  .dash-card:active,
+  .dash-mini:active,
+  .pbr-mode-card:active{transform:none}
+  .dash-card:hover .dash-cta-arrow{transform:none}
+}

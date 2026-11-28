@@ -20,7 +20,7 @@ assert.ok(online.indexOf('c.scientist_id') >= 0);
 assert.ok(online.indexOf('r.bot ? r.scientist_id') >= 0);
 assert.ok(solo.indexOf('function runFaceHTML') >= 0);
 assert.ok(solo.indexOf('run-face-ai') >= 0);
-assert.ok(html.indexOf('css/style.css?v=105') >= 0);
+assert.ok(html.indexOf('css/style.css?v=106') >= 0);
 assert.ok(html.indexOf('js/app.js?v=109') >= 0);
 assert.ok(html.indexOf('js/pbr-online.js?v=33') >= 0);
 assert.ok(html.indexOf('js/pbr-logic.js?v=8') >= 0);
