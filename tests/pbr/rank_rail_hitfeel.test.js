@@ -11,7 +11,7 @@ const html = read('index.html');
 assert.ok(html.indexOf('id="race-rank-rail"') >= 0, 'solo rank rail markup');
 assert.ok(html.indexOf('id="pbr-rank-rail"') >= 0, 'online rank rail markup');
 assert.ok(html.indexOf('rank-rail-label') >= 0, '你 label class present');
-assert.ok(html.indexOf('css/style.css?v=107') >= 0, 'style cache');
+assert.ok(html.indexOf('css/style.css?v=108') >= 0, 'style cache');
 assert.ok(html.indexOf('js/app.js?v=110') >= 0, 'app cache');
 assert.ok(html.indexOf('js/pbr-online.js?v=33') >= 0, 'online cache');
 assert.ok(html.indexOf('js/pbr-3d.js?v=42') >= 0, '3d cache');

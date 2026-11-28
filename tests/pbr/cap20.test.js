@@ -10,7 +10,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const html = read('index.html');
 assert.ok(html.indexOf('2–20 人同場競速') >= 0, 'mode card says 2–20');
 assert.ok(html.indexOf('真人 1 / 20') >= 0, 'lobby placeholder is / 20');
-assert.ok(html.indexOf('css/style.css?v=107') >= 0, 'style cache bump');
+assert.ok(html.indexOf('css/style.css?v=108') >= 0, 'style cache bump');
 assert.ok(html.indexOf('js/app.js?v=110') >= 0, 'app cache bump');
 assert.ok(html.indexOf('js/pbr-online.js?v=33') >= 0, 'online cache bump');
 assert.ok(html.indexOf('js/pbr-3d.js?v=42') >= 0, '3d cache bump');

@@ -1867,6 +1867,10 @@ body.race3d-on #screen-pbr-race .run-retreat{z-index:9}
   .lb-table th{font-size:.7rem}
 }
 
+/* ================= v7.23.3 — BALL RUN HOME DUPLICATE ================= */
+/* The fixed top-left HOME button is the single home action on the Ball Run hub. */
+#screen-pbr #pbr-mode-back{display:none}
+
 /* ================= v7.23.2 — P3E TITLE LIFT ================= */
 .title-bg{filter:brightness(.68) saturate(.8) blur(1.5px)}
 .title-bg-shade{
