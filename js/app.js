@@ -1184,6 +1184,11 @@ function showScreen(name){
   document.body.classList.toggle('in-battle', name === 'battle' || name === 'race' || name === 'pbr-race');
   document.body.classList.toggle('is-title', name === 'title');
   syncBottomTab(name);
+  if (name === 'race' || name === 'pbr-race'){
+    /* x2: first paint and post-layout (3D canvas / online card can shift). */
+    setTimeout(syncRaceControlsHeight, 60);
+    setTimeout(syncRaceControlsHeight, 320);
+  }
   try {
     if (name === 'home') renderHome();
     if (name === 'adv') renderAdvScreen();
@@ -1203,9 +1208,26 @@ function syncBottomTab(screen){
   $$('#bottom-tab .tab-btn').forEach(b=>{
     const on = b.dataset.tab === tab;
     b.classList.toggle('active', on);
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    if (on) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
   });
 }
+/* v7.23.2: measure the real skill-stack / joystick height so the question
+   card never sits under the controls. CSS keeps 150/170px fallbacks. */
+function syncRaceControlsHeight(){
+  if (currentScreen !== 'race' && currentScreen !== 'pbr-race') return;
+  const row = currentScreen === 'race'
+    ? document.getElementById('race-controls')
+    : document.querySelector('#screen-pbr-race .race-controls');
+  if (!row) return;
+  const box = row.getBoundingClientRect();
+  if (box.height < 20) return;
+  const next = Math.ceil(box.height + 20) + 'px';
+  if (document.documentElement.style.getPropertyValue('--race-controls-h') !== next){
+    document.documentElement.style.setProperty('--race-controls-h', next);
+  }
+}
+window.syncRaceControlsHeight = syncRaceControlsHeight;
 function goHome(target, keepSfx){
   if (currentScreen === 'pbr' || currentScreen === 'pbr-sci' || currentScreen === 'pbr-race'){
     if (window.PBROnline && PBROnline.onLeaveScreen && PBROnline.onLeaveScreen(target || 'home') === false) return;
@@ -4306,6 +4328,12 @@ function bindGlobal(){
         if (btn) btn.click();
       }
     }
+  });
+  window.addEventListener('resize', function(){
+    if (currentScreen === 'race' || currentScreen === 'pbr-race') syncRaceControlsHeight();
+  });
+  window.addEventListener('orientationchange', function(){
+    setTimeout(syncRaceControlsHeight, 250);
   });
   /* BGM unlock on first interaction — skip if clicking music toggle to avoid race */
   document.addEventListener('click', function f(e){ if (e.target.closest('#music-mute') || e.target.closest('#music-next')) return; startBGM(); document.removeEventListener('click', f); }, {once:true});

@@ -1745,3 +1745,138 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
   .pbr-mode-card:active{transform:none}
   .dash-card:hover .dash-cta-arrow{transform:none}
 }
+
+/* ================= v7.23.2 — P3A RACE QUESTION CARD ================= */
+/* The card is a bottom sheet: the prompt scrolls, the four options stay
+   pinned, and the controls height is measured into --race-controls-h. */
+:root{--race-controls-h:150px}
+/* The 2D fallback keeps its inline card in normal flow; never clip it. */
+body:not(.race3d-on) .race-arena{height:auto;min-height:100vh;overflow:visible}
+@media(max-width:700px){:root{--race-controls-h:170px}}
+
+body.race3d-on #screen-race .race-console{
+  padding-bottom:calc(var(--race-controls-h) + env(safe-area-inset-bottom, 0px));
+}
+body.race3d-on #screen-pbr-race .race-console{
+  bottom:calc(var(--race-controls-h) + env(safe-area-inset-bottom, 0px));
+}
+body.race3d-on #screen-race .race-console .race-qwrap,
+body.race3d-on #screen-pbr-race .race-console{
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+body.race3d-on #screen-race .race-console .race-qwrap,
+body.race3d-on #screen-pbr-race .race-console{max-height:min(46dvh,440px)}
+body.race3d-on #screen-race .race-qwrap .race-hud,
+body.race3d-on #screen-race .race-qwrap .quiz-verdict,
+body.race3d-on #screen-pbr-race .race-hud,
+body.race3d-on #screen-pbr-race .quiz-verdict{flex:0 0 auto}
+body.race3d-on #screen-race #run-question.quiz-question,
+body.race3d-on #screen-pbr-race #pbr-question.quiz-question{
+  flex:1 1 auto;
+  min-height:2.4em;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  margin-bottom:.6rem;
+}
+body.race3d-on #screen-race #run-options.quiz-options,
+body.race3d-on #screen-pbr-race #pbr-options.quiz-options{flex:0 0 auto}
+body.race3d-on #screen-pbr-race .race-console.open{display:flex;z-index:7}
+/* Keep the online retreat escape hatch above the open card. */
+body.race3d-on #screen-pbr-race .run-retreat{z-index:9}
+@media(max-width:700px){
+  body.race3d-on #screen-race .race-console .race-qwrap,
+  body.race3d-on #screen-pbr-race .race-console{
+    max-height:min(80dvh, calc(100dvh - var(--race-controls-h) - 8px), 700px);
+  }
+}
+
+/* Short landscape (iPad on its side, phones on their side): cover the
+   controls if needed, use two option columns, keep all four answers visible. */
+@media(max-height:600px){
+  body.race3d-on #screen-race .race-console{
+    padding-bottom:calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  body.race3d-on #screen-pbr-race .race-console{
+    bottom:calc(8px + env(safe-area-inset-bottom, 0px));
+    z-index:8;
+  }
+  body.race3d-on #screen-pbr-race .race-console.open{z-index:8}
+  body.race3d-on #screen-race .race-console .race-qwrap,
+  body.race3d-on #screen-pbr-race .race-console{
+    max-height:calc(100dvh - 16px - env(safe-area-inset-bottom, 0px));
+    background:linear-gradient(135deg,rgba(14,14,22,.94),rgba(24,22,34,.96));
+  }
+  body.race3d-on #screen-race #run-options.quiz-options,
+  body.race3d-on #screen-pbr-race #pbr-options.quiz-options{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  body.race3d-on #screen-race #run-options .quiz-option,
+  body.race3d-on #screen-pbr-race #pbr-options .quiz-option{
+    min-height:48px;
+    font-size:.92rem;
+    padding:.45rem .6rem .45rem 2.2rem;
+    line-height:1.35;
+  }
+  body.race3d-on #screen-race #run-options .quiz-option .opt-key,
+  body.race3d-on #screen-pbr-race #pbr-options .quiz-option .opt-key{
+    width:1.35rem;height:1.35rem;left:.35rem;font-size:.68rem;
+  }
+}
+
+/* ================= v7.23.2 — P3C TYPE FLOOR ================= */
+.q-topic{font-size:.7rem}
+.bt-topic{font-size:.72rem}
+.combo-label{font-size:.72rem}
+.retreat-btn{font-size:.72rem;min-height:44px}
+.skill-card-stand{font-size:.68rem}
+.skill-fx-zh{font-size:.72rem}
+.skill-btn-count{font-size:.68rem}
+.dc-topic-badge{font-size:.7rem}
+.skill-select-topic{font-size:.7rem}
+.dex-card .dc-stand{font-size:.76rem}
+.notes-chapter-sub{font-size:.78rem}
+.lb-title-zh{font-size:.76rem}
+.lb-refresh{font-size:.76rem}
+.lb-table{font-size:.92rem}
+.lb-table th{font-size:.76rem}
+#nick-editor label{font-size:.72rem}
+.race-qnum{font-size:.72rem}
+.run-combo-label{font-size:.68rem}
+.race-skill-note{font-size:.7rem}
+.race-dist{font-size:.72rem}
+.race-draft{font-size:.72rem}
+.lane-name{font-size:.72rem}
+.lane-sub{font-size:.62rem}
+.lane-dist{font-size:.72rem}
+.rank-rail-label{font-size:.6rem}
+.pbr-np-name{font-size:.68rem}
+#pbr-stand-note{font-size:.68rem}
+.pbr-look-label{font-size:.76rem}
+.pbr-copy{font-size:.76rem}
+.topic-code{font-size:.62rem}
+.topic-name-zh{font-size:.72rem}
+.topic-sci{font-size:.6rem}
+@media(max-width:900px){
+  .race-gap{font-size:.62rem}
+}
+@media(max-width:768px){
+  .lb-table{font-size:.82rem}
+  .lb-table th{font-size:.7rem}
+}
+
+/* ================= v7.23.2 — P3E TITLE LIFT ================= */
+.title-bg{filter:brightness(.68) saturate(.8) blur(1.5px)}
+.title-bg-shade{
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(26,26,36,.56) 0%,rgba(26,26,36,.70) 55%,rgba(26,26,36,.84) 100%),
+    linear-gradient(rgba(26,26,36,.24),rgba(26,26,36,.36));
+}
+.title-cta-sub{color:#e0d4bd}
+.big-cta{
+  background:linear-gradient(135deg,#6b5216,#3a2c0a);
+  border-color:var(--gold-light);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
