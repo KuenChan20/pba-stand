@@ -1,0 +1,46 @@
+'use strict';
+/* v7.23.0 iPad UI pass: home mode tiles + Ball Run hub room-code layout.
+   Static assertions only; the browser probe is tests/pbr/live.html. */
+var assert = require('assert');
+var fs = require('fs');
+var path = require('path');
+
+var root = path.join(__dirname, '../..');
+var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+var css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
+var app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+
+/* Home: the two dashboard cards are modes, not stat panels. */
+assert.ok(html.indexOf('>冒險模式<') >= 0, 'home adventure mode title');
+assert.ok(html.indexOf('>競速模式<') >= 0, 'home race mode title');
+assert.ok(html.indexOf('<span class="dash-cta" id="dash-adv-cta">') >= 0, 'adventure CTA is a span');
+assert.ok(html.indexOf('<span class="dash-cta" id="dash-run-cta">') >= 0, 'race CTA is a span');
+assert.ok(html.indexOf('<button class="dash-cta" id="dash-adv-cta">') < 0, 'no nested adventure button');
+assert.ok(html.indexOf('<button class="dash-cta" id="dash-run-cta">') < 0, 'no nested race button');
+assert.ok(html.indexOf('aria-labelledby="dash-dex-num dash-dex-label"') >= 0);
+assert.ok(html.indexOf('aria-labelledby="dash-notes-num dash-notes-label"') >= 0);
+assert.ok(html.indexOf('aria-labelledby="dash-records-num dash-records-label"') >= 0);
+assert.ok(css.indexOf('.dash-adv{') >= 0 && css.indexOf('--mode:#b98cff') >= 0, 'adventure accent');
+assert.ok(css.indexOf('.dash-run{') >= 0 && css.indexOf('--mode:#f0d060') >= 0, 'race accent');
+assert.ok(css.indexOf('.dash-card::after') >= 0, 'home card scrim');
+assert.ok(css.indexOf('.dash-adv .dash-card-bg,') >= 0 && css.indexOf('opacity:.32') >= 0, 'home image opacity');
+assert.ok(css.indexOf('.dash-cta{') >= 0 && css.indexOf('min-height:44px') >= 0, 'home CTA target');
+assert.ok(app.indexOf("const _dac = $('#dash-adv-cta')") < 0, 'old CTA listener removed');
+assert.ok(app.indexOf("const _drc = $('#dash-run-cta')") < 0, 'old run CTA listener removed');
+
+/* Ball Run hub: room code comes before the mode cards, and the form is a
+   compact horizontal grid on tablet widths. */
+var joinAt = html.indexOf('id="pbr-join-form"');
+var gridAt = html.indexOf('class="pbr-mode-grid"');
+assert.ok(joinAt >= 0 && gridAt > joinAt, 'join form precedes mode cards in DOM');
+assert.ok(css.indexOf('@media(min-width:700px)') >= 0, 'tablet form breakpoint');
+assert.ok(css.indexOf('"lead label input button"') >= 0, 'compact form grid areas');
+assert.ok(css.indexOf('#pbr-join-form{order:4}') >= 0, 'join form visual order');
+assert.ok(css.indexOf('.pbr-mode-grid{order:5}') >= 0, 'mode cards follow join form');
+assert.ok(css.indexOf('#pbr-mode .screen-title{font-size:clamp(1.9rem,3.2vw,2.35rem)}') >= 0, 'landscape title shrink');
+assert.ok(css.indexOf('.pbr-mode-card{') >= 0 && css.indexOf('min-height:160px') >= 0, 'mode cards shrink');
+assert.ok(css.indexOf('--obsidian:#1e1e2a') >= 0, 'menu surface lift');
+assert.ok(html.indexOf('css/style.css?v=105') >= 0, 'style cache bump');
+assert.ok(html.indexOf('js/app.js?v=109') >= 0, 'app cache bump');
+
+console.log('iPad UI tests passed');

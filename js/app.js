@@ -4184,13 +4184,11 @@ function bindGlobal(){
     _da.addEventListener('click', ()=>{ if (!requireSchoolLogin()) return; playSfx('adventure', .42); openDomainSelect(); });
     _da.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); _da.click(); }});
     _da.addEventListener('mouseenter', ()=>playSound('hover'));
-    const _dac = $('#dash-adv-cta'); if(_dac) _dac.addEventListener('click', e=>{ e.stopPropagation(); if (!requireSchoolLogin()) return; playSfx('adventure', .42); openDomainSelect(); });
   }
   const _dr = $('#dash-run'); if(_dr){
     _dr.addEventListener('click', ()=>{ if (!requireSchoolLogin()) return; openBallRun(); });
     _dr.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); _dr.click(); }});
     _dr.addEventListener('mouseenter', ()=>playSound('hover'));
-    const _drc = $('#dash-run-cta'); if(_drc) _drc.addEventListener('click', e=>{ e.stopPropagation(); if (!requireSchoolLogin()) return; openBallRun(); });
   }
   [['dash-mini-dex','dex'],['dash-mini-notes','notes'],['dash-mini-records','records']].forEach(([id, scr])=>{
     const el = document.getElementById(id);

@@ -1527,3 +1527,192 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
   .game-logo{font-size:clamp(2rem,7vw,2.8rem);letter-spacing:2px}
   .game-logo span{letter-spacing:3px}
 }
+
+/* ================= v7.23.0 — iPad UI PASS ================= */
+/* The menu layer gets a small luminance lift; the 3D race and battle scenes
+   keep their original darkness so the track and VFX stay cinematic. */
+:root{
+  --obsidian:#1e1e2a;
+  --obsidian2:#2b2b3b;
+  --obsidian3:#38384c;
+}
+.panel{
+  background:linear-gradient(135deg,rgba(46,44,62,.95),rgba(58,56,80,.93));
+  border-color:rgba(232,204,130,.42);
+}
+.xp-bar{border-color:rgba(201,168,76,.35);background:rgba(255,255,255,.08)}
+.xp-text{font-size:.7rem}
+.player-sub{font-size:.76rem}
+.player-stats-mini{font-size:.78rem}
+
+#screen-home{background:radial-gradient(ellipse at 50% 0%,rgba(201,168,76,.06),transparent 55%)}
+#screen-pbr{background:radial-gradient(ellipse at 50% 0%,rgba(155,48,255,.05),transparent 55%)}
+
+/* Two mode tiles, not two stat panels. */
+.dash-adv,
+.dash-run{
+  --mode:#f0d060;
+  --mode-soft:rgba(240,208,96,.16);
+  --mode-border:rgba(240,208,96,.55);
+  background:linear-gradient(160deg,#2e2e40,#242432);
+  border-color:rgba(201,168,76,.32);
+  border-left:4px solid var(--mode);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 26px rgba(0,0,0,.28);
+}
+.dash-adv{
+  --mode:#b98cff;
+  --mode-soft:rgba(155,48,255,.16);
+  --mode-border:rgba(185,140,255,.55);
+}
+.dash-adv .dash-card-bg,
+.dash-run .dash-card-bg{opacity:.32}
+.dash-card::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:linear-gradient(90deg,rgba(20,18,28,.95) 0%,rgba(20,18,28,.80) 48%,rgba(20,18,28,.30) 100%);
+}
+.dash-card-body{z-index:1;padding:1rem 1.25rem}
+.dash-kicker{font-size:.72rem;letter-spacing:1.6px;color:var(--mode,var(--gold));gap:.5rem}
+.dash-kicker .dash-icon{
+  width:32px;height:32px;padding:.4rem;border-radius:8px;
+  background:var(--mode-soft);border:1px solid var(--mode-border);
+  color:var(--mode);flex:0 0 32px;
+}
+.dash-title{font-size:1.4rem;letter-spacing:2.5px;margin:.25rem 0 .35rem}
+.dash-progress{margin-bottom:.45rem}
+.dash-progress .xp-bar{height:9px}
+.dash-pct{font-size:.72rem;color:var(--gold);letter-spacing:.5px}
+.dash-next{font-size:.84rem;line-height:1.5}
+.dash-stats-mini,
+.dash-stat-row{font-size:.72rem}
+.dash-stats-mini{margin-bottom:.5rem}
+.dash-stat-row b{font-size:.95rem}
+.dash-cta{
+  display:inline-flex;align-items:center;gap:.45rem;
+  min-height:44px;padding:.55rem 1.1rem;border-radius:999px;
+  border:1px solid var(--mode-border);background:var(--mode-soft);
+  color:var(--mode);cursor:pointer;
+  font-size:.8rem;font-weight:700;letter-spacing:1.5px;
+  transition:background .2s,border-color .2s,transform .2s,box-shadow .2s;
+}
+.dash-cta:hover{background:var(--mode-soft);border-color:var(--mode);box-shadow:0 0 16px var(--mode-soft);transform:translateY(-1px)}
+.dash-cta-arrow{font-size:1rem;line-height:1;transition:transform .2s}
+.dash-card:hover .dash-cta-arrow{transform:translateX(2px)}
+.dash-card:hover{border-color:var(--mode);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 32px rgba(0,0,0,.34),0 0 0 1px var(--mode-soft)}
+.dash-card:active{transform:translateY(0) scale(.995);border-color:var(--mode)}
+.dash-card:active .dash-cta{transform:scale(.98)}
+.dash-card:focus-visible{outline:2px solid var(--mode);outline-offset:2px}
+
+.dash-mini{
+  border-color:rgba(201,168,76,.26);
+  background:linear-gradient(160deg,#2b2b3b,#242432);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 6px 18px rgba(0,0,0,.22);
+}
+.dash-mini-bg{opacity:.22}
+.dash-mini-icon{width:32px;height:32px;margin-bottom:.45rem}
+.dash-mini-num{font-size:1rem}
+.dash-mini-label{font-size:.72rem;color:#e2d6c2;letter-spacing:.8px}
+.dash-mini::after{
+  content:'›';position:absolute;right:.55rem;top:.35rem;z-index:1;
+  font-family:'Cinzel',serif;font-size:1.15rem;line-height:1;
+  color:rgba(240,208,96,.65);pointer-events:none;
+}
+.dash-mini:hover{border-color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 22px rgba(0,0,0,.26)}
+.dash-mini:active{transform:translateY(0) scale(.995)}
+@media(max-width:600px){
+  .dash-mini{aspect-ratio:auto;min-height:112px}
+}
+@media(min-width:700px) and (max-width:860px){
+  .dash-mini-grid{grid-template-columns:repeat(3,1fr)}
+  .dash-mini{aspect-ratio:auto;min-height:126px}
+}
+.tab-label{font-size:.7rem}
+.tab-label-zh{font-size:.64rem}
+@media(max-width:480px){
+  .tab-label{font-size:.66rem}
+  .tab-label-zh{font-size:.60rem}
+}
+
+/* Ball Run hub: room code is the first action, above the two mode cards. */
+#pbr-mode{display:flex;flex-direction:column}
+#pbr-mode .back-btn{order:0}
+.pbr-leftover{order:1}
+#pbr-mode .screen-title{order:2}
+#pbr-mode .screen-sub{order:3}
+#pbr-join-form{order:4}
+.pbr-mode-grid{order:5}
+.pbr-look{order:6}
+#pbr-flag-note{order:7}
+.pbr-join-form{
+  max-width:min(760px,100%);
+  margin:.35rem auto 1rem;
+  padding:.75rem 1rem;
+  border:1px solid rgba(201,168,76,.34);
+  border-radius:12px;
+  background:rgba(20,18,28,.82);
+  gap:.55rem;
+}
+.pbr-join-form label{font-size:.78rem;color:var(--gold)}
+.pbr-join-form input{min-height:56px;font-size:1.6rem}
+.pbr-join-form .big-cta{min-height:52px}
+.pbr-mode-card{
+  min-height:160px;
+  border-color:rgba(201,168,76,.32);
+  border-left:4px solid var(--mode,var(--gold));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 22px rgba(0,0,0,.22);
+}
+#pbr-pick-solo{
+  --mode:#f0d060;
+  --mode-soft:rgba(240,208,96,.16);
+  --mode-border:rgba(240,208,96,.55);
+}
+#pbr-pick-online{
+  --mode:#b98cff;
+  --mode-soft:rgba(155,48,255,.16);
+  --mode-border:rgba(185,140,255,.55);
+}
+.pbr-mode-bg{opacity:.32}
+.pbr-mode-shade{background:linear-gradient(90deg,rgba(16,14,22,.86) 0%,rgba(16,14,22,.55) 60%,rgba(16,14,22,.25) 100%)}
+.pbr-mode-body{min-height:160px;padding:.95rem 1.05rem}
+.pbr-mode-kicker{font-size:.72rem;color:var(--mode,var(--gold));letter-spacing:.18em}
+.pbr-mode-title{font-size:1.3rem}
+.pbr-mode-desc{font-size:.85rem;line-height:1.5}
+.pbr-mode-card::after{
+  content:'›';position:absolute;right:.8rem;top:.7rem;z-index:2;
+  font-family:'Cinzel',serif;font-size:1.6rem;line-height:1;
+  color:var(--mode,var(--gold));opacity:.8;pointer-events:none;
+}
+.pbr-mode-card:hover{border-color:var(--mode,var(--gold));box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 28px rgba(0,0,0,.28),0 0 0 1px var(--mode-soft)}
+.pbr-mode-card:active{transform:translateY(0) scale(.995)}
+.pbr-look{border-color:rgba(201,168,76,.4)}
+@media(min-width:861px) and (max-height:900px){
+  #pbr-mode .screen-title{font-size:clamp(1.9rem,3.2vw,2.35rem)}
+  #pbr-mode .screen-sub{margin:.35rem 0 .8rem}
+}
+@media(min-width:700px){
+  .pbr-join-form{
+    display:grid;
+    grid-template-columns:auto auto minmax(10rem,1fr) auto;
+    grid-template-areas:
+      "lead label input button"
+      "hint hint hint hint";
+    align-items:center;
+    gap:.45rem .7rem;
+    padding:.8rem 1rem;
+  }
+  .pbr-join-lead{grid-area:lead;font-size:.84rem;color:var(--gold-light);letter-spacing:.06em;white-space:nowrap;margin:0;text-align:left}
+  .pbr-join-form label{grid-area:label;white-space:nowrap;margin:0;padding-left:.65rem;border-left:1px solid rgba(201,168,76,.3)}
+  .pbr-join-form input{grid-area:input;width:100%;max-width:none;min-height:54px;font-size:1.5rem;letter-spacing:.3em}
+  .pbr-join-form .big-cta{grid-area:button;width:auto;min-height:54px;min-width:10rem;padding:.7rem 1.2rem;font-size:1rem;letter-spacing:.12em;white-space:nowrap}
+  #pbr-code-hint{grid-area:hint;font-size:.72rem;margin:0;text-align:left}
+}
+@media(max-width:699px){
+  .pbr-join-form{max-width:28rem}
+  .pbr-join-form .big-cta{width:100%}
+}
+@media(max-width:375px){
+  .pbr-mode-card,.pbr-mode-body{min-height:140px}
+}
