@@ -723,6 +723,10 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | v7.4.0 | Nov 20 2026 | **騎手比例修正＋Kenney 素材評估**：`horse.js` 頭 0.105→**0.155（+47%）**、加頸（r0.075×h0.18）、胸 0.17→0.19、加肩球＋兩條手臂、帽放大 12% 並上移至 y2.52／冠 2.54；斗篷由 0.82×0.95–1.35 改 **0.6×0.85–1.15 梯形裁剪**（肩窄腳闊），poncho 由 0.98×0.78 大板改**圓錐形**＋裙邊、前面板 0.6×0.34。目的：解決「頭細袍大」。`kenney.nl` 全套 CC0（免署名）：Impact Sounds 啱撞擊／whoosh，但官網 download 被 403 擋住（curl 拎唔到 zip）→ 今輪**保留 WebAudio 合成聲**，如日後手動放入 CC0 mp3 再接入；Kenney 3D 冇西部馬／騎手，Mini Characters 風格唔夾，GLB 要另外 vendored GLTFLoader → **唔整合 3D 模型**。不影響玩法／server。`pbr-3d.js?v=17`、race3d `?v=16`。 |
 | v7.5.0 | Nov 20 2026 | **速度感＋密度＋拾取＋簡化回饋**：base 0.44→**0.56 km/s**（+27%，180s 100.8KM）；普通爆發 2.0×2s→**2.2×2.2s**、黃金 2.6×3.2s→**3.0×3.6s**；AI 巡航 1.20→**1.14**；步頻除數 8→7。500 場模擬：玩家 ~1:57、勝率 89%、AI ~2:15。障礙物 40→**~69**（間距 36–45m）、懲罰 0.5s×0.6→**0.4s×0.7**。新增**金馬蹄拾取** ~13 個（`course.js boosts`、`track.js addBoostPads()`、`pbr-3d checkBoostPickups()/consumeBoost()`），搶到 **3 秒 ×1.6**＋合成 rising chime＋`加速 +60%` 浮字；刷新後重置。**移除 OVERTAKE** 浮字／whoosh（10 AI 名次跳動會誤報）。答錯只顯示「答錯 — 減速」，唔再顯示 COMBO ×0／連打歸零。`app.js?v=83`、`pbr-3d.js?v=18`、race3d `?v=17`。 |
 | v7.21.1 | Nov 27 2026 | **技能 guard**：`useGoldenSpin()`／`useStandAttack()` 開頭加 `if (!RUN_STATE.route) return;`。之前喺非賽事狀態（例如課題選擇頁，技能 DOM 仲喺隐藏 `#screen-race` 入面）用程式觸發技能，會行到 `renderRunQuestion()` → `buildRoutePool(null)` 擲 TypeError；學生正常 UI 碰到唔到，但加 guard 防止 professor／test hook 誤觸。其它玩法／3D／SQL 不變。`app.js?v=106`。 |
+| v7.26.0 | Nov 29 2026 | **聯機駕駛對齊單人（增量 SQL `sql/pbr_drive_align.sql` 已於 2026-11-29 在正式庫執行；DEPLOY 步驟 22；不要重跑）**：官方巡航加入風向（賽事共用、18s 換向）、軟沙 `surface_mult`、障礙／騎手碰撞 `contact_until`×0.55／0.9；新 RPC `pba_pbr_drive_sync(p_lat,p_hit)`；馬蹄弧線清完 +1 `scored_km`。前端：聯機上報駕駛、風向 HUD、撞車 toast、簡報改寫「駕駛與單人相同」。180s／130KM／0.56 不變；聯機仍不寫累計榜／成就。Cache：`style.css?v=112`、`app.js?v=116`、`pbr-logic.js?v=9`、`pbr-online.js?v=35`、`pbr-3d.js?v=46`。 |
+| v7.25.2 | Nov 29 2026 | **Ball Run 回饋／黃金／路面（純客戶端）**：答題 toast 改「加速／受擊減速／對手減速」語境；黃金迴旋改設計螺旋徽章＋軌道金珠（唔再淨係同心圓）；移除路中車轍深坑；障礙再加密。Cache：`app.js?v=115`、`pbr-online.js?v=34`、`pbr-3d.js?v=45`、`horse.js?v=35`、`course.js?v=32`、`track.js?v=34`。 |
+| v7.25.1 | Nov 29 2026 | **Ball Run 手感跟進（純客戶端）**：①腿相位改對角小跑 `LF+RH / RF+LH`（修前＋後同向拉）；②黃金加擴散 pulse 環＋螺旋金塵／更密尾跡；③障礙更密、馬蹄弧 6×3→4×2；④馬池 20→7、對手唔 cast shadow、陰影圖 1024——減輕 AI 多時窒顿。Cache：`app.js?v=114`、`pbr-3d.js?v=44`、`horse.js?v=34`、`course.js?v=31`、`track.js?v=33`、`drive.js?v=33`。 |
+| v7.25.0 | Nov 29 2026 | **Ball Run 手感 pass（純客戶端；無 SQL／180s／130 KM／0.56 改動）**：①障礙——near-miss 取消 +KM（曾令「撞到似加速」）；真命中改 ×0.55／~0.8s＋浮字「撞到 — 減速」、木箱略重；②移除尾流 draft（倍率、HUD chip）；③跑步動畫——大幅削弱 body roll，奔馳腿相位＋加速改讀前傾／步頻／上下 bob（`horse.js`／`drive.js stepGait`）；④黃金迴旋——三層腰環旋風＋發動金塵爆＋持續金塵尾／地面掃光。Cache：`style.css?v=111`、`app.js?v=113`、`pbr-3d.js?v=43`、`horse.js?v=33`、`drive.js?v=32`；`theme.js?v=28`、`pbr-online.js?v=33` 不變。 |
 | v7.24.1 | Nov 29 2026 | **高對比轉為永久預設＋home mini cards（純前端）**：`<body class="high-contrast">` 成為預設，移除右上角 `#contrast-btn`、`applyHighContrast()`、click binding、init call、`localStorage.pba_high_contrast` 同按鈕 CSS；P4E 嘅 `body.high-contrast` surfaces／border／圖片 opacity 從此永遠生效。首頁三張 mini cards 嘅背景圖 opacity 提升至同兩張大卡一致（`.5`），加 `.dash-mini::before` 輕量 scrim、num/label text-shadow 同 icon drop-shadow，保留可讀性。右上角變返 4 個掣。Cache：`style.css?v=110`、`app.js?v=112`；`theme.js?v=28`、`pbr-online.js?v=33` 不變。 |
 | v7.24.0 | Nov 28 2026 | **低亮度 iPad pass（純前端；無玩法／SQL／計分改動）**：P4A 修正 Ball Run 選課題科學家背景圖 — `runTopicCardHTML()` 出的是 `<img class="topic-bg">`，CSS 原本無 `width/height`，固有 960×540 被 card `overflow:hidden` 剪到左上角，加 `width/height/object-fit:cover`、opacity `.4`、card `#262536` 同新 scrim。P4B menu 中調提升：`--obsidian #242430`、`--obsidian2 #333345`、`--obsidian3 #424258`、`--text-dim #d6cab4`，body 加 radial gradient；小字 gold-dark 改 `--gold`。P4C Stand Dex 未解鎖 silhouette `brightness(.14)→.34`、card／lock／條件字提亮。P4D home／PBR／mini 背景圖 opacity 再升，records／notes 邊框提升；race 3D／HUD 暗度不變。P4E 新增可選「高對比」按鈕 `#contrast-btn`（top-right），`body.high-contrast` class 持久化 `localStorage.pba_high_contrast`，再提升 surfaces／border／圖片 opacity／quiz option。Cache：`style.css?v=109`、`app.js?v=111`；`theme.js?v=28`、`pbr-online.js?v=33` 不變。 |
 | v7.23.3 | Nov 28 2026 | **Ball Run hub 重複 HOME 修正（純前端）**：`#screen-pbr` 已有 fixed 左上 `#home-btn`，hub 內 `#pbr-mode-back`「返回 HOME」重複；以 `#screen-pbr #pbr-mode-back{display:none}` 隱藏，保留單一 HOME 入口。其他 PBR 子頁的「返回 BACK」「離開房間 LEAVE」維持不變。Cache：`style.css?v=108`；`app.js?v=110`、`theme.js?v=28`、`pbr-online.js?v=33` 不變。 |
@@ -774,7 +778,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 ### 19. Ball Run online 同學聯機（已上線）
 
-**狀態：** `theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=26`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已由人手套用。電腦補位的增量 `sql/pbr_bot_fill_upgrade.sql` 同計分收緊 `sql/pbr_score_tighten.sql` 都已在正式庫執行。`sql/pbr_online_180s_130km.sql` 已於 2026-11-25 在正式庫執行（180 秒／130 KM／巡航 0.56 km/s）。v7.15.2 的 `sql/pbr_cleanup_stuck_races.sql`、`sql/pbr_leave_finish_race.sql`，以及 v7.15.0 的 `sql/pbr_stand_nearest.sql`、`sql/pbr_per_player_shuffle.sql`，都已於 2026-11-25 在正式庫執行。其後步驟 16–21（`pbr_stand_guarded_fix.sql`、`pbr_read_state_left_fix.sql`、可選的閒置大廳清理、`pbr_cap20.sql`、`pbr_race_archive.sql`、`pbr_skill_align.sql`）亦已套用（16–17、19–21 於 2026-11-26）。**全部不要重跑**，尤其不要重跑 `pbr_stand_nearest.sql`（會蓋掉 guarded 修復）或 skill_align 之前的分數檔。進行中的房不要在中途執行舊增量。靜態站仍然不提供 `sql/` 或 `tests/`。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
+**狀態：** `theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=26`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已由人手套用。電腦補位的增量 `sql/pbr_bot_fill_upgrade.sql` 同計分收緊 `sql/pbr_score_tighten.sql` 都已在正式庫執行。`sql/pbr_online_180s_130km.sql` 已於 2026-11-25 在正式庫執行（180 秒／130 KM／巡航 0.56 km/s）。v7.15.2 的 `sql/pbr_cleanup_stuck_races.sql`、`sql/pbr_leave_finish_race.sql`，以及 v7.15.0 的 `sql/pbr_stand_nearest.sql`、`sql/pbr_per_player_shuffle.sql`，都已於 2026-11-25 在正式庫執行。其後步驟 16–21（`pbr_stand_guarded_fix.sql`、`pbr_read_state_left_fix.sql`、可選的閒置大廳清理、`pbr_cap20.sql`、`pbr_race_archive.sql`、`pbr_skill_align.sql`）亦已套用（16–17、19–21 於 2026-11-26）。步驟 22（`pbr_drive_align.sql`）已於 2026-11-29 套用。**全部不要重跑**，尤其不要重跑 `pbr_stand_nearest.sql`（會蓋掉 guarded 修復）或 skill_align 之前的分數檔。進行中的房不要在中途執行舊增量。靜態站仍然不提供 `sql/` 或 `tests/`。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
 
 **開關與入口：** `js/pbr-online.js` 只有在旗標為 `true` 時才包住 `openBallRun`。模式名稱是「單人模式」同「聯機模式」。單人呼叫原本的 `openBallRun`。聯機畫面是新的 `#screen-pbr` / `#screen-pbr-race`，不改 `#screen-race` 的單機 DOM。
 
@@ -2929,6 +2933,21 @@ select numeric '2.5'
 ```
 
 
+
+## 附錄：v7.26.0 聯機駕駛對齊單人（人手 SQL，**已於 2026-11-29 在正式庫執行，不要重跑**）
+
+> 完整腳本：`sql/pbr_drive_align.sql`（DEPLOY 步驟 22）。已於 2026-11-29 在正式庫套用。不要重跑步驟 1–21。基線仍是 180 秒／130 KM／巡航 0.56。
+
+| 項目 | 內容 |
+|------|------|
+| 新欄 | `runners.surface_mult`／`contact_until`／`contact_mult`；`races.wind_angle`／`wind_until`。 |
+| 風 | 賽事共用；`tick` 每 18s 換向；`race_wind_mult = 1 − 0.1·cos(angle)`（對齊單人直線近似）。 |
+| 軟沙 | `surface_from_lat`：\|lat\|≤12 → 1；≤19 → 過渡至 0.91；以外 0.78。由 `pba_pbr_drive_sync` 寫入。 |
+| 碰撞 | `p_hit='prop'` → contact ×0.55／800ms；`bump` → ×0.9／300ms（唔蓋過更強 contact）。 |
+| Cruise | `cruise_rate`／`accrue_cruise`／`human_official_km`／`finish_cross_at` 加 trailing 可選參數（舊 呼叫仍可用 default）。 |
+| RPC | `public.pba_pbr_drive_sync(p_lat, p_hit)` — `authenticated` only；速率約 30/min。 |
+| 馬蹄弧 | `claim_pickup`：同一 group 兩 pad 都 claim 後 `scored_km + 1`（對齊單人 ARC +1）。 |
+| 前端 | 聯機 `flushDriveSync`、風向 HUD、撞車 toast；簡報寫明駕駛與單人相同。Fill-bots 暫仍用 pace 公式（無風／軟沙）。 |
 
 ## 附錄：v7.19.0 聯機官方運動／技能對齊（人手 SQL，**已於 2026-11-26 在正式庫執行，不要重跑**）
 

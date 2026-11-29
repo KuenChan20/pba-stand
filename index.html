@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=110">
+<link rel="stylesheet" href="css/style.css?v=112">
 </head>
 <body class="high-contrast">
 <!-- ======================= FIXED UI ======================= -->
@@ -434,6 +434,10 @@
     <div class="race-topbar">
       <div class="race-stage" id="pbr-stage"></div>
       <div class="race-timer" id="pbr-timer">3:00</div>
+      <div class="race-wind" id="pbr-wind">
+        <span class="wind-arrow" id="pbr-wind-arrow">➤</span>
+        <span id="pbr-wind-text">側風</span>
+      </div>
       <div class="race-rank-badge" id="pbr-rank-badge" hidden><b id="pbr-rank">–</b><span>POS</span></div>
       <div class="race-gap" id="pbr-gap"></div>
       <button class="race-help-btn" id="pbr-help" type="button" aria-label="技能說明 HELP">?</button>
@@ -563,7 +567,7 @@
       <span class="race-dist-bar"><i id="race-dist-fill"></i></span>
     </div>
 
-    <div class="race-draft" id="race-draft">尾流 +8%</div>
+    <div class="race-draft" id="race-draft" hidden aria-hidden="true">尾流</div>
 
     <!-- 2D lanes (fallback only). -->
     <div class="race-track" id="race-track"></div>
@@ -772,8 +776,9 @@
     <h3 class="tut-title" id="race-brief-title">開跑前須知：兩種替身能力 <span>SKILL BRIEFING</span></h3>
     <ul class="tut-list">
       <li><b>黃金迴旋 GOLDEN SPIN — 為自己加速</b>：按下即出題，<b>答對即刻獲得速度爆發</b>；答錯則進入冷卻，沒有任何次數限制。</li>
-      <li><b>替身攻擊 STAND ATTACK — 干擾對手</b>：按下即出題，<b>答對會由自己射出紫色箭嘴，命中前方 25 KM 內一位對手並使其減速 2.5 秒</b>（聯機模式由伺服器決定目標）；答錯進入冷卻。</li>
+      <li><b>替身攻擊 STAND ATTACK — 干擾對手</b>：按下即出題，<b>答對會由自己射出紫色箭嘴，命中 25 KM 內最近一位對手並使其減速 2.5 秒</b>（聯機目標由伺服器裁定）；答錯進入冷卻。</li>
       <li><b>題目不會自動出現</b>：必須按下技能才會出題。技能沒有使用次數，只受冷卻限制；答對即時發動，答錯即時冷卻。</li>
+      <li><b>駕駛與單人相同</b>：轉向、外側軟沙、障礙碰撞、側風／順逆風都會影響速度；金馬蹄加速，清完一組弧線另 +1 KM。左下搖桿轉向，右下兩個技能。</li>
       <li>兩個技能圖示位於<b>右下角</b>；右上角 <b>?</b>（手機在選單）可隨時重新開啟本說明。</li>
     </ul>
     <label class="tut-check"><input type="checkbox" id="race-brief-no-show"> 下次不再顯示 Don't show again</label>
@@ -878,9 +883,9 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=18"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=112"></script>
-<script src="js/pbr-logic.js?v=8"></script>
-<script src="js/pbr-online.js?v=33"></script>
+<script src="js/app.js?v=116"></script>
+<script src="js/pbr-logic.js?v=9"></script>
+<script src="js/pbr-online.js?v=35"></script>
 <script type="importmap">
 {
   "imports": {
@@ -888,6 +893,6 @@
   }
 }
 </script>
-<script type="module" src="js/pbr-3d.js?v=42"></script>
+<script type="module" src="js/pbr-3d.js?v=46"></script>
 </body>
 </html>

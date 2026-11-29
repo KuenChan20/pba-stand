@@ -161,11 +161,26 @@
   function cruiseRateAt(tMs, windows) {
     var w = windows || {};
     var rate = DRIFT;
+    var surface;
+    var contact;
+    var wind;
     if (w.burstUntilMs != null && tMs < w.burstUntilMs) {
       rate *= Math.max(Number(w.burstMult) || 1, 1);
     }
     if (w.pickupUntilMs != null && tMs < w.pickupUntilMs) rate *= 1.6;
     if (w.slowUntilMs != null && tMs < w.slowUntilMs) rate *= 0.55;
+    /* v7.26.0: mirror solo / sql drive windows. */
+    if (w.contactUntilMs != null && tMs < w.contactUntilMs) {
+      contact = Number(w.contactMult);
+      if (!(contact > 0)) contact = 0.55;
+      rate *= Math.min(1, Math.max(0.4, contact));
+    }
+    surface = Number(w.surfaceMult);
+    if (!(surface > 0)) surface = 1;
+    rate *= Math.min(1, Math.max(0.78, surface));
+    wind = Number(w.windMult);
+    if (!(wind > 0)) wind = 1;
+    rate *= Math.min(1.1, Math.max(0.9, wind));
     return rate;
   }
 
@@ -187,6 +202,7 @@
     wPushEdge(edges, windows && windows.burstUntilMs, from, to);
     wPushEdge(edges, windows && windows.pickupUntilMs, from, to);
     wPushEdge(edges, windows && windows.slowUntilMs, from, to);
+    wPushEdge(edges, windows && windows.contactUntilMs, from, to);
     edges.sort(function (a, b) { return a - b; });
     edges = uniqTimes(edges);
     prev = edges[0];
@@ -219,13 +235,24 @@
     return isNaN(t) ? null : t;
   }
 
-  function motionWindowsFromRow(row) {
+  function raceWindMult(angle) {
+    var a = Number(angle);
+    if (!isFinite(a)) a = 0;
+    return Math.round((1 - 0.1 * Math.cos(a)) * 10000) / 10000;
+  }
+
+  function motionWindowsFromRow(row, race) {
     row = row || {};
+    race = race || {};
     return {
       burstUntilMs: parseIsoMs(row.burst_until),
       burstMult: row.burst_mult != null ? Number(row.burst_mult) : 1,
       pickupUntilMs: parseIsoMs(row.pickup_until),
-      slowUntilMs: parseIsoMs(row.slow_until)
+      slowUntilMs: parseIsoMs(row.slow_until),
+      contactUntilMs: parseIsoMs(row.contact_until),
+      contactMult: row.contact_mult != null ? Number(row.contact_mult) : 1,
+      surfaceMult: row.surface_mult != null ? Number(row.surface_mult) : 1,
+      windMult: raceWindMult(race.wind_angle != null ? race.wind_angle : row.wind_angle)
     };
   }
 
@@ -269,7 +296,7 @@
   }
 
   /* Preferred client helper: same official KM as state_json / human_official_km. */
-  function officialKmFromRow(row, startsAtMs, nowMs, endsAtMs) {
+  function officialKmFromRow(row, startsAtMs, nowMs, endsAtMs, race) {
     row = row || {};
     if (row.frozen_km != null && row.frozen_km !== '') return Number(row.frozen_km);
     return displayKm(
@@ -281,7 +308,7 @@
       {
         motionKm: Number(row.motion_km) || 0,
         motionAtMs: parseIsoMs(row.motion_at) != null ? parseIsoMs(row.motion_at) : startsAtMs,
-        windows: motionWindowsFromRow(row)
+        windows: motionWindowsFromRow(row, race)
       }
     );
   }
@@ -358,6 +385,7 @@
     RACE_SECONDS: RACE_SECONDS,
     QUICK_SEC: QUICK_SEC,
     QUICK_KM: QUICK_KM,
+    raceWindMult: raceWindMult,
     qidFallback: qidFallback,
     collectRouteBank: collectRouteBank,
     questionsAgree: questionsAgree,

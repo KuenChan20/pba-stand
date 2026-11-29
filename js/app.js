@@ -2469,7 +2469,6 @@ const RUN_STATE = {
   startTime:0, goAt:0, countedDown:false, timeLeft:RUN_RACE_TIME, tickTimer:null, qStart:0, stumbleUntil:0, prevRank:1,
   rankFxAt:0, windAngle:0, windUntil:0, windFactor:1, propStumbleUntil:0,
   retryQueue:[], sinceRetry:0, pickupUntil:0,
-  nearStreak:0, nearUntil:0, lastNearMs:0,
 };
 let race3dWait = 0;
 /* v7.22.1: pending close after answer — cancel on new arm / new answer so a
@@ -2580,9 +2579,6 @@ function initRace(routeIdx, customRoute){
   RUN_STATE.windAngle = Math.random() * Math.PI * 2;
   RUN_STATE.windUntil = Date.now() + 18000;
   RUN_STATE.windFactor = 1;
-  RUN_STATE.nearStreak = 0;
-  RUN_STATE.nearUntil = 0;
-  RUN_STATE.lastNearMs = 0;
   RUN_STATE.questions = buildRoutePool(route);
   /* v7.9.0: custom bank puts selected scientists at the front of the grid. */
   let zoneRivals;
@@ -2729,11 +2725,10 @@ function renderRunCombo(){
 }
 
 let windHudAt = 0;
-function updateDraftHud(factor){
+/* v7.25.0: draft / slipstream removed — keep helper so HUD stays hidden. */
+function updateDraftHud(){
   const el = $('#race-draft');
-  if (!el) return;
-  const on = factor > 1.001;
-  if (el.classList.contains('on') !== on) el.classList.toggle('on', on);
+  if (el) el.classList.remove('on');
 }
 
 /* v7.0.5:講清楚順風/逆風。arrow 以「自己前進方向」為 0 度：
@@ -2801,7 +2796,7 @@ function useGoldenSpin(){
   RUN_STATE.questionOpen = true;
   RUN_STATE.qStart = now;
   const v = $('#run-verdict');
-  if (v){ v.textContent = '黃金迴旋 — 答對即刻發動'; v.className = 'quiz-verdict good'; }
+  if (v){ v.textContent = '黃金迴旋 — 答對即加速'; v.className = 'quiz-verdict good'; }
   renderGoldenBtn(); renderStandBtn(); renderRunCombo(); renderRunQuestion();
 }
 
@@ -2907,13 +2902,13 @@ function runAnswer(i){
       RUN_STATE.goldenUses++;
       if (RUN_STATE.goldenUses === 1) unlockAchv('run_spin');
       playSfx('golden_spin', .45);
-      verdictText = '黃金迴旋 — 發動！' + (quick ? ' ⚡快答' : '');
+      verdictText = '黃金迴旋 — 加速！' + (quick ? ' ⚡快答' : '');
     } else if (wasStand) {
       RUN_STATE.standReadyAt = Date.now() + RUN_STAND_COOLDOWN_MS;
       standFx = executeStandAttack(Date.now(), { deferFx: true });
-      verdictText = standFx ? '替身命中' : '答對 — 沒有可攻擊的對手';
+      verdictText = standFx ? '替身攻擊 — 對手減速！' : '加速！（附近沒有對手）';
     } else {
-      verdictText = '答對 — ' + (RUN_STATE.combo > 1 ? 'COMBO ' + RUN_STATE.combo : '加速!') + (quick ? ' ⚡快答' : '');
+      verdictText = (RUN_STATE.combo > 1 ? '連打加速 ×' + RUN_STATE.combo : '加速！') + (quick ? ' ⚡快答' : '');
       playSfx('hit' + ((RUN_STATE.combo - 1) % 3 + 1), .4, 1 + (Math.random() - 0.5) * 0.12);
     }
     verdictGood = true;
@@ -2936,8 +2931,8 @@ function runAnswer(i){
     } else if (wasStand) {
       RUN_STATE.standReadyAt = Date.now() + RUN_STAND_WRONG_COOLDOWN_MS;
     }
-    verdictText = wasGolden ? '答錯 — 冷卻 5 秒'
-      : wasStand ? '答錯 — 冷卻 6 秒' : '答錯 — 減速';
+    verdictText = wasGolden ? '減速 — 黃金迴旋冷卻'
+      : wasStand ? '減速 — 替身冷卻' : '受擊減速！';
     if (v){ v.textContent = verdictText; v.className = 'quiz-verdict bad'; }
     flashScreen('#e74c3c');
     playSfx(prevCombo >= 4 ? 'fail3' : 'fail1', .4);
@@ -3123,9 +3118,7 @@ function raceTick(){
   updateWindHud(windInfo);
   /* v7.0.2:靠邊軟沙會減速,令搖桿有用。 */
   const surface = (race3dMode && window.PBR3D && PBR3D.surfaceFactor ? PBR3D.surfaceFactor() : 1);
-  /* v7.2.0: slipstream behind a rival grants a small, risky speed bonus. */
-  const draft = (race3dMode && window.PBR3D && PBR3D.draftFactor ? PBR3D.draftFactor() : 1);
-  updateDraftHud(draft);
+  updateDraftHud();
   /* v7.5.0: gold horseshoe pickups grant a short speed boost. */
   if (race3dMode && window.PBR3D && PBR3D.consumeBoost){
     const boost = PBR3D.consumeBoost();
@@ -3139,34 +3132,27 @@ function raceTick(){
       }
     }
   }
-  /* v7.0.6: obstacles and rider contact are soft penalties, never a full stop. */
+  /* v7.0.6: obstacles and rider contact are soft penalties, never a full stop.
+     v7.25.0: real hits slow harder/longer; near-miss no longer grants +KM
+     (graze used to feel like "hitting accelerates"). */
   let contactMult = 1;
   if (race3dMode && window.PBR3D){
     if (PBR3D.consumePropHit && PBR3D.consumePropHit()){
-      RUN_STATE.propStumbleUntil = now + 400;
-      playThud(.14);
+      RUN_STATE.propStumbleUntil = now + 800;
+      playThud(.18);
+      runFloat3D('撞到 — 減速', false);
     }
-    /* v7.22.0: close shaves stack for 3 s: +0.3 base, +0.1 per streak (cap 3). */
-    if (PBR3D.consumeNearMiss && PBR3D.consumeNearMiss()
-        && now > RUN_STATE.stumbleUntil && now - (RUN_STATE.lastNearMs || 0) > 500){
-      RUN_STATE.lastNearMs = now;
-      RUN_STATE.nearStreak = now < RUN_STATE.nearUntil ? Math.min(3, RUN_STATE.nearStreak + 1) : 1;
-      RUN_STATE.nearUntil = now + 3000;
-      const nearGain = 0.3 + (RUN_STATE.nearStreak - 1) * 0.1;
-      RUN_STATE.dist = Math.min(RUN_STATE.goal, RUN_STATE.dist + nearGain);
-      playWhoosh();
-      runFloat3D('CLOSE +' + nearGain.toFixed(1) + ' KM' + (RUN_STATE.nearStreak > 1 ? ' ×' + RUN_STATE.nearStreak : ''), true);
-    }
+    /* Drain near-miss flags so they do not pile up; no distance reward. */
+    if (PBR3D.consumeNearMiss) PBR3D.consumeNearMiss();
     if (PBR3D.consumeBumpHit && PBR3D.consumeBumpHit()) playThud(.08);
     if (PBR3D.bumpActive && PBR3D.bumpActive()) contactMult *= 0.9;
   }
-  if (now < RUN_STATE.propStumbleUntil) contactMult *= 0.7;
+  if (now < RUN_STATE.propStumbleUntil) contactMult *= 0.55;
   const playerSpeed = RUN_PLAYER_BASE_SPEED
     * (bursting ? (RUN_STATE.burstMult || RUN_BURST_MULT) : 1)
     * stumbleMult
     * surface
     * wind
-    * draft
     * (now < RUN_STATE.pickupUntil ? 1.6 : 1)
     * contactMult;
   RUN_STATE.dist += playerSpeed * (1 + RUN_WOBBLE_AMP * Math.sin(t * (Math.PI * 2 / 47))) * dt;

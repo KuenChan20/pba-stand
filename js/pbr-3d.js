@@ -4,10 +4,10 @@
 
 import * as THREE from "three";
 import { cameraRig, poseOf, slopeAt } from "./race3d/frame.js?v=29";
-import { TOTAL_LENGTH, stageTable, playHalfAt } from "./race3d/course.js?v=30";
-import { createHorse } from "./race3d/horse.js?v=32";
+import { TOTAL_LENGTH, stageTable, playHalfAt } from "./race3d/course.js?v=32";
+import { createHorse } from "./race3d/horse.js?v=35";
 import { createDust } from "./race3d/particles.js?v=27";
-import { buildWorld } from "./race3d/track.js?v=32";
+import { buildWorld } from "./race3d/track.js?v=34";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=31";
+} from "./race3d/drive.js?v=33";
 
 let canvas = document.getElementById("race-view");
 let stage = document.getElementById("race-stage3d");
@@ -139,8 +139,9 @@ let bumpAt = 0;
 let bumpPending = false;
 let tumbleFx = null;
 let tumbleMesh = null;
-let draftFactor = 1;
 let propStumbleUntil = 0;
+let goldenIgniteAt = 0;
+let wasGoldenBoost = false;
 let introStart = 0;
 const INTRO_MS = 1400;
 let ringCooldown = 0;
@@ -363,7 +364,8 @@ function build() {
   sunLight = new THREE.DirectionalLight(0xfff0d0, 2.55);
   sunLight.castShadow = true;
   const coarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-  sunLight.shadow.mapSize.set(coarsePointer ? 1024 : 2048, coarsePointer ? 1024 : 2048);
+  /* v7.25.1: 1024 shadows on all devices — 2048 + dense props stuttered with AI pack. */
+  sunLight.shadow.mapSize.set(1024, 1024);
   sunLight.shadow.bias = -0.0004;
   sunLight.shadow.normalBias = 0.045;
   sunLight.shadow.radius = 1.5;
@@ -422,11 +424,14 @@ function build() {
   world.sun.material.fog = false;
 
   horses = [];
-  /* v7.17.0: pool covers online field of 20 / solo field of 19; draw cap stays 6. */
-  for (let i = 0; i < 20; i++) {
+  /* v7.25.1: only allocate the horses we can draw (1 player + maxOpponents).
+     Old pool of 20 low-detail rigs still cost shadow/CPU even while hidden. */
+  const horsePool = 1 + (host.maxOpponents || 6);
+  for (let i = 0; i < horsePool; i++) {
     /* v7.16.0: index 0 is the player and uses the chosen rider look. */
     const horse = createHorse(THREE, i === 0 ? riderLook() : i, i !== 0);
     horse.group.visible = false;
+    if (i !== 0) horse.setInk(false);
     scene.add(horse.group);
     horses.push(horse);
   }
@@ -557,7 +562,8 @@ function resetMotion() {
   propHitPending = false;
   nearMissPending = false;
   propStumbleUntil = 0;
-  draftFactor = 1;
+  goldenIgniteAt = 0;
+  wasGoldenBoost = false;
   bumpUntil = 0;
   bumpAt = 0;
   bumpPending = false;
@@ -894,21 +900,24 @@ function checkObstacleHits(now, playerS) {
     if (prop.hit) continue;
     const ds = Math.abs(prop.s - playerS);
     const dl = Math.abs(prop.lat - player.x);
-    if (ds >= 1.9 || dl >= 0.95) {
-      /* v7.21.0: a close shave (0.95–2.2 m lateral) rewards active steering. */
-      if (!prop.nearMissed && ds < 2.2 && dl < 2.2) {
+    const hitR = prop.kind === "crate" ? 1.05 : prop.kind === "tumble" ? 0.85 : 0.95;
+    if (ds >= 1.9 || dl >= hitR) {
+      /* v7.25.0: graze is tracked only for optional whoosh; no +KM reward. */
+      if (!prop.nearMissed && ds < 2.0 && dl < 2.0 && dl >= hitR) {
         prop.nearMissed = true;
         nearMissPending = true;
       }
       continue;
     }
     prop.hit = true;
+    prop.nearMissed = true;
     propHitPending = true;
-    propStumbleUntil = now + 500;
+    /* Heavier, longer stumble so a real hit never reads as a boost. */
+    propStumbleUntil = now + 850;
     const dir = player.x >= prop.lat ? 1 : -1;
     /* Impulse, not a teleport: stepSteer() eases latVel back over ~0.5 s. */
-    player.latVel += dir * 5.5;
-    shake = Math.max(shake, 0.12);
+    player.latVel += dir * (prop.kind === "crate" ? 6.5 : 5.5);
+    shake = Math.max(shake, prop.kind === "crate" ? 0.18 : 0.14);
     const pose = poseOf(prop.s, prop.lat, 0);
     for (let k = 0; k < 6; k++) {
       dust.emit(
@@ -1038,8 +1047,9 @@ function horseScreenPos() {
   return { x: (projVec.x + 1) / 2, y: (1 - projVec.y) / 2 };
 }
 
+/* v7.25.0: draft removed; keep stub so old callers get 1. */
 function draftBonus() {
-  return draftFactor;
+  return 1;
 }
 
 function checkBoostPickups(now, playerS) {
@@ -1051,10 +1061,10 @@ function checkBoostPickups(now, playerS) {
     boostPending = true;
     boostPendingIndex = b.index;
     pickupFxAt = now;
-    /* v7.22.0: clearing a whole 3-pad arc is worth an extra client-side KM. */
+    /* v7.25.1: arcs are 2 pads; clearing the pair still grants +1 KM solo. */
     if (b.group != null) {
       const mates = kit.boosts.filter((x) => x.group === b.group);
-      if (mates.length >= 3 && mates.every((x) => x.hit)) {
+      if (mates.length >= 2 && mates.every((x) => x.hit)) {
         arcPending = true;
         arcPendingGroup = b.group;
       }
@@ -1233,11 +1243,62 @@ function stepFrame(now, dt) {
       false,
     );
   }
-  if (playerPose && latest && latest.goldenBoost) {
+  /* v7.25.0: Golden Spin — ignite burst of rings, then a denser gold wake. */
+  const goldenNow = !!(latest && latest.goldenBoost);
+  if (goldenNow && !wasGoldenBoost) {
+    goldenIgniteAt = now;
+    fovKick = Math.max(fovKick, 0.85);
+    shake = Math.max(shake, 0.08);
+    if (playerPose) {
+      for (let k = 0; k < 14; k++) {
+        emitRing(playerPose, (Math.PI * 2 * k) / 14, 0.4 + (k % 3) * 0.25, 2.2 + (k % 4) * 0.8, 0.5 + (k % 5) * 0.18, 0.55);
+      }
+      for (let k = 0; k < 10; k++) {
+        dust.emit(
+          playerPose.x + (Math.random() - 0.5) * 1.4,
+          0.4 + Math.random() * 1.2,
+          playerPose.z + (Math.random() - 0.5) * 1.4,
+          -playerPose.forward.x * (3 + Math.random() * 4) + (Math.random() - 0.5) * 2,
+          1.2 + Math.random() * 1.6,
+          -playerPose.forward.z * (3 + Math.random() * 4) + (Math.random() - 0.5) * 2,
+          0.7,
+          true,
+        );
+      }
+    }
+  }
+  wasGoldenBoost = goldenNow;
+  if (playerPose && goldenNow) {
     ringCooldown -= dt;
     if (ringCooldown <= 0) {
-      ringCooldown = 0.14;
-      emitRing(playerPose, player.phase * 4.6, 0.7, 3.4, 0.35, 0.5);
+      ringCooldown = 0.07;
+      const spin = player.phase * 6.1;
+      emitRing(playerPose, spin, 0.7, 5.0, 0.55, 0.6);
+      emitRing(playerPose, spin + 2.1, 1.05, 4.2, 0.9, 0.5);
+      emitRing(playerPose, spin + 4.2, 1.35, 3.6, 1.25, 0.45);
+      /* Helix dust rising around the rider. */
+      const hx = Math.cos(spin) * 1.1;
+      const hz = Math.sin(spin) * 1.1;
+      dust.emit(
+        playerPose.x + playerPose.right.x * hx,
+        0.6 + (Math.sin(spin * 0.5) * 0.5 + 0.5) * 1.6,
+        playerPose.z + playerPose.right.z * hx + playerPose.forward.z * hz * 0.2,
+        -playerPose.forward.x * 2.5,
+        1.8,
+        -playerPose.forward.z * 2.5,
+        0.55,
+        true,
+      );
+      dust.emit(
+        playerPose.x - playerPose.forward.x * 1.2,
+        0.12,
+        playerPose.z - playerPose.forward.z * 1.2,
+        -playerPose.forward.x * 6.5 + playerPose.right.x * (Math.random() - 0.5) * 2.5,
+        0.4,
+        -playerPose.forward.z * 6.5 + playerPose.right.z * (Math.random() - 0.5) * 2.5,
+        0.55,
+        true,
+      );
     }
   } else {
     ringCooldown = 0;
@@ -1287,14 +1348,9 @@ function stepFrame(now, dt) {
       kit.beam.instanceMatrix.needsUpdate = true;
     }
   }
-  // Rings are a Golden Spin flourish, not a per-tick effect. Gate them on a
-  // real burst and throttle them so cruise never emits four rings per frame.
-  let draft = 1;
   for (let i = 0; i < opponents.length; i++) {
     const opp = opponents[i];
     const oppS = sampleProgress(opp.prog, now);
-    /* v7.2.0: tuck in behind a rival for a small, risky slipstream boost. */
-    if (oppS > playerS + 2.5 && oppS < playerS + 8 && Math.abs(opp.rider.x - player.x) < 1.6) draft = 1.08;
     /* v7.0.7: during the countdown the grid gallops in from behind instead
        of all eleven horses popping into existence at once. */
     const introK = Math.max(0, Math.min(1, (now - introStart - i * 90) / INTRO_MS));
@@ -1319,7 +1375,6 @@ function stepFrame(now, dt) {
       }
     }
   }
-  draftFactor = draft;
   for (let i = opponents.length + 1; i < horses.length; i++) horses[i].group.visible = false;
 
   const camPose = poseOf(playerS, player.x, 0);
@@ -1514,7 +1569,8 @@ function debug() {
     drawCalls: renderer ? renderer.info.render.calls : 0,
     triangles: renderer ? renderer.info.render.triangles : 0,
     bumpActive: performance.now() < bumpUntil,
-    draft: draftFactor,
+    draft: 1,
+    goldenIgnite: goldenIgniteAt > 0 && (performance.now() - goldenIgniteAt) < 600,
     standFx: !!(standFx && standFx.visible),
     standBeam: !!(standBeam && standBeam.visible),
     standArrow: !!(standArrow && standArrow.visible),
@@ -1656,6 +1712,10 @@ window.PBR3D = {
   surfaceFactor,
   windFactor,
   windInfo,
+  /* v7.26.0: lateral position for online drive_sync (soft-sand surface). */
+  playerLat() {
+    return player && Number.isFinite(player.x) ? player.x : 0;
+  },
   horseScreenPos,
   draftFactor: draftBonus,
   standBurst,

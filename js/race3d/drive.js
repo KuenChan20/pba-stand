@@ -7,7 +7,7 @@
 //   right hold → yaw < 0 → lateralFromYaw > 0 → track-right (+X on a straight).
 //   The chase camera sits behind that heading, so +X is screen-right.
 
-import { PLAY_HALF, TOTAL_LENGTH } from "./course.js?v=30";
+import { PLAY_HALF, TOTAL_LENGTH } from "./course.js?v=32";
 import { lateralFromYaw, yawFromLateral } from "./frame.js?v=29";
 
 export const TRACK_METERS = TOTAL_LENGTH;
@@ -124,6 +124,9 @@ export function stepLane(rider, dt, lane) {
 export function stepGait(rider, dt, speed) {
   rider.speed = speed;
   const before = rider.phase;
-  rider.phase += Math.max(8, speed) * 0.78 * dt;
+  /* v7.25.0: cadence scales more clearly with speed so a burst shortens
+     the stride period instead of only amplifying body sway. */
+  const cadence = Math.max(7.5, 6.2 + speed * 0.55);
+  rider.phase += cadence * dt;
   rider.hoof = Math.floor(rider.phase / Math.PI) !== Math.floor(before / Math.PI);
 }

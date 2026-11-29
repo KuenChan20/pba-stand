@@ -185,23 +185,23 @@ export function scenerySpecs() {
 
   /* v7.0.6: road obstacles. They sit in the gaps between AI lanes (and a
      centre slalom corridor), so the pack never runs straight through them. */
-  /* v7.21.0: gold horseshoes run in short arcs so steering has a visible
-     reward. Six arcs of three, alternating sweep, ~460 m between groups. */
+  /* v7.25.1: fewer horseshoe arcs (4×2), wider spacing — boosts felt too dense
+     next to sparse props. Obstacles densified below. */
   const boosts = [];
-  let boostS = 90;
-  for (let group = 0; group < 6 && boostS < TOTAL_LENGTH - 120; group++) {
-    const amp = 8 + hash01(group * 2.7) * 5;
+  let boostS = 140;
+  for (let group = 0; group < 4 && boostS < TOTAL_LENGTH - 160; group++) {
+    const amp = 9 + hash01(group * 2.7) * 5;
     const sign = group % 2 === 0 ? 1 : -1;
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < 2; k++) {
       boosts.push({
-        s: boostS + k * 32,
-        lat: sign * amp * Math.sin((Math.PI * (k + 0.5)) / 3),
+        s: boostS + k * 40,
+        lat: sign * amp * Math.sin((Math.PI * (k + 0.5)) / 2),
         hit: false,
         index: 0,
         group,
       });
     }
-    boostS += 430 + hash01(group * 3.9) * 40;
+    boostS += 620 + hash01(group * 3.9) * 80;
   }
 
   /* v7.2.0: wind flags along both shoulders, so the wind is visible in-world. */
@@ -231,10 +231,11 @@ export function scenerySpecs() {
     });
     propIndex++;
   }
-  /* Slightly denser than v7.13.1 (~24–32 m), still in AI-lane gaps. */
-  for (let s = 52; s < TOTAL_LENGTH - 22; s += 24 + hash01(s * 1.31) * 8) {
+  /* v7.25.2: denser still (~7–12 m) after playtest asked for more obstacles. */
+  for (let s = 32; s < TOTAL_LENGTH - 22; s += 7 + hash01(s * 1.31) * 5) {
     addProp(s, 0);
-    if (hash01(s * 5.17) > 0.62) addProp(s + 7 + hash01(s * 2.9) * 4, 11);
+    if (hash01(s * 5.17) > 0.28) addProp(s + 3.5 + hash01(s * 2.9) * 2.5, 11);
+    if (hash01(s * 7.3) > 0.55) addProp(s + 6 + hash01(s * 1.9) * 2, 23);
   }
 
   return { mesas, cacti, mounds, tufts, rocks, trees, roadProps, flags, boosts };

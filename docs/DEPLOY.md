@@ -231,8 +231,18 @@ sheets: {
    - 新欄／表：`runners`／`bots` 的 burst／pickup／motion／slow 欄；`pba_pbr.pickup_claims`。
    - 替換：`score_answer`、`human_official_km`／`accrue_cruise`／`finish_cross_at`、`bot_official_km`、`submit_answer`、`submit_answer_guarded`、`arm_stand`、`state_json`、`tick`、`finalize_open_race`、`leave_room`（保留 archive／nickname hooks 與 cap20／fill-to-6）。
    - 公開新 RPC：`pba_pbr_claim_pickup` — `SECURITY DEFINER`，`EXECUTE` 只給 `authenticated`，revoke `public`／`anon`。
-   - 風／尾流／碰撞／轉向仍只是畫面。聯機仍不寫 `public.results`／累計榜、不計成就、不解鎖課程。
+   - （步驟 21 當日）風／尾流／碰撞／轉向仍只是畫面；步驟 22 起改為官方距離。聯機仍不寫 `public.results`／累計榜、不計成就、不解鎖課程。
    - 前端（套用 SQL 後一併發佈）：`pbr-logic.js?v=8`、`pbr-online.js?v=32`、`pbr-3d.js?v=39`；聯機技能鈕順序改為左／上＝黃金迴旋、右／下＝替身攻擊。
+
+22. v7.26.0 聯機駕駛對齊單人（**已於 2026-11-29 在正式庫執行**）：步驟 21 之後已在正式庫貼上 `sql/pbr_drive_align.sql` 一次，**不要重跑**。**不要重跑步驟 1–21**。基線仍是 **180 秒／130 KM／巡航 0.56**。
+
+   行為摘要：
+   - 新欄：`runners.surface_mult`／`contact_until`／`contact_mult`；`races.wind_angle`／`wind_until`。
+   - `tick` 每 18 秒換共用風向；官方 cruise 乘 `race_wind_mult`（約 ±10%）。
+   - 公開 RPC `pba_pbr_drive_sync(p_lat, p_hit)`：軟沙倍率＋障礙 `prop`（×0.55／0.8s）／騎手 `bump`（×0.9／0.3s）；`EXECUTE` 只給 `authenticated`。
+   - `claim_pickup`：同一弧兩 pad 都 claim 後 `scored_km + 1`。
+   - 替換／擴充：`cruise_rate`、`accrue_cruise`、`human_official_km`、`finish_cross_at`、`tick`、`state_json`、`submit_answer`、`claim_pickup`。
+   - 前端一併發佈：`style.css?v=112`、`app.js?v=116`、`pbr-logic.js?v=9`、`pbr-online.js?v=35`、`pbr-3d.js?v=46`。未跑本 SQL 前，聯機 `drive_sync` 會失敗並回落為舊行為（距離唔受駕駛影響）。
 
 本機驗證用獨立資料庫 `pba_pbr_test`，見 `tests/pbr/`。那些測試不是正式多帳號、iPad 或 Wi‑Fi 驗收。`sql/` 同 `tests/` 留在 git，不會進 Vercel 或 Pages 的靜態檔；這兩個前綴在 `vercel.json` 直接回 HTTP 404。
 

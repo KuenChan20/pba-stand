@@ -49,8 +49,9 @@
     var el = $('pbr-console');
     if (el) el.classList.toggle('open', !!on);
   }
-  /* 3D is a visual layer. Distance, the 180s clock, and the 130 KM line come from the server
-     (sql/pbr_online_180s_130km.sql). Steering, obstacles, wind, and draft stay visual. */
+  /* v7.26.0: 3D drive is rule-aligned with solo. Distance / 180s / 130 KM stay
+     server-authoritative; wind / soft-sand / obstacle+bump contact feed
+     pba_pbr_drive_sync so official cruise matches solo multipliers. */
   var pbr3dStarted = false;
   var boostUntil = {};
   var lastScored = {};
@@ -205,7 +206,69 @@
       pickup: now < (boostUntil[runnerKey(me)] || 0),
       /* Wall-clock end of local stand-hit shake; keeps 3D jitter across sync ticks. */
       hitUntil: standSlowUntil,
+      /* v7.26.0: server-owned wind (same cadence/feel as solo). */
+      windAngle: Number(race.wind_angle) || 0,
+      stumble: !!(you.contact_until && L.parseIsoMs(you.contact_until) > now),
     };
+  }
+
+  function paintOnlineWind() {
+    var el = $('pbr-wind');
+    var race = state && state.race;
+    var info;
+    var pct;
+    var label;
+    var arrow;
+    if (!el || !race) return;
+    if (window.PBR3D && PBR3D.windInfo) info = PBR3D.windInfo(Number(race.wind_angle) || 0);
+    else {
+      info = {
+        factor: typeof L.raceWindMult === 'function' ? L.raceWindMult(race.wind_angle) : 1,
+        bearing: 0
+      };
+    }
+    pct = Math.round(((info.factor || 1) - 1) * 100);
+    label = pct > 0 ? '順風 +' + pct + '%' : pct < 0 ? '逆風 ' + pct + '%' : '側風';
+    if ($('pbr-wind-text') && $('pbr-wind-text').textContent !== label) {
+      $('pbr-wind-text').textContent = label;
+    }
+    arrow = $('pbr-wind-arrow');
+    if (arrow) arrow.style.transform = 'rotate(' + (info.bearing || 0) + 'deg)';
+    el.classList.toggle('tail', pct > 0);
+    el.classList.toggle('head', pct < 0);
+    el.classList.toggle('side', pct === 0);
+  }
+
+  function flushDriveSync() {
+    var lat;
+    var hit = null;
+    var now;
+    if (!state || !state.room || state.room.status !== 'racing') return;
+    if (!window.PBR3D || driveSyncing) return;
+    now = Date.now();
+    if (now - driveSyncAt < 280) return;
+    if (window.PBR3D.consumePropHit && PBR3D.consumePropHit()) hit = 'prop';
+    else if (window.PBR3D.consumeBumpHit && PBR3D.consumeBumpHit()) hit = 'bump';
+    else if (window.PBR3D.consumeNearMiss) PBR3D.consumeNearMiss();
+    if (!hit && now - driveSyncAt < 700) return;
+    lat = window.PBR3D.playerLat ? PBR3D.playerLat() : 0;
+    driveSyncAt = now;
+    driveSyncing = true;
+    if (hit === 'prop') {
+      if (typeof playThud === 'function') playThud(0.18);
+      if (typeof runFloat3D === 'function') runFloat3D('撞到 — 減速', false);
+      else note('pbr-stand-note', '撞到 — 減速');
+    } else if (hit === 'bump' && typeof playThud === 'function') {
+      playThud(0.08);
+    }
+    rpc('pba_pbr_drive_sync', { p_lat: lat, p_hit: hit }).then(function (next) {
+      driveSyncing = false;
+      if (!next) return;
+      remember(next);
+      paintOnlineWind();
+    }).catch(function () {
+      driveSyncing = false;
+    });
   }
   function note(id, text) { var el = $(id); if (el) el.textContent = text || ''; }
   function serverNow() { return Date.now() + offset; }
@@ -263,6 +326,8 @@
     if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
   }
   var pickupClaiming = false;
+  var driveSyncing = false;
+  var driveSyncAt = 0;
 
   function sb() {
     return window.SupabaseAuth && SupabaseAuth.client;
@@ -418,10 +483,13 @@
         standSlowUntil = Date.now() + 2500;
         /* In-place hit feel for the full 2.5s slow window (no distance snap). */
         if (window.PBR3D && PBR3D.hitShake) PBR3D.hitShake(0, 2500);
-        note('pbr-stand-note', '被替身攻擊！短暫減速');
+        note('pbr-stand-note', '受替身攻擊 — 減速中！');
+        if (typeof showRaceVerdictToast === 'function') {
+          showRaceVerdictToast('受替身攻擊 — 減速！', false, 'pbr-arena');
+        }
         setTimeout(function () { note('pbr-stand-note', ''); }, 2500);
       } else {
-        note('pbr-stand-note', '有玩家發動替身攻擊！');
+        note('pbr-stand-note', '場上有人發動替身攻擊');
         setTimeout(function () { note('pbr-stand-note', ''); }, 1800);
       }
     });
@@ -524,7 +592,8 @@
         r,
         parseTime(state.race.starts_at),
         serverNow(),
-        parseTime(state.race.ends_at)
+        parseTime(state.race.ends_at),
+        state.race
       );
     }
     return L.displayKm(Number(r.scored_km) || 0, parseTime(state.race.starts_at), serverNow(), parseTime(state.race.ends_at), null);
@@ -569,6 +638,7 @@
       if (window.PBR3D && PBR3D.consumeBoost && !pickupClaiming && state.room.status === 'racing') {
         var hit = PBR3D.consumeBoost();
         if (hit && hit.index != null && hit.index >= 0) {
+          var scoredBefore = Number(((state.race && state.race.you) || {}).scored_km) || 0;
           pickupClaiming = true;
           rpc('pba_pbr_claim_pickup', {
             p_boost_index: hit.index,
@@ -580,11 +650,16 @@
             detectBoosts();
             var you = (state && state.race && state.race.you) || {};
             var until = L.parseIsoMs(you.pickup_until);
+            var scoredAfter = Number(you.scored_km) || 0;
             if (until && until > serverNow()) {
               var meRow = youRunner();
               if (meRow) boostUntil[runnerKey(meRow)] = until;
               if (typeof playChime === 'function') playChime();
               else if (typeof playSfx === 'function') playSfx('hit1', 0.35);
+            }
+            /* Solo-aligned arc clear: server adds +1 scored_km when both pads claimed. */
+            if (hit.arc || scoredAfter >= scoredBefore + 1.5) {
+              if (typeof runFloat3D === 'function') runFloat3D('ARC +1 KM', true);
             }
             render();
           }).catch(function () {
@@ -593,6 +668,8 @@
           });
         }
       }
+      flushDriveSync();
+      paintOnlineWind();
     }
     var rows = state.race.runners || [];
     var lanes = document.querySelectorAll('#pbr-track .lane');
@@ -887,9 +964,9 @@
       fast = gained + 0.001 >= plain + L.QUICK_KM;
       kmShown = Math.max(0, Math.round(gained * 10) / 10);
       if (prev.golden && typeof playSfx === 'function') playSfx('golden_spin', 0.45);
-      if (prev.stand) toastText = '替身命中';
-      else if (prev.golden) toastText = '黃金迴旋 — 發動！' + (fast ? ' ⚡快答' : '');
-      else toastText = (fast ? '⚡快答 — ' : '') + 'COMBO ' + (you.combo || 0);
+      if (prev.stand) toastText = '替身攻擊 — 對手減速！';
+      else if (prev.golden) toastText = '黃金迴旋 — 加速！' + (fast ? ' ⚡快答' : '');
+      else toastText = (fast ? '⚡快答 — ' : '') + ((you.combo || 0) > 1 ? '連打加速 ×' + (you.combo || 0) : '加速！');
       if (v) {
         v.textContent = toastText;
         v.className = 'quiz-verdict good';
@@ -906,8 +983,8 @@
         reveal = L.revealedIndex(localQuestion(prev.q), prev.q && prev.q.options);
       }
       if (reveal >= 0 && opts[reveal]) opts[reveal].classList.add('reveal-correct');
-      toastText = prev.golden ? '答錯 — 冷卻 5 秒'
-        : prev.stand ? '答錯 — 冷卻 6 秒' : '答錯';
+      toastText = prev.golden ? '減速 — 黃金迴旋冷卻'
+        : prev.stand ? '減速 — 替身冷卻' : '受擊減速！';
       if (v) {
         v.textContent = toastText;
         v.className = 'quiz-verdict bad';
@@ -1650,7 +1727,7 @@
         /* v7.12.0: no image popup, and no effect until the answer is correct. */
         v = $('pbr-verdict');
         if (v) {
-          v.textContent = '黃金迴旋 — 答對即刻發動';
+          v.textContent = '黃金迴旋 — 答對即加速';
           v.className = 'quiz-verdict good';
         }
       }).catch(fail);
@@ -1798,10 +1875,10 @@
       after(next);
       v = $('pbr-verdict');
       if (v) {
-        v.textContent = '替身攻擊 — 答對即刻發動';
+        v.textContent = '替身攻擊 — 答對即令對手減速';
         v.className = 'quiz-verdict good';
       }
-      note('pbr-stand-note', '替身攻擊已準備 — 答對題目後發動');
+      note('pbr-stand-note', '替身攻擊已準備 — 答對後令對手減速');
       setTimeout(function () { note('pbr-stand-note', ''); }, 2400);
     }).catch(function (err) { busy = false; note('pbr-stand-note', ERR[errCode(err)] || ERR.unknown); });
   }

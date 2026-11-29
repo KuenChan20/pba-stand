@@ -278,16 +278,80 @@ function hatBits(THREE, look) {
   return bits;
 }
 
-/* Golden Spin: one gold circle on the horizontal plane around the rider.
-   RingGeometry is born in XY. The disc is tilted once (rotation.x = -π/2)
-   so it lies in the horse's local XZ, and the parent spins about local Y
-   (up). Chase camera sees a flat whirlwind, not a vertical hoop.
-   No second ring, no side ripples, no upright pulse hoops. */
+/* Golden Spin: designed emblem (drawn spiral + steel-ball core), not bare
+   concentric RingGeometry. Spins about local Y; chase cam reads a golden
+   whirl / 鋼玉 imprint around the rider. */
+let spinEmblemMap = null;
+function spinEmblemTexture(THREE) {
+  if (spinEmblemMap) return spinEmblemMap;
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  const cx = size / 2;
+  const cy = size / 2;
+  ctx.clearRect(0, 0, size, size);
+  /* Soft gold bloom under the mark. */
+  const bloom = ctx.createRadialGradient(cx, cy, 8, cx, cy, 118);
+  bloom.addColorStop(0, "rgba(255,236,170,0.95)");
+  bloom.addColorStop(0.45, "rgba(255,196,70,0.55)");
+  bloom.addColorStop(1, "rgba(255,160,40,0)");
+  ctx.fillStyle = bloom;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+  ctx.fill();
+  /* Three golden spiral arms (Steel Ball–style spin). */
+  for (let arm = 0; arm < 3; arm++) {
+    ctx.beginPath();
+    for (let i = 0; i <= 56; i++) {
+      const t = i / 56;
+      const ang = arm * ((Math.PI * 2) / 3) + t * Math.PI * 2.15;
+      const r = 18 + t * 96;
+      const x = cx + Math.cos(ang) * r;
+      const y = cy + Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = arm === 0 ? "rgba(255,245,200,0.95)" : "rgba(255,200,70,0.88)";
+    ctx.lineWidth = 10 - arm * 1.5;
+    ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,230,140,0.55)";
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+  }
+  /* Outer dashed gold ring (designed frame, not a mesh ring stack). */
+  ctx.beginPath();
+  ctx.setLineDash([10, 8]);
+  ctx.arc(cx, cy, 108, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(255,214,96,0.85)";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.setLineDash([]);
+  /* Core steel-ball. */
+  const core = ctx.createRadialGradient(cx - 6, cy - 8, 2, cx, cy, 22);
+  core.addColorStop(0, "#fff8dc");
+  core.addColorStop(0.45, "#ffd24a");
+  core.addColorStop(1, "#c88818");
+  ctx.fillStyle = core;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,240,180,0.9)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  spinEmblemMap = new THREE.CanvasTexture(canvas);
+  spinEmblemMap.colorSpace = THREE.SRGBColorSpace;
+  spinEmblemMap.anisotropy = 8;
+  return spinEmblemMap;
+}
+
 let sharedGoldGeos = null;
 function goldGeos(THREE) {
   if (!sharedGoldGeos) {
     sharedGoldGeos = {
-      disc: new THREE.RingGeometry(0.98, 1.28, 48),
+      disc: new THREE.PlaneGeometry(3.4, 3.4),
+      orb: new THREE.SphereGeometry(0.14, 10, 8),
     };
   }
   return sharedGoldGeos;
@@ -296,9 +360,9 @@ function goldGeos(THREE) {
 function makeGoldRing(THREE) {
   const gg = goldGeos(THREE);
   const root = new THREE.Group();
-  root.position.y = 1.9;
-  const material = new THREE.MeshBasicMaterial({
-    color: 0xffcf55,
+  root.position.y = 1.72;
+  const emblemMat = new THREE.MeshBasicMaterial({
+    map: spinEmblemTexture(THREE),
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -306,12 +370,40 @@ function makeGoldRing(THREE) {
     side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
   });
-  const disc = new THREE.Mesh(gg.disc, material);
-  /* Local +Y becomes local -Z, so the ring lies in XZ. Parent rotation.y spins it. */
-  disc.rotation.x = -Math.PI / 2;
-  root.add(disc);
+  const emblem = new THREE.Mesh(gg.disc, emblemMat);
+  emblem.rotation.x = -Math.PI / 2;
+  root.add(emblem);
+  /* Counter-spin secondary plate — thinner, warmer, reads as layered spin. */
+  const accentMat = emblemMat.clone();
+  accentMat.opacity = 0;
+  const accent = new THREE.Mesh(gg.disc, accentMat);
+  accent.rotation.x = -Math.PI / 2;
+  accent.scale.setScalar(0.72);
+  accent.position.y = 0.08;
+  root.add(accent);
+  const orbMat = new THREE.MeshBasicMaterial({
+    color: 0xffe08a,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    fog: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const orbs = [];
+  for (let i = 0; i < 3; i++) {
+    const orb = new THREE.Mesh(gg.orb, orbMat.clone());
+    orb.visible = false;
+    root.add(orb);
+    orbs.push(orb);
+  }
   root.visible = false;
-  root.userData.material = material;
+  root.userData.emblemMat = emblemMat;
+  root.userData.accentMat = accentMat;
+  root.userData.emblem = emblem;
+  root.userData.accent = accent;
+  root.userData.orbs = orbs;
+  root.userData.material = emblemMat;
+  root.userData.materials = [emblemMat, accentMat];
   return root;
 }
 
@@ -439,7 +531,7 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   }
 
   const bodyCenter = geos.bodyCenter;
-  place(body, geos.bodyGeo, coat, bodyCenter.x, bodyCenter.y, bodyCenter.z, { inkScale: 1.05, shadow: true });
+  place(body, geos.bodyGeo, coat, bodyCenter.x, bodyCenter.y, bodyCenter.z, { inkScale: 1.05, shadow: !low });
   place(body, box(THREE, 0.18, 0.14, 0.28, 0, 0, 0), dark, 0, 1.9, -1.56, { inkScale: 1.04, shadow: false });
 
   const manePivot = new THREE.Group();
@@ -452,6 +544,7 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   body.add(tailPivot);
   place(tailPivot, geos.tailGeo, maneMat, 0, 0, 0, { shadow: false, inkScale: 1.04 });
 
+  /* Indices: 0 LF, 1 RF, 2 LH, 3 RH (−Z is forward / head). */
   const legs = [];
   const legWhere = [
     [-0.2, -0.48],
@@ -459,12 +552,17 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
     [-0.2, 0.42],
     [0.2, 0.42],
   ];
-  const legOffset = [0, Math.PI, Math.PI * 0.78, Math.PI * 1.22];
+  /* v7.25.1: diagonal trot — LF+RH together, RF+LH together.
+     Same-side front+hind are always opposite, so they never yank
+     forward/back as one stiff pair (the v7.25.0 paired-gallop bug). */
+  const legOffset = [0, Math.PI, Math.PI, 0];
+  const legIsHind = [false, false, true, true];
   for (const spot of legWhere) {
     const pivot = new THREE.Group();
     pivot.position.set(spot[0], 1.04, spot[1]);
     body.add(pivot);
-    place(pivot, geos.legCoat, coat, 0, 0, 0, { inkScale: 1.04, shadow: true });
+    /* Opponents skip leg shadows — biggest solo stutter with 18 AI. */
+    place(pivot, geos.legCoat, coat, 0, 0, 0, { inkScale: 1.04, shadow: !low });
     place(pivot, geos.legHoof, dark, 0, 0, 0, { inkScale: 1.04, shadow: false });
     legs.push(pivot);
   }
@@ -472,14 +570,14 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   const riderGeo = mergeGeos(THREE, riderBits(THREE, look.style));
   riderGeo.scale(look.shoulder || 1, 1, 1);
   const riderCenter = centerOf(THREE, riderGeo);
-  placeRider(riderGeo, cloth, riderCenter.x, riderCenter.y, riderCenter.z, { inkScale: 1.05, shadow: true });
+  placeRider(riderGeo, cloth, riderCenter.x, riderCenter.y, riderCenter.z, { inkScale: 1.05, shadow: !low });
   /* v7.4.0: visible neck + 47% larger head. */
   placeRider(cap(THREE, 0.075, 0.18, 0, 2.12, -0.01), skin, 0, 0, 0, { inkScale: 1.03, shadow: false });
   placeRider(sph(THREE, 0.155, 1.0, 1.08, 1.0, 0, 0, 0), skin, 0, 2.3, -0.02, { inkScale: 1.03, shadow: false });
 
   const hatGeo = mergeGeos(THREE, hatBits(THREE, look));
   const hatCenter = centerOf(THREE, hatGeo);
-  placeRider(hatGeo, leather, hatCenter.x, hatCenter.y, hatCenter.z, { inkScale: 1.035, shadow: true });
+  placeRider(hatGeo, leather, hatCenter.x, hatCenter.y, hatCenter.z, { inkScale: 1.035, shadow: !low });
   placeRider(cyl(THREE, look.crownR * 1.15, look.crownR * 1.15, 0.045, 24, 0, 2.54 + look.crownH * 0.22, -0.03), gold, 0, 0, 0, { shadow: false, ink: false });
   place(body, box(THREE, 0.38, 0.05, 0.26, 0, 0, 0), gold, 0, 1.62, 0.03, { shadow: false, ink: false });
   place(body, box(THREE, 0.54, 0.03, 0.64, 0, 0, 0), gold, 0, 1.55, 0.02, { shadow: false, ink: false });
@@ -594,57 +692,67 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   let riderLean = 0;
   let bodyPitch = 0;
   function animate(phase, speed, stumble, flourish, dt, ringLevel) {
-    /* v7.12.1: the old whole-body roll reached ±11.6° and the rider was rigidly
-       merged into it, so galloping read as left-right wobble and a burst only
-       dipped the nose 1.7°. Now the horse rolls lightly and the jockey leans. */
+    /* v7.25.0: chase-cam readable gallop — cut body roll (it read as sway),
+       drive speed with forward lean + cadence + vertical bob + leg reach. */
     const surge = typeof ringLevel === "number" ? Math.max(0, Math.min(1, ringLevel)) : 0;
-    const gait = Math.min(1.35, Math.max(0.28, (speed + 1.2 * surge) / 7));
+    const speedK = Math.max(0, Math.min(1, (speed - 5) / 16));
+    const gait = Math.min(1.2, Math.max(0.32, 0.35 + speedK * 0.55 + surge * 0.35));
     const stride = Math.min(1, gait);
-    const speedK = Math.max(0, Math.min(1, (speed - 6) / 14));
-    const leanTarget = -(0.05 + 0.12 * speedK + 0.05 * surge) + (stumble ? 0.07 : 0);
-    const pitchTarget = -(0.01 + 0.04 * speedK + 0.03 * surge);
+    /* Burst = lean forward harder, NOT roll harder. */
+    const leanTarget = -(0.06 + 0.16 * speedK + 0.14 * surge) + (stumble ? 0.1 : 0);
+    const pitchTarget = -(0.015 + 0.055 * speedK + 0.07 * surge);
     if (dt > 0) {
-      riderLean += (leanTarget - riderLean) * (1 - Math.exp(-6 * dt));
-      bodyPitch += (pitchTarget - bodyPitch) * (1 - Math.exp(-5 * dt));
+      riderLean += (leanTarget - riderLean) * (1 - Math.exp(-7 * dt));
+      bodyPitch += (pitchTarget - bodyPitch) * (1 - Math.exp(-6 * dt));
     }
-    const bob = Math.abs(Math.sin(phase * 2)) * 0.065 * stride;
-    body.position.y = bob + (stumble ? -0.09 : 0);
-    const gaitRoll = Math.sin(phase + 0.45) * (0.075 - 0.02 * speedK) * stride;
-    body.rotation.x = Math.sin(phase * 2 + 0.35) * 0.055 * stride
+    /* One suspension valley per stride cycle — reads as "air time" from behind. */
+    const lift = Math.sin(phase);
+    const bob = (0.028 + 0.04 * stride + 0.05 * surge) * (0.35 + Math.max(0, -lift) * 0.9)
+      + Math.abs(Math.sin(phase * 2)) * 0.02 * stride;
+    body.position.y = bob + (stumble ? -0.1 : 0);
+    /* Tiny residual roll only; shrink further as speed rises. */
+    const gaitRoll = Math.sin(phase * 0.5) * (0.018 - 0.008 * speedK) * stride * (1 - surge * 0.7);
+    body.rotation.x = Math.sin(phase) * 0.04 * stride
       + bodyPitch + (stumble ? Math.sin(phase * 4.5) * 0.07 : 0);
-    body.rotation.z = gaitRoll + (stumble ? Math.sin(phase * 5.2) * 0.12 : 0);
+    body.rotation.z = gaitRoll + (stumble ? Math.sin(phase * 5.2) * 0.1 : 0);
     body.rotation.y = 0;
-    riderPivot.rotation.x = riderLean + Math.sin(phase * 2) * 0.015 * stride;
-    riderPivot.rotation.z = -gaitRoll * 0.55 + Math.sin(phase + 1.1) * 0.02 * stride
+    riderPivot.rotation.x = riderLean + Math.sin(phase) * 0.012 * stride;
+    riderPivot.rotation.z = -gaitRoll * 0.35
       + (stumble ? Math.sin(phase * 5.2) * 0.05 : 0);
-    riderPivot.position.y = HIP_Y - bob * 0.18;
+    riderPivot.position.y = HIP_Y - bob * 0.22;
     group.userData.bodyRoll = body.rotation.z;
     group.userData.riderLean = riderLean;
-    manePivot.rotation.x = -0.15 + Math.sin(phase * 2) * 0.72 * gait;
-    manePivot.rotation.z = Math.sin(phase) * 0.24 * gait;
-    tailPivot.rotation.x = 0.35 - 0.08 * surge + Math.sin(phase * 2 + 0.7) * 0.95 * gait;
-    tailPivot.rotation.z = Math.sin(phase + 0.4) * 0.42 * gait;
+    /* Mane / tail: stream backward with speed; cut left-right flap. */
+    manePivot.rotation.x = -0.12 - 0.18 * surge + Math.sin(phase * 2) * 0.35 * gait;
+    manePivot.rotation.z = Math.sin(phase) * 0.06 * gait;
+    tailPivot.rotation.x = 0.32 - 0.2 * surge + Math.sin(phase * 2 + 0.7) * 0.55 * gait;
+    tailPivot.rotation.z = Math.sin(phase + 0.4) * 0.1 * gait;
     for (let i = 0; i < legs.length; i++) {
-      let swing = Math.sin(phase + legOffset[i]) * 1.02 * gait;
-      if (stumble) swing += Math.sin(phase * 4.2 + i * 1.4) * 0.22;
+      const hind = legIsHind[i];
+      const amp = (hind ? 1.08 : 0.95) * (0.7 + 0.32 * stride + 0.22 * surge);
+      /* Diagonal pairs share the same sin; same-side front/hind stay opposite
+         via legOffset (no extra hind sign flip — that re-synced them). */
+      let swing = Math.sin(phase + legOffset[i]) * amp;
+      if (stumble) swing += Math.sin(phase * 4.2 + i * 1.4) * 0.18;
       legs[i].rotation.x = swing;
     }
     for (let i = 0; i < coatTails.length; i++) {
       const sign = i === 0 ? 1 : -1;
-      coatTails[i].rotation.x = 0.22 + Math.sin(phase * 2 + i) * 0.5 * gait;
-      coatTails[i].rotation.z = sign * (0.16 + Math.sin(phase * 2) * 0.24 * gait);
+      coatTails[i].rotation.x = 0.22 + 0.15 * surge + Math.sin(phase * 2 + i) * 0.35 * gait;
+      coatTails[i].rotation.z = sign * (0.12 + Math.sin(phase * 2) * 0.1 * gait);
     }
     if (scarfPivot) {
-      scarfPivot.rotation.y = Math.sin(phase * 2) * 0.4 * gait;
-      scarfPivot.rotation.z = 0.22 + Math.sin(phase * 2 + 0.6) * 0.42 * gait;
-      scarfPivot.rotation.x = Math.sin(phase) * 0.16 * gait;
+      scarfPivot.rotation.y = Math.sin(phase * 2) * 0.18 * gait;
+      scarfPivot.rotation.z = 0.18 + 0.12 * surge;
+      scarfPivot.rotation.x = -0.08 * surge + Math.sin(phase) * 0.1 * gait;
     }
     for (let i = 0; i < clothPanels.length; i++) {
       const panel = clothPanels[i];
       panel.pivot.rotation.x = panel.base
-        + Math.sin(phase * 2.1 + panel.phase) * 0.18 * gait
-        + flourish * 0.42;
-      panel.pivot.rotation.z = Math.sin(phase * 1.6 + panel.phase) * 0.13 * gait;
+        + Math.sin(phase * 2.1 + panel.phase) * 0.12 * gait
+        + flourish * 0.35
+        + surge * 0.2;
+      panel.pivot.rotation.z = Math.sin(phase * 1.6 + panel.phase) * 0.06 * gait;
     }
     const ring = typeof ringLevel === "number" ? ringLevel : flourish;
     const k = Math.min(1, ring);
@@ -652,17 +760,34 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
     goldRing.visible = ringOn;
     group.userData.ringVisible = ringOn;
     if (ringOn) {
-      goldRing.userData.material.opacity = 0.85 * k;
-      /* Spin the flat ring about the rider's up axis. Do not tilt rotation.x here. */
-      goldRing.rotation.y += dt * (2.4 + k * 4.5);
-      goldRing.scale.setScalar(1 + Math.sin(phase * 2.4) * 0.05 * k);
+      const em = goldRing.userData.emblemMat;
+      const ac = goldRing.userData.accentMat;
+      if (em) em.opacity = 0.92 * k;
+      if (ac) ac.opacity = 0.55 * k;
+      goldRing.rotation.y += dt * (4.2 + k * 8.5);
+      if (goldRing.userData.accent) {
+        goldRing.userData.accent.rotation.z -= dt * (5.5 + k * 6);
+      }
+      const breathe = 1 + Math.sin(phase * 3.1) * 0.05 * k + k * 0.1;
+      goldRing.scale.setScalar(breathe);
+      const orbs = goldRing.userData.orbs || [];
+      for (let i = 0; i < orbs.length; i++) {
+        const ang = goldRing.rotation.y * 1.6 + (i * Math.PI * 2) / 3;
+        const rad = 1.15 + 0.12 * Math.sin(phase * 2 + i);
+        orbs[i].visible = true;
+        orbs[i].position.set(Math.cos(ang) * rad, 0.05 + Math.sin(phase * 3 + i) * 0.12, Math.sin(ang) * rad);
+        if (orbs[i].material) orbs[i].material.opacity = 0.85 * k;
+      }
+    } else {
+      const orbs = goldRing.userData.orbs || [];
+      for (let i = 0; i < orbs.length; i++) orbs[i].visible = false;
     }
     const showGlow = ringOn && !!group.userData.isPlayer;
     if (goldGlow) goldGlow.visible = showGlow;
     if (goldGlow && showGlow) {
-      goldGlow.material.opacity = 0.5 * k;
-      const pulse = 1 + Math.sin(phase * 3.2) * 0.09 * k;
-      goldGlow.scale.set(4.2 * pulse, 3 * pulse, 1);
+      goldGlow.material.opacity = 0.78 * k;
+      const pulse = 1 + Math.sin(phase * 3.2) * 0.12 * k + k * 0.25;
+      goldGlow.scale.set(6.2 * pulse, 4.4 * pulse, 1);
     }
   }
 

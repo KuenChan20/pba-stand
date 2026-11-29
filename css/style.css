@@ -1098,8 +1098,8 @@ body.race3d-on #screen-race .race-gap{flex:0 1 auto;max-width:11rem;font-size:.6
 .stand-btn .gs-thumb{border-color:rgba(180,120,255,.6)}
 .stand-btn:disabled{opacity:.45}
 #pbr-stand-note{margin:0;font-size:.62rem;color:#e3c6ff;pointer-events:none}
-.race-draft{position:absolute;top:5.8rem;right:.8rem;z-index:6;padding:.28rem .6rem;border-radius:8px;background:rgba(10,10,15,.6);border:1px solid rgba(46,204,64,.5);color:#9dffb0;font-family:'Cinzel',serif;font-size:.66rem;letter-spacing:1px;opacity:0;transform:translateY(-4px);transition:opacity .18s,transform .18s;pointer-events:none}
-.race-draft.on{opacity:1;transform:none}
+/* v7.25.0: draft chip retired — keep rule inert if markup remains. */
+.race-draft{display:none!important}
 .race-wind.changed{box-shadow:0 0 14px rgba(255,215,0,.45);border-color:#ffd700;transition:box-shadow .15s,border-color .15s}
 .run-float3d{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%);font-family:'Cinzel','Noto Serif TC',serif;font-weight:900;font-size:1.1rem;color:#ffe9a8;text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 16px rgba(255,200,80,.55);white-space:nowrap;animation:runFloat3d 1.15s ease-out forwards}
 .run-float3d.gold{color:#ffd700;text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 22px rgba(255,215,0,.8);font-size:1.25rem}

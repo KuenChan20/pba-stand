@@ -1,5 +1,5 @@
 import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=29";
-import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=30";
+import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=32";
 import { toonMat } from "./shade.js?v=27";
 
 function hash01(n) {
@@ -62,26 +62,17 @@ function roadMaps(THREE) {
   const draw = albedo.getContext("2d");
   const image = draw.createImageData(size, size);
   for (let y = 0; y < size; y++) {
-    const wave = Math.sin((y / size) * Math.PI * 2);
-    const rutA = 0.38 + wave * 0.02;
-    const rutB = 0.62 + wave * 0.018;
     for (let x = 0; x < size; x++) {
-      const u = x / size;
       const i = y * size + x;
-      let h = hash01(i + 4) * 0.22;
-      const groove = (center) => Math.exp(-((u - center) * (u - center)) * 280);
-      h -= groove(rutA) * 0.16;
-      h -= groove(rutB) * 0.14;
-      h += Math.exp(-(((u - 0.5) * 4.2) ** 2)) * 0.1;
-      if (hash01(i * 3.7) > 0.94) h += 0.28;
+      /* v7.25.2: no wheel-rut grooves — they read as a dark pit down the lane. */
+      let h = hash01(i + 4) * 0.18;
+      if (hash01(i * 3.7) > 0.94) h += 0.22;
       height[i] = h;
-      /* v7.7.0: compacted dirt reads darker than the loose sand shoulder,
-         so the racing line and its edges stay legible inside the chase camera. */
-      const dust = 0.94 + h * 0.3;
+      const dust = 0.96 + h * 0.22;
       const pebble = hash01(i * 1.9) > 0.985 ? 1.08 : (hash01(i * 7.3) > 0.992 ? 0.6 : 1);
-      image.data[i * 4] = Math.min(255, 178 * dust * pebble);
-      image.data[i * 4 + 1] = Math.min(255, 141 * dust * pebble);
-      image.data[i * 4 + 2] = Math.min(255, 98 * dust * pebble);
+      image.data[i * 4] = Math.min(255, 186 * dust * pebble);
+      image.data[i * 4 + 1] = Math.min(255, 150 * dust * pebble);
+      image.data[i * 4 + 2] = Math.min(255, 108 * dust * pebble);
       image.data[i * 4 + 3] = 255;
     }
   }
@@ -631,30 +622,14 @@ function addTrackEdges(THREE, scene, samples) {
   scene.add(buildEdgeStrip(THREE, ROAD_HALF + 1.6, 3.2, 0.04, lip, samples));
 }
 
-/* v7.21.0: two faint wheel ruts plus a dashed centre line make the racing
-   line readable without adding a dark "road" look to the desert. */
+/* v7.25.2: dark wheel-rut strips removed (read as a pit). Only a light
+   dashed centre guide remains for heading. */
 function addRoadMarkings(THREE, scene, samples) {
-  const rutMat = new THREE.MeshBasicMaterial({ color: 0x8d6c46, transparent: true, opacity: 0.5, depthWrite: false });
-  for (const lat of [-3.2, 3.2]) {
-    const positions = [], indices = [];
-    samples.forEach((s, i) => {
-      const a = poseOf(s, lat - 0.45, 0), b = poseOf(s, lat + 0.45, 0);
-      positions.push(a.x, a.y + 0.042, a.z, b.x, b.y + 0.042, b.z);
-      if (i < samples.length - 1) {
-        const k = i * 2;
-        indices.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
-      }
-    });
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    geo.setIndex(indices);
-    scene.add(new THREE.Mesh(geo, rutMat));
-  }
   const dummy = new THREE.Object3D();
-  const dashGeo = new THREE.BoxGeometry(0.16, 0.02, 3.2);
-  const dashMat = new THREE.MeshBasicMaterial({ color: 0xe8d6ae, transparent: true, opacity: 0.45, depthWrite: false });
+  const dashGeo = new THREE.BoxGeometry(0.14, 0.02, 2.8);
+  const dashMat = new THREE.MeshBasicMaterial({ color: 0xe8d6ae, transparent: true, opacity: 0.32, depthWrite: false });
   const spots = [];
-  for (let s = 24; s < TOTAL_LENGTH - 20; s += 12) spots.push(s);
+  for (let s = 24; s < TOTAL_LENGTH - 20; s += 16) spots.push(s);
   const dashes = new THREE.InstancedMesh(dashGeo, dashMat, spots.length);
   spots.forEach((s, i) => {
     const p = poseOf(s, 0, 0);
