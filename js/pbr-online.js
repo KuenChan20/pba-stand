@@ -35,6 +35,8 @@
   var paintedOrd = null;
   var confirmingLeave = false;
   var restoreToken = 0;
+  var onlineGoldenUses = 0;
+  var achvRaceId = '';
 
   function $(id) { return document.getElementById(id); }
   function on(id, type, fn) {
@@ -599,6 +601,34 @@
     return L.displayKm(Number(r.scored_km) || 0, parseTime(state.race.starts_at), serverNow(), parseTime(state.race.ends_at), null);
   }
 
+  function maybeApplyOnlineFinish() {
+    var race = state && state.race;
+    var room = state && state.room;
+    var phase = room && room.status;
+    var you, me, rank, dist, answered, raceId;
+    if (!race || !room) return;
+    if (phase !== 'results' && phase !== 'closed' && phase !== 'racing' && phase !== 'countdown') return;
+    raceId = String(race.id || '');
+    if (!raceId || achvRaceId === raceId) return;
+    you = race.you || {};
+    me = youRunner() || {};
+    rank = Number(me.place || you.place || liveRank()) || 99;
+    dist = Number(me.distance_km != null ? me.distance_km : you.distance_km) || 0;
+    answered = (Number(you.correct_n) || 0) + (Number(you.wrong_n) || 0);
+    if (typeof window.applyOnlineRunFinish === 'function') {
+      window.applyOnlineRunFinish({
+        rank: rank,
+        dist: dist,
+        answered: answered,
+        correct: Number(you.correct_n) || 0,
+        maxCombo: Number(me.max_combo || you.max_combo) || 0,
+        goldenUses: onlineGoldenUses,
+        wrong: Number(you.wrong_n) || 0
+      });
+    }
+    achvRaceId = raceId;
+  }
+
   function youRunner() {
     var rows = (state && state.race && state.race.runners) || [];
     var me = uid();
@@ -1013,6 +1043,8 @@
     if (raceAudioKey === key) return;
     raceAudioKey = key;
     wrongCount = 0;
+    onlineGoldenUses = 0;
+    achvRaceId = '';
     standReadyAt = 0; goldenReadyAt = 0; standSlowUntil = 0; standPending = false; goldenPending = false;
     paintedOrd = null;
     setQuizOpen(false);
@@ -1174,6 +1206,7 @@
         ' · ' + (Number(r.distance_km) || 0).toFixed(1) + ' KM · 答對 ' + (r.correct_n || 0) + ' · 連打 ' + (r.max_combo || 0) + '</span></div></div>';
     }).join('');
     bindAvatars($('pbr-results-list'));
+    maybeApplyOnlineFinish();
     var host = state.room && state.room.you_host;
     $('pbr-rematch').hidden = !host;
     $('pbr-dismiss').hidden = !host;
@@ -1444,7 +1477,7 @@
       }).catch(fail);
     };
     if (!racing) { finish(); return; }
-    msg = '賽事進行中，離開即視為放棄，進度不會保存。\nLeave the race? Progress will not be saved.';
+    msg = '賽事進行中離開即視為放棄，仍以當下距離列入名次與累計榜。\nLeave the race? You keep a distance rank.';
     ask = (typeof showConfirm === 'function')
       ? showConfirm({ title: '放棄退出 DROP OUT', msg: msg, okText: '放棄 DROP OUT' })
       : Promise.resolve(typeof window.confirm === 'function' ? window.confirm(msg) : false);
@@ -1460,11 +1493,13 @@
   function leaveRoom() {
     if (leavePromise) return leavePromise;
     leavePromise = rpc('pba_pbr_leave').then(function () {
+      maybeApplyOnlineFinish();
       clearLocalRoom();
       leavePromise = null;
     }).catch(function (err) {
       /* Already gone on the server counts as a successful leave. */
       if (errCode(err) === 'not_in_room') {
+        maybeApplyOnlineFinish();
         clearLocalRoom();
         leavePromise = null;
         return;
@@ -1484,7 +1519,7 @@
     var msg, ask;
     if (!roomIsRacing(room)) return Promise.resolve(true);
     if (confirmingLeave) return Promise.resolve(false);
-    msg = '賽事進行中，離開即視為放棄，進度不會保存。\nLeave the race? Progress will not be saved.';
+    msg = '賽事進行中離開即視為放棄，仍以當下距離列入名次與累計榜。\nLeave the race? You keep a distance rank.';
     ask = (typeof showConfirm === 'function')
       ? showConfirm({ title: '放棄退出 DROP OUT', msg: msg, okText: '放棄 DROP OUT' })
       : Promise.resolve(typeof window.confirm === 'function' ? window.confirm(msg) : false);
@@ -1691,7 +1726,7 @@
     });
     $('pbr-dropout').addEventListener('click', function () {
       var ask = (typeof showConfirm === 'function')
-        ? showConfirm({ title: '放棄退出 DROP OUT', msg: '確定要放棄此賽事嗎?進度將不會保存。\nAre you sure you want to drop out? Progress will not be saved.', okText: '放棄 DROP OUT' })
+        ? showConfirm({ title: '放棄退出 DROP OUT', msg: '確定要放棄此賽事嗎？仍以當下距離列入名次與累計榜。\nDrop out? You keep a distance rank.', okText: '放棄 DROP OUT' })
         : Promise.resolve(true);
       Promise.resolve(ask).then(function (ok) {
         if (!ok) return;
@@ -1723,6 +1758,7 @@
       holdQuestion = false;
       if ($('pbr-golden').disabled || busy) return;
       rpc('pba_pbr_arm').then(function (next) {
+        onlineGoldenUses++;
         after(next);
         /* v7.12.0: no image popup, and no effect until the answer is correct. */
         v = $('pbr-verdict');

@@ -272,6 +272,12 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 障礙：再加密至 ~7–12 m。
 - Cache：`app.js?v=115`、`pbr-online.js?v=34`、`pbr-3d.js?v=45`、`horse.js?v=35`、`course.js?v=32`、`track.js?v=34`。
 
+## 3.25 v7.27.0 聯機累計榜＋成就
+
+- SQL：`sql/pbr_results_achv.sql`（DEPLOY 步驟 23，已於 2026-11-29 套用）— 真人導出 `public.results` RUN 列；棄權用距離名次；不解鎖課程。
+- 客戶端：完賽／退出成就 toast（`applyOnlineRunFinish`）。
+- Cache：`app.js?v=117`、`pbr-online.js?v=36`。
+
 ## 3.24 v7.26.0 聯機駕駛對齊單人
 
 - SQL：`sql/pbr_drive_align.sql`（DEPLOY 步驟 22）— 風／軟沙／障礙／bump 入官方 cruise；`pba_pbr_drive_sync`；馬蹄弧 +1 KM。

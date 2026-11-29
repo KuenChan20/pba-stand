@@ -3350,7 +3350,7 @@ function finishRun(byTime){
     + RUN_STATE.maxCombo * 5 + Math.round(RUN_STATE.dist);
   const ups = gainXP(xpGain);
   if (ups.length) playSound('levelup');
-  checkRunMilestones(rank, reached, perfect);
+  checkRunMilestones(rank, reached, perfect, RUN_STATE.maxCombo);
   persist();
 
   try{
@@ -3389,14 +3389,38 @@ function finishRun(byTime){
   for (let k = 0; k < 8; k++) setTimeout(() => spawnMenace(Math.random()*80+10, Math.random()*50+10, 2.4), k*140);
 }
 
-function checkRunMilestones(rank, reached, perfect){
+function checkRunMilestones(rank, reached, perfect, maxCombo){
+  var combo = maxCombo != null ? maxCombo : (RUN_STATE && RUN_STATE.maxCombo);
   unlockAchv('run_first');
   if (rank === 1) unlockAchv('run_win');
   if (rank <= 3) unlockAchv('run_podium');
-  if (RUN_STATE.maxCombo >= 10) unlockAchv('run_combo10');
+  if ((combo || 0) >= 10) unlockAchv('run_combo10');
   if (reached) unlockAchv('run_clear');
   if (reached && perfect) unlockAchv('run_perfect');
 }
+
+/* v7.27.0: online finish — local counters + achv toast. Server writes public.results.
+   Does not unlock courses, does not grant XP, does not insert a second RUN row. */
+function applyOnlineRunFinish(stats){
+  var rank, reached, answered, perfect, combo, uses;
+  if (!stats) return;
+  rank = Math.max(1, Number(stats.rank) || 99);
+  reached = (Number(stats.dist) || 0) >= RUN_DIST_GOAL;
+  answered = Number(stats.answered) || 0;
+  perfect = (Number(stats.wrong) || 0) === 0 && answered > 0;
+  combo = Number(stats.maxCombo) || 0;
+  uses = Number(stats.goldenUses) || 0;
+  save.runRaces++;
+  if (rank === 1) save.runWins++;
+  if (save.runBestRank === null || rank < save.runBestRank) save.runBestRank = rank;
+  save.runBestCombo = Math.max(save.runBestCombo || 0, combo);
+  save.runTotalCorrect += Number(stats.correct) || 0;
+  save.runTotalQuestions += answered;
+  persist();
+  if (uses >= 1) unlockAchv('run_spin');
+  checkRunMilestones(rank, reached, perfect, combo);
+}
+window.applyOnlineRunFinish = applyOnlineRunFinish;
 
 function openBallRun(){
   if (save.runState && !save.runState.done){

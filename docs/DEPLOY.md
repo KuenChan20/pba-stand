@@ -244,6 +244,16 @@ sheets: {
    - 替換／擴充：`cruise_rate`、`accrue_cruise`、`human_official_km`、`finish_cross_at`、`tick`、`state_json`、`submit_answer`、`claim_pickup`。
    - 前端一併發佈：`style.css?v=112`、`app.js?v=116`、`pbr-logic.js?v=9`、`pbr-online.js?v=35`、`pbr-3d.js?v=46`。未跑本 SQL 前，聯機 `drive_sync` 會失敗並回落為舊行為（距離唔受駕駛影響）。
 
+23. v7.27.0 聯機累計榜＋成就（**已於 2026-11-29 在正式庫執行**）：步驟 22 之後已在正式庫貼上 `sql/pbr_results_achv.sql` 一次，**不要重跑**。**不要重跑步驟 1–22**。基線仍是 **180 秒／130 KM／巡航 0.56**。
+
+   行為摘要：
+   - `finalize_open_race` 完賽後把每位**真人**寫入 `public.results`（`scientist_id='RUN'`），累計榜 `pba_leaderboard_run` 與雲端橫幅會算入；棄權／DNF 跟 `apply_ranking` 一樣用距離名次。
+   - 冪等表 `pba_pbr.public_run_exports(race_id,user_id)`；電腦不寫入。
+   - `pba_identity_guard` 在交易 GUC `pba.allow_run_export=on` 時允許代寫其他學校帳的 RUN 列（仍檢查 `@lstyoungkhl.edu.hk`），否則 JWT 會把全場列改成呼叫者。
+   - 同時把 finalize 的凍結距離改為帶風／軟沙／碰撞的 `human_official_km`（對齊步驟 22）。
+   - **不解鎖課程**、不寫 `public.question_attempts`、不加 XP。
+   - 前端：完賽／中途退出解鎖本機成就 toast（`run_first` 等）；`app.js?v=117`、`pbr-online.js?v=36`。未發佈前端前，新場已會寫入雲端累計榜，但舊頁面仍無成就 toast。
+
 本機驗證用獨立資料庫 `pba_pbr_test`，見 `tests/pbr/`。那些測試不是正式多帳號、iPad 或 Wi‑Fi 驗收。`sql/` 同 `tests/` 留在 git，不會進 Vercel 或 Pages 的靜態檔；這兩個前綴在 `vercel.json` 直接回 HTTP 404。
 
 ## 附錄：舊版 GAS 架構（已停用，僅供歷史參考）
