@@ -646,7 +646,7 @@ function goldenFX(){
     '<div class="skill-fx-standimg"><img src="img/skills/skill_golden spin.webp" alt=""></div>' +
     '<div class="skill-fx-text">' +
       '<div class="skill-fx-name" style="color:#ffd700">GOLDEN SPIN</div>' +
-      '<div class="skill-fx-zh">黃金回旋</div>' +
+      '<div class="skill-fx-zh">黃金迴旋</div>' +
     '</div>';
   $('#fx-layer').appendChild(el);
   removeOnSfxEnd(el, 'golden_spin', sfxMs('golden_spin', 3000));
@@ -1534,6 +1534,7 @@ function openTutorial(next, force){
 /* v7.11.1: shown once per session at the real race start / online lobby entry.
    v7.28.1: two-step brief — skills then drive (A/D + stick). */
 let raceBriefSeen = false;
+let raceBriefAuthUid = '';
 let closeRaceBrief = null;
 function setRaceBriefStep(step){
   const skills = $('#race-brief-step-skills');
@@ -1583,21 +1584,24 @@ function openRaceBrief(opts){
   if (back) back.onclick = () => { playSound('click'); setRaceBriefStep(1); };
   if (ok) ok.onclick = () => {
     const no = $('#race-brief-no-show');
-    if (no && no.checked){ try{ localStorage.setItem('pba_race_brief_seen', '1'); }catch(e){} }
+    if (no && no.checked){
+      raceBriefSeen = true;
+      try { sessionStorage.setItem('pba_race_brief_seen', '1'); } catch(e) {}
+    }
     close(true);
   };
   modal.onclick = (e) => { if (e.target === modal) close(false); };
 }
 /* Only the explicit OK button continues a gated race start; Esc / backdrop cancels. */
 function maybeRaceBrief(onConfirm){
-  try{
-    if (localStorage.getItem('pba_race_brief_seen') === '1'){
-      if (typeof onConfirm === 'function') onConfirm();
-      return;
-    }
-  }catch(e){}
-  if (raceBriefSeen){ if (typeof onConfirm === 'function') onConfirm(); return; }
-  raceBriefSeen = true;
+  var skip = raceBriefSeen;
+  if (!skip) {
+    try { skip = sessionStorage.getItem('pba_race_brief_seen') === '1'; } catch(e) {}
+  }
+  if (skip){
+    if (typeof onConfirm === 'function') onConfirm();
+    return;
+  }
   openRaceBrief({ onConfirm: onConfirm });
 }
 window.PBARunBrief = {
@@ -2403,19 +2407,19 @@ function bindBattleButtons(){
 /* ============================== STEEL BALL RUN (RACE MODE) ============================== */
 /* ============================== STEEL BALL RUN (v2) ============================== */
 /* 九條路線 = 5 基本領域 + 4 進階領域(E1–E4),每條統一 130 KM 決勝(v7.1.0 實時競速)。
-   答對黃金回旋獲短暫速度爆發,答錯連打歸零 + 踉蹌,不直接加距離。 */
+   答對黃金迴旋獲短暫速度爆發,答錯連打歸零 + 踉蹌,不直接加距離。 */
 const RUN_DIST_GOAL = 130;           /* 終點 KM(v7.1.0：3 分鐘賽事) */
 const RUN_DIST_GOAL_BY_ROUTE = [130, 130, 130, 130, 130, 130, 130, 130, 130]; /* 9 條路線統一 130 KM(v7.1.0) */
 const RUN_RACE_TIME = 180;           /* 賽事 3 分鐘上限(秒)，v7.1.0 */
-/* v7.0 Hybrid:自動基礎速度只夠 42 KM,其餘靠答題同黃金回旋。 */
+/* v7.0 Hybrid:自動基礎速度只夠 42 KM,其餘靠答題同黃金迴旋。 */
 const RUN_PLAYER_BASE_SPEED = 0.56;  /* km/s → 180 秒 100.8 KM，其餘靠答題(v7.5.0) */
 const RUN_DIST_CORRECT = 1;          /* 每題答對即時 KM */
 const RUN_COMBO_KM = 0.3;            /* 每級連打額外 KM */
 const RUN_COMBO_KM_CAP = 1.5;        /* 連打加成上限 KM */
 const RUN_BURST_MULT = 2.2;          /* 普通答對爆發倍率 */
 const RUN_BURST_DURATION = 2.2;        /* 普通答對爆發秒數 */
-const RUN_GOLDEN_BURST_MULT = 3.0;   /* 黃金回旋爆發倍率 */
-const RUN_GOLDEN_BURST_DURATION = 3.6; /* 黃金回旋爆發秒數 */
+const RUN_GOLDEN_BURST_MULT = 3.0;   /* 黃金迴旋爆發倍率 */
+const RUN_GOLDEN_BURST_DURATION = 3.6; /* 黃金迴旋爆發秒數 */
 const RUN_GOLDEN_COOLDOWN = 3;       /* 答對後由答題嗰刻計 3 秒可再用 */
 const RUN_GOLDEN_WRONG_COOLDOWN = 5; /* 答錯後 5 秒(v7.1.2) */
 const RUN_GOLDEN_RETRY_MS = 500;     /* 答錯後短暫防連按(ms) */
@@ -2924,7 +2928,7 @@ function runAnswer(i){
     RUN_STATE.combo++; RUN_STATE.maxCombo = Math.max(RUN_STATE.maxCombo, RUN_STATE.combo);
     RUN_STATE.correct++;
     RUN_STATE.results.push(true);
-    /* v7.0 Hybrid:即時 KM + 連打加成 + 短暫爆發;黃金回旋再 +4 KM。 */
+    /* v7.0 Hybrid:即時 KM + 連打加成 + 短暫爆發;黃金迴旋再 +4 KM。 */
     const comboKm = Math.min(RUN_COMBO_KM_CAP, Math.max(0, RUN_STATE.combo - 1) * RUN_COMBO_KM);
     /* v7.2.0: quick-answer bonus mirrors the online mode (<=4 s). */
     const quick = RUN_STATE.qStart > 0 && (Date.now() - RUN_STATE.qStart) <= 4000;
@@ -3447,12 +3451,12 @@ function finishRun(byTime){
     [RUN_STATE.answeredCount ? (RUN_STATE.correct + ' / ' + RUN_STATE.answeredCount) : '未作答', '答對 ACCURACY'],
     [RUN_STATE.maxCombo, '最佳連打 MAX COMBO'],
     [Math.round(RUN_STATE.dist) + ' / ' + RUN_STATE.goal + ' KM', '最終距離 DISTANCE'],
-    [RUN_STATE.goldenUses, '黃金回旋 GOLDEN'],
+    [RUN_STATE.goldenUses, '黃金迴旋 GOLDEN'],
   ].map(x => '<div class="rs-item"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join('');
   const notices = [];
   notices.push('<div class="notice">+' + xpGain + ' EXP 獲得</div>');
   if (byTime && !reached) notices.push('<div class="notice">時間到 TIME UP — 以最終距離排名</div>');
-  if (reached) notices.push('<div class="notice lv">衝線 ' + RUN_STATE.goal + ' KM — 黃金回旋的勝利!</div>');
+  if (reached) notices.push('<div class="notice lv">衝線 ' + RUN_STATE.goal + ' KM — 黃金迴旋的勝利!</div>');
   if (rank === 1) notices.push('<div class="notice lv">第一名完賽</div>');
   if (perfect) notices.push('<div class="notice lv">★ 零失誤 PERFECT ★</div>');
   if (ups.length) notices.push('<div class="notice lv">LEVEL UP! → LV.' + ups.join(', ') + '</div>');
@@ -3654,7 +3658,7 @@ function bindRaceButtons(){
   const stand = $('#race-btn-stand');
   if (stand) stand.onclick = () => { playSound('click'); useStandAttack(); };
   $('#btn-run-retreat').onclick = async () => {
-    const ok = await showConfirm({ title: '放棄退出 DROP OUT', msg: '確定要放棄此賽事嗎?進度將不會保存。\nAre you sure you want to drop out? Progress will not be saved.', okText: '放棄 DROP OUT' });
+    const ok = await showConfirm({ title: '撤退 RETREAT', msg: '確定要撤退嗎？ 本場進度將不會保存。\nRetreat from this race? Your progress will not be saved.', okText: '撤退 RETREAT' });
     if (!ok) return;
     playSfx('retreat', .5); retreatFX();
     setTimeout(() => goHome('home', 'retreat'), 600);
@@ -4210,6 +4214,12 @@ function initSupabaseAuth(){
   };
 
   SupabaseAuth.onAuthChange(user => {
+    const authUid = user ? (user.id || '') : '';
+    if (authUid !== raceBriefAuthUid) {
+      raceBriefAuthUid = authUid;
+      raceBriefSeen = false;
+      try { sessionStorage.removeItem('pba_race_brief_seen'); } catch(e) {}
+    }
     if (SupabaseAuth.isBlocked){
       authBtn.classList.remove('logged-in');
       authBtn.classList.add('domain-denied');

@@ -4,10 +4,10 @@
 
 import * as THREE from "three";
 import { cameraRig, poseOf, slopeAt } from "./race3d/frame.js?v=29";
-import { TOTAL_LENGTH, stageTable, playHalfAt } from "./race3d/course.js?v=33";
+import { TOTAL_LENGTH, stageTable, playHalfAt } from "./race3d/course.js?v=34";
 import { createHorse } from "./race3d/horse.js?v=36";
 import { createDust } from "./race3d/particles.js?v=27";
-import { buildWorld } from "./race3d/track.js?v=35";
+import { buildWorld } from "./race3d/track.js?v=36";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=34";
+} from "./race3d/drive.js?v=35";
 
 let canvas = document.getElementById("race-view");
 let stage = document.getElementById("race-stage3d");
@@ -1176,7 +1176,7 @@ function frame(now) {
     stepFrame(now, dt);
   } catch (err) {
     console.error(err);
-    showFail("3D 賽道繪製中斷。賽事仍會繼續，按 黃金回旋 答題即可短暫加速。");
+    showFail("3D 賽道繪製中斷。賽事仍會繼續，按 黃金迴旋 答題即可短暫加速。");
     return;
   }
   if (running) requestAnimationFrame(frame);

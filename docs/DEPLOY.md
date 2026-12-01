@@ -256,6 +256,8 @@ sheets: {
 
 24. v7.28.0 替身唔再自己加速（`sql/pbr_stand_no_self_burst.sql`，**已於 2026-12-01 套用**）：步驟 23 之後已執行一次。**不要重跑步驟 1–24**。只改 `submit_answer`：`stand_pending` 答對時不加 `scored_km`、不開 live burst；對手減速仍由 `submit_answer_guarded` 處理。前端另有單人同款修正、名次欄 #1/#2、搖桿加大、走廊加闊、黃金單圓特效、首頁 mini 卡可讀性，以及 v7.28.1 進入流／介面修正：`style.css?v=114`、`app.js?v=119`、`pbr-online.js?v=38`、`pbr-3d.js?v=47`。
 
+25. v7.29.0 撤退即時清座（`sql/pbr_leave_immediate.sql`，**已於 2026-12-02 套用**）：步驟 24 之後已執行一次。執行前先刪多餘的 11 引數 `pba_pbr.human_official_km`（與 15 引數版並存時，11 引數呼叫會 42725），再原封不動套用本檔。**不要重跑步驟 1–25**，亦不要重跑本檔。`leave_room` 改為先刪座位並標 quit，再 `tick`；tick 失敗則用已存在的 `finalize_open_race` 收束。30 秒斷線寬限不變。前端：確認離開即清本機房間；金馬蹄墊對齊伺服器 `boost_pad_s`；開跑須知改 session、換帳重看；賽中文案「撤退 RETREAT」；錯字「黃金迴旋」。Cache：`style.css?v=115`、`app.js?v=120`、`pbr-online.js?v=39`、`pbr-3d.js?v=48`、`course.js?v=34`、`track.js?v=36`、`drive.js?v=35`。
+
 本機驗證用獨立資料庫 `pba_pbr_test`，見 `tests/pbr/`。那些測試不是正式多帳號、iPad 或 Wi‑Fi 驗收。`sql/` 同 `tests/` 留在 git，不會進 Vercel 或 Pages 的靜態檔；這兩個前綴在 `vercel.json` 直接回 HTTP 404。
 
 ## 附錄：舊版 GAS 架構（已停用，僅供歷史參考）

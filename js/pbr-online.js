@@ -35,6 +35,7 @@
   var paintedOrd = null;
   var confirmingLeave = false;
   var restoreToken = 0;
+  var leaveGen = 0;
   var onlineGoldenUses = 0;
   var achvRaceId = '';
 
@@ -514,7 +515,9 @@
   }
 
   function refresh() {
+    var lg = leaveGen;
     return rpc('pba_pbr_state').then(function (next) {
+      if (lg !== leaveGen) return null;
       remember(next);
       /* The entry hub keeps the leftover banner until the student chooses. */
       if (view === 'pbr-mode') {
@@ -525,6 +528,7 @@
       render();
       return state;
     }).catch(function (err) {
+      if (lg !== leaveGen) return null;
       var code = errCode(err);
       if (code === 'not_in_room') { state = null; show('mode'); go('pbr'); return; }
       note('pbr-lobby-note', ERR[code] || ERR.unknown);
@@ -704,9 +708,16 @@
               if (typeof runFloat3D === 'function') runFloat3D('ARC +1 KM', true);
             }
             render();
-          }).catch(function () {
+          }).catch(function (err) {
             pickupClaiming = false;
+            var code = errCode(err);
             if (window.PBR3D && PBR3D.unhitBoost) PBR3D.unhitBoost(hit.index);
+            var msg = ERR[code] || '';
+            if (msg) {
+              note('pbr-stand-note', msg);
+              if (typeof showRaceVerdictToast === 'function') showRaceVerdictToast(msg, false, 'pbr-arena');
+              setTimeout(function () { note('pbr-stand-note', ''); }, 1800);
+            }
           });
         }
       }
@@ -1203,7 +1214,7 @@
         var place = Number(meRow.place) || 0;
         var stampCls = (place > 0 && place <= 20) ? (' r' + place) : '';
         hero.innerHTML = '<div class="rr-stamp' + stampCls + '">' + (place || '–') + '</div>' +
-          '<div class="result-title">BALL RUN COMPLETE<span>鋼鐵球競速 · 完賽</span></div>' +
+          '<div class="result-title">STEEL BALL RUN COMPLETE<span>鋼鐵球競速 · 完賽</span></div>' +
           '<div class="pbr-result-stats"><span>' + (Number(meRow.distance_km) || 0).toFixed(1) + ' KM</span>' +
           '<span>答對 ' + (meRow.correct_n || 0) + '</span><span>最高連打 ' + (meRow.max_combo || 0) + '</span></div>';
         hero.hidden = false;
@@ -1411,6 +1422,8 @@
   }
 
   function clearLocalRoom() {
+    leaveGen++;
+    restoreToken++;
     state = null;
     uploadedLobby = '';
     setQuizOpen(false);
@@ -1489,9 +1502,9 @@
       }).catch(fail);
     };
     if (!racing) { finish(); return; }
-    msg = '賽事進行中離開即視為放棄，仍以當下距離列入名次與累計榜。\nLeave the race? You keep a distance rank.';
+    msg = '確定要撤退嗎？ 離開後仍會按當下距離計入名次。\nRetreat from this race? Your current distance will still count toward ranking.';
     ask = (typeof showConfirm === 'function')
-      ? showConfirm({ title: '放棄退出 DROP OUT', msg: msg, okText: '放棄 DROP OUT' })
+      ? showConfirm({ title: '撤退 RETREAT', msg: msg, okText: '撤退 RETREAT' })
       : Promise.resolve(typeof window.confirm === 'function' ? window.confirm(msg) : false);
     confirmingLeave = true;
     Promise.resolve(ask).then(function (ok) {
@@ -1504,19 +1517,15 @@
   }
   function leaveRoom() {
     if (leavePromise) return leavePromise;
+    /* Capture finish data before local clear; confirmed leave must clear seat/UI immediately. */
+    maybeApplyOnlineFinish();
+    clearLocalRoom();
     leavePromise = rpc('pba_pbr_leave').then(function () {
-      maybeApplyOnlineFinish();
-      clearLocalRoom();
       leavePromise = null;
     }).catch(function (err) {
-      /* Already gone on the server counts as a successful leave. */
-      if (errCode(err) === 'not_in_room') {
-        maybeApplyOnlineFinish();
-        clearLocalRoom();
-        leavePromise = null;
-        return;
-      }
       leavePromise = null;
+      /* Already gone on the server counts as a successful leave. */
+      if (errCode(err) === 'not_in_room') return;
       throw err;
     });
     return leavePromise;
@@ -1594,13 +1603,13 @@
     phase = state.room.status;
     racing = phase === 'countdown' || phase === 'racing';
     msg = racing
-      ? '賽事進行中，離開即視為放棄（DNF）；仍會按當下距離計名次，登入後可入累計榜與成就。\nLeave the race? You will DNF but keep a distance rank.'
+      ? '確定要撤退嗎？ 離開後仍會按當下距離計入名次。\nRetreat from this race? Your current distance will still count toward ranking.'
       : '你仍在房間 ' + (state.room.code || '----') + '。確定要離開房間嗎？\nLeave this room?';
     ask = (typeof showConfirm === 'function')
       ? showConfirm({
-          title: racing ? '放棄退出 DROP OUT' : '離開房間 LEAVE',
+          title: racing ? '撤退 RETREAT' : '離開房間 LEAVE',
           msg: msg,
-          okText: racing ? '放棄 DROP OUT' : '離開 LEAVE'
+          okText: racing ? '撤退 RETREAT' : '離開 LEAVE'
         })
       : Promise.resolve(typeof window.confirm === 'function' ? window.confirm(msg) : false);
     confirmingLeave = true;
@@ -1738,7 +1747,7 @@
     });
     $('pbr-dropout').addEventListener('click', function () {
       var ask = (typeof showConfirm === 'function')
-        ? showConfirm({ title: '放棄退出 DROP OUT', msg: '確定要放棄此賽事嗎？仍以當下距離列入名次與累計榜。\nDrop out? You keep a distance rank.', okText: '放棄 DROP OUT' })
+        ? showConfirm({ title: '撤退 RETREAT', msg: '確定要撤退嗎？ 離開後仍會按當下距離計入名次。\nRetreat from this race? Your current distance will still count toward ranking.', okText: '撤退 RETREAT' })
         : Promise.resolve(true);
       Promise.resolve(ask).then(function (ok) {
         if (!ok) return;

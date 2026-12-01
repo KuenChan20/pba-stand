@@ -272,6 +272,12 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 障礙：再加密至 ~7–12 m。
 - Cache：`app.js?v=115`、`pbr-online.js?v=34`、`pbr-3d.js?v=45`、`horse.js?v=35`、`course.js?v=32`、`track.js?v=34`。
 
+## 3.28 v7.29.0 撤退即時清座／馬蹄墊／文案
+
+- SQL：`sql/pbr_leave_immediate.sql`（DEPLOY 步驟 25，已於 2026-12-02 套用；先刪 11 引數 `human_official_km`）— 確認離開先清座，tick 失敗則 `finalize_open_race`。
+- 客戶端：離開即清本機房間；金馬蹄墊 s／index 對齊伺服器 `boost_pad_s`；須知改 session、換帳重看；賽中「撤退 RETREAT」；錯字「黃金迴旋」。
+- Cache：`style.css?v=115`、`app.js?v=120`、`pbr-online.js?v=39`、`pbr-3d.js?v=48`、`course.js?v=34`、`track.js?v=36`、`drive.js?v=35`。
+
 ## 3.27 v7.28.1 進入流／介面修正
 
 - 聯機結果／棄權文案對齊 v7.27 累計榜；確認框 inert；須知兩步＋A/D；名次 live 播報；reduced-motion 賽中 urgency。

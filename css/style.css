@@ -285,7 +285,7 @@ img{user-select:none;-webkit-user-drag:none}
 .quiz-option.wrong{background:rgba(231,76,60,.16);border-color:var(--red);color:#ff9a8a;animation:shake .4s ease}
 .quiz-option.reveal-correct{background:rgba(46,204,64,.12);border-color:var(--green);color:#7dff8a}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
-.quiz-verdict{min-height:1.9rem;margin-top:.6rem;text-align:center;font-family:'Cinzel',serif;letter-spacing:3px;font-size:.9rem}
+.quiz-verdict{min-height:1.9rem;margin-top:.6rem;text-align:center;font-family:'Cinzel','Noto Serif TC',serif;letter-spacing:3px;font-size:.9rem}
 .quiz-verdict.good{color:#9dffaa;text-shadow:none;animation:verdictIn .45s ease-out both}
 .quiz-verdict.bad{color:#ffb0a4;text-shadow:none;animation:verdictIn .45s ease-out both}
 @keyframes verdictIn{0%{opacity:0;transform:translateY(10px) scale(.9)}60%{opacity:1;transform:translateY(-2px) scale(1.05)}100%{opacity:1;transform:none}}

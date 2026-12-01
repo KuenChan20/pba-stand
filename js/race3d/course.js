@@ -188,24 +188,30 @@ export function scenerySpecs() {
 
   /* v7.0.6: road obstacles. They sit in the gaps between AI lanes (and a
      centre slalom corridor), so the pack never runs straight through them. */
-  /* v7.25.1: fewer horseshoe arcs (4×2), wider spacing — boosts felt too dense
-     next to sparse props. Obstacles densified below. */
+  /* Boost pads align with server pba_pbr.boost_pad_s (sql/pbr_skill_align.sql):
+     s starts 90, step 200 + hash01(s*0.61)*40 while s < TOTAL_LENGTH-40.
+     Indices and track-s must match server claim_pickup proximity checks. */
   const boosts = [];
-  let boostS = 140;
-  for (let group = 0; group < 4 && boostS < TOTAL_LENGTH - 160; group++) {
-    const amp = 9 + hash01(group * 2.7) * 5;
-    const sign = group % 2 === 0 ? 1 : -1;
-    for (let k = 0; k < 2; k++) {
+  (function buildBoostPads() {
+    let s = 90;
+    let i = 0;
+    while (s < TOTAL_LENGTH - 40) {
+      const group = Math.floor(i / 2);
+      const amp = 9 + hash01(group * 2.7) * 5;
+      const sign = group % 2 === 0 ? 1 : -1;
+      const inPair = i % 2;
       boosts.push({
-        s: boostS + k * 40,
-        lat: sign * amp * Math.sin((Math.PI * (k + 0.5)) / 2),
+        s: s,
+        lat: sign * amp * Math.sin((Math.PI * (inPair + 0.5)) / 2),
         hit: false,
         index: 0,
         group,
       });
+      s += 200 + hash01(s * 0.61) * 40;
+      i++;
+      if (i > 64) break;
     }
-    boostS += 620 + hash01(group * 3.9) * 80;
-  }
+  })();
 
   /* v7.2.0: wind flags along both shoulders, so the wind is visible in-world. */
   const flags = [];
