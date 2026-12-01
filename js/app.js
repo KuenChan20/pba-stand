@@ -1531,9 +1531,33 @@ function openTutorial(next, force){
   if (skip) skip.onclick = () => close(false);
   modal.onclick = (e) => { if (e.target === modal) close(false); };
 }
-/* v7.11.1: shown once per session at the real race start / online lobby entry. */
+/* v7.11.1: shown once per session at the real race start / online lobby entry.
+   v7.28.1: two-step brief — skills then drive (A/D + stick). */
 let raceBriefSeen = false;
 let closeRaceBrief = null;
+function setRaceBriefStep(step){
+  const skills = $('#race-brief-step-skills');
+  const drive = $('#race-brief-step-drive');
+  const label = $('#race-brief-step-label');
+  const title = $('#race-brief-title');
+  const next = $('#btn-race-brief-next');
+  const back = $('#btn-race-brief-back');
+  const ok = $('#btn-race-brief-ok');
+  const check = $('#race-brief-check-wrap');
+  const onDrive = step === 2;
+  if (skills) skills.hidden = onDrive;
+  if (drive) drive.hidden = !onDrive;
+  if (label) label.textContent = onDrive ? '第 2／2 步 · 駕駛' : '第 1／2 步 · 技能';
+  if (title) title.innerHTML = onDrive
+    ? '開跑前須知：駕駛 <span>DRIVE BRIEFING</span>'
+    : '開跑前須知：技能 <span>SKILL BRIEFING</span>';
+  if (next) next.hidden = onDrive;
+  if (back) back.hidden = !onDrive;
+  if (ok) ok.hidden = !onDrive;
+  if (check) check.hidden = !onDrive;
+  const focusBtn = onDrive ? ok : next;
+  if (focusBtn) setTimeout(() => { try { focusBtn.focus(); } catch(e){} }, 30);
+}
 function openRaceBrief(opts){
   const o = (opts && typeof opts === 'object' && typeof opts.onConfirm !== 'undefined') ? opts : {};
   const modal = $('#modal-race-brief');
@@ -1542,6 +1566,7 @@ function openRaceBrief(opts){
   modal.style.display = 'flex';
   document.body.classList.add('modal-open');
   setScreensInert(true);
+  setRaceBriefStep(1);
   const close = (confirmed) => {
     if (modal.style.display === 'none') return;
     modal.style.display = 'none';
@@ -1551,14 +1576,17 @@ function openRaceBrief(opts){
     if (confirmed && onConfirm) onConfirm();
   };
   closeRaceBrief = (confirmed) => close(!!confirmed);
+  const next = $('#btn-race-brief-next');
+  const back = $('#btn-race-brief-back');
   const ok = $('#btn-race-brief-ok');
+  if (next) next.onclick = () => { playSound('click'); setRaceBriefStep(2); };
+  if (back) back.onclick = () => { playSound('click'); setRaceBriefStep(1); };
   if (ok) ok.onclick = () => {
     const no = $('#race-brief-no-show');
     if (no && no.checked){ try{ localStorage.setItem('pba_race_brief_seen', '1'); }catch(e){} }
     close(true);
   };
   modal.onclick = (e) => { if (e.target === modal) close(false); };
-  if (ok) ok.focus();
 }
 /* Only the explicit OK button continues a gated race start; Esc / backdrop cancels. */
 function maybeRaceBrief(onConfirm){
@@ -2303,6 +2331,7 @@ function endBattle(win, reason){
 
 /* ================= CONFIRM MODAL (styled, replaces native confirm/alert) ================= */
 let _confirmResolve = null;
+let _confirmReturnFocus = null;
 function showConfirm(o){
   const m = $('#modal-confirm');
   if (!m) return Promise.resolve(true);
@@ -2314,8 +2343,10 @@ function showConfirm(o){
   const showCancel = !o || o.showCancel !== false;
   cancel.textContent = (o && o.cancelText) || '取消 CANCEL';
   cancel.style.display = showCancel ? '' : 'none';
+  _confirmReturnFocus = document.activeElement;
   m.style.display = 'flex';
   document.body.classList.add('modal-open');
+  setScreensInert(true);
   if (showCancel) setTimeout(() => { try { cancel.focus(); } catch(e){} }, 50);
   else setTimeout(() => { try { ok.focus(); } catch(e){} }, 50);
   return new Promise(res => { _confirmResolve = res; });
@@ -2324,6 +2355,12 @@ function hideConfirm(v){
   const m = $('#modal-confirm');
   if (m) m.style.display = 'none';
   document.body.classList.remove('modal-open');
+  setScreensInert(false);
+  const back = _confirmReturnFocus;
+  _confirmReturnFocus = null;
+  if (back && typeof back.focus === 'function'){
+    try { back.focus(); } catch(e){}
+  }
   const r = _confirmResolve; _confirmResolve = null;
   if (r) r(!!v);
 }
@@ -2680,7 +2717,7 @@ function renderRaceTrack(){
   if (badge) badge.classList.toggle('r1', RUN_STATE.rank === 1);
   const rankEl = $('#race-rank');
   if (rankEl) rankEl.textContent = RUN_STATE.rank;
-  paintRankRail('race', RUN_STATE.rank || 1, (RUN_STATE.racers.length || 0) + 1);
+  paintRankRail('race', RUN_STATE.rank || 1, (RUN_STATE.racers.length || 0) + 1, soloRaceLeaders());
   if (race3dMode){ pushRace3D(); return; }
   /* v7.17.0: 2D fallback lanes follow the full field (you + up to 18). */
   const all = [
@@ -2891,11 +2928,17 @@ function runAnswer(i){
     const comboKm = Math.min(RUN_COMBO_KM_CAP, Math.max(0, RUN_STATE.combo - 1) * RUN_COMBO_KM);
     /* v7.2.0: quick-answer bonus mirrors the online mode (<=4 s). */
     const quick = RUN_STATE.qStart > 0 && (Date.now() - RUN_STATE.qStart) <= 4000;
-    const gain = RUN_DIST_CORRECT + comboKm + (wasGolden ? 4 : 0) + (quick ? 0.5 : 0);
+    /* Stand is utility (slow rival) — no self burst / no self KM surge. */
+    const gain = wasStand ? 0
+      : (RUN_DIST_CORRECT + comboKm + (wasGolden ? 4 : 0) + (quick ? 0.5 : 0));
     gainShown = Math.round(gain * 10) / 10;
     RUN_STATE.dist = Math.min(RUN_STATE.goal, RUN_STATE.dist + gain);
-    RUN_STATE.burstMult = wasGolden ? RUN_GOLDEN_BURST_MULT : RUN_BURST_MULT;
-    RUN_STATE.burstUntil = Date.now() + (wasGolden ? RUN_GOLDEN_BURST_DURATION : RUN_BURST_DURATION) * 1000;
+    if (wasStand) {
+      /* Keep cruise only — do not open a self accel window. */
+    } else {
+      RUN_STATE.burstMult = wasGolden ? RUN_GOLDEN_BURST_MULT : RUN_BURST_MULT;
+      RUN_STATE.burstUntil = Date.now() + (wasGolden ? RUN_GOLDEN_BURST_DURATION : RUN_BURST_DURATION) * 1000;
+    }
     /* v7.12.0: skills have no charge counter — only a cooldown after the answer. */
     if (wasGolden){
       RUN_STATE.goldenReadyAt = Date.now() + RUN_GOLDEN_COOLDOWN * 1000;
@@ -2906,7 +2949,7 @@ function runAnswer(i){
     } else if (wasStand) {
       RUN_STATE.standReadyAt = Date.now() + RUN_STAND_COOLDOWN_MS;
       standFx = executeStandAttack(Date.now(), { deferFx: true });
-      verdictText = standFx ? '替身攻擊 — 對手減速！' : '加速！（附近沒有對手）';
+      verdictText = standFx ? '替身攻擊 — 對手減速！' : '替身攻擊 — 附近沒有對手';
     } else {
       verdictText = (RUN_STATE.combo > 1 ? '連打加速 ×' + RUN_STATE.combo : '加速！') + (quick ? ' ⚡快答' : '');
       playSfx('hit' + ((RUN_STATE.combo - 1) % 3 + 1), .4, 1 + (Math.random() - 0.5) * 0.12);
@@ -3031,8 +3074,9 @@ function recomputeRank(){
 
 /* v7.17.0: shared right-edge live rank rail (solo + online).
    prefix 'race' → #race-rank-rail*; 'pbr' → #pbr-rank-rail*.
-   Rank 1 sits at the top; the 「你」 marker glides with CSS transition. */
-function paintRankRail(prefix, rank, field){
+   Rank 1 sits at the top; the 「你」 marker glides with CSS transition.
+   leaders: optional [{name}, {name}] for #1 / #2 name chips. */
+function paintRankRail(prefix, rank, field, leaders){
   const rail = document.getElementById(prefix + '-rank-rail');
   const scale = document.getElementById(prefix + '-rank-rail-scale');
   const you = document.getElementById(prefix + '-rank-rail-you');
@@ -3045,18 +3089,53 @@ function paintRankRail(prefix, rank, field){
     for (let i = 0; i < n; i++) html += '<i class="rank-rail-dot" aria-hidden="true"></i>';
     scale.innerHTML = html;
   }
+  const dots = scale.children;
+  for (let i = 0; i < dots.length; i++){
+    dots[i].classList.toggle('lead1', i === 0);
+    dots[i].classList.toggle('lead2', i === 1);
+  }
   const pct = n <= 1 ? 0 : ((place - 1) / (n - 1)) * 100;
   you.style.top = pct.toFixed(2) + '%';
   if (pos) pos.textContent = String(place);
   you.classList.toggle('r1', place === 1);
+  const lead1 = document.getElementById(prefix + '-lead1-name');
+  const lead2 = document.getElementById(prefix + '-lead2-name');
+  const L = Array.isArray(leaders) ? leaders : [];
+  if (lead1){
+    const n1 = (L[0] && L[0].name) ? String(L[0].name) : '–';
+    lead1.textContent = n1;
+    lead1.title = n1 === '–' ? '' : n1;
+  }
+  if (lead2){
+    const n2 = (L[1] && L[1].name) ? String(L[1].name) : '–';
+    lead2.textContent = n2;
+    lead2.title = n2 === '–' ? '' : n2;
+  }
   /* v7.20.0: legacy POS badge used to be updated only at race init, so it
      froze at rank 1 while the rail showed the live place. Keep both in sync. */
   const legacyNum = document.getElementById(prefix + '-rank');
   if (legacyNum && legacyNum.textContent !== String(place)) legacyNum.textContent = String(place);
   const legacyBadge = document.getElementById(prefix + '-rank-badge');
   if (legacyBadge) legacyBadge.classList.toggle('r1', place === 1);
+  /* v7.28.1: announce place changes for solo + online via shared live region. */
+  const liveId = prefix === 'pbr' ? 'pbr-status' : 'race-status';
+  const live = document.getElementById(liveId);
+  const prevPlace = rail.getAttribute('data-place');
+  if (live && String(place) !== prevPlace){
+    live.textContent = '名次 ' + place + ' / ' + n;
+  }
   rail.hidden = false;
   rail.setAttribute('data-field', String(n));
+  rail.setAttribute('data-place', String(place));
+}
+
+function soloRaceLeaders(){
+  const rows = [{ id: 'you', name: '你', dist: RUN_STATE.dist, combo: RUN_STATE.combo }]
+    .concat((RUN_STATE.racers || []).map(function (r) {
+      return { id: r.id, name: r.zh || r.name || '對手', dist: r.dist, combo: r.combo || 0 };
+    }));
+  rows.sort(function (a, b) { return (b.dist - a.dist) || (b.combo - a.combo); });
+  return rows.slice(0, 2).map(function (r) { return { name: r.name }; });
 }
 
 /* ============================== 實時競速引擎 ============================== */
@@ -3184,7 +3263,7 @@ function raceTick(){
   updateRacePositions();
   renderGoldenBtn(); /* 爆發中 / CD 倒數 / 就緒 每 tick 更新 */
   recomputeRank();
-  paintRankRail('race', RUN_STATE.rank, RUN_STATE.racers.length + 1);
+  paintRankRail('race', RUN_STATE.rank, RUN_STATE.racers.length + 1, soloRaceLeaders());
   renderRaceGap();
   updateRaceCorner();
   updateRaceDist();

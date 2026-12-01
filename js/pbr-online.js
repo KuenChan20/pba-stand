@@ -649,6 +649,18 @@
     return ahead + 1;
   }
 
+  function onlineRaceLeaders(rows) {
+    var list = (rows || []).slice().sort(function (a, b) {
+      if (a.place && b.place) return (a.place || 99) - (b.place || 99);
+      return runnerKm(b) - runnerKm(a);
+    });
+    return list.slice(0, 2).map(function (r) {
+      var mine = r.user_id === uid() || r.self;
+      var name = mine ? '你' : (typeof runnerName === 'function' ? runnerName(r) : (r.display_name || '賽手'));
+      return { name: name };
+    });
+  }
+
   function paintMotion() {
     if (!state || !state.race || state.room.status !== 'racing' && state.room.status !== 'countdown') {
       stop3D();
@@ -733,7 +745,7 @@
     if (badge) badge.classList.toggle('r1', rank === 1);
     /* v7.17.0: right-edge live rank rail (full field, including bots). */
     if (typeof paintRankRail === 'function') {
-      paintRankRail('pbr', rank || 1, rows.length || 1);
+      paintRankRail('pbr', rank || 1, rows.length || 1, onlineRaceLeaders(rows));
     }
     /* 2D fallback: vibrate the local runner while stand-slowed. */
     var youRunnerEl = document.querySelector('#pbr-track .lane-you .lane-runner');
@@ -1582,7 +1594,7 @@
     phase = state.room.status;
     racing = phase === 'countdown' || phase === 'racing';
     msg = racing
-      ? '賽事進行中，離開即視為放棄，進度不會保存。\nLeave the race? Progress will not be saved.'
+      ? '賽事進行中，離開即視為放棄（DNF）；仍會按當下距離計名次，登入後可入累計榜與成就。\nLeave the race? You will DNF but keep a distance rank.'
       : '你仍在房間 ' + (state.room.code || '----') + '。確定要離開房間嗎？\nLeave this room?';
     ask = (typeof showConfirm === 'function')
       ? showConfirm({

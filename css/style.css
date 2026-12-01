@@ -480,7 +480,8 @@ img{user-select:none;-webkit-user-drag:none}
 #nick-editor{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(201,168,76,.14)}
 #nick-editor label{font-family:'Cinzel',serif;font-size:.66rem;letter-spacing:2px;color:var(--gold-dark)}
 #nick-input{font-family:'Noto Serif TC',serif;font-size:.9rem;padding:.45rem .7rem;border-radius:6px;border:1px solid rgba(201,168,76,.3);background:rgba(255,255,255,.04);color:var(--text);width:160px}
-#nick-input:focus{outline:none;border-color:var(--gold-light)}
+#nick-input:focus{border-color:var(--gold-light)}
+#nick-input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .nick-saved{font-size:.78rem;color:var(--green)}
 
 /* ================= ACHIEVEMENT TOAST ================= */
@@ -959,7 +960,7 @@ body.race3d-on #screen-race .race-topbar{position:absolute;top:0;left:0;right:0;
 .race-stage{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(1rem,2.4vw,1.4rem);letter-spacing:2px;color:var(--gold-light);line-height:1.2;text-shadow:0 2px 0 #000}
 .race-stage .stage-zh{font-family:'Noto Serif TC',serif;font-size:.68rem;letter-spacing:4px;color:var(--text-dim);display:block;margin-top:.15rem}
 .race-rank-badge{margin-left:auto;font-family:'Cinzel',serif;font-weight:900;width:60px;height:60px;border:2px solid var(--gold-dark);border-radius:14px;background:rgba(10,10,15,.6);color:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 0 16px rgba(201,168,76,.25)}
-.race-timer{font-family:'Cinzel',serif;font-weight:900;font-size:1.15rem;letter-spacing:3px;color:var(--gold-light);text-shadow:0 0 12px rgba(240,208,96,.45);padding:.35rem .8rem;border:1px solid rgba(201,168,76,.4);border-radius:8px;background:rgba(10,10,15,.55);white-space:nowrap}
+.race-timer{font-family:'Cinzel',serif;font-weight:900;font-size:1.15rem;letter-spacing:3px;color:var(--gold-light);text-shadow:0 0 12px rgba(240,208,96,.45);padding:.35rem .8rem;border:1px solid rgba(201,168,76,.4);border-radius:8px;background:rgba(10,10,15,.55);white-space:nowrap;font-variant-numeric:tabular-nums}
 .race-timer.danger{color:#ff5d4d;border-color:rgba(231,76,60,.6);text-shadow:0 0 12px rgba(231,76,60,.7);animation:comboHot .5s ease infinite alternate}
 .race-rank-badge b{font-size:1.5rem;text-shadow:0 0 10px currentColor}
 .race-rank-badge span{font-size:.5rem;letter-spacing:2px;color:var(--text-dim);margin-top:.2rem}
@@ -973,14 +974,45 @@ body.race3d-on #screen-race .race-topbar{position:absolute;top:0;left:0;right:0;
      sits on top of 黃金迴旋 / 替身攻擊 (it did on phones and small desktops). */
   bottom:calc(196px + env(safe-area-inset-bottom, 0px));
   right:max(.28rem, env(safe-area-inset-right, 0px));
-  width:2.55rem;
+  width:7.2rem;
   z-index:6;
   pointer-events:none;
   display:block;
 }
 .race-rank-rail[hidden]{display:none !important}
+.rank-rail-board{
+  position:absolute;top:0;right:2.55rem;left:0;
+  display:flex;flex-direction:column;gap:.28rem;
+  padding:.1rem .15rem 0 0;
+}
+.rank-board-row{
+  display:flex;align-items:center;gap:.28rem;
+  min-height:1.35rem;padding:.12rem .35rem .12rem .28rem;
+  border-radius:8px;
+  background:linear-gradient(90deg,rgba(18,16,26,.9),rgba(10,10,15,.72));
+  border:1px solid rgba(201,168,76,.4);
+  box-shadow:0 2px 8px rgba(0,0,0,.35);
+  overflow:hidden;
+}
+.rank-board-row i{
+  flex:0 0 auto;
+  font-family:'Cinzel',serif;font-style:normal;font-weight:900;
+  font-size:.72rem;line-height:1;width:1rem;text-align:center;
+  color:var(--gold);
+}
+.rank-board-row b{
+  flex:1 1 auto;min-width:0;
+  font-family:'Noto Serif TC',serif;font-weight:700;
+  font-size:.62rem;line-height:1.2;letter-spacing:.02em;
+  color:#f3ead8;white-space:normal;overflow:visible;text-overflow:clip;
+  overflow-wrap:anywhere;max-height:2.4em;
+}
+.rank-board-row.r1{border-color:rgba(255,215,0,.75);box-shadow:0 0 12px rgba(255,215,0,.28)}
+.rank-board-row.r1 i{color:#ffd700}
+.rank-board-row.r2{border-color:rgba(200,210,230,.5)}
+.rank-board-row.r2 i{color:#d5deef}
 .rank-rail-scale{
-  position:absolute;inset:.35rem 0;
+  position:absolute;top:.35rem;bottom:.35rem;right:.95rem;width:10px;
   display:flex;flex-direction:column;justify-content:space-between;align-items:center;
 }
 .rank-rail-dot{
@@ -989,10 +1021,12 @@ body.race3d-on #screen-race .race-topbar{position:absolute;top:0;left:0;right:0;
   box-shadow:0 0 5px rgba(0,0,0,.55);
   flex:0 0 auto;
 }
+.rank-rail-dot.lead1{width:7px;height:7px;background:#ffd700;box-shadow:0 0 8px rgba(255,215,0,.7)}
+.rank-rail-dot.lead2{width:6px;height:6px;background:#c9d4e8;box-shadow:0 0 6px rgba(200,210,230,.55)}
 .rank-rail-you{
-  position:absolute;left:50%;
+  position:absolute;right:0;left:auto;
   top:0;
-  transform:translate(-50%,-50%);
+  transform:translateY(-50%);
   transition:top .32s cubic-bezier(.22,.68,.35,1);
   display:flex;flex-direction:column;align-items:center;gap:1px;
   min-width:2.2rem;
@@ -1216,6 +1250,15 @@ body.race3d-on .race-stage3d::after{content:'';position:absolute;inset:0;z-index
   box-shadow:0 4px 14px rgba(0,0,0,.55),0 0 18px rgba(240,208,96,.35);
   will-change:transform;pointer-events:none}
 .race-stick.active .race-stick-knob{box-shadow:0 0 28px rgba(240,208,96,.7),0 4px 14px rgba(0,0,0,.5)}
+/* iPad / touch: larger stick — finger targets need ~44–48px; pad wants more. */
+@media (pointer:coarse){
+  .race-stick{width:156px;height:156px}
+  .race-stick-knob{width:68px;height:68px;margin:-34px 0 0 -34px}
+}
+@media (pointer:coarse) and (min-width:768px){
+  .race-stick{width:168px;height:168px}
+  .race-stick-knob{width:74px;height:74px;margin:-37px 0 0 -37px}
+}
 .race-burst-btn{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-width:9.4rem;min-height:84px;padding:.3rem;font-size:.82rem;letter-spacing:.08em;
   border-color:rgba(255,215,0,.55);color:var(--gold-light);
   touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
@@ -1254,8 +1297,10 @@ body.race3d-on .race-stage3d::after{content:'';position:absolute;inset:0;z-index
 @media (max-width:640px){
   .race-burst-btn{min-width:0;padding-left:.8rem;padding-right:.8rem;font-size:.82rem;min-height:72px}
   .race-burst-icon{width:64px;height:36px}
-  .race-stick{width:96px;height:96px}
-  .race-stick-knob{width:44px;height:44px;margin:-22px 0 0 -22px}
+}
+@media (max-width:640px) and (pointer:fine){
+  .race-stick{width:108px;height:108px}
+  .race-stick-knob{width:48px;height:48px;margin:-24px 0 0 -24px}
 }
 /* Short phones: the 3D view is already full-screen; the question overlay scrolls if needed. */
 @media (max-width:700px) and (max-height:900px){
@@ -1325,6 +1370,8 @@ body.race3d-on .race-stage3d::after{content:'';position:absolute;inset:0;z-index
 @media(prefers-reduced-motion:reduce){
   .race-arena.golden::after{animation:none}
   .tusk-act.b-4,.run-combo.golden .run-combo-num{animation:none}
+  .race-timer.danger,.race-gap.behind,.combo-meter.hot .combo-num{animation:none}
+  body.shake{animation:none}
 }
 
 /* ================= POWER SAVE: TOUCH DEVICES ================= */
@@ -1362,8 +1409,11 @@ body.race3d-on .race-stage3d::after{content:'';position:absolute;inset:0;z-index
 #pbr-seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.35rem .4rem;align-content:start;max-width:min(52rem,100%)}
 .pbr-seat,.pbr-result{display:flex;align-items:center;gap:.55rem;min-height:0;padding:.28rem .55rem;border:1px solid rgba(201,168,76,.28);border-radius:10px;background:rgba(20,18,28,.55)}
 #pbr-seats .pbr-seat{gap:.35rem;padding:.22rem .4rem;border-radius:10px;min-width:0}
-#pbr-seats .pbr-seat b{font-size:.82rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pbr-seats .pbr-seat span{font-size:.72rem;line-height:1.2;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pbr-seats .pbr-seat b{font-size:.82rem;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+#pbr-seats .pbr-seat span{font-size:.72rem;line-height:1.25;color:var(--text-dim);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.race-brief-step-label{font-family:'Cinzel','Noto Serif TC',serif;font-size:.72rem;letter-spacing:.18em;color:var(--gold);margin:0 0 .85rem;text-align:center}
+.race-brief .tut-actions{display:flex;flex-wrap:wrap;gap:.55rem;justify-content:center}
+.pbr-dist,#pbr-qnum,.rank-rail-pos{font-variant-numeric:tabular-nums}
 #pbr-seats .pbr-face{width:28px;height:28px;flex-basis:28px;font-size:.7rem}
 @media(max-width:860px){
   #pbr-seats{grid-template-columns:repeat(auto-fill,minmax(9.2rem,1fr));gap:.3rem}
@@ -1611,10 +1661,10 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
   background:linear-gradient(160deg,#2b2b3b,#242432);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 6px 18px rgba(0,0,0,.22);
 }
-.dash-mini-bg{opacity:.22}
+.dash-mini-bg{opacity:.18}
 .dash-mini-icon{width:32px;height:32px;margin-bottom:.45rem}
 .dash-mini-num{font-size:1rem}
-.dash-mini-label{font-size:.72rem;color:#e2d6c2;letter-spacing:.8px}
+.dash-mini-label{font-size:.72rem;color:#ebe0cc;letter-spacing:.8px}
 .dash-mini::after{
   content:'›';position:absolute;right:.55rem;top:.35rem;z-index:1;
   font-family:'Cinzel',serif;font-size:1.15rem;line-height:1;
@@ -1935,7 +1985,8 @@ body{
 /* P4D: a little more image presence on the existing cards. */
 .dash-adv .dash-card-bg,
 .dash-run .dash-card-bg{opacity:.38}
-.dash-mini-bg{opacity:.4}
+/* Quieter artwork so icon + Cinzel labels stay readable. */
+.dash-mini-bg{opacity:.18}
 .pbr-mode-bg{opacity:.38}
 .lb-section{border-color:rgba(201,168,76,.3)}
 .notes-chapter-card{border-color:rgba(201,168,76,.24)}
@@ -1964,7 +2015,7 @@ body.high-contrast .dash-adv{border-left-color:#b98cff}
 body.high-contrast .dash-run{border-left-color:#f0d060}
 body.high-contrast .dash-adv .dash-card-bg,
 body.high-contrast .dash-run .dash-card-bg,
-body.high-contrast .dash-mini-bg,
+body.high-contrast .dash-mini-bg{opacity:.22}
 body.high-contrast .pbr-mode-bg,
 body.high-contrast .topic-bg{opacity:.5}
 body.high-contrast .dex-card.unknown .dc-img img{filter:brightness(.45) saturate(.6) blur(1px)}
@@ -1977,16 +2028,15 @@ body.high-contrast .quiz-option{
 body.high-contrast .lb-table th,
 body.high-contrast .screen-title-zh{color:var(--gold-light)}
 
-/* Home mini cards: show the scientist artwork as strongly as the two mode
-   tiles, with a light scrim so the centred numbers stay readable. */
+/* Home mini cards: soft art + stronger scrim so SVG / numbers read clearly. */
 .dash-mini::before{
   content:'';
   position:absolute;
   inset:0;
   z-index:0;
   pointer-events:none;
-  background:linear-gradient(180deg,rgba(12,10,18,.24),rgba(12,10,18,.58));
+  background:linear-gradient(180deg,rgba(12,10,18,.42),rgba(12,10,18,.78));
 }
-.dash-mini-num,
-.dash-mini-label{text-shadow:0 1px 4px rgba(0,0,0,.85)}
-.dash-mini-icon{filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.dash-mini-num{color:var(--gold-light);text-shadow:0 1px 6px rgba(0,0,0,.92),0 0 12px rgba(0,0,0,.55)}
+.dash-mini-label{color:#ebe0cc;text-shadow:0 1px 5px rgba(0,0,0,.9)}
+.dash-mini-icon{color:var(--gold-light);filter:drop-shadow(0 2px 5px rgba(0,0,0,.75))}

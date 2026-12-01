@@ -29,3 +29,6 @@ demo/
 audio/bgm/
 
 .env*
+
+# Local design-tool cache (do not commit)
+.impeccable/

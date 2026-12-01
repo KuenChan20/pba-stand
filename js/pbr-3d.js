@@ -4,10 +4,10 @@
 
 import * as THREE from "three";
 import { cameraRig, poseOf, slopeAt } from "./race3d/frame.js?v=29";
-import { TOTAL_LENGTH, stageTable, playHalfAt } from "./race3d/course.js?v=32";
-import { createHorse } from "./race3d/horse.js?v=35";
+import { TOTAL_LENGTH, stageTable, playHalfAt } from "./race3d/course.js?v=33";
+import { createHorse } from "./race3d/horse.js?v=36";
 import { createDust } from "./race3d/particles.js?v=27";
-import { buildWorld } from "./race3d/track.js?v=34";
+import { buildWorld } from "./race3d/track.js?v=35";
 import {
   consumeJump,
   createProgress,
@@ -19,7 +19,7 @@ import {
   stepGait,
   stepLane,
   stepSteer,
-} from "./race3d/drive.js?v=33";
+} from "./race3d/drive.js?v=34";
 
 let canvas = document.getElementById("race-view");
 let stage = document.getElementById("race-stage3d");
@@ -1243,25 +1243,22 @@ function stepFrame(now, dt) {
       false,
     );
   }
-  /* v7.25.0: Golden Spin — ignite burst of rings, then a denser gold wake. */
+  /* Golden Spin: one clean ignite circle on the horse mesh; light dust wake only. */
   const goldenNow = !!(latest && latest.goldenBoost);
   if (goldenNow && !wasGoldenBoost) {
     goldenIgniteAt = now;
-    fovKick = Math.max(fovKick, 0.85);
-    shake = Math.max(shake, 0.08);
+    fovKick = Math.max(fovKick, 0.7);
+    shake = Math.max(shake, 0.05);
     if (playerPose) {
-      for (let k = 0; k < 14; k++) {
-        emitRing(playerPose, (Math.PI * 2 * k) / 14, 0.4 + (k % 3) * 0.25, 2.2 + (k % 4) * 0.8, 0.5 + (k % 5) * 0.18, 0.55);
-      }
-      for (let k = 0; k < 10; k++) {
+      for (let k = 0; k < 6; k++) {
         dust.emit(
-          playerPose.x + (Math.random() - 0.5) * 1.4,
-          0.4 + Math.random() * 1.2,
-          playerPose.z + (Math.random() - 0.5) * 1.4,
-          -playerPose.forward.x * (3 + Math.random() * 4) + (Math.random() - 0.5) * 2,
-          1.2 + Math.random() * 1.6,
-          -playerPose.forward.z * (3 + Math.random() * 4) + (Math.random() - 0.5) * 2,
-          0.7,
+          playerPose.x + (Math.random() - 0.5) * 0.8,
+          0.35 + Math.random() * 0.6,
+          playerPose.z + (Math.random() - 0.5) * 0.8,
+          -playerPose.forward.x * (2 + Math.random() * 2),
+          0.8 + Math.random(),
+          -playerPose.forward.z * (2 + Math.random() * 2),
+          0.45,
           true,
         );
       }
@@ -1271,32 +1268,15 @@ function stepFrame(now, dt) {
   if (playerPose && goldenNow) {
     ringCooldown -= dt;
     if (ringCooldown <= 0) {
-      ringCooldown = 0.07;
-      const spin = player.phase * 6.1;
-      emitRing(playerPose, spin, 0.7, 5.0, 0.55, 0.6);
-      emitRing(playerPose, spin + 2.1, 1.05, 4.2, 0.9, 0.5);
-      emitRing(playerPose, spin + 4.2, 1.35, 3.6, 1.25, 0.45);
-      /* Helix dust rising around the rider. */
-      const hx = Math.cos(spin) * 1.1;
-      const hz = Math.sin(spin) * 1.1;
+      ringCooldown = 0.18;
       dust.emit(
-        playerPose.x + playerPose.right.x * hx,
-        0.6 + (Math.sin(spin * 0.5) * 0.5 + 0.5) * 1.6,
-        playerPose.z + playerPose.right.z * hx + playerPose.forward.z * hz * 0.2,
-        -playerPose.forward.x * 2.5,
-        1.8,
-        -playerPose.forward.z * 2.5,
-        0.55,
-        true,
-      );
-      dust.emit(
-        playerPose.x - playerPose.forward.x * 1.2,
+        playerPose.x - playerPose.forward.x * 1.1,
         0.12,
-        playerPose.z - playerPose.forward.z * 1.2,
-        -playerPose.forward.x * 6.5 + playerPose.right.x * (Math.random() - 0.5) * 2.5,
+        playerPose.z - playerPose.forward.z * 1.1,
+        -playerPose.forward.x * 4.5 + playerPose.right.x * (Math.random() - 0.5) * 1.2,
+        0.35,
+        -playerPose.forward.z * 4.5 + playerPose.right.z * (Math.random() - 0.5) * 1.2,
         0.4,
-        -playerPose.forward.z * 6.5 + playerPose.right.z * (Math.random() - 0.5) * 2.5,
-        0.55,
         true,
       );
     }

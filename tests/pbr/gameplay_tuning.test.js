@@ -13,21 +13,21 @@ const pbr3d = read('js/pbr-3d.js');
 const app = read('js/app.js');
 const html = read('index.html');
 
-assert.ok(course.indexOf('STAGE_PLAY_HALF = [26, 22, 19]') >= 0, 'stage corridor values');
+assert.ok(course.indexOf('STAGE_PLAY_HALF = [32, 30, 28]') >= 0, 'stage corridor values');
 assert.ok(course.indexOf('export function playHalfAt') >= 0, 'playHalfAt helper');
 assert.ok(course.indexOf('group,') >= 0, 'boost pads carry an arc group');
 
 assert.ok(drive.indexOf('stepSteer(rider, dt, steer, stumble, halfLimit)') >= 0, 'stepSteer half limit');
-assert.ok(drive.indexOf('course.js?v=32') >= 0, 'drive imports course v32');
+assert.ok(drive.indexOf('course.js?v=33') >= 0, 'drive imports course v33');
 
 assert.ok(pbr3d.indexOf('playHalfAt(playerS)') >= 0, '3D uses the stage corridor');
 assert.ok(pbr3d.indexOf('crossWind') >= 0, 'crosswind drift');
 assert.ok(pbr3d.indexOf('arcPending') >= 0, 'arc completion state');
 assert.ok(pbr3d.indexOf('return 0.78;') >= 0, 'outer sand penalty');
-assert.ok(pbr3d.indexOf('course.js?v=32') >= 0, '3D imports course v32');
-assert.ok(pbr3d.indexOf('drive.js?v=33') >= 0, '3D imports drive v33');
-assert.ok(pbr3d.indexOf('horse.js?v=35') >= 0, '3D imports horse v35');
-assert.ok(pbr3d.indexOf('track.js?v=34') >= 0, '3D imports track v34');
+assert.ok(pbr3d.indexOf('course.js?v=33') >= 0, '3D imports course v33');
+assert.ok(pbr3d.indexOf('drive.js?v=34') >= 0, '3D imports drive v34');
+assert.ok(pbr3d.indexOf('horse.js?v=36') >= 0, '3D imports horse v36');
+assert.ok(pbr3d.indexOf('track.js?v=35') >= 0, '3D imports track v35');
 assert.ok(pbr3d.indexOf('goldenIgniteAt') >= 0, 'golden ignite VFX');
 assert.ok(pbr3d.indexOf('draftFactor = draft') < 0, 'draft multiplier removed');
 assert.ok(pbr3d.indexOf('horsePool') >= 0, 'smaller horse pool');
@@ -45,12 +45,12 @@ assert.ok(app.indexOf('* draft') < 0, 'draft no longer multiplies speed');
 assert.ok(app.indexOf('ARC +1 KM') >= 0, 'arc bonus float');
 assert.ok(app.indexOf('LAST_RUN_CUSTOM') >= 0, 'same-topic retry');
 assert.ok(html.indexOf('id="btn-run-change"') >= 0, 'change-topic button');
-assert.ok(html.indexOf('js/app.js?v=117') >= 0, 'app cache');
-assert.ok(html.indexOf('js/pbr-3d.js?v=46') >= 0, '3d cache');
-assert.ok(html.indexOf('js/pbr-online.js?v=36') >= 0, 'online cache');
+assert.ok(html.indexOf('js/app.js?v=119') >= 0, 'app cache');
+assert.ok(html.indexOf('js/pbr-3d.js?v=47') >= 0, '3d cache');
+assert.ok(html.indexOf('js/pbr-online.js?v=38') >= 0, 'online cache');
 assert.ok(html.indexOf('js/pbr-logic.js?v=9') >= 0, 'logic cache');
 assert.ok(html.indexOf('id="pbr-wind"') >= 0, 'online wind HUD');
-assert.ok(html.indexOf('駕駛與單人相同') >= 0, 'brief says drive matches solo');
+assert.ok(html.indexOf('A／D') >= 0 && html.indexOf('外側軟沙') >= 0, 'brief covers steer + surfaces');
 const online = read('js/pbr-online.js');
 assert.ok(online.indexOf('pba_pbr_drive_sync') >= 0, 'online drive sync RPC');
 assert.ok(online.indexOf('flushDriveSync') >= 0, 'online flushDriveSync');
@@ -66,6 +66,7 @@ assert.ok(drive.indexOf('6.2 + speed * 0.55') >= 0, 'cadence scales with speed')
 const horse = read('js/race3d/horse.js');
 assert.ok(horse.indexOf('legOffset = [0, Math.PI, Math.PI, 0]') >= 0, 'diagonal trot offsets');
 assert.ok(horse.indexOf('spinEmblemTexture') >= 0, 'designed golden emblem');
+assert.ok(horse.indexOf('pulseRing') >= 0, 'single pulse ring');
 const track = read('js/race3d/track.js');
 assert.ok(track.indexOf('no wheel-rut grooves') >= 0, 'rut grooves removed');
 

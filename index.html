@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=112">
+<link rel="stylesheet" href="css/style.css?v=114">
 </head>
 <body class="high-contrast">
 <!-- ======================= FIXED UI ======================= -->
@@ -395,7 +395,7 @@
   </div>
   <div class="wrap" id="pbr-results" hidden>
     <h2 class="screen-title">RESULT<span class="screen-title-zh">今場名次</span></h2>
-    <p class="screen-sub">只計今場。不入排行榜，不計成就</p>
+    <p class="screen-sub">距離計名次；登入後入累計榜與成就（電腦不計）。棄權／DNF 仍按當下距離排名。</p>
     <p class="pbr-results-archive-note" id="pbr-results-archive-note">教師可於「紀錄 → 教師後台」稍後重溫本場。</p>
     <div class="pbr-result-hero" id="pbr-result-hero" hidden></div>
     <div class="pbr-results" id="pbr-results-list"></div>
@@ -425,6 +425,7 @@
 <section id="screen-pbr-race" class="screen">
   <div class="race-arena" id="pbr-arena">
     <div class="race-bg" aria-hidden="true"></div>
+    <p class="sr-only" id="pbr-status" aria-live="polite"></p>
     <!-- v7.3.0: the shared 3D canvas is reparented here when an online race starts. -->
     <div class="race-stage3d" id="pbr-stage3d" aria-hidden="true"></div>
     <div class="race-webgl-fail" id="pbr-webgl-fail" hidden>
@@ -443,7 +444,11 @@
       <button class="race-help-btn" id="pbr-help" type="button" aria-label="技能說明 HELP">?</button>
     </div>
     <!-- v7.17.0: right-edge live rank rail (full field dots + 「你」 marker). -->
-    <div class="race-rank-rail" id="pbr-rank-rail" aria-hidden="true" hidden>
+    <div class="race-rank-rail" id="pbr-rank-rail" hidden>
+      <div class="rank-rail-board" id="pbr-rank-rail-board">
+        <div class="rank-board-row r1"><i>1</i><b id="pbr-lead1-name">–</b></div>
+        <div class="rank-board-row r2"><i>2</i><b id="pbr-lead2-name">–</b></div>
+      </div>
       <div class="rank-rail-scale" id="pbr-rank-rail-scale"></div>
       <div class="rank-rail-you" id="pbr-rank-rail-you">
         <span class="rank-rail-label">你</span>
@@ -545,7 +550,11 @@
       <button class="race-help-btn" id="btn-race-help" type="button" aria-label="技能說明 HELP">?</button>
     </div>
     <!-- v7.17.0: right-edge live rank rail (you + up to 18 computers). -->
-    <div class="race-rank-rail" id="race-rank-rail" aria-hidden="true" hidden>
+    <div class="race-rank-rail" id="race-rank-rail" hidden>
+      <div class="rank-rail-board" id="race-rank-rail-board">
+        <div class="rank-board-row r1"><i>1</i><b id="race-lead1-name">–</b></div>
+        <div class="rank-board-row r2"><i>2</i><b id="race-lead2-name">–</b></div>
+      </div>
       <div class="rank-rail-scale" id="race-rank-rail-scale"></div>
       <div class="rank-rail-you" id="race-rank-rail-you">
         <span class="rank-rail-label">你</span>
@@ -770,20 +779,30 @@
   </div>
 </div>
 
-<!-- ======================= RACE SKILL BRIEFING (v7.9.1) ======================= -->
+<!-- ======================= RACE SKILL BRIEFING (v7.9.1; two-step v7.28.1) ======================= -->
 <div id="modal-race-brief" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="race-brief-title">
   <div class="modal-content tutorial-modal race-brief">
-    <h3 class="tut-title" id="race-brief-title">開跑前須知：兩種替身能力 <span>SKILL BRIEFING</span></h3>
-    <ul class="tut-list">
-      <li><b>黃金迴旋 GOLDEN SPIN — 為自己加速</b>：按下即出題，<b>答對即刻獲得速度爆發</b>；答錯則進入冷卻，沒有任何次數限制。</li>
-      <li><b>替身攻擊 STAND ATTACK — 干擾對手</b>：按下即出題，<b>答對會由自己射出紫色箭嘴，命中 25 KM 內最近一位對手並使其減速 2.5 秒</b>（聯機目標由伺服器裁定）；答錯進入冷卻。</li>
-      <li><b>題目不會自動出現</b>：必須按下技能才會出題。技能沒有使用次數，只受冷卻限制；答對即時發動，答錯即時冷卻。</li>
-      <li><b>駕駛與單人相同</b>：轉向、外側軟沙、障礙碰撞、側風／順逆風都會影響速度；金馬蹄加速，清完一組弧線另 +1 KM。左下搖桿轉向，右下兩個技能。</li>
-      <li>兩個技能圖示位於<b>右下角</b>；右上角 <b>?</b>（手機在選單）可隨時重新開啟本說明。</li>
-    </ul>
-    <label class="tut-check"><input type="checkbox" id="race-brief-no-show"> 下次不再顯示 Don't show again</label>
+    <h3 class="tut-title" id="race-brief-title">開跑前須知：技能 <span>SKILL BRIEFING</span></h3>
+    <p class="race-brief-step-label" id="race-brief-step-label">第 1／2 步 · 技能</p>
+    <div class="race-brief-step" id="race-brief-step-skills">
+      <ul class="tut-list">
+        <li><b>黃金迴旋 — 為自己加速</b>：按下即出題，<b>答對即獲得速度爆發</b>；答錯進入冷卻。無使用次數限制。</li>
+        <li><b>替身攻擊 — 干擾對手</b>：按下即出題，答對會射向 <b>25 KM 內</b>最近對手並減速 2.5 秒（聯機由伺服器裁定）。</li>
+        <li><b>題目不會自動出現</b>：必須按技能才出題；答對即時發動，答錯即時冷卻。</li>
+      </ul>
+    </div>
+    <div class="race-brief-step" id="race-brief-step-drive" hidden>
+      <ul class="tut-list">
+        <li><b>轉向</b>：觸控用左下搖桿；鍵盤用 <b>A／D</b> 或 <b>←／→</b>。右下兩個技能鈕。</li>
+        <li><b>路面</b>：外側軟沙、障礙碰撞、側風／順逆風會影響速度；金馬蹄加速，清完一組弧線另 +1 KM。</li>
+        <li>右上角 <b>?</b>（手機在選單）可隨時重開本說明。</li>
+      </ul>
+    </div>
+    <label class="tut-check" id="race-brief-check-wrap" hidden><input type="checkbox" id="race-brief-no-show"> 下次不再顯示 Don't show again</label>
     <div class="tut-actions">
-      <button class="big-cta small" id="btn-race-brief-ok">明白了，開跑！ORA！</button>
+      <button class="big-cta small alt" id="btn-race-brief-back" type="button" hidden>上一步</button>
+      <button class="big-cta small" id="btn-race-brief-next" type="button">下一步：駕駛</button>
+      <button class="big-cta small" id="btn-race-brief-ok" type="button" hidden>明白了，開跑！ORA！</button>
     </div>
   </div>
 </div>
@@ -883,9 +902,9 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=18"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=117"></script>
+<script src="js/app.js?v=119"></script>
 <script src="js/pbr-logic.js?v=9"></script>
-<script src="js/pbr-online.js?v=36"></script>
+<script src="js/pbr-online.js?v=38"></script>
 <script type="importmap">
 {
   "imports": {
@@ -893,6 +912,6 @@
   }
 }
 </script>
-<script type="module" src="js/pbr-3d.js?v=46"></script>
+<script type="module" src="js/pbr-3d.js?v=47"></script>
 </body>
 </html>

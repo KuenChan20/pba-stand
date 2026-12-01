@@ -351,7 +351,7 @@ function goldGeos(THREE) {
   if (!sharedGoldGeos) {
     sharedGoldGeos = {
       disc: new THREE.PlaneGeometry(3.4, 3.4),
-      orb: new THREE.SphereGeometry(0.14, 10, 8),
+      ring: new THREE.RingGeometry(1.05, 1.28, 48),
     };
   }
   return sharedGoldGeos;
@@ -381,29 +381,31 @@ function makeGoldRing(THREE) {
   accent.scale.setScalar(0.72);
   accent.position.y = 0.08;
   root.add(accent);
-  const orbMat = new THREE.MeshBasicMaterial({
+  /* Single expanding ring mesh — one clean circle, not orbiting orbs. */
+  const ringGeo = gg.ring;
+  const ringMat = new THREE.MeshBasicMaterial({
     color: 0xffe08a,
     transparent: true,
     opacity: 0,
     depthWrite: false,
     fog: false,
+    side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
   });
-  const orbs = [];
-  for (let i = 0; i < 3; i++) {
-    const orb = new THREE.Mesh(gg.orb, orbMat.clone());
-    orb.visible = false;
-    root.add(orb);
-    orbs.push(orb);
-  }
+  const pulseRing = new THREE.Mesh(ringGeo, ringMat);
+  pulseRing.rotation.x = -Math.PI / 2;
+  pulseRing.visible = false;
+  root.add(pulseRing);
   root.visible = false;
   root.userData.emblemMat = emblemMat;
   root.userData.accentMat = accentMat;
   root.userData.emblem = emblem;
   root.userData.accent = accent;
-  root.userData.orbs = orbs;
+  root.userData.pulseRing = pulseRing;
+  root.userData.pulseMat = ringMat;
+  root.userData.igniteAt = 0;
   root.userData.material = emblemMat;
-  root.userData.materials = [emblemMat, accentMat];
+  root.userData.materials = [emblemMat, accentMat, ringMat];
   return root;
 }
 
@@ -757,37 +759,47 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
     const ring = typeof ringLevel === "number" ? ringLevel : flourish;
     const k = Math.min(1, ring);
     const ringOn = ring > 0.08;
+    const wasOn = !!group.userData.ringVisible;
     goldRing.visible = ringOn;
     group.userData.ringVisible = ringOn;
+    if (ringOn && !wasOn) goldRing.userData.igniteAt = performance.now();
+    const pulseRing = goldRing.userData.pulseRing;
+    const pulseMat = goldRing.userData.pulseMat;
     if (ringOn) {
       const em = goldRing.userData.emblemMat;
       const ac = goldRing.userData.accentMat;
-      if (em) em.opacity = 0.92 * k;
-      if (ac) ac.opacity = 0.55 * k;
-      goldRing.rotation.y += dt * (4.2 + k * 8.5);
+      const igniteAge = (performance.now() - (goldRing.userData.igniteAt || 0)) / 1000;
+      /* One-shot: expand a complete circle (0→~0.55s), then settle to emblem spin. */
+      const ignite = Math.max(0, Math.min(1, igniteAge / 0.55));
+      const expand = ignite < 1 ? (0.35 + ignite * 1.35) : (1 + Math.sin(phase * 2.4) * 0.04 * k);
+      const fade = ignite < 1 ? Math.sin(ignite * Math.PI) : 0;
+      if (em) em.opacity = (ignite < 1 ? 0.55 + 0.4 * ignite : 0.9) * k;
+      if (ac) ac.opacity = (ignite < 1 ? 0.35 * ignite : 0.5) * k;
+      goldRing.rotation.y += dt * (3.6 + k * 5.5);
       if (goldRing.userData.accent) {
-        goldRing.userData.accent.rotation.z -= dt * (5.5 + k * 6);
+        goldRing.userData.accent.rotation.z -= dt * (4.2 + k * 4);
       }
-      const breathe = 1 + Math.sin(phase * 3.1) * 0.05 * k + k * 0.1;
-      goldRing.scale.setScalar(breathe);
-      const orbs = goldRing.userData.orbs || [];
-      for (let i = 0; i < orbs.length; i++) {
-        const ang = goldRing.rotation.y * 1.6 + (i * Math.PI * 2) / 3;
-        const rad = 1.15 + 0.12 * Math.sin(phase * 2 + i);
-        orbs[i].visible = true;
-        orbs[i].position.set(Math.cos(ang) * rad, 0.05 + Math.sin(phase * 3 + i) * 0.12, Math.sin(ang) * rad);
-        if (orbs[i].material) orbs[i].material.opacity = 0.85 * k;
+      goldRing.scale.setScalar(expand);
+      if (pulseRing && pulseMat) {
+        if (ignite < 1) {
+          pulseRing.visible = true;
+          pulseRing.scale.setScalar(0.55 + ignite * 1.8);
+          pulseMat.opacity = 0.95 * fade;
+        } else {
+          pulseRing.visible = false;
+          pulseMat.opacity = 0;
+        }
       }
-    } else {
-      const orbs = goldRing.userData.orbs || [];
-      for (let i = 0; i < orbs.length; i++) orbs[i].visible = false;
+    } else if (pulseRing && pulseMat) {
+      pulseRing.visible = false;
+      pulseMat.opacity = 0;
     }
     const showGlow = ringOn && !!group.userData.isPlayer;
     if (goldGlow) goldGlow.visible = showGlow;
     if (goldGlow && showGlow) {
-      goldGlow.material.opacity = 0.78 * k;
-      const pulse = 1 + Math.sin(phase * 3.2) * 0.12 * k + k * 0.25;
-      goldGlow.scale.set(6.2 * pulse, 4.4 * pulse, 1);
+      goldGlow.material.opacity = 0.62 * k;
+      const pulse = 1 + Math.sin(phase * 2.6) * 0.08 * k + k * 0.12;
+      goldGlow.scale.set(5.4 * pulse, 3.8 * pulse, 1);
     }
   }
 

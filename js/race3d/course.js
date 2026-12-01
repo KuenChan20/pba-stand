@@ -24,7 +24,10 @@ export const TOTAL_LENGTH = STAGES.reduce((sum, stage) => sum + stage.length, 0)
 
 /* v7.22.0: the playable corridor narrows by stage, so steering choices
    matter more as the race goes on. The visible road stays ±ROAD_HALF. */
-export const STAGE_PLAY_HALF = [26, 22, 19];
+/* Playable corridor stays close to the visible road (±ROAD_HALF 34) so the
+   mid-road hard clamp does not feel like an invisible wall. Soft sand still
+   slows outside GRIP. */
+export const STAGE_PLAY_HALF = [32, 30, 28];
 const STAGE_ENDS = (() => {
   let cursor = 0;
   return STAGES.map((stage) => (cursor += stage.length));

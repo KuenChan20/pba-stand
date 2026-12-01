@@ -272,6 +272,16 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 障礙：再加密至 ~7–12 m。
 - Cache：`app.js?v=115`、`pbr-online.js?v=34`、`pbr-3d.js?v=45`、`horse.js?v=35`、`course.js?v=32`、`track.js?v=34`。
 
+## 3.27 v7.28.1 進入流／介面修正
+
+- 聯機結果／棄權文案對齊 v7.27 累計榜；確認框 inert；須知兩步＋A/D；名次 live 播報；reduced-motion 賽中 urgency。
+- Cache：`style.css?v=114`、`app.js?v=119`、`pbr-online.js?v=38`。
+
+## 3.26 v7.28.0 手感／UI
+
+- 走廊 `STAGE_PLAY_HALF` → 32/30/28；黃金單圓 pulse；替身唔自己加速（SQL 步驟 24）。
+- 名次欄 #1/#2 名稱；粗指針搖桿；Cache：`style.css?v=113`、`app.js?v=118`、`pbr-online.js?v=37`、`pbr-3d.js?v=47`。
+
 ## 3.25 v7.27.0 聯機累計榜＋成就
 
 - SQL：`sql/pbr_results_achv.sql`（DEPLOY 步驟 23，已於 2026-11-29 套用）— 真人導出 `public.results` RUN 列；棄權用距離名次；不解鎖課程。

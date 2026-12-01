@@ -254,6 +254,8 @@ sheets: {
    - **不解鎖課程**、不寫 `public.question_attempts`、不加 XP。
    - 前端：完賽／中途退出解鎖本機成就 toast（`run_first` 等）；`app.js?v=117`、`pbr-online.js?v=36`。未發佈前端前，新場已會寫入雲端累計榜，但舊頁面仍無成就 toast。
 
+24. v7.28.0 替身唔再自己加速（`sql/pbr_stand_no_self_burst.sql`，**已於 2026-12-01 套用**）：步驟 23 之後已執行一次。**不要重跑步驟 1–24**。只改 `submit_answer`：`stand_pending` 答對時不加 `scored_km`、不開 live burst；對手減速仍由 `submit_answer_guarded` 處理。前端另有單人同款修正、名次欄 #1/#2、搖桿加大、走廊加闊、黃金單圓特效、首頁 mini 卡可讀性，以及 v7.28.1 進入流／介面修正：`style.css?v=114`、`app.js?v=119`、`pbr-online.js?v=38`、`pbr-3d.js?v=47`。
+
 本機驗證用獨立資料庫 `pba_pbr_test`，見 `tests/pbr/`。那些測試不是正式多帳號、iPad 或 Wi‑Fi 驗收。`sql/` 同 `tests/` 留在 git，不會進 Vercel 或 Pages 的靜態檔；這兩個前綴在 `vercel.json` 直接回 HTTP 404。
 
 ## 附錄：舊版 GAS 架構（已停用，僅供歷史參考）
