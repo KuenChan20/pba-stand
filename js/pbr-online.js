@@ -286,6 +286,8 @@
       if (i >= 0) return msg.slice(i + 4).split(/[^a-z0-9_]/i)[0] || 'unknown';
     }
     all = candidates.map(function (p) { return String(p == null ? '' : p); }).join(' ');
+    if (err && (err.code === '42725' || err.code === 'PGRST203')) return 'ambiguous';
+    if (/42725|PGRST203|is not unique|could not choose a best candidate/i.test(all)) return 'ambiguous';
     if (/PGRST202|function .* does not exist|404/.test(all)) return 'backend';
     if (/JWT|not logged|session/i.test(all)) return 'unauthenticated';
     return 'unknown';
@@ -323,6 +325,7 @@
     pickup_claimed: '這個馬蹄鐵你已經撿過了。',
     pickup_far: '離馬蹄鐵太遠。',
     bad_pickup: '無法撿起馬蹄鐵。',
+    ambiguous: '伺服器函數重疊，這次沒有成功。請再試一次，或按右上角選單「撤退」。',
     unknown: '聯機暫時失敗。請再試一次，或按右上角選單「撤退」。'
   };
   function clearHoldTimer() {
@@ -391,8 +394,11 @@
       return;
     }
     applyClock(next);
-    if ((next.seq || 0) >= seenSeq) {
-      seenSeq = next.seq || seenSeq;
+    /* After a local clear, accept the server snapshot even if its seq is
+       older than a broadcast we already saw. Ignoring it left the topic
+       screen believing the seat was gone while create still saw it. */
+    if (!state || !state.room || (next.seq || 0) >= seenSeq) {
+      if ((next.seq || 0) > seenSeq) seenSeq = next.seq || 0;
       state = next;
     }
   }
@@ -1560,6 +1566,7 @@
     var el = noteId || 'pbr-flag-note';
     function afterLeave() {
       if (el) note(el, '正在離開先前的房間…');
+      showSciEscape(false);
       return leaveRoom().then(function () {
         if (el) note(el, '');
         note('pbr-flag-note', '');
@@ -1574,6 +1581,7 @@
       return askLeaveOldRoom(room).then(function (ok) {
         if (!ok) {
           if (view === 'pbr-mode') paintLeftover();
+          if (el === 'pbr-sci-note') noteTopic(ERR.already_in_room, true);
           return;
         }
         return afterLeave();
@@ -1692,7 +1700,11 @@
         note('pbr-flag-note', ERR[errCode(err)] || ERR.unknown);
       });
     });
-    on('pbr-sci-create', 'click', createTopicRoom);
+    /* Pass false explicitly. A raw click listener would feed the Event
+       object in as `retried`, and a truthy Event skips leaveThenRetry. */
+    on('pbr-sci-create', 'click', function () { createTopicRoom(false); });
+    on('pbr-sci-return', 'click', function () { returnFromTopic(); });
+    on('pbr-sci-leave', 'click', function () { leaveFromTopic(); });
     on('pbr-stand', 'click', armStandOnline);
     var sciGrid = $('pbr-sci-grid');
     if (sciGrid) {
@@ -1807,11 +1819,39 @@
     updateTopicNote();
   }
 
+  function showSciEscape(on) {
+    var box = $('pbr-sci-room-actions');
+    if (box) box.hidden = !on;
+  }
+  function noteTopic(msg, blocked) {
+    note('pbr-sci-note', msg);
+    showSciEscape(!!blocked);
+  }
+  function withTopicRoom(fn) {
+    if (state && state.room) return Promise.resolve(fn());
+    return peekRoom().then(function (room) {
+      if (room && room.room) return fn();
+      noteTopic('找不到先前的房間。', false);
+    }).catch(function (err) {
+      if (errCode(err) === 'not_in_room') {
+        noteTopic('你已離開房間。可以再按「開設房間」。', false);
+        return;
+      }
+      noteTopic(ERR[errCode(err)] || ERR.unknown, false);
+    });
+  }
+  function returnFromTopic() {
+    withTopicRoom(function () { returnToLeftover(); });
+  }
+  function leaveFromTopic() {
+    withTopicRoom(function () { leaveLeftover(); });
+  }
+
   function updateTopicNote(limitHit) {
     var n = pickedTopics.length;
-    note('pbr-sci-note', limitHit
+    noteTopic(limitHit
       ? ('已選 ' + n + ' / 10 · 最多 10 個')
-      : ('已選 ' + n + ' / 10 · 最少 2 個課題'));
+      : ('已選 ' + n + ' / 10 · 最少 2 個課題'), false);
     var btn = $('pbr-sci-create');
     if (btn) {
       btn.disabled = n < 2;
@@ -1858,32 +1898,39 @@
   }
 
   function createTopicRoom(retried) {
-    if (pickedTopics.length < 2) { note('pbr-sci-note', ERR.bad_topics); return; }
-    if (busy) { note('pbr-sci-note', '正在開房…'); return; }
+    retried = retried === true;
+    if (pickedTopics.length < 2) { noteTopic(ERR.bad_topics, false); return; }
+    if (busy) { noteTopic('正在開房…', false); return; }
     if (!requireClient('pbr-sci-note')) return;
     var groups = window.PBARunBridge && PBARunBridge.getTopicGroups ? PBARunBridge.getTopicGroups() : [];
     var byId = {};
     groups.forEach(function (g) { g.items.forEach(function (item) { byId[item.tid] = item; }); });
     var picked = [];
     pickedTopics.forEach(function (tid) { if (byId[tid]) picked.push(byId[tid]); });
-    if (picked.length < 2) { note('pbr-sci-note', ERR.bad_topics); return; }
+    if (picked.length < 2) { noteTopic(ERR.bad_topics, false); return; }
     var sids = [];
     picked.forEach(function (item) { if (sids.indexOf(item.sc.id) < 0) sids.push(item.sc.id); });
     var topicIds = picked.map(function (item) { return item.tid; });
     var zone = picked[0].zone.id;
     busy = true;
+    showSciEscape(false);
     note('pbr-sci-note', '正在開房…');
     rpc('pba_pbr_create_topic_room', { p_route: zone, p_sids: sids, p_topics: topicIds }).then(function (next) {
       busy = false;
       after(next);
       return uploadBank();
     }).catch(function (err) {
+      var code;
       busy = false;
-      if (errCode(err) === 'already_in_room' && !retried) {
+      code = errCode(err);
+      if (code === 'already_in_room' && !retried) {
         leaveThenRetry(function () { createTopicRoom(true); }, 'pbr-sci-note');
         return;
       }
-      note('pbr-sci-note', ERR[errCode(err)] || ERR.unknown);
+      /* Retry still blocked: show the official return / leave actions.
+         A finished race is not the 30s disconnect grace; the seat stays
+         until leave or the results window expires. */
+      noteTopic(ERR[code] || ERR.unknown, code === 'already_in_room');
     });
   }
 

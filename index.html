@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=115">
+<link rel="stylesheet" href="css/style.css?v=116">
 </head>
 <body class="high-contrast">
 <!-- ======================= FIXED UI ======================= -->
@@ -413,6 +413,10 @@
       <button class="back-btn" id="pbr-sci-back" type="button">返回 BACK</button>
       <div class="picker-actions">
         <p class="pbr-note" id="pbr-sci-note" aria-live="polite">已選 0 / 10 · 最少 2 個課題</p>
+        <div class="pbr-sci-room-actions" id="pbr-sci-room-actions" hidden role="group" aria-label="未結束的房間">
+          <button class="big-cta small alt" id="pbr-sci-return" type="button">返回房間</button>
+          <button class="big-cta small alt" id="pbr-sci-leave" type="button">離開房間</button>
+        </div>
         <button class="big-cta" id="pbr-sci-create" type="button" disabled aria-describedby="pbr-sci-note">開設房間 HOST</button>
       </div>
     </div>
@@ -904,7 +908,7 @@
 <script src="js/gas-sync.js?v=9"></script>
 <script src="js/app.js?v=120"></script>
 <script src="js/pbr-logic.js?v=9"></script>
-<script src="js/pbr-online.js?v=39"></script>
+<script src="js/pbr-online.js?v=40"></script>
 <script type="importmap">
 {
   "imports": {
