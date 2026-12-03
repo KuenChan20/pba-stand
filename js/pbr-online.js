@@ -87,13 +87,26 @@
     return true;
   }
   function stop3D() {
-    for (var i = 0; i < plates.length; i++) { if (plates[i].parentNode) plates[i].parentNode.removeChild(plates[i]); }
+    var i, screen, home, canvas;
+    for (i = 0; i < plates.length; i++) { if (plates[i].parentNode) plates[i].parentNode.removeChild(plates[i]); }
     plates = [];
     plateKeys = '';
-    if (!pbr3dStarted) return;
-    try { window.PBR3D.sleep(); } catch (e) {}
+    screen = $('screen-pbr-race');
+    if (screen) screen.classList.remove('pbr-use-2d');
+    /* Always stop the shared loop. A half-started view used to return
+       early and leave race3d-on set, which then fell through to the 2D lanes. */
+    try { if (window.PBR3D && PBR3D.sleep) PBR3D.sleep(); } catch (e) {}
     document.body.classList.remove('race3d-on');
     pbr3dStarted = false;
+    home = document.getElementById('race-stage3d');
+    canvas = document.getElementById('race-view');
+    if (home && canvas && canvas.parentElement !== home) home.appendChild(canvas);
+  }
+  function use2DFallback() {
+    var screen = $('screen-pbr-race');
+    pbr3dStarted = false;
+    document.body.classList.remove('race3d-on');
+    if (screen) screen.classList.add('pbr-use-2d');
   }
   function runnerKey(r) {
     return String((r && (r.id || r.seat_no || r.user_id)) || 'me');
@@ -677,15 +690,23 @@
       return;
     }
     /* v7.3.0: drive the shared 3D view from the live server snapshot. */
-    if (pbr3dWanted()) {
+    if (!pbr3dWanted()) {
+      use2DFallback();
+    } else {
       try {
         detectBoosts();
         var snap3d = snapshot3D();
         ensurePlates();
         document.body.classList.add('race3d-on');
-        if (!pbr3dStarted) pbr3dStarted = !!(window.PBR3D && PBR3D.start && PBR3D.start(snap3d, ONLINE_HOST));
-        else if (window.PBR3D && PBR3D.sync) window.PBR3D.sync(snap3d);
-      } catch (e) { /* 3D must not blank/lock the race */ }
+        if (!pbr3dStarted) {
+          pbr3dStarted = !!(window.PBR3D && PBR3D.start && PBR3D.start(snap3d, ONLINE_HOST));
+          if (pbr3dStarted) {
+            if ($('screen-pbr-race')) $('screen-pbr-race').classList.remove('pbr-use-2d');
+          } else use2DFallback();
+        } else if (window.PBR3D && PBR3D.sync) window.PBR3D.sync(snap3d);
+      } catch (e) {
+        use2DFallback();
+      }
       /* v7.19.0: horseshoe pickup is server-authoritative online. */
       if (window.PBR3D && PBR3D.consumeBoost && !pickupClaiming && state.room.status === 'racing') {
         var hit = PBR3D.consumeBoost();
@@ -1671,6 +1692,7 @@
   };
   api.openMode = openMode;
   api.enterOnline = enterOnline;
+  api.stopRaceView = stop3D;
 
   window.openBallRun = function () { openMode(); };
   api.solo = function () { restoreToken++; if (soloOpen) soloOpen(); };
