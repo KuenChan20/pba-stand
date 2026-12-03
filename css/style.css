@@ -978,7 +978,7 @@ body.race3d-on #screen-race .race-topbar{position:absolute;top:0;left:0;right:0;
   bottom:calc(196px + env(safe-area-inset-bottom, 0px));
   right:max(.28rem, env(safe-area-inset-right, 0px));
   width:7.2rem;
-  z-index:6;
+  z-index:8;
   pointer-events:none;
   display:block;
 }
@@ -1057,15 +1057,22 @@ body.race3d-on #screen-race .race-topbar{position:absolute;top:0;left:0;right:0;
 }
 .rank-rail-you.r1 .rank-rail-pos{color:#ffd700}
 @media(max-width:700px){
+  /* Keep the #1/#2 name chips. A 2.2rem rail plus board right:2.55rem
+     collapsed those names to zero width on a phone. */
   .race-rank-rail{
-    top:max(5.1rem, calc(env(safe-area-inset-top, 0px) + 4.3rem));
+    top:max(6.5rem, calc(env(safe-area-inset-top, 0px) + 5.6rem));
     bottom:calc(188px + env(safe-area-inset-bottom, 0px));
-    width:2.2rem;right:max(.18rem, env(safe-area-inset-right, 0px));
+    width:6.8rem;
+    right:max(.2rem, env(safe-area-inset-right, 0px));
   }
+  .rank-rail-board{right:2.15rem}
+  .rank-board-row{min-height:1.45rem;padding:.14rem .28rem .14rem .22rem}
+  .rank-board-row b{font-size:.68rem;line-height:1.25}
   .rank-rail-you{min-width:1.95rem;padding:.14rem .14rem .16rem;border-radius:8px}
   .rank-rail-pos{font-size:.92rem}
-  .rank-rail-label{font-size:.52rem}
+  .rank-rail-label{font-size:.58rem}
   .rank-rail-dot{width:4px;height:4px}
+  .pbr-dist,.race-dist{right:7.3rem;width:min(9rem, calc(100vw - 8.8rem))}
 }
 .race-wind{display:flex;align-items:center;gap:.35rem;font-family:'Cinzel',serif;font-size:.6rem;font-weight:700;letter-spacing:1px;padding:.26rem .55rem;border-radius:8px;background:rgba(10,10,15,.55);border:1px solid rgba(201,168,76,.32);color:var(--text-dim);white-space:nowrap}
 .race-wind .wind-arrow{display:inline-block;color:var(--gold-light);transition:transform .6s ease}
@@ -1215,6 +1222,10 @@ body.race3d-on .race-stage3d{display:block;position:absolute;inset:0;z-index:1;o
 body.race3d-on #screen-race .race-stage3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* v7.3.0: the shared canvas is reparented, so styling must be screen-agnostic. */
 body.race3d-on .race-stage3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Online 2D lanes stay hidden unless 3D start failed. Leaving the race
+   must not reveal them just because body.race3d-on was removed. */
+#screen-pbr-race .race-track{display:none}
+#screen-pbr-race.pbr-use-2d .race-track{display:flex}
 body.race3d-on #screen-pbr-race .race-track{display:none}
 body.race3d-on #screen-pbr-race .race-topbar{position:absolute;top:0;left:0;right:0;z-index:5;padding:max(.7rem, env(safe-area-inset-top)) 10.2rem .4rem .9rem;background:linear-gradient(180deg,rgba(6,6,10,.78),rgba(6,6,10,0))}
 body.race3d-on #screen-pbr-race .run-retreat{position:absolute;top:max(.7rem, env(safe-area-inset-top));right:.8rem;z-index:6;margin:0}
@@ -1814,13 +1825,13 @@ body.race3d-on #screen-pbr-race .race-console{
   bottom:calc(var(--race-controls-h) + env(safe-area-inset-bottom, 0px));
 }
 body.race3d-on #screen-race .race-console .race-qwrap,
-body.race3d-on #screen-pbr-race .race-console{
+body.race3d-on #screen-pbr-race .race-console.open{
   display:flex;
   flex-direction:column;
   overflow:hidden;
 }
 body.race3d-on #screen-race .race-console .race-qwrap,
-body.race3d-on #screen-pbr-race .race-console{max-height:min(46dvh,440px)}
+body.race3d-on #screen-pbr-race .race-console.open{max-height:min(46dvh,440px)}
 body.race3d-on #screen-race .race-qwrap .race-hud,
 body.race3d-on #screen-race .race-qwrap .quiz-verdict,
 body.race3d-on #screen-pbr-race .race-hud,

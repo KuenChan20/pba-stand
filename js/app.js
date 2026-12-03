@@ -1167,7 +1167,12 @@ function showScreen(name){
     requireSchoolLogin({ promptSignIn: false });
     name = 'title';
   }
-  if (currentScreen === 'pbr-race' && name !== 'pbr-race') restoreNormalBGM();
+  if (currentScreen === 'pbr-race' && name !== 'pbr-race') {
+    restoreNormalBGM();
+    /* Drop the shared 3D loop and park #race-view before the screen hides,
+       so the online 2D lanes and the solo track do not flash back. */
+    if (window.PBROnline && PBROnline.stopRaceView) PBROnline.stopRaceView();
+  }
   currentScreen = name;
   if (leavingRace){
     if (race3dWait){ clearInterval(race3dWait); race3dWait = 0; }
@@ -1531,11 +1536,34 @@ function openTutorial(next, force){
   if (skip) skip.onclick = () => close(false);
   modal.onclick = (e) => { if (e.target === modal) close(false); };
 }
-/* v7.11.1: shown once per session at the real race start / online lobby entry.
-   v7.28.1: two-step brief — skills then drive (A/D + stick). */
+/* v7.11.1: shown at the real race start / online lobby entry.
+   v7.28.1: two-step brief — skills then drive (A/D + stick).
+   v7.29.2: once per signed-in user. Lobby paints must not reopen it.
+   Not a device-global flag — the next student on a shared iPad still sees it. */
 let raceBriefSeen = false;
 let raceBriefAuthUid = '';
+let raceBriefOfferedUid = '';
 let closeRaceBrief = null;
+function raceBriefUserId(){
+  const u = window.SupabaseAuth && SupabaseAuth.user;
+  return (u && u.id) ? String(u.id) : '';
+}
+function raceBriefStorageKey(uid){
+  return uid ? ('pba_race_brief_user_' + uid) : '';
+}
+function raceBriefStored(uid){
+  const key = raceBriefStorageKey(uid || raceBriefUserId());
+  if (!key) return false;
+  try { return localStorage.getItem(key) === '1'; } catch (e) { return false; }
+}
+function markRaceBriefStored(uid){
+  const id = uid || raceBriefUserId();
+  const key = raceBriefStorageKey(id);
+  raceBriefSeen = true;
+  raceBriefAuthUid = id;
+  if (!key) return;
+  try { localStorage.setItem(key, '1'); } catch (e) {}
+}
 function setRaceBriefStep(step){
   const skills = $('#race-brief-step-skills');
   const drive = $('#race-brief-step-drive');
@@ -1574,6 +1602,9 @@ function openRaceBrief(opts){
     document.body.classList.remove('modal-open');
     setScreensInert(false);
     closeRaceBrief = null;
+    /* Lobby / help has no start gate: dismissing it counts as seen for
+       this account. A solo start still waits for the OK button. */
+    if (confirmed || !onConfirm) markRaceBriefStored(raceBriefUserId());
     if (confirmed && onConfirm) onConfirm();
   };
   closeRaceBrief = (confirmed) => close(!!confirmed);
@@ -1582,26 +1613,22 @@ function openRaceBrief(opts){
   const ok = $('#btn-race-brief-ok');
   if (next) next.onclick = () => { playSound('click'); setRaceBriefStep(2); };
   if (back) back.onclick = () => { playSound('click'); setRaceBriefStep(1); };
-  if (ok) ok.onclick = () => {
-    const no = $('#race-brief-no-show');
-    if (no && no.checked){
-      raceBriefSeen = true;
-      try { sessionStorage.setItem('pba_race_brief_seen', '1'); } catch(e) {}
-    }
-    close(true);
-  };
+  if (ok) ok.onclick = () => { close(true); };
   modal.onclick = (e) => { if (e.target === modal) close(false); };
 }
 /* Only the explicit OK button continues a gated race start; Esc / backdrop cancels. */
 function maybeRaceBrief(onConfirm){
-  var skip = raceBriefSeen;
-  if (!skip) {
-    try { skip = sessionStorage.getItem('pba_race_brief_seen') === '1'; } catch(e) {}
-  }
-  if (skip){
+  var uid = raceBriefUserId();
+  var modal = $('#modal-race-brief');
+  if (raceBriefStored(uid) || (uid && raceBriefSeen && raceBriefAuthUid === uid)){
     if (typeof onConfirm === 'function') onConfirm();
     return;
   }
+  /* A lobby refresh calls this on every paint. Do not reset an open brief,
+     and do not open a second one after this account already dismissed it. */
+  if (modal && modal.style.display === 'flex') return;
+  if (!onConfirm && raceBriefOfferedUid === (uid || 'session')) return;
+  if (!onConfirm) raceBriefOfferedUid = uid || 'session';
   openRaceBrief({ onConfirm: onConfirm });
 }
 window.PBARunBrief = {
@@ -4217,7 +4244,8 @@ function initSupabaseAuth(){
     const authUid = user ? (user.id || '') : '';
     if (authUid !== raceBriefAuthUid) {
       raceBriefAuthUid = authUid;
-      raceBriefSeen = false;
+      raceBriefSeen = raceBriefStored(authUid);
+      raceBriefOfferedUid = '';
       try { sessionStorage.removeItem('pba_race_brief_seen'); } catch(e) {}
     }
     if (SupabaseAuth.isBlocked){
