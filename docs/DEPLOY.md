@@ -258,6 +258,8 @@ sheets: {
 
 25. v7.29.0 撤退即時清座（`sql/pbr_leave_immediate.sql`，**已於 2026-12-02 套用**）：步驟 24 之後已執行一次。執行前先刪多餘的 11 引數 `pba_pbr.human_official_km`（與 15 引數版並存時，11 引數呼叫會 42725），再原封不動套用本檔。**不要重跑步驟 1–25**，亦不要重跑本檔。`leave_room` 改為先刪座位並標 quit，再 `tick`；tick 失敗則用已存在的 `finalize_open_race` 收束。30 秒斷線寬限不變。前端：確認離開即清本機房間；金馬蹄墊對齊伺服器 `boost_pad_s`；開跑須知改 session、換帳重看；賽中文案「撤退 RETREAT」；錯字「黃金迴旋」。Cache：`style.css?v=115`、`app.js?v=120`、`pbr-online.js?v=39`、`pbr-3d.js?v=48`、`course.js?v=34`、`track.js?v=36`、`drive.js?v=35`。
 
+26. v7.29.1 短函數重載紀錄＋課題頁離開（**DROP 已在正式庫做完；不要重跑，不要在 MSA 執行**）：2026-12-03 已在正式 PBA 手動刪除 `accrue_cruise`（9 引數）、`cruise_rate`（5 引數）、`finish_cross_at`（10 引數）的短重載；11 引數 `human_official_km` 已在步驟 25 之前刪除。`sql/pbr_drop_short_overloads.sql` 只是這次手動 DROP 的紀錄，**不要再貼進 SQL Editor**。`CREATE OR REPLACE` 不會拆掉較短的重載；之後若有人重跑 `sql/pbr_skill_align.sql`，答對路徑的 9 引數 `accrue_cruise` 會再變 42725（答錯不經這條，所以只會答對失敗）。新的 migration 若要加帶預設值的較長簽名，必須在同一檔先 `DROP` 舊簽名。客戶端不需要新 SQL：課題頁「開設房間」改為真正呼叫離開再重試，橫幅旁補「返回房間」「離開房間」。Cache：`style.css?v=116`、`pbr-online.js?v=40`。前端要發佈才會生效；這一步本身不要部署，也不要重跑步驟 1–25。
+
 本機驗證用獨立資料庫 `pba_pbr_test`，見 `tests/pbr/`。那些測試不是正式多帳號、iPad 或 Wi‑Fi 驗收。`sql/` 同 `tests/` 留在 git，不會進 Vercel 或 Pages 的靜態檔；這兩個前綴在 `vercel.json` 直接回 HTTP 404。
 
 ## 附錄：舊版 GAS 架構（已停用，僅供歷史參考）

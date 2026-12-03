@@ -15,6 +15,8 @@ var rpcCalls = [];
 var leaveCalls = 0;
 var joinFailOnce = false;
 var stateNotInRoomOnce = false;
+var createFailLeft = 0;
+var createAmbiguous = false;
 var confirmCalls = 0;
 var confirmResolve = null;
 var lastConfirm = null;
@@ -57,7 +59,24 @@ function create(tag) {
   el.querySelector = function () { return null; };
   el.querySelectorAll = function () { return []; };
   el.focus = function () {};
-  el.appendChild = function (child) { el.children.push(child); return child; };
+  el.appendChild = function (child) { child.parentElement = el; el.children.push(child); return child; };
+  el.contains = function (node) {
+    var n = node;
+    while (n) {
+      if (n === el) return true;
+      n = n.parentElement;
+    }
+    return false;
+  };
+  el.closest = function (sel) {
+    var n = el;
+    var wantCard = String(sel).indexOf('sci-card') >= 0;
+    while (n) {
+      if (wantCard && n.classList && n.classList.contains('sci-card') && n.getAttribute && n.getAttribute('data-topic')) return n;
+      n = n.parentElement;
+    }
+    return null;
+  };
   Object.defineProperty(el, 'textContent', {
     get: function () { return el._text; },
     set: function (v) { el._text = v == null ? '' : String(v); }
@@ -90,7 +109,7 @@ document.body = create('body');
   'pbr-pick-solo', 'pbr-pick-online', 'pbr-mode-back', 'pbr-join-back', 'pbr-go-create',
   'pbr-routes-back', 'pbr-ready', 'pbr-start', 'pbr-lobby-leave', 'pbr-dropout',
   'pbr-results-leave', 'pbr-rematch', 'pbr-dismiss', 'pbr-golden',
-  'pbr-sci-back', 'pbr-sci-create'
+  'pbr-sci-back', 'pbr-sci-create', 'pbr-sci-return', 'pbr-sci-leave'
 ].forEach(function (id) { make(id, 'button'); });
 make('pbr-join-form', 'form');
 make('pbr-code', 'input');
@@ -119,6 +138,7 @@ make('pbr-results-list', 'div');
 make('pbr-verdict', 'div');
 make('pbr-sci-note', 'p');
 make('pbr-sci-grid', 'div');
+make('pbr-sci-room-actions', 'div').hidden = true;
 
 function fire(el, type, extra) {
   var ev = Object.assign({
@@ -179,7 +199,19 @@ global.PBARunBridge = {
   getRoutes: function () { return [{ zone: '1', en: 'Heat', zh: '熱學', color: '#f00', sids: [] }]; },
   getScientists: function () { return []; },
   getBank: function () { return {}; },
-  getTopicMap: function () { return {}; }
+  getTopicMap: function () { return {}; },
+  getTopicGroups: function () {
+    return [{
+      zone: { id: '1', en: 'Heat', zh: '熱學', color: '#c9a84c' },
+      items: [
+        { tid: '1A-1', sc: { id: '1A' }, zone: { id: '1' } },
+        { tid: '1B-4', sc: { id: '1B' }, zone: { id: '1' } }
+      ]
+    }];
+  },
+  topicCardHTML: function (item) {
+    return '<button class="sci-card" data-topic="' + item.tid + '"></button>';
+  }
 };
 global.SupabaseAuth = {
   user: { id: 'u1' },
@@ -196,6 +228,25 @@ global.SupabaseAuth = {
       if (name === 'pba_pbr_leave') {
         leaveCalls++;
         return Promise.resolve({ data: { ok: true }, error: null });
+      }
+      if (name === 'pba_pbr_create_topic_room') {
+        if (createAmbiguous) {
+          createAmbiguous = false;
+          return Promise.resolve({
+            data: null,
+            error: { code: '42725', message: 'function pba_pbr.accrue_cruise(numeric, timestamp with time zone) is not unique' }
+          });
+        }
+        if (createFailLeft > 0) {
+          createFailLeft--;
+          return Promise.resolve({ data: null, error: { message: 'pbr:already_in_room', code: 'P0001' } });
+        }
+        return Promise.resolve({
+          data: lobby([
+            { user_id: 'u1', seat_no: 1, display_name: '甲', ready: false, self: true, host: true }
+          ]),
+          error: null
+        });
       }
       if (name === 'pba_pbr_state') {
         if (stateNotInRoomOnce) {
@@ -360,7 +411,8 @@ function flush() {
   assert.ok(document.getElementById('pbr-leftover-text').innerHTML.indexOf('比賽中') >= 0);
   fire(document.getElementById('pbr-leftover-leave'), 'click');
   assert.strictEqual(confirmCalls, confirmsBefore + 1);
-  assert.ok(lastConfirm.msg.indexOf('進度不會保存') >= 0);
+  assert.ok(lastConfirm.msg.indexOf('撤退') >= 0, lastConfirm.msg);
+  assert.ok(lastConfirm.msg.indexOf('當下距離') >= 0, lastConfirm.msg);
   assert.strictEqual(leaveCalls, 4);
   confirmResolve(false);
   await flush();
@@ -392,7 +444,8 @@ function flush() {
   await flush();
   await flush();
   assert.strictEqual(confirmCalls, confirmsBefore + 1);
-  assert.ok(lastConfirm && lastConfirm.msg.indexOf('進度不會保存') >= 0);
+  assert.ok(lastConfirm && lastConfirm.msg.indexOf('放棄') >= 0, lastConfirm && lastConfirm.msg);
+  assert.ok(lastConfirm.msg.indexOf('當下距離') >= 0, lastConfirm.msg);
   confirmResolve(false);
   await flush();
   await flush();
@@ -525,8 +578,130 @@ function flush() {
   assert.ok(html.indexOf('id="pbr-lobby-topics"') >= 0);
   assert.ok(html.indexOf('picker-toolbar') >= 0);
   assert.ok(html.indexOf('pbr-lobby-dock') >= 0);
-  assert.ok(html.indexOf('開設課題房') >= 0);
+  assert.ok(html.indexOf('id="pbr-sci-create"') >= 0);
+  assert.ok(html.indexOf('開設房間 HOST') >= 0);
+  assert.ok(html.indexOf('id="pbr-sci-room-actions"') >= 0);
   assert.ok(html.indexOf('開始比賽') >= 0);
+  assert.ok(online.indexOf("on('pbr-sci-create', 'click', function () { createTopicRoom(false); })") >= 0);
+  assert.ok(online.indexOf('retried = retried === true') >= 0);
+
+  /* Finished race: result-screen LEAVE calls the leave RPC. HOME asks first. */
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '01 AI', ready: true, self: true, host: true }
+  ]);
+  currentData.room.status = 'results';
+  currentData.room.code = '4642';
+  global.PBROnline.openMode();
+  await flush();
+  fire(document.getElementById('pbr-leftover-return'), 'click');
+  await flush();
+  await flush();
+  assert.strictEqual(document.getElementById('pbr-results').hidden, false);
+  confirmsBefore = confirmCalls;
+  leavesBefore = leaveCalls;
+  assert.strictEqual(global.PBROnline.onLeaveScreen('home'), false);
+  assert.strictEqual(confirmCalls, confirmsBefore + 1);
+  assert.ok(lastConfirm.title.indexOf('離開房間') >= 0, lastConfirm.title);
+  assert.strictEqual(leaveCalls, leavesBefore);
+  confirmResolve(false);
+  await flush();
+  assert.strictEqual(global.PBROnline.inRoom(), true);
+  fire(document.getElementById('pbr-results-leave'), 'click');
+  await flush();
+  await flush();
+  assert.strictEqual(leaveCalls, leavesBefore + 1);
+  assert.strictEqual(global.PBROnline.inRoom(), false);
+
+  /* Topic HOST after a finished race must leave the old seat, then retry.
+     The click event must not be treated as an already-retried attempt. */
+  function pickTopic(tid) {
+    var grid = document.getElementById('pbr-sci-grid');
+    var card = create('button');
+    card.className = 'sci-card';
+    card.setAttribute('data-topic', tid);
+    grid.appendChild(card);
+    fire(grid, 'click', { target: card });
+  }
+  currentData = null;
+  global.PBROnline.openMode();
+  await flush();
+  fire(document.getElementById('pbr-pick-online'), 'click');
+  await flush();
+  await flush();
+  assert.strictEqual(screens[screens.length - 1], 'pbr-sci');
+  pickTopic('1A-1');
+  pickTopic('1B-4');
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '01 AI', ready: true, self: true, host: true }
+  ]);
+  currentData.room.status = 'results';
+  currentData.room.code = '4642';
+  createFailLeft = 1;
+  leavesBefore = leaveCalls;
+  confirmsBefore = confirmCalls;
+  var createsBefore = rpcCalls.filter(function (n) { return n === 'pba_pbr_create_topic_room'; }).length;
+  fire(document.getElementById('pbr-sci-create'), 'click');
+  await flush();
+  await flush();
+  await flush();
+  await flush();
+  assert.strictEqual(confirmCalls, confirmsBefore, 'results seat leaves without the mid-race confirm');
+  assert.strictEqual(leaveCalls, leavesBefore + 1);
+  assert.strictEqual(rpcCalls.filter(function (n) { return n === 'pba_pbr_create_topic_room'; }).length, createsBefore + 2);
+  assert.strictEqual(document.getElementById('pbr-lobby').hidden, false);
+  assert.ok(document.getElementById('pbr-sci-note').textContent.indexOf('你仍在另一個房間') < 0);
+
+  /* If leave does not clear the seat, the topic screen must show return / leave. */
+  fire(document.getElementById('pbr-lobby-leave'), 'click');
+  await flush();
+  await flush();
+  currentData = null;
+  global.PBROnline.openMode();
+  await flush();
+  fire(document.getElementById('pbr-pick-online'), 'click');
+  await flush();
+  await flush();
+  currentData = lobby([
+    { user_id: 'u1', seat_no: 1, display_name: '01 AI', ready: true, self: true, host: true }
+  ]);
+  currentData.room.status = 'results';
+  currentData.room.code = '4642';
+  createFailLeft = 8;
+  document.getElementById('pbr-sci-room-actions').hidden = true;
+  fire(document.getElementById('pbr-sci-create'), 'click');
+  await flush();
+  await flush();
+  await flush();
+  await flush();
+  assert.ok(document.getElementById('pbr-sci-note').textContent.indexOf('你仍在另一個房間') >= 0);
+  assert.strictEqual(document.getElementById('pbr-sci-room-actions').hidden, false);
+  assert.ok(html.indexOf('>返回房間</button>') >= 0);
+  assert.ok(html.indexOf('>離開房間</button>') >= 0);
+  leavesBefore = leaveCalls;
+  confirmsBefore = confirmCalls;
+  fire(document.getElementById('pbr-sci-leave'), 'click');
+  await flush();
+  await flush();
+  assert.strictEqual(confirmCalls, confirmsBefore, 'finished-race leave is not the 30s retreat confirm');
+  assert.strictEqual(leaveCalls, leavesBefore + 1);
+  assert.strictEqual(global.PBROnline.inRoom(), false);
+
+  /* 42725 has no pbr: prefix and must not collapse into the generic unknown toast. */
+  currentData = null;
+  global.PBROnline.openMode();
+  await flush();
+  fire(document.getElementById('pbr-pick-online'), 'click');
+  await flush();
+  await flush();
+  createFailLeft = 0;
+  createAmbiguous = true;
+  leavesBefore = leaveCalls;
+  fire(document.getElementById('pbr-sci-create'), 'click');
+  await flush();
+  await flush();
+  assert.strictEqual(leaveCalls, leavesBefore);
+  assert.ok(document.getElementById('pbr-sci-note').textContent.indexOf('伺服器函數重疊') >= 0);
+  assert.ok(document.getElementById('pbr-sci-note').textContent.indexOf('聯機暫時失敗') < 0);
 
   console.log('pbr recover/leave/ready tests passed');
   process.exit(0);
