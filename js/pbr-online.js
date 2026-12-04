@@ -44,6 +44,8 @@
   var unloadLeaveSent = false;
   var PLAY_ANSWER_FAIL = '今次未能作答，請再選一次';
   var PLAY_ACTION_FAIL = '今次未能完成，請再試一次。';
+  var PLAY_SLOWED = '減速中，稍後再答';
+  var PLAY_FINISHED = '比賽已經完結';
 
   function $(id) { return document.getElementById(id); }
   function on(id, type, fn) {
@@ -1229,6 +1231,8 @@
     var q = (race.questions || [])[you.next_ord % Math.max(1, (race.questions || []).length)] || null;
     var locked = you.status && you.status !== 'racing';
     var stumble = parseTime(you.lock_until) > serverNow();
+    /* Keep local slow window aligned with server slow_until (stand hit). */
+    if (parseTime(you.slow_until) > standSlowUntil) standSlowUntil = parseTime(you.slow_until);
     $('pbr-qnum').textContent = Math.round(runnerKm(youRunner() || { scored_km: you.scored_km, status: you.status, distance_km: you.distance_km })) + ' / ' + L.GOAL + ' KM';
     $('pbr-combo-num').textContent = String(you.combo || 0);
     updateGoldenUI();
@@ -1404,21 +1408,63 @@
     if (phase === 'countdown') armStartTick();
   }
 
+  function reenableAnswerOptions() {
+    Array.prototype.forEach.call(document.querySelectorAll('#pbr-options .quiz-option'), function (b) {
+      b.disabled = false;
+      b.classList.remove('correct', 'wrong', 'reveal-correct');
+    });
+  }
+
+  /* Play-state toast for answer gates (slowed / finished). Not 「未能作答」. */
+  function playAnswerGate(msg) {
+    var v;
+    busy = false;
+    holdQuestion = false;
+    clearHoldTimer();
+    reenableAnswerOptions();
+    note('pbr-flag-note', '');
+    note('pbr-lobby-note', '');
+    v = $('pbr-verdict');
+    if (v) {
+      v.textContent = msg;
+      v.className = 'quiz-verdict';
+    }
+    if (typeof showRaceVerdictToast === 'function') {
+      showRaceVerdictToast(msg, false, 'pbr-arena');
+    }
+  }
+
+  function isRetryableAnswerErr(err) {
+    var code = errCode(err);
+    if (code === 'stand_slowed' || code === 'stumble' || code === 'not_racing'
+      || code === 'bad_ord' || code === 'bad_idem' || code === 'bad_choice'
+      || code === 'no_golden' || code === 'not_in_room' || code === 'rate_limited'
+      || code === 'unauthenticated' || code === 'forbidden') {
+      return false;
+    }
+    return code === 'unknown' || code === 'ambiguous' || code === 'backend' || isTechnicalFail(code);
+  }
+
+  function answerPlayGateMsg(err) {
+    var code = errCode(err);
+    if (code === 'stand_slowed' || code === 'stumble') return PLAY_SLOWED;
+    if (code === 'not_racing') return PLAY_FINISHED;
+    return '';
+  }
+
   function fail(err, opts) {
     var code = errCode(err);
     var msg = ERR[code] || ERR.unknown;
     var answering = !!(opts && opts.answering);
     var racing = !!(state && state.room && (state.room.status === 'racing' || state.room.status === 'countdown'));
-    var playMsg = answering ? PLAY_ANSWER_FAIL : playFailMsg(err, false);
+    var gateMsg = answering ? answerPlayGateMsg(err) : '';
+    var playMsg = gateMsg || (answering ? PLAY_ANSWER_FAIL : playFailMsg(err, false));
     var v;
     busy = false;
     holdQuestion = false;
     clearHoldTimer();
     /* Keep the same question for retry — never auto-leave or drop into solo. */
-    Array.prototype.forEach.call(document.querySelectorAll('#pbr-options .quiz-option'), function (b) {
-      b.disabled = false;
-      b.classList.remove('correct', 'wrong', 'reveal-correct');
-    });
+    reenableAnswerOptions();
     if (code === 'already_in_room') {
       /* Create/join handle this themselves (leave, then retry). Do not
          pull the player back into the previous room. */
@@ -1452,11 +1498,23 @@
   }
 
   function answer(choice) {
-    var you, ord, prev, buttons;
+    var you, ord, prev, buttons, payload, submitOnce, finishOk;
     if (busy || holdQuestion || !state || !state.race || !state.race.you) return;
     you = state.race.you;
     if (!skillArmed(you)) return;
-    if (parseTime(you.lock_until) > serverNow()) return;
+    /* Play gates: show game wording; never flash 「未能作答」. */
+    if (state.room.status !== 'racing' || (you.status && you.status !== 'racing')) {
+      playAnswerGate(PLAY_FINISHED);
+      return;
+    }
+    if (parseTime(you.lock_until) > serverNow()) {
+      playAnswerGate(PLAY_SLOWED);
+      return;
+    }
+    if (parseTime(you.slow_until) > serverNow() || Date.now() < standSlowUntil) {
+      playAnswerGate(PLAY_SLOWED);
+      return;
+    }
     clearHoldTimer();
     holdQuestion = false;
     ord = you.next_ord || 0;
@@ -1472,20 +1530,48 @@
     busy = true;
     buttons = document.querySelectorAll('#pbr-options .quiz-option');
     Array.prototype.forEach.call(buttons, function (b) { b.disabled = true; });
-    rpc('pba_pbr_submit', { p_ord: ord, p_choice: choice, p_idem: idem[ord], p_arm: false }).then(function (next) {
+    payload = { p_ord: ord, p_choice: choice, p_idem: idem[ord], p_arm: false };
+    submitOnce = function () { return rpc('pba_pbr_submit', payload); };
+    finishOk = function (next) {
       /* RPC succeeded — client paint errors must not route through fail(). */
       var nextYou = next && next.race && next.race.you;
-      var correct = L.answerWasCorrect(prev, nextYou || {});
+      var correct;
       busy = false;
       setQuizOpen(false);
       try {
         after(next);
       } catch (e) { /* keep race playable */ }
+      if (!nextYou && state && state.race) nextYou = state.race.you;
+      correct = L.answerWasCorrect(prev, nextYou || {});
       try {
-        if (nextYou) applyFeedback(correct, choice, prev, nextYou);
+        applyFeedback(correct, choice, prev, nextYou || {});
       } catch (e) { /* feedback is best-effort */ }
       beginHold(900);
-    }).catch(function (err) { fail(err, { answering: true }); refresh(); });
+    };
+    submitOnce().then(finishOk).catch(function (err) {
+      var gate = answerPlayGateMsg(err);
+      if (gate) {
+        playAnswerGate(gate);
+        refresh();
+        return;
+      }
+      if (!isRetryableAnswerErr(err)) {
+        fail(err, { answering: true });
+        refresh();
+        return;
+      }
+      /* Silent one retry with the same idem — do not flash 「未能作答」 first. */
+      submitOnce().then(finishOk).catch(function (err2) {
+        var gate2 = answerPlayGateMsg(err2);
+        if (gate2) {
+          playAnswerGate(gate2);
+          refresh();
+          return;
+        }
+        fail(err2, { answering: true });
+        refresh();
+      });
+    });
   }
 
   function newId() {

@@ -9,7 +9,7 @@ var online = fs.readFileSync(path.join(root, 'js/pbr-online.js'), 'utf8');
 var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 var sql = fs.readFileSync(path.join(root, 'sql/pbr_leave_on_disconnect.sql'), 'utf8');
 
-assert.ok(html.indexOf('pbr-online.js?v=42') >= 0, 'online cache bump');
+assert.ok(html.indexOf('pbr-online.js?v=43') >= 0, 'online cache bump');
 
 assert.ok(online.indexOf('伺服器函數重疊') < 0, 'no overload jargon in client');
 assert.ok(online.indexOf('今次未能作答，請再選一次') >= 0, 'answer fail copy');
