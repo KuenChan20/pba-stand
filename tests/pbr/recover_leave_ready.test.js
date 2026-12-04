@@ -182,6 +182,8 @@ function channel() {
 }
 
 global.window = global;
+global.window.addEventListener = function () {};
+global.window.removeEventListener = function () {};
 global.document = document;
 global.PBA_THEME = { supabase: { ballRunOnline: true } };
 global.PBRLogic = require('../../js/pbr-logic.js');
@@ -686,7 +688,7 @@ function flush() {
   assert.strictEqual(leaveCalls, leavesBefore + 1);
   assert.strictEqual(global.PBROnline.inRoom(), false);
 
-  /* 42725 has no pbr: prefix and must not collapse into the generic unknown toast. */
+  /* 42725 has no pbr: prefix; player sees neutral game copy, never overload jargon. */
   currentData = null;
   global.PBROnline.openMode();
   await flush();
@@ -700,7 +702,8 @@ function flush() {
   await flush();
   await flush();
   assert.strictEqual(leaveCalls, leavesBefore);
-  assert.ok(document.getElementById('pbr-sci-note').textContent.indexOf('伺服器函數重疊') >= 0);
+  assert.ok(document.getElementById('pbr-sci-note').textContent.indexOf('今次未能完成') >= 0);
+  assert.ok(document.getElementById('pbr-sci-note').textContent.indexOf('伺服器函數重疊') < 0);
   assert.ok(document.getElementById('pbr-sci-note').textContent.indexOf('聯機暫時失敗') < 0);
 
   console.log('pbr recover/leave/ready tests passed');

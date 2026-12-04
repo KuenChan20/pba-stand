@@ -38,6 +38,12 @@
   var leaveGen = 0;
   var onlineGoldenUses = 0;
   var achvRaceId = '';
+  /* True while the server may still hold our seat (incl. optimistic local clear). */
+  var needsServerLeave = false;
+  var cachedAccessToken = '';
+  var unloadLeaveSent = false;
+  var PLAY_ANSWER_FAIL = '今次未能作答，請再選一次';
+  var PLAY_ACTION_FAIL = '今次未能完成，請再試一次。';
 
   function $(id) { return document.getElementById(id); }
   function on(id, type, fn) {
@@ -338,9 +344,21 @@
     pickup_claimed: '這個馬蹄鐵你已經撿過了。',
     pickup_far: '離馬蹄鐵太遠。',
     bad_pickup: '無法撿起馬蹄鐵。',
-    ambiguous: '伺服器函數重疊，這次沒有成功。請再試一次，或按右上角選單「撤退」。',
-    unknown: '聯機暫時失敗。請再試一次，或按右上角選單「撤退」。'
+    /* Keep errCode() → ambiguous for logs; never show RPC/Postgres wording. */
+    ambiguous: '今次未能完成，請再試一次。',
+    unknown: '今次未能完成，請再試一次。'
   };
+  function isTechnicalFail(code) {
+    return code === 'ambiguous' || code === 'unknown' || code === 'backend';
+  }
+  /* Answering / skill / pickup UI: game feedback only. Lobby notes may use ERR. */
+  function playFailMsg(err, answering) {
+    var code = errCode(err);
+    if (answering || isTechnicalFail(code)) {
+      return answering ? PLAY_ANSWER_FAIL : PLAY_ACTION_FAIL;
+    }
+    return ERR[code] || PLAY_ACTION_FAIL;
+  }
   function clearHoldTimer() {
     if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
   }
@@ -404,6 +422,7 @@
   function remember(next) {
     if (!next || next.left || next.closed) {
       state = null;
+      needsServerLeave = false;
       return;
     }
     applyClock(next);
@@ -414,6 +433,7 @@
       if ((next.seq || 0) > seenSeq) seenSeq = next.seq || 0;
       state = next;
     }
+    if (state && state.room) needsServerLeave = true;
   }
 
   function routeOf(id) {
@@ -456,8 +476,64 @@
     if (!client || !client.auth || !client.realtime || !client.realtime.setAuth) return Promise.resolve();
     return client.auth.getSession().then(function (res) {
       var token = res && res.data && res.data.session && res.data.session.access_token;
-      if (token) return client.realtime.setAuth(token);
+      if (token) {
+        cachedAccessToken = token;
+        return client.realtime.setAuth(token);
+      }
     }).catch(function () {});
+  }
+
+  function readStoredAccessToken() {
+    var keys, i, raw, parsed, tok;
+    if (cachedAccessToken) return cachedAccessToken;
+    keys = [
+      'sb-rfmzuojgofcmjbestzfn-auth-token',
+      'supabase.auth.token'
+    ];
+    try {
+      for (i = 0; i < keys.length; i++) {
+        raw = localStorage.getItem(keys[i]);
+        if (!raw) continue;
+        parsed = JSON.parse(raw);
+        tok = parsed && (parsed.access_token
+          || (parsed.currentSession && parsed.currentSession.access_token)
+          || (parsed.session && parsed.session.access_token));
+        if (tok) {
+          cachedAccessToken = tok;
+          return tok;
+        }
+      }
+    } catch (e) {}
+    return cachedAccessToken || '';
+  }
+
+  /* Tab close / kill: same leave RPC as 撤退, via keepalive so it can finish
+     while the page dies. Not used on brief visibilitychange (classroom iPads). */
+  function leaveViaBeacon() {
+    var theme, url, anon, token, endpoint;
+    if (unloadLeaveSent) return;
+    if (!(needsServerLeave || leavePromise || inRoom())) return;
+    theme = (window.PBA_THEME && PBA_THEME.supabase) || {};
+    url = String(theme.url || '').replace(/\/$/, '');
+    anon = theme.anonKey || '';
+    token = readStoredAccessToken();
+    if (!url || !anon || !token) return;
+    unloadLeaveSent = true;
+    endpoint = url + '/rest/v1/rpc/pba_pbr_leave';
+    try {
+      fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': anon,
+          'Authorization': 'Bearer ' + token,
+          'Prefer': 'return=minimal'
+        },
+        body: '{}',
+        keepalive: true,
+        credentials: 'omit'
+      }).catch(function () {});
+    } catch (e) {}
   }
 
   function subscribe(roomId) {
@@ -738,8 +814,10 @@
           }).catch(function (err) {
             pickupClaiming = false;
             var code = errCode(err);
+            var msg;
             if (window.PBR3D && PBR3D.unhitBoost) PBR3D.unhitBoost(hit.index);
-            var msg = ERR[code] || '';
+            /* Game-flavor pickup codes stay; technical/RPC wording never surfaces. */
+            msg = isTechnicalFail(code) ? PLAY_ACTION_FAIL : (ERR[code] || '');
             if (msg) {
               note('pbr-stand-note', msg);
               if (typeof showRaceVerdictToast === 'function') showRaceVerdictToast(msg, false, 'pbr-arena');
@@ -1326,9 +1404,13 @@
     if (phase === 'countdown') armStartTick();
   }
 
-  function fail(err) {
+  function fail(err, opts) {
     var code = errCode(err);
     var msg = ERR[code] || ERR.unknown;
+    var answering = !!(opts && opts.answering);
+    var racing = !!(state && state.room && (state.room.status === 'racing' || state.room.status === 'countdown'));
+    var playMsg = answering ? PLAY_ANSWER_FAIL : playFailMsg(err, false);
+    var v;
     busy = false;
     holdQuestion = false;
     clearHoldTimer();
@@ -1344,9 +1426,22 @@
       note('pbr-lobby-note', msg);
       return;
     }
-    note('pbr-flag-note', msg);
-    note('pbr-lobby-note', msg);
-    if ($('pbr-verdict')) $('pbr-verdict').textContent = msg;
+    /* Lobby / join notes keep mapped ERR text (already non-technical). */
+    if (!answering && !racing) {
+      note('pbr-flag-note', msg);
+      note('pbr-lobby-note', msg);
+      return;
+    }
+    note('pbr-flag-note', '');
+    note('pbr-lobby-note', '');
+    v = $('pbr-verdict');
+    if (v) {
+      v.textContent = playMsg;
+      v.className = 'quiz-verdict';
+    }
+    if (typeof showRaceVerdictToast === 'function') {
+      showRaceVerdictToast(playMsg, false, 'pbr-arena');
+    }
   }
 
   function after(next) {
@@ -1390,7 +1485,7 @@
         if (nextYou) applyFeedback(correct, choice, prev, nextYou);
       } catch (e) { /* feedback is best-effort */ }
       beginHold(900);
-    }).catch(function (err) { fail(err); refresh(); });
+    }).catch(function (err) { fail(err, { answering: true }); refresh(); });
   }
 
   function newId() {
@@ -1546,14 +1641,25 @@
     if (leavePromise) return leavePromise;
     /* Capture finish data before local clear; confirmed leave must clear seat/UI immediately. */
     maybeApplyOnlineFinish();
+    needsServerLeave = true;
     clearLocalRoom();
     leavePromise = rpc('pba_pbr_leave').then(function () {
       leavePromise = null;
+      needsServerLeave = false;
+      unloadLeaveSent = false;
     }).catch(function (err) {
       leavePromise = null;
       /* Already gone on the server counts as a successful leave. */
-      if (errCode(err) === 'not_in_room') return;
-      throw err;
+      if (errCode(err) === 'not_in_room') {
+        needsServerLeave = false;
+        return;
+      }
+      /* Optimistic clear already ran; restore leftover banner if the seat remains. */
+      return peekRoom().then(function () {
+        throw err;
+      }, function () {
+        throw err;
+      });
     });
     return leavePromise;
   }
@@ -2006,6 +2112,18 @@
       }
       note('pbr-stand-note', '替身攻擊已準備 — 答對後令對手減速');
       setTimeout(function () { note('pbr-stand-note', ''); }, 2400);
-    }).catch(function (err) { busy = false; note('pbr-stand-note', ERR[errCode(err)] || ERR.unknown); });
+    }).catch(function (err) {
+      busy = false;
+      note('pbr-stand-note', playFailMsg(err, false));
+      setTimeout(function () { note('pbr-stand-note', ''); }, 1800);
+    });
+  }
+
+  function onPageDying() {
+    leaveViaBeacon();
+  }
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('pagehide', onPageDying);
+    window.addEventListener('beforeunload', onPageDying);
   }
 })();

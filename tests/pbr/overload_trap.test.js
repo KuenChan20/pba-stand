@@ -53,6 +53,9 @@ assert.ok(drop.indexOf('42725') >= 0);
 
 assert.ok(online.indexOf("err.code === '42725'") >= 0);
 assert.ok(online.indexOf('ambiguous:') >= 0);
-assert.ok(online.indexOf('伺服器函數重疊') >= 0);
+/* Player-facing copy must stay game-like; keep the internal errCode map. */
+assert.ok(online.indexOf('伺服器函數重疊') < 0, 'no player-facing overload wording');
+assert.ok(online.indexOf('今次未能作答，請再選一次') >= 0, 'neutral answer fail copy');
+assert.ok(online.indexOf('今次未能完成，請再試一次') >= 0, 'neutral action fail copy');
 
 console.log('pbr overload trap tests passed');

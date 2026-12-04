@@ -260,6 +260,8 @@ sheets: {
 
 26. v7.29.1 短函數重載紀錄＋課題頁離開（**DROP 已在正式庫做完；不要重跑，不要在 MSA 執行**）：2026-12-03 已在正式 PBA 手動刪除 `accrue_cruise`（9 引數）、`cruise_rate`（5 引數）、`finish_cross_at`（10 引數）的短重載；11 引數 `human_official_km` 已在步驟 25 之前刪除。`sql/pbr_drop_short_overloads.sql` 只是這次手動 DROP 的紀錄，**不要再貼進 SQL Editor**。`CREATE OR REPLACE` 不會拆掉較短的重載；之後若有人重跑 `sql/pbr_skill_align.sql`，答對路徑的 9 引數 `accrue_cruise` 會再變 42725（答錯不經這條，所以只會答對失敗）。新的 migration 若要加帶預設值的較長簽名，必須在同一檔先 `DROP` 舊簽名。客戶端不需要新 SQL：課題頁「開設房間」改為真正呼叫離開再重試，橫幅旁補「返回房間」「離開房間」。Cache：`style.css?v=116`、`pbr-online.js?v=40`。前端要發佈才會生效；這一步本身不要部署，也不要重跑步驟 1–25。
 
+27. v7.29.3 關頁即離開＋短斷線清座（`sql/pbr_leave_on_disconnect.sql`，**尚未套用；等教師確認後才在正式 PBA 執行；絕對不要在 MSA `uzblgjlppsoiweecbvln` 執行**）：步驟 26 之後的新檔。取消 `tick` 內約 30 秒賽中斷線寬限，改 5 秒心跳；大廳／倒數／比賽／結算都會刪失聯座位與暱稱；`sweep_limited` 會掃 stale seat；一併帶上 `read_state` 的 left 提交修正。不改動已套用的 `leave_room`（撤退仍即時清座）。前端：答題失敗改遊戲句；`pagehide`／`beforeunload` keepalive 呼叫 `pba_pbr_leave`。Cache：`pbr-online.js?v=42`。前端可先發佈；SQL 必須教師確認後才貼進正式庫 SQL Editor，且**不要重跑步驟 1–26**。
+
 本機驗證用獨立資料庫 `pba_pbr_test`，見 `tests/pbr/`。那些測試不是正式多帳號、iPad 或 Wi‑Fi 驗收。`sql/` 同 `tests/` 留在 git，不會進 Vercel 或 Pages 的靜態檔；這兩個前綴在 `vercel.json` 直接回 HTTP 404。
 
 ## 附錄：舊版 GAS 架構（已停用，僅供歷史參考）
