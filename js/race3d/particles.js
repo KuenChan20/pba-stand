@@ -3,9 +3,12 @@ function puffTexture(THREE) {
   canvas.width = 64;
   canvas.height = 64;
   const draw = canvas.getContext("2d");
-  const gradient = draw.createRadialGradient(32, 32, 2, 32, 32, 30);
-  gradient.addColorStop(0, "rgba(255,255,255,0.92)");
-  gradient.addColorStop(0.42, "rgba(255,255,255,0.38)");
+  /* Soft sand puff: bright centre, soft falloff so speed streaks read
+     without hard circles on classroom iPads. */
+  const gradient = draw.createRadialGradient(32, 32, 1, 32, 32, 30);
+  gradient.addColorStop(0, "rgba(255,255,255,0.95)");
+  gradient.addColorStop(0.28, "rgba(255,255,255,0.55)");
+  gradient.addColorStop(0.62, "rgba(255,255,255,0.18)");
   gradient.addColorStop(1, "rgba(255,255,255,0)");
   draw.fillStyle = gradient;
   draw.fillRect(0, 0, 64, 64);
@@ -14,15 +17,18 @@ function puffTexture(THREE) {
   return texture;
 }
 
+/** Max instanced dust quads. qualityCap scales the live budget down from this. */
+export const DUST_MAX = 520;
+
 export function createDust(THREE, scene) {
-  const count = 520;
-  const geometry = new THREE.PlaneGeometry(0.85, 0.85);
+  const count = DUST_MAX;
+  const geometry = new THREE.PlaneGeometry(0.9, 0.9);
   const material = new THREE.MeshBasicMaterial({
     map: puffTexture(THREE),
     color: 0xffffff,
     transparent: true,
     depthWrite: false,
-    opacity: 0.34,
+    opacity: 0.38,
   });
   const mesh = new THREE.InstancedMesh(geometry, material, count);
   mesh.frustumCulled = false;
@@ -51,6 +57,9 @@ export function createDust(THREE, scene) {
   }
   const dummy = new THREE.Object3D();
   let cursor = 0;
+  /* Live emit/update window. qualityCap shrinks this so low-end iPads
+     skip matrix work on parked instances above the budget. */
+  let budget = count;
 
   // InstancedMesh matrices start as identity, which would show all 520 quads
   // at the origin. Park every instance off-camera once, then only touch the
@@ -62,9 +71,42 @@ export function createDust(THREE, scene) {
   for (let i = 0; i < count; i++) mesh.setMatrixAt(i, dummy.matrix);
   mesh.instanceMatrix.needsUpdate = true;
 
+  function parkAt(i) {
+    const particle = parts[i];
+    if (particle.hidden && particle.life <= 0) return false;
+    dummy.position.set(0, -40, 0);
+    dummy.scale.setScalar(0.001);
+    dummy.rotation.set(0, 0, 0);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    mesh.setColorAt(i, hoofColor);
+    particle.life = 0;
+    particle.hidden = true;
+    return true;
+  }
+
+  function setBudget(n) {
+    const next = Math.max(0, Math.min(count, n | 0));
+    if (next === budget) return budget;
+    let dirty = false;
+    if (next < budget) {
+      for (let i = next; i < budget; i++) {
+        if (parkAt(i)) dirty = true;
+      }
+    }
+    budget = next;
+    if (cursor >= budget) cursor = 0;
+    if (dirty) {
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
+    return budget;
+  }
+
   function emit(x, y, z, vx, vy, vz, life, gold) {
+    if (budget <= 0) return;
     const particle = parts[cursor];
-    cursor = (cursor + 1) % count;
+    cursor = (cursor + 1) % budget;
     particle.life = life;
     particle.max = life;
     particle.x = x;
@@ -74,36 +116,35 @@ export function createDust(THREE, scene) {
     particle.vy = vy;
     particle.vz = vz;
     particle.gold = gold ? (cursor % 2 === 0 ? 1 : 2) : 0;
-    particle.base = gold ? 0.55 : 0.42;
+    /* Hoof dust a bit bigger so speed reads; gold stays brighter. */
+    particle.base = gold ? 0.58 : 0.48;
     particle.hidden = false;
   }
 
   function update(dt, camera) {
     let dirty = false;
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < budget; i++) {
       const particle = parts[i];
       if (particle.life <= 0) {
         if (particle.hidden) continue; // already parked — skip matrix + colour work
         // It just died: park it once, then leave it alone until re-emitted.
-        dummy.position.set(0, -40, 0);
-        dummy.scale.setScalar(0.001);
-        dummy.rotation.set(0, 0, 0);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(i, dummy.matrix);
-        mesh.setColorAt(i, hoofColor);
-        particle.hidden = true;
-        dirty = true;
+        if (parkAt(i)) dirty = true;
         continue;
       }
       particle.life -= dt;
       particle.x += particle.vx * dt;
       particle.y += particle.vy * dt;
       particle.z += particle.vz * dt;
-      particle.vy -= (particle.gold ? 1.15 : 3.4) * dt;
+      particle.vy -= (particle.gold ? 1.05 : 3.1) * dt;
       const fade = Math.max(particle.life, 0) / particle.max;
+      const age = 1 - fade;
       dummy.position.set(particle.x, particle.y, particle.z);
-      const grow = particle.gold ? 1.05 : 0.7;
-      dummy.scale.setScalar(particle.base + (1 - fade) * grow);
+      /* Grow + slight sideways stretch as it ages so the puff reads as
+         motion, not a static ball. Gold drifts longer / softer. */
+      const grow = particle.gold ? 1.15 : 0.85;
+      const size = particle.base + age * grow;
+      const stretch = 1 + age * (particle.gold ? 0.35 : 0.55);
+      dummy.scale.set(size * stretch, size * (2 - stretch) * 0.92, 1);
       dummy.lookAt(camera.position);
       const tint = particle.gold === 1 ? goldColor : particle.gold === 2 ? creamColor : hoofColor;
       mesh.setColorAt(i, tint);
@@ -117,5 +158,11 @@ export function createDust(THREE, scene) {
     }
   }
 
-  return { emit, update };
+  return {
+    emit,
+    update,
+    setBudget,
+    getBudget() { return budget; },
+    maxCount: count,
+  };
 }

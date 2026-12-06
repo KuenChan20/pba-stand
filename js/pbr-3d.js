@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { cameraRig, poseOf, slopeAt } from "./race3d/frame.js?v=29";
 import { TOTAL_LENGTH, stageTable, playHalfAt } from "./race3d/course.js?v=34";
 import { createHorse } from "./race3d/horse.js?v=36";
-import { createDust } from "./race3d/particles.js?v=27";
+import { createDust, DUST_MAX } from "./race3d/particles.js?v=29";
 import { buildWorld } from "./race3d/track.js?v=36";
 import {
   consumeJump,
@@ -142,6 +142,8 @@ let tumbleMesh = null;
 let propStumbleUntil = 0;
 let goldenIgniteAt = 0;
 let wasGoldenBoost = false;
+/* Tracks burst camera so FOV kick fires once at start, then eases out. */
+let wasBurstCam = false;
 let introStart = 0;
 const INTRO_MS = 1400;
 let ringCooldown = 0;
@@ -279,6 +281,10 @@ function glowTexture() {
 let qualityCap = 1.25;
 let qualitySlow = 0;
 let qualityFast = 0;
+/* Tracks the WebGL context antialias flag. MSAA is a context attribute, so
+   flipping it needs a quiet dispose + rebuild (see applyQualityExtras). */
+let qualityAntialias = true;
+let quietContextReset = false;
 
 function basePixelCap() {
   return 1.25;
@@ -286,6 +292,16 @@ function basePixelCap() {
 
 function pixelCap() {
   return Math.min(basePixelCap(), qualityCap);
+}
+
+/* qualityCap 1.25 → full DUST_MAX; floor 1.0 → ~160 live quads. */
+function particleBudgetForCap(cap) {
+  const t = Math.max(0, Math.min(1, (cap - 1) / 0.25));
+  return Math.round(160 + t * (DUST_MAX - 160));
+}
+
+function wantAntialiasForCap(cap) {
+  return cap > 1.05;
 }
 
 function resize() {
@@ -297,6 +313,51 @@ function resize() {
   renderer.setSize(width, height, false);
   camera.aspect = width / Math.max(1, height);
   camera.updateProjectionMatrix();
+}
+
+function configureRenderer(r) {
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  r.toneMappingExposure = 0.96;
+  r.shadowMap.enabled = true;
+  r.shadowMap.type = THREE.PCFSoftShadowMap;
+}
+
+/* Recreate the renderer when qualityCap crosses the antialias threshold.
+   Same canvas; scene/meshes stay. Suppress the context-lost fail toast. */
+function rebuildRendererAntialias(aa) {
+  if (!canvas || !built) return false;
+  quietContextReset = true;
+  try {
+    if (renderer) {
+      try { renderer.forceContextLoss(); } catch (err) { /* already gone */ }
+      renderer.dispose();
+      renderer = null;
+    }
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: aa,
+      powerPreference: "high-performance",
+    });
+    if (!renderer.getContext()) throw new Error("WebGL");
+    configureRenderer(renderer);
+    qualityAntialias = aa;
+    try { gradientEnvTexture(renderer); } catch (err) { console.error(err); }
+    resize();
+    return true;
+  } catch (err) {
+    console.error(err);
+    return false;
+  } finally {
+    /* Clear after any sync lost/restored handlers from the swap. */
+    setTimeout(() => { quietContextReset = false; }, 0);
+  }
+}
+
+function applyQualityExtras() {
+  if (dust && dust.setBudget) dust.setBudget(particleBudgetForCap(qualityCap));
+  const want = wantAntialiasForCap(qualityCap);
+  if (want !== qualityAntialias) rebuildRendererAntialias(want);
 }
 
 function gradientEnvTexture(renderer) {
@@ -338,17 +399,14 @@ function gradientEnvTexture(renderer) {
 }
 
 function build() {
+  qualityAntialias = wantAntialiasForCap(qualityCap);
   renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: qualityAntialias,
     powerPreference: "high-performance",
   });
   if (!renderer.getContext()) throw new Error("WebGL");
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.96;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  configureRenderer(renderer);
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0xe4d0a4);
@@ -436,12 +494,16 @@ function build() {
     horses.push(horse);
   }
   dust = createDust(THREE, scene);
+  dust.setBudget(particleBudgetForCap(qualityCap));
 
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
+    /* Intentional qualityCap antialias rebuild — no fail toast. */
+    if (quietContextReset) return;
     showFail("WebGL 畫面中斷，正在自動恢復。賽事仍會繼續，按 黃金迴旋 答題即可短暫加速。");
   });
   canvas.addEventListener("webglcontextrestored", () => {
+    if (quietContextReset) return;
     try { gradientEnvTexture(renderer); } catch (err) { console.error(err); }
     failed = false;
     hideFail();
@@ -564,6 +626,7 @@ function resetMotion() {
   propStumbleUntil = 0;
   goldenIgniteAt = 0;
   wasGoldenBoost = false;
+  wasBurstCam = false;
   bumpUntil = 0;
   bumpAt = 0;
   bumpPending = false;
@@ -622,7 +685,8 @@ function hitShake(slotOrMs, maybeMs) {
   }
   const until = performance.now() + Math.max(0, ms);
   hitShakeUntil[slot] = Math.max(hitShakeUntil[slot] || 0, until);
-  if (slot === 0) shake = Math.max(shake, 0.06);
+  /* Batch 2: stand-hit camera punch a bit clearer (still short). */
+  if (slot === 0) shake = Math.max(shake, 0.12);
 }
 
 function sync(snap) {
@@ -717,10 +781,15 @@ function updateCamera(pose, dt, cam) {
   } else {
     camPos.lerp(desiredPos, 1 - Math.exp(-lag * dt));
     look.lerp(desiredLook, 1 - Math.exp(-lookLag * dt));
-    const targetFov = cam.fov + fovKick * 8;
-    fov += (targetFov - fov) * (1 - Math.exp(-8 * dt));
+    /* Batch 2: kick snaps in fast, then eases out so burst start/end read clearly. */
+    const targetFov = cam.fov + fovKick * 9.5;
+    const rising = targetFov > fov + 0.05;
+    const fovLag = rising ? 11 : 4.2;
+    fov += (targetFov - fov) * (1 - Math.exp(-fovLag * dt));
   }
-  fovKick = Math.max(0, fovKick - dt * 2.15);
+  /* Soft exponential settle (~0.3s) instead of a hard linear drop. */
+  if (fovKick > 0.001) fovKick *= Math.exp(-dt / 0.3);
+  else fovKick = 0;
   camera.position.copy(camPos);
   camera.up.set(0, 1, 0);
   camera.lookAt(look);
@@ -728,14 +797,16 @@ function updateCamera(pose, dt, cam) {
   if (!reduce) {
     camRight.setFromMatrixColumn(camera.matrixWorld, 0);
     camUp.setFromMatrixColumn(camera.matrixWorld, 1);
-    const mag = shake * 0.1 + (latest && latest.stumble ? 0.02 : 0);
+    /* Trauma²: peak hits hard, small leftover barely moves the lens. */
+    const trauma = Math.min(1, shake);
+    const mag = trauma * trauma * 0.16 + (latest && latest.stumble ? 0.02 : 0);
     const time = performance.now() * 0.001;
     if (mag > 0.001) {
-      camera.position.addScaledVector(camRight, Math.sin(time * 30) * mag);
-      camera.position.addScaledVector(camUp, Math.cos(time * 24) * mag * 0.65);
+      camera.position.addScaledVector(camRight, Math.sin(time * 36) * mag);
+      camera.position.addScaledVector(camUp, Math.cos(time * 28) * mag * 0.65);
     }
   }
-  shake = Math.max(0, shake - dt * 1.45);
+  shake = Math.max(0, shake - dt * 1.9);
   if (Math.abs(camera.fov - fov) > 0.02) {
     camera.fov = fov;
     camera.updateProjectionMatrix();
@@ -806,10 +877,12 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
   const shakeEnd = hitShakeUntil[index] || 0;
   if (performance.now() < shakeEnd) {
     const t = performance.now() * 0.001;
-    const amp = 0.05;
-    horse.group.position.x += Math.sin(t * 44 + index * 1.3) * amp;
-    horse.group.position.y += Math.cos(t * 52 + index) * amp * 0.55;
-    horse.group.position.z += Math.sin(t * 38 + index * 1.7) * amp * 0.7;
+    /* Stronger in the first ~0.25s so a hit reads, then soft settle. */
+    const remain = Math.max(0, (shakeEnd - performance.now()) / 1000);
+    const amp = 0.04 + Math.min(0.05, remain * 0.12);
+    horse.group.position.x += Math.sin(t * 48 + index * 1.3) * amp;
+    horse.group.position.y += Math.cos(t * 56 + index) * amp * 0.55;
+    horse.group.position.z += Math.sin(t * 42 + index * 1.7) * amp * 0.7;
   }
 
   /* v7.12.0: the gold ring only shines after the answer actually fires —
@@ -832,10 +905,10 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
         pose.x - pose.forward.x * 1.3 + pose.right.x * side,
         pose.y + 0.35,
         pose.z - pose.forward.z * 1.3 + pose.right.z * side,
-        -pose.forward.x * 3.2,
-        0.8 + Math.random() * 0.6,
-        -pose.forward.z * 3.2,
-        0.5,
+        -pose.forward.x * 3.8,
+        0.75 + Math.random() * 0.55,
+        -pose.forward.z * 3.8,
+        0.55,
         goldDust,
       );
     }
@@ -843,16 +916,17 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
   if (rider.hoof && Math.abs(s - playerS) < 34 && speed > 3) {
     if (index === 0) playHoof();
     const puffs = index === 0 && dash > 0.5 ? 5 : 3;
+    const kick = index === 0 && dash > 0.5 ? 2.6 : 2.1;
     for (let k = 0; k < puffs; k++) {
       const side = (k - (puffs - 1) / 2) * 0.34;
       dust.emit(
         pose.x - pose.forward.x * 1.05 + pose.right.x * side,
-        0.22,
+        0.2,
         pose.z - pose.forward.z * 1.05 + pose.right.z * side,
-        -pose.forward.x * 1.8 + pose.right.x * side * 2 + windX * 3.4,
-        1.05 + Math.random() * 0.8,
-        -pose.forward.z * 1.8 + pose.right.z * side * 2 + windZ * 3.4,
-        0.7,
+        -pose.forward.x * kick + pose.right.x * side * 2.2 + windX * 3.4,
+        0.95 + Math.random() * 0.75,
+        -pose.forward.z * kick + pose.right.z * side * 2.2 + windZ * 3.4,
+        0.78,
         false,
       );
     }
@@ -917,17 +991,19 @@ function checkObstacleHits(now, playerS) {
     const dir = player.x >= prop.lat ? 1 : -1;
     /* Impulse, not a teleport: stepSteer() eases latVel back over ~0.5 s. */
     player.latVel += dir * (prop.kind === "crate" ? 6.5 : 5.5);
-    shake = Math.max(shake, prop.kind === "crate" ? 0.18 : 0.14);
+    /* Batch 2: sharper hit punch + short horse jitter (same「撞到 — 減速」cue). */
+    shake = Math.max(shake, prop.kind === "crate" ? 0.28 : 0.22);
+    hitShake(0, 420);
     const pose = poseOf(prop.s, prop.lat, 0);
-    for (let k = 0; k < 6; k++) {
+    for (let k = 0; k < 7; k++) {
       dust.emit(
-        pose.x + (Math.random() - 0.5) * 1.2,
-        pose.y + 0.2 + Math.random() * 0.5,
-        pose.z + (Math.random() - 0.5) * 1.2,
-        (Math.random() - 0.5) * 3,
-        1 + Math.random() * 1.4,
-        (Math.random() - 0.5) * 3,
-        0.55,
+        pose.x + (Math.random() - 0.5) * 1.3,
+        pose.y + 0.2 + Math.random() * 0.55,
+        pose.z + (Math.random() - 0.5) * 1.3,
+        (Math.random() - 0.5) * 3.4,
+        1.1 + Math.random() * 1.5,
+        (Math.random() - 0.5) * 3.4,
+        0.6,
         false,
       );
     }
@@ -1231,15 +1307,17 @@ function stepFrame(now, dt) {
   const playerPose = placeRider(0, playerS, player, shownSpeed, stumble, flourish, dt, playerS);
   /* v7.7.0: a low continuous dust wake makes speed readable even between
      footfalls; hoof puffs stay on top of it for the stride rhythm. */
-  if (playerPose && shownSpeed > 5 && now - trailAt > 90) {
+  const trailGap = dash > 0.4 ? 70 : 90;
+  if (playerPose && shownSpeed > 5 && now - trailAt > trailGap) {
     trailAt = now;
+    const back = dash > 0.4 ? 2.8 : 2.2;
     dust.emit(
       playerPose.x - playerPose.forward.x * 1.5, 0.16,
       playerPose.z - playerPose.forward.z * 1.5,
-      -playerPose.forward.x * 2.2 + windX * 2.4,
-      0.55 + Math.random() * 0.5,
-      -playerPose.forward.z * 2.2 + windZ * 2.4,
-      0.72,
+      -playerPose.forward.x * back + windX * 2.4,
+      0.5 + Math.random() * 0.45,
+      -playerPose.forward.z * back + windZ * 2.4,
+      0.78,
       false,
     );
   }
@@ -1247,24 +1325,31 @@ function stepFrame(now, dt) {
   const goldenNow = !!(latest && latest.goldenBoost);
   if (goldenNow && !wasGoldenBoost) {
     goldenIgniteAt = now;
-    fovKick = Math.max(fovKick, 0.7);
-    shake = Math.max(shake, 0.05);
     if (playerPose) {
       for (let k = 0; k < 6; k++) {
         dust.emit(
           playerPose.x + (Math.random() - 0.5) * 0.8,
           0.35 + Math.random() * 0.6,
           playerPose.z + (Math.random() - 0.5) * 0.8,
-          -playerPose.forward.x * (2 + Math.random() * 2),
-          0.8 + Math.random(),
-          -playerPose.forward.z * (2 + Math.random() * 2),
-          0.45,
+          -playerPose.forward.x * (2.4 + Math.random() * 2.2),
+          0.75 + Math.random(),
+          -playerPose.forward.z * (2.4 + Math.random() * 2.2),
+          0.5,
           true,
         );
       }
     }
   }
   wasGoldenBoost = goldenNow;
+  /* Batch 2: FOV kick once when 黃金迴旋 / correct-answer burst / pickup starts. */
+  const burstCam = dash > 0.35 || goldenNow;
+  if (burstCam && !wasBurstCam) {
+    const kick = goldenNow ? 0.92
+      : (latest && latest.pickup ? 0.55 : 0.65);
+    fovKick = Math.max(fovKick, kick);
+    if (goldenNow) shake = Math.max(shake, 0.05);
+  }
+  wasBurstCam = burstCam;
   if (playerPose && goldenNow) {
     ringCooldown -= dt;
     if (ringCooldown <= 0) {
@@ -1273,10 +1358,10 @@ function stepFrame(now, dt) {
         playerPose.x - playerPose.forward.x * 1.1,
         0.12,
         playerPose.z - playerPose.forward.z * 1.1,
-        -playerPose.forward.x * 4.5 + playerPose.right.x * (Math.random() - 0.5) * 1.2,
-        0.35,
-        -playerPose.forward.z * 4.5 + playerPose.right.z * (Math.random() - 0.5) * 1.2,
-        0.4,
+        -playerPose.forward.x * 5.0 + playerPose.right.x * (Math.random() - 0.5) * 1.2,
+        0.32,
+        -playerPose.forward.z * 5.0 + playerPose.right.z * (Math.random() - 0.5) * 1.2,
+        0.45,
         true,
       );
     }
@@ -1345,7 +1430,7 @@ function stepFrame(now, dt) {
       bumpUntil = now + 300;
       bumpAt = now;
       bumpPending = true;
-      shake = Math.max(shake, 0.1);
+      shake = Math.max(shake, 0.14);
     }
     if (opp.boost && oppPose) {
       opp.ringCd -= dt;
@@ -1369,12 +1454,12 @@ function stepFrame(now, dt) {
     /* v7.12.1: a burst now dips the camera and looks further down the road
        instead of lifting it away. Together with the rider's forward lean this
        reads as acceleration rather than the horse rocking in place. */
-    /* v7.21.0: a small extra FOV punch on top of the burst reads as speed. */
-    fov: (54 + speedNorm * 10 + flourish * 5 + dash * 3) * fovScale,
-    back: 6.6 + speedNorm * 0.3 + flourish * 0.45,
+    /* Batch 2: sustain FOV a touch stronger so the kick into cruise stays clear. */
+    fov: (54 + speedNorm * 10 + flourish * 5.5 + dash * 3.8) * fovScale,
+    back: 6.6 + speedNorm * 0.3 + flourish * 0.5,
     /* Wrong answers dip the camera briefly instead of shaking the screen. */
     height: 2.8 - speedNorm * 0.08 + flourish * 0.04 - (stumble ? 0.08 : 0),
-    lookAhead: 8.0 + speedNorm * 2.0 + flourish * 0.7,
+    lookAhead: 8.0 + speedNorm * 2.0 + flourish * 0.85,
     lookUp: 1.35,
   });
   updateAtmosphere(camPose, playerS);
@@ -1413,7 +1498,8 @@ function stepFrame(now, dt) {
     host.onFrame({ riders: frameRiders, player: framePlayer });
   }
 
-  /* v7.0 adaptive quality: keep the frame budget on older iPads by trading DPR. */
+  /* v7.0 adaptive quality: keep the frame budget on older iPads by trading
+     DPR, dust particle budget, and antialias (see applyQualityExtras). */
   /* v7.0.7: never drop below 1x (old floor 0.72 made every texture blurry),
      and let a 60 Hz iPad recover: its normal dt is ~0.0166, not <0.014. */
   if (frames > 150 && dt > 0) {
@@ -1422,10 +1508,12 @@ function stepFrame(now, dt) {
     if (qualitySlow > 2 && qualityCap > 1) {
       qualityCap = Math.max(1, qualityCap - 0.15);
       qualitySlow = 0;
+      applyQualityExtras();
       resize();
     } else if (qualityFast > 4 && qualityCap < basePixelCap()) {
       qualityCap = Math.min(basePixelCap(), qualityCap + 0.08);
       qualityFast = 0;
+      applyQualityExtras();
       resize();
     }
   }
@@ -1548,6 +1636,9 @@ function debug() {
     hemi: hemi ? hemi.intensity : 0,
     drawCalls: renderer ? renderer.info.render.calls : 0,
     triangles: renderer ? renderer.info.render.triangles : 0,
+    qualityCap: +qualityCap.toFixed(2),
+    qualityAntialias,
+    dustBudget: dust && dust.getBudget ? dust.getBudget() : 0,
     bumpActive: performance.now() < bumpUntil,
     draft: 1,
     goldenIgnite: goldenIgniteAt > 0 && (performance.now() - goldenIgniteAt) < 600,

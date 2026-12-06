@@ -1251,7 +1251,9 @@ body.race3d-on .race-stage3d::after{content:'';position:absolute;inset:0;z-index
 .race-webgl-fail[hidden]{display:none !important}
 .race-webgl-fail strong{font-family:'Cinzel',serif;letter-spacing:2px;color:var(--gold-light);font-size:1rem}
 .race-webgl-fail p{max-width:28rem;line-height:1.45;color:var(--text)}
-.race-controls{position:absolute;left:.7rem;right:.7rem;bottom:calc(.7rem + env(safe-area-inset-bottom, 0px));z-index:6;display:flex;align-items:flex-end;justify-content:space-between;gap:.8rem;pointer-events:none}
+/* z-index 9: stick + skill buttons stay above the question card so classroom
+   iPads can steer and tap skills while a card is open (card stays z≤7). */
+.race-controls{position:absolute;left:.7rem;right:.7rem;bottom:calc(.7rem + env(safe-area-inset-bottom, 0px));z-index:9;display:flex;align-items:flex-end;justify-content:space-between;gap:.8rem;pointer-events:none}
 .race-stick{pointer-events:auto;position:relative;width:116px;height:116px;flex:0 0 auto;border-radius:50%;
   border:2px solid rgba(201,168,76,.45);
   background:radial-gradient(circle at 50% 38%,rgba(48,46,64,.9),rgba(10,10,15,.72));
@@ -1817,6 +1819,9 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
 /* The 2D fallback keeps its inline card in normal flow; never clip it. */
 body:not(.race3d-on) .race-arena{height:auto;min-height:100vh;overflow:visible}
 @media(max-width:700px){:root{--race-controls-h:170px}}
+/* Classroom iPad (coarse + ≥768): 168px stick needs a taller clearance
+   fallback before syncRaceControlsHeight() measures the real row. */
+@media (pointer:coarse) and (min-width:768px){:root{--race-controls-h:200px}}
 
 body.race3d-on #screen-race .race-console{
   padding-bottom:calc(var(--race-controls-h) + env(safe-area-inset-bottom, 0px));
@@ -1847,9 +1852,10 @@ body.race3d-on #screen-pbr-race #pbr-question.quiz-question{
 }
 body.race3d-on #screen-race #run-options.quiz-options,
 body.race3d-on #screen-pbr-race #pbr-options.quiz-options{flex:0 0 auto}
-body.race3d-on #screen-pbr-race .race-console.open{display:flex;z-index:7}
+/* Open card below .race-controls (z9) so stick/skills stay tappable. */
+body.race3d-on #screen-pbr-race .race-console.open{display:flex;z-index:5}
 /* Keep the online retreat escape hatch above the open card. */
-body.race3d-on #screen-pbr-race .run-retreat{z-index:9}
+body.race3d-on #screen-pbr-race .run-retreat{z-index:10}
 @media(max-width:700px){
   body.race3d-on #screen-race .race-console .race-qwrap,
   body.race3d-on #screen-pbr-race .race-console{
@@ -1857,20 +1863,21 @@ body.race3d-on #screen-pbr-race .run-retreat{z-index:9}
   }
 }
 
-/* Short landscape (iPad on its side, phones on their side): cover the
-   controls if needed, use two option columns, keep all four answers visible. */
+/* Short landscape (iPad / phone on its side): keep stick + skills clear —
+   shrink the card above --race-controls-h instead of covering the row.
+   Two option columns keep all four answers visible. */
 @media(max-height:600px){
   body.race3d-on #screen-race .race-console{
-    padding-bottom:calc(8px + env(safe-area-inset-bottom, 0px));
+    padding-bottom:calc(var(--race-controls-h) + env(safe-area-inset-bottom, 0px));
   }
   body.race3d-on #screen-pbr-race .race-console{
-    bottom:calc(8px + env(safe-area-inset-bottom, 0px));
-    z-index:8;
+    bottom:calc(var(--race-controls-h) + env(safe-area-inset-bottom, 0px));
+    z-index:5;
   }
-  body.race3d-on #screen-pbr-race .race-console.open{z-index:8}
+  body.race3d-on #screen-pbr-race .race-console.open{z-index:5}
   body.race3d-on #screen-race .race-console .race-qwrap,
   body.race3d-on #screen-pbr-race .race-console{
-    max-height:calc(100dvh - 16px - env(safe-area-inset-bottom, 0px));
+    max-height:calc(100dvh - var(--race-controls-h) - 12px - env(safe-area-inset-bottom, 0px));
     background:linear-gradient(135deg,rgba(14,14,22,.94),rgba(24,22,34,.96));
   }
   body.race3d-on #screen-race #run-options.quiz-options,

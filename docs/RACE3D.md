@@ -278,6 +278,13 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 客戶端：離開即清本機房間；金馬蹄墊 s／index 對齊伺服器 `boost_pad_s`；須知改 session、換帳重看；賽中「撤退 RETREAT」；錯字「黃金迴旋」。
 - Cache：`style.css?v=115`、`app.js?v=120`、`pbr-online.js?v=39`、`pbr-3d.js?v=48`、`course.js?v=34`、`track.js?v=36`、`drive.js?v=35`。
 
+## 3.28.1 Batch 2 手感輕打磨（純客戶端；無 marketing bump）
+
+- **FOV**：黃金迴旋／答對爆發／pickup 開始一次 `fovKick`（snap in + soft ease out）；持續 FOV `flourish×5.5`／`dash×3.8`。
+- **塵土**：軟 puff、老化橫向拉伸、蹄塵／爆發尾跡略向後；仍 `DUST_MAX` 520 + `setBudget()`／qualityCap。
+- **碰撞**：障礙命中 shake trauma²＋短 `hitShake`；文案仍「撞到 — 減速」。
+- Cache：`pbr-3d.js?v=50`、`particles.js?v=29`（`style.css?v=118` 未改）。
+
 ## 3.27 v7.28.1 進入流／介面修正
 
 - 聯機結果／棄權文案對齊 v7.27 累計榜；確認框 inert；須知兩步＋A/D；名次 live 播報；reduced-motion 賽中 urgency。
@@ -342,7 +349,8 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 
 - `MeshStandardMaterial` + `scene.environmentIntensity = 0.85`（PMREM 由程序化天空生成）；ACES Filmic、sRGB 輸出
 - 陰影：`PCFSoftShadowMap`，桌面 2048／觸控 1024；只馬身／腿／騎手／帽／披風剪影 castShadow
-- 自適應 DPR：`qualityCap` 1.25 → **下限 1.0**，升返 `dt<0.0185`、150 幀後先降質、`basePixelCap 1.25`（舊 0.72 bug 已修）
+- 自適應品質：`qualityCap` 1.25 → **下限 1.0**，升返 `dt<0.0185`、150 幀後先降質、`basePixelCap 1.25`（舊 0.72 bug 已修）。同一路徑亦縮塵土 live budget（`DUST_MAX` 520 → 約 160）同關閉 antialias（cap ≤ 1.05 時 quiet rebuild，唔彈 fail toast）；升返時一併還原
+- 課堂 iPad HUD：`.race-controls` z-index 9（高過題目卡），短 landscape 用 `--race-controls-h` 清底（coarse+≥768 fallback 200px）而唔再覆蓋搖桿／技能鈕；桌面鍵盤／滑鼠轉向不變
 - 路面：`ROAD_HALF 34`、肩 56、可玩 32；外側軟沙 `PBR3D.surfaceFactor()`（1 → 0.93 → 0.85）；`GRIP_HALF 12`／`SAND_HALF 19`
 - 清晰度：fog near/far 270–290/900–980（v7.21 三段各異：240/900、270/1000、250/820；爆發再 −24m）；hemi 0.55；路面 1024px、aniso 16／布料 8
 - 三段大氣：`SKY[]` 的 top/horizon/bottom/fog/sun/hemi/ground/elev/lightElev 按 stage lerp（v7.21 冷晨光／熱正午／橙午後）
@@ -353,10 +361,11 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 場景 kit：低沙唇路緣、終點龍門、風車／岩拱／廢鎮（v7.21 lat 48–58m、scale 2.0–2.5）、遠山／雲
 - 角色（`horse.js`）：11 組 palette/look、程序化布料、膠囊四肢、金銀飾；v7.21 barrel r0.34/len0.72、頸 0.64；只有玩家有墨線，對手 low-detail rig
 - 騎手（v7.12.1）：`riderPivot` 獨立，gait roll 約 3–4°、前傾巡航 7–8°／爆發 16–18°
-- 相機：back 6.6／height 2.8／lookAhead 8.0；FOV `54 + speedNorm×10 + flourish×5 + dash×3`；答錯下沉 0.08m；爆發唔升高、只向前衝；答題 22–88m 跳躍平滑 lerp
+- 相機：back 6.6／height 2.8／lookAhead 8.0；FOV `54 + speedNorm×10 + flourish×5.5 + dash×3.8`＋`fovKick`（爆發開始 snap in、結束 soft ease）；答錯下沉 0.08m；爆發唔升高、只向前衝；答題 22–88m 跳躍平滑 lerp
 - AI boost：金環 `makeGoldRing()`，玩家與 AI 共用；普通答對唔亮
-- 障礙物：`course.js roadProps` 密佈（四種 InstancedMesh）；命中 lat ~0.85–1.05m、`latVel` 彈開、~0.8s ×0.55＋「撞到 — 減速」；風滾草碌走；`consumePropHit()`。v7.25.0 起 near-miss **唔再**加距離
+- 障礙物：`course.js roadProps` 密佈（四種 InstancedMesh）；命中 lat ~0.85–1.05m、`latVel` 彈開、~0.8s ×0.55＋「撞到 — 減速」；shake trauma²＋短 `hitShake`；風滾草碌走；`consumePropHit()`。v7.25.0 起 near-miss **唔再**加距離
 - 騎手碰撞：`bumpActive()`／`consumeBumpHit()`，平滑互相彈開
+- 塵土（Batch 2）：`particles.js` 軟 puff＋老化橫向拉伸；蹄塵／爆發尾跡略向後；仍 `DUST_MAX` 520，live budget 跟 `qualityCap`／`setBudget()`
 - 音效：撞擊 `playThud()` WebAudio 165→62Hz、蹄聲 `playHoof()` triangle 180→90Hz；全部即時合成，零新 mp3
 - 黃金特效（v7.25.0）：三層腰際金環旋風＋發動金塵爆＋持續金塵尾／地面掃光＋光暈；爆發期蹄塵 ×2、FOV punch；技能無次數只有冷卻（黃金 3s/5s、替身 6s/6s）
 - 跑步動畫（v7.25.0）：減 body roll；奔馳腿相位；加速讀前傾／cadence／bob（唔係加大左右晃）
