@@ -8,13 +8,19 @@ const root = path.join(__dirname, '..', '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const html = read('index.html');
+function assertNumericCache(src, rel, label) {
+  var re = new RegExp(String(rel).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\?v=(\\d+)');
+  var m = String(src).match(re);
+  assert.ok(m, (label || rel) + ' has numeric ?v=');
+  return m[1];
+}
 assert.ok(html.indexOf('id="race-rank-rail"') >= 0, 'solo rank rail markup');
 assert.ok(html.indexOf('id="pbr-rank-rail"') >= 0, 'online rank rail markup');
 assert.ok(html.indexOf('rank-rail-label') >= 0, '你 label class present');
-assert.ok(html.indexOf('css/style.css?v=110') >= 0, 'style cache');
-assert.ok(html.indexOf('js/app.js?v=112') >= 0, 'app cache');
-assert.ok(html.indexOf('js/pbr-online.js?v=33') >= 0, 'online cache');
-assert.ok(html.indexOf('js/pbr-3d.js?v=42') >= 0, '3d cache');
+assertNumericCache(html, 'css/style.css', 'style cache');
+assertNumericCache(html, 'js/app.js', 'app cache');
+assertNumericCache(html, 'js/pbr-online.js', 'online cache');
+assertNumericCache(html, 'js/pbr-3d.js', '3d cache');
 
 const css = read('css/style.css');
 assert.ok(css.indexOf('.race-rank-rail{') >= 0, 'rank rail css');

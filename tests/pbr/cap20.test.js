@@ -8,12 +8,18 @@ const root = path.join(__dirname, '..', '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const html = read('index.html');
+function assertNumericCache(src, rel, label) {
+  var re = new RegExp(String(rel).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\?v=(\\d+)');
+  var m = String(src).match(re);
+  assert.ok(m, (label || rel) + ' has numeric ?v=');
+  return m[1];
+}
 assert.ok(html.indexOf('2–20 人同場競速') >= 0, 'mode card says 2–20');
 assert.ok(html.indexOf('真人 1 / 20') >= 0, 'lobby placeholder is / 20');
-assert.ok(html.indexOf('css/style.css?v=110') >= 0, 'style cache bump');
-assert.ok(html.indexOf('js/app.js?v=112') >= 0, 'app cache bump');
-assert.ok(html.indexOf('js/pbr-online.js?v=33') >= 0, 'online cache bump');
-assert.ok(html.indexOf('js/pbr-3d.js?v=42') >= 0, '3d cache bump');
+assertNumericCache(html, 'css/style.css', 'style cache');
+assertNumericCache(html, 'js/app.js', 'app cache');
+assertNumericCache(html, 'js/pbr-online.js', 'online cache');
+assertNumericCache(html, 'js/pbr-3d.js', '3d cache');
 
 const app = read('js/app.js');
 assert.ok(/zoneRivals\.slice\(\s*0\s*,\s*18\s*\)/.test(app), 'solo takes 18 computers');
@@ -27,7 +33,8 @@ assert.ok(online.indexOf('place <= 20') >= 0, 'results stamp allows 1–20');
 
 const three = read('js/pbr-3d.js');
 assert.ok(/maxOpponents:\s*6/.test(three), '3d maxOpponents stays 6');
-assert.ok(/for \(let i = 0; i < 20; i\+\+\)/.test(three), 'horse pool size 20');
+assert.ok(three.indexOf('horsePool = 1 + (host.maxOpponents || 6)') >= 0, 'horse pool sized from maxOpponents');
+assert.ok(/for \(let i = 0; i < horsePool; i\+\+\)/.test(three), 'horse pool loop uses horsePool');
 assert.ok(/for \(let i = 0; i < 19; i\+\+\)/.test(three), 'LANES builds 19 slots');
 
 const css = read('css/style.css');

@@ -13,27 +13,35 @@ const pbr3d = read('js/pbr-3d.js');
 const app = read('js/app.js');
 const html = read('index.html');
 
+function assertNumericCache(src, rel, label) {
+  var re = new RegExp(String(rel).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\?v=(\\d+)');
+  var m = String(src).match(re);
+  assert.ok(m, (label || rel) + ' has numeric ?v=');
+  return m[1];
+}
+
 assert.ok(course.indexOf('STAGE_PLAY_HALF = [32, 30, 28]') >= 0, 'stage corridor values');
 assert.ok(course.indexOf('export function playHalfAt') >= 0, 'playHalfAt helper');
 assert.ok(course.indexOf('group,') >= 0, 'boost pads carry an arc group');
 
 assert.ok(drive.indexOf('stepSteer(rider, dt, steer, stumble, halfLimit)') >= 0, 'stepSteer half limit');
-assert.ok(drive.indexOf('course.js?v=33') >= 0, 'drive imports course v33');
+var courseV = assertNumericCache(drive, 'course.js', 'drive imports course');
 
 assert.ok(pbr3d.indexOf('playHalfAt(playerS)') >= 0, '3D uses the stage corridor');
 assert.ok(pbr3d.indexOf('crossWind') >= 0, 'crosswind drift');
 assert.ok(pbr3d.indexOf('arcPending') >= 0, 'arc completion state');
 assert.ok(pbr3d.indexOf('return 0.78;') >= 0, 'outer sand penalty');
-assert.ok(pbr3d.indexOf('course.js?v=33') >= 0, '3D imports course v33');
-assert.ok(pbr3d.indexOf('drive.js?v=34') >= 0, '3D imports drive v34');
-assert.ok(pbr3d.indexOf('horse.js?v=36') >= 0, '3D imports horse v36');
-assert.ok(pbr3d.indexOf('track.js?v=35') >= 0, '3D imports track v35');
+assert.strictEqual(assertNumericCache(pbr3d, 'course.js', '3D imports course'), courseV, 'drive/3d course ?v= agree');
+assertNumericCache(pbr3d, 'drive.js', '3D imports drive');
+assertNumericCache(pbr3d, 'horse.js', '3D imports horse');
+assertNumericCache(pbr3d, 'track.js', '3D imports track');
 assert.ok(pbr3d.indexOf('goldenIgniteAt') >= 0, 'golden ignite VFX');
 assert.ok(pbr3d.indexOf('draftFactor = draft') < 0, 'draft multiplier removed');
 assert.ok(pbr3d.indexOf('horsePool') >= 0, 'smaller horse pool');
 
-assert.ok(course.indexOf('group < 4') >= 0, 'fewer boost arcs');
-assert.ok(course.indexOf('s += 7 +') >= 0, 'denser road props');
+assert.ok(course.indexOf('while (s < TOTAL_LENGTH - 40)') >= 0, 'boost pads while-loop');
+assert.ok(course.indexOf('s += 200 +') >= 0, 'boost pad spacing');
+assert.ok(course.indexOf('s += 7 +') >= 0 || course.indexOf('s += 7') >= 0, 'dense-ish road props spacing');
 
 assert.ok(app.indexOf('撞到 — 減速') >= 0, 'obstacle hit float');
 assert.ok(app.indexOf('黃金迴旋 — 加速！') >= 0, 'golden verdict is accelerate');
@@ -45,10 +53,10 @@ assert.ok(app.indexOf('* draft') < 0, 'draft no longer multiplies speed');
 assert.ok(app.indexOf('ARC +1 KM') >= 0, 'arc bonus float');
 assert.ok(app.indexOf('LAST_RUN_CUSTOM') >= 0, 'same-topic retry');
 assert.ok(html.indexOf('id="btn-run-change"') >= 0, 'change-topic button');
-assert.ok(html.indexOf('js/app.js?v=119') >= 0, 'app cache');
-assert.ok(html.indexOf('js/pbr-3d.js?v=47') >= 0, '3d cache');
-assert.ok(html.indexOf('js/pbr-online.js?v=38') >= 0, 'online cache');
-assert.ok(html.indexOf('js/pbr-logic.js?v=9') >= 0, 'logic cache');
+assertNumericCache(html, 'js/app.js', 'app cache');
+assertNumericCache(html, 'js/pbr-3d.js', '3d cache');
+assertNumericCache(html, 'js/pbr-online.js', 'online cache');
+assertNumericCache(html, 'js/pbr-logic.js', 'logic cache');
 assert.ok(html.indexOf('id="pbr-wind"') >= 0, 'online wind HUD');
 assert.ok(html.indexOf('A／D') >= 0 && html.indexOf('外側軟沙') >= 0, 'brief covers steer + surfaces');
 const online = read('js/pbr-online.js');

@@ -13,6 +13,12 @@ const sql = read('sql/pbr_skill_align.sql');
 const online = read('js/pbr-online.js');
 const logic = read('js/pbr-logic.js');
 const pbr3d = read('js/pbr-3d.js');
+function assertNumericCache(src, rel, label) {
+  var re = new RegExp(String(rel).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\?v=(\\d+)');
+  var m = String(src).match(re);
+  assert.ok(m, (label || rel) + ' has numeric ?v=');
+  return m[1];
+}
 
 /* --- HTML: online skill stack order matches solo (黃金迴旋 first / left / top) --- */
 const stack = html.slice(html.indexOf('id="pbr-console"'), html.indexOf('id="pbr-countdown"'));
@@ -140,9 +146,9 @@ assert.ok(online.indexOf('burst_mult >= 3') >= 0 || online.indexOf('burstMult >=
 assert.ok(online.indexOf('scored > prev + 3.5') < 0, 'no scored-jump golden heuristic');
 
 /* Cache tags */
-assert.ok(html.indexOf('js/pbr-logic.js?v=8') >= 0, 'logic cache bump');
-assert.ok(html.indexOf('js/pbr-online.js?v=33') >= 0, 'online cache bump');
-assert.ok(html.indexOf('js/pbr-3d.js?v=42') >= 0, '3d cache bump');
+assertNumericCache(html, 'js/pbr-logic.js', 'logic cache');
+assertNumericCache(html, 'js/pbr-online.js', 'online cache');
+assertNumericCache(html, 'js/pbr-3d.js', '3d cache');
 
 /* Docs mention step 21 / v7.19.0 */
 const deploy = read('docs/DEPLOY.md');

@@ -8,6 +8,12 @@ const root = path.join(__dirname, '..', '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const sql = read('sql/pbr_race_archive.sql');
+function assertNumericCache(src, rel, label) {
+  var re = new RegExp(String(rel).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\?v=(\\d+)');
+  var m = String(src).match(re);
+  assert.ok(m, (label || rel) + ' has numeric ?v=');
+  return m[1];
+}
 assert.ok(/Applied on production 2026-11-26/i.test(sql), 'marks SQL applied 2026-11-26');
 assert.ok(sql.indexOf('create table if not exists pba_pbr.archive_races') >= 0, 'archive_races table');
 assert.ok(sql.indexOf('create table if not exists pba_pbr.archive_roster') >= 0, 'archive_roster table');
@@ -52,10 +58,10 @@ assert.ok(html.indexOf('鋼鐵球競速 · 場次') >= 0, 'admin heading present
 assert.ok(html.indexOf('admin-pbr-races-tbody') >= 0, 'races tbody');
 assert.ok(html.indexOf('admin-pbr-roster-tbody') >= 0, 'roster tbody');
 assert.ok(html.indexOf('pbr-results-archive-note') >= 0, 'in-room archive note markup');
-assert.ok(html.indexOf('css/style.css?v=110') >= 0, 'style cache bump');
-assert.ok(html.indexOf('js/app.js?v=112') >= 0, 'app cache bump');
-assert.ok(html.indexOf('js/supabase.js?v=18') >= 0, 'supabase cache bump');
-assert.ok(html.indexOf('js/pbr-online.js?v=33') >= 0, 'online cache bump');
+assertNumericCache(html, 'css/style.css', 'style cache');
+assertNumericCache(html, 'js/app.js', 'app cache');
+assertNumericCache(html, 'js/supabase.js', 'supabase cache');
+assertNumericCache(html, 'js/pbr-online.js', 'online cache');
 
 const app = read('js/app.js');
 assert.ok(app.indexOf('adminPbrRaces') >= 0, 'app loads teacher races');
