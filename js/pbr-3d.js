@@ -601,7 +601,7 @@ function ensure() {
     return true;
   } catch (err) {
     console.error(err);
-    showFail("這台裝置開不了 WebGL。賽事仍會繼續：你會自動向前奔跑，按 黃金迴旋 答題即可短暫加速。");
+    showFail("此裝置無法開啟 WebGL。賽事仍會繼續：你會自動向前奔跑，按 黃金迴旋 答題即可短暫加速。");
     return false;
   }
 }

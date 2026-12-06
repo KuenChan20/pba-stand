@@ -2325,10 +2325,10 @@ function endBattle(win, reason){
   const notices = [];
   const tName = (function(){ const t = topicOf(s, tid); return t ? (t.zh || t.en) : ''; })();
   if (firstClear) notices.push('<div class="notice">新圖鑑解鎖 NEW DEX ENTRY — '+esc(s.englishName)+' · 全部課題征服!</div>');
-  else notices.push('<div class="notice">課題撃破 TOPIC CLEARED — '+esc(tName)+'（'+doneN+'/'+topics.length+'）</div>');
+  else notices.push('<div class="notice">課題擊破 TOPIC CLEARED — '+esc(tName)+'（'+doneN+'/'+topics.length+'）</div>');
   $('#victory-title').innerHTML = firstClear
-    ? 'STAND USER DEFEATED<span>替身使者 · 撃破</span>'
-    : 'TOPIC CLEARED<span>課題撃破 — '+esc(tName)+'（'+doneN+'/'+topics.length+'）</span>';
+    ? 'STAND USER DEFEATED<span>替身使者 · 擊破</span>'
+    : 'TOPIC CLEARED<span>課題擊破 — '+esc(tName)+'（'+doneN+'/'+topics.length+'）</span>';
   ups.forEach(lv => notices.push('<div class="notice lv">LEVEL UP! → LV.'+lv+' · 最大 HP 提升至 '+playerMaxHP()+'</div>'));
   const nzi = PATH.indexOf(s.zone);
   if (zoneCleared(s.zone) && nzi+1 < PATH.length) notices.push('<div class="notice">新領域解鎖 DOMAIN UNLOCKED — '+esc(zoneOf(PATH[nzi+1]).en)+' '+zoneOf(PATH[nzi+1]).zh+'</div>');
@@ -2837,7 +2837,7 @@ function renderGoldenBtn(){
     !bursting && now >= RUN_STATE.goldenReadyAt && now >= RUN_STATE.retryUntil;
   const label = RUN_STATE.pendingSkill === 'golden' ? '答題中…'
     : bursting ? '發動中'
-    : (cdLeft > 0 ? 'CD ' + Math.ceil(cdLeft) : '黃金迴旋');
+    : (cdLeft > 0 ? '冷卻 ' + Math.ceil(cdLeft) + ' 秒' : '黃金迴旋');
   if (burst){
     burst.disabled = !usable;
     burst.classList.toggle('active', bursting);
@@ -3048,7 +3048,7 @@ function renderStandBtn(){
   const cd = Math.max(0, RUN_STATE.standReadyAt - now);
   const label = $('#race-stand-left');
   if (label) label.textContent = RUN_STATE.pendingSkill === 'stand' ? '答題中…'
-    : (cd > 0 ? 'CD ' + Math.ceil(cd / 1000) + 's' : '替身攻擊');
+    : (cd > 0 ? '冷卻 ' + Math.ceil(cd / 1000) + ' 秒' : '替身攻擊');
   btn.disabled = RUN_STATE.over || now < RUN_STATE.goAt || cd > 0 ||
     RUN_STATE.questionOpen || RUN_STATE.busy || now < RUN_STATE.burstUntil ||
     !nearestStandTarget();
@@ -4041,7 +4041,7 @@ function _adminBindPbrRaces(rows){
     };
   }
   if (!rows.length){
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-dim)">暫無聯機場次（需先套用場次存檔 SQL）</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-dim)">暫無聯機場次。</td></tr>';
     if (panel) panel.hidden = true;
     return;
   }

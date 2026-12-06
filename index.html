@@ -2,8 +2,8 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<noscript><meta name="viewport" content="width=device-width,initial-scale=1.0"></noscript>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<noscript><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"></noscript>
 <title id="page-title">Physics Bizarre Adventure</title>
 <link rel="icon" href="img/icon/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="img/icon/favicon-16.png" sizes="16x16" type="image/png">
@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=118">
+<link rel="stylesheet" href="css/style.css?v=119">
 </head>
 <body class="high-contrast">
 <!-- ======================= FIXED UI ======================= -->
@@ -53,7 +53,7 @@
 <div class="top-right-btns">
   <button id="music-mute" class="ui-btn" aria-label="靜音 / 取消靜音"></button>
   <button id="music-next" class="ui-btn" aria-label="切換下一首 BGM"></button>
-  <button id="auth-btn" class="ui-btn" aria-label="登入" style="display:none"></button>
+  <button id="auth-btn" class="ui-btn" aria-label="以學校 Google 帳號登入" style="display:none"></button>
 </div>
 <audio id="bgm" loop preload="auto"></audio>
 
@@ -292,7 +292,7 @@
     <div class="ko-text" id="ko-text">K.O.</div>
     <div class="result-panel panel">
       <div class="rank-stamp" id="victory-rank">S</div>
-      <div class="result-title" id="victory-title">STAND USER DEFEATED<span>替身使者 · 撃破</span></div>
+      <div class="result-title" id="victory-title">STAND USER DEFEATED<span>替身使者 · 擊破</span></div>
       <div class="result-dots" id="victory-dots"></div>
       <div class="result-xp-row"><span>EXP</span><div class="xp-bar big"><div class="xp-fill" id="victory-xp-fill"></div></div><span id="victory-xp-num"></span></div>
       <div class="result-notices" id="victory-notices"></div>
@@ -365,12 +365,6 @@
     </details>
     <p class="pbr-note" id="pbr-flag-note" role="status" aria-live="polite"></p>
   </div>
-  <div class="wrap" id="pbr-join" hidden>
-    <button class="back-btn" id="pbr-join-back" type="button">返回 BACK</button>
-    <h2 class="screen-title">JOIN<span class="screen-title-zh">輸入房號</span></h2>
-    <p class="screen-sub">房號在上一頁。返回後即可加入。</p>
-    <button class="big-cta small alt" id="pbr-go-create" type="button">開設房間 HOST</button>
-  </div>
   <div class="wrap" id="pbr-lobby" hidden>
     <button class="back-btn" id="pbr-lobby-leave" type="button">離開房間 LEAVE</button>
     <h2 class="screen-title">ROOM<span class="screen-title-zh" id="pbr-lobby-route">候賽</span></h2>
@@ -395,7 +389,7 @@
   </div>
   <div class="wrap" id="pbr-results" hidden>
     <h2 class="screen-title">RESULT<span class="screen-title-zh">今場名次</span></h2>
-    <p class="screen-sub">距離計名次；登入後入累計榜與成就（電腦不計）。棄權／DNF 仍按當下距離排名。</p>
+    <p class="screen-sub">距離計名次；登入後入累計榜與成就（電腦不計）。棄權／未完賽仍按當下距離排名。</p>
     <p class="pbr-results-archive-note" id="pbr-results-archive-note">教師可於「紀錄 → 教師後台」稍後重溫本場。</p>
     <div class="pbr-result-hero" id="pbr-result-hero" hidden></div>
     <div class="pbr-results" id="pbr-results-list"></div>
@@ -421,7 +415,7 @@
       </div>
     </div>
     <h2 class="screen-title">BALL RUN<span class="screen-title-zh">自選課題</span></h2>
-    <p class="screen-sub">按領域分組選擇科學家課題，最少 2 個、最多 10 個。混合選擇會以第一個課題的領域作為賽道。</p>
+    <p class="screen-sub">按領域分組選擇科學家課題，最少 2 個、最多 10 個。混合選擇時，賽道主題跟隨第一個課題所屬領域。</p>
     <div class="sci-groups" id="pbr-sci-grid"></div>
   </div>
 </section>
@@ -434,7 +428,7 @@
     <div class="race-stage3d" id="pbr-stage3d" aria-hidden="true"></div>
     <div class="race-webgl-fail" id="pbr-webgl-fail" hidden>
       <strong>3D 賽道未能顯示</strong>
-      <p>已切回 2D 車道，賽事照常進行。</p>
+      <p>已切回 2D 賽道，賽事照常進行。</p>
     </div>
     <div class="race-topbar">
       <div class="race-stage" id="pbr-stage"></div>
@@ -443,7 +437,7 @@
         <span class="wind-arrow" id="pbr-wind-arrow">➤</span>
         <span id="pbr-wind-text">側風</span>
       </div>
-      <div class="race-rank-badge" id="pbr-rank-badge" hidden><b id="pbr-rank">–</b><span>POS</span></div>
+      <div class="race-rank-badge" id="pbr-rank-badge" hidden><b id="pbr-rank">–</b><span>名次</span></div>
       <div class="race-gap" id="pbr-gap"></div>
       <button class="race-help-btn" id="pbr-help" type="button" aria-label="技能說明 HELP">?</button>
     </div>
@@ -549,7 +543,7 @@
         <span class="wind-arrow" id="race-wind-arrow">➤</span>
         <span id="race-wind-text">N 順風 +0%</span>
       </div>
-      <div class="race-rank-badge" id="race-rank-badge" hidden><b id="race-rank">–</b><span>POS</span></div>
+      <div class="race-rank-badge" id="race-rank-badge" hidden><b id="race-rank">–</b><span>名次</span></div>
       <div class="race-gap" id="race-gap"></div>
       <button class="race-help-btn" id="btn-race-help" type="button" aria-label="技能說明 HELP">?</button>
     </div>
@@ -906,9 +900,9 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=18"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=121"></script>
+<script src="js/app.js?v=122"></script>
 <script src="js/pbr-logic.js?v=9"></script>
-<script src="js/pbr-online.js?v=43"></script>
+<script src="js/pbr-online.js?v=45"></script>
 <script type="importmap">
 {
   "imports": {
@@ -916,6 +910,6 @@
   }
 }
 </script>
-<script type="module" src="js/pbr-3d.js?v=50"></script>
+<script type="module" src="js/pbr-3d.js?v=51"></script>
 </body>
 </html>

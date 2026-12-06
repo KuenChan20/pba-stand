@@ -17,17 +17,22 @@ function assertNumericCache(src, rel, label) {
   return m[1];
 }
 
-var modeBlock = html.slice(html.indexOf('id="pbr-mode"'), html.indexOf('id="pbr-join"'));
+var modeBlock = html.slice(html.indexOf('id="pbr-mode"'), html.indexOf('id="pbr-lobby"'));
 assert.ok(modeBlock.indexOf('id="pbr-flag-note"') >= 0, 'mode page keeps flag note');
+assert.ok(modeBlock.indexOf('id="pbr-join-form"') >= 0, 'join-by-code form stays on the mode page');
+assert.ok(html.indexOf('id="pbr-join"') < 0, 'dead join page removed');
+assert.ok(html.indexOf('id="pbr-join-back"') < 0, 'dead join-back control removed');
 assert.ok(html.indexOf('id="screen-pbr-sci"') >= 0, 'online topic pick screen');
 assert.ok(html.indexOf('id="pbr-sci-note"') >= 0, 'sci page has its own note');
 assert.ok(html.indexOf('id="pbr-sci-grid"') >= 0, 'sci grid for topic cards');
-assert.ok(html.indexOf('id="pbr-go-create"') >= 0, 'join page can jump to host create');
+assert.ok(html.indexOf('id="pbr-go-create"') < 0, 'dead go-create control removed');
 assert.ok(html.indexOf('id="run-topic-grid"') >= 0, 'solo topic grid remains');
 assert.ok(html.indexOf('id="pbr-routes"') < 0, 'legacy pbr-routes page gone');
 assert.ok(html.indexOf('pbr-routes-note') < 0, 'legacy routes note gone');
 
-assert.ok(online.indexOf('pbr-go-create') >= 0, 'go-create bound');
+assert.ok(online.indexOf('pbr-go-create') < 0, 'go-create listener removed');
+assert.ok(online.indexOf('pbr-join-back') < 0, 'join-back listener removed');
+assert.ok(online.indexOf("'pbr-join'") < 0, 'show() no longer lists the dead join page');
 assert.ok(online.indexOf("go('pbr-sci')") >= 0, 'host opens sci pick');
 assert.ok(online.indexOf("note('pbr-sci-note'") >= 0, 'sci note helper used');
 assert.ok(online.indexOf('pba_pbr_create_topic_room') >= 0, 'create topic room RPC');

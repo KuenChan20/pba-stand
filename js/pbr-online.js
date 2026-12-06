@@ -20,6 +20,15 @@
   var offset = 0;
   var pollTimer = null;
   var animTimer = null;
+  /* Coalesce state / Realtime refresh so classroom bursts do not trip rate limits. */
+  var refreshInFlight = null;
+  var refreshQueued = false;
+  var refreshQueuedUrgent = false;
+  var refreshRetryTimer = null;
+  var lastRefreshAt = 0;
+  var REFRESH_MIN_GAP_MS = 1600;
+  var REFRESH_RATE_RETRY_MS = 2500;
+  var DRIVE_SYNC_IDLE_MS = 2100;
   var startKickKey = '';
   var startKickTimer = null;
   var channel = null;
@@ -274,7 +283,8 @@
     if (window.PBR3D.consumePropHit && PBR3D.consumePropHit()) hit = 'prop';
     else if (window.PBR3D.consumeBumpHit && PBR3D.consumeBumpHit()) hit = 'bump';
     else if (window.PBR3D.consumeNearMiss) PBR3D.consumeNearMiss();
-    if (!hit && now - driveSyncAt < 700) return;
+    /* Idle sync ~2.1s so a class of iPads stays under drive 30/min. */
+    if (!hit && now - driveSyncAt < DRIVE_SYNC_IDLE_MS) return;
     lat = window.PBR3D.playerLat ? PBR3D.playerLat() : 0;
     driveSyncAt = now;
     driveSyncing = true;
@@ -287,11 +297,13 @@
     }
     rpc('pba_pbr_drive_sync', { p_lat: lat, p_hit: hit }).then(function (next) {
       driveSyncing = false;
-      if (!next) return;
+      if (!next || next.presence_only) return;
       remember(next);
       paintOnlineWind();
-    }).catch(function () {
+    }).catch(function (err) {
       driveSyncing = false;
+      /* Quiet backoff — do not stack more drive_sync after rate_limited. */
+      if (errCode(err) === 'rate_limited') driveSyncAt = Date.now();
     });
   }
   function note(id, text) { var el = $(id); if (el) el.textContent = text || ''; }
@@ -321,7 +333,7 @@
     race_locked: '賽事已開始，不能再加入。',
     unauthenticated: '請先以學校帳號登入。',
     forbidden: '只限學校帳號。',
-    rate_limited: '操作過於頻繁，請稍候。',
+    rate_limited: '請稍候再試。',
     not_host: '只有房主可以操作。',
     stumble: '請稍候再答。',
     bad_ord: '題目已更新，請再答一次。',
@@ -356,6 +368,10 @@
   /* Answering / skill / pickup UI: game feedback only. Lobby notes may use ERR. */
   function playFailMsg(err, answering) {
     var code = errCode(err);
+    /* Mid-race / play actions: never toast 「請稍候再試。」. */
+    if (code === 'rate_limited') {
+      return answering ? PLAY_ANSWER_FAIL : PLAY_ACTION_FAIL;
+    }
     if (answering || isTechnicalFail(code)) {
       return answering ? PLAY_ANSWER_FAIL : PLAY_ACTION_FAIL;
     }
@@ -377,7 +393,7 @@
   }
   function show(name) {
     var target = name.indexOf('pbr-') === 0 ? name : ('pbr-' + name);
-    ['pbr-mode', 'pbr-join', 'pbr-lobby', 'pbr-results'].forEach(function (id) {
+    ['pbr-mode', 'pbr-lobby', 'pbr-results'].forEach(function (id) {
       var el = $(id);
       if (el) el.hidden = id !== target;
     });
@@ -427,6 +443,8 @@
       needsServerLeave = false;
       return;
     }
+    /* Soft presence ack from rate-limited read_state — keep current snapshot. */
+    if (next.presence_only) return;
     applyClock(next);
     /* After a local clear, accept the server snapshot even if its seq is
        older than a broadcast we already saw. Ignoring it left the topic
@@ -461,6 +479,10 @@
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
     if (animTimer) { clearInterval(animTimer); animTimer = null; }
     if (startKickTimer) { clearTimeout(startKickTimer); startKickTimer = null; }
+    if (refreshRetryTimer) { clearTimeout(refreshRetryTimer); refreshRetryTimer = null; }
+    refreshInFlight = null;
+    refreshQueued = false;
+    refreshQueuedUrgent = false;
     startKickKey = '';
     if (channel && sb()) {
       sb().removeChannel(channel);
@@ -611,11 +633,38 @@
     });
   }
 
-  function refresh() {
+  function scheduleRefreshRetry(delayMs) {
+    if (refreshRetryTimer) return;
+    refreshRetryTimer = setTimeout(function () {
+      var urg;
+      refreshRetryTimer = null;
+      urg = refreshQueuedUrgent;
+      refreshQueued = false;
+      refreshQueuedUrgent = false;
+      refresh(urg ? { urgent: true } : null).catch(function () {});
+    }, Math.max(0, delayMs || REFRESH_RATE_RETRY_MS));
+  }
+
+  function refresh(opts) {
+    var urgent = !!(opts && opts.urgent);
     var lg = leaveGen;
-    return rpc('pba_pbr_state').then(function (next) {
+    var now = Date.now();
+    var racing;
+    if (refreshInFlight) {
+      refreshQueued = true;
+      if (urgent) refreshQueuedUrgent = true;
+      return refreshInFlight;
+    }
+    if (!urgent && lastRefreshAt && (now - lastRefreshAt) < REFRESH_MIN_GAP_MS) {
+      refreshQueued = true;
+      scheduleRefreshRetry(REFRESH_MIN_GAP_MS - (now - lastRefreshAt));
+      return Promise.resolve(state);
+    }
+    lastRefreshAt = now;
+    refreshInFlight = rpc('pba_pbr_state').then(function (next) {
       if (lg !== leaveGen) return null;
       remember(next);
+      if (next && next.presence_only) return state;
       /* The entry hub keeps the leftover banner until the student chooses. */
       if (view === 'pbr-mode') {
         paintLeftover();
@@ -625,12 +674,30 @@
       render();
       return state;
     }).catch(function (err) {
+      var code;
       if (lg !== leaveGen) return null;
-      var code = errCode(err);
+      code = errCode(err);
       if (code === 'not_in_room') { state = null; show('mode'); go('pbr'); return; }
+      racing = !!(state && state.room
+        && (state.room.status === 'racing' || state.room.status === 'countdown'));
+      /* Background sync / heartbeat: quiet retry — never toast 請稍候再試。 */
+      if (code === 'rate_limited' || (racing && !urgent)) {
+        refreshQueued = true;
+        scheduleRefreshRetry(REFRESH_RATE_RETRY_MS);
+        return null;
+      }
       note('pbr-lobby-note', ERR[code] || ERR.unknown);
       note('pbr-flag-note', ERR[code] || ERR.unknown);
+    }).then(function (result) {
+      var urg;
+      refreshInFlight = null;
+      if (!(refreshQueued || refreshQueuedUrgent)) return result;
+      urg = refreshQueuedUrgent;
+      refreshQueued = false;
+      refreshQueuedUrgent = false;
+      return refresh(urg ? { urgent: true } : null);
     });
+    return refreshInFlight;
   }
 
   /* Ask the server where this player is, without changing the current view when
@@ -818,6 +885,8 @@
             var code = errCode(err);
             var msg;
             if (window.PBR3D && PBR3D.unhitBoost) PBR3D.unhitBoost(hit.index);
+            /* Rate-limit on pickup: quiet — do not toast 請稍候再試。 mid-race. */
+            if (code === 'rate_limited') return;
             /* Game-flavor pickup codes stay; technical/RPC wording never surfaces. */
             msg = isTechnicalFail(code) ? PLAY_ACTION_FAIL : (ERR[code] || '');
             if (msg) {
@@ -892,7 +961,7 @@
       startKickTimer = null;
       if (!state || !state.room || state.room.status !== 'countdown' || !state.race) return;
       if (String(state.room.id) + '|' + String(state.race.starts_at) !== key) return;
-      refresh().catch(function () {});
+      refresh({ urgent: true }).catch(function () {});
     }, wait + 40);
   }
 
@@ -1552,12 +1621,12 @@
       var gate = answerPlayGateMsg(err);
       if (gate) {
         playAnswerGate(gate);
-        refresh();
+        refresh({ urgent: true });
         return;
       }
       if (!isRetryableAnswerErr(err)) {
         fail(err, { answering: true });
-        refresh();
+        refresh({ urgent: true });
         return;
       }
       /* Silent one retry with the same idem — do not flash 「未能作答」 first. */
@@ -1565,11 +1634,11 @@
         var gate2 = answerPlayGateMsg(err2);
         if (gate2) {
           playAnswerGate(gate2);
-          refresh();
+          refresh({ urgent: true });
           return;
         }
         fail(err2, { answering: true });
-        refresh();
+        refresh({ urgent: true });
       });
     });
   }
@@ -1861,7 +1930,7 @@
   api.inRoom = inRoom;
   api.leaveRoom = leaveRoom;
   api.resume = function () {
-    if (inRoom() && insideRoomView()) return refresh();
+    if (inRoom() && insideRoomView()) return refresh({ urgent: true });
     if (inRoom()) {
       show('mode');
       go('pbr');
@@ -1899,8 +1968,6 @@
     solo.addEventListener('click', function () { api.solo(); });
     if (online) online.addEventListener('click', function () { enterOnline(); });
     on('pbr-mode-back', 'click', function () { go('home'); });
-    on('pbr-join-back', 'click', function () { show('mode'); });
-    on('pbr-go-create', 'click', function () { renderTopicPick(); go('pbr-sci'); });
     on('pbr-leftover-return', 'click', returnToLeftover);
     on('pbr-leftover-leave', 'click', leaveLeftover);
     on('pbr-sci-back', 'click', function () {
@@ -2161,7 +2228,7 @@
     btn.disabled = !racing || standPending || goldenPending || cd > 0 || Date.now() < standSlowUntil;
     var label = $('pbr-stand-left');
     if (label) label.textContent = standPending ? '答題中…'
-      : (cd > 0 ? 'CD ' + Math.ceil(cd / 1000) + 's' : '替身攻擊');
+      : (cd > 0 ? '冷卻 ' + Math.ceil(cd / 1000) + ' 秒' : '替身攻擊');
   }
 
   function updateGoldenUI() {
@@ -2178,7 +2245,7 @@
     btn.classList.toggle('active', goldenPending);
     var label = $('pbr-golden-left');
     if (label) label.textContent = goldenPending ? '答題中…'
-      : (cd > 0 ? 'CD ' + Math.ceil(cd / 1000) + 's' : '黃金迴旋');
+      : (cd > 0 ? '冷卻 ' + Math.ceil(cd / 1000) + ' 秒' : '黃金迴旋');
   }
 
   /* v7.9.0: arm Stand Attack; the server fires it on the next correct answer. */

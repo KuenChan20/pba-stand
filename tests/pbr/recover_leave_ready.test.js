@@ -285,7 +285,6 @@ function flush() {
   assert.ok(screens.indexOf('pbr') >= 0, screens.join(','));
   assert.strictEqual(document.getElementById('pbr-mode').hidden, false);
   assert.strictEqual(document.getElementById('pbr-lobby').hidden, true);
-  assert.strictEqual(document.getElementById('pbr-join').hidden, true);
   assert.strictEqual(document.getElementById('pbr-leftover').hidden, false);
   assert.ok(document.getElementById('pbr-leftover-text').innerHTML.indexOf('2468') >= 0);
   assert.ok(document.getElementById('pbr-leftover-text').innerHTML.indexOf('pbr-code-digits') >= 0);
@@ -295,7 +294,6 @@ function flush() {
   await flush();
   assert.strictEqual(document.getElementById('pbr-lobby').hidden, false);
   assert.strictEqual(document.getElementById('pbr-mode').hidden, true);
-  assert.strictEqual(document.getElementById('pbr-join').hidden, true);
   assert.strictEqual(document.getElementById('pbr-lobby-topics').hidden, true);
   assert.strictEqual(document.getElementById('pbr-room-code').textContent, '2468');
 

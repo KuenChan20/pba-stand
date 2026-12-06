@@ -10,8 +10,8 @@ var online = fs.readFileSync(path.join(root, 'js/pbr-online.js'), 'utf8');
 var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 var sql = fs.readFileSync(path.join(root, 'sql/pbr_submit_commit_first.sql'), 'utf8');
 
-assert.ok(html.indexOf('pbr-online.js?v=43') >= 0, 'online cache bump to v43');
-assert.ok(html.indexOf('pbr-online.js?v=42') < 0, 'old v42 cache gone');
+assert.ok(html.indexOf('pbr-online.js?v=45') >= 0, 'online cache bump to v45');
+assert.ok(html.indexOf('pbr-online.js?v=43') < 0, 'old v43 cache gone');
 
 /* Client: silent retry + play gates + always applyFeedback */
 assert.ok(online.indexOf('PLAY_SLOWED') >= 0, 'slowed play copy constant');
