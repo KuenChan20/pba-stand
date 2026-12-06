@@ -8,7 +8,7 @@
 -- sql/pbr_bot_fill_rollback.sql, sql/pbr_score_tighten.sql, or the full
 -- sql/pbr_cooldown_skills.sql. Do not re-run sql/pbr_online_180s_130km.sql.
 --
--- NOT yet run on production.
+-- Applied 2026-11-25 on official PBA. Do NOT re-run — would overwrite later guarded-stand fixes.
 --
 -- Replaces only:
 --   pba_pbr.arm_stand()

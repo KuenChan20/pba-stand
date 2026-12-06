@@ -15,7 +15,7 @@
 -- The optional idle-lobby one-shot sql/pbr_cleanup_idle_lobbies.sql
 -- is separate and does not replace this function.
 --
--- NOT yet run on production.
+-- Applied 2026-11-26 on official PBA. Do NOT re-run (later leave_on_disconnect / presence_rate_coord supersede read_state).
 --
 -- Bug: pba_pbr_state -> read_state -> tick may delete this player's
 -- seat (lobby idle close after 10 minutes, or dnf after the 30s

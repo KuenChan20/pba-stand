@@ -7,8 +7,8 @@
 -- full cooldown, or the 180s file.
 --
 -- Teacher: run ONCE in the Supabase SQL Editor as postgres, after the
--- four files above, and preferably when nobody is mid-race. NOT yet run
--- on production.
+-- four files above, and preferably when nobody is mid-race.
+-- Applied 2026-11-26 on official PBA. Do NOT re-run.
 --
 -- Bug: pba_pbr.runners has no id column (primary key is race_id + user_id).
 -- The live function still does `where id = v_target.id` after a correct

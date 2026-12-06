@@ -23,6 +23,7 @@ audio/bgm/
 sql/
 tests/
 AGENTS.md
+README.md
 .env
 .env.*
 *.env

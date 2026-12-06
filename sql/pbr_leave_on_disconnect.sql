@@ -1,8 +1,7 @@
 -- PBA Ball Run: prompt seat cleanup after disconnect (all phases).
 --
--- *** DO NOT APPLY until the teacher confirms. ***
--- Official PBA project only: rfmzuojgofcmjbestzfn.
--- NEVER run on MSA (uzblgjlppsoiweecbvln).
+-- Applied 2026-12-04 on official PBA (rfmzuojgofcmjbestzfn) only.
+-- Do NOT re-run. NEVER run on MSA (uzblgjlppsoiweecbvln).
 --
 -- Purpose (v7.29.3):
 --   Closing / killing the tab should clear the seat promptly so the student

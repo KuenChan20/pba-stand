@@ -26,7 +26,7 @@
 -- It does not delete room rows, results, or runners, and does not
 -- change any RPC.
 --
--- NOT yet run on production.
+-- Optional (DEPLOY step 18). Official production apply is not recorded; treat as not yet run unless confirmed. Does not change game functions.
 --
 -- Read-only preflight (run this by itself first; do not skip):
 --

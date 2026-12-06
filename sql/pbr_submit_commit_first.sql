@@ -1,8 +1,7 @@
 -- PBA Ball Run: lock in a scored answer before trailing tick / stand / publish.
 --
--- *** DO NOT APPLY until the teacher confirms. ***
--- Official PBA project only: rfmzuojgofcmjbestzfn.
--- NEVER run on MSA (uzblgjlppsoiweecbvln).
+-- Applied 2026-12-04 on official PBA (rfmzuojgofcmjbestzfn) only.
+-- Do NOT re-run. NEVER run on MSA (uzblgjlppsoiweecbvln).
 --
 -- Purpose (v7.29.4):
 --   After a student taps a choice, the submissions row + runner verdict must

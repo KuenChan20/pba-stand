@@ -13,7 +13,7 @@
 -- Do not run sql/pbr_stand_nearest.sql or sql/pbr_per_player_shuffle.sql
 -- until this file and the cleanup file have been applied (cleanup first).
 --
--- NOT yet run on production.
+-- Applied 2026-11-25 on official PBA. Do NOT re-run.
 --
 -- Replaces / adds:
 --   pba_pbr.finalize_open_race(uuid)   -- new helper, also defined in the cleanup file

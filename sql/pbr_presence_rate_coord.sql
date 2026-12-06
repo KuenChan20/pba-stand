@@ -1,8 +1,7 @@
 -- PBA Ball Run: presence vs rate-limit coordination (classroom online).
 --
--- *** DO NOT APPLY until the teacher confirms. ***
--- Official PBA project only: rfmzuojgofcmjbestzfn.
--- NEVER run on MSA (uzblgjlppsoiweecbvln).
+-- Applied 2026-12-06 on official PBA (rfmzuojgofcmjbestzfn) only.
+-- Do NOT re-run. NEVER run on MSA (uzblgjlppsoiweecbvln).
 --
 -- Purpose (after v7.29.6 client coalesce; pair with pbr-online.js?v=44+):
 --   Client now merges short-window duplicate pba_pbr_state / Realtime refreshes
@@ -34,8 +33,7 @@
 -- Do NOT re-run pbr_leave_on_disconnect.sql, pbr_submit_commit_first.sql,
 -- pbr_drive_align.sql, or any other already-applied pbr_*.sql.
 --
--- After teacher applies on official PBA only: note applied date in DEPLOY.md /
--- AGENTS.md and bump any leftover "not yet applied" wording.
+-- Applied 2026-12-06; record this date in DEPLOY.md / AGENTS.md / ARCHITECTURE.md.
 
 -- ---------------------------------------------------------------------------
 -- read_state: heartbeat even when state rate budget is full

@@ -13,7 +13,7 @@
 -- sql/pbr_bot_fill_rollback.sql, sql/pbr_score_tighten.sql, the full
 -- sql/pbr_cooldown_skills.sql, or sql/pbr_online_180s_130km.sql.
 --
--- NOT yet run on production.
+-- Applied 2026-11-25 on official PBA. Do NOT re-run.
 --
 -- Changes:
 --   pba_pbr.snapshot_items

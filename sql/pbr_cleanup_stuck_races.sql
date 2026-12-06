@@ -21,7 +21,7 @@
 -- Do not run sql/pbr_stand_nearest.sql or sql/pbr_per_player_shuffle.sql until
 -- after this cleanup (and, ideally, the leave/tick fix).
 --
--- NOT yet run on production. Safe to paste again: finished races are skipped,
+-- Applied 2026-11-25 on official PBA. Do NOT re-run (later leave/tick files supersede finalize_open_race). Safe to paste again only as a no-op on already-finished races: finished races are skipped,
 -- seat deletes are no-ops when nothing matches.
 
 create or replace function pba_pbr.finalize_open_race(p_race uuid)
