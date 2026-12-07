@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=125">
+<link rel="stylesheet" href="css/style.css?v=126">
 </head>
 <body class="high-contrast">
 <!-- ======================= FIXED UI ======================= -->
@@ -46,6 +46,7 @@
 <div class="bg-motif go g2" aria-hidden="true">ド</div>
 <div id="menace-layer" aria-hidden="true"></div>
 <div id="fx-layer" aria-hidden="true"></div>
+<a href="#main-content" class="skip-link">跳至主內容</a>
 
 <button id="home-btn" class="ui-btn" style="display:none" aria-label="回到首頁 HOME">
   <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="home-label">HOME 首頁</span>
@@ -84,6 +85,7 @@
   </button>
 </nav>
 
+<main id="main-content" tabindex="-1">
 <!-- ======================= TITLE SCREEN ======================= -->
 <section id="screen-title" class="screen active">
   <div class="title-bg" aria-hidden="true">
@@ -299,37 +301,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Victory overlay -->
-  <div class="battle-overlay" id="overlay-victory" style="display:none">
-    <div class="ko-text" id="ko-text">K.O.</div>
-    <div class="result-panel panel">
-      <div class="rank-stamp" id="victory-rank">S</div>
-      <div class="result-title" id="victory-title">STAND USER DEFEATED<span>替身使者 · 擊破</span></div>
-      <div class="result-dots" id="victory-dots"></div>
-      <div class="result-xp-row"><span>EXP</span><div class="xp-bar big"><div class="xp-fill" id="victory-xp-fill"></div></div><span id="victory-xp-num"></span></div>
-      <div class="result-notices" id="victory-notices"></div>
-      <div class="result-btns">
-        <button class="big-cta small" id="btn-victory-back">返回領域 ZONE</button>
-        <button class="big-cta small alt" id="btn-victory-next">下一位對手 NEXT</button>
-        <button class="big-cta small alt" id="btn-victory-rematch">再戰 REMATCH</button>
-      </div>
-    </div>
-    <div class="tbc-arrow" aria-hidden="true"><span>TO BE CONTINUED…</span></div>
-  </div>
-
-  <!-- Defeat overlay -->
-  <div class="battle-overlay dark" id="overlay-defeat" style="display:none">
-    <div class="defeat-panel">
-      <div class="defeat-text">YOU DIED<span>全滅…</span></div>
-      <p class="defeat-hint" id="defeat-hint">敵人的替身實在太強大了…</p>
-      <div class="result-btns">
-        <button class="big-cta small" id="btn-retry">再次挑戰 RETRY</button>
-        <button class="big-cta small alt" id="btn-defeat-back">返回領域 ZONE</button>
-      </div>
-    </div>
-    <div class="tbc-arrow" aria-hidden="true"><span>TO BE CONTINUED…</span></div>
-  </div>
 </section>
 
 <!-- ======================= BALL RUN ONLINE (flag-gated) ======================= -->
@@ -352,6 +323,7 @@
       <p id="pbr-code-hint">四位數字，由 0000 至 9999</p>
       <button class="big-cta" type="submit">加入房間 JOIN</button>
     </form>
+    <p class="pbr-note" id="pbr-flag-note" role="status" aria-live="polite"></p>
     <div class="pbr-mode-grid">
       <button class="pbr-mode-card" id="pbr-pick-solo" type="button">
         <span class="pbr-mode-bg pbr-mode-bg-solo" aria-hidden="true"></span>
@@ -376,7 +348,6 @@
       <summary><span class="pbr-look-label">騎師造型 RIDER LOOK</span><span class="pbr-look-name" id="pbr-look-name">無名牛仔</span></summary>
       <div class="pbr-look-list" id="pbr-look-list"></div>
     </details>
-    <p class="pbr-note" id="pbr-flag-note" role="status" aria-live="polite"></p>
   </div>
   <div class="wrap" id="pbr-lobby" hidden>
     <button class="back-btn" id="pbr-lobby-leave" type="button">離開房間 LEAVE</button>
@@ -479,7 +450,7 @@
       <span class="race-dist-bar"><i id="pbr-dist-fill"></i></span>
     </div>
     <div class="race-combo-chip" id="pbr-combo-chip" hidden>COMBO <b>0</b></div>
-    <button class="race-menu-btn" id="pbr-menu-btn" type="button" aria-label="比賽選單 MENU">
+    <button class="race-menu-btn" id="pbr-menu-btn" type="button" aria-label="比賽選單 MENU" aria-haspopup="menu" aria-expanded="false" aria-controls="pbr-menu-pop">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
     </button>
     <div class="race-menu-pop" id="pbr-menu-pop" hidden>
@@ -583,7 +554,7 @@
 
     <div class="race-combo-chip" id="race-combo-chip" hidden>COMBO <b>0</b></div>
     <div class="race-pb-chip" id="race-pb-chip" hidden>PB</div>
-    <button class="race-menu-btn" id="race-menu-btn" type="button" aria-label="比賽選單 MENU">
+    <button class="race-menu-btn" id="race-menu-btn" type="button" aria-label="比賽選單 MENU" aria-haspopup="menu" aria-expanded="false" aria-controls="race-menu-pop">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
     </button>
     <div class="race-menu-pop" id="race-menu-pop" hidden>
@@ -623,23 +594,6 @@
     </div>
 
     <button class="retreat-btn run-retreat" id="btn-run-retreat">撤退 RETREAT</button>
-  </div>
-
-  <!-- Run result overlay -->
-  <div class="battle-overlay" id="overlay-run-result" style="display:none">
-    <div class="result-panel panel" style="width:min(560px,92vw)">
-      <div class="rr-stamp" id="rr-stamp">1</div>
-      <div class="result-title">STEEL BALL RUN COMPLETE<span>鋼鐵球競速 · 完賽</span></div>
-      <div class="result-dots" id="rr-dots"></div>
-      <div class="rr-stats" id="rr-stats"></div>
-      <div class="result-notices" id="rr-notices"></div>
-      <div class="result-btns">
-        <button class="big-cta small" id="btn-run-again">同課題再跑 RETRY</button>
-        <button class="big-cta small alt" id="btn-run-change">換課題 CHANGE</button>
-        <button class="big-cta small alt" id="btn-run-home">回主選單 HOME</button>
-      </div>
-    </div>
-    <div class="tbc-arrow" aria-hidden="true"><span>TO BE CONTINUED…</span></div>
   </div>
 </section>
 
@@ -768,13 +722,14 @@
 
     <div class="achv-grid" id="achv-grid"></div>
     <div class="danger-zone">
-      <button id="btn-reset-save" class="retreat-btn">重置存檔 RESET SAVE</button>
+      <button id="btn-reset-save" class="retreat-btn danger">重置存檔 RESET SAVE</button>
     </div>
   </div>
 </section>
+</main>
 
 <!-- ======================= CARD / ENEMY INTEL MODAL ======================= -->
-<div id="modal-card" class="modal-overlay" style="display:none" role="dialog" aria-modal="true">
+<div id="modal-card" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-label="科學家情報">
   <div class="modal-content card-modal">
     <button class="modal-close" id="btn-card-close" aria-label="關閉">
       <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -832,13 +787,13 @@
 </div>
 
 <!-- ======================= SKILL SELECT MODAL ======================= -->
-<div id="modal-skill" class="modal-overlay" style="display:none" role="dialog" aria-modal="true">
+<div id="modal-skill" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="skill-modal-title">
   <div class="modal-content skill-modal">
     <div class="skill-modal-bg" id="skill-modal-bg"><div class="smb-layer" id="smb-a"></div><div class="smb-layer" id="smb-b"></div></div>
     <button class="modal-close" id="btn-skill-close" aria-label="關閉">
       <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
-    <h3 class="skill-modal-title">選擇你的替身能力<span>CHOOSE YOUR STANDS</span></h3>
+    <h3 class="skill-modal-title" id="skill-modal-title">選擇你的替身能力<span>CHOOSE YOUR STANDS</span></h3>
     <div class="skill-select-enemy" id="skill-select-enemy"></div>
     <div class="skill-counter" id="skill-counter" aria-live="polite">已選 0 / 2</div>
     <div class="skill-grid" id="skill-grid"></div>
@@ -851,12 +806,12 @@
 </div>
 
 <!-- ======================= ADVENTURE DOMAIN SELECT MODAL ======================= -->
-<div id="modal-domain" class="modal-overlay" style="display:none" role="dialog" aria-modal="true">
+<div id="modal-domain" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="domain-modal-title">
   <div class="modal-content domain-modal">
     <button class="modal-close" id="btn-domain-close" aria-label="關閉">
       <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
-    <h3 class="skill-modal-title">選擇下一個物理領域<span>CHOOSE YOUR DOMAIN — 擊破科學家替身，解鎖核心概念與圖鑑資料</span></h3>
+    <h3 class="skill-modal-title" id="domain-modal-title">選擇下一個物理領域<span>CHOOSE YOUR DOMAIN — 擊破科學家替身，解鎖核心概念與圖鑑資料</span></h3>
     <div class="path-label">基礎領域：建立必備物理觀念</div>
     <div class="map-path" id="domain-basic"></div>
     <div class="path-label adv">進階領域：挑戰更深入的物理應用</div>
@@ -893,8 +848,56 @@
   </div>
 </div>
 
+<!-- ======================= VICTORY OVERLAY ======================= -->
+<div class="battle-overlay" id="overlay-victory" style="display:none" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+  <div class="ko-text" id="ko-text">K.O.</div>
+  <div class="result-panel panel">
+    <div class="rank-stamp" id="victory-rank">S</div>
+    <div class="result-title" id="victory-title">STAND USER DEFEATED<span>替身使者 · 擊破</span></div>
+    <div class="result-dots" id="victory-dots"></div>
+    <div class="result-xp-row"><span>EXP</span><div class="xp-bar big"><div class="xp-fill" id="victory-xp-fill"></div></div><span id="victory-xp-num"></span></div>
+    <div class="result-notices" id="victory-notices"></div>
+    <div class="result-btns">
+      <button class="big-cta small" id="btn-victory-back">返回領域 ZONE</button>
+      <button class="big-cta small alt" id="btn-victory-next">下一位對手 NEXT</button>
+      <button class="big-cta small alt" id="btn-victory-rematch">再戰 REMATCH</button>
+    </div>
+  </div>
+  <div class="tbc-arrow" aria-hidden="true"><span>TO BE CONTINUED…</span></div>
+</div>
+
+<!-- ======================= DEFEAT OVERLAY ======================= -->
+<div class="battle-overlay dark" id="overlay-defeat" style="display:none" role="dialog" aria-modal="true" aria-labelledby="defeat-title">
+  <div class="defeat-panel">
+    <div class="defeat-text" id="defeat-title">YOU DIED<span>全滅…</span></div>
+    <p class="defeat-hint" id="defeat-hint">敵人的替身實在太強大了…</p>
+    <div class="result-btns">
+      <button class="big-cta small" id="btn-retry">再次挑戰 RETRY</button>
+      <button class="big-cta small alt" id="btn-defeat-back">返回領域 ZONE</button>
+    </div>
+  </div>
+  <div class="tbc-arrow" aria-hidden="true"><span>TO BE CONTINUED…</span></div>
+</div>
+
+<!-- ======================= RUN RESULT OVERLAY ======================= -->
+<div class="battle-overlay" id="overlay-run-result" style="display:none" role="dialog" aria-modal="true" aria-labelledby="run-result-title">
+  <div class="result-panel panel" style="width:min(560px,92vw)">
+    <div class="rr-stamp" id="rr-stamp">1</div>
+    <div class="result-title" id="run-result-title">STEEL BALL RUN COMPLETE<span>鋼鐵球競速 · 完賽</span></div>
+    <div class="result-dots" id="rr-dots"></div>
+    <div class="rr-stats" id="rr-stats"></div>
+    <div class="result-notices" id="rr-notices"></div>
+    <div class="result-btns">
+      <button class="big-cta small" id="btn-run-again">同課題再跑 RETRY</button>
+      <button class="big-cta small alt" id="btn-run-change">換課題 CHANGE</button>
+      <button class="big-cta small alt" id="btn-run-home">回主選單 HOME</button>
+    </div>
+  </div>
+  <div class="tbc-arrow" aria-hidden="true"><span>TO BE CONTINUED…</span></div>
+</div>
+
 <!-- ======================= ZONE CLEAR OVERLAY ======================= -->
-<div class="battle-overlay" id="overlay-zone-clear" style="display:none">
+<div class="battle-overlay" id="overlay-zone-clear" style="display:none" role="dialog" aria-modal="true" aria-labelledby="zc-name">
   <div class="ko-text gold" style="font-size:clamp(3rem,12vw,6rem)">DOMAIN<br>CONQUERED</div>
   <div class="result-panel panel">
     <div class="result-title" id="zc-name"></div>
@@ -943,9 +946,9 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=18"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=127"></script>
+<script src="js/app.js?v=128"></script>
 <script src="js/pbr-logic.js?v=10"></script>
-<script src="js/pbr-online.js?v=48"></script>
+<script src="js/pbr-online.js?v=49"></script>
 <script type="importmap">
 {
   "imports": {

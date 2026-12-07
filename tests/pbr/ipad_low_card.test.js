@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..', '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
 
-assert.ok(html.indexOf('css/style.css?v=125') >= 0, 'style.css bumped to v125');
+assert.ok(html.indexOf('css/style.css?v=126') >= 0, 'style.css bumped to v126');
 
 // v7.32.2 iPad / tablet low compact question card rules
 const blockStart = css.indexOf('v7.32.2 — IPAD LOW COMPACT QUESTION CARD');

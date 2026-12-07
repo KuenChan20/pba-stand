@@ -2222,3 +2222,87 @@ body.quiet-mode .race-stage3d::after{display:none!important}
 .race-stage3d.hit-flash::before{opacity:1}
 body.quiet-mode .race-stage3d::before{display:none!important}
 @media(prefers-reduced-motion:reduce){.race-stage3d::before{display:none!important}}
+
+/* ================= v7.34.0 — HIGH A11Y / CONTRAST / HUD FIXES ================= */
+.skip-link{
+  position:fixed;top:-100px;left:.8rem;z-index:120;
+  display:inline-flex;align-items:center;min-height:44px;padding:.55rem 1rem;
+  border-radius:10px;border:2px solid var(--gold-light);
+  background:rgba(16,16,24,.98);color:var(--gold-light);
+  font-family:'Noto Serif TC','Cinzel',serif;font-weight:700;font-size:.9rem;
+  text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.65);
+  transition:top .15s ease;
+}
+.skip-link:focus-visible{top:max(.7rem, env(safe-area-inset-top, 0px));outline:3px solid #fff;outline-offset:2px}
+#main-content:focus{outline:none}
+
+/* WCAG 1.4.3 AA contrast: stand purple, gold metadata, and HP bar text */
+.oc-stand,.enemy-stand,.ct-stand,.skill-select-enemy{color:#cdb8ff}
+.bt-topic,.ct-life,.ct-stand .stand-tag,.ct-formula .formula-tag,#achv-toast .at-label{color:var(--gold-light)}
+.hp-fill{background:linear-gradient(180deg,#257a34 0%,#196b27 52%,#104a1a 100%)}
+.hp-fill.mid{background:linear-gradient(180deg,#946a0e 0%,#7a5608 52%,#573c04 100%)}
+.hp-fill.low,.hp-fill.enemy{background:linear-gradient(180deg,#b82a22 0%,#9e211b 52%,#701510 100%)}
+
+/* WCAG 1.4.1 non-color cues on progress dots, zone pips, and quiz verdicts */
+.quiz-progress .dot,.result-dots .dot,.zp-pip{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:900;line-height:1;color:#0a0a0f;
+}
+.quiz-progress .dot.done::before,.result-dots .dot.done::before,.zp-pip.won::before{content:'✓'}
+.quiz-progress .dot.wrong,.result-dots .dot.wrong{background:#c0392b;border-color:#ff8a80}
+.quiz-progress .dot.wrong::before,.result-dots .dot.wrong::before{content:'✕';color:#fff}
+.quiz-option.correct,.quiz-option.wrong,.quiz-option.reveal-correct{padding-right:2.2rem}
+.quiz-option.correct::after,.quiz-option.reveal-correct::after{
+  content:'✓';position:absolute;right:.75rem;top:50%;transform:translateY(-50%);
+  font-weight:900;font-size:1rem;color:#7dff8a;
+}
+.quiz-option.wrong::after{
+  content:'✕';position:absolute;right:.75rem;top:50%;transform:translateY(-50%);
+  font-weight:900;font-size:1rem;color:#ff9a8a;
+}
+
+/* Solo Ball Run: prevent #race-pb-chip from overlapping #race-combo-chip */
+.race-pb-chip{top:7.35rem;left:.9rem}
+@media(max-width:359px){.race-pb-chip{top:7.05rem}}
+
+/* Destructive action treatment */
+.retreat-btn.danger{
+  opacity:1;color:#ffd6d2;
+  border-color:rgba(248,81,73,.75);
+  background:rgba(168,34,27,.22);
+}
+.retreat-btn.danger:hover{background:rgba(168,34,27,.4);border-color:#ff8a80;color:#fff}
+.big-cta.danger{
+  background:linear-gradient(135deg,#a8221b,#6e120e);
+  border-color:#ff8a80;color:#fff;
+}
+.big-cta.danger:hover{box-shadow:0 0 22px rgba(248,81,73,.35);border-color:#ffb8b0}
+
+/* Ball Run hub: keep join error/status directly below #pbr-join-form */
+#pbr-flag-note{order:4;margin:-.35rem auto .85rem;padding:.5rem .9rem;max-width:min(760px,100%);border-radius:10px;border:1px solid rgba(240,208,96,.4);background:rgba(20,18,28,.88);color:var(--gold-light)}
+#pbr-flag-note:empty{display:none;margin:0;padding:0;border:none}
+#pbr-flag-note.is-error{border-color:rgba(248,81,73,.75);background:rgba(120,22,18,.38);color:#ffd6d2}
+@media(max-width:860px){#pbr-flag-note{order:4}}
+#pbr-code[aria-invalid="true"]{border-color:#ff8a80;box-shadow:0 0 0 2px rgba(248,81,73,.35)}
+
+/* Accessible, dismissible global error banner */
+#err-banner{
+  position:fixed;right:.8rem;bottom:1rem;z-index:110;
+  display:flex;align-items:center;gap:.65rem;
+  max-width:min(440px,calc(100vw - 1.6rem));
+  padding:.6rem .75rem .6rem .9rem;border-radius:10px;
+  border:1px solid #ff9a8a;background:rgba(143,30,24,.96);color:#fff;
+  font-size:.84rem;line-height:1.45;word-break:break-word;
+  box-shadow:0 8px 28px rgba(0,0,0,.55);
+}
+#err-banner[hidden]{display:none}
+.err-banner-close{
+  flex:0 0 auto;min-width:32px;min-height:32px;padding:0;
+  border-radius:6px;border:1px solid rgba(255,255,255,.35);
+  background:rgba(0,0,0,.22);color:#fff;font-size:.9rem;line-height:1;
+}
+.err-banner-close:hover{background:rgba(0,0,0,.4)}
+.err-banner-close:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:1366px),(pointer:coarse){
+  #err-banner{bottom:calc(var(--tab-h, 68px) + env(safe-area-inset-bottom, 0px) + .75rem)}
+}

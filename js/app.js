@@ -53,12 +53,25 @@ function showError(msg){
   if (!el) {
     el = document.createElement('div');
     el.id = 'err-banner';
-    el.style.cssText = 'position:fixed;bottom:4px;right:4px;z-index:99;padding:5px 10px;background:rgba(231,76,60,.88);color:#fff;font-size:11px;border-radius:4px 0 0 0;max-width:90vw;word-break:break-all;pointer-events:none';
+    el.setAttribute('role', 'alert');
+    el.setAttribute('aria-live', 'assertive');
+    var txt = document.createElement('span');
+    txt.className = 'err-banner-text';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'err-banner-close';
+    btn.setAttribute('aria-label', '關閉錯誤訊息');
+    btn.textContent = '✕';
+    btn.onclick = function(){ el.hidden = true; };
+    el.appendChild(txt);
+    el.appendChild(btn);
     document.body.appendChild(el);
   }
-  el.textContent = msg;
+  var span = el.querySelector('.err-banner-text');
+  if (span) span.textContent = msg;
+  else el.textContent = msg;
+  el.hidden = false;
   el.style.display = '';
-  setTimeout(function(){ el.style.display = 'none'; }, 5000);
 }
 
 /* ── THEME SHIM: 所有內容來自 theme.js ── */
@@ -987,10 +1000,23 @@ function showTaunt(){
 }
 
 /* ============================== ZONE CLEAR CELEBRATION ============================== */
+function openOverlay(id, preferredSel){
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.display = 'flex';
+  const pref = preferredSel ? el.querySelector(preferredSel) : null;
+  if (window.ModalFocus) ModalFocus.open(el, pref);
+}
+function hideOverlay(id){
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.display = 'none';
+  if (window.ModalFocus) ModalFocus.close(el);
+}
 function showZoneClear(zid){
   const z = zoneOf(zid);
   $('#zc-name').innerHTML = z.en.toUpperCase() + '<span class="screen-title-zh">' + z.zh + '</span>';
-  $('#overlay-zone-clear').style.display = 'flex';
+  openOverlay('overlay-zone-clear', '#btn-zc-close');
     playSfx('win', .48);
   flashScreen(z.color);
   for (let k = 0; k < 8; k++) setTimeout(() => spawnMenace(Math.random()*80+10, Math.random()*60+10, 2.6), k*120);
@@ -1238,6 +1264,22 @@ function spawnFloatingEqs(){
 
 /* ============================== ROUTER ============================== */
 const SCREENS = ['title','home','adv','routes','zone','battle','race','pbr','pbr-sci','pbr-race','dex','notes','records'];
+const SCREEN_TITLES = {
+  title: 'Physics Bizarre Adventure',
+  home: '主頁總覽 — Physics Bizarre Adventure',
+  adv: '冒險領域 — Physics Bizarre Adventure',
+  routes: 'Ball Run 自選課題 — Physics Bizarre Adventure',
+  zone: '關卡選擇 — Physics Bizarre Adventure',
+  battle: '替身對決 — Physics Bizarre Adventure',
+  race: '鋼鐵球競速 — Physics Bizarre Adventure',
+  pbr: 'Ball Run 競速大廳 — Physics Bizarre Adventure',
+  'pbr-sci': 'Ball Run 聯機課題 — Physics Bizarre Adventure',
+  'pbr-race': 'Ball Run 聯機競速 — Physics Bizarre Adventure',
+  dex: '替身圖鑑 — Physics Bizarre Adventure',
+  notes: '修煉筆記 — Physics Bizarre Adventure',
+  records: '戰績殿堂 — Physics Bizarre Adventure'
+};
+let _hasNavigated = false;
 let currentScreen = 'title';
 let lbRefreshTimer = null;
 function showScreen(name){
@@ -1257,12 +1299,24 @@ function showScreen(name){
        so the online 2D lanes and the solo track do not flash back. */
     if (window.PBROnline && PBROnline.stopRaceView) PBROnline.stopRaceView();
   }
+  const prevScreen = currentScreen;
   currentScreen = name;
   if (leavingRace){
     if (race3dWait){ clearInterval(race3dWait); race3dWait = 0; }
     if (window.PBR3D && PBR3D.sleep) PBR3D.sleep();
   }
+  if (prevScreen === 'battle' && name !== 'battle'){
+    hideOverlay('overlay-victory');
+    hideOverlay('overlay-defeat');
+    hideOverlay('overlay-zone-clear');
+  }
+  if (prevScreen === 'race' && name !== 'race'){
+    hideOverlay('overlay-run-result');
+  }
+  $$('.race-menu-pop').forEach(p => { p.hidden = true; });
+  $$('.race-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   SCREENS.forEach(n => $('#screen-'+n).classList.toggle('active', n === name));
+  document.title = SCREEN_TITLES[name] || 'Physics Bizarre Adventure';
   $('#home-btn').style.display = (name === 'title' || name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'inline-flex';
   const topRight = $('.top-right-btns');
   if (topRight) topRight.style.display = (name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'flex';
@@ -1290,6 +1344,15 @@ function showScreen(name){
     showError(e.message + ' (' + name + ')');
     if (name === 'home') location.reload();
   }
+  if (_hasNavigated && prevScreen !== name && (!window.ModalFocus || !ModalFocus.isOpen())){
+    const scr = $('#screen-' + name);
+    const focusEl = (scr && scr.querySelector('h1, h2.screen-title')) || $('#main-content');
+    if (focusEl && typeof focusEl.focus === 'function'){
+      if (!focusEl.hasAttribute('tabindex')) focusEl.setAttribute('tabindex', '-1');
+      try { focusEl.focus({ preventScroll: true }); } catch(err){}
+    }
+  }
+  _hasNavigated = true;
 }
 /* bottom tab sync */
 function syncBottomTab(screen){
@@ -1326,16 +1389,16 @@ function goHome(target, keepSfx){
   if (currentScreen === 'battle'){
     BT.over = true;
     clearInterval(menaceTimer);
-    $('#overlay-victory').style.display = 'none';
-    $('#overlay-defeat').style.display = 'none';
-    $('#overlay-zone-clear').style.display = 'none';
+    hideOverlay('overlay-victory');
+    hideOverlay('overlay-defeat');
+    hideOverlay('overlay-zone-clear');
   }
   if (currentScreen === 'race'){
     save.runState = null;
     persist();
     RUN_STATE.over = true;
     clearRaceTick();
-    $('#overlay-run-result').style.display = 'none';
+    hideOverlay('overlay-run-result');
     restoreNormalBGM();
   }
   if (currentScreen === 'home') { showScreen('title'); return; }
@@ -1476,7 +1539,11 @@ function openZone(zid){
   const _zd = list.filter(s=>isDefeated(s.id)).length;
   const _zt = list.length;
   $('#zone-sub').textContent = '已擊破 '+_zd+'／'+_zt+' 位科學家替身' + (_zd===_zt ? ' — 領域征服！' : ' — 完成本領域即可解鎖圖鑑與下一個挑戰。');
-  $('#zone-progress-strip').innerHTML = list.map(s=>'<div class="zp-pip'+(isDefeated(s.id)?' won':'')+'"></div>').join('');
+  $('#zone-progress-strip').innerHTML = list.map(s=>{
+    const won = isDefeated(s.id);
+    const label = esc(s.chineseName) + (won ? '：已擊破' : '：未擊破');
+    return '<div class="zp-pip'+(won?' won':'')+'" role="img" title="'+label+'" aria-label="'+label+'"></div>';
+  }).join('');
   $('#opponent-grid').innerHTML = list.map((s, si) => {
     const d = save.defeated[s.id];
     const topics = topicsOf(s);
@@ -1595,6 +1662,7 @@ function openCardModal(sid, mode){
     ], throwOnError:false });
   }
   const cardModal = $('#modal-card');
+  cardModal.setAttribute('aria-label', s.englishName + ' ' + s.chineseName);
   cardModal.style.display = 'flex';
   $$('#card-modal-body .topic-battle-btn').forEach(b => {
     b.onclick = () => { const tid = b.dataset.topic; closeCardModal(); maybeTutorial(() => openSkillSelect(sid, tid)); };
@@ -1835,6 +1903,7 @@ document.addEventListener('click', (e) => {
   const action = e.target.closest('.race-menu-pop button');
   if (!opener && !action){
     $$('.race-menu-pop').forEach(p => { p.hidden = true; });
+    $$('.race-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
     return;
   }
   if (opener){
@@ -1842,11 +1911,14 @@ document.addEventListener('click', (e) => {
     if (!pop) return;
     const willOpen = pop.hidden;
     $$('.race-menu-pop').forEach(p => { p.hidden = true; });
+    $$('.race-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
     pop.hidden = !willOpen;
+    opener.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
     return;
   }
   const pop = action.closest('.race-menu-pop');
   if (pop) pop.hidden = true;
+  $$('.race-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   if (action.getAttribute('data-act') === 'help'){
     const h = document.getElementById(pop && pop.id === 'pbr-menu-pop' ? 'pbr-help' : 'btn-race-help');
     if (h) h.click();
@@ -1985,8 +2057,8 @@ function startBattle(sid, skills, topicId){
   $('#bt-id-stand').style.setProperty('--sc', z.color);
   $('#bt-id-formula').textContent = s.formula;
   renderFormulas($('#bt-enemy-id'));
-  $('#overlay-victory').style.display = 'none';
-  $('#overlay-defeat').style.display = 'none';
+  hideOverlay('overlay-victory');
+  hideOverlay('overlay-defeat');
   updateHPBars();
   showScreen('battle');
   playSound('open');
@@ -2138,8 +2210,8 @@ function renderQuestion(){
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const s = BT.s, q = BT.questions[BT.q];
   /* 動態進度:顯示已作答結果(綠=對,紅=錯)+ 當前題 */
-  const prog = BT.results.map(r => '<div class="dot '+(r ? 'done' : 'wrong')+'"></div>').join('') +
-    '<div class="dot current"></div>';
+  const prog = BT.results.map((r, idx) => '<div class="dot '+(r ? 'done' : 'wrong')+'" role="img" aria-label="第 '+(idx+1)+' 題：'+(r ? '答對' : '答錯')+'"></div>').join('') +
+    '<div class="dot current" role="img" aria-label="第 '+(BT.results.length+1)+' 題：作答中"></div>';
   $('#bt-progress').innerHTML = prog;
   $('#bt-round').textContent = 'QUESTION ' + (BT.answeredCount + 1);
   $('#bt-question').innerHTML = (q.title ? '<div class="q-topic">'+esc(q.title)+'</div>' : '') + esc(q.q.en);
@@ -2440,7 +2512,7 @@ function endBattle(win, reason){
       dp.insertBefore(dg, dp.firstChild);
     }
     $('#defeat-hint').textContent = '你的 HP 已歸零… 提升等級或研讀筆記後再捲土重來!';
-    $('#overlay-defeat').style.display = 'flex';
+    openOverlay('overlay-defeat', '#btn-retry');
     return;
   }
 
@@ -2493,7 +2565,7 @@ function endBattle(win, reason){
   flashScreen('#ffd700');
   $('#victory-rank').textContent = rank;
   $('#victory-rank').className = 'rank-stamp rank-'+rank;
-  $('#victory-dots').innerHTML = BT.results.map(r => '<div class="dot '+(r?'done':'wrong')+'"></div>').join('');
+  $('#victory-dots').innerHTML = BT.results.map((r, idx) => '<div class="dot '+(r?'done':'wrong')+'" role="img" aria-label="第 '+(idx+1)+' 題：'+(r?'答對':'答錯')+'"></div>').join('');
   const need = xpNeed(save.level);
   $('#victory-xp-num').textContent = '+'+xpGain+' EXP';
   $('#victory-xp-fill').style.width = '0%';
@@ -2515,7 +2587,7 @@ function endBattle(win, reason){
   $('#victory-notices').innerHTML = notices.join('');
 
   /* rematch button */
-  $('#btn-victory-rematch').onclick = () => { $('#overlay-victory').style.display='none'; startBattle(s.id, BT.skills, tid); };
+  $('#btn-victory-rematch').onclick = () => { hideOverlay('overlay-victory'); startBattle(s.id, BT.skills, tid); };
 
   /* zone clear celebration */
   if (zoneCleared(s.zone)) setTimeout(() => showZoneClear(s.zone), 1500);
@@ -2524,11 +2596,10 @@ function endBattle(win, reason){
   const list = scientistsInZone(s.zone);
   const next = list.find(x => !isDefeated(x.id) && x.id !== s.id);
   const nb = $('#btn-victory-next');
-  if (next){ nb.style.display = ''; nb.onclick = () => { $('#overlay-victory').style.display='none'; startBattle(next.id, BT.skills, pendingTopicId(next)); }; }
+  if (next){ nb.style.display = ''; nb.onclick = () => { hideOverlay('overlay-victory'); startBattle(next.id, BT.skills, pendingTopicId(next)); }; }
   else nb.style.display = 'none';
 
-  const ov = $('#overlay-victory');
-  ov.style.display = 'flex';
+  openOverlay('overlay-victory', next ? '#btn-victory-next' : '#btn-victory-back');
   requestAnimationFrame(() => {
     setTimeout(() => { $('#victory-xp-fill').style.width = clamp(save.xp/need*100,0,100)+'%'; }, 350);
   });
@@ -2546,6 +2617,7 @@ function showConfirm(o){
   title.textContent = (o && o.title) || '確認 CONFIRM';
   msg.textContent = (o && o.msg) || '';
   ok.textContent = (o && o.okText) || '確定 OK';
+  ok.classList.toggle('danger', !!(o && o.danger));
   const showCancel = !o || o.showCancel !== false;
   cancel.textContent = (o && o.cancelText) || '取消 CANCEL';
   cancel.style.display = showCancel ? '' : 'none';
@@ -2588,7 +2660,7 @@ function bindConfirmModal(){
 /* retreat / retry wiring */
 function bindBattleButtons(){
   $('#btn-retreat').onclick = async () => {
-    const ok = await showConfirm({ title: '撤退 RETREAT', msg: '確定要撤退嗎?本次戰鬥進度將不會保存。\nAre you sure you want to retreat? Progress will not be saved.', okText: '撤退 RETREAT' });
+    const ok = await showConfirm({ title: '撤退 RETREAT', msg: '確定要撤退嗎？本次戰鬥進度將不會保存。\nRetreat from this battle? Progress will not be saved.', okText: '撤退 RETREAT', danger: true });
     if (!ok) return;
     stopTimer();
     playSfx('retreat', .5); retreatFX(); BT.over = true; clearInterval(menaceTimer); setTimeout(() => openZone(BT.s.zone), 600);
@@ -2611,13 +2683,13 @@ function bindBattleButtons(){
   window.closeImgGallery = closeGallery;
   $('#gallery-close').onclick = closeGallery;
   $('#img-gallery').addEventListener('click', e => { if (e.target.id === 'img-gallery' || e.target.id === 'gallery-img') closeGallery(); });
-  $('#btn-retry').onclick = () => { playSound('open'); startBattle(BT.s.id, BT.skills, BT.topicId); };
-  $('#btn-defeat-back').onclick = () => { playSound('click'); openZone(BT.s.zone); };
-  $('#btn-victory-back').onclick = () => { playSound('click'); openZone(BT.s.zone); };
+  $('#btn-retry').onclick = () => { playSound('open'); hideOverlay('overlay-defeat'); startBattle(BT.s.id, BT.skills, BT.topicId); };
+  $('#btn-defeat-back').onclick = () => { playSound('click'); hideOverlay('overlay-defeat'); openZone(BT.s.zone); };
+  $('#btn-victory-back').onclick = () => { playSound('click'); hideOverlay('overlay-victory'); openZone(BT.s.zone); };
   $('#btn-skill-start').onclick = () => { playSound('open'); closeSkillSelect(); startBattle(skillSelectSid, selectedSkills, skillSelectTopicId); };
   $('#btn-skill-skip').onclick = () => { playSound('click'); closeSkillSelect(); startBattle(skillSelectSid, [], skillSelectTopicId); };
   $('#btn-skill-close').onclick = () => { playSound('click'); closeSkillSelect(); };
-  $('#btn-zc-close').onclick = () => { playSound('click'); $('#overlay-zone-clear').style.display = 'none'; openZone(BT.s.zone); };
+  $('#btn-zc-close').onclick = () => { playSound('click'); hideOverlay('overlay-zone-clear'); hideOverlay('overlay-victory'); openZone(BT.s.zone); };
 }
 
 /* ============================== STEEL BALL RUN (RACE MODE) ============================== */
@@ -2937,7 +3009,7 @@ function initRace(routeIdx, customRoute){
   RUN_STATE.goAt = RUN_STATE.startTime;
   RUN_STATE.countedDown = false;
   RUN_STATE.timeLeft = RUN_RACE_TIME;
-  $('#overlay-run-result').style.display = 'none';
+  hideOverlay('overlay-run-result');
   const failNode = $('#race-webgl-fail');
   if (failNode) failNode.hidden = true;
   const consoleEl = $('#race-console');
@@ -3791,7 +3863,7 @@ function finishRun(byTime){
   flashScreen('#FFD700');
   $('#rr-stamp').textContent = rank;
   $('#rr-stamp').className = 'rr-stamp r' + rank;
-  $('#rr-dots').innerHTML = RUN_STATE.results.map(r => '<div class="dot ' + (r ? 'done' : 'wrong') + '"></div>').join('');
+  $('#rr-dots').innerHTML = RUN_STATE.results.map((r, idx) => '<div class="dot ' + (r ? 'done' : 'wrong') + '" role="img" aria-label="第 ' + (idx + 1) + ' 題：' + (r ? '答對' : '答錯') + '"></div>').join('');
   $('#rr-stats').innerHTML = [
     [RUN_STATE.answeredCount ? (RUN_STATE.correct + ' / ' + RUN_STATE.answeredCount) : '未作答', '答對 ACCURACY'],
     [RUN_STATE.maxCombo, '最佳連打 MAX COMBO'],
@@ -3814,7 +3886,7 @@ function finishRun(byTime){
     }
   }catch(e){}
   $('#rr-notices').innerHTML = notices.join('');
-  $('#overlay-run-result').style.display = 'flex';
+  openOverlay('overlay-run-result', '#btn-run-again');
   for (let k = 0; k < 8; k++) setTimeout(() => spawnMenace(Math.random()*80+10, Math.random()*50+10, 2.4), k*140);
 }
 
@@ -4077,14 +4149,14 @@ function bindRaceButtons(){
   const stand = $('#race-btn-stand');
   if (stand) stand.onclick = () => { playSound('click'); useStandAttack(); };
   $('#btn-run-retreat').onclick = async () => {
-    const ok = await showConfirm({ title: '撤退 RETREAT', msg: '確定要撤退嗎？ 本場進度將不會保存。\nRetreat from this race? Your progress will not be saved.', okText: '撤退 RETREAT' });
+    const ok = await showConfirm({ title: '撤退 RETREAT', msg: '確定要撤退嗎？本場進度將不會保存。\nRetreat from this race? Your progress will not be saved.', okText: '撤退 RETREAT', danger: true });
     if (!ok) return;
     playSfx('retreat', .5); retreatFX();
     setTimeout(() => goHome('home', 'retreat'), 600);
   };
   $('#btn-run-again').onclick = () => {
     playSound('open');
-    $('#overlay-run-result').style.display = 'none';
+    hideOverlay('overlay-run-result');
     /* v7.22.0: retry reuses the last topic bank instead of the picker. */
     if (LAST_RUN_CUSTOM) initRace(-1, LAST_RUN_CUSTOM);
     else openBallRun();
@@ -4092,12 +4164,12 @@ function bindRaceButtons(){
   const runChange = $('#btn-run-change');
   if (runChange) runChange.onclick = () => {
     playSound('click');
-    $('#overlay-run-result').style.display = 'none';
+    hideOverlay('overlay-run-result');
     openBallRun();
   };
   $('#btn-run-home').onclick = () => {
     playSound('click');
-    $('#overlay-run-result').style.display = 'none';
+    hideOverlay('overlay-run-result');
     goHome('home');
   };
 }
@@ -4865,7 +4937,7 @@ function bindGlobal(){
   $('#btn-card-close').onclick = closeCardModal;
   $('#modal-card').addEventListener('click', e => { if (e.target.id === 'modal-card') closeCardModal(); });
   $('#btn-reset-save').onclick = async () => {
-    const ok = await showConfirm({ title: '重置存檔 RESET SAVE', msg: '確定要重置全部存檔嗎?此操作無法復原!\nReset ALL progress? This cannot be undone!', okText: '重置 RESET' });
+    const ok = await showConfirm({ title: '重置全部本機存檔？', msg: '此操作會清除全部本機進度，且無法復原。\nReset all local progress? This cannot be undone.', okText: '重置全部存檔', danger: true });
     if (ok){
       save = defaultSave(); persist();
       if (window.SupabaseAuth && SupabaseAuth.user){
@@ -4902,6 +4974,20 @@ function bindGlobal(){
         return;
       }
       if ($('#modal-domain').style.display !== 'none'){ closeDomainSelect(); return; }
+      if ($('#overlay-zone-clear') && $('#overlay-zone-clear').style.display !== 'none'){ $('#btn-zc-close').click(); return; }
+      if ($('#overlay-victory') && $('#overlay-victory').style.display !== 'none'){ $('#btn-victory-back').click(); return; }
+      if ($('#overlay-defeat') && $('#overlay-defeat').style.display !== 'none'){ $('#btn-defeat-back').click(); return; }
+      if ($('#overlay-run-result') && $('#overlay-run-result').style.display !== 'none'){ $('#btn-run-home').click(); return; }
+      const openRacePop = Array.prototype.find.call($$('.race-menu-pop'), p => !p.hidden);
+      if (openRacePop){
+        openRacePop.hidden = true;
+        const trigger = document.getElementById(openRacePop.id === 'pbr-menu-pop' ? 'pbr-menu-btn' : 'race-menu-btn');
+        if (trigger){
+          trigger.setAttribute('aria-expanded', 'false');
+          try { trigger.focus(); } catch(err){}
+        }
+        return;
+      }
       if (currentScreen === 'battle'){ openTutorial(null,true); return; }
       if (currentScreen === 'race' || currentScreen === 'pbr-race') return;
       if (currentScreen !== 'title' && currentScreen !== 'home') goHome();

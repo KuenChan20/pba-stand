@@ -309,7 +309,36 @@
       if (errCode(err) === 'rate_limited') driveSyncAt = Date.now();
     });
   }
-  function note(id, text) { var el = $(id); if (el) el.textContent = text || ''; }
+  function clearJoinError() {
+    var fn = $('pbr-flag-note');
+    var inp = $('pbr-code');
+    if (fn && fn.classList) fn.classList.remove('is-error');
+    if (inp) {
+      if (inp.removeAttribute) inp.removeAttribute('aria-invalid');
+      if (inp.setAttribute) inp.setAttribute('aria-describedby', 'pbr-code-hint');
+    }
+  }
+  function setJoinError(msg) {
+    var fn = $('pbr-flag-note');
+    var inp = $('pbr-code');
+    note('pbr-flag-note', msg);
+    if (fn && fn.classList) fn.classList.toggle('is-error', !!msg);
+    if (inp) {
+      if (msg) {
+        if (inp.setAttribute) {
+          inp.setAttribute('aria-invalid', 'true');
+          inp.setAttribute('aria-describedby', 'pbr-code-hint pbr-flag-note');
+        }
+      } else {
+        clearJoinError();
+      }
+    }
+  }
+  function note(id, text) {
+    var el = $(id);
+    if (el) el.textContent = text || '';
+    if (id === 'pbr-flag-note' && !text) clearJoinError();
+  }
   function serverNow() { return Date.now() + offset; }
   function parseTime(v) { var t = Date.parse(v || ''); return isNaN(t) ? 0 : t; }
   function errCode(err) {
@@ -1559,13 +1588,13 @@
     if (code === 'already_in_room') {
       /* Create/join handle this themselves (leave, then retry). Do not
          pull the player back into the previous room. */
-      note('pbr-flag-note', msg);
+      setJoinError(msg);
       note('pbr-lobby-note', msg);
       return;
     }
     /* Lobby / join notes keep mapped ERR text (already non-technical). */
     if (!answering && !racing) {
-      note('pbr-flag-note', msg);
+      setJoinError(msg);
       note('pbr-lobby-note', msg);
       return;
     }
@@ -1806,7 +1835,7 @@
     if (!racing) { finish(); return; }
     msg = '確定要撤退嗎？ 離開後仍會按當下距離計入名次。\nRetreat from this race? Your current distance will still count toward ranking.';
     ask = (typeof showConfirm === 'function')
-      ? showConfirm({ title: '撤退 RETREAT', msg: msg, okText: '撤退 RETREAT' })
+      ? showConfirm({ title: '撤退 RETREAT', msg: msg, okText: '撤退 RETREAT', danger: true })
       : Promise.resolve(typeof window.confirm === 'function' ? window.confirm(msg) : false);
     confirmingLeave = true;
     Promise.resolve(ask).then(function (ok) {
@@ -1855,7 +1884,7 @@
     if (confirmingLeave) return Promise.resolve(false);
     msg = '賽事進行中離開即視為放棄，仍以當下距離列入名次與累計榜。\nLeave the race? You keep a distance rank.';
     ask = (typeof showConfirm === 'function')
-      ? showConfirm({ title: '放棄退出 DROP OUT', msg: msg, okText: '放棄 DROP OUT' })
+      ? showConfirm({ title: '放棄退出 DROP OUT', msg: msg, okText: '放棄 DROP OUT', danger: true })
       : Promise.resolve(typeof window.confirm === 'function' ? window.confirm(msg) : false);
     confirmingLeave = true;
     return Promise.resolve(ask).then(function (ok) {
@@ -1924,7 +1953,8 @@
       ? showConfirm({
           title: racing ? '撤退 RETREAT' : '離開房間 LEAVE',
           msg: msg,
-          okText: racing ? '撤退 RETREAT' : '離開 LEAVE'
+          okText: racing ? '撤退 RETREAT' : '離開 LEAVE',
+          danger: true
         })
       : Promise.resolve(typeof window.confirm === 'function' ? window.confirm(msg) : false);
     confirmingLeave = true;
@@ -2125,6 +2155,11 @@
       e.preventDefault();
       joinByCode(false);
     });
+    if ($('pbr-code')) {
+      $('pbr-code').addEventListener('input', function () {
+        clearJoinError();
+      });
+    }
     on('pbr-copy-code', 'click', function () {
       var code = roomCodeText(state && state.room && state.room.code);
       if (!/^\d{4}$/.test(code)) return;
@@ -2186,7 +2221,7 @@
     });
     $('pbr-dropout').addEventListener('click', function () {
       var ask = (typeof showConfirm === 'function')
-        ? showConfirm({ title: '撤退 RETREAT', msg: '確定要撤退嗎？ 離開後仍會按當下距離計入名次。\nRetreat from this race? Your current distance will still count toward ranking.', okText: '撤退 RETREAT' })
+        ? showConfirm({ title: '撤退 RETREAT', msg: '確定要撤退嗎？ 離開後仍會按當下距離計入名次。\nRetreat from this race? Your current distance will still count toward ranking.', okText: '撤退 RETREAT', danger: true })
         : Promise.resolve(true);
       Promise.resolve(ask).then(function (ok) {
         if (!ok) return;
@@ -2338,10 +2373,11 @@
     if (!requireClient() || busy) return;
     code = String(($('pbr-code') && $('pbr-code').value) || '').replace(/\D/g, '');
     if (!/^\d{4}$/.test(code)) {
-      note('pbr-flag-note', ERR.bad_code);
+      setJoinError(ERR.bad_code);
       if ($('pbr-code')) $('pbr-code').focus();
       return;
     }
+    clearJoinError();
     busy = true;
     note('pbr-flag-note', retried ? '正在加入…' : '');
     rpc('pba_pbr_join', { p_code: code }).then(function (next) {
