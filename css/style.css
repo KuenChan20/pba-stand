@@ -2133,3 +2133,83 @@ body.quiet-mode .race-stage3d::after{display:none!important}
 .pbr-qr-box{max-width:280px;margin:.7rem auto;padding:.65rem;background:#fff;border-radius:12px;border:2px solid rgba(240,208,96,.6);box-shadow:0 8px 28px rgba(0,0,0,.45)}
 .pbr-qr-box svg{display:block;width:100%;height:auto}
 .pbr-qr-url{font-size:.78rem;color:var(--text-dim);word-break:break-all;user-select:all;padding:.3rem .6rem;border-radius:8px;background:rgba(0,0,0,.22)}
+
+/* ================= v7.32.2 — IPAD LOW COMPACT QUESTION CARD ================= */
+/* On tablets & wider viewports (≥768px), dock the open Ball Run question card
+   low near the bottom edge to the right of the steering stick, and temporarily
+   hide the disabled right-hand skill stack while answering so ~65-70% of the
+   3D race track and horses remain visible above the card. */
+@media (min-width: 768px){
+  body.race3d-on .race-arena:has(.race-console.open) .race-skill-stack{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition:opacity .15s ease;
+  }
+  body.race3d-on #screen-race .race-console{
+    justify-content:center;
+    padding:0 max(14px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) 144px;
+  }
+  body.race3d-on #screen-race .race-console .race-qwrap{
+    width:min(720px, 100%);
+  }
+  body.race3d-on #screen-pbr-race .race-console{
+    left:144px;
+    right:max(14px, env(safe-area-inset-right, 0px));
+    bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+    margin:0 auto;
+    max-width:min(720px, calc(100vw - 160px));
+  }
+  body.race3d-on #screen-race .race-console .race-qwrap,
+  body.race3d-on #screen-pbr-race .race-console.open{
+    max-height:min(35dvh, 260px);
+    padding:.55rem .85rem .6rem;
+    background:linear-gradient(135deg,rgba(14,14,22,.82),rgba(24,22,34,.86));
+  }
+  body.race3d-on #screen-race .race-qwrap .race-hud,
+  body.race3d-on #screen-pbr-race .race-hud{
+    margin-bottom:.3rem;
+    gap:.45rem;
+  }
+  body.race3d-on #screen-race #run-question.quiz-question,
+  body.race3d-on #screen-pbr-race #pbr-question.quiz-question{
+    font-size:clamp(.92rem, 1.55vw, 1.04rem);
+    line-height:1.42;
+    margin-bottom:.45rem;
+    min-height:1.8em;
+  }
+  body.race3d-on #screen-race #run-options.quiz-options,
+  body.race3d-on #screen-pbr-race #pbr-options.quiz-options{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:.42rem;
+  }
+  body.race3d-on #screen-race #run-options .quiz-option,
+  body.race3d-on #screen-pbr-race #pbr-options .quiz-option{
+    min-height:44px;
+    padding:.42rem .65rem .42rem 2.25rem;
+    font-size:.92rem;
+    line-height:1.32;
+  }
+  body.race3d-on #screen-race #run-options .quiz-option .opt-key,
+  body.race3d-on #screen-pbr-race #pbr-options .quiz-option .opt-key{
+    width:1.4rem;
+    height:1.4rem;
+    left:.4rem;
+    font-size:.72rem;
+  }
+}
+@media (pointer:coarse) and (min-width:768px){
+  body.race3d-on #screen-race .race-console{
+    padding-left:192px;
+  }
+  body.race3d-on #screen-pbr-race .race-console{
+    left:192px;
+    max-width:min(720px, calc(100vw - 208px));
+  }
+}
+@media (min-width:768px) and (max-height:600px){
+  body.race3d-on #screen-race .race-console .race-qwrap,
+  body.race3d-on #screen-pbr-race .race-console.open{
+    max-height:min(44dvh, 220px);
+  }
+}
