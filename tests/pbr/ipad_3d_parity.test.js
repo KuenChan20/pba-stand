@@ -10,8 +10,8 @@ var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 var app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
 var pbr3d = fs.readFileSync(path.join(root, 'js/pbr-3d.js'), 'utf8');
 
-assert.ok(html.indexOf('js/app.js?v=126') >= 0, 'app.js?v=126');
-assert.ok(html.indexOf('js/pbr-3d.js?v=53') >= 0, 'pbr-3d.js?v=53');
+assert.ok(html.indexOf('js/app.js?v=127') >= 0, 'app.js?v=127');
+assert.ok(html.indexOf('js/pbr-3d.js?v=54') >= 0, 'pbr-3d.js?v=54');
 
 assert.ok(pbr3d.indexOf('rebuildRendererAntialias') < 0, 'no mid-race AA rebuild');
 assert.ok(pbr3d.indexOf('forceContextLoss') < 0, 'never force-lose live context in pbr-3d');

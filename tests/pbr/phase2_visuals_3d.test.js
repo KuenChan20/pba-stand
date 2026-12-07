@@ -27,7 +27,7 @@ assert.ok(horse.indexOf('rippleRing') >= 0 && horse.indexOf('pulseRing') >= 0, '
 assert.ok(horse.indexOf('export function createGhostHorse') >= 0, 'ghost horse factory');
 assert.ok(horse.indexOf('userData.orbs') < 0, 'no forbidden userData.orbs');
 
-assert.ok(pbr3d.indexOf('./race3d/horse.js?v=37') >= 0, 'pbr-3d imports horse.js?v=37');
+assert.ok(pbr3d.indexOf('./race3d/horse.js?v=38') >= 0, 'pbr-3d imports horse.js?v=38');
 assert.ok(pbr3d.indexOf('golden-burst') >= 0, 'pbr-3d toggles golden-burst');
 assert.ok(pbr3d.indexOf('ghostHorse') >= 0 && pbr3d.indexOf('snap.ghostDist') >= 0, 'pbr-3d wires ghost rider');
 assert.ok(pbr3d.indexOf('emitRing(playerPose, spin') < 0, 'no forbidden spin particle orbs');

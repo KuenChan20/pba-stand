@@ -5,9 +5,9 @@
 import * as THREE from "three";
 import { cameraRig, poseOf, slopeAt } from "./race3d/frame.js?v=29";
 import { TOTAL_LENGTH, stageTable, playHalfAt } from "./race3d/course.js?v=34";
-import { createHorse, createGhostHorse } from "./race3d/horse.js?v=37";
-import { createDust, DUST_MAX } from "./race3d/particles.js?v=29";
-import { buildWorld } from "./race3d/track.js?v=36";
+import { createHorse, createGhostHorse } from "./race3d/horse.js?v=38";
+import { createDust, DUST_MAX } from "./race3d/particles.js?v=30";
+import { buildWorld } from "./race3d/track.js?v=37";
 import {
   consumeJump,
   createProgress,
@@ -166,43 +166,43 @@ const stages = stageTable();
    one long flat desert. Values are tuned in this one table. */
 const SKY = [
   {
-    top: new THREE.Color(0x4e86c7),
-    horizon: new THREE.Color(0xdfd6c0),
-    bottom: new THREE.Color(0xc7b48d),
-    fog: new THREE.Color(0xcfcbb4),
-    sun: new THREE.Color(0xfff0d0),
-    hemi: new THREE.Color(0xe8e6dc),
-    ground: new THREE.Color(0x8e7854),
-    near: 240,
-    far: 900,
-    elev: 0.34,
-    lightElev: 0.36,
+    top: new THREE.Color(0x2e78be),
+    horizon: new THREE.Color(0xffc87a),
+    bottom: new THREE.Color(0xe89b56),
+    fog: new THREE.Color(0xf0cfa0),
+    sun: new THREE.Color(0xfff0c4),
+    hemi: new THREE.Color(0xfff0d4),
+    ground: new THREE.Color(0xb07c50),
+    near: 280,
+    far: 1020,
+    elev: 0.32,
+    lightElev: 0.35,
   },
   {
-    top: new THREE.Color(0x5f9fd8),
-    horizon: new THREE.Color(0xf6e0b4),
-    bottom: new THREE.Color(0xe0c390),
-    fog: new THREE.Color(0xefe0c0),
-    sun: new THREE.Color(0xfffbe8),
-    hemi: new THREE.Color(0xfff6e0),
-    ground: new THREE.Color(0xab8c60),
-    near: 270,
-    far: 1000,
-    elev: 0.68,
-    lightElev: 0.72,
+    top: new THREE.Color(0x2674c8),
+    horizon: new THREE.Color(0xffe4a8),
+    bottom: new THREE.Color(0xe8b270),
+    fog: new THREE.Color(0xf2d9ab),
+    sun: new THREE.Color(0xfffbe6),
+    hemi: new THREE.Color(0xfff5db),
+    ground: new THREE.Color(0xb68658),
+    near: 300,
+    far: 1080,
+    elev: 0.64,
+    lightElev: 0.68,
   },
   {
-    top: new THREE.Color(0x6a7fc0),
-    horizon: new THREE.Color(0xf0b070),
-    bottom: new THREE.Color(0xc78a55),
-    fog: new THREE.Color(0xd9a878),
-    sun: new THREE.Color(0xffd08a),
-    hemi: new THREE.Color(0xffdcc0),
-    ground: new THREE.Color(0x8c6a46),
-    near: 250,
-    far: 820,
-    elev: 0.28,
-    lightElev: 0.3,
+    top: new THREE.Color(0x4b4c96),
+    horizon: new THREE.Color(0xff964a),
+    bottom: new THREE.Color(0xd96b44),
+    fog: new THREE.Color(0xe8a878),
+    sun: new THREE.Color(0xffcf82),
+    hemi: new THREE.Color(0xffd8b8),
+    ground: new THREE.Color(0x9a6242),
+    near: 260,
+    far: 920,
+    elev: 0.26,
+    lightElev: 0.28,
   },
 ];
 
@@ -323,7 +323,7 @@ function resize() {
 function configureRenderer(r) {
   r.outputColorSpace = THREE.SRGBColorSpace;
   r.toneMapping = THREE.ACESFilmicToneMapping;
-  r.toneMappingExposure = 0.96;
+  r.toneMappingExposure = 1.05;
   r.shadowMap.enabled = true;
   r.shadowMap.type = THREE.PCFSoftShadowMap;
 }
@@ -413,10 +413,10 @@ function build() {
   camera.up.set(0, 1, 0);
   scene.add(camera);
 
-  hemi = new THREE.HemisphereLight(0xffe6c4, 0x5c4630, 0.55);
+  hemi = new THREE.HemisphereLight(0xffe6c4, 0x5c4630, 0.72);
   scene.add(hemi);
 
-  sunLight = new THREE.DirectionalLight(0xfff0d0, 2.55);
+  sunLight = new THREE.DirectionalLight(0xfff0d0, 2.65);
   sunLight.castShadow = true;
   const coarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
   /* v7.25.1: 1024 shadows on all devices — 2048 + dense props stuttered with AI pack. */
@@ -435,7 +435,7 @@ function build() {
   scene.add(sunLight);
   scene.add(sunLight.target);
 
-  rim = new THREE.DirectionalLight(0xffb14a, 2.35);
+  rim = new THREE.DirectionalLight(0xffb14a, 2.6);
   scene.add(rim);
   scene.add(rim.target);
 
@@ -656,7 +656,7 @@ function resetMotion() {
     kit.boosts.forEach((b, i) => {
       b.hit = false;
       const pose = poseOf(b.s, b.lat, 0);
-      flagDummy.position.set(pose.x, pose.y + 0.35, pose.z);
+      flagDummy.position.set(pose.x, pose.y + 1.35, pose.z);
       flagDummy.rotation.set(0, pose.rotY, 0);
       flagDummy.scale.setScalar(1);
       flagDummy.updateMatrix();
@@ -1408,12 +1408,12 @@ function stepFrame(now, dt) {
       const b = kit.boosts[i];
       if (b.hit || Math.abs(b.s - playerS) > 200) continue;
       const pose = poseOf(b.s, b.lat, 0);
-      flagDummy.position.set(pose.x, pose.y + 0.35 + Math.sin(now * 0.004 + b.s) * 0.12, pose.z);
+      flagDummy.position.set(pose.x, pose.y + 1.35 + Math.sin(now * 0.004 + b.s) * 0.18, pose.z);
       flagDummy.rotation.set(0, pose.rotY + now * 0.002, 0);
       flagDummy.scale.setScalar(1 + Math.sin(now * 0.005 + b.s) * 0.06);
       flagDummy.updateMatrix();
       kit.mesh.setMatrixAt(i, flagDummy.matrix);
-      flagDummy.position.y = pose.y + 3.5 + Math.sin(now * 0.003 + b.s) * 0.25;
+      flagDummy.position.y = pose.y + 2.2 + Math.sin(now * 0.003 + b.s) * 0.25;
       flagDummy.rotation.set(0, pose.rotY, 0);
       flagDummy.scale.setScalar(1);
       flagDummy.updateMatrix();

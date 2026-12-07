@@ -24,13 +24,13 @@ assert.ok(app.indexOf('替身攻擊 — 附近沒有對手') >= 0, 'stand miss c
 assert.ok(horse.indexOf('pulseRing') >= 0 && horse.indexOf('userData.orbs') < 0, 'golden single ring');
 assert.ok(pbr3d.indexOf('emitRing(playerPose, spin') < 0, 'no golden particle orbs spam');
 assert.ok(fs.existsSync(path.join(root, 'sql/pbr_stand_no_self_burst.sql')), 'stand SQL');
-assert.ok(html.indexOf('style.css?v=123') >= 0, 'style cache');
-assert.ok(html.indexOf('app.js?v=126') >= 0, 'app cache');
-assert.ok(html.indexOf('pbr-online.js?v=47') >= 0, 'online cache');
-assert.ok(html.indexOf('pbr-3d.js?v=53') >= 0, '3d cache');
+assert.ok(html.indexOf('style.css?v=124') >= 0, 'style cache');
+assert.ok(html.indexOf('app.js?v=127') >= 0, 'app cache');
+assert.ok(html.indexOf('pbr-online.js?v=48') >= 0, 'online cache');
+assert.ok(html.indexOf('pbr-3d.js?v=54') >= 0, '3d cache');
 assert.ok(pbr3d.indexOf('applyQualityExtras') >= 0 && pbr3d.indexOf('particleBudgetForCap') >= 0, 'qualityCap dust/AA');
 assert.ok(pbr3d.indexOf('wasBurstCam') >= 0 && pbr3d.indexOf('fovKick * 9.5') >= 0, 'Batch 2 FOV kick');
-assert.ok(pbr3d.indexOf('particles.js?v=29') >= 0, 'dust module cache');
+assert.ok(pbr3d.indexOf('particles.js?v=30') >= 0, 'dust module cache');
 assert.ok(pbr3d.indexOf('hitShake(0, 420)') >= 0, 'Batch 2 obstacle hitShake');
 assert.ok(css.indexOf('z-index:9;display:flex;align-items:flex-end;justify-content:space-between') >= 0, 'controls above card');
 assert.ok(html.indexOf('id="race-brief-step-drive"') >= 0, 'two-step brief');

@@ -2213,3 +2213,6 @@ body.quiet-mode .race-stage3d::after{display:none!important}
     max-height:min(44dvh, 220px);
   }
 }
+
+/* v7.33.0: Topic cards lead with English topic names prominently. */
+.topic-name-en{font-size:.88rem;line-height:1.24;letter-spacing:.35px}

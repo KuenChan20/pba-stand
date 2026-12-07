@@ -1452,14 +1452,14 @@
       var topicMap = window.PBARunBridge && PBARunBridge.getTopicMap ? PBARunBridge.getTopicMap() : {};
       $('pbr-lobby-route').textContent = lobbyTopics.length
         ? (lobbyTopics.length + ' 個課題')
-        : (route ? (route.zh || route.en) : state.room.route_id);
+        : (route ? (route.en || route.zh) : state.room.route_id);
       if (topicList) {
         if (lobbyTopics.length) {
           topicList.hidden = false;
           topicList.innerHTML = lobbyTopics.map(function (tid) {
             var item = topicMap[tid];
             var topic = item && item.topic;
-            var name = topic ? (topic.zh || topic.en || tid) : tid;
+            var name = topic ? (topic.en || topic.zh || tid) : tid;
             return '<li>' + esc(name) + '</li>';
           }).join('');
         } else {

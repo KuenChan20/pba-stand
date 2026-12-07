@@ -325,9 +325,9 @@ function flush() {
   var topicsEl = document.getElementById('pbr-lobby-topics');
   assert.ok(topicsEl, 'pbr-lobby-topics');
   assert.strictEqual(topicsEl.hidden, false);
-  assert.ok(topicsEl.innerHTML.indexOf('內能') >= 0, topicsEl.innerHTML);
+  assert.ok(topicsEl.innerHTML.indexOf('Internal Energy') >= 0, topicsEl.innerHTML);
   assert.ok(topicsEl.innerHTML.indexOf('Kinematics') >= 0, topicsEl.innerHTML);
-  assert.ok(topicsEl.innerHTML.indexOf('Internal Energy') < 0, topicsEl.innerHTML);
+  assert.ok(topicsEl.innerHTML.indexOf('內能') < 0, topicsEl.innerHTML);
 
   /* A2: Home/nav leaving asks first; cancel keeps the room, confirm leaves. */
   assert.strictEqual(global.PBROnline.inRoom(), true);

@@ -1,76 +1,63 @@
-// Low-poly horse. The group's local -Z is the nose, matching frame.js.
+// v7.33.0 Route A — Sculpted cel-shaded equine + stylized western jockey.
+// The group's local -Z is the nose, matching frame.js.
 // Riders differ by original western wardrobe (coat, poncho, scarf, hat), not by a copied likeness.
-// 回旋爆發 is gold wind-ribbons and dust. There is no sphere and no metal projectile.
+// 黃金迴旋 is gold wind-ribbons, halo rings, and dust. There is no sphere and no metal projectile.
 
-import { pbrMat } from "./shade.js?v=27";
+import { pbrMat, toonMat, celOutlineMat } from "./shade.js?v=28";
 
 const PALETTES = [
-  { coat: 0x8d4e32, dark: 0x4a2c1c, mane: 0xf0e4d2, cloth: 0xc44822, hat: 0xf4efe4, skin: 0xc48a62 },
-  { coat: 0x4a342c, dark: 0x2a1c16, mane: 0x1a1412, cloth: 0x2f5874, hat: 0x241e1a, skin: 0xb88868 },
-  { coat: 0x6e5538, dark: 0x3e2e1c, mane: 0x2a241c, cloth: 0x6a7040, hat: 0x3a3328, skin: 0xc49a74 },
-  { coat: 0x2c2422, dark: 0x161110, mane: 0x120e0c, cloth: 0xc4923e, hat: 0x3a2e24, skin: 0xa87256 },
-  { coat: 0xc2a36a, dark: 0x7a6240, mane: 0xf6f1e6, cloth: 0x2f5e58, hat: 0x3e342c, skin: 0xd0a484 },
-  { coat: 0x8a5a3c, dark: 0x5c3a24, mane: 0x3a2a22, cloth: 0x7a3030, hat: 0x2a2420, skin: 0xb07a58 },
-  { coat: 0xd5cfc4, dark: 0x8e8880, mane: 0x5c564e, cloth: 0x4a3d72, hat: 0x2e2a28, skin: 0xc89878 },
-  { coat: 0x5c4030, dark: 0x3a261c, mane: 0x241c18, cloth: 0xa45a68, hat: 0x342c26, skin: 0xa06a48 },
-  { coat: 0x7a5a44, dark: 0x3e2a1e, mane: 0xd8c8a8, cloth: 0x3f6b5a, hat: 0x2a2620, skin: 0xb8815e },
-  { coat: 0xb08050, dark: 0x6a4a2c, mane: 0x2a2420, cloth: 0x8a3a3a, hat: 0x3a3028, skin: 0xc79a72 },
-  { coat: 0x3a2e2a, dark: 0x1c1512, mane: 0x14100e, cloth: 0x4a5a7a, hat: 0x22201e, skin: 0xa87354 },
+  /* Palette 0 (Hero default — matches Route A preview): chestnut stallion + teal western cloak & hat */
+  { coat: 0xb65c2e, dark: 0x4e2514, mane: 0x6b2f16, cloth: 0x267978, hat: 0x2b7e7c, skin: 0xdfa67e, hair: 0xf4cf68 },
+  { coat: 0x4c332b, dark: 0x241612, mane: 0x1a1311, cloth: 0x2f6894, hat: 0x242024, skin: 0xc8906c, hair: 0x2a201c },
+  { coat: 0x8a653a, dark: 0x443018, mane: 0x2b2118, cloth: 0x5d8242, hat: 0x3b3324, skin: 0xd4a47c, hair: 0x6b4a2b },
+  { coat: 0x2c2426, dark: 0x141012, mane: 0x120d10, cloth: 0xd49632, hat: 0x3a2a20, skin: 0xb87e5c, hair: 0x1e1818 },
+  { coat: 0xd8b272, dark: 0x7c5c34, mane: 0xf7efe0, cloth: 0x2e7a6c, hat: 0x3b322a, skin: 0xdcb08e, hair: 0xe6c88a },
+  { coat: 0xa45434, dark: 0x562818, mane: 0x382018, cloth: 0x9c3238, hat: 0x2d2320, skin: 0xc48662, hair: 0x4e2d20 },
+  { coat: 0xe2dcd0, dark: 0x867e74, mane: 0x524c46, cloth: 0x5b4694, hat: 0x2c2830, skin: 0xd6a686, hair: 0xc8c0b4 },
+  { coat: 0x6e4430, dark: 0x382016, mane: 0x221612, cloth: 0xc4566c, hat: 0x342824, skin: 0xb67a56, hair: 0x3a241b },
+  { coat: 0x8e6244, dark: 0x422a1b, mane: 0xebd8b4, cloth: 0x367d62, hat: 0x2a2520, skin: 0xc68e6a, hair: 0xd8be8c },
+  { coat: 0xc48c50, dark: 0x6e4824, mane: 0x2c221b, cloth: 0xa83838, hat: 0x3c2e24, skin: 0xd4a47a, hair: 0x523422 },
+  { coat: 0x3c302c, dark: 0x1a1311, mane: 0x14100f, cloth: 0x466698, hat: 0x222022, skin: 0xb8805c, hair: 0x2c2c34 },
 ];
 
 const LOOKS = [
-  { style: "duster", hat: "wide", scarf: "long", brim: 0.36, crownR: 0.145, crownH: 0.2, crownTaper: 0.92, scarfColor: 0xf4efe4 },
-  { style: "short", hat: "pipe", scarf: "knot", brim: 0.18, crownR: 0.1, crownH: 0.36, crownTaper: 0.98, scarfColor: 0xe6d8c4 },
-  { style: "poncho", hat: "round", scarf: "none", brim: 0.33, crownR: 0.19, crownH: 0.07, crownTaper: 1, scarfColor: 0 },
-  { style: "vest", hat: "cattle", scarf: "band", brim: 0.32, crownR: 0.15, crownH: 0.17, crownTaper: 0.78, scarfColor: 0xd9c7a4 },
-  { style: "coat", hat: "tall", scarf: "none", brim: 0.24, crownR: 0.12, crownH: 0.3, crownTaper: 1.18, scarfColor: 0 },
-  { style: "cape", hat: "slouch", scarf: "none", brim: 0.31, crownR: 0.16, crownH: 0.12, crownTaper: 1.05, scarfColor: 0 },
-  { style: "bolero", hat: "pinch", scarf: "wrap", brim: 0.27, crownR: 0.12, crownH: 0.22, crownTaper: 0.7, scarfColor: 0xf0e6d4 },
-  { style: "halfponcho", hat: "upturn", scarf: "none", brim: 0.29, crownR: 0.14, crownH: 0.16, crownTaper: 1, scarfColor: 0 },
-  { style: "short", hat: "cattle", scarf: "band", brim: 0.3, crownR: 0.13, crownH: 0.26, crownTaper: 0.95, scarfColor: 0xd8c8a8 },
-  { style: "cape", hat: "wide", scarf: "none", brim: 0.35, crownR: 0.15, crownH: 0.18, crownTaper: 1.02, scarfColor: 0 },
-  { style: "vest", hat: "slouch", scarf: "knot", brim: 0.28, crownR: 0.14, crownH: 0.15, crownTaper: 1, scarfColor: 0xb85a4a },
+  { style: "duster", hat: "wide", scarf: "long", brim: 0.36, crownR: 0.145, crownH: 0.2, crownTaper: 0.88, scarfColor: 0xf4efe4 },
+  { style: "short", hat: "pipe", scarf: "knot", brim: 0.21, crownR: 0.11, crownH: 0.34, crownTaper: 0.94, scarfColor: 0xe6d8c4 },
+  { style: "poncho", hat: "round", scarf: "none", brim: 0.34, crownR: 0.18, crownH: 0.11, crownTaper: 0.96, scarfColor: 0 },
+  { style: "vest", hat: "cattle", scarf: "band", brim: 0.33, crownR: 0.15, crownH: 0.18, crownTaper: 0.78, scarfColor: 0xd9c7a4 },
+  { style: "coat", hat: "tall", scarf: "none", brim: 0.25, crownR: 0.125, crownH: 0.28, crownTaper: 1.12, scarfColor: 0 },
+  { style: "cape", hat: "slouch", scarf: "none", brim: 0.32, crownR: 0.16, crownH: 0.14, crownTaper: 1.0, scarfColor: 0 },
+  { style: "bolero", hat: "pinch", scarf: "wrap", brim: 0.29, crownR: 0.125, crownH: 0.22, crownTaper: 0.74, scarfColor: 0xf0e6d4 },
+  { style: "halfponcho", hat: "upturn", scarf: "none", brim: 0.3, crownR: 0.145, crownH: 0.17, crownTaper: 0.96, scarfColor: 0 },
+  { style: "short", hat: "cattle", scarf: "band", brim: 0.31, crownR: 0.135, crownH: 0.25, crownTaper: 0.92, scarfColor: 0xd8c8a8 },
+  { style: "cape", hat: "wide", scarf: "none", brim: 0.35, crownR: 0.15, crownH: 0.18, crownTaper: 0.98, scarfColor: 0 },
+  { style: "vest", hat: "slouch", scarf: "knot", brim: 0.29, crownR: 0.14, crownH: 0.16, crownTaper: 0.96, scarfColor: 0xb85a4a },
 ];
 
-/* v7.0.4: silhouette + cloth variety per rider (not just colour). */
 const RIDER_EXTRAS = [
-  { shoulder: 1.04, cape: 1, coat: 1.05, sash: false, bandolier: true, pattern: "weave", accent: 0xd8b25a },
-  { shoulder: 0.96, cape: 0, coat: 0, sash: true, bandolier: false, pattern: "stripe", accent: 0xd8b25a },
-  { shoulder: 1.12, cape: 0, coat: 0, sash: false, bandolier: false, pattern: "poncho", accent: 0xc9a84c },
-  { shoulder: 1.0, cape: 0, coat: 0, sash: false, bandolier: true, pattern: "quilt", accent: 0xd8b25a },
-  { shoulder: 1.06, cape: 2, coat: 1.25, sash: false, bandolier: false, pattern: "weave", accent: 0xc9a84c },
-  { shoulder: 1.08, cape: 2, coat: 1.35, sash: false, bandolier: false, pattern: "stripe", accent: 0xd8b25a },
-  { shoulder: 1.0, cape: 0, coat: 0, sash: true, bandolier: false, pattern: "quilt", accent: 0xe8d8b0 },
-  { shoulder: 1.1, cape: 0, coat: 0, sash: false, bandolier: false, pattern: "poncho", accent: 0xd8b25a },
-  { shoulder: 0.98, cape: 0, coat: 0, sash: false, bandolier: true, pattern: "stripe", accent: 0xe8d8b0 },
-  { shoulder: 1.12, cape: 1, coat: 1.1, sash: false, bandolier: true, pattern: "poncho", accent: 0xd8b25a },
-  { shoulder: 1.0, cape: 0, coat: 0, sash: true, bandolier: false, pattern: "weave", accent: 0xc9a84c },
+  { shoulder: 1.06, cape: 2, coat: 1.08, sash: false, bandolier: true, pattern: "weave", accent: 0xf2c95a },
+  { shoulder: 0.98, cape: 1, coat: 0, sash: true, bandolier: false, pattern: "stripe", accent: 0xe8be54 },
+  { shoulder: 1.12, cape: 0, coat: 0, sash: false, bandolier: false, pattern: "poncho", accent: 0xd8b25a },
+  { shoulder: 1.02, cape: 1, coat: 0, sash: false, bandolier: true, pattern: "quilt", accent: 0xe8be54 },
+  { shoulder: 1.08, cape: 2, coat: 1.22, sash: false, bandolier: false, pattern: "weave", accent: 0xd8b25a },
+  { shoulder: 1.08, cape: 2, coat: 1.3, sash: false, bandolier: false, pattern: "stripe", accent: 0xe8be54 },
+  { shoulder: 1.02, cape: 1, coat: 0, sash: true, bandolier: false, pattern: "quilt", accent: 0xf0dc9c },
+  { shoulder: 1.1, cape: 0, coat: 0, sash: false, bandolier: false, pattern: "poncho", accent: 0xe8be54 },
+  { shoulder: 1.0, cape: 1, coat: 0, sash: false, bandolier: true, pattern: "stripe", accent: 0xf0dc9c },
+  { shoulder: 1.12, cape: 1, coat: 1.1, sash: false, bandolier: true, pattern: "poncho", accent: 0xe8be54 },
+  { shoulder: 1.0, cape: 0, coat: 0, sash: true, bandolier: false, pattern: "weave", accent: 0xd8b25a },
 ];
 LOOKS.forEach((look, i) => Object.assign(look, RIDER_EXTRAS[i % RIDER_EXTRAS.length]));
 
-let inkMat = null;
 let animal = null;
-/* v7.7.0: every horse used to allocate its own copies of identical primitive
-   geometries (neck, head, saddle, trims, rings). 11 rivals => ~230 geometries.
-   The helpers below memoize by parameter set; meshes share the same BufferGeometry. */
 const primCache = new Map();
 function cached(key, make) {
   if (!primCache.has(key)) primCache.set(key, make());
   return primCache.get(key);
 }
 
-function inkMaterial(THREE) {
-  if (!inkMat) {
-    inkMat = new THREE.MeshBasicMaterial({
-      color: 0x16120e,
-      side: THREE.BackSide,
-    });
-  }
-  return inkMat;
-}
-
 function box(THREE, w, h, d, x, y, z, rx, ry, rz) {
-  return cached(['box', w, h, d, x, y, z, rx, ry, rz].join('|'), () => {
+  return cached(["box", w, h, d, x, y, z, rx, ry, rz].join("|"), () => {
     const geometry = new THREE.BoxGeometry(w, h, d);
     if (rx) geometry.rotateX(rx);
     if (ry) geometry.rotateY(ry);
@@ -80,20 +67,31 @@ function box(THREE, w, h, d, x, y, z, rx, ry, rz) {
   });
 }
 
-function cyl(THREE, rTop, rBot, h, seg, x, y, z, rx, rz) {
-  return cached(['cyl', rTop, rBot, h, seg, x, y, z, rx, rz].join('|'), () => {
+function cyl(THREE, rTop, rBot, h, seg, x, y, z, rx, ry, rz) {
+  return cached(["cyl", rTop, rBot, h, seg, x, y, z, rx, ry, rz].join("|"), () => {
     const geometry = new THREE.CylinderGeometry(rTop, rBot, h, seg);
     if (rx) geometry.rotateX(rx);
+    if (ry) geometry.rotateY(ry);
     if (rz) geometry.rotateZ(rz);
     geometry.translate(x, y, z);
     return geometry;
   });
 }
 
-/* v7.0: rounded organic primitives so the horse reads as an animal, not boxes. */
+function cone(THREE, r, h, seg, x, y, z, rx, ry, rz) {
+  return cached(["cone", r, h, seg, x, y, z, rx, ry, rz].join("|"), () => {
+    const geometry = new THREE.ConeGeometry(r, h, seg);
+    if (rx) geometry.rotateX(rx);
+    if (ry) geometry.rotateY(ry);
+    if (rz) geometry.rotateZ(rz);
+    geometry.translate(x, y, z);
+    return geometry;
+  });
+}
+
 function cap(THREE, r, len, x, y, z, rx, ry, rz) {
-  return cached(['cap', r, len, x, y, z, rx, ry, rz].join('|'), () => {
-    const geometry = new THREE.CapsuleGeometry(r, len, 6, 18);
+  return cached(["cap", r, len, x, y, z, rx, ry, rz].join("|"), () => {
+    const geometry = new THREE.CapsuleGeometry(r, len, 6, 16);
     if (rx) geometry.rotateX(rx);
     if (ry) geometry.rotateY(ry);
     if (rz) geometry.rotateZ(rz);
@@ -103,13 +101,42 @@ function cap(THREE, r, len, x, y, z, rx, ry, rz) {
 }
 
 function sph(THREE, r, sx, sy, sz, x, y, z, rx) {
-  return cached(['sph', r, sx, sy, sz, x, y, z, rx].join('|'), () => {
-    const geometry = new THREE.SphereGeometry(r, 20, 14);
+  return cached(["sph", r, sx, sy, sz, x, y, z, rx].join("|"), () => {
+    const geometry = new THREE.SphereGeometry(r, 18, 12);
     geometry.scale(sx, sy, sz);
     if (rx) geometry.rotateX(rx);
     geometry.translate(x, y, z);
     return geometry;
   });
+}
+
+/* Build a tapered organic TubeGeometry along a CatmullRomCurve3 by scaling
+   radial ring vertices toward the spline centerline according to radiusFn(t). */
+function taperedTube(THREE, pts, tubSeg, radSeg, radiusFn) {
+  const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+  const geo = new THREE.TubeGeometry(curve, tubSeg, 1, radSeg, false);
+  const pos = geo.attributes.position;
+  const ringVerts = radSeg + 1;
+  for (let i = 0; i <= tubSeg; i++) {
+    const t = i / tubSeg;
+    const center = curve.getPointAt(t);
+    const r = radiusFn(t);
+    for (let j = 0; j < ringVerts; j++) {
+      const idx = i * ringVerts + j;
+      if (idx >= pos.count) break;
+      const vx = pos.getX(idx);
+      const vy = pos.getY(idx);
+      const vz = pos.getZ(idx);
+      pos.setXYZ(
+        idx,
+        center.x + (vx - center.x) * r,
+        center.y + (vy - center.y) * r,
+        center.z + (vz - center.z) * r,
+      );
+    }
+  }
+  geo.computeVertexNormals();
+  return geo;
 }
 
 function mergeGeos(THREE, geos) {
@@ -118,7 +145,7 @@ function mergeGeos(THREE, geos) {
   for (const geometry of parts) length += geometry.getAttribute("position").array.length;
   const positions = new Float32Array(length);
   const normals = new Float32Array(length);
-  const uvs = new Float32Array(length / 3 * 2);
+  const uvs = new Float32Array((length / 3) * 2);
   const hasUv = parts.every((geometry) => geometry.getAttribute("uv"));
   let cursor = 0;
   let uvCursor = 0;
@@ -149,44 +176,143 @@ function centerOf(THREE, geometry) {
   return center;
 }
 
+function horseBarrelGeo(THREE) {
+  /* Smooth anatomical equine barrel/chest/croup via LatheGeometry rotated along Z. */
+  const prof = [
+    new THREE.Vector2(0.01, -0.74),
+    new THREE.Vector2(0.24, -0.64),
+    new THREE.Vector2(0.36, -0.44),
+    new THREE.Vector2(0.37, -0.18),
+    new THREE.Vector2(0.33, 0.14),
+    new THREE.Vector2(0.37, 0.44),
+    new THREE.Vector2(0.35, 0.64),
+    new THREE.Vector2(0.22, 0.76),
+    new THREE.Vector2(0.01, 0.80),
+  ];
+  const lathe = new THREE.LatheGeometry(prof, 18);
+  lathe.rotateX(Math.PI / 2);
+  lathe.scale(0.84, 1.08, 1.0);
+  lathe.translate(0, 1.24, 0.02);
+  lathe.computeVertexNormals();
+  return lathe;
+}
+
 function animalGeos(THREE) {
   if (animal) return animal;
+
+  const neckTube = taperedTube(
+    THREE,
+    [
+      [0, 1.32, -0.52],
+      [0, 1.62, -0.78],
+      [0, 1.92, -1.04],
+      [0, 2.08, -1.24],
+    ],
+    10,
+    12,
+    (t) => 0.27 * (1 - t * 0.42),
+  );
+
+  const headMuzzle = cyl(THREE, 0.10, 0.175, 0.56, 12, 0, 1.98, -1.44, -Math.PI / 2 - 0.34, 0, 0);
+
   const bodyGeo = mergeGeos(THREE, [
-    /* v7.21.0: a longer, slightly broader barrel reads as a horse from the
-       chase camera instead of disappearing under the rider. */
-    cap(THREE, 0.34, 0.72, 0, 1.22, 0.02, Math.PI / 2, 0, 0),
-    cap(THREE, 0.25, 0.22, 0, 1.16, -0.5, Math.PI / 2, 0, 0),
-    cap(THREE, 0.27, 0.22, 0, 1.28, 0.52, Math.PI / 2, 0, 0),
-    cap(THREE, 0.17, 0.64, 0, 1.68, -0.86, Math.PI / 2 - 0.55, 0, 0),
-    sph(THREE, 0.19, 1.0, 0.85, 1.7, 0, 1.96, -1.24, -0.22),
-    box(THREE, 0.07, 0.2, 0.07, -0.1, 2.16, -1.12, 0, 0, 0.3),
-    box(THREE, 0.07, 0.2, 0.07, 0.1, 2.16, -1.12, 0, 0, -0.3),
-    box(THREE, 0.52, 0.1, 0.62, 0, 1.52, 0.02),
-    box(THREE, 0.16, 0.1, 0.18, 0, 1.6, -0.22),
-    box(THREE, 0.08, 0.36, 0.07, 0.28, 1.16, 0.04),
-    box(THREE, 0.08, 0.36, 0.07, -0.28, 1.16, 0.04),
-    box(THREE, 0.025, 0.025, 1.15, 0.12, 1.78, -0.78),
-    box(THREE, 0.025, 0.025, 1.15, -0.12, 1.78, -0.78),
+    horseBarrelGeo(THREE),
+    /* Muscular shoulders & hindquarters */
+    sph(THREE, 0.25, 0.88, 1.12, 1.0, -0.11, 1.22, -0.42),
+    sph(THREE, 0.25, 0.88, 1.12, 1.0, 0.11, 1.22, -0.42),
+    sph(THREE, 0.26, 0.9, 1.1, 1.05, -0.11, 1.28, 0.46),
+    sph(THREE, 0.26, 0.9, 1.1, 1.05, 0.11, 1.28, 0.46),
+    /* Withers crest + arched neck + sculpted cranium/muzzle/ears */
+    sph(THREE, 0.21, 0.75, 1.0, 1.2, 0, 1.54, -0.46),
+    neckTube,
+    sph(THREE, 0.185, 0.86, 0.98, 1.16, 0, 2.07, -1.26, -0.2),
+    headMuzzle,
+    sph(THREE, 0.145, 0.82, 0.86, 1.1, 0, 1.96, -1.32, -0.25),
+    /* Pointed alert horse ears */
+    cone(THREE, 0.058, 0.21, 7, -0.095, 2.24, -1.19, 0.18, 0, 0.24),
+    cone(THREE, 0.058, 0.21, 7, 0.095, 2.24, -1.19, 0.18, 0, -0.24),
   ]);
   const bodyCenter = centerOf(THREE, bodyGeo);
+
+  /* Western saddle, cantle, pommel horn, stirrups & leather bridle/reins */
+  const saddleGeo = mergeGeos(THREE, [
+    box(THREE, 0.48, 0.09, 0.56, 0, 1.54, 0.03),
+    new THREE.TorusGeometry(0.2, 0.042, 8, 14, Math.PI).rotateY(Math.PI / 2).rotateZ(-0.22).translate(0, 1.61, 0.24),
+    cyl(THREE, 0.055, 0.075, 0.12, 8, 0, 1.65, -0.22, -0.15, 0, 0),
+    box(THREE, 0.06, 0.42, 0.06, 0.29, 1.22, 0.03),
+    box(THREE, 0.06, 0.42, 0.06, -0.29, 1.22, 0.03),
+    /* Bridle noseband + cheek straps */
+    new THREE.TorusGeometry(0.115, 0.018, 6, 12).rotateX(Math.PI / 2 - 0.35).translate(0, 1.90, -1.56),
+    taperedTube(THREE, [[-0.14, 1.88, -1.52], [-0.22, 1.72, -0.95], [-0.14, 1.74, -0.24]], 8, 6, () => 0.016),
+    taperedTube(THREE, [[0.14, 1.88, -1.52], [0.22, 1.72, -0.95], [0.14, 1.74, -0.24]], 8, 6, () => 0.016),
+  ]);
+  const saddleCenter = centerOf(THREE, saddleGeo);
+
+  /* Flowing multi-lock curved mane crest */
   const maneGeo = mergeGeos(THREE, [
-    box(THREE, 0.1, 0.26, 0.48, 0, 0.1, 0.2, 0.55),
-    box(THREE, 0.08, 0.2, 0.38, 0.02, 0.04, 0.46, 0.95),
-    box(THREE, 0.07, 0.16, 0.22, 0, 0.14, -0.1, -0.45),
+    cone(THREE, 0.11, 0.34, 7, 0, 0.16, 0.02, 1.05, 0, 0.08),
+    cone(THREE, 0.12, 0.38, 7, 0.02, 0.06, 0.20, 1.25, 0, -0.06),
+    cone(THREE, 0.12, 0.38, 7, -0.01, -0.06, 0.38, 1.38, 0, 0.08),
+    cone(THREE, 0.10, 0.32, 7, 0.02, -0.18, 0.54, 1.48, 0, -0.06),
+    cone(THREE, 0.08, 0.24, 7, 0, 0.22, -0.14, -0.45, 0, 0),
   ]);
+
+  /* Sweeping S-curved sculpted horse tail */
   const tailGeo = mergeGeos(THREE, [
-    box(THREE, 0.12, 0.14, 0.58, 0, -0.04, 0.3, 0.35),
-    box(THREE, 0.1, 0.12, 0.5, 0.03, -0.12, 0.58, 0.7),
-    box(THREE, 0.08, 0.1, 0.36, -0.03, -0.16, 0.5, 0.5),
+    taperedTube(
+      THREE,
+      [
+        [0, 0, 0],
+        [0, -0.05, 0.26],
+        [0.02, -0.26, 0.50],
+        [-0.02, -0.60, 0.64],
+        [0, -0.84, 0.72],
+      ],
+      12,
+      8,
+      (t) => (t < 0.35 ? 0.09 + t * 0.18 : Math.max(0.02, 0.155 * (1 - (t - 0.35) / 0.65))),
+    ),
+    taperedTube(
+      THREE,
+      [
+        [0, -0.04, 0.18],
+        [0.09, -0.24, 0.42],
+        [0.10, -0.56, 0.58],
+      ],
+      8,
+      6,
+      (t) => 0.085 * (1 - t * 0.75),
+    ),
+    taperedTube(
+      THREE,
+      [
+        [0, -0.04, 0.18],
+        [-0.08, -0.26, 0.44],
+        [-0.09, -0.58, 0.60],
+      ],
+      8,
+      6,
+      (t) => 0.08 * (1 - t * 0.75),
+    ),
   ]);
+
+  /* Sculpted leg (muscular upper thigh/forearm -> knee/hock -> cannon bone) + beveled hoof */
   const legCoat = mergeGeos(THREE, [
-    cap(THREE, 0.11, 0.22, 0, -0.2, 0.02),
-    cap(THREE, 0.075, 0.24, 0, -0.56, -0.02),
+    cyl(THREE, 0.135, 0.092, 0.34, 10, 0, -0.16, 0.01),
+    sph(THREE, 0.085, 0.95, 1.0, 1.05, 0, -0.35, 0.01),
+    cyl(THREE, 0.068, 0.054, 0.40, 10, 0, -0.56, -0.01),
+    sph(THREE, 0.066, 1.0, 1.0, 1.0, 0, -0.77, 0.01),
   ]);
-  const legHoof = cap(THREE, 0.10, 0.05, 0, -0.88, 0.02);
+  const legHoof = mergeGeos(THREE, [
+    cyl(THREE, 0.056, 0.068, 0.08, 10, 0, -0.81, 0.01),
+    cyl(THREE, 0.072, 0.112, 0.12, 10, 0, -0.90, 0.02),
+  ]);
+
   animal = {
     bodyGeo,
     bodyCenter: { x: bodyCenter.x, y: bodyCenter.y, z: bodyCenter.z },
+    saddleGeo,
+    saddleCenter: { x: saddleCenter.x, y: saddleCenter.y, z: saddleCenter.z },
     maneGeo,
     tailGeo,
     legCoat,
@@ -197,90 +323,80 @@ function animalGeos(THREE) {
 
 function riderBits(THREE, style) {
   const bits = [
-    cap(THREE, 0.19, 0.22, 0, 1.74, 0.02),
-    /* v7.4.0: shoulders + arms give the rider a readable human silhouette
-       instead of a head poking out of a giant flat robe. */
-    sph(THREE, 0.13, 1.0, 0.85, 1.0, -0.23, 1.99, 0.02),
-    sph(THREE, 0.13, 1.0, 0.85, 1.0, 0.23, 1.99, 0.02),
-    cap(THREE, 0.055, 0.5, -0.3, 1.74, 0.04, 0, 0, 0.32),
-    cap(THREE, 0.055, 0.5, 0.3, 1.74, 0.04, 0, 0, -0.32),
+    /* Tapered athletic western torso + chest + broad shoulders + bent arms */
+    cyl(THREE, 0.21, 0.155, 0.46, 12, 0, 1.80, 0.02),
+    sph(THREE, 0.13, 1.05, 0.92, 1.05, -0.22, 1.99, 0.02),
+    sph(THREE, 0.13, 1.05, 0.92, 1.05, 0.22, 1.99, 0.02),
+    cap(THREE, 0.056, 0.28, -0.25, 1.82, -0.04, 0.42, 0, 0.16),
+    cap(THREE, 0.056, 0.28, 0.25, 1.82, -0.04, 0.42, 0, -0.16),
+    cap(THREE, 0.048, 0.24, -0.20, 1.71, -0.18, 1.05, 0, -0.15),
+    cap(THREE, 0.048, 0.24, 0.20, 1.71, -0.18, 1.05, 0, 0.15),
   ];
   if (style === "duster") {
-    bits.push(box(THREE, 0.5, 0.16, 0.26, 0, 2.02, 0.02));
-    bits.push(cap(THREE, 0.05, 0.3, -0.24, 1.84, -0.08, 0.7));
-    bits.push(cap(THREE, 0.05, 0.3, 0.24, 1.84, -0.08, 0.7));
+    bits.push(box(THREE, 0.46, 0.14, 0.26, 0, 2.02, 0.02));
   } else if (style === "short") {
-    bits.push(box(THREE, 0.5, 0.32, 0.28, 0, 1.78, 0.04));
-    bits.push(cap(THREE, 0.05, 0.28, -0.26, 1.7, 0.02, 0.4));
-    bits.push(cap(THREE, 0.05, 0.28, 0.26, 1.7, 0.02, 0.4));
+    bits.push(box(THREE, 0.46, 0.28, 0.28, 0, 1.79, 0.04));
   } else if (style === "poncho") {
-    /* Cone poncho instead of a 1 m flat slab. */
-    bits.push(new THREE.CylinderGeometry(0.2, 0.48, 0.52, 9, 1, true).translate(0, 1.93, 0.04));
-    bits.push(new THREE.TorusGeometry(0.48, 0.025, 4, 12).rotateX(Math.PI / 2).translate(0, 1.67, 0.04));
-    bits.push(box(THREE, 0.6, 0.34, 0.1, 0, 1.7, 0.32));
+    bits.push(new THREE.CylinderGeometry(0.19, 0.46, 0.48, 12, 1, true).translate(0, 1.93, 0.04));
+    bits.push(new THREE.TorusGeometry(0.46, 0.024, 6, 16).rotateX(Math.PI / 2).translate(0, 1.69, 0.04));
+    bits.push(box(THREE, 0.54, 0.30, 0.09, 0, 1.70, 0.30));
   } else if (style === "vest") {
-    bits.push(box(THREE, 0.32, 0.4, 0.16, 0, 1.86, 0.08));
-    bits.push(cap(THREE, 0.05, 0.32, -0.24, 1.78, 0));
-    bits.push(cap(THREE, 0.05, 0.32, 0.24, 1.78, 0));
+    bits.push(box(THREE, 0.32, 0.38, 0.18, 0, 1.86, 0.06));
   } else if (style === "coat") {
-    bits.push(box(THREE, 0.46, 0.78, 0.22, 0, 1.64, 0.14));
-    bits.push(cap(THREE, 0.05, 0.28, -0.24, 1.86, -0.02, 0.5));
-    bits.push(cap(THREE, 0.05, 0.28, 0.24, 1.86, -0.02, 0.5));
+    bits.push(box(THREE, 0.44, 0.72, 0.22, 0, 1.66, 0.12));
   } else if (style === "cape") {
-    bits.push(box(THREE, 0.78, 0.22, 0.4, 0, 2.02, 0.08, 0.45));
-    bits.push(box(THREE, 0.34, 0.36, 0.2, 0, 1.78, 0.02));
+    bits.push(box(THREE, 0.62, 0.18, 0.34, 0, 2.02, 0.06, 0.35));
   } else if (style === "bolero") {
-    bits.push(box(THREE, 0.66, 0.2, 0.3, 0, 2.02, 0.02));
-    bits.push(box(THREE, 0.34, 0.26, 0.2, 0, 1.78, 0.04));
-    bits.push(cap(THREE, 0.055, 0.22, -0.28, 1.84, 0));
-    bits.push(cap(THREE, 0.055, 0.22, 0.28, 1.84, 0));
+    bits.push(box(THREE, 0.56, 0.20, 0.28, 0, 2.01, 0.02));
   } else if (style === "halfponcho") {
-    bits.push(new THREE.CylinderGeometry(0.19, 0.44, 0.44, 8, 1, true).translate(0.08, 1.98, 0.06));
-    bits.push(box(THREE, 0.26, 0.58, 0.1, 0.34, 1.62, 0.18));
-    bits.push(box(THREE, 0.34, 0.32, 0.2, 0, 1.78, 0.02));
+    bits.push(new THREE.CylinderGeometry(0.19, 0.42, 0.42, 10, 1, true).translate(0.06, 1.98, 0.06));
+    bits.push(box(THREE, 0.26, 0.54, 0.10, 0.32, 1.64, 0.16));
   }
-  bits.push(cap(THREE, 0.065, 0.4, -0.17, 1.45, 0.06, 0.16, 0, 0.05));
-  bits.push(cap(THREE, 0.065, 0.4, 0.17, 1.45, 0.06, 0.16, 0, -0.05));
-  bits.push(cap(THREE, 0.05, 0.16, -0.19, 1.18, 0.12, 0.1, 0, 0.04));
-  bits.push(cap(THREE, 0.05, 0.16, 0.19, 1.18, 0.12, 0.1, 0, -0.04));
+  /* Thighs & western riding boots */
+  bits.push(cap(THREE, 0.072, 0.38, -0.18, 1.44, 0.05, 0.18, 0, 0.06));
+  bits.push(cap(THREE, 0.072, 0.38, 0.18, 1.44, 0.05, 0.18, 0, -0.06));
+  bits.push(cyl(THREE, 0.058, 0.052, 0.30, 10, -0.21, 1.18, 0.10, 0.08, 0, 0.04));
+  bits.push(cyl(THREE, 0.058, 0.052, 0.30, 10, 0.21, 1.18, 0.10, 0.08, 0, -0.04));
   return bits;
 }
 
 function hatBits(THREE, look) {
-  let brimTilt = 0.04;
-  if (look.hat === "upturn") brimTilt = 0.42;
-  else if (look.hat === "slouch") brimTilt = -0.28;
-  else if (look.hat === "cattle") brimTilt = 0.16;
+  let brimTilt = 0.03;
+  if (look.hat === "upturn") brimTilt = 0.32;
+  else if (look.hat === "slouch") brimTilt = -0.22;
+  else if (look.hat === "cattle") brimTilt = 0.10;
   else if (look.hat === "pipe") brimTilt = 0;
-  /* v7.4.0: hats grow with the new head (+47% head volume). */
+
   const hs = 1.12;
   const brim = look.brim * hs;
   const crownR = look.crownR * hs;
   const crownH = look.crownH * hs;
-  const bits = [
-    cyl(THREE, brim, brim, 0.04, 24, 0, 2.52, -0.03, brimTilt, 0),
-  ];
+
+  /* Sculpted curved Stetson brim: curled up on left/right sides, gently dipped front/back */
+  const brimGeo = new THREE.CylinderGeometry(brim, brim, 0.036, 28, 2);
+  const pos = brimGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const vx = pos.getX(i);
+    const vy = pos.getY(i);
+    const vz = pos.getZ(i);
+    const sideLift = Math.pow(Math.min(1, Math.abs(vx) / Math.max(0.05, brim)), 1.7) * 0.105;
+    const frontDip = (vz / Math.max(0.05, brim)) * 0.025;
+    pos.setY(i, vy + sideLift + frontDip);
+  }
+  brimGeo.computeVertexNormals();
+  brimGeo.rotateX(brimTilt);
+  brimGeo.translate(0, 2.52, -0.03);
+
+  const bits = [brimGeo];
   if (look.hat === "pinch") {
-    bits.push(box(THREE, 0.14, 0.27, 0.18, -0.05, 2.66, -0.03, 0, 0, 0.4));
-    bits.push(box(THREE, 0.14, 0.27, 0.18, 0.05, 2.66, -0.03, 0, 0, -0.4));
+    bits.push(cyl(THREE, crownR * 0.72, crownR, crownH, 16, 0, 2.54 + crownH * 0.5, -0.03));
   } else {
-    bits.push(cyl(
-      THREE,
-      crownR * look.crownTaper,
-      crownR,
-      crownH,
-      24,
-      0,
-      2.54 + crownH * 0.5,
-      -0.03,
-    ));
+    bits.push(cyl(THREE, crownR * look.crownTaper, crownR, crownH, 24, 0, 2.54 + crownH * 0.5, -0.03));
   }
   return bits;
 }
 
-/* Golden Spin: designed emblem (drawn spiral + steel-ball core), not bare
-   concentric RingGeometry. Spins about local Y; chase cam reads a golden
-   whirl / 鋼玉 imprint around the rider. */
+/* Golden Spin emblem texture (spiral + steel-ball core). */
 let spinEmblemMap = null;
 function spinEmblemTexture(THREE) {
   if (spinEmblemMap) return spinEmblemMap;
@@ -291,16 +407,14 @@ function spinEmblemTexture(THREE) {
   const cx = size / 2;
   const cy = size / 2;
   ctx.clearRect(0, 0, size, size);
-  /* Soft gold bloom under the mark. */
   const bloom = ctx.createRadialGradient(cx, cy, 8, cx, cy, 118);
-  bloom.addColorStop(0, "rgba(255,236,170,0.95)");
-  bloom.addColorStop(0.45, "rgba(255,196,70,0.55)");
+  bloom.addColorStop(0, "rgba(255,238,175,0.96)");
+  bloom.addColorStop(0.45, "rgba(255,196,70,0.58)");
   bloom.addColorStop(1, "rgba(255,160,40,0)");
   ctx.fillStyle = bloom;
   ctx.beginPath();
   ctx.arc(cx, cy, 118, 0, Math.PI * 2);
   ctx.fill();
-  /* Three golden spiral arms (Steel Ball–style spin). */
   for (let arm = 0; arm < 3; arm++) {
     ctx.beginPath();
     for (let i = 0; i <= 56; i++) {
@@ -312,23 +426,21 @@ function spinEmblemTexture(THREE) {
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = arm === 0 ? "rgba(255,245,200,0.95)" : "rgba(255,200,70,0.88)";
+    ctx.strokeStyle = arm === 0 ? "rgba(255,248,210,0.96)" : "rgba(255,204,76,0.9)";
     ctx.lineWidth = 10 - arm * 1.5;
     ctx.lineCap = "round";
     ctx.stroke();
-    ctx.strokeStyle = "rgba(255,230,140,0.55)";
+    ctx.strokeStyle = "rgba(255,236,155,0.6)";
     ctx.lineWidth = 3.5;
     ctx.stroke();
   }
-  /* Outer dashed gold ring (designed frame, not a mesh ring stack). */
   ctx.beginPath();
   ctx.setLineDash([10, 8]);
   ctx.arc(cx, cy, 108, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(255,214,96,0.85)";
+  ctx.strokeStyle = "rgba(255,216,100,0.88)";
   ctx.lineWidth = 4;
   ctx.stroke();
   ctx.setLineDash([]);
-  /* Core steel-ball. */
   const core = ctx.createRadialGradient(cx - 6, cy - 8, 2, cx, cy, 22);
   core.addColorStop(0, "#fff8dc");
   core.addColorStop(0.45, "#ffd24a");
@@ -352,6 +464,8 @@ function goldGeos(THREE) {
     sharedGoldGeos = {
       disc: new THREE.PlaneGeometry(3.4, 3.4),
       ring: new THREE.RingGeometry(1.05, 1.28, 48),
+      haloOuter: new THREE.TorusGeometry(1.48, 0.044, 10, 48),
+      haloInner: new THREE.TorusGeometry(1.12, 0.032, 8, 40),
     };
   }
   return sharedGoldGeos;
@@ -373,7 +487,7 @@ function makeGoldRing(THREE) {
   const emblem = new THREE.Mesh(gg.disc, emblemMat);
   emblem.rotation.x = -Math.PI / 2;
   root.add(emblem);
-  /* Counter-spin secondary plate — thinner, warmer, reads as layered spin. */
+
   const accentMat = emblemMat.clone();
   accentMat.opacity = 0;
   const accent = new THREE.Mesh(gg.disc, accentMat);
@@ -381,7 +495,7 @@ function makeGoldRing(THREE) {
   accent.scale.setScalar(0.72);
   accent.position.y = 0.08;
   root.add(accent);
-  /* Single expanding ring mesh — one clean circle, not orbiting orbs. */
+
   const ringGeo = gg.ring;
   const ringMat = new THREE.MeshBasicMaterial({
     color: 0xffe08a,
@@ -396,6 +510,7 @@ function makeGoldRing(THREE) {
   pulseRing.rotation.x = -Math.PI / 2;
   pulseRing.visible = false;
   root.add(pulseRing);
+
   const rippleMat = new THREE.MeshBasicMaterial({
     color: 0xffc64a,
     transparent: true,
@@ -409,6 +524,36 @@ function makeGoldRing(THREE) {
   rippleRing.rotation.x = -Math.PI / 2;
   rippleRing.visible = false;
   root.add(rippleRing);
+
+  /* v7.33.0 Route A: tilted luminous 3D orbital halo rings around horse & rider. */
+  const haloMatA = new THREE.MeshBasicMaterial({
+    color: 0xffe88a,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    fog: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+  });
+  const haloA = new THREE.Mesh(gg.haloOuter, haloMatA);
+  haloA.position.y = 0.15;
+  haloA.rotation.set(0.42, 0.2, -0.32);
+  root.add(haloA);
+
+  const haloMatB = new THREE.MeshBasicMaterial({
+    color: 0xffc94a,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    fog: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+  });
+  const haloB = new THREE.Mesh(gg.haloInner, haloMatB);
+  haloB.position.y = 0.12;
+  haloB.rotation.set(-0.38, -0.2, 0.36);
+  root.add(haloB);
+
   root.visible = false;
   root.userData.emblemMat = emblemMat;
   root.userData.accentMat = accentMat;
@@ -418,9 +563,13 @@ function makeGoldRing(THREE) {
   root.userData.pulseMat = ringMat;
   root.userData.rippleRing = rippleRing;
   root.userData.rippleMat = rippleMat;
+  root.userData.haloRings = [
+    { mesh: haloA, mat: haloMatA, spin: 2.2 },
+    { mesh: haloB, mat: haloMatB, spin: -2.8 },
+  ];
   root.userData.igniteAt = 0;
   root.userData.material = emblemMat;
-  root.userData.materials = [emblemMat, accentMat, ringMat, rippleMat];
+  root.userData.materials = [emblemMat, accentMat, ringMat, rippleMat, haloMatA, haloMatB];
   return root;
 }
 
@@ -442,8 +591,6 @@ function goldGlowTexture(THREE) {
 }
 
 const clothMaps = new Map();
-
-/* v7.0.4: tiny procedural pattern atlas shared by riders and saddle cloth. */
 function clothTexture(THREE, kind) {
   const key = kind || "weave";
   if (clothMaps.has(key)) return clothMaps.get(key);
@@ -455,22 +602,22 @@ function clothTexture(THREE, kind) {
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const i = (y * size + x) * 4;
-      let v = 0.94;
+      let v = 0.96;
       if (key === "stripe") {
-        v = (x % 32) < 15 ? 0.78 : 1;
+        v = (x % 32) < 15 ? 0.84 : 1;
       } else if (key === "poncho") {
         const d = (x + y) % 48;
         const e = (x - y + size) % 48;
-        v = d < 9 ? 0.7 : e < 9 ? 0.82 : 1;
+        v = d < 9 ? 0.78 : e < 9 ? 0.88 : 1;
       } else if (key === "quilt") {
-        v = (x % 32 < 2 || y % 32 < 2) ? 0.72 : 1;
+        v = (x % 32 < 2 || y % 32 < 2) ? 0.8 : 1;
       } else if (key === "leather") {
         const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-        v = 0.82 + (n - Math.floor(n)) * 0.16;
+        v = 0.88 + (n - Math.floor(n)) * 0.1;
       } else {
-        v = 0.9 + (Math.sin(x * 1.7) + Math.cos(y * 1.9)) * 0.035;
+        v = 0.93 + (Math.sin(x * 1.7) + Math.cos(y * 1.9)) * 0.025;
       }
-      const c = Math.max(170, Math.min(255, Math.round(v * 255)));
+      const c = Math.max(185, Math.min(255, Math.round(v * 255)));
       image.data[i] = c;
       image.data[i + 1] = c;
       image.data[i + 2] = c;
@@ -487,43 +634,46 @@ function clothTexture(THREE, kind) {
   return texture;
 }
 
-/* v7.7.0: opponents use a lighter rig (no ink shells, capes, scarf,
-   pulses or trims); the player keeps the full authored silhouette. */
 export function createHorse(THREE, paletteIndex, lowDetail) {
   const low = !!lowDetail;
   const palette = PALETTES[paletteIndex % PALETTES.length];
   const look = LOOKS[paletteIndex % LOOKS.length];
   const geos = animalGeos(THREE);
-  const ink = inkMaterial(THREE);
+  const ink = celOutlineMat(THREE);
   const inks = [];
-  const coat = pbrMat(THREE, palette.coat, { roughness: 0.62, metalness: 0.03 });
-  const dark = pbrMat(THREE, palette.dark, { roughness: 0.68, metalness: 0.03 });
-  const maneMat = pbrMat(THREE, palette.mane, { roughness: 0.86, metalness: 0.02 });
+
+  const coat = pbrMat(THREE, palette.coat, { bands: 4 });
+  const dark = pbrMat(THREE, palette.dark, { bands: 3 });
+  const maneMat = pbrMat(THREE, palette.mane, { bands: 3 });
   const clothMap = clothTexture(THREE, look.pattern || "weave");
   const leatherMap = clothTexture(THREE, "leather");
-  const cloth = pbrMat(THREE, palette.cloth, { roughness: 0.82, metalness: 0.02, map: clothMap });
-  const gold = pbrMat(THREE, look.accent || 0xd8b25a, { roughness: 0.28, metalness: 0.85 });
-  const leather = pbrMat(THREE, palette.hat, { roughness: 0.66, metalness: 0.04, map: leatherMap });
-  const panelMat = cloth.clone();
-  panelMat.side = THREE.DoubleSide;
-  const accentPanel = gold.clone();
-  accentPanel.side = THREE.DoubleSide;
-  const hatMat = pbrMat(THREE, palette.hat, { roughness: 0.7, metalness: 0.04 });
-  const skin = pbrMat(THREE, palette.skin, { roughness: 0.55, metalness: 0.02 });
+  const cloth = pbrMat(THREE, palette.cloth, { bands: 3, map: clothMap });
+  const gold = pbrMat(THREE, look.accent || 0xf2c95a, { roughness: 0.25, metalness: 0.86 });
+  const leather = pbrMat(THREE, palette.hat, { bands: 3, map: leatherMap });
+  const panelMat = toonMat(THREE, palette.cloth, { bands: 3, side: THREE.DoubleSide, map: clothMap });
+  const accentPanel = toonMat(THREE, look.accent || 0xf2c95a, {
+    bands: 3,
+    side: THREE.DoubleSide,
+    emissive: 0x5c3e08,
+    emissiveIntensity: 0.35,
+  });
+  const skin = pbrMat(THREE, palette.skin, { bands: 3 });
+  const hairMat = pbrMat(THREE, palette.hair || 0xf4cf68, { bands: 3 });
 
   function place(parent, geometry, material, x, y, z, opts) {
     const settings = opts || {};
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(x, y, z);
-    /* v7.7.0: only the silhouette pieces cast. Small trims used to add
-       ~15 shadow draws per horse with no visible grounding benefit. */
     mesh.castShadow = settings.shadow === true;
     mesh.receiveShadow = false;
     parent.add(mesh);
-    if (!low && settings.ink !== false) {
+    /* Route A: both player and rivals get sepia-ink outlines on primary forms
+       so opponents look cleanly cel-shaded too (only minor limbs/trims skip). */
+    const wantInk = settings.ink === true || (!low && settings.ink !== false);
+    if (wantInk) {
       const shell = new THREE.Mesh(geometry, ink);
       shell.position.set(x, y, z);
-      shell.scale.setScalar(settings.inkScale || 1.05);
+      shell.scale.setScalar(settings.inkScale || 1.045);
       shell.castShadow = false;
       shell.receiveShadow = false;
       shell.userData.ink = true;
@@ -538,8 +688,7 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   const group = new THREE.Group();
   const body = new THREE.Group();
   group.add(body);
-  /* v7.12.1: the rider is its own pivot at the saddle. The horse can roll and
-     pitch with the stride while the jockey stays steady and leans forward. */
+
   const riderPivot = new THREE.Group();
   riderPivot.position.set(0, HIP_Y, HIP_Z);
   body.add(riderPivot);
@@ -548,8 +697,16 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   }
 
   const bodyCenter = geos.bodyCenter;
-  place(body, geos.bodyGeo, coat, bodyCenter.x, bodyCenter.y, bodyCenter.z, { inkScale: 1.05, shadow: !low });
-  place(body, box(THREE, 0.18, 0.14, 0.28, 0, 0, 0), dark, 0, 1.9, -1.56, { inkScale: 1.04, shadow: false });
+  place(body, geos.bodyGeo, coat, bodyCenter.x, bodyCenter.y, bodyCenter.z, { ink: true, inkScale: 1.042, shadow: !low });
+  /* Nose muzzle & saddle */
+  place(body, cyl(THREE, 0.088, 0.105, 0.14, 10, 0, 0, 0, Math.PI / 2 - 0.34, 0, 0), dark, 0, 1.88, -1.66, {
+    inkScale: 1.04,
+    shadow: false,
+  });
+  const sc = geos.saddleCenter;
+  place(body, geos.saddleGeo, leather, sc.x, sc.y, sc.z, { ink: false, shadow: false });
+  place(body, box(THREE, 0.64, 0.045, 0.80, 0, 0, 0), cloth, 0, 1.51, 0.03, { ink: false, shadow: false });
+  place(body, box(THREE, 0.66, 0.025, 0.82, 0, 0, 0), gold, 0, 1.48, 0.03, { ink: false, shadow: false });
 
   const manePivot = new THREE.Group();
   manePivot.position.set(0, 1.9, -0.92);
@@ -557,28 +714,24 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   place(manePivot, geos.maneGeo, maneMat, 0, 0, 0, { shadow: false, inkScale: 1.04 });
 
   const tailPivot = new THREE.Group();
-  tailPivot.position.set(0, 1.4, 0.74);
+  tailPivot.position.set(0, 1.40, 0.74);
   body.add(tailPivot);
-  place(tailPivot, geos.tailGeo, maneMat, 0, 0, 0, { shadow: false, inkScale: 1.04 });
+  place(tailPivot, geos.tailGeo, maneMat, 0, 0, 0, { ink: true, shadow: false, inkScale: 1.045 });
 
   /* Indices: 0 LF, 1 RF, 2 LH, 3 RH (−Z is forward / head). */
   const legs = [];
   const legWhere = [
-    [-0.2, -0.48],
-    [0.2, -0.48],
-    [-0.2, 0.42],
-    [0.2, 0.42],
+    [-0.2, -0.46],
+    [0.2, -0.46],
+    [-0.2, 0.44],
+    [0.2, 0.44],
   ];
-  /* v7.25.1: diagonal trot — LF+RH together, RF+LH together.
-     Same-side front+hind are always opposite, so they never yank
-     forward/back as one stiff pair (the v7.25.0 paired-gallop bug). */
   const legOffset = [0, Math.PI, Math.PI, 0];
   const legIsHind = [false, false, true, true];
   for (const spot of legWhere) {
     const pivot = new THREE.Group();
     pivot.position.set(spot[0], 1.04, spot[1]);
     body.add(pivot);
-    /* Opponents skip leg shadows — biggest solo stutter with 18 AI. */
     place(pivot, geos.legCoat, coat, 0, 0, 0, { inkScale: 1.04, shadow: !low });
     place(pivot, geos.legHoof, dark, 0, 0, 0, { inkScale: 1.04, shadow: false });
     legs.push(pivot);
@@ -587,17 +740,31 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   const riderGeo = mergeGeos(THREE, riderBits(THREE, look.style));
   riderGeo.scale(look.shoulder || 1, 1, 1);
   const riderCenter = centerOf(THREE, riderGeo);
-  placeRider(riderGeo, cloth, riderCenter.x, riderCenter.y, riderCenter.z, { inkScale: 1.05, shadow: !low });
-  /* v7.4.0: visible neck + 47% larger head. */
+  placeRider(riderGeo, cloth, riderCenter.x, riderCenter.y, riderCenter.z, { ink: true, inkScale: 1.045, shadow: !low });
   placeRider(cap(THREE, 0.075, 0.18, 0, 2.12, -0.01), skin, 0, 0, 0, { inkScale: 1.03, shadow: false });
-  placeRider(sph(THREE, 0.155, 1.0, 1.08, 1.0, 0, 0, 0), skin, 0, 2.3, -0.02, { inkScale: 1.03, shadow: false });
+  placeRider(sph(THREE, 0.155, 0.96, 1.08, 1.0, 0, 0, 0), skin, 0, 2.30, -0.02, { ink: true, inkScale: 1.035, shadow: false });
+
+  /* Windswept stylized anime hair peeking beneath the hat back */
+  let hairPivot = null;
+  if (!low) {
+    hairPivot = new THREE.Group();
+    hairPivot.position.set(0, 2.36 - HIP_Y, 0.09 - HIP_Z);
+    riderPivot.add(hairPivot);
+    const hairGeo = mergeGeos(THREE, [
+      cone(THREE, 0.075, 0.28, 6, -0.09, -0.02, 0.06, 0.85, 0, 0.35),
+      cone(THREE, 0.085, 0.32, 6, 0, -0.01, 0.08, 0.92, 0, 0),
+      cone(THREE, 0.075, 0.28, 6, 0.09, -0.02, 0.06, 0.85, 0, -0.35),
+    ]);
+    place(hairPivot, hairGeo, hairMat, 0, 0, 0, { inkScale: 1.04, shadow: false });
+  }
 
   const hatGeo = mergeGeos(THREE, hatBits(THREE, look));
   const hatCenter = centerOf(THREE, hatGeo);
-  placeRider(hatGeo, leather, hatCenter.x, hatCenter.y, hatCenter.z, { inkScale: 1.035, shadow: !low });
-  placeRider(cyl(THREE, look.crownR * 1.15, look.crownR * 1.15, 0.045, 24, 0, 2.54 + look.crownH * 0.22, -0.03), gold, 0, 0, 0, { shadow: false, ink: false });
-  place(body, box(THREE, 0.38, 0.05, 0.26, 0, 0, 0), gold, 0, 1.62, 0.03, { shadow: false, ink: false });
-  place(body, box(THREE, 0.54, 0.03, 0.64, 0, 0, 0), gold, 0, 1.55, 0.02, { shadow: false, ink: false });
+  placeRider(hatGeo, leather, hatCenter.x, hatCenter.y, hatCenter.z, { ink: true, inkScale: 1.038, shadow: !low });
+  placeRider(cyl(THREE, look.crownR * 1.16, look.crownR * 1.16, 0.048, 24, 0, 2.54 + look.crownH * 0.22, -0.03), gold, 0, 0, 0, {
+    shadow: false,
+    ink: false,
+  });
 
   const coatTails = [];
   if (!low && look.style === "duster") {
@@ -605,7 +772,7 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
       const pivot = new THREE.Group();
       pivot.position.set(side * 0.16, 1.96 - HIP_Y, 0.16 - HIP_Z);
       riderPivot.add(pivot);
-      const tail = box(THREE, 0.2, 0.045, 1.05, 0, -0.08, 0.52, 0.2);
+      const tail = box(THREE, 0.2, 0.045, 0.96, 0, -0.08, 0.48, 0.2);
       place(pivot, tail, cloth, 0, 0, 0, { shadow: false, inkScale: 1.04 });
       coatTails.push(pivot);
     }
@@ -616,53 +783,53 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
     scarfPivot = new THREE.Group();
     scarfPivot.position.set(0, 2.1 - HIP_Y, 0.04 - HIP_Z);
     riderPivot.add(scarfPivot);
-    const scarfMat = pbrMat(THREE, look.scarfColor, { roughness: 0.8, map: clothMap });
+    const scarfMat = pbrMat(THREE, look.scarfColor, { bands: 3, map: clothMap });
     const scarfGeo = look.scarf === "long"
-      ? box(THREE, 0.14, 0.045, 1.2, 0.28, -0.02, 0.58)
-      : box(THREE, 0.42, 0.28, 0.2, 0, 0.02, 0.08);
+      ? box(THREE, 0.14, 0.042, 1.15, 0.26, -0.02, 0.56)
+      : box(THREE, 0.42, 0.26, 0.2, 0, 0.02, 0.08);
     place(scarfPivot, scarfGeo, scarfMat, 0, 0, 0, { shadow: false, inkScale: 1.03 });
   } else if (!low && (look.scarf === "knot" || look.scarf === "band")) {
     const knot = look.scarf === "knot"
       ? box(THREE, 0.3, 0.1, 0.22, 0, 2.08, 0.04)
       : box(THREE, 0.36, 0.07, 0.16, 0, 2.06, 0.06);
     const knotCenter = centerOf(THREE, knot);
-    placeRider(knot, pbrMat(THREE, look.scarfColor, { roughness: 0.8, map: clothMap }), knotCenter.x, knotCenter.y, knotCenter.z, {
+    placeRider(knot, pbrMat(THREE, look.scarfColor, { bands: 3, map: clothMap }), knotCenter.x, knotCenter.y, knotCenter.z, {
       shadow: false,
       inkScale: 1.04,
     });
   }
 
   const clothPanels = [];
-  function addPanel(width, length, x, y, z, base, phase) {
+  function addPanel(width, length, x, y, z, base, phase, segX = 6, segY = 8) {
     const pivot = new THREE.Group();
     pivot.position.set(x, y - HIP_Y, z - HIP_Z);
     pivot.rotation.x = base;
     riderPivot.add(pivot);
-    const geo = new THREE.PlaneGeometry(width, length, 3, 5);
+    const geo = new THREE.PlaneGeometry(width, length, segX, segY);
     geo.translate(0, -length / 2, 0);
-    /* Taper: narrow at the shoulders, full width at the hem. */
     const positions = geo.attributes.position;
     for (let i = 0; i < positions.count; i++) {
       const t = -positions.getY(i) / Math.max(0.001, length);
-      positions.setX(i, positions.getX(i) * (0.7 + 0.3 * t));
+      positions.setX(i, positions.getX(i) * (0.64 + 0.44 * t));
     }
     geo.computeVertexNormals();
+    const basePos = new Float32Array(positions.array);
     const panel = new THREE.Mesh(geo, panelMat);
-    panel.castShadow = true;
+    panel.castShadow = !low;
     pivot.add(panel);
-    const hem = new THREE.Mesh(new THREE.PlaneGeometry(width, 0.05), accentPanel);
-    hem.position.set(0, -length + 0.025, 0.002);
+    const hem = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.06, 0.058), accentPanel);
+    hem.position.set(0, -length + 0.029, 0.004);
     pivot.add(hem);
-    clothPanels.push({ pivot, base, phase });
+    clothPanels.push({ pivot, base, phase, geo, basePos, length });
   }
-  if (!low && look.cape) {
-    const len = (look.cape === 2 ? 1.15 : 0.85) * (look.coat || 1);
-    addPanel(0.6, len, 0, 1.98, 0.2, -0.18, 0.4);
+  if (look.cape) {
+    const len = (look.cape === 2 ? 1.12 : 0.85) * (look.coat || 1);
+    addPanel(low ? 0.62 : 0.78, len, 0, 1.98, 0.2, -0.22, 0.4, low ? 3 : 6, low ? 4 : 8);
   }
   if (!low && look.coat) {
-    const len = 0.92 * look.coat;
-    addPanel(0.24, len, -0.22, 1.9, 0.14, 0.12, 1.1);
-    addPanel(0.24, len, 0.22, 1.9, 0.14, 0.12, 2.3);
+    const len = 0.9 * look.coat;
+    addPanel(0.24, len, -0.22, 1.9, 0.14, 0.12, 1.1, 2, 4);
+    addPanel(0.24, len, 0.22, 1.9, 0.14, 0.12, 2.3, 2, 4);
   }
   if (!low && look.sash) {
     placeRider(box(THREE, 0.07, 0.56, 0.05, 0, 0, 0, 0, 0, 0.72), cloth, 0, 1.84, 0.14, { shadow: false, ink: false });
@@ -675,25 +842,22 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
     placeRider(cap(THREE, 0.09, 0.1, -0.24, 1.92, 0.02, 0, 0, 0.45), cloth, 0, 0, 0, { shadow: false, ink: false });
     placeRider(cap(THREE, 0.09, 0.1, 0.24, 1.92, 0.02, 0, 0, -0.45), cloth, 0, 0, 0, { shadow: false, ink: false });
   }
-  place(body, box(THREE, 0.64, 0.05, 0.82, 0, 0, 0), cloth, 0, 1.52, 0.03, { shadow: false, ink: false });
-  if (!low) place(body, box(THREE, 0.66, 0.02, 0.84, 0, 0, 0), gold, 0, 1.49, 0.03, { shadow: false, ink: false });
 
   group.userData.paletteIndex = paletteIndex;
   const goldRing = makeGoldRing(THREE);
   group.add(goldRing);
-  /* v7.1.0: soft gold aura for the player's Golden Spin only. */
   let goldGlow = null;
-  if (!low) goldGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: goldGlowTexture(THREE),
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    fog: false,
-    toneMapped: false,
-  }));
-  if (goldGlow) {
-    goldGlow.scale.set(4.2, 3, 1);
+  if (!low) {
+    goldGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: goldGlowTexture(THREE),
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      fog: false,
+      toneMapped: false,
+    }));
+    goldGlow.scale.set(4.4, 3.2, 1);
     goldGlow.position.set(0, 1.9, 0);
     goldGlow.visible = false;
     group.add(goldGlow);
@@ -709,54 +873,49 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   let riderLean = 0;
   let bodyPitch = 0;
   function animate(phase, speed, stumble, flourish, dt, ringLevel) {
-    /* v7.25.0: chase-cam readable gallop — cut body roll (it read as sway),
-       drive speed with forward lean + cadence + vertical bob + leg reach. */
     const surge = typeof ringLevel === "number" ? Math.max(0, Math.min(1, ringLevel)) : 0;
     const speedK = Math.max(0, Math.min(1, (speed - 5) / 16));
     const gait = Math.min(1.2, Math.max(0.32, 0.35 + speedK * 0.55 + surge * 0.35));
     const stride = Math.min(1, gait);
-    /* Burst = lean forward harder, NOT roll harder. */
     const leanTarget = -(0.06 + 0.16 * speedK + 0.14 * surge) + (stumble ? 0.1 : 0);
     const pitchTarget = -(0.015 + 0.055 * speedK + 0.07 * surge);
     if (dt > 0) {
       riderLean += (leanTarget - riderLean) * (1 - Math.exp(-7 * dt));
       bodyPitch += (pitchTarget - bodyPitch) * (1 - Math.exp(-6 * dt));
     }
-    /* One suspension valley per stride cycle — reads as "air time" from behind. */
     const lift = Math.sin(phase);
     const bob = (0.028 + 0.04 * stride + 0.05 * surge) * (0.35 + Math.max(0, -lift) * 0.9)
       + Math.abs(Math.sin(phase * 2)) * 0.02 * stride;
     body.position.y = bob + (stumble ? -0.1 : 0);
-    /* Tiny residual roll only; shrink further as speed rises. */
     const gaitRoll = Math.sin(phase * 0.5) * (0.018 - 0.008 * speedK) * stride * (1 - surge * 0.7);
     body.rotation.x = Math.sin(phase) * 0.04 * stride
       + bodyPitch + (stumble ? Math.sin(phase * 4.5) * 0.07 : 0);
     body.rotation.z = gaitRoll + (stumble ? Math.sin(phase * 5.2) * 0.1 : 0);
     body.rotation.y = 0;
     riderPivot.rotation.x = riderLean + Math.sin(phase) * 0.012 * stride;
-    riderPivot.rotation.z = -gaitRoll * 0.35
-      + (stumble ? Math.sin(phase * 5.2) * 0.05 : 0);
+    riderPivot.rotation.z = -gaitRoll * 0.35 + (stumble ? Math.sin(phase * 5.2) * 0.05 : 0);
     riderPivot.position.y = HIP_Y - bob * 0.22;
     group.userData.bodyRoll = body.rotation.z;
     group.userData.riderLean = riderLean;
-    /* Mane / tail: stream backward with speed; cut left-right flap. */
-    manePivot.rotation.x = -0.12 - 0.18 * surge + Math.sin(phase * 2) * 0.35 * gait;
-    manePivot.rotation.z = Math.sin(phase) * 0.06 * gait;
-    tailPivot.rotation.x = 0.32 - 0.2 * surge + Math.sin(phase * 2 + 0.7) * 0.55 * gait;
-    tailPivot.rotation.z = Math.sin(phase + 0.4) * 0.1 * gait;
+    manePivot.rotation.x = -0.10 - 0.16 * surge + Math.sin(phase * 2) * 0.28 * gait;
+    manePivot.rotation.z = Math.sin(phase) * 0.05 * gait;
+    tailPivot.rotation.x = 0.24 - 0.18 * surge + Math.sin(phase * 2 + 0.7) * 0.42 * gait;
+    tailPivot.rotation.z = Math.sin(phase + 0.4) * 0.08 * gait;
     for (let i = 0; i < legs.length; i++) {
       const hind = legIsHind[i];
       const amp = (hind ? 1.08 : 0.95) * (0.7 + 0.32 * stride + 0.22 * surge);
-      /* Diagonal pairs share the same sin; same-side front/hind stay opposite
-         via legOffset (no extra hind sign flip — that re-synced them). */
       let swing = Math.sin(phase + legOffset[i]) * amp;
       if (stumble) swing += Math.sin(phase * 4.2 + i * 1.4) * 0.18;
       legs[i].rotation.x = swing;
     }
     for (let i = 0; i < coatTails.length; i++) {
       const sign = i === 0 ? 1 : -1;
-      coatTails[i].rotation.x = 0.22 + 0.15 * surge + Math.sin(phase * 2 + i) * 0.35 * gait;
+      coatTails[i].rotation.x = 0.22 + 0.15 * surge + Math.sin(phase * 2 + i) * 0.32 * gait;
       coatTails[i].rotation.z = sign * (0.12 + Math.sin(phase * 2) * 0.1 * gait);
+    }
+    if (hairPivot) {
+      hairPivot.rotation.x = 0.12 + 0.22 * surge + Math.sin(phase * 2.2) * 0.14 * gait;
+      hairPivot.rotation.z = Math.sin(phase * 1.3) * 0.08 * gait;
     }
     if (scarfPivot) {
       scarfPivot.rotation.y = Math.sin(phase * 2) * 0.18 * gait;
@@ -766,11 +925,25 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
     for (let i = 0; i < clothPanels.length; i++) {
       const panel = clothPanels[i];
       panel.pivot.rotation.x = panel.base
-        + Math.sin(phase * 2.1 + panel.phase) * 0.12 * gait
-        + flourish * 0.35
-        + surge * 0.2;
-      panel.pivot.rotation.z = Math.sin(phase * 1.6 + panel.phase) * 0.06 * gait;
+        + Math.sin(phase * 2.1 + panel.phase) * 0.10 * gait
+        + flourish * 0.32
+        + surge * 0.26;
+      panel.pivot.rotation.z = Math.sin(phase * 1.6 + panel.phase) * 0.05 * gait;
+      if (!low && panel.geo && panel.basePos) {
+        const posAttr = panel.geo.attributes.position;
+        const bp = panel.basePos;
+        const lenInv = 1 / Math.max(0.001, panel.length);
+        const amp = 0.075 + 0.065 * gait + 0.07 * surge;
+        for (let vi = 0; vi < posAttr.count; vi++) {
+          const i3 = vi * 3;
+          const t = Math.max(0, Math.min(1, -bp[i3 + 1] * lenInv));
+          const wave = Math.sin(phase * 2.5 - t * 4.4 + bp[i3] * 2.1 + panel.phase) * amp * t;
+          posAttr.setZ(vi, bp[i3 + 2] + wave);
+        }
+        posAttr.needsUpdate = true;
+      }
     }
+
     const ring = typeof ringLevel === "number" ? ringLevel : flourish;
     const k = Math.min(1, ring);
     const ringOn = ring > 0.08;
@@ -782,11 +955,11 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
     const pulseMat = goldRing.userData.pulseMat;
     const rippleRing = goldRing.userData.rippleRing;
     const rippleMat = goldRing.userData.rippleMat;
+    const haloRings = goldRing.userData.haloRings;
     if (ringOn) {
       const em = goldRing.userData.emblemMat;
       const ac = goldRing.userData.accentMat;
       const igniteAge = (performance.now() - (goldRing.userData.igniteAt || 0)) / 1000;
-      /* One-shot: expand a complete circle (0→~0.55s), then settle to emblem spin. */
       const ignite = Math.max(0, Math.min(1, igniteAge / 0.55));
       const expand = ignite < 1 ? (0.35 + ignite * 1.35) : (1 + Math.sin(phase * 2.4) * 0.04 * k);
       const fade = ignite < 1 ? Math.sin(ignite * Math.PI) : 0;
@@ -797,6 +970,13 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
         goldRing.userData.accent.rotation.z -= dt * (4.2 + k * 4);
       }
       goldRing.scale.setScalar(expand);
+      if (haloRings) {
+        for (let hi = 0; hi < haloRings.length; hi++) {
+          const h = haloRings[hi];
+          h.mesh.rotation.z += dt * h.spin * (0.8 + k);
+          h.mat.opacity = (0.72 - hi * 0.14) * k;
+        }
+      }
       if (pulseRing && pulseMat) {
         if (ignite < 1) {
           pulseRing.visible = true;
@@ -834,6 +1014,9 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
         }
       }
     } else {
+      if (haloRings) {
+        for (let hi = 0; hi < haloRings.length; hi++) haloRings[hi].mat.opacity = 0;
+      }
       if (pulseRing && pulseMat) {
         pulseRing.visible = false;
         pulseRing.position.y = 0;

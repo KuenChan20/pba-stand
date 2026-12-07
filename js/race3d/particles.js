@@ -1,17 +1,29 @@
 function puffTexture(THREE) {
   const canvas = document.createElement("canvas");
-  canvas.width = 64;
-  canvas.height = 64;
+  canvas.width = 96;
+  canvas.height = 96;
   const draw = canvas.getContext("2d");
-  /* Soft sand puff: bright centre, soft falloff so speed streaks read
-     without hard circles on classroom iPads. */
-  const gradient = draw.createRadialGradient(32, 32, 1, 32, 32, 30);
-  gradient.addColorStop(0, "rgba(255,255,255,0.95)");
-  gradient.addColorStop(0.28, "rgba(255,255,255,0.55)");
-  gradient.addColorStop(0.62, "rgba(255,255,255,0.18)");
-  gradient.addColorStop(1, "rgba(255,255,255,0)");
-  draw.fillStyle = gradient;
-  draw.fillRect(0, 0, 64, 64);
+  draw.clearRect(0, 0, 96, 96);
+  /* Stylized anime cel-shaded dust cloud lobes (crisp cream top + warm shadow underside). */
+  const lobes = [
+    [48, 52, 22],
+    [32, 56, 15],
+    [64, 56, 15],
+    [40, 38, 16],
+    [57, 40, 14],
+  ];
+  draw.fillStyle = "rgba(180, 134, 88, 0.36)";
+  for (const [cx, cy, r] of lobes) {
+    draw.beginPath();
+    draw.arc(cx, cy + 4, r + 2.5, 0, Math.PI * 2);
+    draw.fill();
+  }
+  draw.fillStyle = "rgba(255, 245, 224, 0.94)";
+  for (const [cx, cy, r] of lobes) {
+    draw.beginPath();
+    draw.arc(cx, cy, r, 0, Math.PI * 2);
+    draw.fill();
+  }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;

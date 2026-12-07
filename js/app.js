@@ -806,7 +806,7 @@ function renderSkillSelect(){
   const s = scientists.find(x => x.id === skillSelectSid);
   const t = topicOf(s, skillSelectTopicId || topicsOf(s)[0].id);
   $('#skill-select-enemy').innerHTML = 'VS <b>' + esc(s.englishName) + '</b> ' + esc(s.chineseName) +
-    (t ? ' <span class="skill-select-topic">— 課題 TOPIC: ' + esc(t.zh || t.en) + ' · ' + esc(t.en) + '</span>' : '');
+    (t ? ' <span class="skill-select-topic">— TOPIC: ' + esc(t.en || t.zh) + '</span>' : '');
   $('#skill-grid').innerHTML = SKILLS.map(sk =>
     '<div class="skill-card' + (selectedSkills.includes(sk.id) ? ' selected' : '') + '" data-skill="' + sk.id + '" role="button" tabindex="0" style="--sk:' + sk.color + '">' +
       '<div class="skill-card-img"><img src="' + esc(thumbOf(sk.img)) + '" data-full="' + esc(sk.img) + '" width="480" height="270" decoding="async" alt="' + esc(sk.name) + '"></div>' +
@@ -1491,7 +1491,7 @@ function openZone(zid){
       : (singleRank ? '<div class="oc-rank rank-'+singleRank+'">'+singleRank+'</div>' : '');
     const sBadge = (legacyS || allS || singleRank === 'S') ? '<div class="oc-s-badge">★</div>' : '';
     const pips = (d && d.topics && topics.length > 1)
-      ? '<div class="oc-topic-pips">'+topics.map(t => '<span class="otp'+(res[t.id]?' done':'')+'" title="'+esc(t.zh||t.en)+'"></span>').join('')+'</div>'
+      ? '<div class="oc-topic-pips">'+topics.map(t => '<span class="otp'+(res[t.id]?' done':'')+'" title="'+esc(t.en||t.zh)+'"></span>').join('')+'</div>'
       : '';
     const status = !d ? '可挑戰：擊破'+esc(s.chineseName)+'，解鎖他的替身檔案'
       : cleared ? 'DEFEATED · 已擊破'
@@ -1563,7 +1563,7 @@ function openCardModal(sid, mode){
         topics.map(t => {
           const r = res && res[t.id];
           return '<button class="topic-battle-btn'+(r?' cleared':'')+'" data-topic="'+t.id+'">'+
-            '<span class="tb-name"><span class="tb-en">'+esc(t.en)+'</span><span class="tb-zh">'+esc(t.zh)+'</span></span>'+
+            '<span class="tb-name"><span class="tb-en">'+esc(t.en || t.zh)+'</span></span>'+
             '<span class="tb-status'+(r?' rank-'+r.rank:'')+'">'+(r ? '✓ CLEARED · RANK '+r.rank : '待挑戰 CHALLENGE')+'</span></button>';
         }).join('')+
         '</div>';
@@ -1977,7 +1977,7 @@ function startBattle(sid, skills, topicId){
   $('#bt-enemy-stand').textContent = '『'+s.standNameEn+'』 ' + s.standNameZh;
   $('#bt-enemy-stand').style.setProperty('--sc', z.color);
   const bTopic = topicOf(s, tid);
-  if (bTopic) $('#bt-topic').textContent = '課題 TOPIC — ' + (bTopic.zh ? bTopic.zh + ' · ' : '') + bTopic.en;
+  if (bTopic) $('#bt-topic').textContent = 'TOPIC — ' + (bTopic.en || bTopic.zh);
   $('#bt-enemy-img').src = s.file; /* 戰鬥面板保留原圖(全高顯示) */
   /* 無字卡身份覆層:中文金名 + 領域色替身 + 公式 */
   $('#bt-id-zh').textContent = s.englishName + ' ' + s.chineseName;
@@ -2498,7 +2498,7 @@ function endBattle(win, reason){
   $('#victory-xp-num').textContent = '+'+xpGain+' EXP';
   $('#victory-xp-fill').style.width = '0%';
   const notices = [];
-  const tName = (function(){ const t = topicOf(s, tid); return t ? (t.zh || t.en) : ''; })();
+  const tName = (function(){ const t = topicOf(s, tid); return t ? (t.en || t.zh) : ''; })();
   if (firstClear) notices.push('<div class="notice">新圖鑑解鎖 NEW DEX ENTRY — '+esc(s.englishName)+' · 全部課題征服!</div>');
   else notices.push('<div class="notice">課題擊破 TOPIC CLEARED — '+esc(tName)+'（'+doneN+'/'+topics.length+'）</div>');
   $('#victory-title').innerHTML = firstClear
@@ -2966,9 +2966,9 @@ function renderRace(){
       const map = runTopicMap();
       const names = z.topics.map(tid => {
         const item = map[tid];
-        return item ? (item.topic.zh || item.topic.en || tid) : tid;
+        return item ? (item.topic.en || item.topic.zh || tid) : tid;
       });
-      const shown = names.slice(0, 3).join('、') + (names.length > 3 ? ' 等 ' + names.length + ' 個課題' : '');
+      const shown = names.slice(0, 3).join(' · ') + (names.length > 3 ? ' + ' + (names.length - 3) : '');
       stageEl.innerHTML = 'MIXED · ' + z.topics.length + ' 個課題 · ' + RUN_STATE.goal + ' KM' +
         '<span class="stage-zh">' + esc(shown) + ' · 遠路才是最近的秘徑</span>';
     } else if (z.custom && z.sids && z.sids.length){
@@ -3925,17 +3925,15 @@ function runTopicMap(){
 function runTopicCardHTML(item, picked){
   const sc = item.sc, t = item.topic;
   const en = t.en || t.zh || item.tid;
-  const zh = t.zh || '';
   const sciEn = sc.englishName || sc.id;
   const sciZh = sc.chineseName || '';
   const bg = sc.file ? thumbOf(sc.file) : '';
-  return '<div class="sci-card topic-card' + (picked ? ' picked' : '') + '" role="button" tabindex="0" data-topic="' + esc(item.tid) + '" data-sid="' + esc(sc.id) + '" aria-pressed="' + (picked ? 'true' : 'false') + '" aria-label="' + esc(en + (zh ? ' / ' + zh : '') + ' — ' + sciEn + ' — ' + item.tid) + '">' +
+  return '<div class="sci-card topic-card' + (picked ? ' picked' : '') + '" role="button" tabindex="0" data-topic="' + esc(item.tid) + '" data-sid="' + esc(sc.id) + '" aria-pressed="' + (picked ? 'true' : 'false') + '" aria-label="' + esc(en + ' — ' + sciEn + ' — ' + item.tid) + '">' +
     (bg ? '<img class="topic-bg" src="' + esc(bg) + '" alt="" width="960" height="540" loading="lazy" decoding="async" aria-hidden="true">' : '') +
     '<div class="topic-shade" aria-hidden="true"></div>' +
     '<div class="topic-body">' +
       '<span class="topic-code">' + esc(item.tid) + '</span>' +
       '<div class="topic-name-en">' + esc(en) + '</div>' +
-      (zh ? '<div class="topic-name-zh">' + esc(zh) + '</div>' : '') +
       '<div class="topic-sci"><span class="topic-sci-label">SCIENTIST</span> <span class="topic-sci-en">' + esc(sciEn) + '</span>' +
       (sciZh ? '<span class="topic-sci-zh"> / ' + esc(sciZh) + '</span>' : '') +
       '</div>' +
@@ -4189,7 +4187,8 @@ function renderDex(){
         if (topics.length > 1){
           topicRow = '<div class="dc-topic-row">'+topics.map(t => {
             const r = res[t.id];
-            return '<span class="dc-topic-badge'+(r ? ' rank-'+r.rank : ' pending')+'">'+esc((t.zh||t.en).slice(0,6))+(r ? ' '+r.rank : '')+'</span>';
+            const tLabel = t.en || t.zh || t.id;
+            return '<span class="dc-topic-badge'+(r ? ' rank-'+r.rank : ' pending')+'">'+esc(tLabel.length > 18 ? tLabel.slice(0, 17) + '…' : tLabel)+(r ? ' '+r.rank : '')+'</span>';
           }).join('')+'</div>';
         } else {
           const r0 = res[topics[0].id];
@@ -4482,14 +4481,14 @@ function _adminPbrTopics(row){
     const names = topics.map(tid => {
       const item = map[tid];
       const topic = item && item.topic;
-      return topic ? (topic.zh || topic.en || tid) : tid;
+      return topic ? (topic.en || topic.zh || tid) : tid;
     });
-    if (names.length <= 3) return names.join('、');
-    return names.slice(0, 3).join('、') + ' 等 ' + names.length + ' 個';
+    if (names.length <= 3) return names.join(' · ');
+    return names.slice(0, 3).join(' · ') + ' + ' + (names.length - 3);
   }
   const rid = row.route_id || '';
   const route = RUN_ROUTES.find(r => r.zone === rid || r.id === rid);
-  if (route) return (route.zh || route.en || rid);
+  if (route) return (route.en || route.zh || rid);
   return rid || '—';
 }
 function _adminPbrCode(code){
