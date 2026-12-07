@@ -178,3 +178,137 @@ export function createDust(THREE, scene) {
     maxCount: count,
   };
 }
+
+/* v7.33.1: Pooled 3D shatter debris & sparkle shards (1 InstancedMesh = 1 draw call). */
+export const DEBRIS_MAX = 96;
+
+export function createDebris(THREE, scene) {
+  const count = DEBRIS_MAX;
+  const geometry = new THREE.DodecahedronGeometry(0.16, 0);
+  const material = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const mesh = new THREE.InstancedMesh(geometry, material, count);
+  mesh.frustumCulled = false;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.renderOrder = 3;
+  scene.add(mesh);
+
+  const palettes = {
+    crate: [0x9b6836, 0xc68a4a, 0x6b4220],
+    saguaro: [0x4d8a48, 0x7ab85e, 0x356432],
+    driftwood: [0x8c7054, 0xb68d58, 0x6a523c],
+    tumble: [0x8c7054, 0xb68d58, 0x6a523c],
+    gold: [0xffe878, 0xffbf30, 0xfff6d0],
+    stand: [0xc97bff, 0xf2a6ff, 0xffe066],
+  };
+  const tmpColor = new THREE.Color();
+  const parts = [];
+  for (let i = 0; i < count; i++) {
+    parts.push({
+      life: 0, max: 1, hidden: true,
+      x: 0, y: -40, z: 0, vx: 0, vy: 0, vz: 0,
+      rx: 0, ry: 0, rz: 0, vrx: 0, vry: 0, vrz: 0,
+      scale: 1, color: 0xc68a4a,
+    });
+  }
+  const dummy = new THREE.Object3D();
+  let cursor = 0;
+
+  function parkAt(i) {
+    const p = parts[i];
+    if (p.hidden && p.life <= 0) return false;
+    dummy.position.set(0, -40, 0);
+    dummy.scale.setScalar(0.001);
+    dummy.rotation.set(0, 0, 0);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    p.life = 0;
+    p.hidden = true;
+    return true;
+  }
+
+  for (let i = 0; i < count; i++) {
+    dummy.position.set(0, -40, 0);
+    dummy.scale.setScalar(0.001);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    mesh.setColorAt(i, tmpColor.setHex(0xc68a4a));
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+
+  function burst(x, y, z, n, kind) {
+    const pal = palettes[kind] || palettes.crate;
+    const total = Math.max(1, n | 0);
+    for (let k = 0; k < total; k++) {
+      const p = parts[cursor];
+      cursor = (cursor + 1) % count;
+      const ang = (k / total) * Math.PI * 2 + (Math.random() - 0.5) * 0.7;
+      const spd = (kind === "gold" || kind === "stand" ? 3.2 : 2.6) + Math.random() * 4.2;
+      p.life = 0.55 + Math.random() * 0.35;
+      p.max = p.life;
+      p.hidden = false;
+      p.x = x + (Math.random() - 0.5) * 0.55;
+      p.y = y + (Math.random() - 0.5) * 0.4;
+      p.z = z + (Math.random() - 0.5) * 0.55;
+      p.vx = Math.cos(ang) * spd;
+      p.vy = 2.8 + Math.random() * 4.2;
+      p.vz = Math.sin(ang) * spd;
+      p.rx = Math.random() * Math.PI;
+      p.ry = Math.random() * Math.PI;
+      p.rz = Math.random() * Math.PI;
+      p.vrx = (Math.random() - 0.5) * 14;
+      p.vry = (Math.random() - 0.5) * 14;
+      p.vrz = (Math.random() - 0.5) * 14;
+      p.scale = (kind === "gold" || kind === "stand" ? 0.65 : 0.8) + Math.random() * 0.85;
+      p.color = pal[k % pal.length];
+    }
+  }
+
+  function update(dt) {
+    let dirty = false;
+    let colorDirty = false;
+    for (let i = 0; i < count; i++) {
+      const p = parts[i];
+      if (p.life <= 0) {
+        if (!p.hidden && parkAt(i)) dirty = true;
+        continue;
+      }
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.z += p.vz * dt;
+      p.vy -= 14 * dt;
+      if (p.y < 0.08) {
+        p.y = 0.08;
+        p.vy = Math.abs(p.vy) * 0.42;
+        p.vx *= 0.72;
+        p.vz *= 0.72;
+      }
+      p.rx += p.vrx * dt;
+      p.ry += p.vry * dt;
+      p.rz += p.vrz * dt;
+      const fade = Math.max(0, p.life) / p.max;
+      const s = p.scale * (fade < 0.3 ? fade / 0.3 : 1);
+      dummy.position.set(p.x, p.y, p.z);
+      dummy.rotation.set(p.rx, p.ry, p.rz);
+      dummy.scale.setScalar(Math.max(0.001, s));
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+      mesh.setColorAt(i, tmpColor.setHex(p.color));
+      dirty = true;
+      colorDirty = true;
+    }
+    if (dirty) mesh.instanceMatrix.needsUpdate = true;
+    if (colorDirty && mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }
+
+  function clear() {
+    let dirty = false;
+    for (let i = 0; i < count; i++) {
+      if (parkAt(i)) dirty = true;
+    }
+    if (dirty) mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  return { burst, update, clear };
+}

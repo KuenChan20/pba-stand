@@ -2216,3 +2216,9 @@ body.quiet-mode .race-stage3d::after{display:none!important}
 
 /* v7.33.0: Topic cards lead with English topic names prominently. */
 .topic-name-en{font-size:.88rem;line-height:1.24;letter-spacing:.35px}
+
+/* ================= v7.33.1 — IMPACT EDGE VIGNETTE ================= */
+.race-stage3d::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .14s ease;background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(235,84,48,.28) 86%,rgba(204,42,32,.52) 100%)}
+.race-stage3d.hit-flash::before{opacity:1}
+body.quiet-mode .race-stage3d::before{display:none!important}
+@media(prefers-reduced-motion:reduce){.race-stage3d::before{display:none!important}}

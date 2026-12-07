@@ -5,8 +5,8 @@
 import * as THREE from "three";
 import { cameraRig, poseOf, slopeAt } from "./race3d/frame.js?v=29";
 import { TOTAL_LENGTH, stageTable, playHalfAt } from "./race3d/course.js?v=34";
-import { createHorse, createGhostHorse } from "./race3d/horse.js?v=38";
-import { createDust, DUST_MAX } from "./race3d/particles.js?v=30";
+import { createHorse, createGhostHorse } from "./race3d/horse.js?v=39";
+import { createDust, createDebris, DUST_MAX } from "./race3d/particles.js?v=31";
 import { buildWorld } from "./race3d/track.js?v=37";
 import {
   consumeJump,
@@ -90,6 +90,7 @@ let renderer = null;
 let scene = null;
 let camera = null;
 let dust = null;
+let debris = null;
 let horses = [];
 let ghostHorse = null;
 let ghostProg = createProgress();
@@ -138,12 +139,67 @@ function playHoof() {
     osc.stop(t + 0.1);
   } catch (e) {}
 }
+function raceAudioCtx() {
+  if (typeof document !== "undefined" && document.body && document.body.classList.contains("quiet-mode")) return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!hoofAudio) hoofAudio = new Ctx();
+  if (hoofAudio.state === "suspended") hoofAudio.resume();
+  return hoofAudio;
+}
+function playImpactSfx(kind) {
+  try {
+    const a = raceAudioCtx();
+    if (!a) return;
+    const t = a.currentTime;
+    const osc = a.createOscillator(), g = a.createGain();
+    if (kind === "stand") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(340, t);
+      osc.frequency.exponentialRampToValueAtTime(110, t + 0.16);
+      g.gain.setValueAtTime(0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    } else {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(kind === "crate" ? 155 : 130, t);
+      osc.frequency.exponentialRampToValueAtTime(52, t + 0.14);
+      g.gain.setValueAtTime(0.11, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    }
+    osc.connect(g).connect(a.destination);
+    osc.start(t);
+    osc.stop(t + 0.19);
+  } catch (e) {}
+}
+function playPickupSfx() {
+  try {
+    const a = raceAudioCtx();
+    if (!a) return;
+    const t = a.currentTime;
+    const notes = [587.3, 880];
+    for (let i = 0; i < notes.length; i++) {
+      const osc = a.createOscillator(), g = a.createGain();
+      osc.type = "sine";
+      const s = t + i * 0.06;
+      osc.frequency.setValueAtTime(notes[i], s);
+      g.gain.setValueAtTime(0.065, s);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + 0.16);
+      osc.connect(g).connect(a.destination);
+      osc.start(s);
+      osc.stop(s + 0.17);
+    }
+  } catch (e) {}
+}
 let bumpUntil = 0;
 let bumpAt = 0;
 let bumpPending = false;
 let tumbleFx = null;
 let tumbleMesh = null;
 let propStumbleUntil = 0;
+let recoilUntil = 0;
+let hitFlashUntil = 0;
+let hitFlashColor = 0xffb866;
+let hitVignetteUntil = 0;
 let goldenIgniteAt = 0;
 let wasGoldenBoost = false;
 /* Tracks burst camera so FOV kick fires once at start, then eases out. */
@@ -486,7 +542,6 @@ function build() {
     /* v7.16.0: index 0 is the player and uses the chosen rider look. */
     const horse = createHorse(THREE, i === 0 ? riderLook() : i, i !== 0);
     horse.group.visible = false;
-    if (i !== 0) horse.setInk(false);
     scene.add(horse.group);
     horses.push(horse);
   }
@@ -495,6 +550,7 @@ function build() {
   scene.add(ghostHorse.group);
   dust = createDust(THREE, scene);
   dust.setBudget(particleBudgetForCap(qualityCap));
+  debris = createDebris(THREE, scene);
 
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
@@ -629,6 +685,11 @@ function resetMotion() {
   propHitPending = false;
   nearMissPending = false;
   propStumbleUntil = 0;
+  recoilUntil = 0;
+  hitFlashUntil = 0;
+  hitVignetteUntil = 0;
+  if (stage) stage.classList.remove("hit-flash");
+  if (debris) debris.clear();
   goldenIgniteAt = 0;
   wasGoldenBoost = false;
   wasBurstCam = false;
@@ -899,15 +960,20 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
 
   /* v7.12.0: the gold ring only shines after the answer actually fires —
      Golden Spin burst or a horseshoe pickup. No pre-activation glow. */
+  const now = performance.now();
   const ringLevel = index === 0
     ? (latest && latest.goldenBoost ? 1 : latest && latest.pickup ? 0.7 : 0)
     : ribbon;
   horse.group.userData.isPlayer = index === 0;
-  horse.animate(rider.phase, speed, stumble, ribbon, dt, ringLevel);
-  /* v7.7.0: keep the ink-outline silhouette on the player only. Opponent
-     outlines doubled the mesh count once the narrower road put the whole pack
-     on screen; colour, hat and gait already separate rivals from the sand. */
-  horse.setInk(index === 0);
+  const recoil = index === 0 ? clamp01((recoilUntil - now) / 460) : 0;
+  const hitFlash = index === 0 ? clamp01((hitFlashUntil - now) / 380) : 0;
+  horse.animate(rider.phase, speed, stumble, ribbon, dt, ringLevel, {
+    steer: rider.yaw,
+    recoil,
+    hitFlash,
+    hitFlashColor,
+  });
+  horse.setInk(true);
   /* v7.0.6: the burst reads as a forward surge, not a screen-wide flash. */
   const goldDust = index === 0 ? !!(latest && (latest.goldenBoost || latest.pickup)) : ribbon > 0.4;
   if (ribbon > 0.15) {
@@ -1000,6 +1066,11 @@ function checkObstacleHits(now, playerS) {
     propHitPending = true;
     /* Heavier, longer stumble so a real hit never reads as a boost. */
     propStumbleUntil = now + 850;
+    recoilUntil = now + 460;
+    hitFlashUntil = now + 380;
+    hitFlashColor = 0xffb866;
+    hitVignetteUntil = now + 220;
+    playImpactSfx(prop.kind);
     const dir = player.x >= prop.lat ? 1 : -1;
     /* Impulse, not a teleport: stepSteer() eases latVel back over ~0.5 s. */
     player.latVel += dir * (prop.kind === "crate" ? 6.5 : 5.5);
@@ -1007,6 +1078,8 @@ function checkObstacleHits(now, playerS) {
     shake = Math.max(shake, prop.kind === "crate" ? 0.28 : 0.22);
     hitShake(0, 420);
     const pose = poseOf(prop.s, prop.lat, 0);
+    hidePropInstance(prop);
+    if (debris) debris.burst(pose.x, pose.y + 0.75, pose.z, 14, prop.kind);
     for (let k = 0; k < 7; k++) {
       dust.emit(
         pose.x + (Math.random() - 0.5) * 1.3,
@@ -1020,7 +1093,6 @@ function checkObstacleHits(now, playerS) {
       );
     }
     if (prop.kind === "tumble") {
-      hidePropInstance(prop);
       tumbleFx = {
         x: pose.x, y: pose.y, z: pose.z, yaw: pose.rotY,
         sx: pose.right.x, sz: pose.right.z,
@@ -1076,6 +1148,14 @@ function standBurst(fromIndex, toIndex) {
     standArrowAt = now;
   }
   if (!standTrail && !standArrow) standFx.visible = true;
+  if (debris) debris.burst(toHorse.group.position.x, toHorse.group.position.y + 1.2, toHorse.group.position.z, 16, "stand");
+  if (toSlot === 0) {
+    recoilUntil = now + 420;
+    hitFlashUntil = now + 480;
+    hitFlashColor = 0xc97bff;
+    hitVignetteUntil = now + 220;
+    playImpactSfx("stand");
+  }
   /* Target horse vibrates for the 2.5s slow window. */
   hitShake(toSlot, 2500);
 }
@@ -1158,6 +1238,8 @@ function checkBoostPickups(now, playerS) {
       }
     }
     const pose = poseOf(b.s, b.lat, 0);
+    if (debris) debris.burst(pose.x, pose.y + 1.35, pose.z, 14, "gold");
+    playPickupSfx();
     for (let k = 0; k < 8; k++) {
       dust.emit(
         pose.x + (Math.random() - 0.5),
@@ -1338,6 +1420,7 @@ function stepFrame(now, dt) {
   if (goldenNow && !wasGoldenBoost) {
     goldenIgniteAt = now;
     if (playerPose) {
+      if (debris) debris.burst(playerPose.x, playerPose.y + 1.4, playerPose.z, 16, "gold");
       for (let k = 0; k < 6; k++) {
         dust.emit(
           playerPose.x + (Math.random() - 0.5) * 0.8,
@@ -1494,6 +1577,8 @@ function stepFrame(now, dt) {
   });
   updateAtmosphere(camPose, playerS);
   dust.update(dt, camera);
+  if (debris) debris.update(dt);
+  if (stage) stage.classList.toggle("hit-flash", now < hitVignetteUntil);
 
   const speedEl = host.speedId ? document.getElementById(host.speedId) : null;
   if (speedEl) speedEl.textContent = String(Math.round(shownSpeed * 3.6));

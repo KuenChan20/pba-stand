@@ -1,4 +1,4 @@
-# RACE3D — 單人 Ball Run 3D 交接文件（起源 v7.0，現行至 v7.19.0）
+# RACE3D — 單人 Ball Run 3D 交接文件（起源 v7.0，現行至 v7.33.1）
 
 > 給下一位 agent／將來的自己。正式架構說明在 `ARCHITECTURE.md` §20，玩法在
 > `GAME_DESIGN.txt` §11。改動前先讀本文件，避免破壞 fallback 或版本號。
@@ -11,14 +11,14 @@
 ## 2. 檔案地圖
 
 ```
-js/pbr-3d.js             場景／相機／PMREM／粒子／輸入／PBR3D API
-js/race3d/track.js       世界：泥路、台地、仙人掌、石、旗；程序化 albedo+normal
-js/race3d/horse.js       8 匹原創西部造型；v7.0 起主體用 CapsuleGeometry
+js/pbr-3d.js             場景／相機／PMREM／粒子與碎片／音效／輸入／PBR3D API
+js/race3d/track.js       世界：暖沙路、層岩峽谷、路牌、仙人掌、直立金馬蹄、旗幟
+js/race3d/horse.js       11 款西部造型；Lathe 馬身、雙關節四肢、彎簷帽＋波動披風＋3D 金光環
 js/race3d/drive.js       慣性、轉向、進度、步態
 js/race3d/course.js      路線長度、賽段表
 js/race3d/frame.js       鏡頭跟拍
-js/race3d/particles.js   塵土 InstancedMesh
-js/race3d/shade.js       MeshStandardMaterial 快取（`toonMat` 名稱保留）
+js/race3d/particles.js   卡通雲塵土 InstancedMesh（520）＋ 3D 破碎飛濺池（DEBRIS_MAX=96）
+js/race3d/shade.js       3／4 階 MeshToonMaterial + DataTexture 卡通著色與共用墨線（金屬保留 PBR）
 js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 ```
 
@@ -307,6 +307,13 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 客戶端：`flushDriveSync`、聯機風向 HUD、撞車 toast、簡報「駕駛與單人相同」。
 - Cache：`style.css?v=112`、`app.js?v=116`、`pbr-logic.js?v=9`、`pbr-online.js?v=35`、`pbr-3d.js?v=46`。
 
+## 3.29 v7.32.1–v7.33.1 iPad 畫質對齊、卡通 3D 與動態手感升級
+
+- **WebGL 與畫質對齊（v7.32.1）**：移除降質時的 `forceContextLoss()` 與 antialias 重建；失敗或 context lost 改以 `replaceCanvasNode()` 替換乾淨 `<canvas>`；統一 `BASE_PIXEL_CAP = 1.5`、`MIN_PIXEL_CAP = 1.25`、塵土下限 `360`；`hasWebGL()` 改探測 `webgl2` 並即時釋放。
+- **低位緊湊答題卡（v7.32.2）**：iPad / 平板（`min-width: 768px`）作答時題目卡貼底避開 `192px` 左下搖桿並暫隱藏禁用技能掣，限制 `max-height: min(35dvh, 260px)` 與 2×2 選項，上方 ~65–70% 視野保持清楚。
+- **Route A 卡通 3D 美術（v7.33.0）**：`shade.js` 改用 `MeshToonMaterial` + `NearestFilter` 階調貼圖與 `celOutlineMat`；`horse.js` 重塑 `LatheGeometry` 馬身、漸細拱頸與長尾、彎簷牛仔帽、波動披風與 3D 黃金迴旋光環；`track.js` 啟用層岩大峽谷、路牌與直立金馬蹄。
+- **動作與撞擊手感（v7.33.1）**：`horse.js` 四肢改為 `upperPivot` → `lowerPivot` 雙關節屈伸，加入轉彎傾側（`bankAngle`）、撞擊上揚後座力（`recoil`）與獨立複製材質驅動嘅受擊閃爍（`hitFlash`）；`particles.js` 新增 `createDebris()`（`DEBRIS_MAX = 96`）實作木箱／仙人掌／枯木撞碎飛濺與金／紫晶粒子；`pbr-3d.js` 全障礙撞後隱藏碎片化、接駁 WebAudio 撞擊聲與金馬蹄音效、可見馬匹統一保留墨線（`setInk(true)`），`style.css` 新增 `.race-stage3d.hit-flash::before` 紅閃邊框。
+
 ## 4. 玩法常數（`js/app.js`；現行至 v7.25.0）
 
 
@@ -424,7 +431,7 @@ initRace(0);
 - 最佳成績鬼影（單人路線 PB 鬼影已於 v7.31.0 實作）
 - 新成就：`run_overtake5`、`run_nowrong`、`run_sub90`（已於 v7.31.0 實作；`run_draft` 隨尾流移除不採用）
 - 聯機 3D — 自 v7.3.0 起聯機已共用 3D，2D 只作 fallback
-- 更豐富的 PBR 貼圖與馬匹動畫
+- 更豐富的 PBR 貼圖與馬匹動畫 — Route A 卡通著色、重塑馬身、雙關節跑姿與破碎特效已於 v7.33.0–v7.33.1 實作
 
 ## 10. 禁區
 

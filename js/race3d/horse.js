@@ -296,16 +296,19 @@ function animalGeos(THREE) {
     ),
   ]);
 
-  /* Sculpted leg (muscular upper thigh/forearm -> knee/hock -> cannon bone) + beveled hoof */
-  const legCoat = mergeGeos(THREE, [
+  /* Sculpted articulated leg geometries: upper thigh/forearm + knee/hock joint,
+     cannon bone + fetlock (relative to knee y=-0.35), and beveled hoof. */
+  const legUpper = mergeGeos(THREE, [
     cyl(THREE, 0.135, 0.092, 0.34, 10, 0, -0.16, 0.01),
     sph(THREE, 0.085, 0.95, 1.0, 1.05, 0, -0.35, 0.01),
-    cyl(THREE, 0.068, 0.054, 0.40, 10, 0, -0.56, -0.01),
-    sph(THREE, 0.066, 1.0, 1.0, 1.0, 0, -0.77, 0.01),
+  ]);
+  const legLower = mergeGeos(THREE, [
+    cyl(THREE, 0.068, 0.054, 0.40, 10, 0, -0.21, -0.01),
+    sph(THREE, 0.066, 1.0, 1.0, 1.0, 0, -0.42, 0.01),
   ]);
   const legHoof = mergeGeos(THREE, [
-    cyl(THREE, 0.056, 0.068, 0.08, 10, 0, -0.81, 0.01),
-    cyl(THREE, 0.072, 0.112, 0.12, 10, 0, -0.90, 0.02),
+    cyl(THREE, 0.056, 0.068, 0.08, 10, 0, -0.46, 0.01),
+    cyl(THREE, 0.072, 0.112, 0.12, 10, 0, -0.55, 0.02),
   ]);
 
   animal = {
@@ -315,7 +318,8 @@ function animalGeos(THREE) {
     saddleCenter: { x: saddleCenter.x, y: saddleCenter.y, z: saddleCenter.z },
     maneGeo,
     tailGeo,
-    legCoat,
+    legUpper,
+    legLower,
     legHoof,
   };
   return animal;
@@ -642,12 +646,17 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   const ink = celOutlineMat(THREE);
   const inks = [];
 
-  const coat = pbrMat(THREE, palette.coat, { bands: 4 });
+  let coat = pbrMat(THREE, palette.coat, { bands: 4 });
   const dark = pbrMat(THREE, palette.dark, { bands: 3 });
   const maneMat = pbrMat(THREE, palette.mane, { bands: 3 });
   const clothMap = clothTexture(THREE, look.pattern || "weave");
   const leatherMap = clothTexture(THREE, "leather");
-  const cloth = pbrMat(THREE, palette.cloth, { bands: 3, map: clothMap });
+  let cloth = pbrMat(THREE, palette.cloth, { bands: 3, map: clothMap });
+  /* Clone player-only coat/cloth so hit-flash emissive never mutates shared cached materials. */
+  if (!low) {
+    coat = coat.clone();
+    cloth = cloth.clone();
+  }
   const gold = pbrMat(THREE, look.accent || 0xf2c95a, { roughness: 0.25, metalness: 0.86 });
   const leather = pbrMat(THREE, palette.hat, { bands: 3, map: leatherMap });
   const panelMat = toonMat(THREE, palette.cloth, { bands: 3, side: THREE.DoubleSide, map: clothMap });
@@ -729,12 +738,16 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
   const legOffset = [0, Math.PI, Math.PI, 0];
   const legIsHind = [false, false, true, true];
   for (const spot of legWhere) {
-    const pivot = new THREE.Group();
-    pivot.position.set(spot[0], 1.04, spot[1]);
-    body.add(pivot);
-    place(pivot, geos.legCoat, coat, 0, 0, 0, { inkScale: 1.04, shadow: !low });
-    place(pivot, geos.legHoof, dark, 0, 0, 0, { inkScale: 1.04, shadow: false });
-    legs.push(pivot);
+    const upperPivot = new THREE.Group();
+    upperPivot.position.set(spot[0], 1.04, spot[1]);
+    body.add(upperPivot);
+    place(upperPivot, geos.legUpper, coat, 0, 0, 0, { inkScale: 1.04, shadow: !low });
+    const lowerPivot = new THREE.Group();
+    lowerPivot.position.set(0, -0.35, 0);
+    upperPivot.add(lowerPivot);
+    place(lowerPivot, geos.legLower, coat, 0, 0, 0, { inkScale: 1.04, shadow: false });
+    place(lowerPivot, geos.legHoof, dark, 0, 0, 0, { inkScale: 1.04, shadow: false });
+    legs.push({ upper: upperPivot, lower: lowerPivot });
   }
 
   const riderGeo = mergeGeos(THREE, riderBits(THREE, look.style));
@@ -872,16 +885,25 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
 
   let riderLean = 0;
   let bodyPitch = 0;
-  function animate(phase, speed, stumble, flourish, dt, ringLevel) {
+  let bankAngle = 0;
+  function animate(phase, speed, stumble, flourish, dt, ringLevel, extra) {
+    const ex = extra || {};
+    const steer = ex.steer || 0;
+    const recoil = ex.recoil || 0;
+    const hitFlash = ex.hitFlash || 0;
+    const hitFlashColor = ex.hitFlashColor || 0xffb866;
+
     const surge = typeof ringLevel === "number" ? Math.max(0, Math.min(1, ringLevel)) : 0;
     const speedK = Math.max(0, Math.min(1, (speed - 5) / 16));
     const gait = Math.min(1.2, Math.max(0.32, 0.35 + speedK * 0.55 + surge * 0.35));
     const stride = Math.min(1, gait);
     const leanTarget = -(0.06 + 0.16 * speedK + 0.14 * surge) + (stumble ? 0.1 : 0);
     const pitchTarget = -(0.015 + 0.055 * speedK + 0.07 * surge);
+    const bankTarget = Math.max(-0.22, Math.min(0.22, -steer * 0.55));
     if (dt > 0) {
       riderLean += (leanTarget - riderLean) * (1 - Math.exp(-7 * dt));
       bodyPitch += (pitchTarget - bodyPitch) * (1 - Math.exp(-6 * dt));
+      bankAngle += (bankTarget - bankAngle) * (1 - Math.exp(-9 * dt));
     }
     const lift = Math.sin(phase);
     const bob = (0.028 + 0.04 * stride + 0.05 * surge) * (0.35 + Math.max(0, -lift) * 0.9)
@@ -889,11 +911,11 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
     body.position.y = bob + (stumble ? -0.1 : 0);
     const gaitRoll = Math.sin(phase * 0.5) * (0.018 - 0.008 * speedK) * stride * (1 - surge * 0.7);
     body.rotation.x = Math.sin(phase) * 0.04 * stride
-      + bodyPitch + (stumble ? Math.sin(phase * 4.5) * 0.07 : 0);
-    body.rotation.z = gaitRoll + (stumble ? Math.sin(phase * 5.2) * 0.1 : 0);
+      + bodyPitch + recoil * 0.22 + (stumble ? Math.sin(phase * 4.5) * 0.07 : 0);
+    body.rotation.z = gaitRoll + bankAngle + (stumble ? Math.sin(phase * 5.2) * 0.1 : 0);
     body.rotation.y = 0;
-    riderPivot.rotation.x = riderLean + Math.sin(phase) * 0.012 * stride;
-    riderPivot.rotation.z = -gaitRoll * 0.35 + (stumble ? Math.sin(phase * 5.2) * 0.05 : 0);
+    riderPivot.rotation.x = riderLean + recoil * 0.26 + Math.sin(phase) * 0.012 * stride;
+    riderPivot.rotation.z = -gaitRoll * 0.35 - bankAngle * 0.35 + (stumble ? Math.sin(phase * 5.2) * 0.05 : 0);
     riderPivot.position.y = HIP_Y - bob * 0.22;
     group.userData.bodyRoll = body.rotation.z;
     group.userData.riderLean = riderLean;
@@ -906,7 +928,22 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
       const amp = (hind ? 1.08 : 0.95) * (0.7 + 0.32 * stride + 0.22 * surge);
       let swing = Math.sin(phase + legOffset[i]) * amp;
       if (stumble) swing += Math.sin(phase * 4.2 + i * 1.4) * 0.18;
-      legs[i].rotation.x = swing;
+      legs[i].upper.rotation.x = swing;
+      const bend = Math.max(0, Math.cos(phase + legOffset[i]));
+      legs[i].lower.rotation.x = hind
+        ? -bend * (0.62 + 0.30 * stride)
+        : bend * (0.72 + 0.35 * stride) + recoil * 0.45;
+    }
+    if (!low) {
+      if (hitFlash > 0.01) {
+        coat.emissive.setHex(hitFlashColor);
+        cloth.emissive.setHex(hitFlashColor);
+        coat.emissiveIntensity = hitFlash * 0.9;
+        cloth.emissiveIntensity = hitFlash * 0.9;
+      } else if (coat.emissiveIntensity !== 0) {
+        coat.emissiveIntensity = 0;
+        cloth.emissiveIntensity = 0;
+      }
     }
     for (let i = 0; i < coatTails.length; i++) {
       const sign = i === 0 ? 1 : -1;

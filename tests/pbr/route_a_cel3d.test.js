@@ -14,9 +14,9 @@ var track = fs.readFileSync(path.join(root, 'js/race3d/track.js'), 'utf8');
 var particles = fs.readFileSync(path.join(root, 'js/race3d/particles.js'), 'utf8');
 
 // 1. Cache pins
-assert.ok(html.indexOf('js/pbr-3d.js?v=54') >= 0, 'pbr-3d.js?v=54');
-assert.ok(pbr3d.indexOf('./race3d/horse.js?v=38') >= 0, 'horse.js?v=38');
-assert.ok(pbr3d.indexOf('./race3d/particles.js?v=30') >= 0, 'particles.js?v=30');
+assert.ok(html.indexOf('js/pbr-3d.js?v=55') >= 0, 'pbr-3d.js?v=55');
+assert.ok(pbr3d.indexOf('./race3d/horse.js?v=39') >= 0, 'horse.js?v=39');
+assert.ok(pbr3d.indexOf('./race3d/particles.js?v=31') >= 0, 'particles.js?v=31');
 assert.ok(pbr3d.indexOf('./race3d/track.js?v=37') >= 0, 'track.js?v=37');
 assert.ok(horse.indexOf('./shade.js?v=28') >= 0, 'horse imports shade.js?v=28');
 assert.ok(track.indexOf('./shade.js?v=28') >= 0, 'track imports shade.js?v=28');
