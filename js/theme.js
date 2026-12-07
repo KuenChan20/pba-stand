@@ -324,6 +324,27 @@ window.PBA_THEME = {
       "name": "PERFECT COURSE",
       "zh": "無誤路線",
       "desc": "零失誤跨越鋼鐵球競速終點 Finish a Ball Run route with no wrong answers"
+    },
+    {
+      "id": "run_overtake5",
+      "icon": "force",
+      "name": "OVERTAKE ACE",
+      "zh": "連環超車",
+      "desc": "單場鋼鐵球競速累計超車 5 次 Overtake 5 times in a single Ball Run"
+    },
+    {
+      "id": "run_nowrong",
+      "icon": "shield",
+      "name": "CLEAN RIDE",
+      "zh": "滴水不漏",
+      "desc": "單場鋼鐵球競速答題至少 3 題且零失誤 Answer 3+ questions with 0 mistakes in a Ball Run"
+    },
+    {
+      "id": "run_sub90",
+      "icon": "bolt",
+      "name": "LIGHTNING GALLOP",
+      "zh": "疾風奔馳",
+      "desc": "90 秒內衝過鋼鐵球競速終點 Cross the Ball Run finish line within 90 seconds"
     }
   ],
   "titles": [

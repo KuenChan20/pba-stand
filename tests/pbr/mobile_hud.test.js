@@ -38,9 +38,9 @@ assert.ok(app.indexOf('pba_race_brief_user_') >= 0, 'briefing key includes the u
 assert.ok(app.indexOf("sessionStorage.getItem('pba_race_brief_seen')") < 0, 'device session flag is not the skip');
 assert.ok(app.indexOf('raceBriefOfferedUid') >= 0, 'lobby paints do not reopen the brief');
 assert.ok(app.indexOf('function markRaceBriefStored') >= 0, 'seen is stored per account');
-assert.ok(html.indexOf('style.css?v=119') >= 0, 'style cache');
-assert.ok(html.indexOf('js/app.js?v=122') >= 0, 'app cache');
-assert.ok(html.indexOf('js/pbr-online.js?v=45') >= 0, 'online cache');
+assert.ok(html.indexOf('style.css?v=122') >= 0, 'style cache');
+assert.ok(html.indexOf('js/app.js?v=125') >= 0, 'app cache');
+assert.ok(html.indexOf('js/pbr-online.js?v=47') >= 0, 'online cache');
 assert.ok(css.indexOf('.race-controls{') >= 0 && css.indexOf('z-index:9') >= 0, 'controls above question card');
 assert.ok(css.indexOf('--race-controls-h:200px') >= 0, 'iPad controls-h fallback');
 

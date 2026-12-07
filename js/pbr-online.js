@@ -47,6 +47,9 @@
   var leaveGen = 0;
   var onlineGoldenUses = 0;
   var achvRaceId = '';
+  var prevOnlineRank = null;
+  var onlineCalloutAt = 0;
+  var onlineOvertakes = 0;
   /* True while the server may still hold our seat (incl. optimistic local clear). */
   var needsServerLeave = false;
   var cachedAccessToken = '';
@@ -784,6 +787,7 @@
     dist = Number(me.distance_km != null ? me.distance_km : you.distance_km) || 0;
     answered = (Number(you.correct_n) || 0) + (Number(you.wrong_n) || 0);
     if (typeof window.applyOnlineRunFinish === 'function') {
+      var elapsedSec = Math.max(0, (serverNow() - parseTime(race.starts_at)) / 1000);
       window.applyOnlineRunFinish({
         rank: rank,
         dist: dist,
@@ -791,7 +795,9 @@
         correct: Number(you.correct_n) || 0,
         maxCombo: Number(me.max_combo || you.max_combo) || 0,
         goldenUses: onlineGoldenUses,
-        wrong: Number(you.wrong_n) || 0
+        wrong: Number(you.wrong_n) || 0,
+        overtakes: onlineOvertakes,
+        elapsedSec: elapsedSec
       });
     }
     achvRaceId = raceId;
@@ -930,6 +936,18 @@
     if ($('pbr-rank') && rank) $('pbr-rank').textContent = String(rank);
     var badge = $('pbr-rank-badge');
     if (badge) badge.classList.toggle('r1', rank === 1);
+    if (state.room.status === 'racing' && rank) {
+      var raceElapsed = (serverNow() - parseTime(state.race.starts_at)) / 1000;
+      if (prevOnlineRank != null && raceElapsed > 3) {
+        if (rank < prevOnlineRank) onlineOvertakes += (prevOnlineRank - rank);
+        if (rank !== prevOnlineRank && (Date.now() - onlineCalloutAt) > 2500) {
+          if (typeof window.showRaceRankCallout === 'function' && window.showRaceRankCallout('pbr-arena', rank, prevOnlineRank)) {
+            onlineCalloutAt = Date.now();
+          }
+        }
+      }
+      prevOnlineRank = rank;
+    }
     /* v7.17.0: right-edge live rank rail (full field, including bots). */
     if (typeof paintRankRail === 'function') {
       paintRankRail('pbr', rank || 1, rows.length || 1, onlineRaceLeaders(rows));
@@ -1244,6 +1262,9 @@
     wrongCount = 0;
     onlineGoldenUses = 0;
     achvRaceId = '';
+    prevOnlineRank = null;
+    onlineCalloutAt = 0;
+    onlineOvertakes = 0;
     standReadyAt = 0; goldenReadyAt = 0; standSlowUntil = 0; standPending = false; goldenPending = false;
     paintedOrd = null;
     setQuizOpen(false);
@@ -1419,6 +1440,7 @@
     var phase = state.room.status;
     /* v7.11.1: never leave a briefing modal over the server-timed countdown. */
     if (phase !== 'lobby' && window.PBARunBrief && PBARunBrief.close) PBARunBrief.close();
+    if (phase !== 'lobby') closeQrModal();
     if (phase !== 'lobby') uploadedLobby = '';
     if (phase !== 'countdown' && phase !== 'racing') setQuizOpen(false);
     if (phase === 'lobby') {
@@ -1703,6 +1725,9 @@
     restoreToken++;
     state = null;
     uploadedLobby = '';
+    prevOnlineRank = null;
+    onlineCalloutAt = 0;
+    onlineOvertakes = 0;
     setQuizOpen(false);
     stopLoops();
     paintLeftover();
@@ -1944,6 +1969,12 @@
     var btn = document.querySelector('#pbr-options .quiz-option:nth-child(' + n + ')');
     if (btn && !btn.disabled) btn.click();
   };
+  api.onSkillKey = function (kind) {
+    var btn = $(kind === 'stand' ? 'pbr-stand' : 'pbr-golden');
+    if (btn && !btn.disabled) btn.click();
+  };
+  api.closeQr = closeQrModal;
+  api.consumePendingRoom = consumePendingRoom;
   api.onVisible = function () {
     return refreshRealtimeAuth().then(function () {
       if (!inRoom()) return;
@@ -1961,10 +1992,77 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
   else bind();
 
+  var PENDING_ROOM_KEY = 'pba_pending_room';
+  function captureRoomFromUrl() {
+    var search = (typeof location !== 'undefined' && location.search) || '';
+    var code = L.parseRoomCode ? L.parseRoomCode(search) : '';
+    if (!code) return '';
+    try { if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(PENDING_ROOM_KEY, code); } catch (e) {}
+    var sub = $('title-cta-sub');
+    if (sub && sub.textContent && sub.textContent.indexOf(code) < 0) {
+      sub.textContent = sub.textContent + '（登入後將自動帶入房號 ' + code + '）';
+    }
+    try {
+      if (typeof history !== 'undefined' && history.replaceState && typeof location !== 'undefined') {
+        history.replaceState(null, '', (location.pathname || '/') + (location.hash || ''));
+      }
+    } catch (e) {}
+    return code;
+  }
+  function consumePendingRoom() {
+    var code = '';
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        code = sessionStorage.getItem(PENDING_ROOM_KEY) || '';
+        if (code) sessionStorage.removeItem(PENDING_ROOM_KEY);
+      }
+    } catch (e) { code = ''; }
+    if (!/^\d{4}$/.test(code)) return false;
+    if (inRoom()) return false;
+    openMode();
+    var inp = $('pbr-code');
+    if (inp) inp.value = code;
+    note('pbr-flag-note', '已自動填入邀請房號 ' + code + '，按「加入房間 JOIN」即可進入。');
+    var form = $('pbr-join-form');
+    var submit = form && form.querySelector ? form.querySelector('button[type="submit"]') : null;
+    if (submit && typeof submit.focus === 'function') {
+      setTimeout(function () { try { submit.focus(); } catch (e) {} }, 60);
+    }
+    return true;
+  }
+  function currentInviteUrl() {
+    var code = roomCodeText(state && state.room && state.room.code);
+    if (!/^\d{4}$/.test(code) || !L.inviteUrl) return '';
+    var orig = (typeof location !== 'undefined' && location.origin) || 'https://pba-stand.pages.dev';
+    var path = (typeof location !== 'undefined' && location.pathname) || '/';
+    return L.inviteUrl(orig, path, code);
+  }
+  function openQrModal() {
+    var modal = $('modal-pbr-qr');
+    var code = roomCodeText(state && state.room && state.room.code);
+    var url = currentInviteUrl();
+    if (!modal || !url) return;
+    var codeEl = $('pbr-qr-code-text');
+    var urlEl = $('pbr-qr-url');
+    var box = $('pbr-qr-box');
+    if (codeEl) codeEl.textContent = code;
+    if (urlEl) urlEl.textContent = url;
+    if (box && L.qrSvg) box.innerHTML = L.qrSvg(url, { size: 260, label: '房號 ' + code + ' QR Code' });
+    modal.style.display = 'flex';
+    if (window.ModalFocus && ModalFocus.open) ModalFocus.open(modal, $('btn-pbr-qr-ok'));
+  }
+  function closeQrModal() {
+    var modal = $('modal-pbr-qr');
+    if (!modal || modal.style.display === 'none') return;
+    modal.style.display = 'none';
+    if (window.ModalFocus && ModalFocus.close) ModalFocus.close(modal);
+  }
+
   function bind() {
     var solo = $('pbr-pick-solo');
     var online = $('pbr-pick-online');
     if (!solo) return;
+    captureRoomFromUrl();
     solo.addEventListener('click', function () { api.solo(); });
     if (online) online.addEventListener('click', function () { enterOnline(); });
     on('pbr-mode-back', 'click', function () { go('home'); });
@@ -1986,12 +2084,31 @@
     on('pbr-sci-create', 'click', function () { createTopicRoom(false); });
     on('pbr-sci-return', 'click', function () { returnFromTopic(); });
     on('pbr-sci-leave', 'click', function () { leaveFromTopic(); });
+    on('pbr-sci-last', 'click', function () {
+      var prev = (window.PBARunBridge && PBARunBridge.getLastTopics) ? PBARunBridge.getLastTopics() : [];
+      if (!prev.length) return;
+      if (typeof playSound === 'function') playSound('click');
+      pickedTopics = prev.slice();
+      renderTopicPick();
+    });
+    on('pbr-sci-clear', 'click', function () {
+      if (!pickedTopics.length) return;
+      if (typeof playSound === 'function') playSound('click');
+      pickedTopics = [];
+      renderTopicPick();
+    });
     on('pbr-stand', 'click', armStandOnline);
     var sciGrid = $('pbr-sci-grid');
     if (sciGrid) {
       sciGrid.addEventListener('click', function (e) {
         var node = e.target;
         if (node && node.nodeType === 3) node = node.parentElement;
+        var zBtn = node && node.closest ? node.closest('.sg-zone-toggle[data-zone-toggle]') : null;
+        if (zBtn && sciGrid.contains(zBtn)) {
+          if (typeof playSound === 'function') playSound('click');
+          toggleOnlineZone(zBtn.getAttribute('data-zone-toggle'));
+          return;
+        }
         var card = node && node.closest ? node.closest('.sci-card[data-topic]') : null;
         if (card && sciGrid.contains(card)) toggleTopic(card.getAttribute('data-topic'), card);
       });
@@ -2011,12 +2128,41 @@
     on('pbr-copy-code', 'click', function () {
       var code = roomCodeText(state && state.room && state.room.code);
       if (!/^\d{4}$/.test(code)) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(code).then(function () {
           note('pbr-lobby-note', '已複製房號 ' + code);
         }).catch(function () { note('pbr-lobby-note', '房號：' + code); });
       } else note('pbr-lobby-note', '房號：' + code);
     });
+    function copyInviteLink(noteTarget) {
+      var url = currentInviteUrl();
+      if (!url) return;
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          note(noteTarget || 'pbr-lobby-note', '已複製邀請連結，學生點開登入即可加入');
+        }).catch(function () { note(noteTarget || 'pbr-lobby-note', url); });
+      } else note(noteTarget || 'pbr-lobby-note', url);
+    }
+    on('pbr-copy-link', 'click', function () { copyInviteLink('pbr-lobby-note'); });
+    on('pbr-show-qr', 'click', function () {
+      if (typeof playSound === 'function') playSound('open');
+      openQrModal();
+    });
+    on('btn-pbr-qr-close', 'click', closeQrModal);
+    on('btn-pbr-qr-ok', 'click', closeQrModal);
+    on('btn-pbr-qr-copy', 'click', function () {
+      copyInviteLink('pbr-lobby-note');
+      var b = $('btn-pbr-qr-copy');
+      if (b) {
+        b.textContent = '已複製連結 COPIED ✓';
+        setTimeout(function () { b.textContent = '複製邀請連結 COPY LINK'; }, 1800);
+      }
+    });
+    if ($('modal-pbr-qr')) {
+      $('modal-pbr-qr').addEventListener('click', function (e) {
+        if (e.target && e.target.id === 'modal-pbr-qr') closeQrModal();
+      });
+    }
     $('pbr-ready').addEventListener('click', function () {
       var me = null;
       (state && state.seats || []).forEach(function (s) { if (s.self || s.user_id === uid()) me = s; });
@@ -2092,12 +2238,39 @@
       var cards = g.items.map(function (item) {
         return PBARunBridge.topicCardHTML(item, pickedTopics.indexOf(item.tid) >= 0);
       }).join('');
+      var allPicked = g.items.length > 0 && g.items.every(function (item) { return pickedTopics.indexOf(item.tid) >= 0; });
       return '<div class="sci-group run-topic-group" style="--zc:' + esc(g.zone.color || '#999') + '">' +
-        '<h3><span class="sg-en">' + esc(g.zone.en || '') + '</span><span class="sg-zh">' + esc(g.zone.zh || '') + '</span></h3>' +
+        '<h3><span class="sg-en">' + esc(g.zone.en || '') + '</span><span class="sg-zh">' + esc(g.zone.zh || '') + '</span>' +
+        '<button type="button" class="sg-zone-toggle" data-zone-toggle="' + esc(g.zone.id) + '">' + (allPicked ? '取消本領域' : '全選本領域') + '</button></h3>' +
         '<div class="sci-grid">' + cards + '</div></div>';
     }).join('');
     grid.innerHTML = html;
     updateTopicNote();
+  }
+  function toggleOnlineZone(zid) {
+    if (!window.PBARunBridge || !PBARunBridge.getTopicGroups) return;
+    var groups = PBARunBridge.getTopicGroups();
+    var grp = null;
+    for (var i = 0; i < groups.length; i++) {
+      if (groups[i].zone && groups[i].zone.id === zid) { grp = groups[i]; break; }
+    }
+    if (!grp) return;
+    var allPicked = grp.items.every(function (item) { return pickedTopics.indexOf(item.tid) >= 0; });
+    var limitHit = false;
+    if (allPicked) {
+      var drop = {};
+      grp.items.forEach(function (item) { drop[item.tid] = 1; });
+      pickedTopics = pickedTopics.filter(function (tid) { return !drop[tid]; });
+    } else {
+      for (i = 0; i < grp.items.length; i++) {
+        var tid = grp.items[i].tid;
+        if (pickedTopics.indexOf(tid) >= 0) continue;
+        if (pickedTopics.length >= 10) { limitHit = true; break; }
+        pickedTopics.push(tid);
+      }
+    }
+    renderTopicPick();
+    if (limitHit) updateTopicNote(true);
   }
 
   function showSciEscape(on) {
@@ -2137,6 +2310,13 @@
     if (btn) {
       btn.disabled = n < 2;
       btn.title = n < 2 ? '至少選 2 個課題' : '';
+    }
+    var clearBtn = $('pbr-sci-clear');
+    if (clearBtn) clearBtn.disabled = n === 0;
+    var lastBtn = $('pbr-sci-last');
+    if (lastBtn) {
+      var prev = (window.PBARunBridge && PBARunBridge.getLastTopics) ? PBARunBridge.getLastTopics() : [];
+      lastBtn.disabled = !prev.length;
     }
   }
 
@@ -2192,6 +2372,7 @@
     var sids = [];
     picked.forEach(function (item) { if (sids.indexOf(item.sc.id) < 0) sids.push(item.sc.id); });
     var topicIds = picked.map(function (item) { return item.tid; });
+    if (window.PBARunBridge && PBARunBridge.saveLastTopics) PBARunBridge.saveLastTopics(topicIds);
     var zone = picked[0].zone.id;
     busy = true;
     showSciEscape(false);

@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { cameraRig, poseOf, slopeAt } from "./race3d/frame.js?v=29";
 import { TOTAL_LENGTH, stageTable, playHalfAt } from "./race3d/course.js?v=34";
-import { createHorse } from "./race3d/horse.js?v=36";
+import { createHorse, createGhostHorse } from "./race3d/horse.js?v=37";
 import { createDust, DUST_MAX } from "./race3d/particles.js?v=29";
 import { buildWorld } from "./race3d/track.js?v=36";
 import {
@@ -91,6 +91,10 @@ let scene = null;
 let camera = null;
 let dust = null;
 let horses = [];
+let ghostHorse = null;
+let ghostProg = createProgress();
+let ghostRider = createRider();
+let ghostActive = false;
 let windX = 0;
 let windZ = 1;
 let propHitPending = false;
@@ -493,6 +497,9 @@ function build() {
     scene.add(horse.group);
     horses.push(horse);
   }
+  ghostHorse = createGhostHorse(THREE);
+  ghostHorse.group.visible = false;
+  scene.add(ghostHorse.group);
   dust = createDust(THREE, scene);
   dust.setBudget(particleBudgetForCap(qualityCap));
 
@@ -610,6 +617,10 @@ function resetMotion() {
   playerProg = createProgress();
   player = createRider();
   opponents = [];
+  ghostProg = createProgress();
+  ghostRider = createRider();
+  ghostActive = false;
+  if (ghostHorse) ghostHorse.group.visible = false;
   snapCam = true;
   camReady = false;
   flourish = 0;
@@ -730,6 +741,12 @@ function sync(snap) {
     const km = typeof entry === "number" ? entry : (entry && entry.dist) || 0;
     opponents[i].boost = !!(entry && typeof entry === "object" && entry.boost);
     pushProgress(opponents[i].prog, kmToS(km, snap.goal), now);
+  }
+  if (typeof snap.ghostDist === "number" && Number.isFinite(snap.ghostDist) && snap.ghostDist >= 0) {
+    ghostActive = true;
+    pushProgress(ghostProg, kmToS(snap.ghostDist, snap.goal), now);
+  } else {
+    ghostActive = false;
   }
   const jump = consumeJump(playerProg);
   /* v7.0.6: answer jumps (22-88 m) must NOT snap or shake the camera.
@@ -862,6 +879,7 @@ function updateAtmosphere(pose, s) {
   hemi.color.copy(curHemi);
   hemi.groundColor.copy(curGround);
   if (stage) stage.classList.toggle("bursting", dash > 0.35);
+  if (stage) stage.classList.toggle("golden-burst", !!(latest && latest.goldenBoost));
 }
 
 function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
@@ -1441,6 +1459,24 @@ function stepFrame(now, dt) {
     }
   }
   for (let i = opponents.length + 1; i < horses.length; i++) horses[i].group.visible = false;
+  if (ghostHorse) {
+    if (ghostActive) {
+      const ghostS = sampleProgress(ghostProg, now);
+      consumeJump(ghostProg);
+      stepLane(ghostRider, dt, 2.7);
+      const gSpeed = Math.min(20, Math.max(7, Math.abs(ghostProg.rate)));
+      stepGait(ghostRider, dt, gSpeed);
+      const gPose = poseOf(ghostS, ghostRider.x, ghostRider.yaw);
+      ghostHorse.group.position.set(gPose.x, gPose.y, gPose.z);
+      ghostHorse.group.rotation.x = -Math.atan(slopeAt(ghostS));
+      ghostHorse.group.rotation.y = gPose.rotY;
+      ghostHorse.group.rotation.z = 0;
+      ghostHorse.animate(ghostRider.phase, gSpeed, false, 0.25, dt, 0);
+      ghostHorse.group.visible = Math.abs(ghostS - playerS) < 220;
+    } else {
+      ghostHorse.group.visible = false;
+    }
+  }
 
   const camPose = poseOf(playerS, player.x, 0);
   const speedNorm = Math.max(0, Math.min(1.6, shownSpeed / 16));

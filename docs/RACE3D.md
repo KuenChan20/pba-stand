@@ -367,7 +367,9 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 騎手碰撞：`bumpActive()`／`consumeBumpHit()`，平滑互相彈開
 - 塵土（Batch 2）：`particles.js` 軟 puff＋老化橫向拉伸；蹄塵／爆發尾跡略向後；仍 `DUST_MAX` 520，live budget 跟 `qualityCap`／`setBudget()`
 - 音效：撞擊 `playThud()` WebAudio 165→62Hz、蹄聲 `playHoof()` triangle 180→90Hz；全部即時合成，零新 mp3
-- 黃金特效（v7.25.0）：三層腰際金環旋風＋發動金塵爆＋持續金塵尾／地面掃光＋光暈；爆發期蹄塵 ×2、FOV punch；技能無次數只有冷卻（黃金 3s/5s、替身 6s/6s）
+- 黃金特效（v7.25.0 / v7.31.0）：雙段式黃金波紋（`pulseRing` + `rippleRing`）＋地面掃光＋光暈＋純 CSS `.golden-burst` 邊緣速度光暈；爆發期蹄塵 ×2、FOV punch；技能無次數只有冷卻（黃金 3s/5s、替身 6s/6s）
+- 單人 PB 鬼影（v7.31.0）：`horse.js?v=37` `createGhostHorse()` 淡金半透明殘影＋`pba_run_ghost_v1` 記錄／抽樣，`#race-pb-chip` 顯示即時差距
+- 超車 Callout（v7.31.0）：單人＋聯機共用的 `.race-rank-callout`＋WebAudio `playOvertakeTone()`（3 秒開賽保護＋2.5 秒冷卻）
 - 跑步動畫（v7.25.0）：減 body roll；奔馳腿相位；加速讀前傾／cadence／bob（唔係加大左右晃）
 - 題目卡：3D 半透明、桌面 max-height 46dvh／手機 min(80dvh,700px)、無 backdrop-filter；v7.22.1 起答完即關，verdict 改舞台 toast
 - 開場：`introStart` + `INTRO_MS 1400`，對手每 90ms 滑入；距離讀數「已跑 X / 130 KM」；`sampleProgress()` exp(-8×dt) + 22 m/s 上限
@@ -375,7 +377,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 尾流：v7.25.0 已移除（舊 `draftFactor` 1.08／`#race-draft`）
 - 聯機 3D（v7.3）：`PBR3D.start(snap, ONLINE_HOST)`、canvas reparent `#pbr-stage3d`；名牌 `host.onFrame` → DOM `.pbr-nameplate`；2D fallback 保留
 - 距離平滑／測試 hook：`sampleProgress()` view-based easing；`PBR3D.debug()`／`renderOnce()`；`renderer.forceContextLoss()/forceContextRestore()` 驗證復原
-- **關鍵規則：所有 race3d 內部 import 必須帶對應 `?v=N`**（`course.js?v=29`／`track.js?v=31`／`horse.js?v=32`／`frame.js?v=29`／`shade.js?v=27`）。無版本號或新舊混用會令 `TOTAL_LENGTH` 出現兩份，畫面速度腰斬（v7.1.1 bug）
+- **關鍵規則：所有 race3d 內部 import 必須帶對應 `?v=N`**（`course.js?v=34`／`track.js?v=36`／`horse.js?v=37`／`frame.js?v=29`／`shade.js?v=27`）。無版本號或新舊混用會令 `TOTAL_LENGTH` 出現兩份，畫面速度腰斬（v7.1.1 bug）
 
 **效能實測：** 2026-11-26 桌面（含陰影 pass）drawCalls 98–178、triangles 189–269k、121fps；v7.7 曾測 125/153 calls、225k。iPad 實測流暢度仍由用家確認；budget 目標 ≤200 calls／≤350k tris。舊「<90／<150k」係早期目標，唔再作準。
 
@@ -416,11 +418,11 @@ initRace(0);
 
 ## 9. 未完成 / 下一步（M3、M4）
 
-- 超車慢鏡、名字 callout（音效要有 1 秒持續 + 3 秒冷卻）
-- 尾流 Draft 計量
+- 超車慢鏡（名字 callout＋音效冷卻已於 v7.31.0 實作）
+- 尾流 Draft 計量（已移除）
 - 路邊鋼球拾取（+1 黃金迴旋）— 已改為金馬蹄鐵 pickup（單人／聯機官方 ×1.6／3s），不是回充次數
-- 最佳成績鬼影
-- 新成就：`run_overtake5`、`run_draft`、`run_nowrong`、`run_sub90`
+- 最佳成績鬼影（單人路線 PB 鬼影已於 v7.31.0 實作）
+- 新成就：`run_overtake5`、`run_nowrong`、`run_sub90`（已於 v7.31.0 實作；`run_draft` 隨尾流移除不採用）
 - 聯機 3D — 自 v7.3.0 起聯機已共用 3D，2D 只作 fallback
 - 更豐富的 PBR 貼圖與馬匹動畫
 

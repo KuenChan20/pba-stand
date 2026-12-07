@@ -39,7 +39,13 @@ function preloadFull(file){
   if (!file || _fullPreloaded[file]) return;
   try { const im = new Image(); im.decoding = 'async'; im.src = file; _fullPreloaded[file] = im; } catch (e) {}
 }
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const QUIET_MODE_KEY = 'pba_quiet_mode';
+const systemReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let userQuietMode = false;
+try { userQuietMode = localStorage.getItem(QUIET_MODE_KEY) === '1'; } catch (e) {}
+let reducedMotion = systemReducedMotion || userQuietMode;
+function isReducedMotion(){ return reducedMotion; }
+window.isReducedMotion = isReducedMotion;
 const isTouchDevice = window.matchMedia('(pointer:coarse)').matches;
 
 function showError(msg){
@@ -543,6 +549,32 @@ function playChime(){
   }catch(e){}
 }
 
+function playOvertakeTone(isLead){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!chimeCtx) chimeCtx = new AC();
+    if (chimeCtx.state === 'suspended') chimeCtx.resume();
+    const t = chimeCtx.currentTime;
+    const notes = isLead ? [587, 784, 1046] : [523, 698];
+    const step = isLead ? 0.09 : 0.08;
+    const vol = isLead ? 0.065 : 0.055;
+    notes.forEach((hz, i) => {
+      const osc = chimeCtx.createOscillator();
+      const gain = chimeCtx.createGain();
+      const at = t + i * step;
+      osc.type = 'triangle';
+      osc.frequency.value = hz;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(vol, at + 0.014);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.15);
+      osc.connect(gain).connect(chimeCtx.destination);
+      osc.start(at);
+      osc.stop(at + 0.17);
+    });
+  }catch(e){}
+}
+
 /* v7.6.0: short descending stand-hit tone (no audio asset needed). */
 let standCtx = null;
 function playStandHit(){
@@ -727,7 +759,9 @@ function openSkillSelect(sid, topicId){
   Promise.race([Promise.all(decodes), new Promise(r => setTimeout(r, 150))]).then(() => {
     if (seq !== _skillOpenSeq) return; /* 期間已關閉或重開 */
     startSkillBgRotation();
-    $('#modal-skill').style.display = 'flex';
+    const skillModal = $('#modal-skill');
+    skillModal.style.display = 'flex';
+    if (window.ModalFocus) ModalFocus.open(skillModal, $('#btn-skill-close'));
   });
 }
 /* 開對手卡時預載:6 張技能縮圖 + 下一次要顯示的背景元素 */
@@ -808,9 +842,13 @@ function updateSkillStartBtn(){
 function closeSkillSelect(){
   _skillOpenSeq++; /* 取消尚未顯示的開啟 */
   stopSkillBgRotation();
-  $('#modal-skill').style.display = 'none';
-  document.body.classList.remove('modal-open');
-  setScreensInert(false);
+  const skillModal = $('#modal-skill');
+  skillModal.style.display = 'none';
+  if (window.ModalFocus) ModalFocus.close(skillModal);
+  else {
+    document.body.classList.remove('modal-open');
+    setScreensInert(false);
+  }
 }
 
 /* ----- 戰鬥中技能 ----- */
@@ -1093,12 +1131,23 @@ function playSound(t){
 /* ============================== AMBIENT FX ============================== */
 const canvas = $('#particle-canvas'), pctx = canvas.getContext('2d');
 let particles = [];
+let particleLoopStarted = false;
 function resizeCanvas(){ canvas.width = innerWidth; canvas.height = innerHeight; }
 addEventListener('resize', resizeCanvas); resizeCanvas();
-if (!reducedMotion){
-  const PARTICLE_COUNT = isTouchDevice ? 30 : 70;
-  for (let i=0;i<PARTICLE_COUNT;i++) particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2+.5,vx:(Math.random()-.5)*.3,vy:-(Math.random()*.4+.1),a:Math.random()*.4+.1});
+function ensureParticleLoop(){
+  if (reducedMotion) return;
+  if (!particles.length){
+    const PARTICLE_COUNT = isTouchDevice ? 30 : 70;
+    for (let i=0;i<PARTICLE_COUNT;i++) particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2+.5,vx:(Math.random()-.5)*.3,vy:-(Math.random()*.4+.1),a:Math.random()*.4+.1});
+  }
+  if (particleLoopStarted) return;
+  particleLoopStarted = true;
   (function draw(){
+    if (reducedMotion){
+      pctx.clearRect(0,0,canvas.width,canvas.height);
+      particleLoopStarted = false;
+      return;
+    }
     if (!document.hidden){
       pctx.clearRect(0,0,canvas.width,canvas.height);
       for (const p of particles){
@@ -1111,6 +1160,35 @@ if (!reducedMotion){
     }
     requestAnimationFrame(draw);
   })();
+}
+ensureParticleLoop();
+function applyQuietModeUI(){
+  reducedMotion = systemReducedMotion || userQuietMode;
+  document.body.classList.toggle('quiet-mode', !!reducedMotion);
+  const btn = $('#quiet-toggle');
+  if (btn){
+    btn.classList.toggle('on', !!userQuietMode);
+    btn.setAttribute('aria-pressed', userQuietMode ? 'true' : 'false');
+    btn.title = userQuietMode ? '專注模式：已開啟（點擊恢復背景動態）' : '專注模式：減低背景動態';
+  }
+  const eqLayer = $('#bg-eq-layer');
+  if (reducedMotion){
+    pctx.clearRect(0,0,canvas.width,canvas.height);
+    const ml = $('#menace-layer');
+    if (ml) ml.innerHTML = '';
+    if (eqLayer) eqLayer.style.display = 'none';
+  } else {
+    ensureParticleLoop();
+    if (eqLayer){
+      if (!eqLayer.children.length) spawnFloatingEqs();
+      eqLayer.style.display = (currentScreen === 'home' || currentScreen === 'zone') ? '' : 'none';
+    }
+  }
+}
+function setQuietMode(on){
+  userQuietMode = !!on;
+  try { localStorage.setItem(QUIET_MODE_KEY, userQuietMode ? '1' : '0'); } catch (e) {}
+  applyQuietModeUI();
 }
 function spawnMenace(x, y, size){
   if (reducedMotion) return;
@@ -1184,8 +1262,9 @@ function showScreen(name){
   if (topRight) topRight.style.display = (name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'flex';
   window.scrollTo({top:0});
   if (lbRefreshTimer) { clearInterval(lbRefreshTimer); lbRefreshTimer = null; }
-  /* show bg-eq-layer only on home/zone; hide during battle for focus */
-  $('#bg-eq-layer').style.display = (name === 'home' || name === 'zone') ? '' : 'none';
+  /* show bg-eq-layer only on home/zone when not in quiet mode; hide during battle for focus */
+  $('#bg-eq-layer').style.display = (!reducedMotion && (name === 'home' || name === 'zone')) ? '' : 'none';
+  if (name !== 'notes'){ notesReturnZone = null; notesHighlightZone = null; }
   document.body.classList.toggle('in-battle', name === 'battle' || name === 'race' || name === 'pbr-race');
   document.body.classList.toggle('is-title', name === 'title');
   syncBottomTab(name);
@@ -1375,6 +1454,18 @@ let currentZone = null;
 function openZone(zid){
   currentZone = zid;
   const z = zoneOf(zid), list = scientistsInZone(zid);
+  const zoneNotesBtn = $('#btn-zone-notes');
+  if (zoneNotesBtn){
+    const zoneNotes = notesChapters.filter(ch => ch.zone === zid && notesData[ch.id]);
+    zoneNotesBtn.hidden = !zoneNotes.length;
+    if (zoneNotes.length){
+      const lbl = $('#btn-zone-notes-label');
+      if (lbl) lbl.textContent = '本領域修煉筆記（' + zoneNotes.length + ' 章）';
+      zoneNotesBtn.onclick = () => { playSound('open'); openNotesForZone(zid); };
+    } else {
+      zoneNotesBtn.onclick = null;
+    }
+  }
   $('#zone-title').innerHTML = z.en.toUpperCase()+'<span class="screen-title-zh">'+z.zh+'</span>';
   const _zd = list.filter(s=>isDefeated(s.id)).length;
   const _zt = list.length;
@@ -1497,18 +1588,26 @@ function openCardModal(sid, mode){
       {left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true},
     ], throwOnError:false });
   }
-  $('#modal-card').style.display = 'flex';
-  document.body.classList.add('modal-open');
-  setScreensInert(true);
+  const cardModal = $('#modal-card');
+  cardModal.style.display = 'flex';
   $$('#card-modal-body .topic-battle-btn').forEach(b => {
     b.onclick = () => { const tid = b.dataset.topic; closeCardModal(); maybeTutorial(() => openSkillSelect(sid, tid)); };
   });
-  $('#btn-card-close').focus();
+  if (window.ModalFocus) ModalFocus.open(cardModal, $('#btn-card-close'));
+  else {
+    document.body.classList.add('modal-open');
+    setScreensInert(true);
+    $('#btn-card-close').focus();
+  }
 }
 function closeCardModal(){
-  $('#modal-card').style.display = 'none';
-  document.body.classList.remove('modal-open');
-  setScreensInert(false);
+  const cardModal = $('#modal-card');
+  cardModal.style.display = 'none';
+  if (window.ModalFocus) ModalFocus.close(cardModal);
+  else {
+    document.body.classList.remove('modal-open');
+    setScreensInert(false);
+  }
 }
 
 /* ============================== TUTORIAL ============================== */
@@ -1520,21 +1619,27 @@ function openTutorial(next, force){
   const modal = $('#modal-tutorial');
   if (!modal) return;
   modal.style.display = 'flex';
-  document.body.classList.add('modal-open');
-  setScreensInert(true);
   const close = (markSeen) => {
     const chk = $('#tut-no-show');
     const shouldRemember = chk ? chk.checked : true;
     if (markSeen && shouldRemember){ save.tutorialSeen = true; persist(); }
     modal.style.display = 'none';
-    document.body.classList.remove('modal-open');
-    setScreensInert(false);
+    if (window.ModalFocus) ModalFocus.close(modal);
+    else {
+      document.body.classList.remove('modal-open');
+      setScreensInert(false);
+    }
     if (next) next();
   };
   const ok = $('#btn-tutorial-ok'), skip = $('#btn-tutorial-skip');
   if (ok) ok.onclick = () => close(true);
   if (skip) skip.onclick = () => close(false);
   modal.onclick = (e) => { if (e.target === modal) close(false); };
+  if (window.ModalFocus) ModalFocus.open(modal, ok || skip);
+  else {
+    document.body.classList.add('modal-open');
+    setScreensInert(true);
+  }
 }
 /* v7.11.1: shown at the real race start / online lobby entry.
    v7.28.1: two-step brief — skills then drive (A/D + stick).
@@ -1593,14 +1698,20 @@ function openRaceBrief(opts){
   if (!modal) return;
   const onConfirm = typeof o.onConfirm === 'function' ? o.onConfirm : null;
   modal.style.display = 'flex';
-  document.body.classList.add('modal-open');
-  setScreensInert(true);
+  if (window.ModalFocus) ModalFocus.open(modal, $('#btn-race-brief-next'));
+  else {
+    document.body.classList.add('modal-open');
+    setScreensInert(true);
+  }
   setRaceBriefStep(1);
   const close = (confirmed) => {
     if (modal.style.display === 'none') return;
     modal.style.display = 'none';
-    document.body.classList.remove('modal-open');
-    setScreensInert(false);
+    if (window.ModalFocus) ModalFocus.close(modal);
+    else {
+      document.body.classList.remove('modal-open');
+      setScreensInert(false);
+    }
     closeRaceBrief = null;
     /* Lobby / help has no start gate: dismissing it counts as seen for
        this account. A solo start still waits for the OK button. */
@@ -1635,6 +1746,64 @@ window.PBARunBrief = {
   show: () => openRaceBrief(),
   maybeShow: (onConfirm) => maybeRaceBrief(onConfirm),
   close: () => { if (closeRaceBrief) closeRaceBrief(false); }
+};
+
+const _modalStack = [];
+function _modalFocusables(root){
+  if (!root) return [];
+  return Array.prototype.filter.call(
+    root.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+    el => !el.hidden && el.offsetParent !== null
+  );
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab' || !_modalStack.length) return;
+  const top = _modalStack[_modalStack.length - 1].el;
+  if (!top) return;
+  const items = _modalFocusables(top);
+  if (!items.length){ e.preventDefault(); return; }
+  const first = items[0], last = items[items.length - 1];
+  const cur = document.activeElement;
+  if (e.shiftKey){
+    if (cur === first || !top.contains(cur)){ e.preventDefault(); try { last.focus(); } catch(err){} }
+  } else {
+    if (cur === last || !top.contains(cur)){ e.preventDefault(); try { first.focus(); } catch(err){} }
+  }
+});
+window.ModalFocus = {
+  open: function(el, preferred){
+    if (!el) return;
+    const returnTo = document.activeElement;
+    const idx = _modalStack.findIndex(x => x.el === el);
+    if (idx >= 0) _modalStack.splice(idx, 1);
+    _modalStack.push({ el, returnTo });
+    document.body.classList.add('modal-open');
+    setScreensInert(true);
+    setTimeout(() => {
+      if (!_modalStack.some(x => x.el === el)) return;
+      const items = _modalFocusables(el);
+      const target = (preferred && !preferred.disabled && !preferred.hidden) ? preferred : items[0];
+      if (target && typeof target.focus === 'function'){
+        try { target.focus(); } catch(err){}
+      }
+    }, 30);
+  },
+  close: function(el){
+    if (!el) return;
+    let entry = null;
+    for (let i = _modalStack.length - 1; i >= 0; i--){
+      if (_modalStack[i].el === el){ entry = _modalStack.splice(i, 1)[0]; break; }
+    }
+    if (!_modalStack.length){
+      document.body.classList.remove('modal-open');
+      setScreensInert(false);
+    }
+    const back = entry && entry.returnTo;
+    if (back && typeof back.focus === 'function' && document.contains(back)){
+      try { back.focus(); } catch(err){}
+    }
+  },
+  isOpen: function(){ return _modalStack.length > 0; }
 };
 
 function setScreensInert(on){
@@ -2376,17 +2545,23 @@ function showConfirm(o){
   cancel.style.display = showCancel ? '' : 'none';
   _confirmReturnFocus = document.activeElement;
   m.style.display = 'flex';
-  document.body.classList.add('modal-open');
-  setScreensInert(true);
-  if (showCancel) setTimeout(() => { try { cancel.focus(); } catch(e){} }, 50);
-  else setTimeout(() => { try { ok.focus(); } catch(e){} }, 50);
+  if (window.ModalFocus) ModalFocus.open(m, showCancel ? cancel : ok);
+  else {
+    document.body.classList.add('modal-open');
+    setScreensInert(true);
+    if (showCancel) setTimeout(() => { try { cancel.focus(); } catch(e){} }, 50);
+    else setTimeout(() => { try { ok.focus(); } catch(e){} }, 50);
+  }
   return new Promise(res => { _confirmResolve = res; });
 }
 function hideConfirm(v){
   const m = $('#modal-confirm');
   if (m) m.style.display = 'none';
-  document.body.classList.remove('modal-open');
-  setScreensInert(false);
+  if (window.ModalFocus) ModalFocus.close(m);
+  else {
+    document.body.classList.remove('modal-open');
+    setScreensInert(false);
+  }
   const back = _confirmReturnFocus;
   _confirmReturnFocus = null;
   if (back && typeof back.focus === 'function'){
@@ -2414,12 +2589,20 @@ function bindBattleButtons(){
   };
   /* 圖卡放大畫廊 */
   $('#img-expand-btn').onclick = () => {
+    const gal = $('#img-gallery');
     $('#gallery-img').src = $('#bt-enemy-img').src;
-    $('#img-gallery').style.display = 'flex';
-    document.body.classList.add('modal-open');
+    gal.style.display = 'flex';
+    if (window.ModalFocus) ModalFocus.open(gal, $('#gallery-close'));
+    else document.body.classList.add('modal-open');
     playSound('open');
   };
-  const closeGallery = () => { $('#img-gallery').style.display = 'none'; document.body.classList.remove('modal-open'); };
+  const closeGallery = () => {
+    const gal = $('#img-gallery');
+    if (gal) gal.style.display = 'none';
+    if (window.ModalFocus) ModalFocus.close(gal);
+    else document.body.classList.remove('modal-open');
+  };
+  window.closeImgGallery = closeGallery;
   $('#gallery-close').onclick = closeGallery;
   $('#img-gallery').addEventListener('click', e => { if (e.target.id === 'img-gallery' || e.target.id === 'gallery-img') closeGallery(); });
   $('#btn-retry').onclick = () => { playSound('open'); startBattle(BT.s.id, BT.skills, BT.topicId); };
@@ -2537,7 +2720,61 @@ const RUN_STATE = {
   startTime:0, goAt:0, countedDown:false, timeLeft:RUN_RACE_TIME, tickTimer:null, qStart:0, stumbleUntil:0, prevRank:1,
   rankFxAt:0, windAngle:0, windUntil:0, windFactor:1, propStumbleUntil:0,
   retryQueue:[], sinceRetry:0, pickupUntil:0,
+  overtakes:0, calloutAt:0, pbGhost:null, ghostSamples:[], ghostNextSec:0, ghostDist:null,
 };
+const RUN_GHOST_KEY = 'pba_run_ghost_v1';
+function runGhostKey(route){
+  if (!route) return 'z:default';
+  if (route.topics && route.topics.length) return 't:' + route.topics.slice().sort().join(',');
+  if (route.sids && route.sids.length) return 's:' + route.sids.slice().sort().join(',');
+  return 'z:' + (route.zone || 'default');
+}
+function readRunGhosts(){
+  try {
+    const raw = localStorage.getItem(RUN_GHOST_KEY);
+    const obj = raw ? JSON.parse(raw) : {};
+    return (obj && typeof obj === 'object') ? obj : {};
+  } catch (e) { return {}; }
+}
+function loadRunGhost(route){
+  const map = readRunGhosts();
+  const entry = map[runGhostKey(route)];
+  if (!entry || !Array.isArray(entry.samples) || entry.samples.length < 2) return null;
+  return entry;
+}
+function saveRunGhost(route, elapsedSec, samples){
+  if (!route || !Number.isFinite(elapsedSec) || elapsedSec <= 0) return false;
+  if (!Array.isArray(samples) || samples.length < 2) return false;
+  const key = runGhostKey(route);
+  const map = readRunGhosts();
+  const prev = map[key];
+  if (prev && Number.isFinite(prev.time) && elapsedSec >= prev.time) return false;
+  map[key] = {
+    time: Math.round(elapsedSec * 10) / 10,
+    step: 3,
+    samples: samples.slice(0, 80),
+    updatedAt: Date.now(),
+  };
+  const keys = Object.keys(map);
+  if (keys.length > 20){
+    keys.sort((a, b) => ((map[a] && map[a].updatedAt) || 0) - ((map[b] && map[b].updatedAt) || 0));
+    for (let i = 0; i < keys.length - 20; i++) delete map[keys[i]];
+  }
+  try { localStorage.setItem(RUN_GHOST_KEY, JSON.stringify(map)); } catch (e) {}
+  return true;
+}
+function sampleGhostDist(ghost, elapsedSec){
+  if (!ghost || !Array.isArray(ghost.samples) || !ghost.samples.length) return 0;
+  const step = ghost.step || 3;
+  const idx = Math.max(0, elapsedSec / step);
+  const lo = Math.floor(idx);
+  const hi = Math.min(ghost.samples.length - 1, lo + 1);
+  const frac = Math.max(0, Math.min(1, idx - lo));
+  const a = Number(ghost.samples[Math.min(lo, ghost.samples.length - 1)]) || 0;
+  const b = Number(ghost.samples[hi]) || a;
+  const goal = (RUN_STATE && RUN_STATE.goal) || RUN_DIST_GOAL;
+  return Math.max(0, Math.min(goal, a + (b - a) * frac));
+}
 let race3dWait = 0;
 /* v7.22.1: pending close after answer — cancel on new arm / new answer so a
    stale timeout cannot shut a freshly opened card and ghost-lock skills. */
@@ -2577,6 +2814,7 @@ function raceSnapshot(){
     stumble: now < RUN_STATE.stumbleUntil,
     racers: near,
     windAngle: RUN_STATE.windAngle,
+    ghostDist: RUN_STATE.ghostDist,
   };
 }
 function pushRace3D(){
@@ -2647,6 +2885,16 @@ function initRace(routeIdx, customRoute){
   RUN_STATE.windAngle = Math.random() * Math.PI * 2;
   RUN_STATE.windUntil = Date.now() + 18000;
   RUN_STATE.windFactor = 1;
+  RUN_STATE.overtakes = 0; RUN_STATE.calloutAt = 0;
+  RUN_STATE.ghostSamples = [0]; RUN_STATE.ghostNextSec = 3;
+  RUN_STATE.pbGhost = loadRunGhost(route);
+  RUN_STATE.ghostDist = RUN_STATE.pbGhost ? 0 : null;
+  const pbChip = $('#race-pb-chip');
+  if (pbChip){
+    pbChip.hidden = !RUN_STATE.pbGhost;
+    pbChip.className = 'race-pb-chip';
+    if (RUN_STATE.pbGhost) pbChip.textContent = 'PB 0.0 KM';
+  }
   RUN_STATE.questions = buildRoutePool(route);
   /* v7.9.0: custom bank puts selected scientists at the front of the grid. */
   let zoneRivals;
@@ -3290,6 +3538,22 @@ function raceTick(){
   renderStandBtn();
   /* 倒數計時 */
   RUN_STATE.timeLeft = Math.max(0, RUN_RACE_TIME - t);
+  while (t >= RUN_STATE.ghostNextSec){
+    RUN_STATE.ghostSamples.push(Math.round(RUN_STATE.dist * 10) / 10);
+    RUN_STATE.ghostNextSec += 3;
+  }
+  RUN_STATE.ghostDist = RUN_STATE.pbGhost ? sampleGhostDist(RUN_STATE.pbGhost, t) : null;
+  const pbChip = $('#race-pb-chip');
+  if (pbChip){
+    if (RUN_STATE.pbGhost && RUN_STATE.ghostDist != null){
+      const diff = RUN_STATE.dist - RUN_STATE.ghostDist;
+      pbChip.hidden = false;
+      pbChip.className = 'race-pb-chip ' + (diff >= 0 ? 'ahead' : 'behind');
+      pbChip.textContent = 'PB ' + (diff >= 0 ? '+' : '') + diff.toFixed(1) + ' KM';
+    } else {
+      pbChip.hidden = true;
+    }
+  }
   /* 畫面更新 */
   updateRacePositions();
   renderGoldenBtn(); /* 爆發中 / CD 倒數 / 就緒 每 tick 更新 */
@@ -3307,6 +3571,16 @@ function raceTick(){
   const statusEl = $('#race-status');
   if (statusEl && RUN_STATE.rank !== RUN_STATE.prevRank){
     statusEl.textContent = '名次 ' + RUN_STATE.rank + ' / ' + (RUN_STATE.racers.length + 1);
+  }
+  if ((now - RUN_STATE.goAt) > 3000){
+    if (RUN_STATE.rank < RUN_STATE.prevRank){
+      RUN_STATE.overtakes += (RUN_STATE.prevRank - RUN_STATE.rank);
+    }
+    if (RUN_STATE.rank !== RUN_STATE.prevRank && (now - RUN_STATE.calloutAt) > 2500){
+      if (showRaceRankCallout('race-arena', RUN_STATE.rank, RUN_STATE.prevRank)){
+        RUN_STATE.calloutAt = now;
+      }
+    }
   }
   /* v7.0.1:名次變動只保留低頻視覺提示,唔再播放答對/答錯音效。 */
   /* v7.0.6: with 10 rivals the rank changes constantly; only a lead change
@@ -3399,6 +3673,37 @@ function showRaceVerdictToast(text, good, hostId){
 }
 window.showRaceVerdictToast = showRaceVerdictToast;
 
+function showRaceRankCallout(hostId, nextRank, prevRank){
+  if (!nextRank || !prevRank || nextRank === prevRank) return false;
+  let text = '', cls = '';
+  if (nextRank < prevRank && nextRank === 1){
+    text = '★ 領先全場 #1';
+    cls = 'lead';
+    playOvertakeTone(true);
+  } else if (nextRank < prevRank){
+    text = '▲ 超車！第 ' + nextRank + ' 名';
+    cls = 'up';
+    playOvertakeTone(false);
+  } else if (prevRank <= 3 && nextRank > 3){
+    text = '▼ 跌至第 ' + nextRank + ' 名';
+    cls = 'down';
+  } else {
+    return false;
+  }
+  const arena = document.getElementById(hostId || 'race-arena') || $('#race-arena') || $('#pbr-arena');
+  if (!arena) return false;
+  const prev = arena.querySelector('.race-rank-callout');
+  if (prev) prev.remove();
+  const el = document.createElement('div');
+  el.className = 'race-rank-callout ' + cls;
+  el.setAttribute('aria-hidden', 'true');
+  el.textContent = text;
+  arena.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.remove(); }, 1550);
+  return true;
+}
+window.showRaceRankCallout = showRaceRankCallout;
+
 function raceAdvance(){
   if (RUN_STATE.over) return;
   /* v7.22.1: always clear the question lock so a cancelled/stale close cannot
@@ -3460,7 +3765,14 @@ function finishRun(byTime){
     + RUN_STATE.maxCombo * 5 + Math.round(RUN_STATE.dist);
   const ups = gainXP(xpGain);
   if (ups.length) playSound('levelup');
-  checkRunMilestones(rank, reached, perfect, RUN_STATE.maxCombo);
+  const elapsedSec = RUN_STATE.goAt ? Math.max(0, (Date.now() - RUN_STATE.goAt) / 1000) : RUN_RACE_TIME;
+  const newPB = reached ? saveRunGhost(RUN_STATE.route, elapsedSec, RUN_STATE.ghostSamples.concat([RUN_STATE.goal])) : false;
+  checkRunMilestones(rank, reached, perfect, RUN_STATE.maxCombo, {
+    overtakes: RUN_STATE.overtakes,
+    wrong: RUN_STATE.wrong,
+    answered: RUN_STATE.answeredCount,
+    elapsedSec,
+  });
   persist();
 
   try{
@@ -3484,6 +3796,7 @@ function finishRun(byTime){
   notices.push('<div class="notice">+' + xpGain + ' EXP 獲得</div>');
   if (byTime && !reached) notices.push('<div class="notice">時間到 TIME UP — 以最終距離排名</div>');
   if (reached) notices.push('<div class="notice lv">衝線 ' + RUN_STATE.goal + ' KM — 黃金迴旋的勝利!</div>');
+  if (newPB) notices.push('<div class="notice lv">★ 刷新個人最佳紀錄 PB（' + elapsedSec.toFixed(1) + ' 秒）</div>');
   if (rank === 1) notices.push('<div class="notice lv">第一名完賽</div>');
   if (perfect) notices.push('<div class="notice lv">★ 零失誤 PERFECT ★</div>');
   if (ups.length) notices.push('<div class="notice lv">LEVEL UP! → LV.' + ups.join(', ') + '</div>');
@@ -3499,14 +3812,18 @@ function finishRun(byTime){
   for (let k = 0; k < 8; k++) setTimeout(() => spawnMenace(Math.random()*80+10, Math.random()*50+10, 2.4), k*140);
 }
 
-function checkRunMilestones(rank, reached, perfect, maxCombo){
+function checkRunMilestones(rank, reached, perfect, maxCombo, extra){
   var combo = maxCombo != null ? maxCombo : (RUN_STATE && RUN_STATE.maxCombo);
+  var ex = extra || {};
   unlockAchv('run_first');
   if (rank === 1) unlockAchv('run_win');
   if (rank <= 3) unlockAchv('run_podium');
   if ((combo || 0) >= 10) unlockAchv('run_combo10');
   if (reached) unlockAchv('run_clear');
   if (reached && perfect) unlockAchv('run_perfect');
+  if ((ex.overtakes || 0) >= 5) unlockAchv('run_overtake5');
+  if ((ex.wrong || 0) === 0 && (ex.answered || 0) >= 3) unlockAchv('run_nowrong');
+  if (reached && ex.elapsedSec > 0 && ex.elapsedSec <= 90) unlockAchv('run_sub90');
 }
 
 /* v7.27.0: online finish — local counters + achv toast. Server writes public.results.
@@ -3528,7 +3845,12 @@ function applyOnlineRunFinish(stats){
   save.runTotalQuestions += answered;
   persist();
   if (uses >= 1) unlockAchv('run_spin');
-  checkRunMilestones(rank, reached, perfect, combo);
+  checkRunMilestones(rank, reached, perfect, combo, {
+    overtakes: Number(stats.overtakes) || 0,
+    wrong: Number(stats.wrong) || 0,
+    answered: answered,
+    elapsedSec: Number(stats.elapsedSec) || 0,
+  });
 }
 window.applyOnlineRunFinish = applyOnlineRunFinish;
 
@@ -3550,6 +3872,25 @@ function renderRoutesScreen(){ renderRunTopicPick(); }
 let pickedRunTopics = [];
 let RUN_TOPIC_MAP = null;
 let LAST_RUN_CUSTOM = null; /* v7.22.0: one-click retry with the same topic bank. */
+const LAST_TOPICS_KEY = 'pba_last_topics_v1';
+function readLastTopics(){
+  try {
+    const raw = localStorage.getItem(LAST_TOPICS_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(arr)) return [];
+    const map = runTopicMap();
+    const out = [];
+    arr.forEach(id => {
+      const tid = String(id || '');
+      if (tid && map[tid] && out.indexOf(tid) < 0 && out.length < 10) out.push(tid);
+    });
+    return out;
+  } catch (e) { return []; }
+}
+function saveLastTopics(ids){
+  if (!Array.isArray(ids) || !ids.length) return;
+  try { localStorage.setItem(LAST_TOPICS_KEY, JSON.stringify(ids.slice(0, 10))); } catch (e) {}
+}
 
 function runTopicGroups(){
   const groups = [];
@@ -3601,12 +3942,33 @@ function renderRunTopicPick(){
   pickedRunTopics = pickedRunTopics.filter(tid => map[tid]);
   const html = runTopicGroups().map(g => {
     const cards = g.items.map(item => runTopicCardHTML(item, pickedRunTopics.indexOf(item.tid) >= 0)).join('');
+    const allPicked = g.items.length > 0 && g.items.every(item => pickedRunTopics.indexOf(item.tid) >= 0);
     return '<div class="sci-group run-topic-group" style="--zc:' + esc(g.zone.color || '#999') + '">' +
-      '<h3><span class="sg-en">' + esc(g.zone.en || '') + '</span><span class="sg-zh">' + esc(g.zone.zh || '') + '</span></h3>' +
+      '<h3><span class="sg-en">' + esc(g.zone.en || '') + '</span><span class="sg-zh">' + esc(g.zone.zh || '') + '</span>' +
+      '<button type="button" class="sg-zone-toggle" data-zone-toggle="' + esc(g.zone.id) + '">' + (allPicked ? '取消本領域' : '全選本領域') + '</button></h3>' +
       '<div class="sci-grid">' + cards + '</div></div>';
   }).join('');
   grid.innerHTML = html;
   updateRunTopicNote();
+}
+function toggleRunZone(zid){
+  const grp = runTopicGroups().find(g => g.zone.id === zid);
+  if (!grp) return;
+  const allPicked = grp.items.every(item => pickedRunTopics.indexOf(item.tid) >= 0);
+  let limitHit = false;
+  if (allPicked){
+    const drop = new Set(grp.items.map(item => item.tid));
+    pickedRunTopics = pickedRunTopics.filter(tid => !drop.has(tid));
+  } else {
+    for (let i = 0; i < grp.items.length; i++){
+      const tid = grp.items[i].tid;
+      if (pickedRunTopics.indexOf(tid) >= 0) continue;
+      if (pickedRunTopics.length >= 10){ limitHit = true; break; }
+      pickedRunTopics.push(tid);
+    }
+  }
+  renderRunTopicPick();
+  if (limitHit) updateRunTopicNote(true);
 }
 function updateRunTopicNote(limitHit){
   const note = $('#run-topic-note');
@@ -3621,6 +3983,10 @@ function updateRunTopicNote(limitHit){
     btn.disabled = n < 2;
     btn.title = n < 2 ? '至少選 2 個課題' : '';
   }
+  const clearBtn = $('#btn-run-topics-clear');
+  if (clearBtn) clearBtn.disabled = n === 0;
+  const lastBtn = $('#btn-run-topics-last');
+  if (lastBtn) lastBtn.disabled = !readLastTopics().length;
 }
 function toggleRunTopic(tid, card){
   const i = pickedRunTopics.indexOf(tid);
@@ -3649,6 +4015,7 @@ function startRunTopics(){
     sids, topics: picked.map(x => x.tid), bg: first.sc.file || '',
   };
   LAST_RUN_CUSTOM = custom;
+  saveLastTopics(custom.topics);
   const begin = () => initRace(-1, custom);
   if (window.PBARunBrief && PBARunBrief.maybeShow) PBARunBrief.maybeShow(begin);
   else begin();
@@ -3662,10 +4029,31 @@ function bindRaceButtons(){
   };
   const topicStart = $('#btn-run-topics-start');
   if (topicStart) topicStart.onclick = startRunTopics;
+  const topicLast = $('#btn-run-topics-last');
+  if (topicLast) topicLast.onclick = () => {
+    const prev = readLastTopics();
+    if (!prev.length) return;
+    playSound('click');
+    pickedRunTopics = prev;
+    renderRunTopicPick();
+  };
+  const topicClear = $('#btn-run-topics-clear');
+  if (topicClear) topicClear.onclick = () => {
+    if (!pickedRunTopics.length) return;
+    playSound('click');
+    pickedRunTopics = [];
+    renderRunTopicPick();
+  };
   const topicGrid = $('#run-topic-grid');
   if (topicGrid){
     topicGrid.addEventListener('click', e => {
       const node = e.target;
+      const zBtn = node && node.closest ? node.closest('.sg-zone-toggle[data-zone-toggle]') : null;
+      if (zBtn && topicGrid.contains(zBtn)){
+        playSound('click');
+        toggleRunZone(zBtn.getAttribute('data-zone-toggle'));
+        return;
+      }
       const card = node && node.closest ? node.closest('.sci-card[data-topic]') : null;
       if (card && topicGrid.contains(card)) toggleRunTopic(card.getAttribute('data-topic'), card);
     });
@@ -3711,14 +4099,78 @@ function bindRaceButtons(){
 }
 
 /* ============================== DEX ============================== */
-let dexFilter = 'ALL'; /* 圖鑑一頁顯示全部 30 位,不設課題篩選 */
+let dexFilter = 'ALL';
+let dexStatus = 'ALL';
+function isDexAllS(s){
+  const d = save.defeated[s.id];
+  if (!d) return false;
+  const topics = topicsOf(s);
+  const res = d.topics;
+  if (res) return !!(topics.length && topics.every(t => res[t.id] && res[t.id].rank === 'S'));
+  return d.rank === 'S';
+}
 function renderDex(){
   const _dc2 = defeatedCount();
-  $('#dex-sub').textContent = _dc2===0 ? '已收錄 0／'+scientists.length+' 位科學家替身。擊破第一位對手，揭露你的首張檔案。' : '已收錄 '+_dc2+'／'+scientists.length+' 位科學家替身 — '+_dc2+' COLLECTED —';
-  $('#dex-filter').style.display = 'none';
-  $('#dex-filter').innerHTML = '';
+  const filterEl = $('#dex-filter');
+  const zoneCounts = {};
+  ZONES.forEach(z => {
+    const zList = scientistsInZone(z.id);
+    zoneCounts[z.id] = { total: zList.length, done: zList.filter(s => !!save.defeated[s.id]).length };
+  });
+  const unlockedN = scientists.filter(s => !!save.defeated[s.id]).length;
+  const lockedN = scientists.length - unlockedN;
+  const needSN = scientists.filter(s => !isDexAllS(s)).length;
 
-  const list = scientists.filter(s => dexFilter==='ALL' || s.zone===dexFilter);
+  if (filterEl){
+    filterEl.style.display = '';
+    const zoneBtns = '<button type="button" class="'+(dexFilter==='ALL'?'on':'')+'" data-dex-zone="ALL" aria-pressed="'+(dexFilter==='ALL')+'">全部 <span class="df-count">'+_dc2+'/'+scientists.length+'</span></button>' +
+      ZONES.map(z => {
+        const c = zoneCounts[z.id] || { done: 0, total: 0 };
+        const on = dexFilter === z.id;
+        return '<button type="button" class="'+(on?'on':'')+'" data-dex-zone="'+esc(z.id)+'" aria-pressed="'+on+'">'+
+          '<span class="df-dot" style="background:'+esc(z.color)+'" aria-hidden="true"></span>'+
+          esc(z.zh)+
+          ' <span class="df-count">'+c.done+'/'+c.total+'</span></button>';
+      }).join('');
+    const statusItems = [
+      { id: 'ALL', label: '全部狀態', count: scientists.length },
+      { id: 'UNLOCKED', label: '已解鎖', count: unlockedN },
+      { id: 'LOCKED', label: '未解鎖', count: lockedN },
+      { id: 'NEED_S', label: '未達 S 級', count: needSN },
+    ];
+    const statusBtns = statusItems.map(st => {
+      const on = dexStatus === st.id;
+      return '<button type="button" class="'+(on?'on':'')+'" data-dex-status="'+st.id+'" aria-pressed="'+on+'">'+
+        esc(st.label)+' <span class="df-count">'+st.count+'</span></button>';
+    }).join('');
+    filterEl.innerHTML =
+      '<div class="dex-filter-row dex-filter-zones" role="group" aria-label="按領域篩選">'+zoneBtns+'</div>'+
+      '<div class="dex-filter-row dex-filter-status" role="group" aria-label="按狀態篩選">'+statusBtns+'</div>';
+    filterEl.querySelectorAll('[data-dex-zone]').forEach(btn => {
+      btn.addEventListener('click', () => { playSound('click'); dexFilter = btn.dataset.dexZone || 'ALL'; renderDex(); });
+    });
+    filterEl.querySelectorAll('[data-dex-status]').forEach(btn => {
+      btn.addEventListener('click', () => { playSound('click'); dexStatus = btn.dataset.dexStatus || 'ALL'; renderDex(); });
+    });
+  }
+
+  const list = scientists.filter(s => {
+    if (dexFilter !== 'ALL' && s.zone !== dexFilter) return false;
+    if (dexStatus === 'UNLOCKED') return !!save.defeated[s.id];
+    if (dexStatus === 'LOCKED') return !save.defeated[s.id];
+    if (dexStatus === 'NEED_S') return !isDexAllS(s);
+    return true;
+  });
+  const baseSub = _dc2===0 ? '已收錄 0／'+scientists.length+' 位科學家替身。擊破第一位對手，揭露你的首張檔案。' : '已收錄 '+_dc2+'／'+scientists.length+' 位科學家替身 — '+_dc2+' COLLECTED —';
+  $('#dex-sub').textContent = (dexFilter !== 'ALL' || dexStatus !== 'ALL') ? (baseSub + ' · 篩選結果：' + list.length + ' 位') : baseSub;
+
+  if (!list.length){
+    $('#dex-grid').innerHTML = '<div class="dex-empty"><p>目前篩選條件下沒有符合的科學家替身。</p><button type="button" class="back-btn" id="btn-dex-reset">重設篩選 RESET</button></div>';
+    const resetBtn = $('#btn-dex-reset');
+    if (resetBtn) resetBtn.addEventListener('click', () => { playSound('click'); dexFilter = 'ALL'; dexStatus = 'ALL'; renderDex(); });
+    return;
+  }
+
   $('#dex-grid').innerHTML = list.map((s, si) => {
     const d = save.defeated[s.id];
     if (d){
@@ -3726,7 +4178,7 @@ function renderDex(){
       const res = d.topics;
       const allS = res && topics.length && topics.every(t => res[t.id] && res[t.id].rank === 'S');
       const legacyS = !res && d.rank === 'S';
-      let rankEl, topicRow = '';
+      let rankEl = '', topicRow = '';
       if (res){
         if (topics.length > 1){
           topicRow = '<div class="dc-topic-row">'+topics.map(t => {
@@ -3765,21 +4217,53 @@ function renderDex(){
 }
 
 /* ============================== NOTES ============================== */
+let notesReturnZone = null;
+let notesHighlightZone = null;
+function openNotesForZone(zid){
+  notesReturnZone = zid;
+  notesHighlightZone = zid;
+  showScreen('notes');
+  const grp = document.querySelector('#notes-grid .notes-zone-group[data-zone="' + zid + '"]');
+  if (grp){
+    setTimeout(() => {
+      try { grp.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' }); } catch (e) { grp.scrollIntoView(); }
+    }, 60);
+  }
+}
 function renderNotesList(){
   $('#notes-list-view').style.display = '';
   $('#notes-read-view').style.display = 'none';
+  const retBtn = $('#btn-notes-return-zone');
+  const retZone = notesReturnZone ? zoneOf(notesReturnZone) : null;
+  if (retBtn){
+    retBtn.hidden = !retZone;
+    if (retZone){
+      const lbl = $('#btn-notes-return-zone-label');
+      if (lbl) lbl.textContent = '返回「' + retZone.zh + '」';
+      const targetZid = notesReturnZone;
+      retBtn.onclick = () => {
+        playSound('click');
+        notesReturnZone = null;
+        notesHighlightZone = null;
+        openZone(targetZid);
+      };
+    } else {
+      retBtn.onclick = null;
+    }
+  }
   const zoneIds = ['1','2','3','4','5','E4'];
   let html = '';
   for (const z of zoneIds){
     const chs = notesChapters.filter(ch => ch.zone === z && notesData[ch.id]);
     if (!chs.length) continue;
     const zobj = zoneOf(z);
+    html += '<div class="notes-zone-group'+(notesHighlightZone===z?' notes-zone-focus':'')+'" data-zone="'+esc(z)+'">';
     html += '<div class="notes-zone-header">'+esc(zobj.en)+' <span>'+esc(zobj.zh)+'</span></div><div class="notes-zone-row">';
     for (const ch of chs){
       html += '<div class="notes-chapter-card notes-chapter-zone-'+ch.zone+'" data-ch="'+ch.id+'" role="button" tabindex="0">'+
         '<div class="notes-chapter-title">'+esc(ch.title.en)+'</div><div class="notes-chapter-sub">'+esc(ch.title.zh)+'</div></div>';
     }
-    html += '</div>';
+    html += '</div></div>';
   }
   $('#notes-grid').innerHTML = html;
   $$('#notes-grid .notes-chapter-card').forEach(card => {
@@ -4280,6 +4764,7 @@ function initSupabaseAuth(){
         showScreen('home');
       }
       if (window.PBROnline && PBROnline.resume) PBROnline.resume();
+      if (window.PBROnline && PBROnline.consumePendingRoom) PBROnline.consumePendingRoom();
     } else {
       authBtn.classList.remove('logged-in');
       authBtn.innerHTML = I.user;
@@ -4317,10 +4802,13 @@ function bindGlobal(){
   };
   $('#music-mute').onclick = toggleMute;
   $('#music-next').onclick = nextTrack;
+  const _qt = $('#quiet-toggle');
+  if (_qt) _qt.onclick = () => { playSound('click'); setQuietMode(!userQuietMode); };
+  applyQuietModeUI();
   const _ma = $('#menu-adventure'); if(_ma) _ma.onclick = () => { if (!requireSchoolLogin()) return; playSfx('adventure', .42); openDomainSelect(); };
   const _mr = $('#menu-run'); if(_mr) _mr.onclick = () => { if (!requireSchoolLogin()) return; openBallRun(); };
   const _md = $('#menu-dex'); if(_md) _md.onclick = () => { if (!requireSchoolLogin()) return; playSound('open'); showScreen('dex'); };
-  const _mn = $('#menu-notes'); if(_mn) _mn.onclick = () => { if (!requireSchoolLogin()) return; playSound('open'); showScreen('notes'); };
+  const _mn = $('#menu-notes'); if(_mn) _mn.onclick = () => { if (!requireSchoolLogin()) return; playSound('open'); notesReturnZone = null; notesHighlightZone = null; showScreen('notes'); };
   const _mrec = $('#menu-records'); if(_mrec) _mrec.onclick = () => { if (!requireSchoolLogin()) return; playSound('open'); showScreen('records'); };
   ['menu-adventure','menu-run','menu-dex','menu-notes','menu-records'].forEach(id => {
     const el = document.getElementById(id);
@@ -4342,7 +4830,7 @@ function bindGlobal(){
   [['dash-mini-dex','dex'],['dash-mini-notes','notes'],['dash-mini-records','records']].forEach(([id, scr])=>{
     const el = document.getElementById(id);
     if(!el) return;
-    el.addEventListener('click', ()=>{ if (!requireSchoolLogin()) return; playSound('open'); showScreen(scr); });
+    el.addEventListener('click', ()=>{ if (!requireSchoolLogin()) return; playSound('open'); if (scr === 'notes'){ notesReturnZone = null; notesHighlightZone = null; } showScreen(scr); });
     el.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); }});
     el.addEventListener('mouseenter', ()=>playSound('hover'));
   });
@@ -4386,6 +4874,14 @@ function bindGlobal(){
   };
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape'){
+      if ($('#img-gallery') && $('#img-gallery').style.display !== 'none'){
+        if (window.closeImgGallery) window.closeImgGallery();
+        return;
+      }
+      if ($('#modal-pbr-qr') && $('#modal-pbr-qr').style.display !== 'none'){
+        if (window.PBROnline && PBROnline.closeQr) PBROnline.closeQr();
+        return;
+      }
       if ($('#modal-confirm').style.display !== 'none'){ hideConfirm(false); return; }
       if ($('#modal-skill').style.display !== 'none'){ closeSkillSelect(); return; }
       if ($('#modal-card').style.display !== 'none'){ closeCardModal(); return; }
@@ -4393,13 +4889,22 @@ function bindGlobal(){
         if (window.PBARunBrief && PBARunBrief.close) PBARunBrief.close();
         return;
       }
-      if ($('#modal-tutorial').style.display !== 'none'){ const m=$('#modal-tutorial'); m.style.display='none'; document.body.classList.remove('modal-open'); return; }
+      if ($('#modal-tutorial').style.display !== 'none'){
+        const m = $('#modal-tutorial');
+        m.style.display = 'none';
+        if (window.ModalFocus) ModalFocus.close(m);
+        else { document.body.classList.remove('modal-open'); setScreensInert(false); }
+        return;
+      }
       if ($('#modal-domain').style.display !== 'none'){ closeDomainSelect(); return; }
       if (currentScreen === 'battle'){ openTutorial(null,true); return; }
       if (currentScreen === 'race' || currentScreen === 'pbr-race') return;
       if (currentScreen !== 'title' && currentScreen !== 'home') goHome();
       return;
     }
+    const modalActive = (window.ModalFocus && ModalFocus.isOpen && ModalFocus.isOpen())
+      || ($('#modal-confirm') && $('#modal-confirm').style.display !== 'none');
+    if (modalActive) return;
     /* H = 回到首頁(輸入文字時不觸發) */
     if ((e.key === 'h' || e.key === 'H') && currentScreen !== 'battle' && currentScreen !== 'race' && currentScreen !== 'pbr-race' && currentScreen !== 'title'){
       const ae = document.activeElement;
@@ -4428,24 +4933,39 @@ function bindGlobal(){
         }
       }
     }
-    if (currentScreen === 'battle' && !BT.answered && !BT.over){
-      const n = parseInt(e.key, 10);
-      if (n >= 1 && n <= 4){
-        const btn = $$('#bt-options .quiz-option')[n-1];
+    if (currentScreen === 'battle' && !BT.answered && !BT.over && !e.ctrlKey && !e.metaKey && !e.altKey){
+      const abcd = { a: 0, b: 1, c: 2, d: 3 };
+      const k = String(e.key || '').toLowerCase();
+      const idx = (k >= '1' && k <= '4') ? (parseInt(k, 10) - 1) : (abcd[k] !== undefined ? abcd[k] : -1);
+      if (idx >= 0){
+        const btn = $$('#bt-options .quiz-option')[idx];
         if (btn) btn.click();
       }
     }
-    if (currentScreen === 'pbr-race' && window.PBROnline && PBROnline.onDigit){
-      const pn = parseInt(e.key, 10);
-      if (pn >= 1 && pn <= 4) PBROnline.onDigit(pn);
+    if (currentScreen === 'pbr-race'){
+      const aeP = document.activeElement;
+      const typingP = aeP && (aeP.tagName === 'INPUT' || aeP.tagName === 'TEXTAREA' || aeP.tagName === 'BUTTON' || aeP.isContentEditable);
+      if (window.PBROnline && PBROnline.onDigit){
+        const pn = parseInt(e.key, 10);
+        if (pn >= 1 && pn <= 4) PBROnline.onDigit(pn);
+      }
+      if (!typingP && window.PBROnline && PBROnline.onSkillKey){
+        if (e.code === 'Space'){ e.preventDefault(); PBROnline.onSkillKey('golden'); }
+        else if ((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.altKey){
+          e.preventDefault();
+          PBROnline.onSkillKey('stand');
+        }
+      }
     }
-    if (currentScreen === 'race' && !RUN_STATE.over && e.code === 'Space'){
+    if (currentScreen === 'race' && !RUN_STATE.over){
       const ae = document.activeElement;
       const typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'BUTTON' || ae.isContentEditable);
-      const confirmOpen = $('#modal-confirm') && $('#modal-confirm').style.display !== 'none';
-      if (!typing && !confirmOpen){
+      if (!typing && e.code === 'Space'){
         e.preventDefault();
         useGoldenSpin();
+      } else if (!typing && (e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.altKey){
+        e.preventDefault();
+        useStandAttack();
       }
     }
     if (currentScreen === 'race' && RUN_STATE.questionOpen && !RUN_STATE.answered && !RUN_STATE.over && !RUN_STATE.busy){
@@ -4500,6 +5020,8 @@ window.PBARunBridge = {
   getScientists: function () { return scientists; },
   getTopicGroups: function () { return runTopicGroups(); },
   getTopicMap: function () { return runTopicMap(); },
+  getLastTopics: function () { return readLastTopics(); },
+  saveLastTopics: function (ids) { return saveLastTopics(ids); },
   topicCardHTML: function (item, picked) { return runTopicCardHTML(item, picked); }
 };
 

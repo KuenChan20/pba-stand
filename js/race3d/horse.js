@@ -396,6 +396,19 @@ function makeGoldRing(THREE) {
   pulseRing.rotation.x = -Math.PI / 2;
   pulseRing.visible = false;
   root.add(pulseRing);
+  const rippleMat = new THREE.MeshBasicMaterial({
+    color: 0xffc64a,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    fog: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+  });
+  const rippleRing = new THREE.Mesh(ringGeo, rippleMat);
+  rippleRing.rotation.x = -Math.PI / 2;
+  rippleRing.visible = false;
+  root.add(rippleRing);
   root.visible = false;
   root.userData.emblemMat = emblemMat;
   root.userData.accentMat = accentMat;
@@ -403,9 +416,11 @@ function makeGoldRing(THREE) {
   root.userData.accent = accent;
   root.userData.pulseRing = pulseRing;
   root.userData.pulseMat = ringMat;
+  root.userData.rippleRing = rippleRing;
+  root.userData.rippleMat = rippleMat;
   root.userData.igniteAt = 0;
   root.userData.material = emblemMat;
-  root.userData.materials = [emblemMat, accentMat, ringMat];
+  root.userData.materials = [emblemMat, accentMat, ringMat, rippleMat];
   return root;
 }
 
@@ -765,6 +780,8 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
     if (ringOn && !wasOn) goldRing.userData.igniteAt = performance.now();
     const pulseRing = goldRing.userData.pulseRing;
     const pulseMat = goldRing.userData.pulseMat;
+    const rippleRing = goldRing.userData.rippleRing;
+    const rippleMat = goldRing.userData.rippleMat;
     if (ringOn) {
       const em = goldRing.userData.emblemMat;
       const ac = goldRing.userData.accentMat;
@@ -783,25 +800,84 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
       if (pulseRing && pulseMat) {
         if (ignite < 1) {
           pulseRing.visible = true;
-          pulseRing.scale.setScalar(0.55 + ignite * 1.8);
+          pulseRing.scale.setScalar(0.55 + ignite * 1.9);
+          pulseRing.position.y = ignite * 0.14;
           pulseMat.opacity = 0.95 * fade;
         } else {
           pulseRing.visible = false;
+          pulseRing.position.y = 0;
           pulseMat.opacity = 0;
         }
       }
-    } else if (pulseRing && pulseMat) {
-      pulseRing.visible = false;
-      pulseMat.opacity = 0;
+      if (rippleRing && rippleMat) {
+        if (igniteAge >= 0.14 && igniteAge <= 0.78) {
+          const rK = (igniteAge - 0.14) / 0.64;
+          rippleRing.visible = true;
+          rippleRing.scale.setScalar(0.45 + rK * 2.45);
+          rippleRing.position.y = -0.14 + rK * 0.42;
+          rippleMat.opacity = 0.72 * Math.sin(rK * Math.PI) * k;
+        } else if (ignite >= 1 && k >= 0.85) {
+          const cyc = ((igniteAge - 0.78) % 1.15) / 1.15;
+          if (cyc < 0.62) {
+            const rK = cyc / 0.62;
+            rippleRing.visible = true;
+            rippleRing.scale.setScalar(0.7 + rK * 1.95);
+            rippleRing.position.y = -0.06 + rK * 0.24;
+            rippleMat.opacity = 0.45 * Math.sin(rK * Math.PI) * k;
+          } else {
+            rippleRing.visible = false;
+            rippleMat.opacity = 0;
+          }
+        } else {
+          rippleRing.visible = false;
+          rippleMat.opacity = 0;
+        }
+      }
+    } else {
+      if (pulseRing && pulseMat) {
+        pulseRing.visible = false;
+        pulseRing.position.y = 0;
+        pulseMat.opacity = 0;
+      }
+      if (rippleRing && rippleMat) {
+        rippleRing.visible = false;
+        rippleRing.position.y = 0;
+        rippleMat.opacity = 0;
+      }
     }
     const showGlow = ringOn && !!group.userData.isPlayer;
     if (goldGlow) goldGlow.visible = showGlow;
     if (goldGlow && showGlow) {
+      const igniteBoost = (performance.now() - (goldRing.userData.igniteAt || 0)) < 550 ? 1.2 : 1;
       goldGlow.material.opacity = 0.62 * k;
-      const pulse = 1 + Math.sin(phase * 2.6) * 0.08 * k + k * 0.12;
+      const pulse = (1 + Math.sin(phase * 2.6) * 0.08 * k + k * 0.12) * igniteBoost;
       goldGlow.scale.set(5.4 * pulse, 3.8 * pulse, 1);
     }
   }
 
   return { group, animate, setInk };
+}
+
+let sharedGhostMat = null;
+export function createGhostHorse(THREE) {
+  if (!sharedGhostMat) {
+    sharedGhostMat = new THREE.MeshBasicMaterial({
+      color: 0xffdf7a,
+      transparent: true,
+      opacity: 0.36,
+      depthWrite: false,
+      fog: false,
+      blending: THREE.AdditiveBlending,
+    });
+  }
+  const h = createHorse(THREE, 0, true);
+  h.setInk(false);
+  h.group.traverse((obj) => {
+    if (!obj || !obj.isMesh) return;
+    if (obj.userData && obj.userData.ink) return;
+    obj.castShadow = false;
+    obj.receiveShadow = false;
+    obj.material = sharedGhostMat;
+  });
+  return h;
 }
