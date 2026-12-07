@@ -86,7 +86,13 @@ function supportsImportMap(){
 function hasWebGL(){
   try {
     const c = document.createElement('canvas');
-    return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+    const gl = window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'));
+    if (!gl) return false;
+    try {
+      const ext = gl.getExtension('WEBGL_lose_context');
+      if (ext) ext.loseContext();
+    } catch (err) {}
+    return true;
   } catch (e) { return false; }
 }
 function setRace3dMode(on){

@@ -282,30 +282,31 @@ function glowTexture() {
   return texture;
 }
 
-let qualityCap = 1.25;
+const BASE_PIXEL_CAP = 1.5;
+const MIN_PIXEL_CAP = 1.25;
+let qualityCap = BASE_PIXEL_CAP;
 let qualitySlow = 0;
 let qualityFast = 0;
-/* Tracks the WebGL context antialias flag. MSAA is a context attribute, so
-   flipping it needs a quiet dispose + rebuild (see applyQualityExtras). */
+/* Tracks the WebGL context antialias flag. MSAA stays on for both phone
+   and iPad without mid-race context destruction. */
 let qualityAntialias = true;
-let quietContextReset = false;
 
 function basePixelCap() {
-  return 1.25;
+  return BASE_PIXEL_CAP;
 }
 
 function pixelCap() {
   return Math.min(basePixelCap(), qualityCap);
 }
 
-/* qualityCap 1.25 → full DUST_MAX; floor 1.0 → ~160 live quads. */
+/* qualityCap 1.5 → full DUST_MAX (520); floor 1.25 → 360 live quads. */
 function particleBudgetForCap(cap) {
-  const t = Math.max(0, Math.min(1, (cap - 1) / 0.25));
-  return Math.round(160 + t * (DUST_MAX - 160));
+  const t = Math.max(0, Math.min(1, (cap - MIN_PIXEL_CAP) / (BASE_PIXEL_CAP - MIN_PIXEL_CAP)));
+  return Math.round(360 + t * (DUST_MAX - 360));
 }
 
-function wantAntialiasForCap(cap) {
-  return cap > 1.05;
+function wantAntialiasForCap() {
+  return true;
 }
 
 function resize() {
@@ -327,41 +328,24 @@ function configureRenderer(r) {
   r.shadowMap.type = THREE.PCFSoftShadowMap;
 }
 
-/* Recreate the renderer when qualityCap crosses the antialias threshold.
-   Same canvas; scene/meshes stay. Suppress the context-lost fail toast. */
-function rebuildRendererAntialias(aa) {
-  if (!canvas || !built) return false;
-  quietContextReset = true;
-  try {
-    if (renderer) {
-      try { renderer.forceContextLoss(); } catch (err) { /* already gone */ }
-      renderer.dispose();
-      renderer = null;
-    }
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: aa,
-      powerPreference: "high-performance",
-    });
-    if (!renderer.getContext()) throw new Error("WebGL");
-    configureRenderer(renderer);
-    qualityAntialias = aa;
-    try { gradientEnvTexture(renderer); } catch (err) { console.error(err); }
-    resize();
-    return true;
-  } catch (err) {
-    console.error(err);
-    return false;
-  } finally {
-    /* Clear after any sync lost/restored handlers from the swap. */
-    setTimeout(() => { quietContextReset = false; }, 0);
+function replaceCanvasNode() {
+  if (renderer) {
+    try { renderer.dispose(); } catch (err) { /* already gone */ }
+    renderer = null;
+  }
+  built = false;
+  failed = false;
+  if (canvas && canvas.parentNode && typeof document !== "undefined") {
+    const fresh = document.createElement("canvas");
+    fresh.id = host.canvasId || canvas.id || "race-view";
+    fresh.setAttribute("aria-label", canvas.getAttribute("aria-label") || "鋼鐵球競速 3D 賽道");
+    canvas.parentNode.replaceChild(fresh, canvas);
+    canvas = fresh;
   }
 }
 
 function applyQualityExtras() {
   if (dust && dust.setBudget) dust.setBudget(particleBudgetForCap(qualityCap));
-  const want = wantAntialiasForCap(qualityCap);
-  if (want !== qualityAntialias) rebuildRendererAntialias(want);
 }
 
 function gradientEnvTexture(renderer) {
@@ -403,12 +387,21 @@ function gradientEnvTexture(renderer) {
 }
 
 function build() {
-  qualityAntialias = wantAntialiasForCap(qualityCap);
-  renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: qualityAntialias,
-    powerPreference: "high-performance",
-  });
+  qualityAntialias = wantAntialiasForCap();
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: qualityAntialias,
+      powerPreference: "high-performance",
+    });
+    if (!renderer.getContext()) throw new Error("WebGL");
+  } catch (err) {
+    qualityAntialias = false;
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: false,
+    });
+  }
   if (!renderer.getContext()) throw new Error("WebGL");
   configureRenderer(renderer);
 
@@ -505,12 +498,9 @@ function build() {
 
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
-    /* Intentional qualityCap antialias rebuild — no fail toast. */
-    if (quietContextReset) return;
     showFail("WebGL 畫面中斷，正在自動恢復。賽事仍會繼續，按 黃金迴旋 答題即可短暫加速。");
   });
   canvas.addEventListener("webglcontextrestored", () => {
-    if (quietContextReset) return;
     try { gradientEnvTexture(renderer); } catch (err) { console.error(err); }
     failed = false;
     hideFail();
@@ -595,8 +585,12 @@ function build() {
 }
 
 function ensure() {
-  if (built) return true;
-  if (failed) return false;
+  if (built) {
+    const gl = renderer && renderer.getContext && renderer.getContext();
+    if (gl && !(gl.isContextLost && gl.isContextLost())) return true;
+    replaceCanvasNode();
+  }
+  if (failed) replaceCanvasNode();
   if (!canvas || !stage) {
     showFail("找不到賽道畫面。");
     return false;
@@ -1534,20 +1528,18 @@ function stepFrame(now, dt) {
     host.onFrame({ riders: frameRiders, player: framePlayer });
   }
 
-  /* v7.0 adaptive quality: keep the frame budget on older iPads by trading
-     DPR, dust particle budget, and antialias (see applyQualityExtras). */
-  /* v7.0.7: never drop below 1x (old floor 0.72 made every texture blurry),
-     and let a 60 Hz iPad recover: its normal dt is ~0.0166, not <0.014. */
+  /* v7.0 adaptive quality: keep phone & iPad crisp (1.5 → 1.25 floor)
+     without destroying the WebGL context. */
   if (frames > 150 && dt > 0) {
     if (dt > 0.024) { qualitySlow += dt; qualityFast = 0; }
     else if (dt < 0.0185) { qualityFast += dt; qualitySlow = Math.max(0, qualitySlow - dt * 0.5); }
-    if (qualitySlow > 2 && qualityCap > 1) {
-      qualityCap = Math.max(1, qualityCap - 0.15);
+    if (qualitySlow > 2 && qualityCap > MIN_PIXEL_CAP) {
+      qualityCap = Math.max(MIN_PIXEL_CAP, qualityCap - 0.1);
       qualitySlow = 0;
       applyQualityExtras();
       resize();
     } else if (qualityFast > 4 && qualityCap < basePixelCap()) {
-      qualityCap = Math.min(basePixelCap(), qualityCap + 0.08);
+      qualityCap = Math.min(basePixelCap(), qualityCap + 0.06);
       qualityFast = 0;
       applyQualityExtras();
       resize();
@@ -1593,8 +1585,12 @@ function start(snap, opts) {
   host = (o && Object.keys(o).length) ? Object.assign({}, DEFAULT_HOST, o) : Object.assign({}, DEFAULT_HOST);
   canvas = document.getElementById(host.canvasId) || canvas;
   stage = document.getElementById(host.stageId) || stage;
+  hideFail();
   if (!onRaceScreen()) return false;
   if (stage && canvas && canvas.parentElement !== stage) stage.appendChild(canvas);
+  if (stage && stageObserver) {
+    try { stageObserver.observe(stage); } catch (err) { /* ignore */ }
+  }
   bindStick();
   if (!ensure()) return false;
   /* v7.16.0: a hub-chosen rider look stays on the player; without a choice,
@@ -1798,10 +1794,8 @@ window.addEventListener("blur", () => {
 });
 window.addEventListener("resize", resize);
 bindStick();
-if (stage && typeof ResizeObserver === "function") {
-  const observer = new ResizeObserver(() => resize());
-  observer.observe(stage);
-}
+const stageObserver = (typeof ResizeObserver === "function") ? new ResizeObserver(() => resize()) : null;
+if (stage && stageObserver) stageObserver.observe(stage);
 
 window.PBR3D = {
   start,

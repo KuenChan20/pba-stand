@@ -349,7 +349,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 
 - `MeshStandardMaterial` + `scene.environmentIntensity = 0.85`（PMREM 由程序化天空生成）；ACES Filmic、sRGB 輸出
 - 陰影：`PCFSoftShadowMap`，桌面 2048／觸控 1024；只馬身／腿／騎手／帽／披風剪影 castShadow
-- 自適應品質：`qualityCap` 1.25 → **下限 1.0**，升返 `dt<0.0185`、150 幀後先降質、`basePixelCap 1.25`（舊 0.72 bug 已修）。同一路徑亦縮塵土 live budget（`DUST_MAX` 520 → 約 160）同關閉 antialias（cap ≤ 1.05 時 quiet rebuild，唔彈 fail toast）；升返時一併還原
+- 自適應品質（v7.32.1）：`BASE_PIXEL_CAP = 1.5` → `MIN_PIXEL_CAP = 1.25`、塵土預算 `360–520`、MSAA 維持開啟（手機與 iPad 對齊同一畫質基準）；移除場中 `forceContextLoss()` 切換 antialias 重建，免 iPadOS Safari 永久失去 WebGL context；真遇 context lost 時經 `replaceCanvasNode()` 自動重建並可 fallback 至非 MSAA 建立
 - 課堂 iPad HUD：`.race-controls` z-index 9（高過題目卡），短 landscape 用 `--race-controls-h` 清底（coarse+≥768 fallback 200px）而唔再覆蓋搖桿／技能鈕；桌面鍵盤／滑鼠轉向不變
 - 路面：`ROAD_HALF 34`、肩 56、可玩 32；外側軟沙 `PBR3D.surfaceFactor()`（1 → 0.93 → 0.85）；`GRIP_HALF 12`／`SAND_HALF 19`
 - 清晰度：fog near/far 270–290/900–980（v7.21 三段各異：240/900、270/1000、250/820；爆發再 −24m）；hemi 0.55；路面 1024px、aniso 16／布料 8

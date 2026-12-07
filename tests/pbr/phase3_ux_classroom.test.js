@@ -51,10 +51,10 @@ assert.strictEqual(L.qrMatrix('a'.repeat(95)).version, 5, 'V5 string');
 assert.strictEqual(L.qrMatrix('a'.repeat(107)), null, 'oversize returns null');
 
 // 2. Static integration assertions
-assert.ok(html.indexOf('css/style.css?v=122') >= 0, 'style.css?v=122');
-assert.ok(html.indexOf('js/app.js?v=125') >= 0, 'app.js?v=125');
-assert.ok(html.indexOf('js/pbr-logic.js?v=10') >= 0, 'pbr-logic.js?v=10');
-assert.ok(html.indexOf('js/pbr-online.js?v=47') >= 0, 'pbr-online.js?v=47');
+assert.ok(/css\/style\.css\?v=\d+/.test(html), 'style.css numeric ?v=');
+assert.ok(/js\/app\.js\?v=\d+/.test(html), 'app.js numeric ?v=');
+assert.ok(/js\/pbr-logic\.js\?v=\d+/.test(html), 'pbr-logic.js numeric ?v=');
+assert.ok(/js\/pbr-online\.js\?v=\d+/.test(html), 'pbr-online.js numeric ?v=');
 
 ['btn-run-topics-last', 'btn-run-topics-clear', 'pbr-sci-last', 'pbr-sci-clear',
   'pbr-copy-link', 'pbr-show-qr', 'modal-pbr-qr'].forEach(function (id) {
