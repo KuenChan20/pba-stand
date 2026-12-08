@@ -17,7 +17,7 @@ var raceDoc = fs.readFileSync(path.join(root, 'docs/RACE3D.md'), 'utf8');
 var designDoc = fs.readFileSync(path.join(root, 'docs/GAME_DESIGN.txt'), 'utf8');
 
 // 1. Cache pins
-assert.ok(html.indexOf('css/style.css?v=126') >= 0, 'style.css?v=126');
+assert.ok(html.indexOf('css/style.css?v=127') >= 0, 'style.css?v=127');
 assert.ok(html.indexOf('js/pbr-3d.js?v=55') >= 0, 'pbr-3d.js?v=55');
 
 // 2. 2-joint horse legs, steering bank, recoil & isolated hit-flash

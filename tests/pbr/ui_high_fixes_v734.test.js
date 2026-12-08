@@ -14,7 +14,7 @@ const online = read('js/pbr-online.js');
 const arch = read('docs/ARCHITECTURE.md');
 
 // 0. Cache versions
-assert.ok(html.indexOf('css/style.css?v=126') >= 0, 'style.css?v=126');
+assert.ok(html.indexOf('css/style.css?v=127') >= 0, 'style.css?v=127');
 assert.ok(html.indexOf('js/app.js?v=128') >= 0, 'app.js?v=128');
 assert.ok(html.indexOf('js/pbr-online.js?v=49') >= 0, 'pbr-online.js?v=49');
 

@@ -2148,17 +2148,17 @@ body.quiet-mode .race-stage3d::after{display:none!important}
   }
   body.race3d-on #screen-race .race-console{
     justify-content:center;
-    padding:0 max(14px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) 144px;
+    padding:0 max(144px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(144px, env(safe-area-inset-left, 0px));
   }
   body.race3d-on #screen-race .race-console .race-qwrap{
     width:min(720px, 100%);
   }
   body.race3d-on #screen-pbr-race .race-console{
-    left:144px;
-    right:max(14px, env(safe-area-inset-right, 0px));
+    left:max(144px, env(safe-area-inset-left, 0px));
+    right:max(144px, env(safe-area-inset-right, 0px));
     bottom:calc(10px + env(safe-area-inset-bottom, 0px));
     margin:0 auto;
-    max-width:min(720px, calc(100vw - 160px));
+    max-width:min(720px, calc(100vw - 288px));
   }
   body.race3d-on #screen-race .race-console .race-qwrap,
   body.race3d-on #screen-pbr-race .race-console.open{
@@ -2201,10 +2201,12 @@ body.quiet-mode .race-stage3d::after{display:none!important}
 @media (pointer:coarse) and (min-width:768px){
   body.race3d-on #screen-race .race-console{
     padding-left:192px;
+    padding-right:192px;
   }
   body.race3d-on #screen-pbr-race .race-console{
     left:192px;
-    max-width:min(720px, calc(100vw - 208px));
+    right:192px;
+    max-width:min(720px, calc(100vw - 384px));
   }
 }
 @media (min-width:768px) and (max-height:600px){
