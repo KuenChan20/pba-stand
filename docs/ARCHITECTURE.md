@@ -1,5 +1,7 @@
 # Physics Bizarre Adventure — Platform Architecture 平台架構
 
+> **文件分工（2026-12-11 起）：** 本文件係 PBA「而家係點」嘅**唯一詳細說明**：檔案放喺邊、資料點樣流動、現行玩法規則（§22）、現行部署（Deployment Pipeline、§2），都以本文件為準。Agent 開工先睇根目錄 [`AGENTS.md`](../AGENTS.md)；改完通常只需要對齊 `AGENTS.md` 同本文件。`docs/GAME_DESIGN.txt`、`docs/DEPLOY.md`、`docs/RACE3D.md` 留俾老師自己睇，同本文件唔一致時以本文件為準。版本歷史喺 [`sql/archive/`](../sql/archive/)，唔係現行說明。
+
 ---
 
 ## System Architecture 系統整體架構
@@ -284,6 +286,8 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 | `/audio/*` | `max-age=3600` (1 hour) |
 | `/img/*` + `/fonts/*` | `max-age=604800` (7 days) |
 
+**上線後驗收（現行）：** 兩站（pages.dev、vercel.app）都試學校帳號登入、打一場冒險對戰並確認成績寫入、排行榜、BGM；開一場單人 Ball Run 3D（`?race3d=0` 應回到 2D）；首頁「波紋對決」打一場，**Safari 同 iPad 都要試**（模組載入曾在 Safari 失敗）。老師逐步操作見 `docs/DEPLOY.md`（參考用）。
+
 ---
 
 ### 3. File Map 檔案結構
@@ -299,6 +303,7 @@ site-physics-bizarre-adventure/   # git root（/Users/kuenchan/Desktop/Projects/
 ├── docs/                    # ARCHITECTURE (this), DEPLOY, RACE3D, GAME_DESIGN.txt, README index (tracked whitelist)
 ├── sql/                     # Ball Run online SQL records (in git, never deployed); sql/README.md = applied/do-not-rerun; sql/archive/ = moved history
 ├── css/style.css            # All styles (~120 KB)
+├── css/hamon.css            # 波紋對決 Hamon Arena styles (scoped to #screen-hamon)
 ├── js/
 │   ├── theme.js             # ★ SINGLE CONFIG: all content + settings (~880 KB)
 │   ├── app.js               # Game engine: auth, battle, leaderboard, save, screens (~190 KB)
@@ -308,6 +313,7 @@ site-physics-bizarre-adventure/   # git root（/Users/kuenchan/Desktop/Projects/
 │   ├── pbr-online.js        # Ball Run online (同學聯機) client; server rules in pba_pbr schema
 │   ├── pbr-3d.js            # Ball Run 3D scene / camera / input (ES module; import map in index.html)
 │   ├── race3d/              # 3D track, horse, drive, course, frame, particles, shade
+│   ├── hamon/               # 波紋對決 Hamon Arena 2v2 (12 ES modules; entry main.js, lazy-loaded by app.js) — see §21
 │   └── vendor/              # supabase.min.js (SDK) + three.module.js (Three.js r170, must stay in git)
 ├── supabase/
 │   ├── migration_v2.sql     # RLS policies + user_profiles table DDL
@@ -715,7 +721,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 ### 20. Ball Run 3D（v7.0，單人）
 
-**狀態：** 單人 Ball Run 由 2D 車道改為 Three.js r170 第三人稱 3D；聯機模式（§19）仍然係 2D，`js/pbr-online.js` 冇改。
+**狀態：** 單人 Ball Run 由 2D 車道改為 Three.js r170 第三人稱 3D；聯機模式（§19）自 v7.3.0 起亦共用同一個 3D 場景，`#pbr-track` 只作 2D fallback。
 
 **檔案**
 | 檔案 | 角色 |
@@ -740,7 +746,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 `body.race3d-on` / `body.race3d-off` 控制版面；2D 車道 DOM（`#race-track`）一直保留，3D 模式下由 CSS 隱藏。
 
-**玩法（Hybrid）：** 見 `GAME_DESIGN.txt` §11。常數集中在 `js/app.js` 的 `RUN_*`；題目由玩家按黃金迴旋或替身攻擊開啟（`RUN_STATE.pendingSkill`，答啱先生效）；技能自 v7.12.0 起**無次數、只有冷卻**（黃金答啱 3s／答錯 5s，替身 6s／6s），舊「開場 1 次、每 10 秒回 1」已移除。開場有 3・2・1・GO 倒數（`#race-count3d`）。v7.21.0 起貼邊掠過障礙物有 +0.2 KM／whoosh 獎勵，金馬蹄改成 6 組弧線引導轉向。
+**玩法（Hybrid）：** 現行規則見 §22。常數集中在 `js/app.js` 的 `RUN_*`；題目由玩家按黃金迴旋或替身攻擊開啟（`RUN_STATE.pendingSkill`，答啱先生效）；技能自 v7.12.0 起**無次數、只有冷卻**（黃金答啱 3s／答錯 5s，替身 6s／6s），舊「開場 1 次、每 10 秒回 1」已移除。開場有 3・2・1・GO 倒數（`#race-count3d`）。v7.21.0 起貼邊掠過障礙物有 +0.2 KM／whoosh 獎勵，金馬蹄改成 6 組弧線引導轉向。
 
 **渲染管線：** ACES Filmic、PMREM `scene.environment`（0.85）、PCFSoft 陰影（桌面 2048／觸控 1024）、`MeshStandardMaterial`、程序化 albedo+normal 貼圖、CSS 金／紫 grading + vignette（`body.race3d-on .race-stage3d::after`）、自適應 DPR（1.25 → **下限 1.0**，frame-time EMA；v7.0.7 修好舊 0.72 卡住問題）。三段大氣色盤在 `SKY[]` 按 stage lerp（晨光／正午／午後），路緣木樁、地標、終點旗海同車轍線由 `track.js` 生成。
 
@@ -756,6 +762,67 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 - 裝置：iPhone SE 375×667、iPad 768×1024、iPad 橫向、桌面
 
 **已知限制：** 聯機自 v7.3.0 起共用 3D 畫面（`#pbr-track` 只作 2D fallback）；尾流／金馬蹄拾取已有，**鬼影同最佳成績重播未做**；轉向／碰撞／風向喺聯機只係視覺，官方距離由 server 決定；Safari < 16.4 冇 import map → 自動 2D；3D 世界係原創西部美術，不含 JoJo 專有名詞。
+
+---
+
+### 21. 波紋對決 Hamon Arena（2026-12-11，未有版本號）
+
+**狀態：** 首頁第三張大卡「波紋對決」（`#dash-hamon`，kicker「HAMON ARENA · 2v2 即時對決」）。本機 2v2 即時 3D 戰鬥（你＋1 隊友 AI 對 2 敵人 AI），唔係聯機，冇新 SQL。入口要學校帳號登入（`requireSchoolLogin()`）。
+
+**流程：** `#dash-hamon` → 共用 Ball Run 嘅自選課題頁 `#screen-routes`（`topicPickerMode = 'hamon'`，最少 2、最多 10 個課題；返回掣返首頁）→ `#screen-hamon` 揀陣營（波紋使者／吸血鬼）→ 戰鬥（180 秒）→ 結算（再戰／換課題／回首頁）。離開 `#screen-hamon` 會 `unmountHamonMode()` 銷毀場景。
+
+**載入：** 唔喺開頁時載入。`app.js` `startHamonMatch()` 先 `import(new URL('js/hamon/main.js?v=2', document.baseURI).href)`，再叫 `mountHamon(#screen-hamon, config)`。用 `document.baseURI` 係為咗 Safari（commit `2685200`）。Three.js 用同一個 import map（`js/vendor/three.module.js`），冇新 CDN。
+
+**題目：** 由 `app.js` 用 `buildRoutePool(route)`（雲端題庫優先，冇就用 theme.js 內建題）砌題池，經 `questionProvider` 傳入；題池用完會重新洗牌再循環。`js/hamon/questions.js` 只係冇 provider 時嘅後備。題目以純文字顯示（`textContent`），冇經 KaTeX。每題 10 秒，逾時換下一題。
+
+**儲能：** 答對 +1 格（最多 3 格；被「暗夜突襲」打中後下一次只得半格），答錯唔扣生命、連啱歸零。連啱每題令下一招 +10% 傷害（上限 +30%）。AI 約每 10 秒自己 +1 格。絕招：波紋使者「波紋連擊拳」（1 格）／「黃之波紋」（2 格）；吸血鬼「暗夜突襲」（1 格）／「空裂眼刺驚」（2 格）；普攻唔使格。PBA 題目卡**冇**「自由回能」掣（`index.html` 冇 `#hamon-btn-q-practice`），所以只能靠答對儲能。
+
+**勝負：** 一方兩人都倒下即結束；時間到比雙方剩餘生命總和，相同為平手。玩家倒下但隊友仍在 → 觀戰。
+
+**紀錄：** 完場只寫本機 `pba_save_v2`：`hamonMatches`、`hamonWins`、`hamonBestStreak`、`hamonTotalCorrect`、`hamonTotalQuestions`（首頁卡顯示對戰／勝場／連對），並加 EXP：勝 90／其他 35，另每題答對 +6、最高連啱每題 +5。**唔寫 Supabase**（冇 results、冇 question_attempts、冇排行榜）。
+
+**檔案**
+| 檔案 | 角色 |
+|---|---|
+| `js/hamon/main.js` | 入口 `mountHamon()`：場景、鏡頭、迴圈、畫質上限、`destroy()` |
+| `js/hamon/game.js` | 規則：陣營、技能數值、計時、題目、儲能、勝負 |
+| `js/hamon/ui.js` | HUD、題目卡、搖桿、結算畫面 |
+| `js/hamon/arena.js` | 羅馬鬥獸場場景 |
+| `js/hamon/characters.js`、`fighters.js` | 角色模型、動作 |
+| `js/hamon/player.js`、`ai.js` | 玩家操作、AI |
+| `js/hamon/skills.js`、`effects.js` | 出招判定、特效 |
+| `js/hamon/audio.js` | WebAudio 合成音效 |
+| `js/hamon/questions.js` | 後備題目（冇 provider 先用） |
+| `css/hamon.css` | 波紋對決樣式（限 `#screen-hamon`） |
+| `js/app.js`、`index.html` | 入口卡、課題頁切換、載入、紀錄與 EXP；`#screen-hamon` DOM |
+
+`js/hamon/arena.js`、`characters.js` 共用 `js/race3d/shade.js` 嘅卡通著色。`tools/deploy_pages.sh` 會複製成個 `js/`、`css/`，`required` 另檢查 `css/hamon.css`、`js/hamon/main.js`、`game.js`、`ui.js`。測試：`tests/pbr/hamon_integration.test.js`、`tests/pbr/hamon_align_v735.test.js`（檔名有 v735，但產品未有版本號）。
+
+---
+
+### 22. 現行玩法重點 Current gameplay rules（2026-12-11 核對程式）
+
+> 玩法以本節為準。數字後面括號係程式位置，改玩法前以程式為準再更新本節。
+
+**模式：** 首頁三張大卡 — 冒險 Adventure、鋼鐵球競速 Ball Run（單人／聯機）、波紋對決 Hamon Arena。
+
+**冒險對戰（領域戰鬥）**
+- 每題限時 30 秒（`QUESTION_TIME`）。10 秒內答對（`SPEED_BONUS_TIME`）傷害 15，其餘答對傷害 10；連擊 2 次 ×1.2、3 次起 ×1.6；King Crimson ×1.5（該題）；Made in Heaven ×1.5（整場）。倍率可疊加。
+- 答錯扣我方 20 HP，同一場累計第 2 次答錯起 ×1.2；Made in Heaven 期間再 ×1.5。超時扣我方 15 HP、連擊歸零。
+- 敵方 HP 按該科學家課題數：1 課題 120／2 課題 100／3 課題 80。我方 HP 上限 = 100 +（等級 − 1）× 5。敵方 HP 歸零勝，我方 HP 歸零敗。
+- 評價按答錯次數：S 0／A 1／B 2／C 3 次以上。
+- 勝利 EXP =（40 + 最高連擊 × 10 + 評價加成 S40／A25／B15／C5 + 首勝 30）÷ 該科學家課題數，向上取整。升級需要 100 +（等級 − 1）× 60 EXP。
+- 技能：每場開打前由 6 個揀 2 個，各用 1 次。The Hand 刪走兩個錯誤選項；The World 暫停計時 6 秒；King Crimson 計時多行 8 秒、該題傷害 ×1.5；D4C 換一題；Bite the Dust 本題重答；Made in Heaven 計時 ×2、攻守傷害 ×1.5，持續整場（見 §10）。
+- 每位科學家分多個課題戰；完成全部課題先算擊倒。
+
+**鋼鐵球競速 Ball Run**
+- 單人：180 秒、終點 130 KM、巡航 0.56 km/s（`RUN_RACE_TIME`、`RUN_DIST_GOAL`、`RUN_PLAYER_BASE_SPEED`）。自選 2–10 個科學家課題。
+- 馬會自動向前；答題係主要推進力。答錯唔後退，但連擊歸零並短暫減速。技能只有冷卻、冇次數。
+- 聯機：規則由伺服器決定，同樣 180 秒／130 KM；真人最多 20 位（§19）。
+- 單人同聯機都用 3D 畫面，2D 只作 fallback（§20）。
+
+**波紋對決 Hamon Arena**
+- 本機 2v2（你 + 1 隊友電腦 對 2 敵人電腦），180 秒。自選 2–10 個課題。答對題目儲技能能量。完場只記本機存檔 + EXP，唔寫 Supabase。詳見 §21。
 
 ---
 

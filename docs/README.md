@@ -1,6 +1,17 @@
 # docs/ — 索引 Index
 
 本資料夾存放文件、題庫工作檔、來源素材與參考資料。
+
+## 文件分工（2026-12-11 起）
+
+- **唯一入口：** 根目錄 [`../AGENTS.md`](../AGENTS.md)。任何 agent 開工先睇呢份。
+- **「而家係點」嘅唯一詳細說明：** [`ARCHITECTURE.md`](ARCHITECTURE.md)（檔案、資料流、現行玩法 §22、現行部署）。
+- 改完通常**只需要對齊上面兩份**，唔使每次同步晒所有文件。
+- **老師參考用：** `GAME_DESIGN.txt`、`DEPLOY.md`、`RACE3D.md`。agent 唔使每次更新；同 `ARCHITECTURE.md` 唔一致時，以 `ARCHITECTURE.md` 為準。
+- **歷史紀錄：** `sql/archive/`，唔係現行說明。
+- **資料庫安全提醒：** [`../sql/README.md`](../sql/README.md)，講邊啲 SQL 唔好再跑。
+- 根目錄 `README.md` 同本索引只係指路。
+
 大部分檔案**唔會**部署（`.vercelignore` 已排除 `docs/`），亦**唔會**全部入 git。
 
 ## 相關資料夾
@@ -12,11 +23,11 @@
 
 | 檔案 | 角色 | 備註 |
 |---|---|---|
-| `ARCHITECTURE.md` | 主架構文件（含 DB schema、版本歷史、GAS/Supabase 流程） | 只有架構本身改變（檔案／模組、資料流、schema、部署）先更新相關一節；版本列寫入 [`../sql/archive/ARCHITECTURE-evolution.md`](../sql/archive/ARCHITECTURE-evolution.md) |
-| `DEPLOY.md` | 部署與日常維護（Sheet/SQL/老師步驟） | 部署流程改動時更新 |
-| `GAME_DESIGN.txt` | 遊戲設計與機制說明（戰鬥、技能、成長、Ball Run） | 玩法改動時更新 |
-| `README.md` | 本索引 | — |
-| `RACE3D.md` | **單人 Ball Run 3D 交接文件**（模組、常數、fallback、測試、TODO） | 改 3D 前必讀 |
+| `ARCHITECTURE.md` | **「而家係點」嘅唯一詳細說明**（檔案、資料流、DB schema、GAS/Supabase 流程、現行玩法 §22、現行部署） | 檔案／模組、資料流、schema、部署或玩法規則改變時更新相關一節；版本列寫入 [`../sql/archive/ARCHITECTURE-evolution.md`](../sql/archive/ARCHITECTURE-evolution.md) |
+| `DEPLOY.md` | 老師參考：部署與日常維護（Sheet/SQL/老師步驟） | 唔使每次同步；以 `ARCHITECTURE.md` 為準 |
+| `GAME_DESIGN.txt` | 老師參考：遊戲設計與機制說明（戰鬥、技能、成長、Ball Run、波紋對決） | 唔使每次同步；以 `ARCHITECTURE.md` 為準 |
+| `README.md` | 本索引（只係指路） | — |
+| `RACE3D.md` | 老師參考：Ball Run 3D 交接文件（模組、常數、fallback、測試、TODO） | 改 3D 前可參考；唔使每次同步；以 `ARCHITECTURE.md` 為準 |
 | `questions_v2.csv` | **現行主題庫（canonical）**：860 題 = 43 課題 × 20 | 匯入 Google Sheet `questions` 分頁用 |
 
 ## 歷史紀錄（`sql/archive/`，有 git 追蹤、唔會部署）

@@ -1,7 +1,9 @@
-# RACE3D — 單人 Ball Run 3D 交接文件（起源 v7.0，現行至 v7.33.1）
+# RACE3D — 單人 Ball Run 3D 交接文件（起源 v7.0；之後有 v7.34.0、v7.34.1，2026-12-11 起波紋對決共用 `race3d/shade.js`）
 
-> 給下一位 agent／將來的自己。正式架構說明在 `ARCHITECTURE.md` §20，玩法在
-> `GAME_DESIGN.txt` §11。改動前先讀本文件，避免破壞 fallback 或版本號。
+> **參考文件（2026-12-11 起）：** 本文件留俾老師自己睇，agent 唔使每次改動都同步佢。如果同 [`ARCHITECTURE.md`](ARCHITECTURE.md) 唔一致，以 `docs/ARCHITECTURE.md` 為準。
+
+> 給下一位 agent／將來的自己。正式說明在 `ARCHITECTURE.md` §20（玩法 §22）。
+> 改 3D 前可參考本文件，避免破壞 fallback。
 
 ## 1. 這是什麼
 
@@ -24,6 +26,8 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 
 相關但不屬於 3D 的檔案：`js/app.js`（橋接與玩法）、`index.html`（import map、
 3D DOM）、`css/style.css`（`body.race3d-on` 區塊）。
+
+共用：`js/hamon/arena.js`、`js/hamon/characters.js`（波紋對決，見 `ARCHITECTURE.md` §21）亦 import `race3d/shade.js`，但**冇帶 `?v=`**。改 `shade.js` 會同時影響波紋對決。
 
 ## 3. 開關與 fallback（改動時必看）
 
@@ -384,7 +388,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 - 尾流：v7.25.0 已移除（舊 `draftFactor` 1.08／`#race-draft`）
 - 聯機 3D（v7.3）：`PBR3D.start(snap, ONLINE_HOST)`、canvas reparent `#pbr-stage3d`；名牌 `host.onFrame` → DOM `.pbr-nameplate`；2D fallback 保留
 - 距離平滑／測試 hook：`sampleProgress()` view-based easing；`PBR3D.debug()`／`renderOnce()`；`renderer.forceContextLoss()/forceContextRestore()` 驗證復原
-- **關鍵規則：所有 race3d 內部 import 必須帶對應 `?v=N`**（`course.js?v=34`／`track.js?v=36`／`horse.js?v=37`／`frame.js?v=29`／`shade.js?v=27`）。無版本號或新舊混用會令 `TOTAL_LENGTH` 出現兩份，畫面速度腰斬（v7.1.1 bug）
+- **關鍵規則：所有 race3d 內部 import 必須帶對應 `?v=N`**（2026-12-11 現值：`course.js?v=34`／`track.js?v=37`／`horse.js?v=40`／`frame.js?v=29`／`shade.js?v=28`／`drive.js?v=35`／`particles.js?v=31`）。無版本號或新舊混用會令 `TOTAL_LENGTH` 出現兩份，畫面速度腰斬（v7.1.1 bug）
 
 **效能實測：** 2026-11-26 桌面（含陰影 pass）drawCalls 98–178、triangles 189–269k、121fps；v7.7 曾測 125/153 calls、225k。iPad 實測流暢度仍由用家確認；budget 目標 ≤200 calls／≤350k tris。舊「<90／<150k」係早期目標，唔再作準。
 

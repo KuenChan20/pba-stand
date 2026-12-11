@@ -1,5 +1,7 @@
 # Physics Bizarre Adventure — 部署指南 (Supabase + Cloudflare Pages + Vercel)
 
+> **參考文件（2026-12-11 起）：** 本文件留俾老師自己睇，agent 唔使每次改動都同步佢。如果同 [`ARCHITECTURE.md`](ARCHITECTURE.md) 唔一致，以 `docs/ARCHITECTURE.md` 為準。
+
 架構：純前端靜態網站 + **Supabase 雲端後端** + **Google Sheet 試題庫**。**不需伺服器、不需部署任何後端程式碼**。
 
 ```
@@ -101,17 +103,18 @@ sheets: {
 - **檔案：** `js/pbr-3d.js`、`js/race3d/*`（7 個模組）、`js/vendor/three.module.js`（r170，約 1.28 MB）。三者都要部署；`tools/deploy_pages.sh` 的 `required` 已包含，缺檔會直接 fail。
 - **載入：** `index.html` 尾部的 inline import map + `<script type="module">`。現有 CSP `script-src 'self' 'unsafe-inline'` 已足夠。**不要把 Three.js 改成 CDN**。
 - **開關：** `theme.race3d`（預設 `true`）。`?race3d=0` 或 `localStorage.pba_race3d = '0'` 可強制 2D；舊 Safari（< 16.4，不支援 import map）、冇 WebGL、或 3D 啟動失敗會自動切回 2D，數值相同。
-- **只影響單人畫面：** 聯機自 v7.3.0 起共用 3D 視覺層（`#pbr-track` 只作 2D fallback），SQL／排行榜欄位不變；轉向／障礙／風喺聯機只係畫面。
-- **驗收：** 3D 一場（5 道題目閘）、黃金回旋 3 次、答錯減速、`?race3d=0` 回 2D、iPad 直向 ≥30fps、完賽結算、BGM／SFX 正常。
+- **只影響單人畫面：** 聯機自 v7.3.0 起共用 3D 視覺層（`#pbr-track` 只作 2D fallback），SQL／排行榜欄位不變。聯機的轉向／障礙／風早期只係畫面，v7.26.0（步驟 22）起已計入官方距離。
+- **驗收：** 3D 一場（題目由玩家按黃金迴旋或替身攻擊開啟，冇自動題目閘）、黃金回旋 3 次、答錯減速、`?race3d=0` 回 2D、iPad 直向 ≥30fps、完賽結算、BGM／SFX 正常。
 
 ## 步驟 6：驗收（2 分鐘）
 
-1. 開啟 Vercel 網址 → 點「CLICK TO START」→ 右上角人像按鈕 → Google 登入（學校帳號）→ 導回後按鈕顯示你的帳號名 ✓
+1. 開啟 Vercel 網址 → 點標題畫面的「以學校 Google 帳號登入」→ Google 登入（學校帳號）→ 導回後右上角顯示你的帳號名 ✓
 2. 隨便贏一場戰鬥 → Supabase Table Editor 的 `results` 表出現一列 ✓
 3. RECORDS 頁 → LEADERBOARD 顯示排行榜與你的排名 ✓
 4. 重複 1–3 於 `https://pba-stand.pages.dev`（確認主站登入與成績也正常）。
 5. 兩站開音樂：BGM 應從 `pba-stand.pages.dev/audio/bgm/…` 載入（Vercel 站外連主站；Pages 掛了則 Vercel 無 BGM、SFX 仍有）。
 6. 開一場單人 Ball Run：應見到 3D 賽道；`?race3d=0` 應回到 2D 車道（fallback 驗收）。
+7. 首頁撳「波紋對決」→ 揀 2–10 個課題 → 揀陣營 → 打一場：應見到 3D 鬥獸場同題目卡；完場後首頁卡嘅對戰數 +1（只記本機，唔寫 Supabase）。**Safari／iPad 都要試**，因為載入模組曾在 Safari 失敗。`css/hamon.css` 同 `js/hamon/*` 由 `tools/deploy_pages.sh` 一併上傳，`required` 會檢查 `css/hamon.css`、`js/hamon/main.js`、`game.js`、`ui.js`。
 
 ### SSO 備註（重要）
 

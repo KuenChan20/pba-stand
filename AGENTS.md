@@ -20,14 +20,18 @@ git add <path> && git commit && git push origin main   # Vercel auto-deploys
 ./tools/deploy_pages.sh         # Cloudflare Pages Direct Upload — never wrangler pages deploy .
 ```
 
-Before deploy: bump `?v=N` in `index.html` for `css/style.css`, `js/app.js`, `js/theme.js`.
+Before deploy: bump `?v=N` in `index.html` for `css/style.css`, `js/app.js`, `js/theme.js` (and `css/hamon.css` / the `js/hamon/main.js?v=` inside the `app.js` import if those changed).
 
-## Docs sync (only when the structure really changes)
+## Docs — 文件分工（2026-12-11 起）
 
-- **Only update `docs/ARCHITECTURE.md` when the architecture itself changes**: new/removed files or modules, data flow, schema/tables/RPC, deploy topology, external services. Pure UI, copy, balance or bug fixes do **not** need an ARCHITECTURE edit.
-- Version history rows go to [`sql/archive/ARCHITECTURE-evolution.md`](sql/archive/ARCHITECTURE-evolution.md), not into `AGENTS.md`.
-- Update `docs/DEPLOY.md` only if deploy/sheet/SQL/teacher steps change.
-- `supabase/*.sql` never enters git. Record any new migration text in [`sql/archive/ARCHITECTURE-sql-appendix.md`](sql/archive/ARCHITECTURE-sql-appendix.md). SQL in `sql/` is a record: **do not re-run** (see `sql/README.md`; never run PBA SQL on MSA).
+**This file is the only entry point.** Any agent starts here. Normally a change only needs these two docs kept in sync: **`AGENTS.md`** (short guide + file map) and **`docs/ARCHITECTURE.md`** (the single detailed description of how PBA is **now**: file map, data flow, current gameplay rules §22, current deploy).
+
+- Update `AGENTS.md` only if this guide, a gotcha, or the 「想改乜 → 睇邊幾個檔」 map changes.
+- Update `docs/ARCHITECTURE.md` when files/modules, data flow, schema/RPC, deploy, or **gameplay rules** change. Pure UI, copy, or bug fixes with no rule change do not need it.
+- `docs/GAME_DESIGN.txt`, `docs/DEPLOY.md`, `docs/RACE3D.md` are kept for the teacher to read. **Agents do not need to update them.** If they disagree with `docs/ARCHITECTURE.md`, ARCHITECTURE wins.
+- `README.md` and `docs/README.md` are signposts only; no need to edit them for gameplay changes.
+- History (not current docs): version rows → [`sql/archive/ARCHITECTURE-evolution.md`](sql/archive/ARCHITECTURE-evolution.md); never into `AGENTS.md`. New migration text → [`sql/archive/ARCHITECTURE-sql-appendix.md`](sql/archive/ARCHITECTURE-sql-appendix.md) (`supabase/*.sql` never enters git).
+- `sql/` is a record: **do not re-run** (see `sql/README.md`; never run PBA SQL on MSA).
 
 ## Architecture
 
@@ -36,6 +40,8 @@ Static SPA (`index.html` + `js/app.js` + `js/theme.js`) + Supabase (Google OAuth
 **Ball Run 3D:** solo race = `js/pbr-3d.js` + `js/race3d/*` + vendored `js/vendor/three.module.js` (import map in `index.html`). Switch: `theme.race3d`, `?race3d=0`, or `localStorage.pba_race3d=0`. `#race-track` / `#race-console` are the 2D fallback — never delete. Online (`js/pbr-online.js`) shares the 3D view; `#pbr-track` stays as the 2D fallback. Handoff doc: `docs/RACE3D.md`.
 
 **Ball Run standing rules (from the archived notes):** solo is 180s / 130 KM (`raceTick()`: `RUN_RACE_TIME`, `RUN_DIST_GOAL`, cruise `RUN_PLAYER_BASE_SPEED`); online follows the server. Labels stay 「單人模式」／「聯機模式」; typography stays Noto Serif TC (body/Chinese) and Cinzel (display English/numbers/room codes); spelling is **黃金迴旋**. Skills are cooldown-only (no charge counts). Old SQL such as `sql/pbr_setup.sql`, `sql/pbr_bot_fill_upgrade.sql`, `sql/pbr_score_tighten.sql` still contain old 120s / 60 KM rules — **do not re-run**. Per-version details: [`sql/archive/AGENTS-CHANGELOG.md`](sql/archive/AGENTS-CHANGELOG.md).
+
+**波紋對決 (Hamon Arena, added 2026-12-11, no version number yet):** home card `#dash-hamon` → shared topic picker `#screen-routes` (2–10 topics) → `#screen-hamon`. Local 2v2 vs AI, `js/hamon/*` + `css/hamon.css`, lazy-loaded by `startHamonMatch()` in `js/app.js`; result goes to local save + EXP only (no Supabase). Details: `docs/ARCHITECTURE.md` §21.
 
 ## 想改乜 → 睇邊幾個檔
 
@@ -48,11 +54,12 @@ Open only the files in the row. `js/theme.js` is very large (content + config) �
 | Game content / settings / titles | `js/theme.js` | `docs/ARCHITECTURE.md` §11 |
 | Login, Supabase auth, results, leaderboard RPC | `js/supabase.js` | `docs/ARCHITECTURE.md` §5–§9 |
 | Cloud question bank (Google Sheet) | `js/gas-sync.js` | `docs/questions_v2.csv`; `docs/DEPLOY.md` 雲端題庫 |
-| Solo Ball Run gameplay (time, distance, skills, scoring) | `js/app.js` (`raceTick()`, `RUN_*` constants) | `docs/RACE3D.md` §4 |
-| Ball Run 3D scene, horse, track, camera, effects | `js/pbr-3d.js`, `js/race3d/*` | `docs/RACE3D.md` |
+| Solo Ball Run gameplay (time, distance, skills, scoring) | `js/app.js` (`raceTick()`, `RUN_*` constants) | `docs/ARCHITECTURE.md` §20, §22 |
+| Ball Run 3D scene, horse, track, camera, effects | `js/pbr-3d.js`, `js/race3d/*` | `docs/ARCHITECTURE.md` §20 (`js/race3d/shade.js` is shared with Hamon) |
 | Ball Run online (rooms, sync, heartbeat) | `js/pbr-online.js` | `docs/ARCHITECTURE.md` §19; `sql/README.md` |
-| Deploy (Vercel / Cloudflare Pages / BGM) | `tools/deploy_pages.sh`, `.vercelignore`, `_headers`, `vercel.json` | `docs/DEPLOY.md` |
-| SQL records (online) | `sql/README.md` | `docs/DEPLOY.md`「Ball Run 聯機」 |
+| 波紋對決 Hamon Arena (battle, skills, AI, HUD, styles) | `js/hamon/*` (`main.js` entry), `css/hamon.css` | `js/app.js` (`startHamonMatch()`, `onMatchComplete`), `index.html` `#screen-hamon`; `docs/ARCHITECTURE.md` §21 |
+| Deploy (Vercel / Cloudflare Pages / BGM) | `tools/deploy_pages.sh`, `.vercelignore`, `_headers`, `vercel.json` | `docs/ARCHITECTURE.md` §2 + Deployment Pipeline |
+| SQL records (online) | `sql/README.md` | `docs/ARCHITECTURE.md` §19 |
 
 ## Gotchas
 - **`js/theme.js` is JS, not JSON** — contains real functions (`titles[].check`), never reformat to JSON. LaTeX needs doubled backslashes (`\\(`).
@@ -62,6 +69,7 @@ Open only the files in the row. `js/theme.js` is very large (content + config) �
 - **Supabase:** `supabase/*.sql` run manually in Dashboard SQL Editor, no CLI.
 - **Generated files:** `data/notes_data.js` (pandoc) overwritten — edit source, not output.
 - **No type system** — JS typos fail silently.
+- **Hamon load (Safari):** `app.js` imports `js/hamon/main.js` via `new URL('js/hamon/main.js?v=N', document.baseURI)` — keep `document.baseURI`, a bare relative path failed in Safari. `js/hamon/*` import each other **without** `?v=`; bump only that one import.
 - **BGM paths:** `theme.audio.bgm` must be absolute `https://pba-stand.pages.dev/audio/bgm/…` (`%20` for spaces, e.g. `bgm_ball%20run.mp3`). SFX stay relative `audio/…`. New BGM host → whitelist `media-src` on both `_headers` and `vercel.json`, bump `theme.js?v=`.
 - **Security headers:** `_headers` + `vercel.json` contain `CSP` (`script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src https://*.supabase.co https://docs.google.com`; `media-src 'self' https://pba-stand.pages.dev`) + `HSTS`; adding new CDN must whitelist both files.
 - **SRI:** CDN `<script>`/`<link>` tags and the vendored Supabase SDK in `index.html` have `integrity="sha384-..."` + `crossorigin`; bump version → recalc `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
