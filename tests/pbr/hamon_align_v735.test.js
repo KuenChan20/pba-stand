@@ -12,7 +12,7 @@ var pbr3d = fs.readFileSync(path.join(root, 'js/pbr-3d.js'), 'utf8');
 var online = fs.readFileSync(path.join(root, 'js/pbr-online.js'), 'utf8');
 
 assert.ok(html.indexOf('css/style.css?v=129') >= 0, 'style.css?v=129');
-assert.ok(html.indexOf('js/app.js?v=130') >= 0, 'app.js?v=130');
+assert.ok(html.indexOf('js/app.js?v=131') >= 0, 'app.js?v=131');
 assert.ok(html.indexOf('js/pbr-online.js?v=50') >= 0, 'pbr-online.js?v=50');
 assert.ok(html.indexOf('js/pbr-3d.js?v=57') >= 0, 'pbr-3d.js?v=57');
 ['race-speed-chip', 'race-sand-warn', 'pbr-speed-chip', 'pbr-sand-warn'].forEach(function (id) {

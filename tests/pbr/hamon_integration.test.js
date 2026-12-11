@@ -32,7 +32,7 @@ assert.ok(styleCss.indexOf('grid-template-columns:repeat(3,1fr)') >= 0, 'style.c
 assert.ok(!/^\s*(\*|html|body|button)\s*[,{]/m.test(hamonCss), 'hamon.css must not leak global selectors');
 assert.ok(hamonCss.indexOf('#screen-hamon') >= 0, 'hamon.css scoped to #screen-hamon');
 
-["'hamon'", 'unmountHamonMode', 'startHamonMatch', "import('./js/hamon/main.js?v=1')", 'hamonMatches', 'window.PBR3D'].forEach(function (tok) {
+["'hamon'", 'unmountHamonMode', 'startHamonMatch', "new URL('js/hamon/main.js?v=2', document.baseURI).href", 'hamonMatches', 'window.PBR3D'].forEach(function (tok) {
   assert.ok(app.indexOf(tok) >= 0, 'app.js token ' + tok);
 });
 ['css/hamon.css', 'js/hamon/main.js', 'js/hamon/game.js', 'js/hamon/ui.js'].forEach(function (f) {

@@ -4157,7 +4157,7 @@ async function startHamonMatch(route){
     }
   };
   try{
-    const mod = await import('./js/hamon/main.js?v=1');
+    const mod = await import(new URL('js/hamon/main.js?v=2', document.baseURI).href);
     if (seq !== hamonMountSeq || currentScreen !== 'hamon') return;
     hamonCtrl = mod.mountHamon($('#screen-hamon'), {
       questionProvider: {
