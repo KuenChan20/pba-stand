@@ -1108,6 +1108,19 @@ function playBGMAt(idx){
 function playBallRunBGM(){
   playBGMAt(bgmTracks.length - 1);
 }
+const hamonBgm = (T.audio && T.audio.hamonBgm) || '';
+/* 波紋對決專用曲，不放入一般輪播，亦唔取代最後一首鋼鐵球競速曲 */
+function playHamonBGM(){
+  if (!hamonBgm || !bgmPlaying) return;
+  if (bgmDuckTimer){
+    bgmPendingSwitch = playHamonBGM;
+    return;
+  }
+  const bgm = $('#bgm');
+  bgm.src = hamonBgm; bgm.volume = BGM_VOL; bgm.load();
+  const p = bgm.play();
+  if (p !== undefined) p.then(() => { bgmPlaying = true; updateMusicBtn(); }).catch(() => {});
+}
 /* 離開 BALL RUN 後恢復隨機一般曲目 */
 function restoreNormalBGM(){
   if (!bgmPlaying) return;
@@ -4188,6 +4201,7 @@ async function startHamonMatch(route){
       onChangeTopics: () => { unmountHamonMode(); openHamonPicker(); },
       isQuietMode: () => document.body.classList.contains('quiet-mode') || reducedMotion,
     });
+    playHamonBGM();
   }catch(err){
     showError('波紋對決載入失敗：' + (err && err.message || err));
     showScreen('home');

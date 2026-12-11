@@ -447,6 +447,7 @@ window.PBA_THEME = {
       "https://pba-stand.pages.dev/audio/bgm/bgm5.mp3",
       "https://pba-stand.pages.dev/audio/bgm/bgm_ball%20run.mp3"
     ],
+    "hamonBgm": "https://pba-stand.pages.dev/audio/bgm/bgm_hamon.mp3",
     "sfx": {
       "hit1": "audio/hit/hit 1_single-ora.mp3",
       "hit2": "audio/hit/hit 2_yes yes yes.mp3",

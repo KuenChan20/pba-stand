@@ -90,7 +90,7 @@ sheets: {
 
 ### BGM（v6.5）— 只放 Cloudflare Pages
 
-- **為什麼：** Vercel Hobby **Static File uploads = 100 MB**。6 首 BGM ~33 MB，跟站一起上傳會逼近上限。Pages 免費計劃**沒有**同等總量 cap（單檔 25 MB；現時最大曲 ~7 MB）。
+- **為什麼：** Vercel Hobby **Static File uploads = 100 MB**。6 首 BGM 另加波紋對決 `bgm_hamon.mp3`，約 37 MB，跟站一起上傳會逼近上限。Pages 免費計劃**沒有**同等總量 cap（單檔 25 MB；現時最大曲 ~7 MB）。
 - **檔案：** 本機保留 `audio/bgm/`。`.gitignore` + `.vercelignore` 排除；`git push` **不會**把 BGM 送到 GitHub / Vercel。`./tools/deploy_pages.sh` 的 rsync **會**把本機 BGM 上傳 Pages。
 - **播放：** `js/theme.js` → `audio.bgm` 用絕對網址 `https://pba-stand.pages.dev/audio/bgm/….mp3`（檔名空白寫 `%20`，例如 `bgm_ball%20run.mp3`）。SFX 仍用相對路徑 `audio/hit|fail|skill|sfx/…`，兩站都打包（~1.2 MB）。
 - **換曲：** 改本機檔 → **只**跑 `./tools/deploy_pages.sh`。不要 `git add audio/bgm/`。兩站都外連 Pages，所以換曲不必 push Vercel。

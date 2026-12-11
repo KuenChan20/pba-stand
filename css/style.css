@@ -897,7 +897,7 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
 .dash-run .dash-card-bg{opacity:.14}
 .dash-adv .dash-card-bg{background-image:url("../img/backgrounds/small/background_adventure.webp");background-position:center 35%}
 .dash-run .dash-card-bg{background-image:url("../img/backgrounds/small/background_ball%20run.webp");background-position:center 20%}
-.dash-hamon .dash-card-bg{opacity:.65;background:radial-gradient(circle at 75% 20%,rgba(240,208,96,.24),transparent 55%),linear-gradient(135deg,rgba(28,44,96,.45),rgba(96,20,38,.45))}
+.dash-hamon .dash-card-bg{background-image:url("../img/backgrounds/small/background_hamon.webp");background-position:72% 28%}
 .dash-card-body{position:relative;z-index:1;padding:1.2rem 1.3rem}
 .dash-kicker{font-family:'Cinzel','Noto Serif TC',serif;font-size:.62rem;letter-spacing:2px;color:var(--gold-dark);display:flex;align-items:center;gap:.4rem}
 .dash-kicker .dash-icon{width:16px;height:16px;color:var(--gold)}
@@ -1615,7 +1615,8 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
 
 /* Two mode tiles, not two stat panels. */
 .dash-adv,
-.dash-run{
+.dash-run,
+.dash-hamon{
   --mode:#f0d060;
   --mode-soft:rgba(240,208,96,.16);
   --mode-border:rgba(240,208,96,.55);
@@ -1630,7 +1631,8 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
   --mode-border:rgba(185,140,255,.55);
 }
 .dash-adv .dash-card-bg,
-.dash-run .dash-card-bg{opacity:.32}
+.dash-run .dash-card-bg,
+.dash-hamon .dash-card-bg{opacity:.32}
 .dash-card::after{
   content:'';
   position:absolute;
@@ -2004,7 +2006,8 @@ body{
 
 /* P4D: a little more image presence on the existing cards. */
 .dash-adv .dash-card-bg,
-.dash-run .dash-card-bg{opacity:.38}
+.dash-run .dash-card-bg,
+.dash-hamon .dash-card-bg{opacity:.38}
 /* Quieter artwork so icon + Cinzel labels stay readable. */
 .dash-mini-bg{opacity:.18}
 .pbr-mode-bg{opacity:.38}
@@ -2024,6 +2027,7 @@ body.high-contrast .panel{
 }
 body.high-contrast .dash-adv,
 body.high-contrast .dash-run,
+body.high-contrast .dash-hamon,
 body.high-contrast .dash-mini,
 body.high-contrast .topic-card,
 body.high-contrast .dex-card,
@@ -2033,8 +2037,10 @@ body.high-contrast .lb-section{
 }
 body.high-contrast .dash-adv{border-left-color:#b98cff}
 body.high-contrast .dash-run{border-left-color:#f0d060}
+body.high-contrast .dash-hamon{border-left-color:#f0d060}
 body.high-contrast .dash-adv .dash-card-bg,
 body.high-contrast .dash-run .dash-card-bg,
+body.high-contrast .dash-hamon .dash-card-bg{opacity:.34}
 body.high-contrast .dash-mini-bg{opacity:.22}
 body.high-contrast .pbr-mode-bg,
 body.high-contrast .topic-bg{opacity:.5}

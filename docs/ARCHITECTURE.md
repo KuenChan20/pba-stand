@@ -184,7 +184,7 @@
 | Styling | **Vanilla CSS** (~120 KB single file) | Responsive, dark JoJo theme |
 | Fonts | **Noto Serif TC** (local woff2) | Chinese/English typography |
 | Images | **WebP** (42 files, ~11 MB) | Scientist portraits (30), backgrounds (5), skill icons (7). Subdirs: scientists/ backgrounds/ skills/; `scientists/thumb/` = 960px thumbnails (v6.10, `tools/make_thumbs.sh`); `skills/thumb/` = 480px (v6.11, same script); `backgrounds/element/` = skill-select bg (v6.11); `backgrounds/small/` (640px) + `backgrounds/large/` (1280px) (v6.10, `tools/make_bg_small.sh`) |
-| Audio | **MP3** (25 files, ~35 MB) | SFX stay in both deploys (~1.2 MB). BGM (6 tracks, ~33 MB) lives only on Cloudflare Pages; both sites play `https://pba-stand.pages.dev/audio/bgm/…`. |
+| Audio | **MP3** (25 files, ~35 MB) | SFX stay in both deploys (~1.2 MB). BGM (6 tracks, plus `bgm_hamon.mp3` for 波紋對決, ~37 MB) lives only on Cloudflare Pages; both sites play `https://pba-stand.pages.dev/audio/bgm/…`. |
 
 ### Theme‑Driven Architecture 主題驅動架構 (v3)
 
@@ -245,7 +245,7 @@ Content that NEVER touches the static hosts 不經過靜態寄存的內容:
   • Question bank editing (Google Sheet, teacher directly edits)
 
 Content that NEVER touches Vercel / GitHub（仍上 Pages）:
-  • `audio/bgm/` (~33 MB, 6 tracks) — local files + Direct Upload only. Vercel Hobby static upload cap is 100 MB.
+  • `audio/bgm/` (~37 MB, 6 tracks + `bgm_hamon.mp3`) — local files + Direct Upload only. Vercel Hobby static upload cap is 100 MB.
 ```
 
 ---
@@ -562,7 +562,7 @@ Engine files contain **zero hardcoded subject content**.
 | Player titles | `theme.titles` (rule engine) | 8 |
 | Taunts | `theme.taunts` | 16 |
 | Floating equations | `theme.equations` | 29 |
-| Audio paths (SFX + BGM) | `theme.audio` | 22 SFX keys (relative) + 6 BGM (absolute `pages.dev` URLs) |
+| Audio paths (SFX + BGM) | `theme.audio` | 22 SFX keys (relative) + 6 BGM (absolute `pages.dev` URLs) + `hamonBgm` (absolute Pages URL, 波紋對決 only) |
 | Training notes | `theme.notes` (chapters + data) | 29 chapters |
 | Scientist histories | `theme.history` | 30 biographies |
 
@@ -770,6 +770,8 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 **狀態：** 首頁第三張大卡「波紋對決」（`#dash-hamon`，kicker「HAMON ARENA · 2v2 即時對決」）。本機 2v2 即時 3D 戰鬥（你＋1 隊友 AI 對 2 敵人 AI），唔係聯機，冇新 SQL。入口要學校帳號登入（`requireSchoolLogin()`）。
 
 **流程：** `#dash-hamon` → 共用 Ball Run 嘅自選課題頁 `#screen-routes`（`topicPickerMode = 'hamon'`，最少 2、最多 10 個課題；返回掣返首頁）→ `#screen-hamon` 揀陣營（波紋使者／吸血鬼）→ 戰鬥（180 秒）→ 結算（再戰／換課題／回首頁）。離開 `#screen-hamon` 會 `unmountHamonMode()` 銷毀場景。
+
+**首頁卡同音樂：** 首頁「波紋對決」底圖係 `img/backgrounds/small/background_hamon.webp`，深淺同冒險、競速兩張模式卡一致。入到波紋對決會播 `theme.audio.hamonBgm`（`https://pba-stand.pages.dev/audio/bgm/bgm_hamon.mp3`）；離開後恢復一般 BGM。呢首歌唔放入一般輪播，亦唔佔鋼鐵球競速最後一首嘅位置。音檔只放 Cloudflare Pages，唔入 git。
 
 **載入：** 唔喺開頁時載入。`app.js` `startHamonMatch()` 先 `import(new URL('js/hamon/main.js?v=2', document.baseURI).href)`，再叫 `mountHamon(#screen-hamon, config)`。用 `document.baseURI` 係為咗 Safari（commit `2685200`）。Three.js 用同一個 import map（`js/vendor/three.module.js`），冇新 CDN。
 
