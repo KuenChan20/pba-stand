@@ -76,12 +76,16 @@ required=(
   index.html
   404.html
   css/style.css
+  css/hamon.css
   js/app.js
   js/theme.js
   js/supabase.js
   js/pbr-logic.js
   js/pbr-online.js
   js/pbr-3d.js
+  js/hamon/main.js
+  js/hamon/game.js
+  js/hamon/ui.js
   js/race3d/course.js
   js/race3d/drive.js
   js/race3d/frame.js

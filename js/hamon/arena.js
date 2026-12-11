@@ -1,0 +1,430 @@
+import * as THREE from 'three';
+import { toonMat, pbrMat, celOutlineMat } from '../race3d/shade.js';
+
+function addCelOutline(ThreeNs, mesh, scale = 1.045, color) {
+  const out = new ThreeNs.Mesh(mesh.geometry, celOutlineMat(ThreeNs, color));
+  out.scale.setScalar(scale);
+  out.castShadow = false;
+  out.receiveShadow = false;
+  mesh.add(out);
+  return out;
+}
+
+function hash01(n) {
+  const x = Math.sin(n * 127.1 + 31.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+function makeCanvasTex(size, drawFn, repeat) {
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  drawFn(c.getContext('2d'), size);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  if (repeat) tex.repeat.set(repeat[0], repeat[1]);
+  return tex;
+}
+
+function sandTexture() {
+  return makeCanvasTex(512, (ctx, s) => {
+    ctx.fillStyle = '#9c8360';
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 4500; i++) {
+      const x = hash01(i * 1.1) * s;
+      const y = hash01(i * 2.3) * s;
+      const v = 135 + Math.floor(hash01(i * 3.7) * 45);
+      ctx.fillStyle = `rgb(${v},${Math.floor(v * 0.84)},${Math.floor(v * 0.62)})`;
+      ctx.fillRect(x, y, 2.5, 2.5);
+    }
+    ctx.strokeStyle = 'rgba(72, 54, 34, 0.25)';
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 18; i++) {
+      ctx.beginPath();
+      ctx.arc(s * 0.5, s * 0.5, 24 + i * 13, hash01(i) * 6, hash01(i) * 6 + 1.4);
+      ctx.stroke();
+    }
+  }, [6, 6]);
+}
+
+function stoneTexture() {
+  return makeCanvasTex(256, (ctx, s) => {
+    ctx.fillStyle = '#8b806e';
+    ctx.fillRect(0, 0, s, s);
+    ctx.strokeStyle = 'rgba(42, 36, 28, 0.35)';
+    ctx.lineWidth = 2;
+    for (let y = 0; y < s; y += 32) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke();
+      const off = (y / 32) % 2 ? 32 : 0;
+      for (let x = off; x < s; x += 64) {
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 32); ctx.stroke();
+      }
+    }
+  }, [2, 2]);
+}
+
+export class Arena {
+  constructor(scene, renderer) {
+    this.scene = scene;
+    this.renderer = renderer;
+    this.radius = 34;
+    this.playRadius = 32.5;
+    this.clock = 0;
+    this.slabs = [];
+    this.circleColliders = [];
+    this.cameraPillars = [];
+    this.flames = [];
+    this.fireLights = [];
+    this.emberPoints = null;
+    this.stoneTex = stoneTexture();
+    this.build();
+  }
+
+  build() {
+    this.buildSkyAndLighting();
+    this.buildSandFloor();
+    this.buildColosseumWalls();
+    this.buildBraziers();
+    this.buildTacticalCover();
+  }
+
+  buildSkyAndLighting() {
+    const sky = new THREE.Mesh(
+      new THREE.SphereGeometry(220, 24, 14),
+      new THREE.MeshBasicMaterial({ color: 0x0a1022, side: THREE.BackSide, fog: false, depthWrite: false })
+    );
+    this.scene.add(sky);
+    this.scene.background = new THREE.Color(0x0a1022);
+    this.scene.fog = new THREE.FogExp2(0x0f1628, 0.0052);
+
+    const starPos = new Float32Array(420 * 3);
+    for (let i = 0; i < 420; i++) {
+      const theta = hash01(i * 1.7) * Math.PI * 2;
+      const phi = hash01(i * 2.9) * Math.PI * 0.44 + 0.04;
+      const r = 190;
+      starPos[i * 3] = Math.cos(theta) * Math.cos(phi) * r;
+      starPos[i * 3 + 1] = Math.sin(phi) * r;
+      starPos[i * 3 + 2] = Math.sin(theta) * Math.cos(phi) * r;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    this.scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xdbe8ff, size: 1.1, fog: false })));
+
+    const moon = new THREE.Mesh(
+      new THREE.SphereGeometry(5.2, 20, 14),
+      new THREE.MeshBasicMaterial({ color: 0xeaf2ff, fog: false, toneMapped: false })
+    );
+    moon.position.set(-45, 58, -65);
+    this.scene.add(moon);
+
+    this.scene.add(new THREE.HemisphereLight(0x46649c, 0x523f2c, 1.05));
+    const key = new THREE.DirectionalLight(0xc4dcff, 2.3);
+    key.position.set(-34, 48, -42);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = 0.03;
+    const cam = key.shadow.camera;
+    cam.left = -42; cam.right = 42; cam.top = 42; cam.bottom = -42;
+    cam.near = 4; cam.far = 140;
+    this.scene.add(key);
+
+    const rim = new THREE.DirectionalLight(0xffa654, 0.58);
+    rim.position.set(28, 16, 30);
+    this.scene.add(rim);
+  }
+
+  buildSandFloor() {
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(this.radius + 0.5, 64),
+      new THREE.MeshStandardMaterial({ map: sandTexture(), roughness: 0.94, metalness: 0.02 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    this.scene.add(floor);
+
+    const outer = new THREE.Mesh(
+      new THREE.RingGeometry(this.radius, 180, 48),
+      new THREE.MeshStandardMaterial({ color: 0x161820, roughness: 0.98 })
+    );
+    outer.rotation.x = -Math.PI / 2;
+    outer.position.y = -0.05;
+    this.scene.add(outer);
+
+    const mosaicMat = new THREE.MeshStandardMaterial({ color: 0x56483a, map: this.stoneTex, roughness: 0.85 });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(8.2, 9.2, 48), mosaicMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.02;
+    ring.receiveShadow = true;
+    this.scene.add(ring);
+
+    const centerDisc = new THREE.Mesh(new THREE.CircleGeometry(2.6, 32), mosaicMat);
+    centerDisc.rotation.x = -Math.PI / 2;
+    centerDisc.position.y = 0.02;
+    centerDisc.receiveShadow = true;
+    this.scene.add(centerDisc);
+  }
+
+  buildColosseumWalls() {
+    const stoneMat = toonMat(THREE, 0x9c8e78, { map: this.stoneTex, bands: 4, side: THREE.DoubleSide });
+    const darkArchMat = toonMat(THREE, 0x1e1c26, { bands: 3 });
+    const podium = new THREE.Mesh(new THREE.CylinderGeometry(36.2, 36.2, 4.2, 48, 1, true), stoneMat);
+    podium.position.y = 2.1;
+    podium.receiveShadow = true;
+    this.scene.add(podium);
+
+    for (let t = 0; t < 3; t++) {
+      const rIn = 36.2 + t * 2.2;
+      const yTop = 4.2 + t * 1.9;
+      const riser = new THREE.Mesh(new THREE.CylinderGeometry(rIn, rIn, 1.9, 48, 1, true), stoneMat);
+      riser.position.y = yTop + 0.95;
+      riser.receiveShadow = true;
+      const ledge = new THREE.Mesh(new THREE.RingGeometry(rIn, rIn + 2.3, 48), stoneMat);
+      ledge.rotation.x = -Math.PI / 2;
+      ledge.position.y = yTop;
+      ledge.receiveShadow = true;
+      this.scene.add(riser, ledge);
+    }
+
+    const N = 32;
+    const pierGeo = new THREE.BoxGeometry(1.5, 5.2, 2.0);
+    const lintelGeo = new THREE.BoxGeometry(8.4, 1.35, 2.2);
+    const archBackGeo = new THREE.BoxGeometry(6.6, 4.8, 0.7);
+    const piers = new THREE.InstancedMesh(pierGeo, stoneMat, N * 3);
+    const lintels = new THREE.InstancedMesh(lintelGeo, stoneMat, N * 3);
+    const backs = new THREE.InstancedMesh(archBackGeo, darkArchMat, N * 3);
+    piers.castShadow = true; piers.receiveShadow = true;
+    lintels.castShadow = true; lintels.receiveShadow = true;
+
+    const dummy = new THREE.Object3D();
+    let idx = 0;
+    for (let tier = 0; tier < 3; tier++) {
+      const r = 40.5 + tier * 1.1;
+      const y = 6.8 + tier * 5.6;
+      for (let i = 0; i < N; i++) {
+        if (tier === 2 && (i > 12 && i < 20)) continue;
+        const a = (i / N) * Math.PI * 2;
+        const ma = ((i + 0.5) / N) * Math.PI * 2;
+        dummy.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+        dummy.rotation.set(0, -a + Math.PI / 2, 0);
+        dummy.updateMatrix();
+        piers.setMatrixAt(idx, dummy.matrix);
+
+        dummy.position.set(Math.cos(ma) * r, y + 2.6, Math.sin(ma) * r);
+        dummy.rotation.set(0, -ma + Math.PI / 2, 0);
+        dummy.updateMatrix();
+        lintels.setMatrixAt(idx, dummy.matrix);
+
+        dummy.position.set(Math.cos(ma) * (r + 1.0), y, Math.sin(ma) * (r + 1.0));
+        dummy.updateMatrix();
+        backs.setMatrixAt(idx, dummy.matrix);
+        idx++;
+      }
+    }
+    piers.count = idx; lintels.count = idx; backs.count = idx;
+    this.scene.add(piers, lintels, backs);
+  }
+
+  buildBraziers() {
+    const bronzeMat = pbrMat(THREE, 0x6b4b2a, { roughness: 0.45, metalness: 0.65 });
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0xff9233, transparent: true, opacity: 0.9, toneMapped: false });
+    const bowlGeo = new THREE.CylinderGeometry(0.9, 0.45, 1.5, 10);
+    const flameGeo = new THREE.ConeGeometry(0.65, 1.8, 7);
+    const count = 10;
+    const bowls = new THREE.InstancedMesh(bowlGeo, bronzeMat, count);
+    const d = new THREE.Object3D();
+
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2;
+      const x = Math.cos(a) * 31.4;
+      const z = Math.sin(a) * 31.4;
+      d.position.set(x, 0.75, z);
+      d.updateMatrix();
+      bowls.setMatrixAt(i, d.matrix);
+      this.circleColliders.push({ x, z, r: 0.95 });
+
+      const flame = new THREE.Mesh(flameGeo, flameMat);
+      flame.position.set(x, 2.2, z);
+      flame.userData.phase = i * 1.1;
+      this.scene.add(flame);
+      this.flames.push(flame);
+
+      if (i % 3 === 0) {
+        const pl = new THREE.PointLight(0xff8432, 32, 26, 1.6);
+        pl.position.set(x * 0.92, 3.0, z * 0.92);
+        this.scene.add(pl);
+        this.fireLights.push({ light: pl, phase: i });
+      }
+    }
+    this.scene.add(bowls);
+  }
+
+  buildTacticalCover() {
+    const pillarMat = toonMat(THREE, 0x9e907a, { map: this.stoneTex, bands: 4 });
+    const slabMat = toonMat(THREE, 0x807462, { map: this.stoneTex, bands: 4 });
+    const heights = [6.4, 8.2, 5.6, 7.4];
+    let pIdx = 0;
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const x = sx * 14.5, z = sz * 14.5, h = heights[pIdx++];
+        const base = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.8, 3.2), pillarMat);
+        base.position.set(x, 0.4, z);
+        base.castShadow = true; base.receiveShadow = true;
+        addCelOutline(THREE, base, 1.025, 0x0c0a16);
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.45, h, 14), pillarMat);
+        col.position.set(x, h * 0.5 + 0.6, z);
+        col.castShadow = true; col.receiveShadow = true;
+        addCelOutline(THREE, col, 1.028, 0x0c0a16);
+        this.scene.add(base, col);
+        this.circleColliders.push({ x, z, r: 1.65 });
+        this.cameraPillars.push({ x, z, r: 1.85, maxY: h + 0.6 });
+      }
+    }
+
+    for (const [x, z, w, d] of [[0, 13.5, 5.2, 3.0], [0, -13.5, 5.2, 3.0], [13.5, 0, 3.0, 5.2], [-13.5, 0, 3.0, 5.2]]) {
+      const topY = 1.45;
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(w, topY, d), slabMat);
+      slab.position.set(x, topY * 0.5, z);
+      slab.castShadow = true; slab.receiveShadow = true;
+      this.scene.add(slab);
+      this.slabs.push({ minX: x - w * 0.5, maxX: x + w * 0.5, minZ: z - d * 0.5, maxZ: z + d * 0.5, topY });
+    }
+  }
+
+  update(dt) {
+    this.clock += dt;
+    for (const f of this.flames) {
+      const p = this.clock * 7 + f.userData.phase;
+      f.scale.set(1 + Math.sin(p) * 0.14, 1 + Math.cos(p * 1.3) * 0.22, 1 + Math.sin(p * 0.9) * 0.14);
+      f.rotation.y += dt * 1.4;
+    }
+    for (const fl of this.fireLights) {
+      fl.light.intensity = 28 + Math.sin(this.clock * 9 + fl.phase) * 7;
+    }
+  }
+
+  getGroundHeight(x, z, currentY = 0) {
+    for (const s of this.slabs) {
+      if (x >= s.minX - 0.35 && x <= s.maxX + 0.35 && z >= s.minZ - 0.35 && z <= s.maxZ + 0.35) {
+        if (currentY >= s.topY - 0.45) return s.topY;
+      }
+    }
+    return 0;
+  }
+
+  resolveCollisions(pos, radius = 0.95, currentY = 0) {
+    for (let pass = 0; pass < 2; pass++) {
+      for (const s of this.slabs) {
+        if (currentY >= s.topY - 0.35) continue;
+        const cx = Math.max(s.minX, Math.min(pos.x, s.maxX));
+        const cz = Math.max(s.minZ, Math.min(pos.z, s.maxZ));
+        const dx = pos.x - cx, dz = pos.z - cz;
+        const d2 = dx * dx + dz * dz;
+        if (d2 >= radius * radius) continue;
+        if (d2 > 1e-6) {
+          const d = Math.sqrt(d2);
+          pos.x += (dx / d) * (radius - d);
+          pos.z += (dz / d) * (radius - d);
+        } else {
+          pos.z = Math.abs(pos.z - s.minZ) < Math.abs(pos.z - s.maxZ) ? s.minZ - radius : s.maxZ + radius;
+        }
+      }
+      for (const c of this.circleColliders) {
+        const dx = pos.x - c.x, dz = pos.z - c.z;
+        const minD = c.r + radius;
+        const d2 = dx * dx + dz * dz;
+        if (d2 >= minD * minD) continue;
+        const d = Math.sqrt(d2) || 0.001;
+        pos.x = c.x + (dx / d) * minD;
+        pos.z = c.z + (dz / d) * minD;
+      }
+      const rMax = this.playRadius - radius;
+      const r2 = pos.x * pos.x + pos.z * pos.z;
+      if (r2 > rMax * rMax) {
+        const r = Math.sqrt(r2);
+        pos.x = (pos.x / r) * rMax;
+        pos.z = (pos.z / r) * rMax;
+      }
+    }
+  }
+
+  resolveFighterSeparation(bodies) {
+    const minDist = 1.85;
+    for (let i = 0; i < bodies.length; i++) {
+      const a = bodies[i];
+      if (a.state.dead) continue;
+      for (let j = i + 1; j < bodies.length; j++) {
+        const b = bodies[j];
+        if (b.state.dead || Math.abs(a.position.y - b.position.y) > 1.8) continue;
+        const dx = b.position.x - a.position.x, dz = b.position.z - a.position.z;
+        const d2 = dx * dx + dz * dz;
+        if (d2 >= minDist * minDist) continue;
+        const d = Math.sqrt(d2) || 0.01;
+        const push = (minDist - d) * 0.5;
+        a.position.x -= (dx / d) * push; a.position.z -= (dz / d) * push;
+        b.position.x += (dx / d) * push; b.position.z += (dz / d) * push;
+        this.resolveCollisions(a.position, a.radius, a.position.y);
+        this.resolveCollisions(b.position, b.radius, b.position.y);
+      }
+    }
+  }
+
+  clipCameraSegment(pivot, idealPos, minDist = 3.8) {
+    const dir = new THREE.Vector3().subVectors(idealPos, pivot);
+    const fullDist = dir.length();
+    if (fullDist < 0.01) return idealPos.clone();
+    let bestT = 1.0;
+    const steps = 16;
+    const p = new THREE.Vector3();
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      p.copy(pivot).addScaledVector(dir, t);
+      if (Math.hypot(p.x, p.z) > 33.2) { bestT = Math.min(bestT, t); break; }
+      for (const c of this.cameraPillars) {
+        if (p.y < c.maxY && Math.hypot(p.x - c.x, p.z - c.z) < c.r) {
+          bestT = Math.min(bestT, Math.max(0.2, (i - 1) / steps));
+          break;
+        }
+      }
+    }
+    const clampedDist = Math.max(Math.min(minDist, fullDist), bestT * fullDist);
+    const out = pivot.clone().addScaledVector(dir.normalize(), clampedDist);
+    out.y = Math.max(1.2, out.y);
+    return out;
+  }
+
+  raycastPillars(from, to) {
+    const dx = to.x - from.x;
+    const dz = to.z - from.z;
+    const a = dx * dx + dz * dz;
+    if (a < 1e-6) return { blocked: false, t: 1, hitPoint: null };
+    let bestT = 1;
+    let blocked = false;
+    for (const c of this.circleColliders) {
+      const fx = from.x - c.x;
+      const fz = from.z - c.z;
+      const b = 2 * (fx * dx + fz * dz);
+      const cc = fx * fx + fz * fz - c.r * c.r;
+      const disc = b * b - 4 * a * cc;
+      if (disc < 0) continue;
+      const sqrtD = Math.sqrt(disc);
+      const t1 = (-b - sqrtD) / (2 * a);
+      const t2 = (-b + sqrtD) / (2 * a);
+      const t = (t1 >= 0 && t1 <= 1) ? t1 : (t2 >= 0 && t2 <= 1) ? t2 : -1;
+      if (t >= 0 && t < bestT) {
+        bestT = t;
+        blocked = true;
+      }
+    }
+    const hitPoint = blocked
+      ? new THREE.Vector3(from.x + dx * bestT, from.y + (to.y - from.y) * bestT, from.z + dz * bestT)
+      : null;
+    return { blocked, t: bestT, hitPoint };
+  }
+
+  distance(a, b) {
+    return Math.hypot(a.x - b.x, a.z - b.z);
+  }
+}

@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { cameraRig, poseOf, slopeAt } from "./race3d/frame.js?v=29";
 import { TOTAL_LENGTH, stageTable, playHalfAt } from "./race3d/course.js?v=34";
-import { createHorse, createGhostHorse } from "./race3d/horse.js?v=39";
+import { createHorse, createGhostHorse } from "./race3d/horse.js?v=40";
 import { createDust, createDebris, DUST_MAX } from "./race3d/particles.js?v=31";
 import { buildWorld } from "./race3d/track.js?v=37";
 import {
@@ -34,6 +34,7 @@ const DEFAULT_HOST = {
   knobId: "race-stick-knob",
   burstRowId: "race-burst-pips",
   speedId: "race-speed-num",
+  sandWarnId: "race-sand-warn",
   /* v7.17.0: field can be 19–20, but rendering all of them on a short road
      is too expensive. Show the nearest six only. */
   maxOpponents: 6,
@@ -118,18 +119,33 @@ let trailAt = 0;
 /* v7.21.0: light WebAudio hoof click, synced to the gait, no new mp3. */
 let hoofAudio = null;
 let hoofAt = 0;
+let noiseBuf = null;
+function raceAudioCtx() {
+  if (typeof document !== "undefined" && document.body && document.body.classList.contains("quiet-mode")) return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!hoofAudio) hoofAudio = new Ctx();
+  if (hoofAudio.state === "suspended") hoofAudio.resume();
+  return hoofAudio;
+}
+function getNoiseBuffer(a) {
+  if (noiseBuf && noiseBuf.sampleRate === a.sampleRate) return noiseBuf;
+  const len = Math.floor(a.sampleRate * 0.22);
+  noiseBuf = a.createBuffer(1, len, a.sampleRate);
+  const data = noiseBuf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  return noiseBuf;
+}
 function playHoof() {
   const now = performance.now();
   if (now - hoofAt < 110) return;
   hoofAt = now;
   try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!hoofAudio) hoofAudio = new Ctx();
-    if (hoofAudio.state === 'suspended') hoofAudio.resume();
-    const a = hoofAudio, t = a.currentTime;
+    const a = raceAudioCtx();
+    if (!a) return;
+    const t = a.currentTime;
     const osc = a.createOscillator(), g = a.createGain();
-    osc.type = 'triangle';
+    osc.type = "triangle";
     osc.frequency.setValueAtTime(180 + Math.random() * 40, t);
     osc.frequency.exponentialRampToValueAtTime(90, t + 0.07);
     g.gain.setValueAtTime(0.035, t);
@@ -139,36 +155,50 @@ function playHoof() {
     osc.stop(t + 0.1);
   } catch (e) {}
 }
-function raceAudioCtx() {
-  if (typeof document !== "undefined" && document.body && document.body.classList.contains("quiet-mode")) return null;
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return null;
-  if (!hoofAudio) hoofAudio = new Ctx();
-  if (hoofAudio.state === "suspended") hoofAudio.resume();
-  return hoofAudio;
-}
 function playImpactSfx(kind) {
   try {
     const a = raceAudioCtx();
     if (!a) return;
     const t = a.currentTime;
     const osc = a.createOscillator(), g = a.createGain();
-    if (kind === "stand") {
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(340, t);
-      osc.frequency.exponentialRampToValueAtTime(110, t + 0.16);
-      g.gain.setValueAtTime(0.08, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-    } else {
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(kind === "crate" ? 155 : 130, t);
-      osc.frequency.exponentialRampToValueAtTime(52, t + 0.14);
-      g.gain.setValueAtTime(0.11, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-    }
+    const isStand = kind === "stand";
+    const isCrate = kind === "crate";
+    osc.type = isStand ? "sawtooth" : "triangle";
+    osc.frequency.setValueAtTime(isStand ? 360 : isCrate ? 170 : 135, t);
+    osc.frequency.exponentialRampToValueAtTime(isStand ? 105 : 48, t + (isStand ? 0.17 : 0.15));
+    g.gain.setValueAtTime(isStand ? 0.09 : 0.13, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (isStand ? 0.19 : 0.17));
     osc.connect(g).connect(a.destination);
     osc.start(t);
-    osc.stop(t + 0.19);
+    osc.stop(t + 0.2);
+    const src = a.createBufferSource();
+    src.buffer = getNoiseBuffer(a);
+    const flt = a.createBiquadFilter();
+    flt.type = isStand ? "highpass" : "bandpass";
+    flt.frequency.setValueAtTime(isStand ? 2100 : isCrate ? 1350 : 680, t);
+    flt.Q.setValueAtTime(1.2, t);
+    const ng = a.createGain();
+    ng.gain.setValueAtTime(isStand ? 0.075 : isCrate ? 0.095 : 0.065, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + (isStand ? 0.13 : 0.11));
+    src.connect(flt).connect(ng).connect(a.destination);
+    src.start(t);
+    src.stop(t + 0.14);
+  } catch (e) {}
+}
+function playBumpSfx() {
+  try {
+    const a = raceAudioCtx();
+    if (!a) return;
+    const t = a.currentTime;
+    const osc = a.createOscillator(), g = a.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(120, t);
+    osc.frequency.exponentialRampToValueAtTime(58, t + 0.09);
+    g.gain.setValueAtTime(0.075, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+    osc.connect(g).connect(a.destination);
+    osc.start(t);
+    osc.stop(t + 0.11);
   } catch (e) {}
 }
 function playPickupSfx() {
@@ -200,8 +230,18 @@ let recoilUntil = 0;
 let hitFlashUntil = 0;
 let hitFlashColor = 0xffb866;
 let hitVignetteUntil = 0;
+let hitstopUntil = 0;
 let goldenIgniteAt = 0;
 let wasGoldenBoost = false;
+let lightPool = [];
+let lockReticle = null;
+let telegraphRings = [];
+let windStreaks = null;
+let windStreakStates = [];
+let vfxLayer = null;
+let lastSkyKey = "";
+let stickAbort = null;
+const streakDummy = new THREE.Object3D();
 /* Tracks burst camera so FOV kick fires once at start, then eases out. */
 let wasBurstCam = false;
 let introStart = 0;
@@ -310,6 +350,9 @@ function mixNum(a, b, c, t1, t2) {
 }
 
 function paintSky(top, horizon, bottom) {
+  const key = top.getHexString() + horizon.getHexString() + bottom.getHexString();
+  if (key === lastSkyKey) return;
+  lastSkyKey = key;
   const draw = skyCanvas.getContext("2d");
   const gradient = draw.createLinearGradient(0, 0, 0, skyCanvas.height);
   gradient.addColorStop(0, `#${top.getHexString()}`);
@@ -336,6 +379,225 @@ function glowTexture() {
   const texture = new THREE.CanvasTexture(glowCanvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
+}
+
+function isQuietMode() {
+  return typeof document !== "undefined" && document.body && document.body.classList.contains("quiet-mode");
+}
+
+function triggerHitstop(now, ms) {
+  if (isQuietMode()) return;
+  hitstopUntil = Math.max(hitstopUntil, now + ms);
+}
+
+function flashLight(x, y, z, color, intensity, duration) {
+  if (!lightPool.length || isQuietMode()) return;
+  let slot = lightPool[0];
+  for (let i = 1; i < lightPool.length; i++) {
+    if (lightPool[i].life < slot.life) slot = lightPool[i];
+  }
+  slot.light.position.set(x, y, z);
+  slot.light.color.setHex(color);
+  slot.light.intensity = intensity;
+  slot.peak = intensity;
+  slot.max = Math.max(0.08, duration);
+  slot.life = slot.max;
+}
+
+function updateLightPool(dt) {
+  for (let i = 0; i < lightPool.length; i++) {
+    const slot = lightPool[i];
+    if (slot.life <= 0) continue;
+    slot.life = Math.max(0, slot.life - dt);
+    slot.light.intensity = slot.peak * (slot.life / slot.max);
+  }
+}
+
+function ensureVfxLayer() {
+  if (!stage) return null;
+  if (vfxLayer && vfxLayer.parentElement === stage) return vfxLayer;
+  let el = stage.querySelector(".race-vfx-layer");
+  if (!el) {
+    el = document.createElement("div");
+    el.className = "race-vfx-layer";
+    el.setAttribute("aria-hidden", "true");
+    stage.appendChild(el);
+  }
+  vfxLayer = el;
+  return el;
+}
+
+function spawnWorldSfx(x, y, z, text, kind) {
+  if (isQuietMode()) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!built || !camera) return;
+  const layer = ensureVfxLayer();
+  if (!layer) return;
+  projVec.set(x, y, z).project(camera);
+  if (projVec.z < -1 || projVec.z > 1) return;
+  const sx = (projVec.x + 1) * 50;
+  const sy = (1 - projVec.y) * 50;
+  if (sx < 4 || sx > 96 || sy < 6 || sy > 90) return;
+  const span = document.createElement("span");
+  span.className = "race-world-sfx sfx-" + (kind || "gold");
+  span.textContent = text;
+  span.style.left = sx.toFixed(1) + "%";
+  span.style.top = sy.toFixed(1) + "%";
+  layer.appendChild(span);
+  setTimeout(() => { if (span.parentNode) span.parentNode.removeChild(span); }, 760);
+}
+
+function buildVfxPools() {
+  lastSkyKey = "";
+  lightPool = [];
+  for (let i = 0; i < 2; i++) {
+    const light = new THREE.PointLight(0xffffff, 0, 16, 2);
+    scene.add(light);
+    lightPool.push({ light, life: 0, max: 0.25, peak: 0 });
+  }
+  lockReticle = new THREE.Group();
+  const ringMatOuter = new THREE.MeshBasicMaterial({
+    color: 0xc97bff, transparent: true, opacity: 0.85, depthWrite: false,
+    side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false,
+  });
+  const ringMatInner = new THREE.MeshBasicMaterial({
+    color: 0xffd966, transparent: true, opacity: 0.9, depthWrite: false,
+    side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false,
+  });
+  const outer = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.45, 28), ringMatOuter);
+  const inner = new THREE.Mesh(new THREE.RingGeometry(0.92, 1.05, 24), ringMatInner);
+  outer.rotation.x = -Math.PI / 2;
+  inner.rotation.x = -Math.PI / 2;
+  lockReticle.add(outer, inner);
+  lockReticle.visible = false;
+  scene.add(lockReticle);
+
+  telegraphRings = [];
+  for (let i = 0; i < 4; i++) {
+    const isObs = i < 2;
+    const mat = new THREE.MeshBasicMaterial({
+      color: isObs ? 0xff5e3a : 0xffe066, transparent: true, opacity: 0,
+      depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false,
+    });
+    const mesh = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.15, 24), mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.visible = false;
+    scene.add(mesh);
+    telegraphRings.push({ mesh, isObs });
+  }
+
+  const streakGeo = new THREE.PlaneGeometry(0.055, 2.4);
+  const streakMat = new THREE.MeshBasicMaterial({
+    color: 0xfff3d1, transparent: true, opacity: 0.45, depthWrite: false,
+    side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false, toneMapped: false,
+  });
+  windStreaks = new THREE.InstancedMesh(streakGeo, streakMat, 18);
+  windStreaks.frustumCulled = false;
+  windStreaks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  windStreakStates = [];
+  for (let i = 0; i < 18; i++) {
+    windStreakStates.push({
+      lane: (i % 2 === 0 ? -1 : 1) * (1.8 + (i % 5) * 0.8),
+      y: 0.9 + (i % 4) * 0.75,
+      offset: (i / 18) * 14,
+      speed: 24 + (i % 3) * 8,
+    });
+  }
+  windStreaks.visible = false;
+  scene.add(windStreaks);
+}
+
+function updateLockReticle(now) {
+  if (!lockReticle) return;
+  if (!latest || latest.over || !Array.isArray(latest.racers)) {
+    lockReticle.visible = false;
+    return;
+  }
+  const myDist = Number(latest.dist) || 0;
+  let bestSlot = -1;
+  let bestGap = 25.001;
+  const maxOpp = Math.min(opponents.length, latest.racers.length);
+  for (let i = 0; i < maxOpp; i++) {
+    const horse = horses[i + 1];
+    if (!horse || !horse.group.visible) continue;
+    const entry = latest.racers[i];
+    const rDist = typeof entry === "number" ? entry : (entry && entry.dist);
+    if (!Number.isFinite(rDist)) continue;
+    const gap = Math.abs(rDist - myDist);
+    if (gap < bestGap) { bestGap = gap; bestSlot = i + 1; }
+  }
+  if (bestSlot < 0 || !horses[bestSlot]) {
+    lockReticle.visible = false;
+    return;
+  }
+  const pos = horses[bestSlot].group.position;
+  lockReticle.position.set(pos.x, pos.y + 0.09, pos.z);
+  lockReticle.scale.setScalar(1 + Math.sin(now * 0.008) * 0.08);
+  lockReticle.children[0].rotation.z = now * 0.0024;
+  lockReticle.children[1].rotation.z = -now * 0.0036;
+  lockReticle.visible = true;
+}
+
+function updateTelegraphs(now, playerS) {
+  if (!telegraphRings.length || isQuietMode()) {
+    for (let i = 0; i < telegraphRings.length; i++) telegraphRings[i].mesh.visible = false;
+    return;
+  }
+  const obs = [];
+  const kitP = world && world.propKit;
+  if (kitP) {
+    for (const p of kitP.props) {
+      if (p.hit) continue;
+      const ds = p.s - playerS;
+      if (ds > 6 && ds < 42) obs.push({ s: p.s, lat: p.lat, ds });
+    }
+    obs.sort((a, b) => a.ds - b.ds);
+  }
+  const pads = [];
+  const kitB = world && world.boostKit;
+  if (kitB) {
+    for (const b of kitB.boosts) {
+      if (b.hit) continue;
+      const ds = b.s - playerS;
+      if (ds > 6 && ds < 55) pads.push({ s: b.s, lat: b.lat, ds });
+    }
+    pads.sort((a, b) => a.ds - b.ds);
+  }
+  for (let i = 0; i < 4; i++) {
+    const slot = telegraphRings[i];
+    const list = slot.isObs ? obs : pads;
+    const item = list[slot.isObs ? i : i - 2];
+    if (!item) { slot.mesh.visible = false; continue; }
+    const pose = poseOf(item.s, item.lat, 0);
+    const maxD = slot.isObs ? 42 : 55;
+    const prox = 1 - Math.min(1, item.ds / maxD);
+    slot.mesh.position.set(pose.x, pose.y + 0.09, pose.z);
+    slot.mesh.scale.setScalar(0.9 + Math.sin(now * 0.01 + item.s) * 0.12 + prox * 0.2);
+    slot.mesh.material.opacity = 0.25 + prox * 0.55;
+    slot.mesh.visible = true;
+  }
+}
+
+function updateWindStreaks(dt, active, pose) {
+  if (!windStreaks || !pose) return;
+  if (!active || isQuietMode()) { windStreaks.visible = false; return; }
+  windStreaks.visible = true;
+  for (let i = 0; i < windStreakStates.length; i++) {
+    const st = windStreakStates[i];
+    st.offset = (st.offset + st.speed * dt) % 14;
+    const ahead = 10 - st.offset;
+    streakDummy.position.set(
+      pose.x + pose.forward.x * ahead + pose.right.x * st.lane,
+      pose.y + st.y,
+      pose.z + pose.forward.z * ahead + pose.right.z * st.lane,
+    );
+    streakDummy.rotation.order = "YXZ";
+    streakDummy.rotation.set(Math.PI / 2, pose.rotY, 0);
+    streakDummy.scale.setScalar(1);
+    streakDummy.updateMatrix();
+    windStreaks.setMatrixAt(i, streakDummy.matrix);
+  }
+  windStreaks.instanceMatrix.needsUpdate = true;
 }
 
 const BASE_PIXEL_CAP = 1.5;
@@ -631,6 +893,7 @@ function build() {
   );
   standArrow.visible = false;
   scene.add(standArrow);
+  buildVfxPools();
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       if (world) world.repaintBanners();
@@ -688,7 +951,20 @@ function resetMotion() {
   recoilUntil = 0;
   hitFlashUntil = 0;
   hitVignetteUntil = 0;
-  if (stage) stage.classList.remove("hit-flash");
+  hitstopUntil = 0;
+  for (let i = 0; i < lightPool.length; i++) {
+    lightPool[i].life = 0;
+    lightPool[i].light.intensity = 0;
+  }
+  if (lockReticle) lockReticle.visible = false;
+  for (let i = 0; i < telegraphRings.length; i++) telegraphRings[i].mesh.visible = false;
+  if (windStreaks) windStreaks.visible = false;
+  if (vfxLayer) vfxLayer.textContent = "";
+  if (stage) {
+    stage.classList.remove("hit-flash", "bursting", "golden-burst", "pickup-burst", "sand-drag");
+  }
+  const sandEl = host.sandWarnId ? document.getElementById(host.sandWarnId) : null;
+  if (sandEl) sandEl.hidden = true;
   if (debris) debris.clear();
   goldenIgniteAt = 0;
   wasGoldenBoost = false;
@@ -935,6 +1211,7 @@ function updateAtmosphere(pose, s) {
   hemi.groundColor.copy(curGround);
   if (stage) stage.classList.toggle("bursting", dash > 0.35);
   if (stage) stage.classList.toggle("golden-burst", !!(latest && latest.goldenBoost));
+  if (stage) stage.classList.toggle("pickup-burst", !!(latest && latest.pickup && !(latest && latest.goldenBoost)));
 }
 
 function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
@@ -1079,6 +1356,9 @@ function checkObstacleHits(now, playerS) {
     hitShake(0, 420);
     const pose = poseOf(prop.s, prop.lat, 0);
     hidePropInstance(prop);
+    triggerHitstop(now, 45);
+    flashLight(pose.x, pose.y + 1.2, pose.z, 0xff8c38, 3.8, 0.22);
+    spawnWorldSfx(pose.x, pose.y + 1.85, pose.z, "ドゴォ!", "hit");
     if (debris) debris.burst(pose.x, pose.y + 0.75, pose.z, 14, prop.kind);
     for (let k = 0; k < 7; k++) {
       dust.emit(
@@ -1149,6 +1429,12 @@ function standBurst(fromIndex, toIndex) {
   }
   if (!standTrail && !standArrow) standFx.visible = true;
   if (debris) debris.burst(toHorse.group.position.x, toHorse.group.position.y + 1.2, toHorse.group.position.z, 16, "stand");
+  flashLight(toHorse.group.position.x, toHorse.group.position.y + 1.4, toHorse.group.position.z, 0xc97bff, 4.8, 0.34);
+  spawnWorldSfx(toHorse.group.position.x, toHorse.group.position.y + 2.2, toHorse.group.position.z, toSlot === 0 ? "無駄ァ!" : "オラッ!", "stand");
+  if (fromSlot === 0 || toSlot === 0) {
+    triggerHitstop(now, 65);
+    shake = Math.max(shake, toSlot === 0 ? 0.16 : 0.09);
+  }
   if (toSlot === 0) {
     recoilUntil = now + 420;
     hitFlashUntil = now + 480;
@@ -1230,14 +1516,18 @@ function checkBoostPickups(now, playerS) {
     boostPendingIndex = b.index;
     pickupFxAt = now;
     /* v7.25.1: arcs are 2 pads; clearing the pair still grants +1 KM solo. */
+    let arcDone = false;
     if (b.group != null) {
       const mates = kit.boosts.filter((x) => x.group === b.group);
       if (mates.length >= 2 && mates.every((x) => x.hit)) {
         arcPending = true;
         arcPendingGroup = b.group;
+        arcDone = true;
       }
     }
     const pose = poseOf(b.s, b.lat, 0);
+    flashLight(pose.x, pose.y + 1.4, pose.z, 0xffe480, 3.6, 0.24);
+    spawnWorldSfx(pose.x, pose.y + 1.85, pose.z, arcDone ? "バァーン!" : "シュッ!", "gold");
     if (debris) debris.burst(pose.x, pose.y + 1.35, pose.z, 14, "gold");
     playPickupSfx();
     for (let k = 0; k < 8; k++) {
@@ -1354,19 +1644,20 @@ function frame(now) {
 
 function stepFrame(now, dt) {
   if (frames < 3) resize();
+  const simDt = now < hitstopUntil ? dt * 0.14 : dt;
   const held = heldNow();
   const stumble = !!(latest && ((latest.stumble && !latest.over) || now < propStumbleUntil));
   const playerS = sampleProgress(playerProg, now);
   /* v7.22.0: the corridor narrows by stage; crosswind nudges the rider, so
      the wind arrow becomes something the player can steer against. */
   const stageHalf = playHalfAt(playerS);
-  stepSteer(player, dt, held.steer, stumble, stageHalf);
+  stepSteer(player, simDt, held.steer, stumble, stageHalf);
   const windPose = poseOf(playerS, player.x, player.yaw);
   /* Component of the wind along track-right: zero for pure head/tailwind,
      even on a curve. Positive pushes the rider to screen-right. */
   const crossWind = windX * windPose.right.x + windZ * windPose.right.z;
   if (Math.abs(crossWind) > 0.01) {
-    const drift = crossWind * 1.15 * dt;
+    const drift = crossWind * 1.15 * simDt;
     player.x = Math.max(-stageHalf, Math.min(stageHalf, player.x + drift));
   }
   const cruise = Math.abs(playerProg.rate);
@@ -1383,7 +1674,7 @@ function stepFrame(now, dt) {
   }
   burstSpeed = Math.max(0, burstSpeed - dt * 18);
   dash = Math.max(0, dash - dt * 0.55);
-  stepGait(player, dt, shownSpeed);
+  stepGait(player, simDt, shownSpeed);
 
   const time = now * 0.001;
   for (let i = 0; i < opponents.length; i++) {
@@ -1398,7 +1689,7 @@ function stepFrame(now, dt) {
     stepGait(opp.rider, dt, opp.gait);
   }
 
-  const playerPose = placeRider(0, playerS, player, shownSpeed, stumble, flourish, dt, playerS);
+  const playerPose = placeRider(0, playerS, player, shownSpeed, stumble, flourish, simDt, playerS);
   /* v7.7.0: a low continuous dust wake makes speed readable even between
      footfalls; hoof puffs stay on top of it for the stride rhythm. */
   const trailGap = dash > 0.4 ? 70 : 90;
@@ -1419,7 +1710,10 @@ function stepFrame(now, dt) {
   const goldenNow = !!(latest && latest.goldenBoost);
   if (goldenNow && !wasGoldenBoost) {
     goldenIgniteAt = now;
+    triggerHitstop(now, 55);
     if (playerPose) {
+      flashLight(playerPose.x, playerPose.y + 1.6, playerPose.z, 0xffd452, 4.2, 0.28);
+      spawnWorldSfx(playerPose.x, playerPose.y + 2.25, playerPose.z, "ゴゴゴ!", "gold");
       if (debris) debris.burst(playerPose.x, playerPose.y + 1.4, playerPose.z, 16, "gold");
       for (let k = 0; k < 6; k++) {
         dust.emit(
@@ -1465,7 +1759,7 @@ function stepFrame(now, dt) {
   }
   checkObstacleHits(now, playerS);
   checkBoostPickups(now, playerS);
-  updateTumbleRoll(dt);
+  updateTumbleRoll(simDt);
   updateStandFx(now);
   /* v7.2.0: animate the flags nearest the player so the wind has a visual tell. */
   if (world && world.windFlags) {
@@ -1526,6 +1820,7 @@ function stepFrame(now, dt) {
       bumpAt = now;
       bumpPending = true;
       shake = Math.max(shake, 0.14);
+      playBumpSfx();
     }
     if (opp.boost && oppPose) {
       opp.ringCd -= dt;
@@ -1576,9 +1871,17 @@ function stepFrame(now, dt) {
     lookUp: 1.35,
   });
   updateAtmosphere(camPose, playerS);
-  dust.update(dt, camera);
-  if (debris) debris.update(dt);
+  updateLightPool(dt);
+  updateLockReticle(now);
+  updateTelegraphs(now, playerS);
+  updateWindStreaks(simDt, !!(dash > 0.35 || flourish > 0.65 || (latest && latest.goldenBoost)), camPose);
+  dust.update(simDt, camera);
+  if (debris) debris.update(simDt);
   if (stage) stage.classList.toggle("hit-flash", now < hitVignetteUntil);
+  const onSand = surfaceFactor() < 0.85 && !!(latest && !latest.over);
+  if (stage) stage.classList.toggle("sand-drag", onSand);
+  const sandEl = host.sandWarnId ? document.getElementById(host.sandWarnId) : null;
+  if (sandEl) sandEl.hidden = !onSand;
 
   const speedEl = host.speedId ? document.getElementById(host.speedId) : null;
   if (speedEl) speedEl.textContent = String(Math.round(shownSpeed * 3.6));
@@ -1799,6 +2102,9 @@ function bindStick() {
   const el = document.getElementById(host.stickId);
   const knob = document.getElementById(host.knobId);
   if (stickEl === el && stickKnob === knob) return;
+  if (stickAbort) stickAbort.abort();
+  stickAbort = typeof AbortController === "function" ? new AbortController() : null;
+  const sig = stickAbort ? { signal: stickAbort.signal } : undefined;
   stickEl = el;
   stickKnob = knob;
   if (!stickEl || !stickKnob) return;
@@ -1809,17 +2115,17 @@ function bindStick() {
     stickEl.classList.add("active");
     try { stickEl.setPointerCapture(event.pointerId); } catch (err) { /* gone */ }
     setStick(event);
-  });
+  }, sig);
   stickEl.addEventListener("pointermove", (event) => {
     if (event.pointerId !== stickPointer) return;
     event.preventDefault();
     setStick(event);
-  });
-  stickEl.addEventListener("pointerup", endStick);
-  stickEl.addEventListener("pointercancel", endStick);
-  stickEl.addEventListener("lostpointercapture", endStick);
-  stickEl.addEventListener("contextmenu", (event) => event.preventDefault());
-  window.addEventListener("pointerup", endStick);
+  }, sig);
+  stickEl.addEventListener("pointerup", endStick, sig);
+  stickEl.addEventListener("pointercancel", endStick, sig);
+  stickEl.addEventListener("lostpointercapture", endStick, sig);
+  stickEl.addEventListener("contextmenu", (event) => event.preventDefault(), sig);
+  window.addEventListener("pointerup", endStick, sig);
 }
 
 let stickEl = null;

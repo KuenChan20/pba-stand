@@ -85,6 +85,8 @@
   var goldenPending = false;
   var standReadyAt = 0;
   var goldenReadyAt = 0;
+  var standCdMax = 0;
+  var goldenCdMax = 0;
   var plates = [];
   var plateKeys = '';
   var ONLINE_HOST = {
@@ -95,7 +97,8 @@
     stickId: 'pbr-race-stick',
     knobId: 'pbr-race-stick-knob',
     burstRowId: 'race-burst-pips',
-    speedId: '',
+    speedId: 'pbr-speed-num',
+    sandWarnId: 'pbr-sand-warn',
     maxOpponents: 6,
     onFrame: function (info) { updatePlates(info); },
   };
@@ -292,11 +295,8 @@
     driveSyncAt = now;
     driveSyncing = true;
     if (hit === 'prop') {
-      if (typeof playThud === 'function') playThud(0.18);
       if (typeof runFloat3D === 'function') runFloat3D('撞到 — 減速', false);
       else note('pbr-stand-note', '撞到 — 減速');
-    } else if (hit === 'bump' && typeof playThud === 'function') {
-      playThud(0.08);
     }
     rpc('pba_pbr_drive_sync', { p_lat: lat, p_hit: hit }).then(function (next) {
       driveSyncing = false;
@@ -2442,7 +2442,14 @@
     standReadyAt = parseTime(you.stand_ready_at);
     var cd = Math.max(0, standReadyAt - serverNow());
     var racing = !!(state && state.room && state.race && state.room.status === 'racing');
-    btn.disabled = !racing || standPending || goldenPending || cd > 0 || Date.now() < standSlowUntil;
+    if (cd <= 0) standCdMax = 0;
+    else standCdMax = Math.max(standCdMax || 6000, cd);
+    var cdPct = standCdMax > 0 ? Math.min(100, Math.max(0, (cd / standCdMax) * 100)) : 0;
+    var standUsable = !(!racing || standPending || goldenPending || cd > 0 || Date.now() < standSlowUntil);
+    btn.disabled = !standUsable;
+    btn.classList.toggle('is-ready', standUsable);
+    btn.classList.toggle('is-cooling', cd > 0);
+    btn.style.setProperty('--cd-pct', cdPct.toFixed(1) + '%');
     var label = $('pbr-stand-left');
     if (label) label.textContent = standPending ? '答題中…'
       : (cd > 0 ? '冷卻 ' + Math.ceil(cd / 1000) + ' 秒' : '替身攻擊');
@@ -2458,8 +2465,15 @@
     var locked = you.status && you.status !== 'racing';
     var stumble = parseTime(you.lock_until) > serverNow();
     var racing = !!(state && state.room && state.race && state.room.status === 'racing');
-    btn.disabled = busy || locked || stumble || goldenPending || standPending || cd > 0 || !racing;
+    if (cd <= 0) goldenCdMax = 0;
+    else goldenCdMax = Math.max(goldenCdMax || 3000, cd);
+    var cdPct = goldenCdMax > 0 ? Math.min(100, Math.max(0, (cd / goldenCdMax) * 100)) : 0;
+    var goldenUsable = !(busy || locked || stumble || goldenPending || standPending || cd > 0 || !racing);
+    btn.disabled = !goldenUsable;
     btn.classList.toggle('active', goldenPending);
+    btn.classList.toggle('is-ready', goldenUsable);
+    btn.classList.toggle('is-cooling', cd > 0);
+    btn.style.setProperty('--cd-pct', cdPct.toFixed(1) + '%');
     var label = $('pbr-golden-left');
     if (label) label.textContent = goldenPending ? '答題中…'
       : (cd > 0 ? '冷卻 ' + Math.ceil(cd / 1000) + ' 秒' : '黃金迴旋');

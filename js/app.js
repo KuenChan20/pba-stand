@@ -159,6 +159,7 @@ const defaultSave = () => ({
   achv:[], tutorialSeen:false,
   runRaces:0, runWins:0, runBestRank:null, runBestCombo:0,
   runTotalCorrect:0, runTotalQuestions:0, runState:null, routeRanks:{},
+  hamonMatches:0, hamonWins:0, hamonBestStreak:0, hamonTotalCorrect:0, hamonTotalQuestions:0,
 });
 function _readStore(key){
   try{ const r = localStorage.getItem(key); return r ? JSON.parse(r) : null; }catch(e){ return null; }
@@ -1263,7 +1264,7 @@ function spawnFloatingEqs(){
 }
 
 /* ============================== ROUTER ============================== */
-const SCREENS = ['title','home','adv','routes','zone','battle','race','pbr','pbr-sci','pbr-race','dex','notes','records'];
+const SCREENS = ['title','home','adv','routes','zone','battle','race','hamon','pbr','pbr-sci','pbr-race','dex','notes','records'];
 const SCREEN_TITLES = {
   title: 'Physics Bizarre Adventure',
   home: '主頁總覽 — Physics Bizarre Adventure',
@@ -1272,6 +1273,7 @@ const SCREEN_TITLES = {
   zone: '關卡選擇 — Physics Bizarre Adventure',
   battle: '替身對決 — Physics Bizarre Adventure',
   race: '鋼鐵球競速 — Physics Bizarre Adventure',
+  hamon: '波紋對決 — Physics Bizarre Adventure',
   pbr: 'Ball Run 競速大廳 — Physics Bizarre Adventure',
   'pbr-sci': 'Ball Run 聯機課題 — Physics Bizarre Adventure',
   'pbr-race': 'Ball Run 聯機競速 — Physics Bizarre Adventure',
@@ -1287,6 +1289,7 @@ function showScreen(name){
   var stayPbr = (name === 'pbr' || name === 'pbr-sci' || name === 'pbr-race');
   var leavingPbr = onPbr && !stayPbr;
   var leavingRace = currentScreen === 'race' && name !== 'race';
+  var leavingHamon = currentScreen === 'hamon' && name !== 'hamon';
   /* Online room guard: Home / tabs / Esc / H must not silently drop the server seat. */
   if (leavingPbr && window.PBROnline && PBROnline.onLeaveScreen && PBROnline.onLeaveScreen(name) === false) return;
   if (name !== 'title' && window.SupabaseAuth && SupabaseAuth.isConfigured && !SupabaseAuth.user){
@@ -1305,6 +1308,10 @@ function showScreen(name){
     if (race3dWait){ clearInterval(race3dWait); race3dWait = 0; }
     if (window.PBR3D && PBR3D.sleep) PBR3D.sleep();
   }
+  if (leavingHamon){
+    unmountHamonMode();
+    restoreNormalBGM();
+  }
   if (prevScreen === 'battle' && name !== 'battle'){
     hideOverlay('overlay-victory');
     hideOverlay('overlay-defeat');
@@ -1317,15 +1324,15 @@ function showScreen(name){
   $$('.race-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   SCREENS.forEach(n => $('#screen-'+n).classList.toggle('active', n === name));
   document.title = SCREEN_TITLES[name] || 'Physics Bizarre Adventure';
-  $('#home-btn').style.display = (name === 'title' || name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'inline-flex';
+  $('#home-btn').style.display = (name === 'title' || name === 'battle' || name === 'race' || name === 'pbr-race' || name === 'hamon') ? 'none' : 'inline-flex';
   const topRight = $('.top-right-btns');
-  if (topRight) topRight.style.display = (name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'flex';
+  if (topRight) topRight.style.display = (name === 'battle' || name === 'race' || name === 'pbr-race' || name === 'hamon') ? 'none' : 'flex';
   window.scrollTo({top:0});
   if (lbRefreshTimer) { clearInterval(lbRefreshTimer); lbRefreshTimer = null; }
   /* show bg-eq-layer only on home/zone when not in quiet mode; hide during battle for focus */
   $('#bg-eq-layer').style.display = (!reducedMotion && (name === 'home' || name === 'zone')) ? '' : 'none';
   if (name !== 'notes'){ notesReturnZone = null; notesHighlightZone = null; }
-  document.body.classList.toggle('in-battle', name === 'battle' || name === 'race' || name === 'pbr-race');
+  document.body.classList.toggle('in-battle', name === 'battle' || name === 'race' || name === 'pbr-race' || name === 'hamon');
   document.body.classList.toggle('is-title', name === 'title');
   syncBottomTab(name);
   if (name === 'race' || name === 'pbr-race'){
@@ -1356,7 +1363,7 @@ function showScreen(name){
 }
 /* bottom tab sync */
 function syncBottomTab(screen){
-  const map = { home:'home', adv:'adventure', routes:'run', zone:'adventure', battle:'adventure', race:'run', pbr:'run', 'pbr-sci':'run', 'pbr-race':'run', dex:'dex', records:'records', notes:'home' };
+  const map = { home:'home', adv:'adventure', routes:'run', zone:'adventure', battle:'adventure', race:'run', hamon:'home', pbr:'run', 'pbr-sci':'run', 'pbr-race':'run', dex:'dex', records:'records', notes:'home' };
   const tab = map[screen] || '';
   $$('#bottom-tab .tab-btn').forEach(b=>{
     const on = b.dataset.tab === tab;
@@ -1399,6 +1406,10 @@ function goHome(target, keepSfx){
     RUN_STATE.over = true;
     clearRaceTick();
     hideOverlay('overlay-run-result');
+    restoreNormalBGM();
+  }
+  if (currentScreen === 'hamon'){
+    unmountHamonMode();
     restoreNormalBGM();
   }
   if (currentScreen === 'home') { showScreen('title'); return; }
@@ -1459,6 +1470,13 @@ function renderHome(){
   }
   const runNext = $('#dash-run-next');
   if (runNext) runNext.textContent = (!m.runRaces) ? '選擇課題，開始首場競速' : '上次最佳 #' + (m.runBestRank||'—') + ' · 再跑一次挑戰紀錄';
+  const hamonStats = $('#dash-hamon-stats');
+  if (hamonStats){
+    const hm = save.hamonMatches || 0, hw = save.hamonWins || 0, hs = save.hamonBestStreak || 0;
+    hamonStats.innerHTML = '<span><b>'+hm+'</b> 對戰</span><span><b>'+hw+'</b> 勝場</span><span><b>'+hs+'</b> 連對</span>';
+  }
+  const hamonNext = $('#dash-hamon-next');
+  if (hamonNext) hamonNext.textContent = !(save.hamonMatches) ? '選擇 2–10 課題，2v2 即時戰鬥儲能' : '羅馬鬥獸場 · 答對答題儲能施放絕招';
   const dexNum = $('#dash-dex-num');
   if (dexNum) dexNum.textContent = _dc + ' / ' + scientists.length;
   const recNum = $('#dash-records-num');
@@ -3165,8 +3183,14 @@ function renderGoldenBtn(){
     : bursting ? '發動中'
     : (cdLeft > 0 ? '冷卻 ' + Math.ceil(cdLeft) + ' 秒' : '黃金迴旋');
   if (burst){
+    if (cdLeft <= 0) RUN_STATE._goldenCdMax = 0;
+    else RUN_STATE._goldenCdMax = Math.max(RUN_STATE._goldenCdMax || RUN_GOLDEN_COOLDOWN, cdLeft);
+    const cdPct = RUN_STATE._goldenCdMax > 0 ? Math.min(100, Math.max(0, (cdLeft / RUN_STATE._goldenCdMax) * 100)) : 0;
     burst.disabled = !usable;
     burst.classList.toggle('active', bursting);
+    burst.classList.toggle('is-ready', usable);
+    burst.classList.toggle('is-cooling', cdLeft > 0);
+    burst.style.setProperty('--cd-pct', cdPct.toFixed(1) + '%');
     const burstLabel = burst.querySelector('.race-burst-label');
     if (burstLabel){ if (burstLabel.textContent !== label) burstLabel.textContent = label; }
     else if (burst.textContent !== label) burst.textContent = label;
@@ -3375,9 +3399,16 @@ function renderStandBtn(){
   const label = $('#race-stand-left');
   if (label) label.textContent = RUN_STATE.pendingSkill === 'stand' ? '答題中…'
     : (cd > 0 ? '冷卻 ' + Math.ceil(cd / 1000) + ' 秒' : '替身攻擊');
-  btn.disabled = RUN_STATE.over || now < RUN_STATE.goAt || cd > 0 ||
+  const standUsable = !(RUN_STATE.over || now < RUN_STATE.goAt || cd > 0 ||
     RUN_STATE.questionOpen || RUN_STATE.busy || now < RUN_STATE.burstUntil ||
-    !nearestStandTarget();
+    !nearestStandTarget());
+  if (cd <= 0) RUN_STATE._standCdMax = 0;
+  else RUN_STATE._standCdMax = Math.max(RUN_STATE._standCdMax || RUN_STAND_COOLDOWN_MS, cd);
+  const cdPct = RUN_STATE._standCdMax > 0 ? Math.min(100, Math.max(0, (cd / RUN_STATE._standCdMax) * 100)) : 0;
+  btn.disabled = !standUsable;
+  btn.classList.toggle('is-ready', standUsable);
+  btn.classList.toggle('is-cooling', cd > 0);
+  btn.style.setProperty('--cd-pct', cdPct.toFixed(1) + '%');
 }
 
 /* v7.9.0: pressing either skill now arms it; a correct answer executes it. */
@@ -3575,12 +3606,11 @@ function raceTick(){
   if (race3dMode && window.PBR3D){
     if (PBR3D.consumePropHit && PBR3D.consumePropHit()){
       RUN_STATE.propStumbleUntil = now + 800;
-      playThud(.18);
       runFloat3D('撞到 — 減速', false);
     }
     /* Drain near-miss flags so they do not pile up; no distance reward. */
     if (PBR3D.consumeNearMiss) PBR3D.consumeNearMiss();
-    if (PBR3D.consumeBumpHit && PBR3D.consumeBumpHit()) playThud(.08);
+    if (PBR3D.consumeBumpHit) PBR3D.consumeBumpHit();
     if (PBR3D.bumpActive && PBR3D.bumpActive()) contactMult *= 0.9;
   }
   if (now < RUN_STATE.propStumbleUntil) contactMult *= 0.55;
@@ -3932,19 +3962,51 @@ function applyOnlineRunFinish(stats){
 }
 window.applyOnlineRunFinish = applyOnlineRunFinish;
 
+let topicPickerMode = 'run';
+let hamonCtrl = null;
+let hamonMountSeq = 0;
+function unmountHamonMode(){
+  hamonMountSeq++;
+  if (hamonCtrl && typeof hamonCtrl.destroy === 'function'){
+    try { hamonCtrl.destroy(); } catch(e){}
+  }
+  hamonCtrl = null;
+}
+window.Hamon3D = { unmount: unmountHamonMode };
+
 function openBallRun(){
+  topicPickerMode = 'run';
   if (save.runState && !save.runState.done){
     save.runState = null;
     persist();
   }
-  openRouteSelect();
+  openRouteSelect('run');
 }
 
-function openRouteSelect(){
+function openHamonPicker(){
+  openRouteSelect('hamon');
+}
+
+function openRouteSelect(mode){
+  topicPickerMode = (mode === 'hamon') ? 'hamon' : 'run';
   showScreen('routes');
   playSound('open');
 }
-function renderRoutesScreen(){ renderRunTopicPick(); }
+function renderRoutesScreen(){
+  const isHamon = topicPickerMode === 'hamon';
+  const titleEl = $('#screen-routes .screen-title');
+  const subEl = $('#screen-routes .screen-sub');
+  const backEl = $('#btn-routes-back');
+  const startEl = $('#btn-run-topics-start');
+  if (titleEl) titleEl.innerHTML = isHamon ? 'HAMON ARENA<span class="screen-title-zh">波紋對決 · 自選課題</span>' : 'BALL RUN<span class="screen-title-zh">自選課題</span>';
+  if (subEl) subEl.textContent = isHamon
+    ? '選擇 2–10 個科學家課題作為對戰儲能題庫；答對即儲能施放絕招。'
+    : '按領域分組選擇科學家課題，最少 2 個、最多 10 個。混合選擇時，賽道主題跟隨第一個課題所屬領域。';
+  if (backEl) backEl.textContent = isHamon ? '返回首頁 HOME' : '返回 BALL RUN';
+  if (startEl) startEl.textContent = isHamon ? '進入波紋對決 START' : '開始比賽';
+  if (isHamon) document.title = '波紋對決 自選課題 — Physics Bizarre Adventure';
+  renderRunTopicPick();
+}
 
 /* v7.11.0: solo topic picker — one card per scientist topic, grouped by domain. */
 let pickedRunTopics = [];
@@ -4076,6 +4138,62 @@ function toggleRunTopic(tid, card){
   }
   updateRunTopicNote();
 }
+async function startHamonMatch(route){
+  let pool = buildRoutePool(route);
+  if (!pool.length){
+    showError('HAMON 題庫載入失敗 — 請確認雲端題庫已同步。');
+    showScreen('home');
+    return;
+  }
+  unmountHamonMode();
+  const seq = ++hamonMountSeq;
+  showScreen('hamon');
+  stopAllSfx();
+  let passIdx = 0;
+  const shufflePool = () => {
+    for (let i = pool.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+  };
+  try{
+    const mod = await import('./js/hamon/main.js?v=1');
+    if (seq !== hamonMountSeq || currentScreen !== 'hamon') return;
+    hamonCtrl = mod.mountHamon($('#screen-hamon'), {
+      questionProvider: {
+        count: () => pool.length,
+        getQuestion: (idx) => {
+          const lap = Math.floor(idx / pool.length);
+          if (lap !== passIdx){ passIdx = lap; shufflePool(); }
+          const q = pool[idx % pool.length];
+          return { text: q.q, options: q.options, answer: q.answer, explanation: '' };
+        }
+      },
+      onMatchComplete: (summary) => {
+        const xpGain = (summary.winner === 'ally' ? 90 : 35)
+          + (summary.correctCount || 0) * 6 + (summary.maxStreak || 0) * 5;
+        save.hamonMatches = (save.hamonMatches || 0) + 1;
+        if (summary.winner === 'ally') save.hamonWins = (save.hamonWins || 0) + 1;
+        save.hamonBestStreak = Math.max(save.hamonBestStreak || 0, summary.maxStreak || 0);
+        save.hamonTotalCorrect = (save.hamonTotalCorrect || 0) + (summary.correctCount || 0);
+        save.hamonTotalQuestions = (save.hamonTotalQuestions || 0) + (summary.answeredCount || 0);
+        const ups = gainXP(xpGain);
+        if (ups.length) playSound('levelup');
+        persist();
+        if (hamonCtrl && hamonCtrl.setXpText){
+          hamonCtrl.setXpText('獲得 +' + xpGain + ' EXP' + (ups.length ? ' · LEVEL UP!' : ''));
+        }
+      },
+      onExit: () => goHome('home'),
+      onChangeTopics: () => { unmountHamonMode(); openHamonPicker(); },
+      isQuietMode: () => document.body.classList.contains('quiet-mode') || reducedMotion,
+    });
+  }catch(err){
+    showError('波紋對決載入失敗：' + (err && err.message || err));
+    showScreen('home');
+  }
+}
+
 function startRunTopics(){
   if (pickedRunTopics.length < 2) return;
   const map = runTopicMap();
@@ -4092,6 +4210,10 @@ function startRunTopics(){
   };
   LAST_RUN_CUSTOM = custom;
   saveLastTopics(custom.topics);
+  if (topicPickerMode === 'hamon'){
+    startHamonMatch(custom);
+    return;
+  }
   const begin = () => initRace(-1, custom);
   if (window.PBARunBrief && PBARunBrief.maybeShow) PBARunBrief.maybeShow(begin);
   else begin();
@@ -4101,6 +4223,7 @@ function bindRaceButtons(){
   const routesBack = $('#btn-routes-back');
   if (routesBack) routesBack.onclick = () => {
     playSound('click');
+    if (topicPickerMode === 'hamon'){ showScreen('home'); return; }
     if (window.PBROnline && PBROnline.openMode) PBROnline.openMode(); else showScreen('home');
   };
   const topicStart = $('#btn-run-topics-start');
@@ -4904,6 +5027,11 @@ function bindGlobal(){
     _dr.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); _dr.click(); }});
     _dr.addEventListener('mouseenter', ()=>playSound('hover'));
   }
+  const _dh = $('#dash-hamon'); if(_dh){
+    _dh.addEventListener('click', ()=>{ if (!requireSchoolLogin()) return; openHamonPicker(); });
+    _dh.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); _dh.click(); }});
+    _dh.addEventListener('mouseenter', ()=>playSound('hover'));
+  }
   [['dash-mini-dex','dex'],['dash-mini-notes','notes'],['dash-mini-records','records']].forEach(([id, scr])=>{
     const el = document.getElementById(id);
     if(!el) return;
@@ -4915,7 +5043,7 @@ function bindGlobal(){
   $$('#bottom-tab .tab-btn').forEach(btn=>{
     btn.addEventListener('click',()=>{
       const tab = btn.dataset.tab;
-      if (currentScreen==='battle' || currentScreen==='race' || currentScreen==='pbr-race') return;
+      if (currentScreen==='battle' || currentScreen==='race' || currentScreen==='pbr-race' || currentScreen==='hamon') return;
       if (!requireSchoolLogin()) return;
       playSound('click');
       if(navigator.vibrate) try{navigator.vibrate(8)}catch(e){}
@@ -4989,7 +5117,7 @@ function bindGlobal(){
         return;
       }
       if (currentScreen === 'battle'){ openTutorial(null,true); return; }
-      if (currentScreen === 'race' || currentScreen === 'pbr-race') return;
+      if (currentScreen === 'race' || currentScreen === 'pbr-race' || currentScreen === 'hamon') return;
       if (currentScreen !== 'title' && currentScreen !== 'home') goHome();
       return;
     }
@@ -4997,7 +5125,7 @@ function bindGlobal(){
       || ($('#modal-confirm') && $('#modal-confirm').style.display !== 'none');
     if (modalActive) return;
     /* H = 回到首頁(輸入文字時不觸發) */
-    if ((e.key === 'h' || e.key === 'H') && currentScreen !== 'battle' && currentScreen !== 'race' && currentScreen !== 'pbr-race' && currentScreen !== 'title'){
+    if ((e.key === 'h' || e.key === 'H') && currentScreen !== 'battle' && currentScreen !== 'race' && currentScreen !== 'pbr-race' && currentScreen !== 'hamon' && currentScreen !== 'title'){
       const ae = document.activeElement;
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
       goHome();
@@ -5005,7 +5133,7 @@ function bindGlobal(){
     }
     if (currentScreen === 'title' && e.key === 'Enter'){ $('#btn-start').click(); return; }
     /* 1-5 quick tab switch (outside battle/race) */
-    if (currentScreen !== 'battle' && currentScreen !== 'race' && currentScreen !== 'pbr-race' && currentScreen !== 'title'){
+    if (currentScreen !== 'battle' && currentScreen !== 'race' && currentScreen !== 'pbr-race' && currentScreen !== 'hamon' && currentScreen !== 'title'){
       const ae2 = document.activeElement;
       if (!(ae2 && (ae2.tagName==='INPUT'||ae2.tagName==='TEXTAREA'))){
         const tabKeys = { '1':'home','2':'adventure','3':'run','4':'dex','5':'records' };

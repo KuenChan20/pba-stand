@@ -6,10 +6,12 @@
 import { pbrMat, toonMat, celOutlineMat } from "./shade.js?v=28";
 
 const PALETTES = [
-  /* Palette 0 (Hero default — matches Route A preview): chestnut stallion + teal western cloak & hat */
-  { coat: 0xb65c2e, dark: 0x4e2514, mane: 0x6b2f16, cloth: 0x267978, hat: 0x2b7e7c, skin: 0xdfa67e, hair: 0xf4cf68 },
-  { coat: 0x4c332b, dark: 0x241612, mane: 0x1a1311, cloth: 0x2f6894, hat: 0x242024, skin: 0xc8906c, hair: 0x2a201c },
-  { coat: 0x8a653a, dark: 0x443018, mane: 0x2b2118, cloth: 0x5d8242, hat: 0x3b3324, skin: 0xd4a47c, hair: 0x6b4a2b },
+  /* Palette 0 (Hero default — Johnny style): palomino stallion + sky-blue star outfit */
+  { coat: 0xc27038, dark: 0x4e2514, mane: 0xe8c98e, cloth: 0x5ab8ff, hat: 0x5ab8ff, skin: 0xdfa67e, hair: 0xf6d56b },
+  /* Palette 1 (Rival 1 — Gyro style): plum-indigo western coat + golden-brown hair */
+  { coat: 0x5c3e2e, dark: 0x241612, mane: 0x1a1311, cloth: 0x443266, hat: 0x261e38, skin: 0xc8906c, hair: 0xd6a648 },
+  /* Palette 2 (Rival 2 — Diego style): turquoise racing sweater + blonde hair */
+  { coat: 0x8a653a, dark: 0x443018, mane: 0x2b2118, cloth: 0x249688, hat: 0x1b5c66, skin: 0xd4a47c, hair: 0xf4d458 },
   { coat: 0x2c2426, dark: 0x141012, mane: 0x120d10, cloth: 0xd49632, hat: 0x3a2a20, skin: 0xb87e5c, hair: 0x1e1818 },
   { coat: 0xd8b272, dark: 0x7c5c34, mane: 0xf7efe0, cloth: 0x2e7a6c, hat: 0x3b322a, skin: 0xdcb08e, hair: 0xe6c88a },
   { coat: 0xa45434, dark: 0x562818, mane: 0x382018, cloth: 0x9c3238, hat: 0x2d2320, skin: 0xc48662, hair: 0x4e2d20 },
@@ -21,7 +23,7 @@ const PALETTES = [
 ];
 
 const LOOKS = [
-  { style: "duster", hat: "wide", scarf: "long", brim: 0.36, crownR: 0.145, crownH: 0.2, crownTaper: 0.88, scarfColor: 0xf4efe4 },
+  { style: "duster", hat: "round", scarf: "long", brim: 0.24, crownR: 0.155, crownH: 0.16, crownTaper: 0.9, scarfColor: 0xf4efe4 },
   { style: "short", hat: "pipe", scarf: "knot", brim: 0.21, crownR: 0.11, crownH: 0.34, crownTaper: 0.94, scarfColor: 0xe6d8c4 },
   { style: "poncho", hat: "round", scarf: "none", brim: 0.34, crownR: 0.18, crownH: 0.11, crownTaper: 0.96, scarfColor: 0 },
   { style: "vest", hat: "cattle", scarf: "band", brim: 0.33, crownR: 0.15, crownH: 0.18, crownTaper: 0.78, scarfColor: 0xd9c7a4 },
@@ -35,7 +37,7 @@ const LOOKS = [
 ];
 
 const RIDER_EXTRAS = [
-  { shoulder: 1.06, cape: 2, coat: 1.08, sash: false, bandolier: true, pattern: "weave", accent: 0xf2c95a },
+  { shoulder: 1.06, cape: 2, coat: 1.08, sash: false, bandolier: true, pattern: "stars", accent: 0xf7d85e },
   { shoulder: 0.98, cape: 1, coat: 0, sash: true, bandolier: false, pattern: "stripe", accent: 0xe8be54 },
   { shoulder: 1.12, cape: 0, coat: 0, sash: false, bandolier: false, pattern: "poncho", accent: 0xd8b25a },
   { shoulder: 1.02, cape: 1, coat: 0, sash: false, bandolier: true, pattern: "quilt", accent: 0xe8be54 },
@@ -602,33 +604,50 @@ function clothTexture(THREE, kind) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext("2d");
-  const image = ctx.createImageData(size, size);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const i = (y * size + x) * 4;
-      let v = 0.96;
-      if (key === "stripe") {
-        v = (x % 32) < 15 ? 0.84 : 1;
-      } else if (key === "poncho") {
-        const d = (x + y) % 48;
-        const e = (x - y + size) % 48;
-        v = d < 9 ? 0.78 : e < 9 ? 0.88 : 1;
-      } else if (key === "quilt") {
-        v = (x % 32 < 2 || y % 32 < 2) ? 0.8 : 1;
-      } else if (key === "leather") {
-        const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-        v = 0.88 + (n - Math.floor(n)) * 0.1;
-      } else {
-        v = 0.93 + (Math.sin(x * 1.7) + Math.cos(y * 1.9)) * 0.025;
+  if (key === "stars") {
+    ctx.fillStyle = "#7a90a8";
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "#ffffff";
+    for (const [cx, cy] of [[32, 32], [96, 96], [96, 28], [28, 96]]) {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 15 : 6.5;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        if (i === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
       }
-      const c = Math.max(185, Math.min(255, Math.round(v * 255)));
-      image.data[i] = c;
-      image.data[i + 1] = c;
-      image.data[i + 2] = c;
-      image.data[i + 3] = 255;
+      ctx.closePath();
+      ctx.fill();
     }
+  } else {
+    const image = ctx.createImageData(size, size);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const i = (y * size + x) * 4;
+        let v = 0.96;
+        if (key === "stripe") {
+          v = (x % 32) < 15 ? 0.84 : 1;
+        } else if (key === "poncho") {
+          const d = (x + y) % 48;
+          const e = (x - y + size) % 48;
+          v = d < 9 ? 0.78 : e < 9 ? 0.88 : 1;
+        } else if (key === "quilt") {
+          v = (x % 32 < 2 || y % 32 < 2) ? 0.8 : 1;
+        } else if (key === "leather") {
+          const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+          v = 0.88 + (n - Math.floor(n)) * 0.1;
+        } else {
+          v = 0.93 + (Math.sin(x * 1.7) + Math.cos(y * 1.9)) * 0.025;
+        }
+        const c = Math.max(185, Math.min(255, Math.round(v * 255)));
+        image.data[i] = c;
+        image.data[i + 1] = c;
+        image.data[i + 2] = c;
+        image.data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(image, 0, 0);
   }
-  ctx.putImageData(image, 0, 0);
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(2.4, 2.4);
@@ -640,7 +659,8 @@ function clothTexture(THREE, kind) {
 
 export function createHorse(THREE, paletteIndex, lowDetail) {
   const low = !!lowDetail;
-  const palette = PALETTES[paletteIndex % PALETTES.length];
+  const pidx = ((paletteIndex % PALETTES.length) + PALETTES.length) % PALETTES.length;
+  const palette = PALETTES[pidx];
   const look = LOOKS[paletteIndex % LOOKS.length];
   const geos = animalGeos(THREE);
   const ink = celOutlineMat(THREE);
@@ -773,11 +793,28 @@ export function createHorse(THREE, paletteIndex, lowDetail) {
 
   const hatGeo = mergeGeos(THREE, hatBits(THREE, look));
   const hatCenter = centerOf(THREE, hatGeo);
-  placeRider(hatGeo, leather, hatCenter.x, hatCenter.y, hatCenter.z, { ink: true, inkScale: 1.038, shadow: !low });
+  placeRider(hatGeo, pidx === 0 ? cloth : leather, hatCenter.x, hatCenter.y, hatCenter.z, { ink: true, inkScale: 1.038, shadow: !low });
   placeRider(cyl(THREE, look.crownR * 1.16, look.crownR * 1.16, 0.048, 24, 0, 2.54 + look.crownH * 0.22, -0.03), gold, 0, 0, 0, {
     shadow: false,
     ink: false,
   });
+  if (pidx === 0) {
+    /* Hero horseshoe crest mounted at cap back for chase-camera readability. */
+    const crestGeo = cached("heroCrest", () => {
+      const g = new THREE.TorusGeometry(0.08, 0.022, 6, 12, Math.PI * 1.45);
+      g.rotateZ(-Math.PI * 0.22);
+      return g;
+    });
+    placeRider(crestGeo, gold, 0, 2.52, 0.14, { shadow: false, ink: false });
+  } else if (pidx === 1) {
+    /* Rival 1 (Gyro style): emerald belt pouches clipped to hips. */
+    const emerald = pbrMat(THREE, 0x2ca862, { bands: 3, roughness: 0.35, metalness: 0.4 });
+    placeRider(cyl(THREE, 0.075, 0.075, 0.14, 10, 0, 0, 0), emerald, -0.25, 1.72, 0.04, { shadow: false, inkScale: 1.05 });
+    placeRider(cyl(THREE, 0.075, 0.075, 0.14, 10, 0, 0, 0), emerald, 0.25, 1.72, 0.04, { shadow: false, inkScale: 1.05 });
+  } else if (pidx === 2) {
+    /* Rival 2 (Diego style): racing helmet visor trim. */
+    placeRider(box(THREE, 0.28, 0.03, 0.12, 0, 0, 0), gold, 0, 2.46, -0.18, { shadow: false, ink: false });
+  }
 
   const coatTails = [];
   if (!low && look.style === "duster") {

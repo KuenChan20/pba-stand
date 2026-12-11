@@ -25,7 +25,8 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=127">
+<link rel="stylesheet" href="css/style.css?v=129">
+<link rel="stylesheet" href="css/hamon.css?v=1">
 </head>
 <body class="high-contrast">
 <!-- ======================= FIXED UI ======================= -->
@@ -147,6 +148,16 @@
           <div class="dash-progress"><div class="dash-stat-row" id="dash-run-stats"></div></div>
           <div class="dash-next" id="dash-run-next"></div>
           <span class="dash-cta" id="dash-run-cta">選擇課題 <span class="dash-cta-arrow" aria-hidden="true">→</span></span>
+        </div>
+      </div>
+      <div class="dash-card dash-hamon" id="dash-hamon" role="button" tabindex="0" aria-label="前往波紋對決">
+        <div class="dash-card-bg" aria-hidden="true"></div>
+        <div class="dash-card-body">
+          <div class="dash-kicker"><span class="dash-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="8"/></svg></span> HAMON ARENA · 2v2 即時對決</div>
+          <div class="dash-title">波紋對決</div>
+          <div class="dash-progress"><div class="dash-stat-row" id="dash-hamon-stats"></div></div>
+          <div class="dash-next" id="dash-hamon-next"></div>
+          <span class="dash-cta" id="dash-hamon-cta">選擇課題 <span class="dash-cta-arrow" aria-hidden="true">→</span></span>
         </div>
       </div>
     </div>
@@ -450,6 +461,8 @@
       <span class="race-dist-bar"><i id="pbr-dist-fill"></i></span>
     </div>
     <div class="race-combo-chip" id="pbr-combo-chip" hidden>COMBO <b>0</b></div>
+    <div class="race-speed-chip" id="pbr-speed-chip"><b id="pbr-speed-num">0</b><span>KM/H</span></div>
+    <div class="race-sand-warn" id="pbr-sand-warn" hidden>軟沙減速 — 駛回跑道中央</div>
     <button class="race-menu-btn" id="pbr-menu-btn" type="button" aria-label="比賽選單 MENU" aria-haspopup="menu" aria-expanded="false" aria-controls="pbr-menu-pop">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
     </button>
@@ -554,6 +567,8 @@
 
     <div class="race-combo-chip" id="race-combo-chip" hidden>COMBO <b>0</b></div>
     <div class="race-pb-chip" id="race-pb-chip" hidden>PB</div>
+    <div class="race-speed-chip" id="race-speed-chip"><b id="race-speed-num">0</b><span>KM/H</span></div>
+    <div class="race-sand-warn" id="race-sand-warn" hidden>軟沙減速 — 駛回跑道中央</div>
     <button class="race-menu-btn" id="race-menu-btn" type="button" aria-label="比賽選單 MENU" aria-haspopup="menu" aria-expanded="false" aria-controls="race-menu-pop">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
     </button>
@@ -594,6 +609,90 @@
     </div>
 
     <button class="retreat-btn run-retreat" id="btn-run-retreat">撤退 RETREAT</button>
+  </div>
+</section>
+
+<!-- ======================= HAMON ARENA (2v2 3D BATTLE) ======================= -->
+<section id="screen-hamon" class="screen hamon-mode">
+  <div id="hamon-canvas"></div>
+  <div id="hamon-faction-screen" class="hamon-overlay">
+    <div class="hamon-panel">
+      <h2 class="hamon-title">揀陣營 CHOOSE FACTION</h2>
+      <p class="hamon-sub">羅馬鬥獸場 · 月夜 2v2 即時物理混戰</p>
+      <div class="button-row">
+        <button id="hamon-btn-hamon" class="faction-card hamon" type="button">
+          <span class="faction-title">波紋使者</span>
+          <span class="faction-en">HAMON WARRIOR</span>
+          <span class="faction-desc">波紋連擊拳 · 黃之波紋</span>
+        </button>
+        <button id="hamon-btn-vampire" class="faction-card vampire" type="button">
+          <span class="faction-title">吸血鬼</span>
+          <span class="faction-en">VAMPIRE</span>
+          <span class="faction-desc">暗夜突襲 · 空裂眼刺驚</span>
+        </button>
+      </div>
+      <button id="hamon-btn-back-topics" class="hamon-back-link" type="button">← 更換課題 CHANGE TOPICS</button>
+    </div>
+  </div>
+  <div id="hamon-hud" class="hidden">
+    <div id="hamon-vfx-overlay"></div>
+    <div id="hamon-threat-indicators"></div>
+    <div class="hud-timers">
+      <div class="timer-row">
+        <button id="hamon-btn-exit" class="hud-chip icon-btn" type="button" aria-label="離開波紋對決">← 首頁 HOME</button>
+        <div id="hamon-match-timer" class="hud-chip">03:00</div>
+        <button id="hamon-btn-mute" class="hud-chip icon-btn" type="button" title="開關音效">🔊</button>
+      </div>
+      <div id="hamon-spectate-badge" class="hud-chip accent hidden">觀戰中 SPECTATING · 跟隨隊友</div>
+      <div id="hamon-diag-pill" class="diag-pill hidden"></div>
+    </div>
+    <div class="bars">
+      <div class="bar-group hud-frame" id="hamon-ally-bars"></div>
+      <div class="bar-group hud-frame" id="hamon-enemy-bars"></div>
+    </div>
+    <div id="hamon-question-card" class="hamon-panel panel-question-side">
+      <div class="q-head">
+        <span id="hamon-question-counter">題目 Q1 / 8</span>
+        <div class="q-tools">
+          <span id="hamon-streak-badge" class="streak-pill hidden"></span>
+          <button id="hamon-btn-q-toggle" class="q-mini-btn" type="button">收合 HIDE</button>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="q-timer-track"><div id="hamon-question-timer-fill"></div></div>
+        <div id="hamon-question-text"></div>
+        <div id="hamon-question-options"></div>
+        <div id="hamon-question-feedback"></div>
+      </div>
+    </div>
+    <div id="hamon-control-hint" class="hud-chip hint hidden">WASD 移動 · F 普攻 · Shift/L 閃避 · Space 跳躍 · Tab 切目標 · 1/2 出招</div>
+    <div id="hamon-status-text" class="hud-chip status"></div>
+    <div id="hamon-action-cluster">
+      <div class="action-top-row">
+        <button id="hamon-btn-lock-switch" class="arc-btn lock-btn" type="button">切目標<span data-target>LOCK</span></button>
+        <div id="hamon-skill-panel"></div>
+      </div>
+      <div class="action-bottom-row">
+        <button id="hamon-btn-dodge" class="arc-btn dodge-btn" type="button">閃避<span data-cd>DODGE</span></button>
+        <button id="hamon-btn-jump" class="arc-btn jump-btn" type="button">跳躍<span>JUMP</span></button>
+        <button id="hamon-btn-attack" class="arc-btn attack-btn" type="button">普攻<span>ATK</span></button>
+      </div>
+    </div>
+  </div>
+  <div id="hamon-joystick-zone" class="hidden">
+    <div id="hamon-joystick-base"></div>
+    <div id="hamon-joystick-knob"></div>
+  </div>
+  <div id="hamon-result-screen" class="hamon-overlay hidden">
+    <div class="hamon-panel">
+      <h2 id="hamon-result-title" class="hamon-title"></h2>
+      <div id="hamon-result-scores"></div>
+      <div class="button-row">
+        <button id="hamon-btn-restart" type="button">再戰 REMATCH</button>
+        <button id="hamon-btn-change" type="button">換課題 CHANGE</button>
+        <button id="hamon-btn-home" type="button">回首頁 HOME</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -946,9 +1045,9 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=18"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=128"></script>
+<script src="js/app.js?v=130"></script>
 <script src="js/pbr-logic.js?v=10"></script>
-<script src="js/pbr-online.js?v=49"></script>
+<script src="js/pbr-online.js?v=50"></script>
 <script type="importmap">
 {
   "imports": {
@@ -956,6 +1055,6 @@
   }
 }
 </script>
-<script type="module" src="js/pbr-3d.js?v=55"></script>
+<script type="module" src="js/pbr-3d.js?v=57"></script>
 </body>
 </html>
