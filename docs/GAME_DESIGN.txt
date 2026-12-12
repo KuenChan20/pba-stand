@@ -201,18 +201,21 @@
   每位含:中英文名、替身名(中英)、Key Formula(LaTeX)、生平、
           六維數值、3 個概念卡、內嵌備援題庫(theme.js)+ 課題分拆。
 
-■ 題庫(v6.19 清概念)
-  ・雲端優先:Google Sheet「questions」分頁(860 題,43 課題,老師即改即生效)
-  ・每課題 20 題:清概念為主(定義、單位、關鍵事實,題幹精簡)+ 單步計算
-     計算題選項為「如何配搭數字」的 LaTeX 算式(不設數值答案;如 600×20 / 600÷20)
-  ・干擾項規則:計算題同族錯誤(倒數、分子分母掉轉、漏平方、單位換算陷阱
-    cm↔m、cm²↔m²、g↔kg、min↔s、mA↔A、nm↔m、°C↔K、eV↔J),不用加減冒充乘除;
-    概念題只用真實 misconception(無 colour… 等填充項)
-  ・答案每課題 A–D 各 5;選項長度相若(無長度偏誤)
-  ・刻意不設數值運算題(保持遊戲節奏);LaTeX 由 KaTeX 於戰鬥自動渲染
-  ・本地備用:theme.js 內建題庫(斷線時自動退回)
-    ※ 2026-12-11 核對:本機內建題庫現為 855 題,而本文件與 docs/questions_v2.csv 仍寫 860 題;
-      雲端試算表實際題數未核實,所以 860 暫不改
+■ 題庫(2026-12-12 偏概念題)
+  ・雲端優先:Google Sheet「questions」分頁(855 題,43 課題,老師即改即生效)
+  ・多數課題 20 題;1A-1 有 18 題、1A-2 有 19 題、3A-3 有 18 題
+  ・2026-12-12 起,Heat、Force and Motion、Wave Motion、Electricity and Magnetism、
+    Radioactivity and Nuclear Energy、Atomic World、Energy and Use of Energy 偏概念題:
+    主要考物理定律同相關概念。干擾項用相關嘅誤解。
+    唔再出只問公式符號代表邊個量嘅題,亦唔出直接代入數字嘅簡單列式。
+    純 1:1 比例(一個量加倍,另一個量都加倍)已拿走。定義題保留。
+    適用條件題保留,例如氣體定律喺咩條件先用得。每課最多留一兩條較深入嘅比例題。
+  ・Astronomy and Space Science、Medical Physics 未改寫。
+  ・仍不設數值答案計算題(保持遊戲節奏);LaTeX 由 KaTeX 於戰鬥自動渲染
+  ・干擾項用相關誤解,不用無關填充。答案位置盡量平均分佈 A–D;選項長度相若
+  ・本地備用:theme.js 內建題庫(斷線時自動退回),同為 855 題。
+    同雲端只差 17 題 Astronomy／Medical Physics,呢 17 題內容冇改。
+    匯入用嘅 docs/questions_v2.csv 跟雲端 855 題一致。
   ・每場從題池隨機循環出題,題目含主題標籤
 
 ■ 修煉筆記(Notes)
