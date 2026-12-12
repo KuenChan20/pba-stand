@@ -536,7 +536,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "heat flowing into a body",
+              "en": "Heat flowing into a body, treated as if that heat stays stored as a property of the body.",
               "zh": ""
             },
             {
@@ -592,7 +592,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The tea must have more internal energy because it is hotter.",
+              "en": "The tea must have more internal energy because it is hotter, no matter how large the pool is.",
               "zh": ""
             },
             {
@@ -600,11 +600,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Internal energy depends only on temperature, so the hotter body always stores more.",
+              "en": "Internal energy depends only on temperature, so the hotter body always stores more energy than a cooler one.",
               "zh": ""
             },
             {
-              "en": "The pool cannot contain internal energy because it is not boiling.",
+              "en": "The pool cannot contain internal energy because water that is not boiling stores none.",
               "zh": ""
             }
           ],
@@ -704,15 +704,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "have the same volume",
+              "en": "have the same volume as the liquid around it",
               "zh": ""
             },
             {
-              "en": "have stopped losing heat",
+              "en": "have stopped losing heat, so the reading cannot change",
               "zh": ""
             },
             {
-              "en": "have the same mass",
+              "en": "have the same mass, so their readings must agree",
               "zh": ""
             },
             {
@@ -732,19 +732,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "average molecular kinetic energy",
+              "en": "Two objects at the same temperature have the same average molecular kinetic energy.",
               "zh": ""
             },
             {
-              "en": "total mass",
+              "en": "Two objects at the same temperature must also have the same total mass.",
               "zh": ""
             },
             {
-              "en": "total internal energy",
+              "en": "Two objects at the same temperature must also have the same total internal energy.",
               "zh": ""
             },
             {
-              "en": "total heat content",
+              "en": "Two objects at the same temperature must also have the same total heat content.",
               "zh": ""
             }
           ],
@@ -760,15 +760,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "water freezes under standard pressure",
+              "en": "Water freezes under standard pressure at absolute zero on the Kelvin scale.",
               "zh": ""
             },
             {
-              "en": "the Celsius reading is always −100",
+              "en": "The Celsius reading is always −100 at absolute zero.",
               "zh": ""
             },
             {
-              "en": "all real gases liquefy",
+              "en": "All real gases liquefy exactly at absolute zero and nowhere else.",
               "zh": ""
             },
             {
@@ -844,19 +844,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "shiny silver",
+              "en": "A shiny silver surface is the best reflector of infrared radiation.",
               "zh": ""
             },
             {
-              "en": "dull black",
+              "en": "A dull black surface is the best reflector of infrared radiation.",
               "zh": ""
             },
             {
-              "en": "shiny black",
+              "en": "A shiny black surface is the best reflector of infrared radiation.",
               "zh": ""
             },
             {
-              "en": "dull white",
+              "en": "A dull white surface is the best reflector of infrared radiation.",
               "zh": ""
             }
           ],
@@ -984,19 +984,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "prevent convection",
+              "en": "prevent convection currents in the gap, which the vacuum already removes",
               "zh": ""
             },
             {
-              "en": "stop conduction",
+              "en": "stop conduction through the glass walls of the flask",
               "zh": ""
             },
             {
-              "en": "reflect infrared radiation",
+              "en": "reflect infrared radiation back towards the contents",
               "zh": ""
             },
             {
-              "en": "increase heat capacity",
+              "en": "increase the heat capacity of the liquid stored inside",
               "zh": ""
             }
           ],
@@ -1020,11 +1020,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "radiates less energy",
+              "en": "radiates less energy than the wood",
               "zh": ""
             },
             {
-              "en": "is at a lower temperature",
+              "en": "is at a lower temperature than the wood",
               "zh": ""
             }
           ],
@@ -1040,19 +1040,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "better conductors of heat",
+              "en": "better conductors of heat, so heat flows away from the body faster",
               "zh": ""
             },
             {
-              "en": "good absorbers of radiation",
+              "en": "good absorbers of radiation, so they take in the surrounding heat",
               "zh": ""
             },
             {
-              "en": "better emitters of radiation",
+              "en": "better emitters of radiation, so they lose heat faster than dark cloth",
               "zh": ""
             },
             {
-              "en": "good reflectors of thermal radiation",
+              "en": "good reflectors of thermal radiation, so less of the Sun's heat is absorbed",
               "zh": ""
             }
           ],
@@ -1068,19 +1068,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "evaporation",
+              "en": "evaporation of the liquid stored inside the flask",
               "zh": ""
             },
             {
-              "en": "conduction and convection",
+              "en": "conduction and convection across the gap between the walls",
               "zh": ""
             },
             {
-              "en": "radiation only",
+              "en": "radiation only, while conduction and convection can still cross the gap",
               "zh": ""
             },
             {
-              "en": "convection only",
+              "en": "convection only, while conduction through the walls can still occur",
               "zh": ""
             }
           ],
@@ -1096,7 +1096,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "land heats up faster than water",
+              "en": "land heats up faster than water at night",
               "zh": ""
             },
             {
@@ -1180,11 +1180,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "it has a smaller heat capacity",
+              "en": "it has a smaller heat capacity than the white can",
               "zh": ""
             },
             {
-              "en": "it conducts heat more slowly",
+              "en": "it conducts heat more slowly than the white can",
               "zh": ""
             },
             {
@@ -1192,7 +1192,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "it absorbs more radiation",
+              "en": "it absorbs more radiation while it is cooling",
               "zh": ""
             }
           ],
@@ -1348,11 +1348,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the thermometer never reaches thermal equilibrium",
+              "en": "The thermometer never reaches thermal equilibrium with the small volume of liquid.",
               "zh": ""
             },
             {
-              "en": "temperature always falls when any instrument is inserted",
+              "en": "Temperature always falls when any instrument is inserted, whatever the heat capacities are.",
               "zh": ""
             },
             {
@@ -1360,7 +1360,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the thermometer radiates heat into the liquid",
+              "en": "The cold thermometer radiates heat into the liquid, warming the reading upward.",
               "zh": ""
             }
           ],
@@ -1376,7 +1376,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Its resistance never changes with temperature, so readings are steady",
+              "en": "Its resistance never changes with temperature, so the readings cannot drift.",
               "zh": ""
             },
             {
@@ -1384,7 +1384,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "It can measure temperature only when no current flows through it",
+              "en": "It can measure temperature only when no current flows through the sensing element.",
               "zh": ""
             },
             {
@@ -1408,7 +1408,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "depends only on the mass of the thermometer",
+              "en": "depends only on the mass of the thermometer, rather than on temperature",
               "zh": ""
             },
             {
@@ -1432,19 +1432,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Heat and internal energy are two names for the same stored quantity",
+              "en": "Heat and internal energy are simply two names for the same stored quantity inside a body.",
               "zh": ""
             },
             {
-              "en": "Heat is energy in transit due to a temperature difference; internal energy is stored in the body",
+              "en": "Heat is energy in transit due to a temperature difference; internal energy is stored in the body.",
               "zh": ""
             },
             {
-              "en": "Internal energy can only change when heat flows; work cannot change it",
+              "en": "Internal energy can change only by heat flow; doing work on the system cannot change it.",
               "zh": ""
             },
             {
-              "en": "A body at higher temperature always has more heat stored inside it",
+              "en": "A hotter body always stores more heat inside it, treating temperature as heat content.",
               "zh": ""
             }
           ],
@@ -1516,19 +1516,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "They must have identical internal energies",
+              "en": "Objects that feel equally warm must have identical internal energies, whatever their masses.",
               "zh": ""
             },
             {
-              "en": "They must be made of the same material",
+              "en": "Objects that feel equally warm must be made of exactly the same material throughout.",
               "zh": ""
             },
             {
-              "en": "No heat can ever flow between either object and the skin",
+              "en": "No heat can ever flow between either object and the skin if they feel equally warm.",
               "zh": ""
             },
             {
-              "en": "They are likely near the same temperature as each other and as the skin, but feel also depends on conduction",
+              "en": "They are likely near the same temperature, but feel also depends on how well heat conducts.",
               "zh": ""
             }
           ],
@@ -1544,7 +1544,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "a body at 0 °C has zero molecular kinetic energy",
+              "en": "a body at 0 °C has zero molecular kinetic energy, because 0 °C is absolute zero",
               "zh": ""
             },
             {
@@ -1556,7 +1556,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Kelvin temperatures cannot be used in gas laws",
+              "en": "Kelvin temperatures cannot be used in gas laws, because those laws use the Celsius scale",
               "zh": ""
             }
           ],
@@ -1631,15 +1631,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the average kinetic energy of the molecules",
+              "en": "In physics, heat is the average kinetic energy of the molecules.",
               "zh": ""
             },
             {
-              "en": "the total internal energy of the body",
+              "en": "In physics, heat is the total internal energy of the body.",
               "zh": ""
             },
             {
-              "en": "the energy to raise the temperature by 1 °C",
+              "en": "In physics, heat is the energy to raise the temperature by 1 °C.",
               "zh": ""
             }
           ],
@@ -1739,7 +1739,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "vaporise it completely",
+              "en": "vaporise it completely, which is latent heat of vaporisation",
               "zh": ""
             },
             {
@@ -1751,7 +1751,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "melt it completely",
+              "en": "melt it completely, which is latent heat of fusion",
               "zh": ""
             }
           ],
@@ -1823,19 +1823,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "always exactly 50 °C for any two liquids",
+              "en": "The mixture is always exactly 50 °C for any two liquids, ignoring specific heat capacity.",
               "zh": ""
             },
             {
-              "en": "always 80 °C because the hot water dominates",
+              "en": "The final temperature is always 80 °C because the hot water dominates.",
               "zh": ""
             },
             {
-              "en": "always 20 °C because cold water absorbs all the heat",
+              "en": "The final temperature is always 20 °C because the cold water absorbs all the heat.",
               "zh": ""
             },
             {
-              "en": "50 °C only if both samples are the same substance (here, water) with the same c",
+              "en": "50 °C only if both samples are the same substance (here, water) with the same specific heat capacity c.",
               "zh": ""
             }
           ],
@@ -1855,15 +1855,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "make the liquid gain heat faster from the heater",
+              "en": "Stirring makes the liquid gain heat faster from the heater, not evening temperature.",
               "zh": ""
             },
             {
-              "en": "reduce the specific heat capacity of the liquid",
+              "en": "Stirring reduces the specific heat capacity of the liquid being heated.",
               "zh": ""
             },
             {
-              "en": "stop heat leaving the liquid completely",
+              "en": "Stirring stops all heat loss from the liquid to the surroundings.",
               "zh": ""
             }
           ],
@@ -1887,7 +1887,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "heat leaving the body with no other effect",
+              "en": "heat leaving the body with no other effect, so the internal energy should fall",
               "zh": ""
             },
             {
@@ -1991,19 +1991,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "high boiling point",
+              "en": "Coastal climates are milder mainly because water has a high boiling point.",
               "zh": ""
             },
             {
-              "en": "low density",
+              "en": "Coastal climates are milder mainly because water has a low density.",
               "zh": ""
             },
             {
-              "en": "high specific heat capacity",
+              "en": "Coastal climates are milder mainly because water has a high specific heat capacity.",
               "zh": ""
             },
             {
-              "en": "low thermal conductivity",
+              "en": "Coastal climates are milder mainly because water has a high latent heat only.",
               "zh": ""
             }
           ],
@@ -2083,11 +2083,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "air has infinite specific heat capacity",
+              "en": "air has an infinite specific heat capacity, so the air cannot change temperature",
               "zh": ""
             },
             {
-              "en": "concrete does not exchange heat with air",
+              "en": "concrete does not exchange heat with the air, so it keeps the daytime energy",
               "zh": ""
             }
           ],
@@ -2107,7 +2107,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "compression always lowers molecular speeds",
+              "en": "The gas heats because compression always lowers molecular speeds.",
               "zh": ""
             },
             {
@@ -2115,7 +2115,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "insulated walls create heat from nothing",
+              "en": "The gas heats because insulated walls create heat from nothing.",
               "zh": ""
             }
           ],
@@ -2131,15 +2131,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Moving the whole container at constant speed without changing temperature",
+              "en": "Moving the container at constant speed",
               "zh": ""
             },
             {
-              "en": "Reducing its temperature while keeping the microscopic speeds the same",
+              "en": "Reducing its temperature at fixed volume",
               "zh": ""
             },
             {
-              "en": "Placing it in a gravitational field without changing molecular speeds",
+              "en": "Placing it in a gravitational field only",
               "zh": ""
             },
             {
@@ -2215,11 +2215,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "only during chemical reactions inside a body",
+              "en": "only during chemical reactions inside a body, not during melting or boiling",
               "zh": ""
             },
             {
-              "en": "when a gas expands while it is isothermal",
+              "en": "when a gas expands while its temperature stays constant",
               "zh": ""
             },
             {
@@ -2227,7 +2227,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "only when the temperature of a body changes",
+              "en": "only when the temperature of a body changes, as in ordinary heating",
               "zh": ""
             }
           ],
@@ -2303,15 +2303,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the water molecules move faster on average",
+              "en": "Water molecules move faster on average than ice molecules at the same temperature of 0 °C.",
               "zh": ""
             },
             {
-              "en": "water is always hotter than ice",
+              "en": "Water is always hotter than ice, even when both are said to be at 0 °C.",
               "zh": ""
             },
             {
-              "en": "ice molecules have stopped moving completely",
+              "en": "Ice molecules have stopped moving completely, so their internal energy is lower than that of water.",
               "zh": ""
             }
           ],
@@ -2335,7 +2335,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "requires no energy transfer",
+              "en": "requires no energy transfer, because it happens below the boiling point",
               "zh": ""
             },
             {
@@ -2387,11 +2387,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "vapour molecules have zero potential energy",
+              "en": "Vapour molecules have zero potential energy, which is why vaporisation needs more energy.",
               "zh": ""
             },
             {
-              "en": "fusion creates more molecules than vaporisation",
+              "en": "Fusion creates more molecules than vaporisation, so melting needs less energy.",
               "zh": ""
             },
             {
@@ -2451,7 +2451,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "water cannot boil at all inside a pressure cooker",
+              "en": "water cannot boil at all inside a pressure cooker, so the food is steamed dry",
               "zh": ""
             }
           ],
@@ -2467,11 +2467,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "an increase in the kinetic energy of the molecules as they form liquid",
+              "en": "Condensation energy comes from an increase in molecular kinetic energy as liquid forms.",
               "zh": ""
             },
             {
-              "en": "the cold surface creating energy",
+              "en": "The cold surface creates the energy released when steam condenses.",
               "zh": ""
             },
             {
@@ -2479,7 +2479,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "chemical reactions inside the steam",
+              "en": "Condensation energy comes from chemical reactions inside the steam.",
               "zh": ""
             }
           ],
@@ -2719,11 +2719,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "increase the average kinetic energy",
+              "en": "increase the average kinetic energy of the molecules, which would raise the temperature",
               "zh": ""
             },
             {
-              "en": "raise the temperature",
+              "en": "raise the temperature, even though the reading stays constant",
               "zh": ""
             },
             {
@@ -2731,7 +2731,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "reduce the mass of the substance",
+              "en": "reduce the mass of the substance as it changes state",
               "zh": ""
             }
           ],
@@ -2806,15 +2806,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "exactly doubles, because the Celsius temperature doubles",
+              "en": "The volume exactly doubles because the Celsius temperature doubles from 27 to 54.",
               "zh": ""
             },
             {
-              "en": "halves, because pressure is constant",
+              "en": "The volume halves because the pressure of the gas is held constant.",
               "zh": ""
             },
             {
-              "en": "stays the same, because only Kelvin temperatures affect volume",
+              "en": "The volume stays the same because only Kelvin temperatures affect gas volume.",
               "zh": ""
             }
           ],
@@ -2830,7 +2830,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "makes molecules move faster on average",
+              "en": "Reducing volume makes molecules move faster on average at the same temperature.",
               "zh": ""
             },
             {
@@ -2838,11 +2838,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "stops all wall collisions",
+              "en": "Reducing volume stops all collisions between molecules and the container walls.",
               "zh": ""
             },
             {
-              "en": "reduces the mass of the gas",
+              "en": "Reducing volume reduces the mass of the gas sealed in the container.",
               "zh": ""
             }
           ],
@@ -2886,11 +2886,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "only monatomic ideal gases, not diatomic ones",
+              "en": "only monatomic ideal gases",
               "zh": ""
             },
             {
-              "en": "real gases at high pressure, but not for ideal gases",
+              "en": "real gases at high pressure only",
               "zh": ""
             },
             {
@@ -2898,7 +2898,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "each gas only after dividing by its molar mass",
+              "en": "each gas after dividing by molar mass",
               "zh": ""
             }
           ],
@@ -2942,19 +2942,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Celsius temperatures are always negative for gases",
+              "en": "Celsius temperatures are always negative for gases, so they cannot be used in the gas equation.",
               "zh": ""
             },
             {
-              "en": "Kelvin values are always twice the Celsius values",
+              "en": "Kelvin temperatures are always exactly twice the corresponding Celsius temperatures.",
               "zh": ""
             },
             {
-              "en": "The gas constant R is defined only for water",
+              "en": "The gas constant R is defined only for water vapour and not for other gases.",
               "zh": ""
             },
             {
-              "en": "Gas pressure and volume vary in proportion to temperature measured from absolute zero, not from the ice point",
+              "en": "p and V vary in proportion to temperature measured from absolute zero, not from the ice point.",
               "zh": ""
             }
           ],
@@ -3006,7 +3006,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the volume of the container would become zero",
+              "en": "the volume of the container would become zero, so there would be no space for collisions",
               "zh": ""
             },
             {
@@ -3038,7 +3038,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "a straight line through the origin only if temperature is in degrees Celsius",
+              "en": "a straight line through the origin only in °C",
               "zh": ""
             }
           ],
@@ -3054,15 +3054,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "increases because volume increases",
+              "en": "Internal energy increases because the gas volume has become larger.",
               "zh": ""
             },
             {
-              "en": "decreases because pressure decreases",
+              "en": "Internal energy decreases because the gas pressure has fallen.",
               "zh": ""
             },
             {
-              "en": "becomes zero when pressure falls",
+              "en": "Internal energy becomes zero as soon as the pressure drops.",
               "zh": ""
             },
             {
@@ -3086,7 +3086,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "each molecule moves faster",
+              "en": "each molecule moves faster at the same temperature",
               "zh": ""
             },
             {
@@ -3094,7 +3094,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "absolute zero has changed",
+              "en": "absolute zero has changed for this gas",
               "zh": ""
             }
           ],
@@ -3110,7 +3110,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "gases cannot exist below 0 °C",
+              "en": "Gases cannot exist below 0 °C, which is why Charles' law graphs stop there.",
               "zh": ""
             },
             {
@@ -3118,11 +3118,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "volume is proportional to Celsius temperature through the origin",
+              "en": "Volume is proportional to Celsius temperature through the origin for an ideal gas.",
               "zh": ""
             },
             {
-              "en": "pressure becomes infinite at −273 °C for every real gas",
+              "en": "Pressure becomes infinite at −273 °C for every real gas in the laboratory.",
               "zh": ""
             }
           ],
@@ -3138,11 +3138,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "raises pressure with volume fixed",
+              "en": "Raises the pressure with the volume held fixed by locking the piston.",
               "zh": ""
             },
             {
-              "en": "lowers volume because molecules escape",
+              "en": "Lowers the volume because molecules escape from the cylinder.",
               "zh": ""
             },
             {
@@ -3150,7 +3150,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "keeps volume and pressure both fixed",
+              "en": "Keeps both volume and pressure fixed no matter how much heat is added.",
               "zh": ""
             }
           ],
@@ -3178,7 +3178,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "mass is changing",
+              "en": "mass of gas is changing, while temperature and volume stay fixed",
               "zh": ""
             }
           ],
@@ -3310,15 +3310,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the can's volume increases, giving the molecules more room",
+              "en": "The sealed can's volume expands on heating, giving the molecules more room.",
               "zh": ""
             },
             {
-              "en": "air molecules are created by the heating",
+              "en": "Heating creates extra air molecules inside the sealed rigid metal can.",
               "zh": ""
             },
             {
-              "en": "the mass of each molecule increases",
+              "en": "The mass of each air molecule increases when the sealed can is heated.",
               "zh": ""
             }
           ],
@@ -3334,7 +3334,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "pressure being a form of heat capacity",
+              "en": "Pressure is treated as a form of heat capacity, which is why pV matches energy units.",
               "zh": ""
             },
             {
@@ -3342,11 +3342,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "volume being measured in joules",
+              "en": "Volume is measured in joules for an ideal gas, matching the energy unit of pV.",
               "zh": ""
             },
             {
-              "en": "pressure equalling temperature in kelvin",
+              "en": "Pressure equals temperature in kelvin, so their product naturally has energy units.",
               "zh": ""
             }
           ],
@@ -3445,7 +3445,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "molecules vibrating in place",
+              "en": "molecules vibrating in place, rather than moving freely and hitting the walls",
               "zh": ""
             },
             {
@@ -3585,19 +3585,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Because forces are always huge compared with wall impacts",
+              "en": "Intermolecular forces are always huge compared with wall impacts, so they dominate the pressure.",
               "zh": ""
             },
             {
-              "en": "Because between collisions molecules travel in straight lines at constant speed if forces are negligible, matching ideal-gas behaviour",
+              "en": "Between collisions, molecules travel in straight lines at constant speed if forces are negligible.",
               "zh": ""
             },
             {
-              "en": "Because molecules never collide with each other",
+              "en": "Molecules in a gas never collide with each other, so intermolecular forces can be ignored completely.",
               "zh": ""
             },
             {
-              "en": "Because gravity between molecules provides the gas pressure",
+              "en": "Gravity between molecules provides the gas pressure, so other intermolecular forces are unnecessary.",
               "zh": ""
             }
           ],
@@ -3613,11 +3613,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "molecules stick permanently to the wall",
+              "en": "Faster molecules stick permanently to the wall, raising the measured pressure.",
               "zh": ""
             },
             {
-              "en": "the wall area increases with speed",
+              "en": "The wall area increases with molecular speed, which raises the pressure.",
               "zh": ""
             },
             {
@@ -3625,7 +3625,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "temperature falls when speed rises",
+              "en": "Temperature falls when molecular speed rises, which raises the pressure.",
               "zh": ""
             }
           ],
@@ -3641,15 +3641,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "air molecules are at rest until the smoke arrives",
+              "en": "Air molecules stay at rest until the smoke arrives and then start to move.",
               "zh": ""
             },
             {
-              "en": "smoke particles heat the air by radiation only",
+              "en": "Smoke particles heat the air by radiation only, causing the jittering motion.",
               "zh": ""
             },
             {
-              "en": "pressure is caused by gravity alone",
+              "en": "Pressure is caused by gravity alone, unrelated to molecular collisions.",
               "zh": ""
             },
             {
@@ -3673,7 +3673,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Both the average velocity and the average speed are zero.",
+              "en": "Both the average velocity and the average speed of the gas molecules are zero.",
               "zh": ""
             },
             {
@@ -3681,7 +3681,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "All molecules move with the same velocity.",
+              "en": "All molecules in a gas at rest move with exactly the same velocity.",
               "zh": ""
             }
           ],
@@ -3697,7 +3697,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "is unchanged",
+              "en": "The pressure stays the same when volume is halved at constant temperature.",
               "zh": ""
             },
             {
@@ -3781,15 +3781,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "speed",
+              "en": "speed, independent of the molecular mass",
               "zh": ""
             },
             {
-              "en": "mass",
+              "en": "mass, independent of the molecular speed",
               "zh": ""
             },
             {
-              "en": "momentum",
+              "en": "momentum, rather than kinetic energy",
               "zh": ""
             },
             {
@@ -3837,7 +3837,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "larger volume",
+              "en": "larger volume, because the molecules have more space to speed up",
               "zh": ""
             },
             {
@@ -3849,7 +3849,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "higher pressure",
+              "en": "higher pressure, because pressure pushes the molecules faster",
               "zh": ""
             }
           ],
@@ -3865,7 +3865,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "hit the walls less often",
+              "en": "hit the walls less often as temperature rises",
               "zh": ""
             },
             {
@@ -3873,11 +3873,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "become heavier",
+              "en": "become heavier as the temperature rises",
               "zh": ""
             },
             {
-              "en": "become larger",
+              "en": "become larger as the temperature rises",
               "zh": ""
             }
           ],
@@ -3893,7 +3893,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "temperature must have increased",
+              "en": "Reducing the volume while speeds stay the same must mean the temperature has increased.",
               "zh": ""
             },
             {
@@ -3901,11 +3901,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "each molecule's mass increases",
+              "en": "Each molecule's mass increases when the container is compressed, raising the pressure.",
               "zh": ""
             },
             {
-              "en": "intermolecular attractions switch off",
+              "en": "Intermolecular attractions switch off completely when the volume is reduced.",
               "zh": ""
             }
           ],
@@ -4256,19 +4256,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "equals the arithmetic mean 25 m s⁻¹",
+              "en": "The average speed equals the arithmetic mean of 20 and 30, which is exactly 25 m s⁻¹.",
               "zh": ""
             },
             {
-              "en": "equals the average velocity, which is zero",
+              "en": "The average speed equals the average velocity, which is zero because the car returns to the start.",
               "zh": ""
             },
             {
-              "en": "must be 30 m s⁻¹ because that was the larger speed",
+              "en": "The average speed must be 30 m s⁻¹ because that was the larger of the two speeds used.",
               "zh": ""
             },
             {
-              "en": "is total distance divided by total time, which is less than 25 m s⁻¹ because more time is spent on the slower leg",
+              "en": "Average speed is total distance over total time, less than 25 m s⁻¹ because more time is on the slow leg.",
               "zh": ""
             }
           ],
@@ -4288,7 +4288,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the object has zero acceleration",
+              "en": "the object has zero acceleration, because nothing is pushing it",
               "zh": ""
             },
             {
@@ -4296,7 +4296,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "velocity is constant while falling",
+              "en": "the velocity is constant while falling, because the speed does not change",
               "zh": ""
             }
           ],
@@ -4312,7 +4312,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the object stops instantly",
+              "en": "The object stops instantly when drag equals weight.",
               "zh": ""
             },
             {
@@ -4320,11 +4320,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "acceleration becomes 2g downward",
+              "en": "Acceleration becomes 2g downward when drag equals weight.",
               "zh": ""
             },
             {
-              "en": "weight becomes zero",
+              "en": "Weight becomes zero when air resistance matches its magnitude.",
               "zh": ""
             }
           ],
@@ -4424,7 +4424,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "always equal",
+              "en": "Always equal to the displacement magnitude, even on a curved path.",
               "zh": ""
             },
             {
@@ -4432,7 +4432,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "always smaller",
+              "en": "Always smaller than the displacement magnitude for any real path.",
               "zh": ""
             },
             {
@@ -4536,11 +4536,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "distance and displacement are both vectors",
+              "en": "Distance and displacement are both vectors, so both can be negative.",
               "zh": ""
             },
             {
-              "en": "distance is always smaller than displacement",
+              "en": "Distance is always smaller than displacement for any path.",
               "zh": ""
             },
             {
@@ -4548,7 +4548,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "negative distance means the object has returned to the start",
+              "en": "A negative distance means the object has returned to its starting point.",
               "zh": ""
             }
           ],
@@ -4647,19 +4647,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "less than friction",
+              "en": "When a body moves with constant velocity, the resultant force is less than friction.",
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "When a body moves with constant velocity, the resultant force acting on it is zero.",
               "zh": ""
             },
             {
-              "en": "greater than friction",
+              "en": "When a body moves with constant velocity, the resultant force is greater than friction.",
               "zh": ""
             },
             {
-              "en": "equal to its weight",
+              "en": "When a body moves with constant velocity, the resultant force equals its weight.",
               "zh": ""
             }
           ],
@@ -4731,19 +4731,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "mass",
+              "en": "mass, and not on its speed or its weight",
               "zh": ""
             },
             {
-              "en": "velocity",
+              "en": "velocity, because a faster body is harder to stop",
               "zh": ""
             },
             {
-              "en": "shape",
+              "en": "shape, because shape decides how it moves",
               "zh": ""
             },
             {
-              "en": "weight",
+              "en": "weight, which changes with location",
               "zh": ""
             }
           ],
@@ -4759,7 +4759,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "a forward force acts on the passenger",
+              "en": "A forward force acts on the passenger when the bus brakes suddenly.",
               "zh": ""
             },
             {
@@ -4767,11 +4767,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "gravity momentarily reverses direction",
+              "en": "Gravity momentarily reverses direction when the bus brakes.",
               "zh": ""
             },
             {
-              "en": "Newton's third law stops acting during braking",
+              "en": "Newton's third law stops acting during braking, so the passenger is thrown forward",
               "zh": ""
             }
           ],
@@ -4787,19 +4787,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "less than the true weight",
+              "en": "Apparent weight is less than the true weight while the lift accelerates upward.",
               "zh": ""
             },
             {
-              "en": "always equal to mg regardless of acceleration",
+              "en": "Apparent weight is always equal to mg, whatever the lift's acceleration is.",
               "zh": ""
             },
             {
-              "en": "greater than the true weight because the scale must provide a larger upward force",
+              "en": "Apparent weight is greater than the true weight because the scale must provide a larger upward force.",
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "The scale reading is zero while the lift accelerates upward.",
               "zh": ""
             }
           ],
@@ -4847,15 +4847,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "accelerates because any force produces acceleration",
+              "en": "Any applied force produces acceleration even when friction balances the pull.",
               "zh": ""
             },
             {
-              "en": "must move at constant speed",
+              "en": "The box must move at constant speed whenever a horizontal force is applied.",
               "zh": ""
             },
             {
-              "en": "floats because weight is cancelled by the pull",
+              "en": "The box floats because the horizontal pull cancels its weight.",
               "zh": ""
             }
           ],
@@ -4899,11 +4899,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "larger than mg",
+              "en": "Apparent weight becomes larger than mg because the falling lift presses harder on the passenger.",
               "zh": ""
             },
             {
-              "en": "equal to mg as on the ground",
+              "en": "Apparent weight stays equal to mg, just as when the passenger stands on the ground.",
               "zh": ""
             },
             {
@@ -4911,7 +4911,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "directed upward",
+              "en": "Apparent weight is directed upward while the lift is in free fall.",
               "zh": ""
             }
           ],
@@ -4927,19 +4927,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the wall exerts no force back",
+              "en": "The wall exerts no force back on you, so nothing can push you through the floor either.",
               "zh": ""
             },
             {
-              "en": "your mass becomes infinite when you push",
+              "en": "Your mass becomes effectively infinite when you push, so you cannot accelerate into the floor.",
               "zh": ""
             },
             {
-              "en": "Newton's second law does not apply to people",
+              "en": "Newton's second law does not apply to people, so pushing cannot produce any acceleration.",
               "zh": ""
             },
             {
-              "en": "the wall pushes back on you (third law) and friction/normal forces from the floor can balance the forces on you",
+              "en": "The wall pushes back (third law), and friction and normal forces from the floor can balance you.",
               "zh": ""
             }
           ],
@@ -5107,7 +5107,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "mass",
+              "en": "mass, because acceleration depends on both force and mass",
               "zh": ""
             }
           ],
@@ -5123,7 +5123,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "in the direction of motion",
+              "en": "in the direction of motion, so it helps the block keep sliding",
               "zh": ""
             },
             {
@@ -5131,11 +5131,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "always vertically upward",
+              "en": "always vertically upward, like the normal contact force",
               "zh": ""
             },
             {
-              "en": "only when the block is at rest",
+              "en": "Kinetic friction acts only when the block is at rest on the surface.",
               "zh": ""
             }
           ],
@@ -5155,7 +5155,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "density",
+              "en": "U-value is the density of the insulating material used in the wall.",
               "zh": ""
             },
             {
@@ -5179,11 +5179,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "T/m, ignoring friction",
+              "en": "T/m, ignoring the friction force",
               "zh": ""
             },
             {
-              "en": "(T + f)/m",
+              "en": "(T + f)/m, as if friction helped the pull",
               "zh": ""
             },
             {
@@ -5191,7 +5191,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "f/T",
+              "en": "f/T, a ratio of forces, not an acceleration",
               "zh": ""
             }
           ],
@@ -5207,15 +5207,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "energy of motion",
+              "en": "energy of motion, rather than a turning effect",
               "zh": ""
             },
             {
-              "en": "rate of doing work",
+              "en": "rate of doing work, which is power",
               "zh": ""
             },
             {
-              "en": "change of momentum",
+              "en": "change of momentum, which is impulse",
               "zh": ""
             },
             {
@@ -5235,19 +5235,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the perpendicular distance from the nut's axis to the line of action of your force is larger, so the moment is larger for the same force",
+              "en": "A longer spanner increases the perpendicular distance from the nut's axis, raising the moment for the same force.",
               "zh": ""
             },
             {
-              "en": "the force you apply becomes larger automatically",
+              "en": "A longer spanner automatically makes the force you apply larger, even if you push with the same effort.",
               "zh": ""
             },
             {
-              "en": "friction in the nut disappears when the spanner is long",
+              "en": "Friction inside the nut disappears completely when the spanner is made long enough.",
               "zh": ""
             },
             {
-              "en": "mass of the spanner cancels the moment",
+              "en": "The mass of the longer spanner cancels the moment of the frictional forces at the nut.",
               "zh": ""
             }
           ],
@@ -5263,11 +5263,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "length of the whole object",
+              "en": "length of the whole object being turned",
               "zh": ""
             },
             {
-              "en": "speed of the object",
+              "en": "speed of the object as it turns",
               "zh": ""
             },
             {
@@ -5275,7 +5275,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "mass of the object",
+              "en": "mass of the object being turned",
               "zh": ""
             }
           ],
@@ -5295,15 +5295,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "net force on the body",
+              "en": "net force on the body, because the forces balance",
               "zh": ""
             },
             {
-              "en": "kinetic energy of the body",
+              "en": "kinetic energy of the body in equilibrium",
               "zh": ""
             },
             {
-              "en": "total weight of the body",
+              "en": "total weight of the body about that pivot",
               "zh": ""
             }
           ],
@@ -5347,19 +5347,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "diameter of the object",
+              "en": "In M = Fd, d is the diameter of the object being turned about the pivot.",
               "zh": ""
             },
             {
-              "en": "perpendicular distance from the pivot",
+              "en": "In M = Fd, d is the perpendicular distance from the pivot to the line of action of the force.",
               "zh": ""
             },
             {
-              "en": "density of the material",
+              "en": "In M = Fd, d is the density of the material of the object.",
               "zh": ""
             },
             {
-              "en": "displacement of the load",
+              "en": "In M = Fd, d is the displacement of the load from its starting point.",
               "zh": ""
             }
           ],
@@ -5431,19 +5431,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "power",
+              "en": "power, because force multiplied by a distance looks like a rate of working",
               "zh": ""
             },
             {
-              "en": "pressure",
+              "en": "pressure, because force is being linked with a distance",
               "zh": ""
             },
             {
-              "en": "momentum",
+              "en": "momentum, because force and motion are both involved",
               "zh": ""
             },
             {
-              "en": "moment of a force",
+              "en": "moment of a force, which is the turning effect",
               "zh": ""
             }
           ],
@@ -5463,11 +5463,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "your weight decreases",
+              "en": "Standing with feet apart decreases your weight on the bus floor.",
               "zh": ""
             },
             {
-              "en": "friction becomes zero",
+              "en": "Standing with feet apart makes friction between shoes and floor become zero.",
               "zh": ""
             },
             {
@@ -5515,19 +5515,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "equal to its weight",
+              "en": "In rotational equilibrium the resultant moment equals the body's weight.",
               "zh": ""
             },
             {
-              "en": "clockwise only",
+              "en": "In rotational equilibrium the resultant moment is clockwise only.",
               "zh": ""
             },
             {
-              "en": "maximum",
+              "en": "In rotational equilibrium the resultant moment is maximum.",
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "In rotational equilibrium the resultant moment on the body is zero.",
               "zh": ""
             }
           ],
@@ -5543,11 +5543,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "suspending it from one point only and measuring its mass",
+              "en": "Suspend the sheet from one point only and measure its mass on a balance.",
               "zh": ""
             },
             {
-              "en": "balancing it on its thickest edge",
+              "en": "Balance the sheet on its thickest edge and mark that contact as the centre.",
               "zh": ""
             },
             {
@@ -5555,7 +5555,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "finding the point farthest from every edge",
+              "en": "Find the point that is farthest from every edge of the irregular sheet.",
               "zh": ""
             }
           ],
@@ -5571,7 +5571,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "must be in complete equilibrium",
+              "en": "must be in complete equilibrium already",
               "zh": ""
             },
             {
@@ -5579,7 +5579,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "must have no forces acting on it",
+              "en": "must have no forces acting on it at all",
               "zh": ""
             },
             {
@@ -5627,19 +5627,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "maximum",
+              "en": "maximum, because the forces and moments are then largest",
               "zh": ""
             },
             {
-              "en": "equal to its weight",
+              "en": "equal to its weight, because weight is the force that balances the body",
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "zero, so there is no resultant force and no resultant turning effect",
               "zh": ""
             },
             {
-              "en": "in the same direction",
+              "en": "in the same direction, so the forces and moments add together",
               "zh": ""
             }
           ],
@@ -5659,15 +5659,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "along the ladder",
+              "en": "The wall force acts along the ladder, parallel to its length.",
               "zh": ""
             },
             {
-              "en": "vertical, supporting the full weight",
+              "en": "The wall force is vertical and supports the full weight of the ladder.",
               "zh": ""
             },
             {
-              "en": "zero because the wall is smooth",
+              "en": "The wall force is zero because the wall is smooth and cannot push at all.",
               "zh": ""
             }
           ],
@@ -5683,7 +5683,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the pivot reaction is always zero",
+              "en": "Taking moments about the pivot is useful because the pivot reaction is always zero.",
               "zh": ""
             },
             {
@@ -5691,11 +5691,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "moments about the pivot are always larger than forces",
+              "en": "Moments about the pivot are always larger than the forces, which is why we use them.",
               "zh": ""
             },
             {
-              "en": "the weight of the object can be ignored",
+              "en": "Taking moments about the pivot means the weight of the object can be ignored.",
               "zh": ""
             }
           ],
@@ -5854,15 +5854,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "large because the bag is heavy",
+              "en": "The work done by the upward force is large simply because the bag is heavy.",
               "zh": ""
             },
             {
-              "en": "equal to the bag's weight times the distance walked",
+              "en": "The work equals the bag's weight times the horizontal distance walked.",
               "zh": ""
             },
             {
-              "en": "equal to the kinetic energy of the bag only",
+              "en": "The work equals only the kinetic energy of the bag while walking.",
               "zh": ""
             }
           ],
@@ -5878,7 +5878,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the force is zero",
+              "en": "The centripetal force is zero in uniform circular motion, so it cannot do any work.",
               "zh": ""
             },
             {
@@ -5886,11 +5886,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "speed is zero",
+              "en": "The speed is zero in uniform circular motion, so the force has nothing to act on.",
               "zh": ""
             },
             {
-              "en": "energy cannot exist in circles",
+              "en": "Energy cannot exist for an object that moves on a circular path.",
               "zh": ""
             }
           ],
@@ -5934,11 +5934,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "has been destroyed",
+              "en": "The missing energy has been destroyed and no longer exists in any form.",
               "zh": ""
             },
             {
-              "en": "is stored as extra gravitational potential forever",
+              "en": "The missing energy is stored forever as extra gravitational potential energy.",
               "zh": ""
             },
             {
@@ -5946,7 +5946,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "must appear as sound only, never as heat",
+              "en": "The missing energy must appear as sound only and can never appear as heat.",
               "zh": ""
             }
           ],
@@ -5994,15 +5994,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "from the centre of the Earth only",
+              "en": "Height h must be measured from the centre of the Earth only for mgh to be valid.",
               "zh": ""
             },
             {
-              "en": "in kilometres always",
+              "en": "Height h must always be expressed in kilometres when using mgh near Earth.",
               "zh": ""
             },
             {
-              "en": "only when the object is moving",
+              "en": "The formula mgh applies only when the object is moving, not when it is at rest.",
               "zh": ""
             }
           ],
@@ -6018,7 +6018,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "positive, because gravity speeds the ball up on the way down",
+              "en": "Net work is positive because gravity speeds the ball up on the way down.",
               "zh": ""
             },
             {
@@ -6026,11 +6026,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "negative, because gravity always removes energy",
+              "en": "Net work is negative because gravity always removes energy from the ball.",
               "zh": ""
             },
             {
-              "en": "equal to the initial kinetic energy",
+              "en": "Net work over the trip equals the ball's initial kinetic energy at launch.",
               "zh": ""
             }
           ],
@@ -6074,15 +6074,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "its kinetic energy changes because direction changes",
+              "en": "When a car turns at constant speed, kinetic energy must increase because direction changes.",
               "zh": ""
             },
             {
-              "en": "kinetic energy becomes negative",
+              "en": "When a car turns at constant speed, kinetic energy becomes negative.",
               "zh": ""
             },
             {
-              "en": "work must have been done by the centripetal force",
+              "en": "When a car turns at constant speed, kinetic energy is destroyed by the sideways force.",
               "zh": ""
             },
             {
@@ -6110,7 +6110,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "its mass times velocity",
+              "en": "its mass times velocity, which is the momentum of the particle",
               "zh": ""
             },
             {
@@ -6130,19 +6130,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "becomes four times",
+              "en": "If speed doubles at constant mass, kinetic energy becomes four times.",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "If speed doubles at constant mass, kinetic energy is unchanged.",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "If speed doubles at constant mass, kinetic energy only doubles.",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "If speed doubles at constant mass, kinetic energy halves.",
               "zh": ""
             }
           ],
@@ -6158,7 +6158,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "positive because height increases",
+              "en": "Work by gravity on the way up is positive because height increases.",
               "zh": ""
             },
             {
@@ -6166,11 +6166,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "zero because gravity is a conservative force",
+              "en": "Work by gravity on the way up is zero because gravity is a conservative force.",
               "zh": ""
             },
             {
-              "en": "equal to the ball's kinetic energy at the top",
+              "en": "Work by gravity equals the ball's kinetic energy at the top of the path.",
               "zh": ""
             }
           ],
@@ -6186,7 +6186,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "temperature",
+              "en": "Useful power depends on the weight of the load and the temperature of the load being lifted.",
               "zh": ""
             },
             {
@@ -6242,11 +6242,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "energy is destroyed in the machine",
+              "en": "Energy is destroyed inside the machine, so efficiency stays below 100%.",
               "zh": ""
             },
             {
-              "en": "output work is always larger than input work",
+              "en": "Output work is always larger than input work for a real machine.",
               "zh": ""
             },
             {
@@ -6254,7 +6254,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "power cannot be defined for machines",
+              "en": "Power cannot be defined for machines, so efficiency is always below 100%.",
               "zh": ""
             }
           ],
@@ -6298,11 +6298,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "mass of the spring increases with extension",
+              "en": "the mass of the spring increases with extension",
               "zh": ""
             },
             {
-              "en": "gravity does more positive work on the spring",
+              "en": "gravity does more positive work on the spring as it is stretched",
               "zh": ""
             },
             {
@@ -6522,7 +6522,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "is always conserved",
+              "en": "is always conserved, because momentum is conserved in the collision",
               "zh": ""
             },
             {
@@ -6530,11 +6530,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "increases because sticking creates energy",
+              "en": "increases, because sticking the bodies together creates energy",
               "zh": ""
             },
             {
-              "en": "becomes infinite",
+              "en": "becomes infinite, because the bodies stop moving together",
               "zh": ""
             }
           ],
@@ -6550,11 +6550,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "increases the force on the passenger",
+              "en": "An airbag reduces injury by increasing the force on the passenger.",
               "zh": ""
             },
             {
-              "en": "makes the change in momentum larger than without a bag",
+              "en": "An airbag makes the change in momentum larger than without a bag.",
               "zh": ""
             },
             {
@@ -6562,7 +6562,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "eliminates the need for any impulse",
+              "en": "An airbag eliminates the need for any impulse in the crash.",
               "zh": ""
             }
           ],
@@ -6606,19 +6606,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "total momentum increases because chemical energy appears",
+              "en": "Total momentum increases because chemical energy from the explosion appears as extra momentum.",
               "zh": ""
             },
             {
-              "en": "total kinetic energy must decrease",
+              "en": "Total kinetic energy of the fragments must decrease because explosions always waste energy.",
               "zh": ""
             },
             {
-              "en": "momentum is not a vector after an explosion",
+              "en": "Momentum stops being a vector quantity after an explosion, so the usual rules no longer apply.",
               "zh": ""
             },
             {
-              "en": "total momentum of the fragments (if no external resultant force) is still the same, but total kinetic energy is larger",
+              "en": "With no external resultant force, total momentum stays the same, but total kinetic energy increases.",
               "zh": ""
             }
           ],
@@ -6662,19 +6662,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Momentum conservation requires energy conservation always",
+              "en": "Momentum conservation always requires kinetic energy conservation, so inelastic collisions cannot occur.",
               "zh": ""
             },
             {
-              "en": "Some macroscopic kinetic energy can convert to microscopic energy (heat, sound, permanent deformation) while total momentum of the system is unchanged if no external resultant force acts",
+              "en": "Some macroscopic kinetic energy can become heat, sound or deformation while momentum stays conserved.",
               "zh": ""
             },
             {
-              "en": "Energy is never conserved in mechanics",
+              "en": "Mechanical energy is never conserved in any collision, so kinetic energy must always change.",
               "zh": ""
             },
             {
-              "en": "Momentum is a scalar so it cannot constrain energy",
+              "en": "Momentum is a scalar quantity, so it cannot place any constraint on kinetic energy.",
               "zh": ""
             }
           ],
@@ -6690,19 +6690,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the bodies stick together and share their energy",
+              "en": "The bodies stick together in an elastic collision and therefore share their kinetic energy equally.",
               "zh": ""
             },
             {
-              "en": "momentum is a scalar, so energy cannot change",
+              "en": "Momentum is a scalar quantity, so the total kinetic energy is forced to stay constant.",
               "zh": ""
             },
             {
-              "en": "any kinetic energy stored temporarily as elastic potential energy during the collision is returned as kinetic energy",
+              "en": "Kinetic energy stored briefly as elastic potential energy during the collision is returned as kinetic energy.",
               "zh": ""
             },
             {
-              "en": "friction always increases the kinetic energy",
+              "en": "Friction during the collision always increases the total kinetic energy of the two bodies.",
               "zh": ""
             }
           ],
@@ -6746,19 +6746,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the exhaust pushes against the air behind the rocket",
+              "en": "The exhaust pushes against the air behind the rocket, and that push drives the rocket forwards.",
               "zh": ""
             },
             {
-              "en": "the total momentum of the rocket and exhaust increases",
+              "en": "The total momentum of the rocket plus exhaust increases when the engines fire.",
               "zh": ""
             },
             {
-              "en": "the rocket loses mass, so gravity pulls it less",
+              "en": "The rocket loses mass as fuel burns, so gravity pulls it less hard and it speeds up.",
               "zh": ""
             },
             {
-              "en": "the rocket pushes the gas backwards, and the gas pushes the rocket forwards with an equal and opposite force",
+              "en": "The rocket pushes the gas backwards, and the gas pushes the rocket forwards equally (third law).",
               "zh": ""
             }
           ],
@@ -6778,15 +6778,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "both move in the same direction with the same speed",
+              "en": "After they push apart, both skaters move in the same direction with equal speeds.",
               "zh": ""
             },
             {
-              "en": "only the lighter skater moves",
+              "en": "After they push apart, only the lighter skater moves on the ice.",
               "zh": ""
             },
             {
-              "en": "the heavier skater has the larger speed because it has more inertia",
+              "en": "After they push apart, the heavier skater has the larger speed.",
               "zh": ""
             }
           ],
@@ -6802,7 +6802,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "work done by the force",
+              "en": "work done by the force during collision",
               "zh": ""
             },
             {
@@ -6858,19 +6858,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the rifle has larger momentum than the bullet",
+              "en": "The rifle has larger momentum than the bullet, which is why the bullet leaves faster.",
               "zh": ""
             },
             {
-              "en": "energy conservation forbids rifle motion",
+              "en": "Energy conservation forbids the rifle from moving at all when the bullet is fired.",
               "zh": ""
             },
             {
-              "en": "momentum magnitudes are equal and opposite, and the rifle has much larger mass so its speed is smaller",
+              "en": "Momentum magnitudes are equal and opposite; the rifle's larger mass means a smaller speed.",
               "zh": ""
             },
             {
-              "en": "the bullet has larger mass than the rifle",
+              "en": "The bullet has larger mass than the rifle, so it must leave with a larger speed.",
               "zh": ""
             }
           ],
@@ -6918,11 +6918,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "scalar equal to mass times speed",
+              "en": "scalar equal to mass times speed, with no direction",
               "zh": ""
             },
             {
-              "en": "scalar equal to kinetic energy change",
+              "en": "scalar equal to the change in kinetic energy",
               "zh": ""
             },
             {
@@ -6970,19 +6970,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "g downwards",
+              "en": "g downwards, the same as the vertical acceleration",
               "zh": ""
             },
             {
-              "en": "g upwards",
+              "en": "g upwards, opposite to the vertical acceleration",
               "zh": ""
             },
             {
-              "en": "2g downwards",
+              "en": "2g downwards, twice the vertical acceleration",
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "zero, because no horizontal force acts if air resistance is neglected",
               "zh": ""
             }
           ],
@@ -7038,7 +7038,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "always equal",
+              "en": "always equal in size, so they cannot be treated separately",
               "zh": ""
             }
           ],
@@ -7086,15 +7086,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the thrown ball hits the ground later because it travels farther",
+              "en": "The horizontally thrown ball hits the ground first because it travels faster.",
               "zh": ""
             },
             {
-              "en": "the dropped ball hits later",
+              "en": "The dropped ball hits the ground later than the ball thrown horizontally.",
               "zh": ""
             },
             {
-              "en": "horizontal speed affects the vertical acceleration",
+              "en": "The two balls hit at different times because their vertical accelerations differ.",
               "zh": ""
             }
           ],
@@ -7118,11 +7118,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "equal to the vertical component only",
+              "en": "Speed equals only the vertical component of velocity; the horizontal component has vanished.",
               "zh": ""
             },
             {
-              "en": "maximum for the whole flight",
+              "en": "Speed is a maximum for the whole flight at the highest point of the trajectory.",
               "zh": ""
             }
           ],
@@ -7138,11 +7138,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "increases both range and maximum height",
+              "en": "Air resistance increases both range and maximum height of the projectile.",
               "zh": ""
             },
             {
-              "en": "affects only the horizontal motion, never the vertical",
+              "en": "Air resistance affects only the horizontal motion and never the vertical motion.",
               "zh": ""
             },
             {
@@ -7150,7 +7150,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "makes acceleration exactly zero",
+              "en": "Air resistance makes the projectile's acceleration exactly zero throughout flight.",
               "zh": ""
             }
           ],
@@ -7166,19 +7166,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Because gravity has both horizontal and vertical components always",
+              "en": "Gravity always has both horizontal and vertical components, so the two motions must stay linked.",
               "zh": ""
             },
             {
-              "en": "Because projectiles do not obey Newton's laws",
+              "en": "Projectiles do not obey Newton's laws of motion, so their components can be chosen freely.",
               "zh": ""
             },
             {
-              "en": "Because displacement is a scalar",
+              "en": "Displacement is a scalar quantity, so horizontal and vertical parts cannot be treated as vectors.",
               "zh": ""
             },
             {
-              "en": "Because (with no air resistance) the only acceleration is vertical (−g), so horizontal velocity stays constant while vertical velocity changes independently",
+              "en": "With no air resistance the only acceleration is vertical (−g), so horizontal and vertical motions separate.",
               "zh": ""
             }
           ],
@@ -7222,19 +7222,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "maximum",
+              "en": "maximum, because the projectile has climbed as high as it can",
               "zh": ""
             },
             {
-              "en": "equal to its horizontal velocity",
+              "en": "At the highest point the vertical velocity equals the horizontal velocity.",
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "zero, because the vertical motion stops for an instant at the top",
               "zh": ""
             },
             {
-              "en": "g",
+              "en": "g, because the acceleration at the highest point is g",
               "zh": ""
             }
           ],
@@ -7254,7 +7254,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "zero, because the velocity is zero at the highest point",
               "zh": ""
             },
             {
@@ -7362,19 +7362,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "g downwards",
+              "en": "g downwards, the same as the vertical acceleration",
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "zero, because no horizontal force acts on the projectile",
               "zh": ""
             },
             {
-              "en": "g upwards",
+              "en": "g upwards, opposite to the pull of gravity",
               "zh": ""
             },
             {
-              "en": "2g downwards",
+              "en": "2g downwards, twice the acceleration due to gravity",
               "zh": ""
             }
           ],
@@ -7474,7 +7474,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "both horizontal and vertical motions have constant acceleration g",
+              "en": "Both horizontal and vertical motions have constant acceleration g, giving a parabola.",
               "zh": ""
             },
             {
@@ -7482,11 +7482,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the horizontal velocity decreases steadily",
+              "en": "The horizontal velocity decreases steadily while the vertical velocity stays fixed.",
               "zh": ""
             },
             {
-              "en": "gravity acts horizontally as well as vertically",
+              "en": "Gravity acts horizontally as well as vertically on the projectile.",
               "zh": ""
             }
           ],
@@ -7589,15 +7589,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Because the force is zero",
+              "en": "Centripetal force does no work because that force is always zero in circular motion.",
               "zh": ""
             },
             {
-              "en": "Because kinetic energy must change in circular motion",
+              "en": "Centripetal force must change kinetic energy whenever the path is circular.",
               "zh": ""
             },
             {
-              "en": "Because speed continually decreases",
+              "en": "Centripetal force does no work only because the speed continually decreases.",
               "zh": ""
             }
           ],
@@ -7613,19 +7613,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "speed",
+              "en": "speed, while the velocity keeps changing direction",
               "zh": ""
             },
             {
-              "en": "velocity",
+              "en": "velocity, even though the direction of motion keeps changing",
               "zh": ""
             },
             {
-              "en": "net force direction",
+              "en": "net force direction, even though that force always points to the centre",
               "zh": ""
             },
             {
-              "en": "acceleration direction",
+              "en": "acceleration direction, even though that direction keeps changing",
               "zh": ""
             }
           ],
@@ -7641,7 +7641,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the car's weight",
+              "en": "On a level curve the centripetal force is provided mainly by the car's weight.",
               "zh": ""
             },
             {
@@ -7649,11 +7649,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "air resistance along the tangent",
+              "en": "On a level curve the centripetal force is provided by air resistance along the tangent.",
               "zh": ""
             },
             {
-              "en": "the engine force alone, independent of the road",
+              "en": "On a level curve the centripetal force is the engine force alone, independent of the road.",
               "zh": ""
             }
           ],
@@ -7669,11 +7669,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "speed is zero",
+              "en": "Speed at the top of the loop must be exactly zero for the car to stay on the track.",
               "zh": ""
             },
             {
-              "en": "normal force is upward and larger than weight",
+              "en": "The normal force from the track must point upward and be larger than the car's weight.",
               "zh": ""
             },
             {
@@ -7681,7 +7681,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "gravity switches off",
+              "en": "Gravity switches off at the top so the car can stay on the track.",
               "zh": ""
             }
           ],
@@ -7697,19 +7697,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "a new kind of force that appears only in circular motion",
+              "en": "Centripetal force is a new kind of force that appears only when an object moves in a circle.",
               "zh": ""
             },
             {
-              "en": "a force that acts outward on the object in an inertial frame",
+              "en": "In an inertial frame, centripetal force is a real force that acts outward on the object.",
               "zh": ""
             },
             {
-              "en": "the force that keeps the speed changing",
+              "en": "Centripetal force is the force that keeps changing the object's speed as it goes around.",
               "zh": ""
             },
             {
-              "en": "the resultant force toward the centre, which must be provided by real forces such as tension, friction or gravity",
+              "en": "It is the resultant toward the centre, provided by real forces such as tension, friction or gravity.",
               "zh": ""
             }
           ],
@@ -7729,15 +7729,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "directed toward the centre, parallel to the acceleration",
+              "en": "In uniform circular motion velocity is directed toward the centre, parallel to the acceleration.",
               "zh": ""
             },
             {
-              "en": "zero at every point",
+              "en": "In uniform circular motion the velocity is zero at every point on the path.",
               "zh": ""
             },
             {
-              "en": "in the same direction as the centripetal force",
+              "en": "In uniform circular motion velocity is in the same direction as the centripetal force.",
               "zh": ""
             }
           ],
@@ -7753,7 +7753,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "flies radially outward along the radius",
+              "en": "It flies radially outward along the line of the radius when the string breaks.",
               "zh": ""
             },
             {
@@ -7761,11 +7761,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "stops immediately",
+              "en": "It stops immediately when the string tension vanishes and no other force acts.",
               "zh": ""
             },
             {
-              "en": "spirals into the centre",
+              "en": "It spirals inward toward the centre of the circle after the string breaks.",
               "zh": ""
             }
           ],
@@ -7781,11 +7781,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "becomes zero",
+              "en": "Banking makes the normal force from the road become zero, which somehow helps the turn.",
               "zh": ""
             },
             {
-              "en": "acts along the velocity",
+              "en": "Banking makes the normal force act along the velocity, so it speeds the car around the curve.",
               "zh": ""
             },
             {
@@ -7793,7 +7793,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "cancels the need for any centripetal force",
+              "en": "Banking cancels the need for any centripetal force, so the car can turn without a resultant force.",
               "zh": ""
             }
           ],
@@ -7809,15 +7809,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "a force is needed to keep any motion going",
+              "en": "Any motion needs a driving force to keep going, even straight-line motion at constant speed.",
               "zh": ""
             },
             {
-              "en": "the speed keeps increasing",
+              "en": "The speed of the object keeps increasing all the way around the circle.",
               "zh": ""
             },
             {
-              "en": "friction must be balanced by an outward force",
+              "en": "Friction must be balanced by an equal outward force, and that balance needs a driving force.",
               "zh": ""
             },
             {
@@ -7841,15 +7841,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the acceleration increases the speed",
+              "en": "The centripetal acceleration steadily increases the object's speed.",
               "zh": ""
             },
             {
-              "en": "the acceleration decreases the speed",
+              "en": "The centripetal acceleration steadily decreases the object's speed.",
               "zh": ""
             },
             {
-              "en": "the velocity must be zero",
+              "en": "Perpendicular acceleration means the velocity of the object must be zero.",
               "zh": ""
             }
           ],
@@ -7865,19 +7865,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "becomes four times",
+              "en": "If circular speed doubles at the same radius, centripetal force becomes four times.",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "If circular speed doubles at the same radius, centripetal force only doubles.",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "If circular speed doubles at the same radius, centripetal force halves.",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "If circular speed doubles at the same radius, centripetal force is unchanged.",
               "zh": ""
             }
           ],
@@ -7921,7 +7921,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "balances the weight",
+              "en": "The horizontal component of tension in a conical pendulum balances the weight.",
               "zh": ""
             },
             {
@@ -7929,11 +7929,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "is always zero",
+              "en": "The horizontal component of tension in a conical pendulum is always zero.",
               "zh": ""
             },
             {
-              "en": "does work that increases kinetic energy each lap",
+              "en": "The horizontal component of tension does work that increases kinetic energy each lap.",
               "zh": ""
             }
           ],
@@ -7949,7 +7949,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "always increasing",
+              "en": "always increasing, because a force is acting towards the centre",
               "zh": ""
             },
             {
@@ -7957,7 +7957,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "zero, because the object keeps returning to the same points",
               "zh": ""
             },
             {
@@ -7977,11 +7977,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "tension alone equals weight",
+              "en": "At the bottom, tension alone equals the weight, with no extra force needed for the circle.",
               "zh": ""
             },
             {
-              "en": "weight becomes negative at the bottom",
+              "en": "Weight becomes negative at the bottom of the circle, so tension must cancel that negative weight.",
               "zh": ""
             },
             {
@@ -7989,7 +7989,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "speed is zero at the bottom",
+              "en": "The speed is zero at the bottom, so tension only has to balance the weight.",
               "zh": ""
             }
           ],
@@ -8005,19 +8005,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "its sideways speed is zero, so it falls straight down",
+              "en": "Its sideways speed is zero, so the satellite falls straight down toward the Earth.",
               "zh": ""
             },
             {
-              "en": "there is no gravity in orbit",
+              "en": "There is no gravity in orbit, so the satellite floats without falling at all.",
               "zh": ""
             },
             {
-              "en": "the satellite moves in a straight line away from Earth",
+              "en": "The satellite moves in a straight line away from Earth once it is above the atmosphere.",
               "zh": ""
             },
             {
-              "en": "gravity keeps changing the direction of its velocity, so it falls around the Earth instead of hitting it",
+              "en": "Gravity keeps changing the velocity's direction, so the satellite falls around Earth, not into it.",
               "zh": ""
             }
           ],
@@ -8045,7 +8045,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "atmospheric drag",
+              "en": "atmospheric drag, which slows the satellite as it orbits",
               "zh": ""
             }
           ],
@@ -8061,7 +8061,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "zero",
+              "en": "zero, because the speed is constant",
               "zh": ""
             },
             {
@@ -8073,7 +8073,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "along the velocity",
+              "en": "along the velocity, so it changes the speed",
               "zh": ""
             }
           ],
@@ -8121,15 +8121,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "there is no gravity beyond the atmosphere",
+              "en": "Astronauts appear weightless because there is no gravity beyond the atmosphere.",
               "zh": ""
             },
             {
-              "en": "their mass becomes zero in orbit",
+              "en": "Astronauts appear weightless because their mass becomes zero in orbit.",
               "zh": ""
             },
             {
-              "en": "the shuttle cancels Earth's gravity with engines continuously",
+              "en": "The shuttle cancels Earth's gravity with continuous engine thrust.",
               "zh": ""
             }
           ],
@@ -8153,7 +8153,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "independent of the distance between the masses",
+              "en": "independent of the distance between the masses, so moving them apart does not change the force",
               "zh": ""
             },
             {
@@ -8173,19 +8173,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Because the Moon has no mass",
+              "en": "The Moon has no mass of its own, so it cannot produce a gravitational field at its surface.",
               "zh": ""
             },
             {
-              "en": "Because g = GM/R²; the Moon's smaller mass reduces g more than its smaller radius increases g, so the net surface g is smaller",
+              "en": "g = GM/R²; the Moon's smaller mass reduces g more than its smaller radius increases g.",
               "zh": ""
             },
             {
-              "en": "Because g depends only on radius and not on mass",
+              "en": "Surface g depends only on the body's radius and is independent of its mass.",
               "zh": ""
             },
             {
-              "en": "Because the Moon is not attracted by the Earth",
+              "en": "The Moon is not attracted by the Earth, so its own surface gravity must be weaker.",
               "zh": ""
             }
           ],
@@ -8233,11 +8233,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "force measured in newtons",
+              "en": "force measured in newtons, just like weight",
               "zh": ""
             },
             {
-              "en": "vector that depends on gravity",
+              "en": "vector that depends on gravity and on location",
               "zh": ""
             },
             {
@@ -8261,7 +8261,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "zero, because the Moon has no gravity",
+              "en": "zero, because the Moon has no gravity of its own",
               "zh": ""
             },
             {
@@ -8269,7 +8269,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "larger, because the Moon is smaller",
+              "en": "larger, because the Moon is smaller than the Earth",
               "zh": ""
             }
           ],
@@ -8285,15 +8285,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "weight becomes zero above the atmosphere",
+              "en": "Weight becomes zero above the atmosphere, so gravity no longer pulls on the satellite.",
               "zh": ""
             },
             {
-              "en": "apparent weightlessness means gravity has stopped",
+              "en": "Apparent weightlessness means gravity has stopped acting on the satellite.",
               "zh": ""
             },
             {
-              "en": "the satellite's mass becomes zero in orbit",
+              "en": "The satellite's mass becomes zero in orbit, so it has no weight.",
               "zh": ""
             },
             {
@@ -8317,15 +8317,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "remove energy, because a higher orbit has less total energy",
+              "en": "A higher circular orbit has less total energy, so rockets must remove energy.",
               "zh": ""
             },
             {
-              "en": "do nothing, because both orbits have the same energy",
+              "en": "Both circular orbits have the same total energy, so no burn is needed.",
               "zh": ""
             },
             {
-              "en": "reduce the satellite's mass to zero",
+              "en": "Raising the orbit requires reducing the satellite's mass to zero.",
               "zh": ""
             }
           ],
@@ -8341,7 +8341,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "larger, because the mountain adds mass",
+              "en": "larger, because the mountain adds mass underneath the measuring point",
               "zh": ""
             },
             {
@@ -8397,11 +8397,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "g is maximum",
+              "en": "Gravitational field strength g is maximum at the centre of the planet.",
               "zh": ""
             },
             {
-              "en": "g equals the surface value",
+              "en": "Inside the planet, g equals the surface value at every radius.",
               "zh": ""
             },
             {
@@ -8409,7 +8409,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "g is infinite",
+              "en": "Gravitational field strength g is infinite at the centre of a uniform sphere.",
               "zh": ""
             }
           ],
@@ -8425,19 +8425,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "always equal to the gravitational force on the person",
+              "en": "The scale reading is always exactly equal to the gravitational force on the person, whatever they do.",
               "zh": ""
             },
             {
-              "en": "equal to the person's mass",
+              "en": "The scale reading equals the person's mass, so it does not depend on gravity or acceleration.",
               "zh": ""
             },
             {
-              "en": "zero whenever the person stands still",
+              "en": "The scale reading is zero whenever the person stands still, because then no forces act.",
               "zh": ""
             },
             {
-              "en": "the contact force between the person and the scale, which can differ from the gravitational force if the person accelerates",
+              "en": "It is the contact force from the scale, which can differ from weight if the person accelerates.",
               "zh": ""
             }
           ],
@@ -8485,15 +8485,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "they escape the Solar System",
+              "en": "Geostationary satellites escape the Solar System with a one-day period.",
               "zh": ""
             },
             {
-              "en": "their orbital radius equals Earth's radius",
+              "en": "A geostationary orbit has orbital radius equal to Earth's radius.",
               "zh": ""
             },
             {
-              "en": "gravity is zero at that height",
+              "en": "Gravity is zero at geostationary height, which is why the period is one day.",
               "zh": ""
             }
           ],
@@ -8509,11 +8509,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "a vector that depends on location",
+              "en": "a vector that depends on location, just like weight",
               "zh": ""
             },
             {
-              "en": "a force measured in newtons",
+              "en": "a force measured in newtons, just like weight",
               "zh": ""
             },
             {
@@ -8521,7 +8521,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the same as weight",
+              "en": "the same as weight, so the two words mean one quantity",
               "zh": ""
             }
           ],
@@ -8545,7 +8545,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "charged objects only",
+              "en": "charged objects only, not neutral masses",
               "zh": ""
             },
             {
@@ -8565,19 +8565,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the projectile orbits just above the surface forever",
+              "en": "The projectile settles into a permanent circular orbit just above the surface forever.",
               "zh": ""
             },
             {
-              "en": "gravity becomes repulsive",
+              "en": "Gravity becomes a repulsive force once the launch reaches escape speed.",
               "zh": ""
             },
             {
-              "en": "it can reach infinity with zero residual speed in the ideal model (overcoming gravitational binding)",
+              "en": "It can reach infinity with zero residual speed in the ideal model, overcoming gravitational binding.",
               "zh": ""
             },
             {
-              "en": "period equals one day",
+              "en": "The orbital period becomes equal to one day when escape speed is reached.",
               "zh": ""
             }
           ],
@@ -8653,15 +8653,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the satellite cannot move",
+              "en": "Negative total energy means the satellite cannot move at all in its orbit.",
               "zh": ""
             },
             {
-              "en": "energy formulas are wrong in space",
+              "en": "Negative total energy means the usual mechanical energy formulas stop working in space.",
               "zh": ""
             },
             {
-              "en": "potential energy must be taken as positive always",
+              "en": "Potential energy of an orbiting satellite must always be taken as a positive number.",
               "zh": ""
             }
           ],
@@ -8788,7 +8788,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "real and diminished",
+              "en": "real and diminished, because the rays meet in front of the mirror",
               "zh": ""
             },
             {
@@ -8796,7 +8796,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "real and enlarged",
+              "en": "real and enlarged, because the mirror magnifies the object",
               "zh": ""
             },
             {
@@ -8828,7 +8828,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "zero, because the image lies on the surface of the mirror",
               "zh": ""
             }
           ],
@@ -8900,7 +8900,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The angle of incidence should be measured from the reflected ray.",
+              "en": "The angle of incidence should be measured from the reflected ray, not the incident ray.",
               "zh": ""
             },
             {
@@ -8912,7 +8912,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "The angle of incidence must always be 90°.",
+              "en": "The angle of incidence must always be 90° for a plane mirror.",
               "zh": ""
             }
           ],
@@ -8928,19 +8928,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The law of reflection does not apply to rough surfaces.",
+              "en": "The law of reflection does not apply to rough surfaces, so reflected rays may go in any direction.",
               "zh": ""
             },
             {
-              "en": "The paper absorbs the light and then sends it out again in random directions.",
+              "en": "The paper absorbs the light and then re-emits it later in random directions as new radiation.",
               "zh": ""
             },
             {
-              "en": "Rough surfaces change the frequency of the light, which changes its direction.",
+              "en": "Rough surfaces change the frequency of the light, and that frequency change alters its direction.",
               "zh": ""
             },
             {
-              "en": "Different parts of the rough surface face different directions, so each ray meets a normal pointing a different way, although each ray still obeys the law of reflection.",
+              "en": "Different parts of the rough surface face different ways, so each ray meets a different normal.",
               "zh": ""
             }
           ],
@@ -8984,7 +8984,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "It reverses top and bottom.",
+              "en": "A plane mirror actually reverses top and bottom of the object.",
               "zh": ""
             },
             {
@@ -8992,11 +8992,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "It rotates the image upside down.",
+              "en": "A plane mirror rotates the image upside down like a lens.",
               "zh": ""
             },
             {
-              "en": "It reverses left and right by turning the object round.",
+              "en": "A plane mirror reverses left and right by turning the object round.",
               "zh": ""
             }
           ],
@@ -9040,19 +9040,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Each mirror focuses the light, so the image is made upright by focusing.",
+              "en": "Each mirror focuses the light like a lens, and that focusing is what makes the final image upright again.",
               "zh": ""
             },
             {
-              "en": "The mirrors refract the light, and refraction turns the image upright.",
+              "en": "The mirrors refract the light as glass would, and refraction turns an inverted image upright.",
               "zh": ""
             },
             {
-              "en": "The first mirror turns the image upright and the second mirror turns it upside down.",
+              "en": "The first mirror turns the image upright and the second mirror then turns it upside down again.",
               "zh": ""
             },
             {
-              "en": "Each mirror turns the light through a right angle, and the second reflection cancels the change made by the first, so the final image is upright.",
+              "en": "Each mirror turns the light through 90°; the second reflection undoes the first, so the image is upright.",
               "zh": ""
             }
           ],
@@ -9068,19 +9068,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The normal turns through θ, so the angle of incidence changes by θ, and the reflected ray turns through θ on the other side of the normal as well.",
+              "en": "The normal turns through θ, so i changes by θ and the reflected ray turns through θ on the other side too.",
               "zh": ""
             },
             {
-              "en": "The mirror pushes the reflected ray, so the ray turns through the same angle as the mirror.",
+              "en": "The mirror pushes the reflected ray, so the ray turns through exactly the same angle as the mirror.",
               "zh": ""
             },
             {
-              "en": "The angle of incidence stays the same, but the reflected ray speeds up.",
+              "en": "The angle of incidence stays the same when the mirror turns, but the reflected ray speeds up.",
               "zh": ""
             },
             {
-              "en": "The normal stays fixed, so only the reflected ray moves.",
+              "en": "The normal stays fixed when the mirror rotates, so only the reflected ray is free to move.",
               "zh": ""
             }
           ],
@@ -9208,19 +9208,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The wall absorbs all the light falling on it.",
+              "en": "The wall absorbs all the light falling on it, so no reflected light can form an image of your face on the wall.",
               "zh": ""
             },
             {
-              "en": "The wall reflects light regularly, but the mirror scatters it.",
+              "en": "The wall reflects light regularly like a mirror, but the mirror scatters light in many directions.",
               "zh": ""
             },
             {
-              "en": "The mirror gives out its own light, but the wall does not.",
+              "en": "The mirror gives out its own light to form an image, but the wall does not emit light.",
               "zh": ""
             },
             {
-              "en": "The mirror reflects light regularly, so rays from one point of your face reach the eye in a definite direction; the wall scatters them in many directions.",
+              "en": "The mirror reflects regularly so rays from one point reach the eye together; the wall scatters them.",
               "zh": ""
             }
           ],
@@ -9292,19 +9292,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The glass increases the frequency, but the boundary then decreases it by the same amount.",
+              "en": "Glass increases the frequency at entry, but the exit boundary decreases it by the same amount.",
               "zh": ""
             },
             {
-              "en": "The frequency is set by the source, and at the boundary the wave crests arriving each second must equal the wave crests leaving each second.",
+              "en": "Frequency is set by the source; wave crests arriving each second must equal those leaving each second.",
               "zh": ""
             },
             {
-              "en": "Frequency depends only on the speed of light, and the speed does not change.",
+              "en": "Frequency depends only on the speed of light, and that speed does not change in glass.",
               "zh": ""
             },
             {
-              "en": "The frequency changes, but the change is too small to notice.",
+              "en": "The frequency does change at the boundary, but the change is too small to notice in practice.",
               "zh": ""
             }
           ],
@@ -9320,19 +9320,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "speed",
+              "en": "speed when it enters a new medium",
               "zh": ""
             },
             {
-              "en": "frequency",
+              "en": "frequency when it enters a new medium",
               "zh": ""
             },
             {
-              "en": "wavelength only",
+              "en": "wavelength only, with its speed unchanged",
               "zh": ""
             },
             {
-              "en": "amplitude",
+              "en": "amplitude when it enters a new medium",
               "zh": ""
             }
           ],
@@ -9488,19 +9488,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The whole wavefront enters the glass at the same moment, so every part slows down together and the wavefront does not turn.",
+              "en": "The whole wavefront enters at once, so every part slows together and the wavefront does not turn.",
               "zh": ""
             },
             {
-              "en": "Light travelling along the normal does not slow down in glass.",
+              "en": "Light travelling along the normal does not slow down at all when it enters glass.",
               "zh": ""
             },
             {
-              "en": "The normal is a line where the glass has no refractive index.",
+              "en": "The normal is a special line where the glass has no refractive index, so bending cannot occur along that line.",
               "zh": ""
             },
             {
-              "en": "The light is reflected back along the normal, so it cannot bend.",
+              "en": "The light is reflected straight back along the normal, so there is no transmitted ray to bend.",
               "zh": ""
             }
           ],
@@ -9516,19 +9516,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Only glass can reflect light.",
+              "en": "Only glass can reflect light; air cannot, so a critical angle cannot exist for air-to-glass.",
               "zh": ""
             },
             {
-              "en": "Only when light goes into a less optically dense medium does it bend away from the normal, so the refracted angle can reach 90°.",
+              "en": "Only into a less dense medium does light bend away from the normal, so the refracted angle can reach 90°.",
               "zh": ""
             },
             {
-              "en": "Light going from air into glass speeds up, so it bends away from the normal.",
+              "en": "Light going from air into glass speeds up, so it bends away from the normal and can hit 90°.",
               "zh": ""
             },
             {
-              "en": "The critical angle depends only on the colour of the light, not on the media.",
+              "en": "The critical angle depends only on the colour of the light and not on which media are used.",
               "zh": ""
             }
           ],
@@ -9556,7 +9556,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "The light is absorbed at the boundary.",
+              "en": "If the angle of incidence in glass exceeds the critical angle, the light is absorbed at the boundary.",
               "zh": ""
             }
           ],
@@ -9768,19 +9768,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "It is refracted out of the fibre and then bent back by the air.",
+              "en": "Light is refracted out of the fibre into the air and then bent back into the fibre again.",
               "zh": ""
             },
             {
-              "en": "The fibre absorbs light that tries to leave and sends it back.",
+              "en": "The fibre absorbs any light that tries to leave and then re-emits it back along the fibre.",
               "zh": ""
             },
             {
-              "en": "Light always travels in a straight line, so it stays in the fibre.",
+              "en": "Light always travels in a straight line, so once inside it can never leave a bent fibre.",
               "zh": ""
             },
             {
-              "en": "It hits the inside surface at an angle greater than the critical angle, so it is totally internally reflected again and again.",
+              "en": "Light hits the inside beyond the critical angle and is totally internally reflected again and again.",
               "zh": ""
             }
           ],
@@ -9796,19 +9796,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Light from underwater hitting the surface at more than the critical angle is totally internally reflected back into the water.",
+              "en": "Light from underwater hitting the surface beyond the critical angle is totally internally reflected.",
               "zh": ""
             },
             {
-              "en": "Water always reflects all light that reaches its surface.",
+              "en": "Water always reflects all light that reaches its surface, whatever the angle of incidence.",
               "zh": ""
             },
             {
-              "en": "The surface absorbs light and gives it out again later.",
+              "en": "The surface absorbs the light and later gives it out again as a reflected beam.",
               "zh": ""
             },
             {
-              "en": "Light from the fish changes frequency at the surface and turns back.",
+              "en": "Light from the fish changes frequency at the surface and that change turns the light back.",
               "zh": ""
             }
           ],
@@ -9912,15 +9912,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "centre",
+              "en": "centre of the lens",
               "zh": ""
             },
             {
-              "en": "object",
+              "en": "object in front of the lens",
               "zh": ""
             },
             {
-              "en": "edge",
+              "en": "edge of the lens",
               "zh": ""
             }
           ],
@@ -9964,19 +9964,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "A real image is where rays actually meet and can be caught on a screen; a virtual image is where rays only appear to come from.",
+              "en": "A real image is where rays actually meet and can be caught on a screen; a virtual image only appears.",
               "zh": ""
             },
             {
-              "en": "A real image is always upright, and a virtual image is always inverted.",
+              "en": "A real image is always upright, and a virtual image is always inverted, whatever the lens.",
               "zh": ""
             },
             {
-              "en": "A real image is formed by reflection, and a virtual image by refraction.",
+              "en": "A real image is formed only by reflection, and a virtual image only by refraction through a lens.",
               "zh": ""
             },
             {
-              "en": "A virtual image can be caught on a screen, but a real image cannot.",
+              "en": "A virtual image can be caught on a screen, but a real image cannot be displayed that way.",
               "zh": ""
             }
           ],
@@ -10020,19 +10020,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The top half of the image disappears.",
+              "en": "Only rays through the top half form the top of the image, so the top half of the image disappears.",
               "zh": ""
             },
             {
-              "en": "The bottom half of the image disappears.",
+              "en": "Only rays through the bottom half form the bottom of the image, so the bottom half disappears.",
               "zh": ""
             },
             {
-              "en": "The whole image is still formed, but it is dimmer, because every point of the object sends light through all parts of the lens.",
+              "en": "The whole image is still formed but dimmer, because every object point sends light through all of the lens.",
               "zh": ""
             },
             {
-              "en": "The image becomes inverted the other way up.",
+              "en": "Covering half the lens reverses which way up the image is, so the image becomes inverted differently.",
               "zh": ""
             }
           ],
@@ -10048,19 +10048,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "beyond 2f",
+              "en": "beyond 2f, where a real diminished image is formed",
               "zh": ""
             },
             {
-              "en": "inside the focal length",
+              "en": "inside the focal length, so the rays leave the lens diverging",
               "zh": ""
             },
             {
-              "en": "between f and 2f",
+              "en": "between f and 2f, where a real magnified image is formed",
               "zh": ""
             },
             {
-              "en": "at infinity",
+              "en": "at infinity, where the image is formed at the focal plane",
               "zh": ""
             }
           ],
@@ -10084,11 +10084,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "real and inverted",
+              "en": "real and inverted, like a real image from a convex lens",
               "zh": ""
             },
             {
-              "en": "real and magnified",
+              "en": "real and magnified, which a diverging lens cannot form",
               "zh": ""
             }
           ],
@@ -10132,19 +10132,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "beyond 2f",
+              "en": "beyond 2f, where the image is real and diminished",
               "zh": ""
             },
             {
-              "en": "at 2f",
+              "en": "at 2f, where the image is real and the same size",
               "zh": ""
             },
             {
-              "en": "between f and 2f",
+              "en": "between f and 2f, where the image is real and magnified",
               "zh": ""
             },
             {
-              "en": "inside the focal length",
+              "en": "inside the focal length, so the eye sees a virtual magnified image",
               "zh": ""
             }
           ],
@@ -10411,11 +10411,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "speed of the particles at the centre of the wave",
+              "en": "Amplitude is the maximum speed of a particle as the wave passes.",
               "zh": ""
             },
             {
-              "en": "frequency with which the particles oscillate",
+              "en": "Amplitude is the maximum frequency with which the particles oscillate.",
               "zh": ""
             },
             {
@@ -10423,7 +10423,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "distance between one crest and the next",
+              "en": "Amplitude is the distance between one crest and the next crest.",
               "zh": ""
             }
           ],
@@ -10471,7 +10471,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "seconds needed to complete one cycle",
+              "en": "seconds needed to complete one cycle, which is the period",
               "zh": ""
             },
             {
@@ -10523,19 +10523,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "In a transverse wave the particles vibrate perpendicular to the direction in which the wave travels; in a longitudinal wave they vibrate parallel to it.",
+              "en": "Transverse: particles vibrate perpendicular to travel; longitudinal: particles vibrate parallel to travel.",
               "zh": ""
             },
             {
-              "en": "In a transverse wave the particles travel along with the wave; in a longitudinal wave they stay still.",
+              "en": "In a transverse wave the particles travel along with the wave; in a longitudinal wave the particles stay still.",
               "zh": ""
             },
             {
-              "en": "A transverse wave needs a medium, but a longitudinal wave does not.",
+              "en": "A transverse wave needs a material medium, but a longitudinal wave can travel without one.",
               "zh": ""
             },
             {
-              "en": "A transverse wave carries energy, but a longitudinal wave does not.",
+              "en": "A transverse wave carries energy from place to place, but a longitudinal wave does not carry energy.",
               "zh": ""
             }
           ],
@@ -10551,19 +10551,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The speed of the wave in the second medium.",
+              "en": "The speed of the wave in the second medium alone decides what frequency the wave must have there.",
               "zh": ""
             },
             {
-              "en": "The source, because each particle in the second medium is driven to vibrate at the same rate as the wave arriving.",
+              "en": "The source decides it: each particle in the second medium is driven at the same rate as the arriving wave.",
               "zh": ""
             },
             {
-              "en": "The wavelength in the second medium.",
+              "en": "The wavelength in the second medium alone fixes the frequency of the transmitted wave.",
               "zh": ""
             },
             {
-              "en": "The amplitude of the wave in the second medium.",
+              "en": "The amplitude of the wave in the second medium determines the frequency of that wave.",
               "zh": ""
             }
           ],
@@ -10579,19 +10579,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The wavelength becomes longer, because the wave slows down.",
+              "en": "Wavelength becomes longer because the wave slows down when it enters the new medium.",
               "zh": ""
             },
             {
-              "en": "The wavelength stays the same, because the medium does not affect wavelength.",
+              "en": "Wavelength stays the same because changing medium never affects wavelength, only speed.",
               "zh": ""
             },
             {
-              "en": "The wavelength becomes shorter, because the frequency is unchanged and the wave travels a shorter distance in each period.",
+              "en": "Wavelength shortens because frequency is unchanged and the wave travels a shorter distance each period.",
               "zh": ""
             },
             {
-              "en": "The wavelength becomes shorter, because the frequency increases.",
+              "en": "Wavelength becomes shorter because the frequency of the wave increases in the slower medium.",
               "zh": ""
             }
           ],
@@ -10607,15 +10607,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "A graph of displacement against time for one particle.",
+              "en": "Wavelength can be read directly from a displacement–time graph for one particle.",
               "zh": ""
             },
             {
-              "en": "A graph of speed against time for the wave.",
+              "en": "Wavelength can be read directly from a graph of wave speed against time.",
               "zh": ""
             },
             {
-              "en": "A graph of frequency against amplitude.",
+              "en": "Wavelength can be read directly from a graph of frequency against amplitude.",
               "zh": ""
             },
             {
@@ -10775,7 +10775,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "greater speed",
+              "en": "greater speed, although the two waves travel at the same speed",
               "zh": ""
             },
             {
@@ -10831,15 +10831,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "They are exactly out of phase: one is at a crest when the other is at a trough.",
+              "en": "Particles one wavelength apart are exactly out of phase: one at a crest when the other is at a trough.",
               "zh": ""
             },
             {
-              "en": "They always move in opposite directions.",
+              "en": "Particles one wavelength apart always move in opposite directions.",
               "zh": ""
             },
             {
-              "en": "One particle never moves while the other oscillates.",
+              "en": "One of the particles one wavelength apart never moves while the other oscillates.",
               "zh": ""
             },
             {
@@ -10887,7 +10887,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "moves along the rope in the direction of the pulse.",
+              "en": "The point moves along the rope in the direction of the pulse after the pulse has gone.",
               "zh": ""
             },
             {
@@ -10895,11 +10895,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "keeps moving away from the rope.",
+              "en": "The point keeps moving away from the rope after the pulse has passed and never comes back.",
               "zh": ""
             },
             {
-              "en": "stays at its highest position.",
+              "en": "The point stays forever at the highest position reached while the pulse went by.",
               "zh": ""
             }
           ],
@@ -10943,11 +10943,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "joining a crest to the next trough.",
+              "en": "A wavefront joins a crest to the next trough rather than points that are in phase.",
               "zh": ""
             },
             {
-              "en": "along which the particles travel with the wave.",
+              "en": "Along a wavefront the particles travel along with the wave itself.",
               "zh": ""
             },
             {
@@ -10955,7 +10955,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "that shows the amplitude of the wave.",
+              "en": "A wavefront is the line that shows the amplitude of the wave.",
               "zh": ""
             }
           ],
@@ -10999,19 +10999,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "another wave only",
+              "en": "another wave only, as if reflection needed two waves to meet",
               "zh": ""
             },
             {
-              "en": "a boundary between two media",
+              "en": "a boundary between two media, and part of the wave returns",
               "zh": ""
             },
             {
-              "en": "a point source",
+              "en": "a point source, which is where the wave begins",
               "zh": ""
             },
             {
-              "en": "a vacuum",
+              "en": "a vacuum, where there is no medium to reflect it",
               "zh": ""
             }
           ],
@@ -11027,19 +11027,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "wavelength",
+              "en": "wavelength only, with no change of speed",
               "zh": ""
             },
             {
-              "en": "frequency",
+              "en": "frequency in the new medium, although frequency is set by the source",
               "zh": ""
             },
             {
-              "en": "speed",
+              "en": "speed as it passes into the new medium",
               "zh": ""
             },
             {
-              "en": "amplitude",
+              "en": "amplitude at the boundary, which changes how loud or bright it is",
               "zh": ""
             }
           ],
@@ -11083,7 +11083,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "only reinforcement",
+              "en": "reinforcement only, with no cancellation",
               "zh": ""
             },
             {
@@ -11091,11 +11091,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "only cancellation",
+              "en": "cancellation only, with no reinforcement",
               "zh": ""
             },
             {
-              "en": "reflection only",
+              "en": "reflection only, not superposition",
               "zh": ""
             }
           ],
@@ -11111,19 +11111,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "By adding the displacements that each wave would produce there at that moment, taking direction into account.",
+              "en": "By adding the displacements each wave would produce there at that moment, with direction included.",
               "zh": ""
             },
             {
-              "en": "By taking the larger of the two displacements only.",
+              "en": "By taking only the larger of the two displacements and ignoring the smaller wave completely.",
               "zh": ""
             },
             {
-              "en": "By multiplying the two displacements together.",
+              "en": "By multiplying the two displacements together to get the resultant displacement of the medium.",
               "zh": ""
             },
             {
-              "en": "By adding the amplitudes only, whatever the phase of the waves.",
+              "en": "By adding the amplitudes only, whatever the phase difference between the two waves happens to be at that point.",
               "zh": ""
             }
           ],
@@ -11139,19 +11139,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "It is destroyed at the places of cancellation.",
+              "en": "Energy is destroyed at the places of cancellation, so those points have no energy left at all.",
               "zh": ""
             },
             {
-              "en": "It is not destroyed; it is redistributed, so the places of cancellation have less energy and the places of reinforcement have more.",
+              "en": "Energy is not destroyed but redistributed: cancellation regions have less, reinforcement regions more.",
               "zh": ""
             },
             {
-              "en": "It is changed into heat at every point.",
+              "en": "Energy is changed into heat at every point of the pattern, whether bright or dark.",
               "zh": ""
             },
             {
-              "en": "It is reflected back to the sources and lost.",
+              "en": "Energy is reflected back to the sources at cancellation points and lost from the interference region completely.",
               "zh": ""
             }
           ],
@@ -11167,11 +11167,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The sources have the same amplitude only.",
+              "en": "The sources have the same amplitude only, with no requirement on frequency or phase.",
               "zh": ""
             },
             {
-              "en": "The sources are placed at the same point.",
+              "en": "The sources are placed at exactly the same point in space so their waves always overlap.",
               "zh": ""
             },
             {
@@ -11179,7 +11179,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "The sources send out waves in the same direction only.",
+              "en": "The sources send out waves in the same direction only, regardless of frequency.",
               "zh": ""
             }
           ],
@@ -11227,7 +11227,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "refraction",
+              "en": "refraction, because the sound waves change direction",
               "zh": ""
             },
             {
@@ -11235,7 +11235,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "reflection",
+              "en": "reflection, because the sound waves bounce back",
               "zh": ""
             }
           ],
@@ -11279,19 +11279,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "equal to the amplitude",
+              "en": "equal to the amplitude, which is the largest displacement",
               "zh": ""
             },
             {
-              "en": "maximum",
+              "en": "maximum, the same as at an antinode",
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "always zero, because the two waves always cancel there",
               "zh": ""
             },
             {
-              "en": "twice the amplitude",
+              "en": "twice the amplitude, because the two waves add there",
               "zh": ""
             }
           ],
@@ -11335,15 +11335,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "in phase with the incident wave",
+              "en": "in phase with the incident wave, not inverted",
               "zh": ""
             },
             {
-              "en": "of larger amplitude always",
+              "en": "of larger amplitude, because energy is added",
               "zh": ""
             },
             {
-              "en": "of different frequency",
+              "en": "of different frequency from the incident wave",
               "zh": ""
             },
             {
@@ -11367,7 +11367,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "nodes",
+              "en": "nodes, which are actually the points that stay at rest",
               "zh": ""
             },
             {
@@ -11447,19 +11447,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The string does not vibrate at all.",
+              "en": "The string does not vibrate at all in a stationary wave, so no energy can be carried along it to the far end.",
               "zh": ""
             },
             {
-              "en": "The energy is destroyed at the nodes.",
+              "en": "Energy is destroyed at the nodes, so nothing remains that could travel along the string.",
               "zh": ""
             },
             {
-              "en": "Stationary waves have no amplitude.",
+              "en": "Stationary waves have zero amplitude everywhere, so they store no energy to transport.",
               "zh": ""
             },
             {
-              "en": "It is formed by two waves travelling in opposite directions, which carry energy in opposite directions, so there is no net transfer along the string.",
+              "en": "Oppositely travelling waves carry energy both ways, so there is no net transfer along the string.",
               "zh": ""
             }
           ],
@@ -11475,19 +11475,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "In a stationary wave the wave pattern does not move along, and neighbouring points between two nodes vibrate in phase; in a progressive wave the pattern moves along and energy is carried forward.",
+              "en": "In a stationary wave the pattern does not travel; in a progressive wave it moves and carries energy.",
               "zh": ""
             },
             {
-              "en": "In a stationary wave every point has the same amplitude.",
+              "en": "In a stationary wave every point on the string vibrates with the same amplitude at all times.",
               "zh": ""
             },
             {
-              "en": "In a stationary wave the particles travel along the string.",
+              "en": "In a stationary wave the string particles themselves travel along the string with the wave.",
               "zh": ""
             },
             {
-              "en": "A progressive wave has nodes and antinodes, but a stationary wave does not.",
+              "en": "A progressive wave has fixed nodes and antinodes, but a stationary wave has none of these.",
               "zh": ""
             }
           ],
@@ -11503,19 +11503,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The fixed end absorbs the wave and sends out a new wave of higher frequency.",
+              "en": "The fixed end absorbs the wave and re-emits a new wave of higher frequency than the original.",
               "zh": ""
             },
             {
-              "en": "The fixed end cannot move, so the reflected wave must cancel the incoming wave there, which means it is inverted.",
+              "en": "The fixed end cannot move, so the reflected wave must cancel the incoming wave there and is inverted.",
               "zh": ""
             },
             {
-              "en": "The fixed end speeds up the wave, which turns it over.",
+              "en": "The fixed end speeds up the wave, and that sudden speed change turns the pulse upside down.",
               "zh": ""
             },
             {
-              "en": "The wave is inverted because the string is longer after reflection.",
+              "en": "The wave inverts because the string becomes longer after the reflection at the fixed end.",
               "zh": ""
             }
           ],
@@ -11586,7 +11586,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "a speed that is practically zero in a vacuum",
+              "en": "a speed that is practically zero, because a vacuum stops waves",
               "zh": ""
             },
             {
@@ -11614,19 +11614,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Electromagnetic waves are carried by air particles that sound cannot use.",
+              "en": "Electromagnetic waves are carried by air particles that sound waves are unable to use in a vacuum.",
               "zh": ""
             },
             {
-              "en": "Electromagnetic waves are changing electric and magnetic fields, which do not need a material medium; sound needs particles to pass on vibrations.",
+              "en": "EM waves are changing E and B fields needing no material medium; sound needs particles to pass vibrations.",
               "zh": ""
             },
             {
-              "en": "Sound is too slow to travel through a vacuum.",
+              "en": "Sound is simply too slow to cross a vacuum, while electromagnetic waves travel fast enough.",
               "zh": ""
             },
             {
-              "en": "A vacuum absorbs sound but reflects electromagnetic waves.",
+              "en": "A vacuum absorbs sound waves completely but reflects electromagnetic waves back into matter.",
               "zh": ""
             }
           ],
@@ -11642,11 +11642,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Light is a longitudinal wave.",
+              "en": "Polarisation shows that light is a longitudinal wave like sound.",
               "zh": ""
             },
             {
-              "en": "Light needs a medium to travel.",
+              "en": "Polarisation shows that light needs a material medium to travel.",
               "zh": ""
             },
             {
@@ -11654,7 +11654,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Light travels more slowly than sound.",
+              "en": "Polarisation shows that light travels more slowly than sound in air.",
               "zh": ""
             }
           ],
@@ -11698,19 +11698,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Glass increases the frequency, and the boundary decreases it again.",
+              "en": "Glass increases the frequency at entry, and the exit boundary decreases it again by the same amount, so the colour is unchanged.",
               "zh": ""
             },
             {
-              "en": "Frequency depends on the speed, and the speed of light does not change in glass.",
+              "en": "Frequency depends only on wave speed, and the speed of light does not change when it enters glass.",
               "zh": ""
             },
             {
-              "en": "The frequency does change, but the colour hides the change.",
+              "en": "The frequency does change at the boundary, but the colour of the light hides that change.",
               "zh": ""
             },
             {
-              "en": "The frequency is set by the source, and the number of wave crests reaching the boundary each second equals the number leaving it each second.",
+              "en": "Frequency is set by the source; wave crests arriving at the boundary each second equal those leaving.",
               "zh": ""
             }
           ],
@@ -11730,11 +11730,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Its frequency increases in glass.",
+              "en": "Its frequency increases in glass, which shortens the wavelength.",
               "zh": ""
             },
             {
-              "en": "The glass absorbs some of the wave crests.",
+              "en": "The glass absorbs some of the wave crests, leaving a shorter wavelength.",
               "zh": ""
             },
             {
@@ -11766,7 +11766,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the screen is placed very close to the slits.",
+              "en": "the screen is placed very close to the slits, so the fringes are easier to see",
               "zh": ""
             }
           ],
@@ -11782,19 +11782,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The slits are equally spaced, so the fringes must be equally spaced.",
+              "en": "The slits themselves are equally spaced, so the bright fringes on the screen must also be equally spaced.",
               "zh": ""
             },
             {
-              "en": "The screen reflects the light at equal angles.",
+              "en": "The screen reflects light only at equal angles, which forces the bright fringes to be evenly spaced.",
               "zh": ""
             },
             {
-              "en": "Moving along the screen, the path difference from the two slits changes steadily, so the positions where the waves arrive in phase are evenly spaced.",
+              "en": "Path difference from the two slits changes steadily along the screen, so in-phase positions are evenly spaced.",
               "zh": ""
             },
             {
-              "en": "The bright fringes are places where the light is absorbed equally.",
+              "en": "Bright fringes are places where the screen absorbs light equally, so they appear at equal intervals.",
               "zh": ""
             }
           ],
@@ -11838,19 +11838,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "A white central fringe, with coloured fringes on each side, because different colours have different fringe separations.",
+              "en": "A white central fringe with coloured fringes beside it, since different colours have different fringe spacing.",
               "zh": ""
             },
             {
-              "en": "Only white fringes, because all colours have the same wavelength.",
+              "en": "Only white fringes everywhere, because all colours are assumed to have the same wavelength.",
               "zh": ""
             },
             {
-              "en": "A black central fringe, because all colours cancel there.",
+              "en": "A black central fringe, because all colours cancel each other completely at the centre of the screen.",
               "zh": ""
             },
             {
-              "en": "Coloured fringes with a red central fringe, because red light is brightest.",
+              "en": "Coloured fringes with a red central fringe, because red light is taken to be the brightest colour.",
               "zh": ""
             }
           ],
@@ -11866,19 +11866,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "speed",
+              "en": "speed, about 3 × 10^8 m/s, whatever their frequency",
               "zh": ""
             },
             {
-              "en": "wavelength",
+              "en": "wavelength, even though wavelength depends on frequency",
               "zh": ""
             },
             {
-              "en": "energy",
+              "en": "energy, even though photon energy depends on frequency",
               "zh": ""
             },
             {
-              "en": "frequency",
+              "en": "frequency, even though different waves can have different frequencies",
               "zh": ""
             }
           ],
@@ -11926,7 +11926,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the same wavelength",
+              "en": "the same wavelength, so the colour does not depend on wavelength",
               "zh": ""
             },
             {
@@ -11978,7 +11978,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The prism adds colours to the white light.",
+              "en": "A glass prism adds new colours to white light as the light passes through.",
               "zh": ""
             },
             {
@@ -12006,11 +12006,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the width of the slit is much larger than the wavelength of the light.",
+              "en": "the width of the slit is much larger than the wavelength of the light, so the spreading is greatest.",
               "zh": ""
             },
             {
-              "en": "the light is very bright.",
+              "en": "the light is very bright, so more of it spreads sideways",
               "zh": ""
             },
             {
@@ -12018,7 +12018,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the slit is made of glass.",
+              "en": "the slit is made of glass, which bends the light outwards",
               "zh": ""
             }
           ],
@@ -12042,7 +12042,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the same wavelength in a vacuum",
+              "en": "the same wavelength in a vacuum, because both travel at the same speed",
               "zh": ""
             },
             {
@@ -12062,19 +12062,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Only then do they have the same brightness.",
+              "en": "Coherent sources are needed only so that the two beams have exactly the same brightness.",
               "zh": ""
             },
             {
-              "en": "Only then do they give out light of different wavelengths.",
+              "en": "Coherent sources are needed only so that they emit light of different wavelengths.",
               "zh": ""
             },
             {
-              "en": "Only then is the light polarised.",
+              "en": "Coherent sources are needed only so that the light from both is polarised in the same way.",
               "zh": ""
             },
             {
-              "en": "Only then do they keep a constant phase difference, so the positions of bright and dark fringes do not keep changing.",
+              "en": "They must keep a constant phase difference so bright and dark fringe positions do not keep shifting.",
               "zh": ""
             }
           ],
@@ -12174,11 +12174,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Sound travels too slowly to cross a vacuum.",
+              "en": "Sound travels too slowly to cross a vacuum in any useful time.",
               "zh": ""
             },
             {
-              "en": "A vacuum reflects all sound back to the source.",
+              "en": "A vacuum reflects all sound back to the source instead of letting it through.",
               "zh": ""
             },
             {
@@ -12314,7 +12314,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Their frequencies.",
+              "en": "Their frequencies, even at the same pitch.",
               "zh": ""
             },
             {
@@ -12322,7 +12322,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Their amplitudes.",
+              "en": "Their amplitudes, even at the same loudness.",
               "zh": ""
             },
             {
@@ -12346,7 +12346,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "The reflected sound travels faster than the original sound.",
+              "en": "The reflected sound travels faster than the original sound in air.",
               "zh": ""
             },
             {
@@ -12354,7 +12354,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "The wall produces a new sound of its own.",
+              "en": "The wall produces a new sound of its own, unrelated to the original shout.",
               "zh": ""
             }
           ],
@@ -12370,19 +12370,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Sound travels faster than light, so it reaches you first.",
+              "en": "Sound travels faster than light around corners, so you hear the person before any light arrives.",
               "zh": ""
             },
             {
-              "en": "Light is absorbed by air, but sound is not.",
+              "en": "Light is strongly absorbed by air around the corner, but sound waves travel through air freely.",
               "zh": ""
             },
             {
-              "en": "Sound is reflected by the wall, but light passes through it.",
+              "en": "Sound is reflected by the wall into your ear, but light passes straight through the same wall.",
               "zh": ""
             },
             {
-              "en": "Sound has a wavelength comparable to the size of the opening, so it diffracts a lot; light has a much shorter wavelength, so it diffracts very little.",
+              "en": "Sound diffracts strongly because its wavelength matches the opening; light's wavelength is much shorter.",
               "zh": ""
             }
           ],
@@ -12542,15 +12542,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "At those places the sound is absorbed by the air.",
+              "en": "At those places the sound energy is absorbed completely by the air.",
               "zh": ""
             },
             {
-              "en": "At those places the sound changes into a higher frequency.",
+              "en": "At those places the sound changes into a higher frequency the ear cannot hear.",
               "zh": ""
             },
             {
-              "en": "At those places the speakers stop vibrating.",
+              "en": "At those quiet places both speakers stop vibrating for a moment.",
               "zh": ""
             }
           ],
@@ -12594,19 +12594,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Half of the sound is absorbed by the seabed.",
+              "en": "Half of the sound energy is absorbed by the seabed, so only half the path should be counted.",
               "zh": ""
             },
             {
-              "en": "The sound travels more slowly on the way back.",
+              "en": "The sound travels more slowly on the return trip, so the outbound distance alone is the depth.",
               "zh": ""
             },
             {
-              "en": "The sound travels down to the seabed and then back up to the ship, so the total path is twice the depth.",
+              "en": "Sound goes down to the seabed and back up, so the total path is twice the depth.",
               "zh": ""
             },
             {
-              "en": "The echo has half the frequency of the original sound.",
+              "en": "The echo has half the frequency of the original pulse, so the calculated distance must be halved.",
               "zh": ""
             }
           ],
@@ -12761,19 +12761,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Electrons are transferred between the rod and the cloth, so one becomes negative and the other positive.",
+              "en": "Electrons transfer between rod and cloth, so one becomes negative and the other positive.",
               "zh": ""
             },
             {
-              "en": "Protons are transferred from the rod to the cloth.",
+              "en": "Protons are transferred from the rod to the cloth during the rubbing process.",
               "zh": ""
             },
             {
-              "en": "New charges are created on the rod by rubbing.",
+              "en": "New electric charges are created on the rod by the mechanical work of rubbing.",
               "zh": ""
             },
             {
-              "en": "The rubbing turns the atoms of the rod into electrons.",
+              "en": "The rubbing turns whole atoms of the rod into free electrons that leave the surface of the rod.",
               "zh": ""
             }
           ],
@@ -12877,15 +12877,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "proportional to \\(q_1 + q_2\\) only",
+              "en": "Coulomb force is proportional to the sum q1 + q2 only, not to the product.",
               "zh": ""
             },
             {
-              "en": "proportional to \\(r^{2}\\)",
+              "en": "Coulomb force is proportional to r squared, growing stronger with separation.",
               "zh": ""
             },
             {
-              "en": "independent of both charge and separation",
+              "en": "Coulomb force is independent of both the charges and their separation.",
               "zh": ""
             }
           ],
@@ -12901,19 +12901,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The charges lose charge as they move apart.",
+              "en": "The charges gradually lose charge as they move apart, so the force between them weakens.",
               "zh": ""
             },
             {
-              "en": "The force follows an inverse-square law, because the influence of a point charge spreads out in all directions over an area that grows with the square of the distance.",
+              "en": "The force follows an inverse-square law as the field spreads over an area that grows with distance squared.",
               "zh": ""
             },
             {
-              "en": "The force falls because the charges slow down.",
+              "en": "The charges slow down as they separate, so the electrostatic force between them falls.",
               "zh": ""
             },
             {
-              "en": "The force falls because air between the charges absorbs the force.",
+              "en": "Air between the charges absorbs the force, so less of it reaches the other charge farther away.",
               "zh": ""
             }
           ],
@@ -12933,7 +12933,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "The spheres must both be positive, because only positive charges can repel.",
+              "en": "The spheres must both be positive, because only positive charges can repel each other.",
               "zh": ""
             },
             {
@@ -13013,19 +13013,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "At a crossing point the field would have two different directions, but the force on a test charge at one point can have only one direction.",
+              "en": "At a crossing the field would have two directions, but the force on a test charge can have only one.",
               "zh": ""
             },
             {
-              "en": "Field lines are made of charged particles that would collide.",
+              "en": "Field lines are streams of charged particles that would collide if the lines were allowed to cross each other.",
               "zh": ""
             },
             {
-              "en": "Field lines only exist near positive charges.",
+              "en": "Field lines exist only near positive charges, so they never meet lines from negative charges.",
               "zh": ""
             },
             {
-              "en": "Field lines always run parallel to each other.",
+              "en": "Field lines always run exactly parallel to each other and therefore can never meet or cross.",
               "zh": ""
             }
           ],
@@ -13069,11 +13069,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Metal cannot gain or lose electrons at all.",
+              "en": "Metal cannot gain or lose electrons at all when it is rubbed.",
               "zh": ""
             },
             {
-              "en": "The insulating handle creates the charge on the metal.",
+              "en": "The insulating handle itself creates the charge that appears on the metal.",
               "zh": ""
             },
             {
@@ -13081,7 +13081,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Rubbing only works on insulators because insulators contain more electrons.",
+              "en": "Rubbing only works on insulators because insulators contain more free electrons.",
               "zh": ""
             }
           ],
@@ -13185,15 +13185,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "The wire absorbs the charge and destroys it.",
+              "en": "The connecting wire absorbs the charge and destroys it completely.",
               "zh": ""
             },
             {
-              "en": "The earth pushes the charge into the air.",
+              "en": "The earth pushes the charge off the conductor into the surrounding air.",
               "zh": ""
             },
             {
-              "en": "The charge stays on the conductor but becomes neutral by itself.",
+              "en": "The charge stays on the conductor but becomes neutral by itself over time.",
               "zh": ""
             }
           ],
@@ -13209,19 +13209,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "A large charge would not feel any force.",
+              "en": "A large test charge would not feel any force at all in an electric field.",
               "zh": ""
             },
             {
-              "en": "A large charge would change the distribution of the charges producing the field, so the field being measured would change.",
+              "en": "A large test charge would itself disturb the charges producing the field, so the field would change.",
               "zh": ""
             },
             {
-              "en": "A large charge always moves in the opposite direction to the field.",
+              "en": "A large test charge always moves in the opposite direction to the defined electric field.",
               "zh": ""
             },
             {
-              "en": "A small charge is used because electric field has no direction.",
+              "en": "A small test charge is used because electric field strength is defined to have no direction.",
               "zh": ""
             }
           ],
@@ -13265,19 +13265,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Like charges repel because they exchange electrons until both are neutral.",
+              "en": "Like charges repel because they exchange electrons until both objects become electrically neutral.",
               "zh": ""
             },
             {
-              "en": "Like charges repel because the air between them is pushed away.",
+              "en": "Like charges repel because the air between them is pushed away and that push separates them.",
               "zh": ""
             },
             {
-              "en": "Each charge produces an electric field, and the other charge in that field experiences a force directed away from the first charge.",
+              "en": "Each charge produces an electric field, and the other charge in that field is forced away.",
               "zh": ""
             },
             {
-              "en": "Like charges repel because each charge loses its charge to the other.",
+              "en": "Like charges repel because each charge loses its charge by transferring it to the other.",
               "zh": ""
             }
           ],
@@ -13404,19 +13404,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The ammeter must be in series because it has a very high resistance.",
+              "en": "An ammeter has very high resistance, so it must be placed in series to avoid shorting the component.",
               "zh": ""
             },
             {
-              "en": "The current to be measured must flow through the ammeter, and the ammeter has a very low resistance so that it does not noticeably change that current.",
+              "en": "The current to be measured must flow through it; low resistance means it barely changes that current.",
               "zh": ""
             },
             {
-              "en": "The ammeter must be in series so that it measures the potential difference.",
+              "en": "An ammeter must be in series because that is how it measures the potential difference across a component.",
               "zh": ""
             },
             {
-              "en": "The ammeter can only work if it is connected across the battery.",
+              "en": "An ammeter can only work if it is connected directly across the terminals of the battery.",
               "zh": ""
             }
           ],
@@ -13432,19 +13432,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "It must be in parallel because it has a very low resistance.",
+              "en": "A voltmeter has very low resistance, so it must be placed in parallel to avoid a large voltage drop across it.",
               "zh": ""
             },
             {
-              "en": "It must be in parallel so that all the circuit current flows through it.",
+              "en": "In parallel, all of the circuit current is forced through the voltmeter so it can read the current.",
               "zh": ""
             },
             {
-              "en": "It must measure the potential difference between the two ends of the component, and its very high resistance means it takes almost no current from the circuit.",
+              "en": "It measures p.d. between the ends of the component; high resistance means it takes almost no current.",
               "zh": ""
             },
             {
-              "en": "It must be in parallel because it measures the charge stored in the component.",
+              "en": "A voltmeter must be in parallel because it measures the charge stored inside the component.",
               "zh": ""
             }
           ],
@@ -13460,15 +13460,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "So that it can take a large share of the voltage in the circuit.",
+              "en": "An ammeter has low resistance so it can take a large share of the circuit voltage.",
               "zh": ""
             },
             {
-              "en": "So that no current flows through it.",
+              "en": "An ammeter has low resistance so that no current flows through it.",
               "zh": ""
             },
             {
-              "en": "So that it can be connected in parallel without affecting the circuit.",
+              "en": "An ammeter has low resistance so it can be connected in parallel without affecting the circuit.",
               "zh": ""
             },
             {
@@ -13492,7 +13492,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "resistance",
+              "en": "resistance, so a larger resistance would mean a larger current",
               "zh": ""
             },
             {
@@ -13516,19 +13516,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Current is the flow of charge, and charge is conserved, so the current is the same on both sides of the resistor; it is energy that is transferred in the resistor.",
+              "en": "Charge is conserved, so current is the same on both sides; the resistor transfers energy, not charge.",
               "zh": ""
             },
             {
-              "en": "The current leaving is larger because the resistor adds electrons.",
+              "en": "The resistor adds electrons to the circuit, so the current leaving it is larger than the current entering.",
               "zh": ""
             },
             {
-              "en": "The current is used up because electrons are destroyed in the resistor.",
+              "en": "Electrons are destroyed inside the resistor, so less current leaves than enters the component.",
               "zh": ""
             },
             {
-              "en": "The current is the same only if the resistor has no resistance.",
+              "en": "Current is the same on both sides only if the resistor has zero resistance and dissipates no energy.",
               "zh": ""
             }
           ],
@@ -13544,7 +13544,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The electrons stop moving completely when the wire is hot.",
+              "en": "The electrons stop moving completely when the wire is hot, so resistance appears to rise.",
               "zh": ""
             },
             {
@@ -13552,11 +13552,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "The wire gains more electrons when it is hot, which block the current.",
+              "en": "The wire gains more electrons when it is hot, and those electrons block the current.",
               "zh": ""
             },
             {
-              "en": "The voltage across the wire becomes zero when it is hot.",
+              "en": "The voltage across the wire becomes zero when it is hot, which is read as higher resistance.",
               "zh": ""
             }
           ],
@@ -13572,19 +13572,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "At other temperatures the current stops flowing.",
+              "en": "At other temperatures the current in the wire stops flowing completely, so Ohm's law cannot apply.",
               "zh": ""
             },
             {
-              "en": "At other temperatures the voltage becomes zero.",
+              "en": "At other temperatures the voltage across the wire becomes zero, so there is nothing to be proportional.",
               "zh": ""
             },
             {
-              "en": "The resistance of the wire changes with temperature, so if the temperature changes the current is no longer proportional to the voltage.",
+              "en": "Resistance changes with temperature, so if temperature changes, current is no longer proportional to voltage.",
               "zh": ""
             },
             {
-              "en": "Ohm's law only applies to insulators at constant temperature.",
+              "en": "Ohm's law applies only to electrical insulators that are kept at constant temperature.",
               "zh": ""
             }
           ],
@@ -13600,19 +13600,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The thin wire contains more free electrons, which block each other.",
+              "en": "The thin wire contains more free electrons, which block each other and raise the resistance of the wire.",
               "zh": ""
             },
             {
-              "en": "The thin wire has a greater resistance because it has a higher voltage across it.",
+              "en": "The thin wire has greater resistance because a higher voltage is automatically put across it.",
               "zh": ""
             },
             {
-              "en": "The thick wire has a greater resistance because it contains more metal.",
+              "en": "The thick wire actually has greater resistance because it contains more metal to impede flow.",
               "zh": ""
             },
             {
-              "en": "In the thin wire the drifting electrons have a narrower path, so they are more restricted and collide more with the metal ions.",
+              "en": "Drifting electrons in the thin wire have a narrower path, so they collide more with the lattice.",
               "zh": ""
             }
           ],
@@ -13628,19 +13628,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "becomes four times",
+              "en": "If current through a fixed resistor doubles, the power dissipated becomes four times.",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "If current through a fixed resistor doubles, the power dissipated only doubles.",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "If current through a fixed resistor doubles, the power dissipated halves.",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "If current through a fixed resistor doubles, the power dissipated is unchanged.",
               "zh": ""
             }
           ],
@@ -13660,15 +13660,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Each coulomb of charge passing through the component transfers 6 A of current.",
+              "en": "A potential difference of 6 V means a current of 6 A always flows through the component.",
               "zh": ""
             },
             {
-              "en": "The component stores 6 C of charge.",
+              "en": "A potential difference of 6 V means the component stores 6 C of charge.",
               "zh": ""
             },
             {
-              "en": "The component carries 6 J of charge each second.",
+              "en": "A potential difference of 6 V means the power of the component is always 6 W.",
               "zh": ""
             }
           ],
@@ -13684,19 +13684,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The voltage is shared because the current is split between the resistors.",
+              "en": "The voltage is shared because the current splits between the series resistors like parallel branches.",
               "zh": ""
             },
             {
-              "en": "Each coulomb of charge passes through every resistor in turn and transfers some of its energy in each one, so the energy per coulomb is shared.",
+              "en": "Each coulomb passes through every resistor and transfers some energy in each, so energy per coulomb is shared.",
               "zh": ""
             },
             {
-              "en": "The voltage is shared because each resistor creates its own voltage.",
+              "en": "Each resistor creates its own independent voltage, which somehow adds up to the supply voltage.",
               "zh": ""
             },
             {
-              "en": "The voltage is shared only if all the resistors have different resistances.",
+              "en": "The supply voltage is shared only when all the series resistors have different resistances.",
               "zh": ""
             }
           ],
@@ -13824,19 +13824,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The short circuit increases the resistance of the circuit.",
+              "en": "A short circuit increases the resistance of the circuit, which somehow drives a larger current.",
               "zh": ""
             },
             {
-              "en": "The short circuit decreases the current because charge is lost.",
+              "en": "A short circuit decreases the current because charge is lost from the circuit at the short.",
               "zh": ""
             },
             {
-              "en": "The short circuit increases the voltage of the battery.",
+              "en": "A short circuit increases the voltage of the battery, and the higher voltage drives more current.",
               "zh": ""
             },
             {
-              "en": "The current finds a path of very low resistance, so for the same supply voltage the current becomes very large.",
+              "en": "Current finds a very low-resistance path, so for the same supply voltage the current becomes very large.",
               "zh": ""
             }
           ],
@@ -13852,19 +13852,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Charge cannot build up at the junction or disappear, so the charge arriving each second equals the charge leaving each second.",
+              "en": "Charge cannot build up or vanish at the junction, so charge in per second equals charge out per second.",
               "zh": ""
             },
             {
-              "en": "The junction stores charge and releases it later.",
+              "en": "The junction stores charge for a while and then releases it later into the branches.",
               "zh": ""
             },
             {
-              "en": "The currents are equal only if all branches have the same resistance.",
+              "en": "The currents are equal only when every branch connected at the junction has the same resistance.",
               "zh": ""
             },
             {
-              "en": "The junction creates extra current for each branch.",
+              "en": "The junction itself creates extra current that is then shared among the outgoing branches.",
               "zh": ""
             }
           ],
@@ -13916,7 +13916,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "The lamps store charge and keep glowing.",
+              "en": "Do the lamps in a home lighting circuit stay lit when one lamp is switched off because the lamps store charge and keep glowing.",
               "zh": ""
             },
             {
@@ -13936,19 +13936,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Alternating current does not heat the cables at all.",
+              "en": "Alternating current does not heat the transmission cables at all, unlike direct current.",
               "zh": ""
             },
             {
-              "en": "Direct current cannot flow through wires.",
+              "en": "Direct current cannot flow through ordinary metal wires, so mains must use alternating current.",
               "zh": ""
             },
             {
-              "en": "Alternating current can be changed to a higher or lower voltage easily by transformers, which makes transmission more efficient.",
+              "en": "AC voltage can be stepped up or down by transformers, which makes long-distance transmission efficient.",
               "zh": ""
             },
             {
-              "en": "Alternating current has no voltage.",
+              "en": "Alternating current has no voltage of its own, so it is safer to send through long cables.",
               "zh": ""
             }
           ],
@@ -13964,19 +13964,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The earth wire carries the normal working current to the appliance.",
+              "en": "The earth wire carries the normal working current into the appliance during everyday use.",
               "zh": ""
             },
             {
-              "en": "The earth wire increases the voltage supplied to the case.",
+              "en": "The earth wire increases the voltage supplied to the metal case so that appliances work better.",
               "zh": ""
             },
             {
-              "en": "The earth wire stores charge so that the case cannot become live.",
+              "en": "The earth wire stores charge on the case so that the case can never become live.",
               "zh": ""
             },
             {
-              "en": "If the live wire touches the case, a large current flows through the earth wire and blows the fuse, disconnecting the appliance.",
+              "en": "If live touches the case, a large earth current blows the fuse and disconnects the appliance.",
               "zh": ""
             }
           ],
@@ -13996,11 +13996,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "carry the working current to the appliance",
+              "en": "carry the working current to the appliance, like the live wire",
               "zh": ""
             },
             {
-              "en": "reduce the current drawn by the appliance",
+              "en": "reduce the current drawn by the appliance during normal use",
               "zh": ""
             },
             {
@@ -14052,7 +14052,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "reduce the voltage across the appliance",
+              "en": "reduce the voltage across the appliance, like a resistor",
               "zh": ""
             },
             {
@@ -14076,19 +14076,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "If the current is too large, the cables can overheat; the fuse melts and cuts off the current before the cables become dangerously hot.",
+              "en": "If the current is too large the cables can overheat; the fuse melts and cuts the current first.",
               "zh": ""
             },
             {
-              "en": "The fuse protects the wiring by increasing the resistance of the cables.",
+              "en": "The fuse protects the wiring by increasing the resistance of the cables so less heat is produced.",
               "zh": ""
             },
             {
-              "en": "The fuse protects the wiring by lowering the mains voltage.",
+              "en": "The fuse protects the wiring by lowering the mains voltage supplied to the whole circuit.",
               "zh": ""
             },
             {
-              "en": "The fuse protects the wiring by storing the extra current.",
+              "en": "The fuse protects the wiring by storing the extra current until the overload has passed.",
               "zh": ""
             }
           ],
@@ -14104,19 +14104,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "They use a lower voltage, so they cannot give an electric shock.",
+              "en": "Double-insulated appliances use a lower voltage, so they cannot give an electric shock.",
               "zh": ""
             },
             {
-              "en": "Their casing is made of insulating material, or they have extra insulation, so the user cannot touch a live metal part.",
+              "en": "Their casing is insulating, or they have extra insulation, so the user cannot touch live metal.",
               "zh": ""
             },
             {
-              "en": "They have a fuse in the earth wire instead.",
+              "en": "They have a fuse fitted in the earth wire instead of needing a separate earth connection.",
               "zh": ""
             },
             {
-              "en": "They do not use any current.",
+              "en": "Double-insulated appliances do not use any electric current when they are switched on.",
               "zh": ""
             }
           ],
@@ -14160,19 +14160,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The voltage of the supply increases when more appliances are connected.",
+              "en": "The supply voltage increases when more appliances are plugged into the same extension lead in parallel.",
               "zh": ""
             },
             {
-              "en": "The cable absorbs charge and stores it as heat.",
+              "en": "The cable absorbs electric charge from the appliances and stores that charge as heat.",
               "zh": ""
             },
             {
-              "en": "The fuse makes the cable hotter when it is about to melt.",
+              "en": "The fuse makes the cable hotter just before the fuse melts, causing the fire risk.",
               "zh": ""
             },
             {
-              "en": "A large current flows through the cable, and the heating in the cable depends strongly on the current, so the cable heats up.",
+              "en": "A large current flows through the cable, and heating in the cable rises strongly with current.",
               "zh": ""
             }
           ],
@@ -14188,19 +14188,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "A circuit breaker switches off the circuit when the current is too large and can be reset, while a fuse melts and must be replaced.",
+              "en": "A circuit breaker switches off on overload and can be reset; a fuse melts and must be replaced.",
               "zh": ""
             },
             {
-              "en": "A circuit breaker increases the current when there is a fault.",
+              "en": "A circuit breaker increases the current when there is a fault so that the fault clears faster afterwards.",
               "zh": ""
             },
             {
-              "en": "A circuit breaker works only with direct current.",
+              "en": "A circuit breaker can operate only with direct current and fails on alternating mains.",
               "zh": ""
             },
             {
-              "en": "A circuit breaker reduces the voltage of the supply to zero at all times.",
+              "en": "A circuit breaker reduces the supply voltage to zero at all times, even in normal use.",
               "zh": ""
             }
           ],
@@ -14384,19 +14384,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The case becomes live at zero voltage, so it attracts static charge.",
+              "en": "The case becomes live at zero voltage, so it mainly attracts static charge from the surroundings.",
               "zh": ""
             },
             {
-              "en": "The case becomes dangerous only if it is connected to the neutral wire.",
+              "en": "The case becomes dangerous only if it is accidentally connected to the neutral wire instead.",
               "zh": ""
             },
             {
-              "en": "The case becomes live at the mains voltage, so a person who touches it and is connected to earth can receive a large electric shock.",
+              "en": "The case sits at mains voltage, so a person touching it while earthed can receive a large shock.",
               "zh": ""
             },
             {
-              "en": "The case becomes dangerous because it stores heat from the current.",
+              "en": "The case becomes dangerous because it stores heat produced by the fault current.",
               "zh": ""
             }
           ],
@@ -14412,19 +14412,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The neutral wire is connected to the live wire inside the socket.",
+              "en": "The neutral wire is joined to the live wire inside every socket, so both are at the same potential.",
               "zh": ""
             },
             {
-              "en": "The neutral wire carries no current at any time.",
+              "en": "The neutral wire carries no current at any time, so its potential must stay equal to earth.",
               "zh": ""
             },
             {
-              "en": "The neutral wire is at a higher potential than the live wire.",
+              "en": "The neutral wire is kept at a higher potential than the live wire by the electricity company.",
               "zh": ""
             },
             {
-              "en": "The neutral wire is connected to earth at the supply, so the potential difference between the live wire and neutral is about the mains voltage.",
+              "en": "Neutral is earthed at the supply, so the live-to-neutral p.d. is about the mains voltage.",
               "zh": ""
             }
           ],
@@ -14444,15 +14444,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "It always transfers 1000 J of energy each second, whatever the supply voltage.",
+              "en": "A 220 V, 1000 W rating means the appliance always draws 1000 A from any supply.",
               "zh": ""
             },
             {
-              "en": "It uses 1000 J of energy in total before it stops.",
+              "en": "A 220 V, 1000 W rating means the appliance stores 1000 J of charge at 220 V.",
               "zh": ""
             },
             {
-              "en": "It needs a current of 1000 A to work.",
+              "en": "A 220 V, 1000 W rating means the appliance needs a current of 1000 A to work.",
               "zh": ""
             }
           ],
@@ -14723,7 +14723,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Steel cannot be magnetised at all.",
+              "en": "Steel cannot be magnetised at all, so it is useless as an electromagnet core.",
               "zh": ""
             },
             {
@@ -14731,7 +14731,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Soft iron is used because it does not conduct electricity.",
+              "en": "Soft iron is used because it does not conduct electricity at all.",
               "zh": ""
             }
           ],
@@ -14747,19 +14747,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The current in the wire becomes smaller further from the wire.",
+              "en": "The current in the wire becomes smaller the further you are from the wire, so the field weakens.",
               "zh": ""
             },
             {
-              "en": "The field becomes weaker because the wire loses charge with distance.",
+              "en": "The wire loses electric charge with distance from itself, so its magnetic field must weaken.",
               "zh": ""
             },
             {
-              "en": "The field becomes weaker because air absorbs the magnetic field.",
+              "en": "Air between you and the wire absorbs the magnetic field, so less field remains farther away.",
               "zh": ""
             },
             {
-              "en": "The field lines are circles around the wire, and further from the wire the circles are larger, so the field lines are spread further apart.",
+              "en": "Field lines are circles around the wire; farther out the circles are larger, so lines are more spaced.",
               "zh": ""
             }
           ],
@@ -14779,7 +14779,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "at 45° to the field",
+              "en": "at 45° to the field, halfway between parallel and perpendicular",
               "zh": ""
             },
             {
@@ -14803,7 +14803,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the material of the connecting wire",
+              "en": "the material of the connecting wire, rather than the current or the turns",
               "zh": ""
             },
             {
@@ -14815,7 +14815,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the length and diameter of the solenoid",
+              "en": "the length and diameter of the solenoid, rather than turns per unit length",
               "zh": ""
             }
           ],
@@ -14831,19 +14831,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Each wire is in the magnetic field produced by the other, and the force on each current-carrying wire is towards the other wire.",
+              "en": "Each wire sits in the other's magnetic field, and the force on each current is toward the other wire.",
               "zh": ""
             },
             {
-              "en": "The wires attract because they carry opposite charges.",
+              "en": "The wires attract because they carry opposite electric charges along their lengths.",
               "zh": ""
             },
             {
-              "en": "The wires attract because the currents cancel each other.",
+              "en": "The wires attract because the two currents cancel each other and leave an attractive residue.",
               "zh": ""
             },
             {
-              "en": "The wires attract because the magnetic field between them is zero.",
+              "en": "The wires attract because the magnetic field in the space between them falls exactly to zero.",
               "zh": ""
             }
           ],
@@ -14859,7 +14859,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the current",
+              "en": "the current, because a larger current makes a weaker field",
               "zh": ""
             },
             {
@@ -14871,7 +14871,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the charge",
+              "en": "the charge stored on the wire, rather than the distance",
               "zh": ""
             }
           ],
@@ -14887,7 +14887,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "charge of the electrons",
+              "en": "charge of the electrons in the wire",
               "zh": ""
             },
             {
@@ -14899,7 +14899,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "magnitude of the field",
+              "en": "magnitude of the magnetic field",
               "zh": ""
             }
           ],
@@ -14919,7 +14919,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "a stationary charge",
+              "en": "a stationary charge, which produces only an electric field",
               "zh": ""
             },
             {
@@ -14927,7 +14927,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "a vacuum",
+              "en": "a vacuum, because empty space itself is magnetic",
               "zh": ""
             }
           ],
@@ -15027,15 +15027,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "widely spaced and weak",
+              "en": "widely spaced and weak, unlike the field outside the solenoid",
               "zh": ""
             },
             {
-              "en": "directed radially outwards",
+              "en": "directed radially outwards, away from the axis",
               "zh": ""
             },
             {
-              "en": "circular around the axis",
+              "en": "circular around the axis, like the field around a straight wire",
               "zh": ""
             },
             {
@@ -15195,19 +15195,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The moving charges that make up the current experience a force from the magnetic field, and this force is passed on to the wire.",
+              "en": "Moving charges that make the current feel a magnetic force, and that force is passed on to the wire.",
               "zh": ""
             },
             {
-              "en": "The wire experiences a force because it becomes electrically charged.",
+              "en": "The wire feels a force because it becomes electrically charged by sitting in the magnetic field.",
               "zh": ""
             },
             {
-              "en": "The wire experiences a force because the magnetic field heats the wire.",
+              "en": "The wire feels a force because the magnetic field heats the wire and the hot wire expands sideways.",
               "zh": ""
             },
             {
-              "en": "The wire experiences a force only if it is a permanent magnet.",
+              "en": "The wire feels a magnetic force only if the wire itself is already a permanent magnet.",
               "zh": ""
             }
           ],
@@ -15223,15 +15223,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the heating effect of a current in a resistor",
+              "en": "The heating effect of a current in a resistor, which is sometimes called the motor effect.",
               "zh": ""
             },
             {
-              "en": "the charge stored on the plates of a capacitor",
+              "en": "The charge stored on the plates of a capacitor when a voltage is applied.",
               "zh": ""
             },
             {
-              "en": "the induced emf in a coil moving through a field",
+              "en": "The induced emf in a coil moving through a magnetic field (generator effect).",
               "zh": ""
             },
             {
@@ -15251,19 +15251,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "It changes the alternating current from the supply into direct current.",
+              "en": "It changes alternating current from the supply into direct current before current reaches the coil.",
               "zh": ""
             },
             {
-              "en": "It reverses the current in the coil every half turn, so the turning effect keeps acting in the same direction and the coil keeps rotating.",
+              "en": "It reverses the coil current every half turn so the turning effect keeps the same sense.",
               "zh": ""
             },
             {
-              "en": "It increases the current in the coil every half turn.",
+              "en": "It increases the current in the coil every half turn so the motor gradually speeds up.",
               "zh": ""
             },
             {
-              "en": "It stops the coil from turning after half a turn.",
+              "en": "It stops the coil from turning after half a turn so the motor rests in a fixed position.",
               "zh": ""
             }
           ],
@@ -15363,19 +15363,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The coil heats up and cools down, which pushes the cone.",
+              "en": "The coil heats and cools with the alternating current, and that thermal expansion pushes the cone.",
               "zh": ""
             },
             {
-              "en": "The coil is in a magnetic field, so the alternating current produces an alternating force on the coil, which moves the cone to and fro.",
+              "en": "The coil in a magnetic field feels an alternating force, which moves the cone to and fro.",
               "zh": ""
             },
             {
-              "en": "The coil becomes electrically charged and attracts the cone.",
+              "en": "The coil becomes electrically charged by the current and repeatedly attracts and repels the cone.",
               "zh": ""
             },
             {
-              "en": "The alternating current produces a steady force in one direction only.",
+              "en": "The alternating current produces a steady force in one direction only, which holds the cone still.",
               "zh": ""
             }
           ],
@@ -15391,15 +15391,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The magnetic field is zero near a wire that is parallel to it.",
+              "en": "The magnetic field is zero everywhere near a wire that lies parallel to the external field.",
               "zh": ""
             },
             {
-              "en": "The current stops flowing when the wire is parallel to the field.",
+              "en": "The current in the wire stops flowing as soon as the wire is placed parallel to the field.",
               "zh": ""
             },
             {
-              "en": "The magnetic force depends on the component of the current perpendicular to the field, and this component is zero when the wire is parallel to the field.",
+              "en": "Magnetic force needs the current component perpendicular to B; that component is zero when wire ∥ B.",
               "zh": ""
             },
             {
@@ -15419,19 +15419,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "twice the maximum",
+              "en": "A current-carrying wire parallel to a magnetic field experiences twice the maximum force.",
               "zh": ""
             },
             {
-              "en": "half the maximum",
+              "en": "A current-carrying wire parallel to a magnetic field experiences half the maximum force.",
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "A current-carrying wire parallel to a magnetic field experiences a force of zero.",
               "zh": ""
             },
             {
-              "en": "maximum value",
+              "en": "A current-carrying wire parallel to a magnetic field experiences the maximum force.",
               "zh": ""
             }
           ],
@@ -15479,7 +15479,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "a spiral",
+              "en": "a spiral, because the magnetic force winds the path around",
               "zh": ""
             },
             {
@@ -15487,7 +15487,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "a circle",
+              "en": "a circle, which happens only when the velocity is perpendicular to the field",
               "zh": ""
             }
           ],
@@ -15503,11 +15503,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "magnet at rest",
+              "en": "magnet at rest, not carrying current",
               "zh": ""
             },
             {
-              "en": "stationary charge",
+              "en": "stationary charge in the field",
               "zh": ""
             },
             {
@@ -15515,7 +15515,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "magnetic pole",
+              "en": "magnetic pole of a bar magnet",
               "zh": ""
             }
           ],
@@ -15567,7 +15567,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "at 45° to the field",
+              "en": "at 45° to the field, rather than perpendicular to it",
               "zh": ""
             },
             {
@@ -15587,11 +15587,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "capacitor",
+              "en": "capacitor, which stores charge rather than producing a turning effect",
               "zh": ""
             },
             {
-              "en": "generator",
+              "en": "generator, which uses a turning coil to induce an emf",
               "zh": ""
             },
             {
@@ -15619,15 +15619,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "They reverse the magnetic field every half turn.",
+              "en": "Carbon brushes reverse the magnetic field of the motor every half turn of the coil.",
               "zh": ""
             },
             {
-              "en": "They stop the coil from rotating.",
+              "en": "Carbon brushes stop the coil from rotating once current flows.",
               "zh": ""
             },
             {
-              "en": "They increase the resistance of the coil.",
+              "en": "Carbon brushes increase the resistance of the coil to limit the current.",
               "zh": ""
             }
           ],
@@ -15643,7 +15643,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The magnet provides the current in the coil.",
+              "en": "The magnet provides the current that flows in the loudspeaker coil.",
               "zh": ""
             },
             {
@@ -15651,11 +15651,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "The magnet stops the coil from moving.",
+              "en": "The permanent magnet in a loudspeaker stops the coil from moving.",
               "zh": ""
             },
             {
-              "en": "The magnet changes the alternating current into direct current.",
+              "en": "The permanent magnet changes the alternating current into direct current.",
               "zh": ""
             }
           ],
@@ -15758,7 +15758,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "fixed charge",
+              "en": "fixed charge, which produces a steady electric field",
               "zh": ""
             },
             {
@@ -15766,7 +15766,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "steady current",
+              "en": "steady current, which produces a steady magnetic field",
               "zh": ""
             }
           ],
@@ -15818,7 +15818,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "steady value of the flux",
+              "en": "steady value of the flux linkage",
               "zh": ""
             },
             {
@@ -15894,19 +15894,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "If it helped the change, the current would stop flowing.",
+              "en": "If the induced current helped the change, the current would immediately stop flowing in the circuit.",
               "zh": ""
             },
             {
-              "en": "The induced current opposes the change because it has no energy.",
+              "en": "The induced current opposes the change because induced currents themselves carry no energy.",
               "zh": ""
             },
             {
-              "en": "The induced current opposes the change only in superconductors.",
+              "en": "The induced current opposes the change only in superconducting materials, not in ordinary metals.",
               "zh": ""
             },
             {
-              "en": "If it helped the change, the change would grow by itself and energy would be produced from nothing, which would break conservation of energy.",
+              "en": "If it helped the change, the change would grow by itself and create energy from nothing.",
               "zh": ""
             }
           ],
@@ -15930,11 +15930,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "The slip rings stop the coil from rotating.",
+              "en": "The slip rings lock the coil so it cannot keep rotating in the magnetic field.",
               "zh": ""
             },
             {
-              "en": "The slip rings increase the magnetic field of the generator.",
+              "en": "The slip rings strengthen the magnetic field that cuts the spinning coil.",
               "zh": ""
             }
           ],
@@ -15950,19 +15950,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The metal plate becomes electrically charged by the field.",
+              "en": "The metal plate becomes electrically charged by the magnetic field, so currents appear on its surface.",
               "zh": ""
             },
             {
-              "en": "The moving plate has changing magnetic flux through parts of it, so emfs are induced and currents flow in loops within the metal.",
+              "en": "Moving through the field changes flux through parts of the plate, inducing emfs and looping currents.",
               "zh": ""
             },
             {
-              "en": "The magnetic field turns into an electric current.",
+              "en": "The magnetic field itself turns directly into an electric current inside the metal plate.",
               "zh": ""
             },
             {
-              "en": "Eddy currents flow only when the plate is stationary.",
+              "en": "Eddy currents can flow in the plate only while the plate remains completely stationary in the field.",
               "zh": ""
             }
           ],
@@ -15978,19 +15978,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The copper tube attracts the magnet because copper is magnetic.",
+              "en": "Copper is a magnetic material, so the tube attracts the falling magnet and pulls it upwards.",
               "zh": ""
             },
             {
-              "en": "The copper tube slows the magnet because it has more air resistance.",
+              "en": "The copper tube has more air resistance than plastic, so the magnet is slowed by air drag alone.",
               "zh": ""
             },
             {
-              "en": "The changing flux induces eddy currents in the copper, and by Lenz's law these currents produce a magnetic field that opposes the motion of the magnet.",
+              "en": "Changing flux induces eddy currents; by Lenz's law their field opposes the magnet's motion.",
               "zh": ""
             },
             {
-              "en": "The copper tube removes the weight of the magnet.",
+              "en": "The copper tube cancels part of the magnet's weight, so the net downward force is smaller.",
               "zh": ""
             }
           ],
@@ -16006,19 +16006,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The rod becomes a magnet and attracts charges from the air.",
+              "en": "The rod becomes a magnet and attracts free charges from the surrounding air onto its ends.",
               "zh": ""
             },
             {
-              "en": "The rod heats up and produces a voltage.",
+              "en": "The rod heats up as it moves, and that heating alone produces a voltage between its ends.",
               "zh": ""
             },
             {
-              "en": "The magnetic field turns into charge on the rod.",
+              "en": "The magnetic field turns directly into electric charge that collects at one end of the rod.",
               "zh": ""
             },
             {
-              "en": "The charges in the rod move with the rod through the field and experience a magnetic force that pushes them towards one end.",
+              "en": "Charges in the rod move through the field with the rod and feel a magnetic force toward one end.",
               "zh": ""
             }
           ],
@@ -16118,7 +16118,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Coulomb's law",
+              "en": "Coulomb's law, which describes the force between charges",
               "zh": ""
             },
             {
@@ -16126,7 +16126,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Ohm's law",
+              "en": "Ohm's law, which relates current and voltage in a resistor",
               "zh": ""
             },
             {
@@ -16174,19 +16174,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "current in the coil",
+              "en": "Magnetic flux equals B times the current in the coil.",
               "zh": ""
             },
             {
-              "en": "area of the coil perpendicular to the field",
+              "en": "Magnetic flux equals B times the area of the coil perpendicular to the field.",
               "zh": ""
             },
             {
-              "en": "number of turns",
+              "en": "Magnetic flux equals B times the number of turns only.",
               "zh": ""
             },
             {
-              "en": "length of the wire",
+              "en": "Magnetic flux equals B times the length of the wire in the coil.",
               "zh": ""
             }
           ],
@@ -16258,11 +16258,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "gains charge",
+              "en": "gains net charge from the magnetic field",
               "zh": ""
             },
             {
-              "en": "heats up",
+              "en": "heats up while moving through the field",
               "zh": ""
             },
             {
@@ -16270,7 +16270,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "becomes magnetic",
+              "en": "becomes a permanent magnet in the field",
               "zh": ""
             }
           ],
@@ -16286,11 +16286,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "equal turns on both coils",
+              "en": "equal turns on both coils, so the voltage is unchanged",
               "zh": ""
             },
             {
-              "en": "no core",
+              "en": "no core, so the changing flux cannot link the coils",
               "zh": ""
             },
             {
@@ -16370,19 +16370,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "A steady current produces no magnetic field at all.",
+              "en": "A steady current produces no magnetic field at all, so the secondary coil cannot experience any flux.",
               "zh": ""
             },
             {
-              "en": "Direct current cannot flow through the primary coil.",
+              "en": "Direct current cannot flow through the primary coil of a transformer, so nothing reaches the secondary.",
               "zh": ""
             },
             {
-              "en": "A steady current produces a steady magnetic flux in the core, and an emf is induced in the secondary only when the flux is changing.",
+              "en": "A steady current gives steady flux; an emf is induced in the secondary only when the flux is changing.",
               "zh": ""
             },
             {
-              "en": "A steady current makes the core lose its magnetism.",
+              "en": "A steady current makes the iron core lose its magnetism permanently, so no field remains.",
               "zh": ""
             }
           ],
@@ -16398,19 +16398,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "A higher voltage reduces the resistance of the cables.",
+              "en": "A higher transmission voltage reduces the resistance of the cables themselves, so less power is lost.",
               "zh": ""
             },
             {
-              "en": "A higher voltage increases the current, which reduces the loss.",
+              "en": "A higher voltage increases the current in the cables, and larger current somehow reduces heating loss.",
               "zh": ""
             },
             {
-              "en": "A higher voltage means no current flows in the cables.",
+              "en": "At high voltage no current flows in the cables at all, so there can be no I²R heating.",
               "zh": ""
             },
             {
-              "en": "For the same power, a higher voltage means a smaller current, and the power lost as heat in the cables depends on the square of the current.",
+              "en": "For the same power, higher voltage means smaller current, and cable heating loss depends on I².",
               "zh": ""
             }
           ],
@@ -16426,19 +16426,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "An ideal transformer cannot give out more power than it takes in, so if the voltage is stepped up, the current must be stepped down.",
+              "en": "An ideal transformer cannot output more power than it takes in, so stepping voltage up steps current down.",
               "zh": ""
             },
             {
-              "en": "The transformer stores some of the current in its core.",
+              "en": "The transformer stores some of the primary current in its iron core, so less of that current reaches the secondary.",
               "zh": ""
             },
             {
-              "en": "The secondary coil has more resistance, so it destroys current.",
+              "en": "The secondary coil has more resistance than the primary, so it destroys part of the current.",
               "zh": ""
             },
             {
-              "en": "The current is smaller because the frequency is reduced.",
+              "en": "The secondary current is smaller because the transformer reduces the frequency of the alternating supply.",
               "zh": ""
             }
           ],
@@ -16454,19 +16454,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "doubles",
+              "en": "If current in a fixed-resistance cable doubles, the power loss only doubles.",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "If current in a fixed-resistance cable doubles, the power loss halves.",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "If current in a fixed-resistance cable doubles, the power loss becomes four times.",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "If current in a fixed-resistance cable doubles, the power loss is unchanged.",
               "zh": ""
             }
           ],
@@ -16510,19 +16510,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "It connects the primary and secondary coils electrically.",
+              "en": "A soft iron core connects the primary and secondary coils electrically so current can cross between them.",
               "zh": ""
             },
             {
-              "en": "It stops the magnetic flux from reaching the secondary coil.",
+              "en": "A soft iron core stops the magnetic flux from the primary ever reaching the secondary coil.",
               "zh": ""
             },
             {
-              "en": "It carries the changing magnetic flux from the primary coil to the secondary coil, and it is easily magnetised and demagnetised.",
+              "en": "It carries changing flux from primary to secondary and is easily magnetised and demagnetised.",
               "zh": ""
             },
             {
-              "en": "It changes alternating current into direct current.",
+              "en": "A soft iron core changes the alternating current in the primary into direct current in the secondary.",
               "zh": ""
             }
           ],
@@ -16538,11 +16538,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "increase the power loss",
+              "en": "increase the power loss, although the aim is to reduce it",
               "zh": ""
             },
             {
-              "en": "increase the current in the cables",
+              "en": "increase the current in the cables, which would increase the heating",
               "zh": ""
             },
             {
@@ -16550,7 +16550,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "reduce the resistance of the cables",
+              "en": "reduce the resistance of the cables, which high voltage does not do",
               "zh": ""
             }
           ],
@@ -16566,15 +16566,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "A thick cable has a higher resistance, so it carries more voltage.",
+              "en": "A thick cable has a higher resistance, so it can carry more voltage without loss.",
               "zh": ""
             },
             {
-              "en": "A thick cable increases the current in the cable.",
+              "en": "A thick cable increases the current in the cable for the same transmitted power.",
               "zh": ""
             },
             {
-              "en": "A thick cable changes the frequency of the supply.",
+              "en": "A thick cable changes the frequency of the alternating supply as power is sent.",
               "zh": ""
             },
             {
@@ -16678,19 +16678,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The energy is transferred by the changing magnetic flux in the core, not by charge flowing between the coils, and insulation keeps the two circuits separate.",
+              "en": "Energy transfers by changing magnetic flux in the core, not by charge flowing between the coils.",
               "zh": ""
             },
             {
-              "en": "The coils must be insulated so that magnetic flux cannot pass between them.",
+              "en": "The coils must be insulated so that magnetic flux cannot pass from the primary to the secondary.",
               "zh": ""
             },
             {
-              "en": "The coils must be insulated so that the transformer can work with direct current.",
+              "en": "The coils must be insulated so that the transformer can operate from a steady direct current.",
               "zh": ""
             },
             {
-              "en": "The coils must be insulated so that the core does not become magnetised.",
+              "en": "The coils must be insulated so that the iron core does not become magnetised by the current.",
               "zh": ""
             }
           ],
@@ -16790,19 +16790,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The primary and secondary coils are connected by wires.",
+              "en": "The primary and secondary coils are joined by connecting wires, so current flows straight into the secondary.",
               "zh": ""
             },
             {
-              "en": "The core carries current from the primary to the secondary.",
+              "en": "The iron core carries electric current from the primary coil across into the secondary coil.",
               "zh": ""
             },
             {
-              "en": "The alternating current in the primary produces a changing magnetic flux in the core, which links with the secondary coil.",
+              "en": "Alternating current in the primary makes changing flux in the core that links with the secondary.",
               "zh": ""
             },
             {
-              "en": "The secondary coil produces its own steady magnetic field.",
+              "en": "The secondary coil produces its own steady magnetic field, which somehow induces an emf in itself.",
               "zh": ""
             }
           ],
@@ -16818,7 +16818,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "greater than in the primary",
+              "en": "greater than in the primary coil",
               "zh": ""
             },
             {
@@ -16826,11 +16826,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "less than in the primary",
+              "en": "less than in the primary, even if ideal",
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "zero, because no energy reaches it",
               "zh": ""
             }
           ],
@@ -16923,11 +16923,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "helium nuclei",
+              "en": "Beta particles are helium nuclei.",
               "zh": ""
             },
             {
-              "en": "protons",
+              "en": "Beta particles are protons.",
               "zh": ""
             },
             {
@@ -16959,11 +16959,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "a stream of electrons",
+              "en": "a stream of electrons from the nucleus",
               "zh": ""
             },
             {
-              "en": "a stream of neutrons",
+              "en": "a stream of neutrons from the nucleus",
               "zh": ""
             }
           ],
@@ -17035,7 +17035,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "mass of the source",
+              "en": "mass of the source, rather than the time used for counting",
               "zh": ""
             },
             {
@@ -17047,7 +17047,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "atomic number",
+              "en": "atomic number, rather than the time used for counting",
               "zh": ""
             }
           ],
@@ -17371,19 +17371,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The radiation heats the tube, and the temperature rise is counted.",
+              "en": "The radiation heats the gas in the tube, and the measured temperature rise is counted as pulses.",
               "zh": ""
             },
             {
-              "en": "The radiation ionises the gas in the tube, and the ions and electrons move to the electrodes, producing a pulse of current.",
+              "en": "Radiation ionises the gas; ions and electrons move to the electrodes, producing a current pulse.",
               "zh": ""
             },
             {
-              "en": "The radiation is absorbed by the tube and turned into light.",
+              "en": "The radiation is absorbed by the tube wall and turned directly into a flash of light.",
               "zh": ""
             },
             {
-              "en": "The radiation makes the tube magnetic, and the magnetism is counted.",
+              "en": "The radiation makes the tube magnetic, and each change in magnetism is counted as an event.",
               "zh": ""
             }
           ],
@@ -17431,7 +17431,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "has a large mass",
+              "en": "has a large mass, so it can push through tissue",
               "zh": ""
             },
             {
@@ -17439,7 +17439,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "carries a charge",
+              "en": "carries a charge, so it is attracted through the body",
               "zh": ""
             }
           ],
@@ -17504,19 +17504,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Decay happens in the nucleus, and the nucleus is not affected by temperature or other chemical conditions.",
+              "en": "Decay happens in the nucleus, and the nucleus is not affected by temperature or chemical conditions.",
               "zh": ""
             },
             {
-              "en": "Heating increases the half-life, but cooling decreases it by the same amount.",
+              "en": "Heating increases the half-life, but cooling decreases it by the same amount, so the net change is zero.",
               "zh": ""
             },
             {
-              "en": "The half-life depends on temperature, but the change is too small to measure.",
+              "en": "The half-life depends on temperature, but the change is far too small to measure in the lab.",
               "zh": ""
             },
             {
-              "en": "The half-life is not changed because heating stops all decay.",
+              "en": "The half-life looks unchanged only because heating stops all decay until the sample cools.",
               "zh": ""
             }
           ],
@@ -17532,7 +17532,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "the temperature to fall by half",
+              "en": "the temperature to fall by half, rather than the number of nuclei",
               "zh": ""
             },
             {
@@ -17544,7 +17544,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the mass to double",
+              "en": "the mass to double, rather than for half the nuclei to decay",
               "zh": ""
             }
           ],
@@ -17616,11 +17616,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "In beta decay a proton changes into a neutron and an electron.",
+              "en": "In beta decay a proton changes into a neutron and an electron, lowering atomic number.",
               "zh": ""
             },
             {
-              "en": "In beta decay the nucleus captures an extra proton from outside.",
+              "en": "In beta decay the nucleus captures an extra proton from outside the atom.",
               "zh": ""
             },
             {
@@ -17628,7 +17628,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "In beta decay the nucleus loses one proton.",
+              "en": "In beta decay the nucleus loses one proton, so the atomic number falls by 1.",
               "zh": ""
             }
           ],
@@ -17644,19 +17644,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Decay is random, so the half-life of a sample cannot be measured.",
+              "en": "Decay is random, which would mean the half-life of a large sample could never be measured.",
               "zh": ""
             },
             {
-              "en": "A nucleus decays only when it is heated, and the heating cannot be predicted.",
+              "en": "A nucleus decays only when it is heated, and that heating cannot be predicted in advance.",
               "zh": ""
             },
             {
-              "en": "The time of decay depends on the age of the nucleus, which is unknown.",
+              "en": "The moment of decay depends on the age of the nucleus, and that age is never known.",
               "zh": ""
             },
             {
-              "en": "Decay is random: each nucleus has a fixed chance of decaying in a given time, but which nucleus decays and when cannot be predicted.",
+              "en": "Each nucleus has a fixed chance of decaying in a given time, but which one decays when is unpredictable.",
               "zh": ""
             }
           ],
@@ -17672,19 +17672,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "With a very large number of nuclei, the fraction that decays in a given time is predictable, even though individual decays are not.",
+              "en": "With very many nuclei, the fraction decaying in a given time is predictable even though each decay is random.",
               "zh": ""
             },
             {
-              "en": "In a large sample, decay stops being random.",
+              "en": "In a large sample radioactive decay stops being random and becomes a fully deterministic process.",
               "zh": ""
             },
             {
-              "en": "In a large sample, all nuclei decay at the same moment.",
+              "en": "In a large sample every nucleus decays at the same moment once the half-life is reached.",
               "zh": ""
             },
             {
-              "en": "The half-life is well-defined only for small samples.",
+              "en": "The half-life is a well-defined quantity only for very small samples with few nuclei.",
               "zh": ""
             }
           ],
@@ -17784,19 +17784,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Its activity stays nearly constant over a long time, so changes in the reading are due to changes in thickness, not to the source decaying.",
+              "en": "Its activity stays nearly constant over long times, so reading changes track thickness, not source decay.",
               "zh": ""
             },
             {
-              "en": "A long half-life means the radiation is stopped by paper.",
+              "en": "A long half-life means the radiation is stopped by paper, so it is ideal for thickness gauging.",
               "zh": ""
             },
             {
-              "en": "A long half-life means the source gives out alpha particles only.",
+              "en": "A long half-life means the source emits alpha particles only, which are best for paper thickness.",
               "zh": ""
             },
             {
-              "en": "A long half-life means the source does not emit radiation.",
+              "en": "A long half-life means the source does not emit radiation, so it is safe to use in a factory.",
               "zh": ""
             }
           ],
@@ -17872,7 +17872,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "depends on pressure",
+              "en": "depends on pressure on the sample",
               "zh": ""
             },
             {
@@ -17880,7 +17880,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "stops in the dark",
+              "en": "stops in the dark, so light is needed",
               "zh": ""
             }
           ],
@@ -17896,19 +17896,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The half-life becomes longer as time passes.",
+              "en": "The half-life of the sample becomes longer as time passes, so the curve falls more slowly later.",
               "zh": ""
             },
             {
-              "en": "The number of decays each second is proportional to the number of undecayed nuclei, which keeps decreasing.",
+              "en": "The number of decays each second is proportional to the number of undecayed nuclei, which falls.",
               "zh": ""
             },
             {
-              "en": "The nuclei decay faster when there are fewer of them.",
+              "en": "The nuclei decay faster when there are fewer of them left, which flattens the later part of the curve.",
               "zh": ""
             },
             {
-              "en": "The detector records fewer counts because it gets tired.",
+              "en": "The detector records fewer counts later only because the detector itself gets tired.",
               "zh": ""
             }
           ],
@@ -17924,11 +17924,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Its activity increases with time, so it becomes more dangerous later.",
+              "en": "Its activity increases with time, so the waste becomes more dangerous the longer it is stored away.",
               "zh": ""
             },
             {
-              "en": "Its half-life becomes shorter if it is stored, so it must be watched.",
+              "en": "Its half-life becomes shorter in storage, so it must be watched as the rate of decay rises.",
               "zh": ""
             },
             {
@@ -17936,7 +17936,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "It must be stored because it becomes chemically poisonous over time.",
+              "en": "It must be stored because it slowly becomes chemically poisonous even when not radioactive.",
               "zh": ""
             }
           ],
@@ -17952,19 +17952,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Gamma radiation heats the equipment until bacteria burn.",
+              "en": "Gamma radiation heats the equipment until the bacteria burn, so sterilisation is by high temperature.",
               "zh": ""
             },
             {
-              "en": "Gamma radiation is stopped by paper, so it stays on the surface.",
+              "en": "Gamma radiation is stopped by paper, so it stays on the surface and kills only surface bacteria.",
               "zh": ""
             },
             {
-              "en": "Gamma radiation makes the equipment radioactive, which kills bacteria.",
+              "en": "Gamma radiation makes the equipment itself radioactive, and that radioactivity then kills the bacteria.",
               "zh": ""
             },
             {
-              "en": "Gamma radiation is very penetrating and ionising enough to kill bacteria, so it can pass through packaging and sterilise the equipment inside.",
+              "en": "Gamma is penetrating and ionising enough to kill bacteria through packaging without opening it.",
               "zh": ""
             }
           ],
@@ -17984,15 +17984,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "only the mass number",
+              "en": "only the mass number stays unchanged",
               "zh": ""
             },
             {
-              "en": "only the atomic number",
+              "en": "only the atomic number stays unchanged",
               "zh": ""
             },
             {
-              "en": "the energy of the nucleus",
+              "en": "the energy of the nucleus is unchanged",
               "zh": ""
             }
           ],
@@ -18008,19 +18008,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Alpha particles are strongly ionising, and inside the body they can ionise living cells directly, while outside the body they are stopped by the skin.",
+              "en": "Alpha particles are strongly ionising; inside they damage cells directly, while outside skin stops them.",
               "zh": ""
             },
             {
-              "en": "Alpha particles become more penetrating inside the body.",
+              "en": "Alpha particles become much more penetrating once they are inside the body than they are in air.",
               "zh": ""
             },
             {
-              "en": "Alpha particles are dangerous outside the body because they pass through skin easily.",
+              "en": "Alpha particles are dangerous outside the body because they pass through skin easily and reach the organs.",
               "zh": ""
             },
             {
-              "en": "Alpha particles are dangerous inside the body because they have no charge.",
+              "en": "Alpha particles are dangerous inside the body mainly because they carry no electric charge.",
               "zh": ""
             }
           ],
@@ -18036,11 +18036,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "avoid heating the source",
+              "en": "avoid heating the source and starting decay",
               "zh": ""
             },
             {
-              "en": "keep it dry",
+              "en": "keep it dry so it stays less radioactive",
               "zh": ""
             },
             {
@@ -18197,7 +18197,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "a gain in total mass",
+              "en": "a gain in total mass, rather than a loss of mass",
               "zh": ""
             },
             {
@@ -18209,7 +18209,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the electric charge",
+              "en": "the electric charge of the nuclei, rather than the mass defect",
               "zh": ""
             }
           ],
@@ -18253,19 +18253,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The nuclei must be heated so that they lose their charge.",
+              "en": "The nuclei must be heated until they lose their positive charge and can then approach freely.",
               "zh": ""
             },
             {
-              "en": "High temperature is needed to split the nuclei into protons.",
+              "en": "High temperature is needed so that the nuclei split into separate protons before fusion starts.",
               "zh": ""
             },
             {
-              "en": "The nuclei are both positively charged and repel each other, so they must move very fast to get close enough to fuse.",
+              "en": "Both nuclei are positive and repel; they must move very fast to get close enough to fuse.",
               "zh": ""
             },
             {
-              "en": "High temperature is needed because fusion only happens in solids.",
+              "en": "High temperature is needed because fusion reactions can occur only inside solid materials.",
               "zh": ""
             }
           ],
@@ -18309,19 +18309,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The products have a higher binding energy per nucleon than the original nuclei, so the nuclei become more tightly bound and energy is released.",
+              "en": "Products have higher binding energy per nucleon, so nuclei are more tightly bound and energy is released.",
               "zh": ""
             },
             {
-              "en": "The products have a lower binding energy per nucleon, so energy is released.",
+              "en": "Products have lower binding energy per nucleon than the originals, and that decrease is released as energy.",
               "zh": ""
             },
             {
-              "en": "Energy is released because the binding energy of the nuclei becomes zero.",
+              "en": "Energy is released because the binding energy of the product nuclei falls exactly to zero.",
               "zh": ""
             },
             {
-              "en": "Energy is released because the nucleons gain mass during the reaction.",
+              "en": "Energy is released because the nucleons gain rest mass during fission or fusion.",
               "zh": ""
             }
           ],
@@ -18405,7 +18405,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "stop further fission",
+              "en": "stop further fission, so the reaction dies out after one split",
               "zh": ""
             }
           ],
@@ -18533,7 +18533,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "is completely safe",
+              "en": "Nuclear power is completely safe compared with burning fossil fuels.",
               "zh": ""
             },
             {
@@ -18541,11 +18541,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "uses a renewable fuel",
+              "en": "Nuclear power uses a fuel that is renewable on human timescales.",
               "zh": ""
             },
             {
-              "en": "produces no radioactive waste",
+              "en": "Nuclear power produces no radioactive waste at all.",
               "zh": ""
             }
           ],
@@ -18561,19 +18561,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Absorbing neutrons produces more neutrons, which speeds up the reaction.",
+              "en": "Absorbing neutrons produces still more neutrons, which speeds up the chain reaction.",
               "zh": ""
             },
             {
-              "en": "Control rods absorb neutrons to make the fuel hotter.",
+              "en": "Control rods absorb neutrons mainly to make the nuclear fuel hotter and more reactive.",
               "zh": ""
             },
             {
-              "en": "Absorbing neutrons reduces the number of neutrons available to cause fission, so the rate of the chain reaction can be controlled.",
+              "en": "Absorbing neutrons cuts the number available for fission, so the reaction rate can be controlled.",
               "zh": ""
             },
             {
-              "en": "Control rods absorb neutrons so that the moderator can slow them down.",
+              "en": "Control rods absorb neutrons so that the moderator can then slow those neutrons down.",
               "zh": ""
             }
           ],
@@ -18593,15 +18593,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "two heavier nuclei",
+              "en": "two heavier nuclei than the original",
               "zh": ""
             },
             {
-              "en": "only electrons",
+              "en": "only electrons from the nucleus",
               "zh": ""
             },
             {
-              "en": "only gamma rays",
+              "en": "only gamma rays from the nucleus",
               "zh": ""
             }
           ],
@@ -18617,11 +18617,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "produce light directly",
+              "en": "produce light directly from the fission",
               "zh": ""
             },
             {
-              "en": "charge batteries",
+              "en": "charge batteries inside the power station",
               "zh": ""
             },
             {
@@ -18629,7 +18629,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "heat the reactor walls",
+              "en": "heat only the walls of the reactor",
               "zh": ""
             }
           ],
@@ -18653,7 +18653,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "an electron is removed",
+              "en": "an electron is removed from the atom",
               "zh": ""
             },
             {
@@ -18728,15 +18728,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "a mechanical wave",
+              "en": "a mechanical wave that needs a medium",
               "zh": ""
             },
             {
-              "en": "a continuous wave only",
+              "en": "a continuous wave only, not particles",
               "zh": ""
             },
             {
-              "en": "a longitudinal wave",
+              "en": "a longitudinal wave, like sound",
               "zh": ""
             },
             {
@@ -18812,7 +18812,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "after a long delay",
+              "en": "after a long delay while energy builds up",
               "zh": ""
             },
             {
@@ -18896,19 +18896,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The work function is added to the photon energy to give the kinetic energy.",
+              "en": "The work function is added to the photon energy to give the photoelectron its kinetic energy.",
               "zh": ""
             },
             {
-              "en": "Part of the photon's energy is used to free the electron from the metal; only the leftover energy can appear as kinetic energy.",
+              "en": "Part of the photon energy frees the electron; only the leftover appears as kinetic energy.",
               "zh": ""
             },
             {
-              "en": "The whole photon energy becomes kinetic energy, and the work function is ignored.",
+              "en": "The whole photon energy becomes kinetic energy, and the work function can be ignored.",
               "zh": ""
             },
             {
-              "en": "The work function is the kinetic energy, and the photon energy is not involved.",
+              "en": "The work function itself is the kinetic energy, and the photon energy is not involved.",
               "zh": ""
             }
           ],
@@ -18952,19 +18952,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Higher intensity gives each photon more energy, so the kinetic energy must increase.",
+              "en": "Higher intensity gives each photon more energy, so the maximum kinetic energy of photoelectrons must rise.",
               "zh": ""
             },
             {
-              "en": "Higher intensity lowers the work function, so the kinetic energy increases.",
+              "en": "Higher intensity lowers the work function of the metal, so more kinetic energy is left for each electron.",
               "zh": ""
             },
             {
-              "en": "Higher intensity raises the threshold frequency, so the kinetic energy increases.",
+              "en": "Higher intensity raises the threshold frequency, which forces the photoelectron kinetic energy to increase.",
               "zh": ""
             },
             {
-              "en": "Higher intensity means more photons per second, but each photon still has the same energy hf, so the leftover energy after freeing an electron stays the same.",
+              "en": "Higher intensity means more photons per second, but each still has energy hf, so leftover KE is unchanged.",
               "zh": ""
             }
           ],
@@ -19020,7 +19020,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "electrons are emitted with higher kinetic energy",
+              "en": "electrons are emitted with higher kinetic energy even below the threshold frequency",
               "zh": ""
             }
           ],
@@ -19044,11 +19044,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "work function of the metal",
+              "en": "work function of the metal, although the work function is a property of the metal",
               "zh": ""
             },
             {
-              "en": "threshold frequency",
+              "en": "threshold frequency, although that frequency depends on the metal",
               "zh": ""
             }
           ],
@@ -19064,7 +19064,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "wavelength of the light",
+              "en": "wavelength of the light, which also increases",
               "zh": ""
             },
             {
@@ -19072,11 +19072,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "number of photoelectrons emitted",
+              "en": "number of photoelectrons emitted each second",
               "zh": ""
             },
             {
-              "en": "work function of the metal",
+              "en": "work function of the metal being illuminated",
               "zh": ""
             }
           ],
@@ -19092,11 +19092,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "break the metal apart",
+              "en": "break the metal lattice apart",
               "zh": ""
             },
             {
-              "en": "ionise the metal",
+              "en": "ionise the metal atoms in the bulk",
               "zh": ""
             },
             {
@@ -19104,7 +19104,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "heat the metal",
+              "en": "heat the metal to a fixed temperature",
               "zh": ""
             }
           ],
@@ -19120,11 +19120,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "light travels fast",
+              "en": "light travels fast to the metal surface",
               "zh": ""
             },
             {
-              "en": "electrons are already free",
+              "en": "electrons are already free in the metal",
               "zh": ""
             },
             {
@@ -19132,7 +19132,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the metal is heated quickly",
+              "en": "the metal is heated quickly by the light",
               "zh": ""
             }
           ],
@@ -19148,7 +19148,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Below the threshold frequency the metal reflects all light, so no energy reaches the electrons.",
+              "en": "Below the threshold frequency the metal reflects all light, so no energy reaches the electrons inside.",
               "zh": ""
             },
             {
@@ -19176,7 +19176,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "number of photoelectrons emitted",
+              "en": "number of photoelectrons emitted each second",
               "zh": ""
             },
             {
@@ -19184,7 +19184,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "work function of the metal",
+              "en": "work function of the metal, in volts",
               "zh": ""
             },
             {
@@ -19232,19 +19232,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The stopping potential increases the work function until no electrons can leave the metal.",
+              "en": "The stopping potential raises the work function until no electron can leave the metal surface.",
               "zh": ""
             },
             {
-              "en": "The stopping potential absorbs the photons before they reach the metal.",
+              "en": "The stopping potential absorbs the incoming photons before they can reach the metal.",
               "zh": ""
             },
             {
-              "en": "The stopping potential does work against the electrons and removes their kinetic energy, so the most energetic electrons just fail to arrive.",
+              "en": "The stopping potential does work against the electrons and removes their KE, so the fastest just fail to arrive.",
               "zh": ""
             },
             {
-              "en": "The stopping potential reverses the charge of the photoelectrons so they cannot move.",
+              "en": "The stopping potential reverses the charge of the photoelectrons, so they cannot move toward the collector plate.",
               "zh": ""
             }
           ],
@@ -19375,7 +19375,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "jumps upward to a higher energy level",
+              "en": "jumps upward to a higher energy level and gives out a photon",
               "zh": ""
             },
             {
@@ -19435,7 +19435,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "a continuous range of energies",
+              "en": "a continuous range of energies rather than separate levels",
               "zh": ""
             },
             {
@@ -19567,19 +19567,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Each element has its own set of energy levels, so the photon energies (and wavelengths) from jumps between those levels are characteristic of that element.",
+              "en": "Each element has its own energy levels, so photon energies from jumps between those levels are characteristic.",
               "zh": ""
             },
             {
-              "en": "All atoms have the same energy levels, so spectra differ only because of temperature.",
+              "en": "All atoms share the same energy levels, so spectra differ only because of the temperature of the source itself.",
               "zh": ""
             },
             {
-              "en": "Line spectra depend only on the mass of the nucleus, not on electron energy levels.",
+              "en": "Line spectra depend only on nuclear mass and have nothing to do with electron energy levels.",
               "zh": ""
             },
             {
-              "en": "Different elements emit the same lines, but filters in the apparatus change the colours.",
+              "en": "Different elements emit the same spectral lines, but filters in the apparatus change the colours that are seen.",
               "zh": ""
             }
           ],
@@ -19687,7 +19687,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "a uniform continuous band of colours",
+              "en": "a uniform continuous band of colours, with no lines removed",
               "zh": ""
             },
             {
@@ -20240,7 +20240,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Diffraction patterns are caused only by the charge of the electron, not by any wavelength.",
+              "en": "Diffraction patterns are caused only by the charge of the electron, not by any wavelength of the electron.",
               "zh": ""
             },
             {
@@ -20288,7 +20288,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "large charge",
+              "en": "large charge, rather than a short wavelength",
               "zh": ""
             },
             {
@@ -20300,7 +20300,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "large mass",
+              "en": "large mass, which would make the wavelength longer, not shorter",
               "zh": ""
             }
           ],
@@ -20400,15 +20400,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "large moving objects",
+              "en": "large moving objects such as cars",
               "zh": ""
             },
             {
-              "en": "charged particles at rest",
+              "en": "charged particles that are at rest and have no momentum",
               "zh": ""
             },
             {
-              "en": "stationary objects",
+              "en": "stationary objects of any size",
               "zh": ""
             },
             {
@@ -22388,15 +22388,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Luminous flux measures only the heat produced by the lamp.",
+              "en": "Luminous flux measures only the heat produced by the lamp, not the visible light output.",
               "zh": ""
             },
             {
-              "en": "Luminous flux is the same as electrical power, so a higher wattage always means more light.",
+              "en": "Luminous flux equals electrical power, so higher wattage always means more visible light.",
               "zh": ""
             },
             {
-              "en": "It measures how much visible light the lamp emits, which is what matters for seeing, not just the electrical power it consumes.",
+              "en": "It measures how much visible light the lamp emits, which matters for seeing, not just electrical power consumed.",
               "zh": ""
             },
             {
@@ -22452,11 +22452,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "input power to useful output power",
+              "en": "input power to useful output power, the reverse ratio",
               "zh": ""
             },
             {
-              "en": "power to time",
+              "en": "power to time for the appliance",
               "zh": ""
             }
           ],
@@ -22476,15 +22476,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "low resistance",
+              "en": "low resistance, so it stays cool",
               "zh": ""
             },
             {
-              "en": "high resistance",
+              "en": "high resistance, so it stores charge",
               "zh": ""
             },
             {
-              "en": "low melting point",
+              "en": "low melting point, so it glows early",
               "zh": ""
             }
           ],
@@ -22500,19 +22500,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Power rating is the electrical power input; brightness depends on how much of that power becomes visible light (luminous flux).",
+              "en": "Power rating is electrical power input; brightness depends on how much of that becomes visible light.",
               "zh": ""
             },
             {
-              "en": "Power rating is defined as luminous flux, so it directly measures brightness.",
+              "en": "Power rating is defined as the luminous flux, so it directly measures how bright the lamp looks.",
               "zh": ""
             },
             {
-              "en": "A higher power rating always means higher luminous efficacy.",
+              "en": "A higher power rating always means higher luminous efficacy and therefore a brighter lamp.",
               "zh": ""
             },
             {
-              "en": "Power rating measures only the colour temperature of the lamp.",
+              "en": "Power rating measures only the colour temperature of the lamp, not its brightness.",
               "zh": ""
             }
           ],
@@ -22556,19 +22556,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Efficiency is always 100% because energy is conserved.",
+              "en": "Efficiency is always 100% for any appliance because energy is always conserved overall.",
               "zh": ""
             },
             {
-              "en": "Efficiency can exceed 100% when the appliance cools the room.",
+              "en": "Efficiency can exceed 100% when the appliance cools the room and so appears to create energy.",
               "zh": ""
             },
             {
-              "en": "Some of the input energy is always wasted (for example as unwanted heat), so useful output is less than total input.",
+              "en": "Some input energy is always wasted (for example as unwanted heat), so useful output is less than input.",
               "zh": ""
             },
             {
-              "en": "Efficiency is less than 100% only for lamps, never for heaters.",
+              "en": "Efficiency is less than 100% only for lamps; heaters can convert all input into useful heat.",
               "zh": ""
             }
           ],
@@ -22584,15 +22584,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "An LED uses more electrical power to produce the same luminous flux.",
+              "en": "An LED uses more electrical power than a filament lamp to produce the same luminous flux.",
               "zh": ""
             },
             {
-              "en": "An LED is more efficient because it produces mainly infrared heat.",
+              "en": "An LED is more efficient because it produces mainly infrared heat instead of visible light.",
               "zh": ""
             },
             {
-              "en": "Filament lamps convert nearly all electrical energy into visible light.",
+              "en": "Filament lamps convert nearly all electrical energy into visible light with little heat waste from the filament.",
               "zh": ""
             },
             {
@@ -22640,19 +22640,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "A kilowatt-hour is a unit of power, not energy.",
+              "en": "A kilowatt-hour is a unit of power rather than energy, so it matches the rating on appliances.",
               "zh": ""
             },
             {
-              "en": "A kilowatt-hour is a convenient unit for the energy used when a power in kilowatts runs for a time in hours, matching electricity bills.",
+              "en": "A kilowatt-hour conveniently matches energy used when power in kW runs for a time in hours, as on bills.",
               "zh": ""
             },
             {
-              "en": "Joules cannot measure electrical energy, only heat.",
+              "en": "Joules cannot measure electrical energy at all and are only suitable for measuring heat.",
               "zh": ""
             },
             {
-              "en": "Kilowatt-hours are used because they are smaller than joules.",
+              "en": "Kilowatt-hours are preferred because each kilowatt-hour is much smaller than one joule.",
               "zh": ""
             }
           ],
@@ -22812,7 +22812,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "power to time",
+              "en": "power to time, which is not an efficiency ratio",
               "zh": ""
             },
             {
@@ -22836,19 +22836,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Heat is the useful output of a lamp, so more heat means higher lighting efficiency.",
+              "en": "Heat is the useful lighting output of a lamp, so more heat means higher lighting efficiency for the lamp.",
               "zh": ""
             },
             {
-              "en": "Efficiency does not depend on how energy is split between light and heat.",
+              "en": "Lighting efficiency does not depend on how input energy is split between light and heat.",
               "zh": ""
             },
             {
-              "en": "A lamp that produces more heat must have higher luminous flux.",
+              "en": "A lamp that produces more heat must therefore have higher luminous flux for lighting.",
               "zh": ""
             },
             {
-              "en": "Efficiency for lighting is the fraction of input energy that becomes useful light; less heat waste means a larger useful fraction.",
+              "en": "Lighting efficiency is the fraction of input that becomes useful light; less heat waste raises it.",
               "zh": ""
             }
           ],
@@ -23093,7 +23093,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "making the wall thinner",
+              "en": "making the wall thinner, so less material has to be heated",
               "zh": ""
             }
           ],
@@ -23249,7 +23249,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "A smaller U-value means heat escapes faster.",
+              "en": "A smaller U-value means heat escapes faster through the building element.",
               "zh": ""
             },
             {
@@ -23257,11 +23257,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "U-value measures only the colour of the wall, not heat loss.",
+              "en": "U-value measures only the colour of the wall, not the rate of heat loss.",
               "zh": ""
             },
             {
-              "en": "U-value is the heat capacity of the wall material.",
+              "en": "U-value is simply the heat capacity of the wall material alone.",
               "zh": ""
             }
           ],
@@ -23277,19 +23277,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "A thicker layer always increases conduction because there is more material to carry heat.",
+              "en": "A thicker insulating layer always increases conduction because there is more material to carry heat.",
               "zh": ""
             },
             {
-              "en": "Thickness does not appear in the conduction relation; only area matters.",
+              "en": "Thickness does not appear in the conduction relation; only the area of the layer matters.",
               "zh": ""
             },
             {
-              "en": "The conduction rate is inversely proportional to thickness, so a thicker layer gives a smaller heat flow for the same temperature difference.",
+              "en": "Conduction rate is inversely proportional to thickness, so a thicker layer gives smaller heat flow.",
               "zh": ""
             },
             {
-              "en": "Thickening the layer doubles conduction while halving the temperature difference.",
+              "en": "Thickening the layer doubles conduction while at the same time halving the temperature difference.",
               "zh": ""
             }
           ],
@@ -23365,7 +23365,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "absorbs heat from the room and stores it",
+              "en": "absorbs heat from the room and stores it instead of conducting it",
               "zh": ""
             },
             {
@@ -23445,19 +23445,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Double glazing works only because glass is a better insulator than air.",
+              "en": "Double glazing works only because glass is a better thermal insulator than the air gap.",
               "zh": ""
             },
             {
-              "en": "Double glazing reduces heat loss mainly by stopping all radiation.",
+              "en": "Double glazing reduces heat loss mainly by stopping all thermal radiation through the panes.",
               "zh": ""
             },
             {
-              "en": "Double glazing increases the temperature difference, which reduces heat flow.",
+              "en": "Double glazing increases the temperature difference across the window, which reduces heat flow through it.",
               "zh": ""
             },
             {
-              "en": "The trapped air (or gas) layer is a poor conductor and also suppresses convection between the panes.",
+              "en": "The trapped air or gas layer is a poor conductor and also suppresses convection between the panes.",
               "zh": ""
             }
           ],
@@ -23501,7 +23501,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "thermal conductivity",
+              "en": "U-value is simply another name for the thermal conductivity of the material.",
               "zh": ""
             },
             {
@@ -23509,11 +23509,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "heat capacity",
+              "en": "U-value is the heat capacity of the wall or window material.",
               "zh": ""
             },
             {
-              "en": "density",
+              "en": "U-value is the density of the insulating material used in the wall.",
               "zh": ""
             }
           ],
@@ -23634,11 +23634,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "nuclear energy to thermal energy to electrical energy",
+              "en": "Nuclear energy to thermal energy to electrical energy, as in a reactor power station.",
               "zh": ""
             },
             {
-              "en": "chemical energy to thermal energy to electrical energy",
+              "en": "Chemical energy to thermal energy to electrical energy, as when a fuel is burned.",
               "zh": ""
             },
             {
@@ -23646,7 +23646,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "electrical energy to gravitational potential energy",
+              "en": "Electrical energy stored as gravitational potential energy in raised water afterwards.",
               "zh": ""
             }
           ],
@@ -23690,15 +23690,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "are gases",
+              "en": "are gases, and every gas is non-renewable",
               "zh": ""
             },
             {
-              "en": "burn slowly",
+              "en": "burn slowly and cannot be replaced in engines",
               "zh": ""
             },
             {
-              "en": "produce no energy",
+              "en": "produce no useful energy when they are burned",
               "zh": ""
             },
             {
@@ -23858,19 +23858,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "High water stores chemical energy that is burned to make electricity.",
+              "en": "High water stores chemical energy that is burned like a fuel to make electricity.",
               "zh": ""
             },
             {
-              "en": "Raised water has gravitational potential energy that can be converted to kinetic energy and then to electrical energy.",
+              "en": "Raised water has gravitational potential energy that can become kinetic then electrical energy.",
               "zh": ""
             },
             {
-              "en": "The height of the water does not matter; only its temperature matters.",
+              "en": "The height of the water does not matter for generation; only its temperature matters.",
               "zh": ""
             },
             {
-              "en": "Hydroelectric plants convert nuclear energy in water into electricity.",
+              "en": "Hydroelectric plants convert nuclear energy stored in water molecules into electricity as the water falls.",
               "zh": ""
             }
           ],
@@ -23926,7 +23926,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "depletion of atmospheric oxygen completely",
+              "en": "depletion of atmospheric oxygen completely by the burning",
               "zh": ""
             }
           ],
