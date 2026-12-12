@@ -559,52 +559,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which property of a liquid is used in a liquid-in-glass thermometer?",
+            "en": "Heat and temperature are different quantities because heat is",
             "zh": ""
           },
           "options": [
             {
-              "en": "magnetic susceptibility",
+              "en": "a measure of the average random kinetic energy of molecules",
               "zh": ""
             },
             {
-              "en": "colour change with temperature",
+              "en": "always proportional to Celsius temperature alone",
               "zh": ""
             },
             {
-              "en": "thermal expansion",
+              "en": "the same as the internal energy of a body",
               "zh": ""
             },
             {
-              "en": "electrical resistance",
+              "en": "energy transferred because of a temperature difference",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "1A-1",
           "qid": "1A-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "A clinical thermometer keeps its reading after removal because of a narrow part called the",
+            "en": "A small cup of hot tea and a large swimming pool of cool water are compared. Which statement can be true?",
             "zh": ""
           },
           "options": [
             {
-              "en": "bulb",
+              "en": "The tea must have more internal energy because it is hotter.",
               "zh": ""
             },
             {
-              "en": "constriction",
+              "en": "The pool can have more internal energy than the tea, even though the pool is cooler.",
               "zh": ""
             },
             {
-              "en": "stem",
+              "en": "Internal energy depends only on temperature, so the hotter body always stores more.",
               "zh": ""
             },
             {
-              "en": "scale",
+              "en": "The pool cannot contain internal energy because it is not boiling.",
               "zh": ""
             }
           ],
@@ -620,47 +620,47 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "It has a small heat capacity",
+              "en": "It measures absolute temperature directly without any sensing junction",
               "zh": ""
             },
             {
-              "en": "It needs no electrical power",
+              "en": "Its sensing part has a large heat capacity, so temperature changes more slowly",
               "zh": ""
             },
             {
-              "en": "It uses a larger sensing element",
+              "en": "It has a small heat capacity, so little energy is needed to change its temperature",
               "zh": ""
             },
             {
-              "en": "It is cheaper to make",
+              "en": "It absorbs more heat from the object, so equilibrium is reached sooner",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "1A-1",
           "qid": "1A-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "A thermometer reading is \\(\\tfrac{1}{4}\\) of the way from the ice point (0 °C) to the steam point (100 °C). Which expression gives the temperature in °C?",
+            "en": "A spark at a very high temperature lands on a large block of metal that is only warm. Heat flows from the spark to the metal. This shows that the direction of heat flow is decided by",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(100 \\times \\tfrac{4}{1}\\)",
+              "en": "which body stores more internal energy",
               "zh": ""
             },
             {
-              "en": "\\(100 \\div \\tfrac{1}{4}\\)",
+              "en": "which body has the larger mass",
               "zh": ""
             },
             {
-              "en": "\\(\\tfrac{1}{4} \\div 100\\)",
+              "en": "which body has the larger heat capacity",
               "zh": ""
             },
             {
-              "en": "\\(100 \\times \\tfrac{1}{4}\\)",
+              "en": "which body is at the higher temperature",
               "zh": ""
             }
           ],
@@ -755,24 +755,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "On the Celsius scale, the ice point and the steam point are taken as",
+            "en": "On the Kelvin temperature scale, absolute zero is the temperature at which",
             "zh": ""
           },
           "options": [
             {
-              "en": "100 °C and 0 °C",
+              "en": "water freezes under standard pressure",
               "zh": ""
             },
             {
-              "en": "-100 °C and 0 °C",
+              "en": "the Celsius reading is always −100",
               "zh": ""
             },
             {
-              "en": "0 °C and 200 °C",
+              "en": "all real gases liquefy",
               "zh": ""
             },
             {
-              "en": "0 °C and 100 °C",
+              "en": "an ideal gas would have zero volume at constant pressure (extrapolated)",
               "zh": ""
             }
           ],
@@ -783,28 +783,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "On a thermometer, 0 °C is at the 5 cm mark and 100 °C at the 15 cm mark. Which expression gives the temperature at the 8 cm mark?",
+            "en": "Why is 0 °C not the lowest possible temperature?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(100 \\times \\frac{8-5}{15-5}\\)",
+              "en": "Because water freezes at 0 °C, so colder temperatures cannot exist.",
               "zh": ""
             },
             {
-              "en": "\\(100 \\times \\frac{15-5}{8-5}\\)",
+              "en": "Because molecules still have random kinetic energy at 0 °C; absolute zero is about -273 °C.",
               "zh": ""
             },
             {
-              "en": "\\(100 \\times \\frac{8-5}{15}\\)",
+              "en": "Because the Celsius scale starts at absolute zero.",
               "zh": ""
             },
             {
-              "en": "\\(100 \\times \\frac{8}{15}\\)",
+              "en": "Because temperature cannot be measured below the ice point.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "1A-1",
           "qid": "1A-q20"
         },
@@ -1147,28 +1147,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The temperature difference across a metal bar is doubled. The rate of heat conduction through the bar",
+            "en": "Two layers of different materials are stacked between a hot face and a cold face. In the steady state,",
             "zh": ""
           },
           "options": [
             {
-              "en": "halves",
+              "en": "the temperature drop across each layer must be equal",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "no heat flows through either layer",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "the better conductor always has the larger temperature drop",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "heat flows through each layer at the same rate",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "1A-2",
           "qid": "1A-q33"
         },
@@ -1264,23 +1264,23 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "both are poor conductors of heat",
+              "en": "plastic melts more easily than metal, so it heats the food faster",
               "zh": ""
             },
             {
-              "en": "metal is a poor conductor; plastic is a good conductor",
+              "en": "metal conducts heat quickly to the food, while plastic conducts poorly so the hand is protected",
               "zh": ""
             },
             {
-              "en": "both are good conductors of heat",
+              "en": "metal cannot get hot, while plastic stores all the heat",
               "zh": ""
             },
             {
-              "en": "metal is a good conductor; plastic is a poor conductor",
+              "en": "both materials prevent conduction, convection and radiation equally well",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "1A-2",
           "qid": "1A-q38"
         },
@@ -1343,24 +1343,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which thermometer is most suitable for measuring the temperature of a moving machine part without touching it?",
+            "en": "When a cold thermometer is placed in a small volume of warm liquid, the final reading may be lower than the liquid's original temperature mainly because",
             "zh": ""
           },
           "options": [
             {
-              "en": "liquid-in-glass thermometer",
+              "en": "the thermometer never reaches thermal equilibrium",
               "zh": ""
             },
             {
-              "en": "clinical thermometer",
+              "en": "temperature always falls when any instrument is inserted",
               "zh": ""
             },
             {
-              "en": "infrared thermometer",
+              "en": "heat flows from the liquid into the thermometer until they share a lower common temperature",
               "zh": ""
             },
             {
-              "en": "resistance thermometer",
+              "en": "the thermometer radiates heat into the liquid",
               "zh": ""
             }
           ],
@@ -1376,103 +1376,103 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "It has a very wide range and a slow response.",
+              "en": "Its resistance never changes with temperature, so readings are steady",
               "zh": ""
             },
             {
-              "en": "It has a fast response and high sensitivity over a small range.",
+              "en": "It has a very large heat capacity, so it averages out rapid changes",
               "zh": ""
             },
             {
-              "en": "It has a uniform expansion over a wide range.",
+              "en": "It can measure temperature only when no current flows through it",
               "zh": ""
             },
             {
-              "en": "It needs no regular calibration.",
+              "en": "Its resistance changes quickly with temperature and it responds fast over a limited range",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "1A-1",
           "qid": "1A-q42"
         },
         {
           "title": "",
           "q": {
-            "en": "Which thermometer is most suitable for measuring a slowly changing temperature over a wide range with high accuracy?",
+            "en": "A physical property can be used to measure temperature only if it",
             "zh": ""
           },
           "options": [
             {
-              "en": "clinical thermometer",
+              "en": "stays exactly the same when the temperature changes",
               "zh": ""
             },
             {
-              "en": "resistance thermometer",
+              "en": "depends only on the mass of the thermometer",
               "zh": ""
             },
             {
-              "en": "thermistor",
+              "en": "is the same for every substance at every temperature",
               "zh": ""
             },
             {
-              "en": "infrared thermometer",
+              "en": "changes in a regular, repeatable way as the temperature changes",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "1A-1",
           "qid": "1A-q43"
         },
         {
           "title": "",
           "q": {
-            "en": "Which property is used in a resistance thermometer?",
+            "en": "Which statement correctly compares heat and internal energy?",
             "zh": ""
           },
           "options": [
             {
-              "en": "electrical resistance",
+              "en": "Heat and internal energy are two names for the same stored quantity",
               "zh": ""
             },
             {
-              "en": "volume of a liquid",
+              "en": "Heat is energy in transit due to a temperature difference; internal energy is stored in the body",
               "zh": ""
             },
             {
-              "en": "pressure of a gas",
+              "en": "Internal energy can only change when heat flows; work cannot change it",
               "zh": ""
             },
             {
-              "en": "e.m.f. of a thermocouple",
+              "en": "A body at higher temperature always has more heat stored inside it",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "1A-1",
           "qid": "1A-q44"
         },
         {
           "title": "",
           "q": {
-            "en": "On a thermometer, 0 °C is at the 4 cm mark and 100 °C at the 24 cm mark. Which expression gives the temperature at the 14 cm mark?",
+            "en": "Fixed points such as the ice point and the steam point are used on a temperature scale because they",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(100 \\times \\frac{24-4}{14-4}\\)",
+              "en": "depend on the type of thermometer liquid chosen",
               "zh": ""
             },
             {
-              "en": "\\(100 \\times \\frac{14}{24}\\)",
+              "en": "are the only temperatures at which heat can flow",
               "zh": ""
             },
             {
-              "en": "\\(100 \\times \\frac{14-4}{24-4}\\)",
+              "en": "are reproducible temperatures under stated conditions",
               "zh": ""
             },
             {
-              "en": "\\(100 \\times \\frac{14-4}{24}\\)",
+              "en": "make every temperature scale identical for all substances",
               "zh": ""
             }
           ],
@@ -1483,80 +1483,80 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The bore of a liquid-in-glass thermometer is made very narrow in order to",
+            "en": "A liquid-in-glass thermometer assumes that the liquid expands uniformly with temperature. If that assumption is false,",
             "zh": ""
           },
           "options": [
             {
-              "en": "increase its sensitivity",
+              "en": "the ice and steam points cannot be marked at all",
               "zh": ""
             },
             {
-              "en": "raise the boiling point of the liquid",
+              "en": "the thermometer can only measure absolute zero",
               "zh": ""
             },
             {
-              "en": "reduce its manufacturing cost",
+              "en": "thermal equilibrium with the object becomes impossible",
               "zh": ""
             },
             {
-              "en": "make the liquid expand more",
+              "en": "equal length intervals on the stem may not correspond to equal temperature intervals",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "1A-1",
           "qid": "1A-q46"
         },
         {
           "title": "",
           "q": {
-            "en": "A clinical thermometer must be shaken before use because",
+            "en": "Two objects feel equally warm to the touch. Which conclusion is safest?",
             "zh": ""
           },
           "options": [
             {
-              "en": "the mercury freezes after each reading",
+              "en": "They must have identical internal energies",
               "zh": ""
             },
             {
-              "en": "the scale is not linear",
+              "en": "They must be made of the same material",
               "zh": ""
             },
             {
-              "en": "the constriction prevents the mercury from returning by itself",
+              "en": "No heat can ever flow between either object and the skin",
               "zh": ""
             },
             {
-              "en": "the bulb has a very large heat capacity",
+              "en": "They are likely near the same temperature as each other and as the skin, but feel also depends on conduction",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "1A-1",
           "qid": "1A-q47"
         },
         {
           "title": "",
           "q": {
-            "en": "Why is alcohol used instead of mercury in a liquid-in-glass thermometer at very low temperatures?",
+            "en": "The Celsius temperature t and the Kelvin temperature T of the same state are related by T = t + 273. This means that",
             "zh": ""
           },
           "options": [
             {
-              "en": "It expands more uniformly than mercury.",
+              "en": "a body at 0 °C has zero molecular kinetic energy",
               "zh": ""
             },
             {
-              "en": "It has a lower freezing point.",
+              "en": "intervals of 1 °C and 1 K are the same size, but the zeros of the two scales differ",
               "zh": ""
             },
             {
-              "en": "It is opaque and easier to see.",
+              "en": "doubling a Celsius reading always doubles the absolute temperature",
               "zh": ""
             },
             {
-              "en": "It is a better conductor of heat.",
+              "en": "Kelvin temperatures cannot be used in gas laws",
               "zh": ""
             }
           ],
@@ -1706,28 +1706,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which of these substances has the highest specific heat capacity?",
+            "en": "In an electrical method for finding specific heat capacity, the energy supplied by the heater is found from",
             "zh": ""
           },
           "options": [
             {
-              "en": "lead",
+              "en": "the temperature rise multiplied by the mass only",
               "zh": ""
             },
             {
-              "en": "water",
+              "en": "the specific heat capacity multiplied by the temperature rise only",
               "zh": ""
             },
             {
-              "en": "iron",
+              "en": "the mass of the heater multiplied by its temperature",
               "zh": ""
             },
             {
-              "en": "copper",
+              "en": "the power of the heater multiplied by the time it is switched on",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "1B-1",
           "qid": "1B-q4"
         },
@@ -1762,108 +1762,108 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A 2 kg block absorbs 1000 J and its temperature rises by 5 °C. Which expression gives its specific heat capacity in J kg⁻¹ °C⁻¹?",
+            "en": "In a specific heat capacity experiment, some heat escapes to the surroundings. The calculated value of c is then",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{2 \\times 5}{1000}\\)",
+              "en": "too small, because the measured temperature rise is larger than the true rise",
               "zh": ""
             },
             {
-              "en": "\\(1000 \\times 2 \\times 5\\)",
+              "en": "too large, because the measured temperature rise is smaller than it would be with no loss",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{1000 \\times 2 \\times 5}\\)",
+              "en": "unchanged, because heat loss cancels in the formula",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1000}{2 \\times 5}\\)",
+              "en": "too large, because the mass used in the calculation becomes smaller",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "1B-1",
           "qid": "1B-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "An electric heater of power 500 W runs for 60 s. Which expression gives the energy it supplies in J?",
+            "en": "The equation Q = mcΔT applies to",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(500 \\times 60\\)",
+              "en": "any heating process, including melting and boiling at constant temperature",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{500}{60}\\)",
+              "en": "only electrical heating, never fuel heating",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{60}{500}\\)",
+              "en": "a temperature change of a single phase with no change of state",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{500 \\times 60}\\)",
+              "en": "only gases, never solids or liquids",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "1B-1",
           "qid": "1B-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A 0.5 kg object of specific heat capacity \\(400\\ \\text{J kg}^{-1}\\text{°C}^{-1}\\) rises by 10 °C. Which expression gives the energy absorbed in J?",
+            "en": "Equal masses of hot water at 80 °C and cold water at 20 °C are mixed in an insulated cup. The final temperature is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{0.5 \\times 400 \\times 10}\\)",
+              "en": "always exactly 50 °C for any two liquids",
               "zh": ""
             },
             {
-              "en": "\\(0.5 \\times 400 \\times 10\\)",
+              "en": "always 80 °C because the hot water dominates",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.5 \\times 400}{10}\\)",
+              "en": "always 20 °C because cold water absorbs all the heat",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{400}{0.5 \\times 10}\\)",
+              "en": "50 °C only if both samples are the same substance (here, water) with the same c",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "1B-1",
           "qid": "1B-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A heater supplies 2400 J to 0.2 kg of water (\\(c = 4200\\ \\text{J kg}^{-1}\\text{°C}^{-1}\\)). Which expression gives the temperature rise in °C?",
+            "en": "In a heating experiment the liquid is stirred before each temperature reading. The main reason is to",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{2400}{0.2 \\times 4200}\\)",
+              "en": "keep the temperature uniform so that the reading represents the whole liquid",
               "zh": ""
             },
             {
-              "en": "\\(2400 \\times 0.2 \\times 4200\\)",
+              "en": "make the liquid gain heat faster from the heater",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{4200}{2400 \\times 0.2}\\)",
+              "en": "reduce the specific heat capacity of the liquid",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.2 \\times 4200}{2400}\\)",
+              "en": "stop heat leaving the liquid completely",
               "zh": ""
             }
           ],
@@ -1874,24 +1874,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Equal masses of aluminium (\\(c=900\\)) and copper (\\(c=390\\)) absorb the same energy. Which expression gives the ratio of the temperature rise of aluminium to that of copper?",
+            "en": "When the internal energy of a body increases at constant volume with no change of state, the increase is associated with",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{900}{390}\\)",
+              "en": "a decrease in the average molecular kinetic energy only",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{390}{900}\\)",
+              "en": "an increase in the average molecular kinetic energy (and thus temperature)",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{900}\\)",
+              "en": "heat leaving the body with no other effect",
               "zh": ""
             },
             {
-              "en": "\\(900 \\times 390\\)",
+              "en": "the body doing more work than the heat supplied, with temperature falling",
               "zh": ""
             }
           ],
@@ -1902,24 +1902,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "For the same temperature rise, if the mass is doubled the energy needed",
+            "en": "The specific heat capacity of a substance is a property of the material, whereas the heat capacity of an object",
             "zh": ""
           },
           "options": [
             {
-              "en": "is unchanged",
+              "en": "is the same for every object made of that material",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "is always smaller than the specific heat capacity",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "depends on the object, including how much material it contains",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "does not affect how much energy is needed to warm the object",
               "zh": ""
             }
           ],
@@ -1930,24 +1930,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Two blocks of equal mass but different specific heat capacities absorb the same energy. The block with the larger specific heat capacity has a temperature rise that is",
+            "en": "A hot metal block is dropped into cold water in a thin plastic cup. Ignoring heat loss to the air, energy conservation requires that",
             "zh": ""
           },
           "options": [
             {
-              "en": "larger",
+              "en": "the temperature rise of the water equals the temperature fall of the metal",
               "zh": ""
             },
             {
-              "en": "zero",
+              "en": "the metal and water must have the same specific heat capacity",
               "zh": ""
             },
             {
-              "en": "the same",
+              "en": "no temperature change can occur in either substance",
               "zh": ""
             },
             {
-              "en": "smaller",
+              "en": "the heat lost by the metal equals the heat gained by the water (and cup if included)",
               "zh": ""
             }
           ],
@@ -1958,24 +1958,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A heater runs for twice as long at the same power. The quantity that doubles is the",
+            "en": "The heat capacity of a calorimeter is not negligible. If it is ignored when finding the specific heat capacity of a liquid heated in it, the calculated value is",
             "zh": ""
           },
           "options": [
             {
-              "en": "energy delivered",
+              "en": "too large, because some energy went into the calorimeter but was counted as if it heated only the liquid",
               "zh": ""
             },
             {
-              "en": "resistance",
+              "en": "too small, because the calorimeter supplies extra energy to the liquid",
               "zh": ""
             },
             {
-              "en": "supply voltage",
+              "en": "unchanged, because the calorimeter does not absorb energy",
               "zh": ""
             },
             {
-              "en": "power rating",
+              "en": "too small, because the liquid's temperature rise is larger than the true rise",
               "zh": ""
             }
           ],
@@ -2042,7 +2042,7 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The specific heat capacity of water is 4200 J kg⁻¹ °C⁻¹. This means that",
+            "en": "The specific heat capacity of water is 4200 \\(\\text{J kg}^{-1}\\text{ °C}^{-1}\\). This means that",
             "zh": ""
           },
           "options": [
@@ -2070,80 +2070,80 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Two metals have specific heat capacities of 900 and 300 J kg⁻¹ °C⁻¹. For equal masses and equal energy supplied, the 300 metal has a temperature rise that is",
+            "en": "After a sunny day, a concrete wall often feels warmer in the evening than the air. A main reason is that",
             "zh": ""
           },
           "options": [
             {
-              "en": "one third as large",
+              "en": "concrete has a low specific heat capacity so it cannot store energy",
               "zh": ""
             },
             {
-              "en": "the same",
+              "en": "concrete can store a large amount of thermal energy and cools slowly",
               "zh": ""
             },
             {
-              "en": "three times as large",
+              "en": "air has infinite specific heat capacity",
               "zh": ""
             },
             {
-              "en": "nine times as large",
+              "en": "concrete does not exchange heat with air",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "1B-1",
           "qid": "1B-q17"
         },
         {
           "title": "",
           "q": {
-            "en": "The energy needed to raise the temperature of a body depends on its mass, its temperature rise and its",
+            "en": "Work is done on a gas by compressing it quickly in an insulated cylinder. The temperature of the gas rises because",
             "zh": ""
           },
           "options": [
             {
-              "en": "density",
+              "en": "heat must have flowed in from the surroundings",
               "zh": ""
             },
             {
-              "en": "melting point",
+              "en": "compression always lowers molecular speeds",
               "zh": ""
             },
             {
-              "en": "volume",
+              "en": "work done on the gas increases its internal energy",
               "zh": ""
             },
             {
-              "en": "specific heat capacity",
+              "en": "insulated walls create heat from nothing",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "1B-1",
           "qid": "1B-q18"
         },
         {
           "title": "",
           "q": {
-            "en": "0.4 kg of a metal of specific heat capacity 500 J kg⁻¹ °C⁻¹ rises by 25 °C. Which expression gives the energy absorbed in J?",
+            "en": "Which change increases the internal energy of a fixed mass of ideal gas?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.4 \\times 500 \\div 25\\)",
+              "en": "Moving the whole container at constant speed without changing temperature",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.4 \\times 500 \\times 25}\\)",
+              "en": "Reducing its temperature while keeping the microscopic speeds the same",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{500}{0.4 \\times 25}\\)",
+              "en": "Placing it in a gravitational field without changing molecular speeds",
               "zh": ""
             },
             {
-              "en": "\\(0.4 \\times 500 \\times 25\\)",
+              "en": "Raising its temperature at any fixed volume",
               "zh": ""
             }
           ],
@@ -2154,28 +2154,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A heater of power P runs for a time t. Which expression gives the energy it supplies?",
+            "en": "A heater of constant power warms a liquid. If heat losses to the room increase during the experiment, the liquid's temperature rise in a given time",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(P \\div t\\)",
+              "en": "becomes smaller than with no losses",
               "zh": ""
             },
             {
-              "en": "\\(P \\times t\\)",
+              "en": "becomes larger than with no losses",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{t}{P}\\)",
+              "en": "is unaffected because power is constant",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{P \\times t}\\)",
+              "en": "must become zero immediately",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "1B-1",
           "qid": "1B-q20"
         },
@@ -2294,52 +2294,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The melting point of a substance is the temperature at which it changes from",
+            "en": "Pure ice at 0 °C and pure water at 0 °C are compared. The water has the greater internal energy because",
             "zh": ""
           },
           "options": [
             {
-              "en": "a liquid to a gas",
+              "en": "the water molecules have greater potential energy, since energy was absorbed in melting without a temperature rise",
               "zh": ""
             },
             {
-              "en": "a gas to a solid",
+              "en": "the water molecules move faster on average",
               "zh": ""
             },
             {
-              "en": "a liquid to a solid",
+              "en": "water is always hotter than ice",
               "zh": ""
             },
             {
-              "en": "a solid to a liquid",
+              "en": "ice molecules have stopped moving completely",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "1B-2",
           "qid": "1B-q25"
         },
         {
           "title": "",
           "q": {
-            "en": "0.5 kg of ice of specific latent heat of fusion \\(3.34 \\times 10^{5}\\ \\text{J kg}^{-1}\\) melts at 0 °C. Which expression gives the energy absorbed in J?",
+            "en": "Evaporation differs from boiling because evaporation",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{0.5}{3.34 \\times 10^{5}}\\)",
+              "en": "occurs only at a fixed temperature throughout the liquid",
               "zh": ""
             },
             {
-              "en": "\\(0.5 \\times 3.34 \\times 10^{5}\\)",
+              "en": "can occur at any temperature from the surface, and cools the liquid",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3.34 \\times 10^{5}}{0.5}\\)",
+              "en": "requires no energy transfer",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.5 \\times 3.34 \\times 10^{5}}\\)",
+              "en": "increases the liquid's temperature as molecules leave",
               "zh": ""
             }
           ],
@@ -2350,52 +2350,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A heater supplies 6000 J to melt ice of specific latent heat \\(3.34 \\times 10^{5}\\ \\text{J kg}^{-1}\\). Which expression gives the mass melted in kg?",
+            "en": "When pure water freezes at 0 °C,",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{6000}{3.34 \\times 10^{5}}\\)",
+              "en": "it absorbs latent heat from the surroundings and its temperature falls",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3.34 \\times 10^{5}}{6000}\\)",
+              "en": "it releases latent heat and its temperature rises",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6000}{0.5}\\)",
+              "en": "it releases latent heat to the surroundings while its temperature stays constant",
               "zh": ""
             },
             {
-              "en": "\\(6000 \\times 3.34 \\times 10^{5}\\)",
+              "en": "no energy is transferred because the temperature does not change",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "1B-2",
           "qid": "1B-q27"
         },
         {
           "title": "",
           "q": {
-            "en": "0.2 kg of steam at 100 °C condenses. Which expression gives the energy released in J if the specific latent heat is \\(L\\)?",
+            "en": "The specific latent heat of vaporisation of water is much larger than its specific latent heat of fusion mainly because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(L - 0.2\\)",
+              "en": "boiling always happens at a higher temperature than melting, so more kinetic energy is needed",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.2}{L}\\)",
+              "en": "vapour molecules have zero potential energy",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{L}{0.2}\\)",
+              "en": "fusion creates more molecules than vaporisation",
               "zh": ""
             },
             {
-              "en": "\\(0.2 \\times L\\)",
+              "en": "separating molecules to form vapour requires much more work against intermolecular attractions than loosening a solid into a liquid",
               "zh": ""
             }
           ],
@@ -2406,84 +2406,84 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A 100 W heater melts 0.1 kg of ice in 334 s. Which expression gives the specific latent heat of fusion in J kg⁻¹?",
+            "en": "When a liquid evaporates, the remaining liquid becomes cooler because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{0.1}{100 \\times 334}\\)",
+              "en": "faster molecules preferentially escape, lowering the average kinetic energy of those left",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{100 \\times 334}{0.1}\\)",
+              "en": "slower molecules preferentially escape, lowering the average kinetic energy of those left",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{100}{334 \\times 0.1}\\)",
+              "en": "evaporation adds energy to the liquid",
               "zh": ""
             },
             {
-              "en": "\\(100 \\times 334 \\times 0.1\\)",
+              "en": "air always blows heat into the liquid",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "1B-2",
           "qid": "1B-q29"
         },
         {
           "title": "",
           "q": {
-            "en": "A heater supplies 5000 J to a liquid of specific latent heat \\(2.5 \\times 10^{5}\\ \\text{J kg}^{-1}\\). Which expression gives the mass vaporised in kg?",
+            "en": "Food cooks faster in a pressure cooker mainly because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{5000}{2.5 \\times 10^{5}}\\)",
+              "en": "the higher pressure lowers the boiling point, so water boils sooner",
               "zh": ""
             },
             {
-              "en": "\\(5000 \\times 2.5 \\times 10^{5}\\)",
+              "en": "the higher pressure raises the boiling point of water, so the food is heated at a higher temperature",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2.5 \\times 10^{5}}{5000}\\)",
+              "en": "pressure supplies latent heat directly to the food",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{5000 \\times 2.5 \\times 10^{5}}\\)",
+              "en": "water cannot boil at all inside a pressure cooker",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "1B-2",
           "qid": "1B-q30"
         },
         {
           "title": "",
           "q": {
-            "en": "If the mass of liquid vaporised is doubled, the energy needed",
+            "en": "Condensation of steam on a cold surface releases energy. This energy comes from",
             "zh": ""
           },
           "options": [
             {
-              "en": "doubles",
+              "en": "an increase in the kinetic energy of the molecules as they form liquid",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "the cold surface creating energy",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "a decrease in molecular potential energy as molecules draw closer under attractive forces",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "chemical reactions inside the steam",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "1B-2",
           "qid": "1B-q31"
         },
@@ -2686,24 +2686,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A heater of power 200 W melts ice for 50 s. Which expression gives the energy supplied in J?",
+            "en": "Dry ice (solid carbon dioxide) cools its surroundings as it turns directly into gas, because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{200}{50}\\)",
+              "en": "it releases latent heat to the surroundings",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{50}{200}\\)",
+              "en": "it is a good conductor of heat",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{200 \\times 50}\\)",
+              "en": "its temperature rises above room temperature",
               "zh": ""
             },
             {
-              "en": "\\(200 \\times 50\\)",
+              "en": "it absorbs latent heat from the surroundings as it sublimes",
               "zh": ""
             }
           ],
@@ -2797,24 +2797,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "In the equation \\(pV = nRT\\), what does \\(n\\) represent?",
+            "en": "A fixed mass of ideal gas is heated from 27 °C to 54 °C at constant pressure. Its volume",
             "zh": ""
           },
           "options": [
             {
-              "en": "the number of moles of gas",
+              "en": "increases, but by less than a factor of two, because absolute temperature goes from 300 K to 327 K",
               "zh": ""
             },
             {
-              "en": "the number of atoms",
+              "en": "exactly doubles, because the Celsius temperature doubles",
               "zh": ""
             },
             {
-              "en": "the number of molecules per unit volume",
+              "en": "halves, because pressure is constant",
               "zh": ""
             },
             {
-              "en": "the mass of the molecules",
+              "en": "stays the same, because only Kelvin temperatures affect volume",
               "zh": ""
             }
           ],
@@ -2825,28 +2825,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which gas law relates pressure and temperature at constant volume?",
+            "en": "Boyle's law can be explained with the kinetic model because, at constant temperature, reducing the volume",
             "zh": ""
           },
           "options": [
             {
-              "en": "Boyle's law",
+              "en": "makes molecules move faster on average",
               "zh": ""
             },
             {
-              "en": "the combined gas law",
+              "en": "causes more frequent collisions with the walls, raising the pressure",
               "zh": ""
             },
             {
-              "en": "Charles' law",
+              "en": "stops all wall collisions",
               "zh": ""
             },
             {
-              "en": "the pressure law",
+              "en": "reduces the mass of the gas",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "1C-1",
           "qid": "1C-q2"
         },
@@ -2881,28 +2881,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The universal gas constant \\(R\\) has the same value for",
+            "en": "The universal gas constant R has the same value for",
             "zh": ""
           },
           "options": [
+            {
+              "en": "only monatomic ideal gases, not diatomic ones",
+              "zh": ""
+            },
+            {
+              "en": "real gases at high pressure, but not for ideal gases",
+              "zh": ""
+            },
             {
               "en": "all ideal gases",
               "zh": ""
             },
             {
-              "en": "hydrogen only",
-              "zh": ""
-            },
-            {
-              "en": "helium only",
-              "zh": ""
-            },
-            {
-              "en": "gases at high pressure only",
+              "en": "each gas only after dividing by its molar mass",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "1C-1",
           "qid": "1C-q4"
         },
@@ -2937,24 +2937,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A gas occupies \\(2\\ \\text{m}^3\\) at \\(1 \\times 10^{5}\\ \\text{Pa}\\). It is compressed to \\(0.5\\ \\text{m}^3\\) at constant temperature. Which expression gives the new pressure in Pa?",
+            "en": "Why must absolute temperature (in kelvin) be used in the ideal gas equation pV = nRT?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{0.5}{1 \\times 10^{5} \\times 2}\\)",
+              "en": "Celsius temperatures are always negative for gases",
               "zh": ""
             },
             {
-              "en": "\\(1 \\times 10^{5} \\times 2 \\times 0.5\\)",
+              "en": "Kelvin values are always twice the Celsius values",
               "zh": ""
             },
             {
-              "en": "\\(1 \\times 10^{5} \\times \\frac{0.5}{2}\\)",
+              "en": "The gas constant R is defined only for water",
               "zh": ""
             },
             {
-              "en": "\\(1 \\times 10^{5} \\times \\frac{2}{0.5}\\)",
+              "en": "Gas pressure and volume vary in proportion to temperature measured from absolute zero, not from the ice point",
               "zh": ""
             }
           ],
@@ -2965,196 +2965,196 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A gas occupies \\(1\\ \\text{m}^3\\) at 300 K and is heated to 600 K at constant pressure. Which expression gives the new volume in m³?",
+            "en": "For a fixed mass of ideal gas at constant temperature, the graph of pressure p against volume V is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{600 \\times 300}\\)",
+              "en": "a curve for which the product pV stays constant",
               "zh": ""
             },
             {
-              "en": "\\(600 \\times 300 \\times 1\\)",
+              "en": "a straight line through the origin",
               "zh": ""
             },
             {
-              "en": "\\(1 \\times \\frac{600}{300}\\)",
+              "en": "a horizontal straight line",
               "zh": ""
             },
             {
-              "en": "\\(1 \\times \\frac{300}{600}\\)",
+              "en": "a straight line with positive slope",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "1C-1",
           "qid": "1C-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A gas at 100 kPa and 300 K is heated to 450 K at constant volume. Which expression gives the new pressure in kPa?",
+            "en": "If an ideal gas in a rigid container could be cooled to absolute zero, its pressure would become zero because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(100 \\times \\frac{300}{450}\\)",
+              "en": "the molecules would stick to the walls and stop colliding",
               "zh": ""
             },
             {
-              "en": "\\(100 \\times 450 \\times 300\\)",
+              "en": "the molecules would have no random motion, so they would no longer collide with the walls",
               "zh": ""
             },
             {
-              "en": "\\(100 \\times \\frac{450}{300}\\)",
+              "en": "the volume of the container would become zero",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{100}{450 \\times 300}\\)",
+              "en": "the gas would turn into a solid that pushes outward more strongly",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "1C-1",
           "qid": "1C-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A gas of 0.5 mol is at 300 K and \\(1 \\times 10^{5}\\ \\text{Pa}\\). Which expression gives its volume in m³? (\\(R = 8.3\\ \\text{J mol}^{-1}\\text{K}^{-1}\\))",
+            "en": "A graph of pressure against absolute temperature for a fixed mass of ideal gas at constant volume is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{0.5 \\times 8.3 \\times 300}{1 \\times 10^{5}}\\)",
+              "en": "a straight line that cuts the pressure axis above the origin",
               "zh": ""
             },
             {
-              "en": "\\(0.5 \\times 8.3 \\times 300 \\times 1 \\times 10^{5}\\)",
+              "en": "a curve that becomes horizontal at high temperature",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1 \\times 10^{5}}{0.5 \\times 8.3 \\times 300}\\)",
+              "en": "a straight line through the origin",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1 \\times 10^{5} \\times 0.5}{8.3 \\times 300}\\)",
+              "en": "a straight line through the origin only if temperature is in degrees Celsius",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "1C-1",
           "qid": "1C-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A fixed mass of gas is compressed to half its volume at constant temperature. Its pressure",
+            "en": "When an ideal gas expands at constant temperature, its internal energy",
             "zh": ""
           },
           "options": [
             {
-              "en": "doubles",
+              "en": "increases because volume increases",
               "zh": ""
             },
             {
-              "en": "quarters",
+              "en": "decreases because pressure decreases",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "becomes zero when pressure falls",
               "zh": ""
             },
             {
-              "en": "stays the same",
+              "en": "stays the same, because internal energy of an ideal gas depends only on temperature",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "1C-1",
           "qid": "1C-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "The absolute temperature of a gas is doubled at constant pressure. Its volume",
+            "en": "A sealed rigid container holds ideal gas. If the amount of gas is increased at constant temperature, the pressure rises because",
             "zh": ""
           },
           "options": [
             {
-              "en": "halves",
+              "en": "more molecules strike the walls per second",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "each molecule moves faster",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "the volume of the container increases",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "absolute zero has changed",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "1C-1",
           "qid": "1C-q11"
         },
         {
           "title": "",
           "q": {
-            "en": "The absolute temperature of a gas is doubled at constant volume. Its pressure",
+            "en": "Charles' law graphs of V against T (in °C) for a fixed pressure extrapolate to about −273 °C. This suggests that",
             "zh": ""
           },
           "options": [
             {
-              "en": "becomes four times",
+              "en": "gases cannot exist below 0 °C",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "there is a lowest temperature where the extrapolated volume of an ideal gas would be zero",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "volume is proportional to Celsius temperature through the origin",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "pressure becomes infinite at −273 °C for every real gas",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "1C-1",
           "qid": "1C-q12"
         },
         {
           "title": "",
           "q": {
-            "en": "A fixed mass of gas expands to twice its volume at constant temperature. Its pressure",
+            "en": "A piston traps gas and is free to move so that pressure stays equal to atmospheric pressure. Heating the gas",
             "zh": ""
           },
           "options": [
             {
-              "en": "stays the same",
+              "en": "raises pressure with volume fixed",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "lowers volume because molecules escape",
               "zh": ""
             },
             {
-              "en": "becomes zero",
+              "en": "raises volume while pressure stays roughly constant",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "keeps volume and pressure both fixed",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "1C-1",
           "qid": "1C-q13"
         },
@@ -3273,24 +3273,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A gas has pressure 2 × 10⁵ Pa and volume 3 × 10⁻³ m³. Which expression gives the value of pV in J?",
+            "en": "The equation pV = nRT can be applied directly only when",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{2 \\times 10^{5}}{3 \\times 10^{-3}}\\)",
+              "en": "the temperature is kept constant",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2 \\times 10^{5} \\times 3 \\times 10^{-3}}\\)",
+              "en": "the volume is kept constant",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3 \\times 10^{-3}}{2 \\times 10^{5}}\\)",
+              "en": "the gas is at high pressure so that molecular attractions are strong",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 10^{5} \\times 3 \\times 10^{-3}\\)",
+              "en": "the gas behaves as an ideal gas and T is the absolute temperature",
               "zh": ""
             }
           ],
@@ -3301,56 +3301,56 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A fixed mass of gas is at 300 K and 1 × 10⁵ Pa. It is heated to 400 K at constant volume. Which expression gives the new pressure in Pa?",
+            "en": "A sealed rigid metal can containing air is heated. The pressure of the air increases mainly because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(1 \\times 10^{5} \\times \\frac{300}{400}\\)",
+              "en": "the molecules move faster, so they hit the walls more often and with greater momentum change per collision",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{400}{1 \\times 10^{5} \\times 300}\\)",
+              "en": "the can's volume increases, giving the molecules more room",
               "zh": ""
             },
             {
-              "en": "\\(1 \\times 10^{5} \\times \\frac{400}{300}\\)",
+              "en": "air molecules are created by the heating",
               "zh": ""
             },
             {
-              "en": "\\(1 \\times 10^{5} \\times 300 \\times 400\\)",
+              "en": "the mass of each molecule increases",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "1C-1",
           "qid": "1C-q19"
         },
         {
           "title": "",
           "q": {
-            "en": "The number of moles in a gas sample equals its mass divided by its",
+            "en": "The product pV has the same units as energy. For an ideal gas this is consistent with",
             "zh": ""
           },
           "options": [
             {
-              "en": "volume",
+              "en": "pressure being a form of heat capacity",
               "zh": ""
             },
             {
-              "en": "density",
+              "en": "pV = nRT linking mechanical quantities to thermal energy scale through temperature",
               "zh": ""
             },
             {
-              "en": "molar mass",
+              "en": "volume being measured in joules",
               "zh": ""
             },
             {
-              "en": "Avogadro's number",
+              "en": "pressure equalling temperature in kelvin",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "1C-1",
           "qid": "1C-q20"
         }
@@ -3552,140 +3552,140 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A gas sample contains \\(1.2 \\times 10^{24}\\) particles. Which expression gives the number of moles in mol? (\\(N_A = 6.0 \\times 10^{23}\\ \\text{mol}^{-1}\\))",
+            "en": "Why does the kinetic model assume that collisions of gas molecules with the walls are perfectly elastic?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(1.2 \\times 10^{24} \\times 6.0 \\times 10^{23}\\)",
+              "en": "So that the gas does not steadily lose microscopic kinetic energy to the walls and cool without cause",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1.2 \\times 10^{24}}{6.0 \\times 10^{23}}\\)",
+              "en": "So that molecules gradually lose energy and the pressure falls to zero",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{1.2 \\times 10^{24} \\times 6.0 \\times 10^{23}}\\)",
+              "en": "Because real wall collisions create new molecules",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.0 \\times 10^{23}}{1.2 \\times 10^{24}}\\)",
+              "en": "Because elastic collisions are impossible in solids only",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "1D-1",
           "qid": "1D-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "A gas sample has mass 8.8 g and molar mass \\(44\\ \\text{g mol}^{-1}\\). Which expression gives the number of moles in mol?",
+            "en": "Why does the simple kinetic model neglect intermolecular forces except during collisions?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{44}{8.8}\\)",
+              "en": "Because forces are always huge compared with wall impacts",
               "zh": ""
             },
             {
-              "en": "\\(8.8 \\times 44\\)",
+              "en": "Because between collisions molecules travel in straight lines at constant speed if forces are negligible, matching ideal-gas behaviour",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{8.8 \\times 44}\\)",
+              "en": "Because molecules never collide with each other",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{8.8}{44}\\)",
+              "en": "Because gravity between molecules provides the gas pressure",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "1D-1",
           "qid": "1D-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A gas sample contains 2.0 mol. Which expression gives the number of molecules? (\\(N_A = 6.0 \\times 10^{23}\\ \\text{mol}^{-1}\\))",
+            "en": "Gas pressure on a wall is greater when molecular speeds are greater mainly because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{2.0}{6.0 \\times 10^{23}}\\)",
+              "en": "molecules stick permanently to the wall",
               "zh": ""
             },
             {
-              "en": "\\(2.0 \\times 6.0 \\times 10^{23}\\)",
+              "en": "the wall area increases with speed",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.0 \\times 10^{23}}{2.0}\\)",
+              "en": "each collision delivers a larger momentum change and collisions happen more often",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2.0 \\times 6.0 \\times 10^{23}}\\)",
+              "en": "temperature falls when speed rises",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 2,
           "topic": "1D-1",
           "qid": "1D-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A gas sample of mass 4.4 g contains \\(6.0 \\times 10^{22}\\) molecules. Which expression gives the mass of one molecule in g?",
+            "en": "Brownian motion of smoke particles supports the kinetic theory because it suggests that",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{4.4 \\times 6.0 \\times 10^{22}}\\)",
+              "en": "air molecules are at rest until the smoke arrives",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.0 \\times 10^{22}}{4.4}\\)",
+              "en": "smoke particles heat the air by radiation only",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{4.4}{6.0 \\times 10^{22}}\\)",
+              "en": "pressure is caused by gravity alone",
               "zh": ""
             },
             {
-              "en": "\\(4.4 \\times 6.0 \\times 10^{22}\\)",
+              "en": "invisible air molecules continually bombard the visible particles from random directions",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "1D-1",
           "qid": "1D-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A gas contains \\(3.0 \\times 10^{22}\\) molecules, each of mass \\(5.0 \\times 10^{-26}\\) kg. Which expression gives the total mass in kg?",
+            "en": "The molecules in a container of gas at rest move randomly. Which statement is correct?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{5.0 \\times 10^{-26}}{3.0 \\times 10^{22}}\\)",
+              "en": "The average velocity of all the molecules is zero, but the average speed is not zero.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{3.0 \\times 10^{22} \\times 5.0 \\times 10^{-26}}\\)",
+              "en": "Both the average velocity and the average speed are zero.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3.0 \\times 10^{22}}{5.0 \\times 10^{-26}}\\)",
+              "en": "The average speed is zero because half the molecules move backwards.",
               "zh": ""
             },
             {
-              "en": "\\(3.0 \\times 10^{22} \\times 5.0 \\times 10^{-26}\\)",
+              "en": "All molecules move with the same velocity.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "1D-1",
           "qid": "1D-q10"
         },
@@ -3888,24 +3888,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A gas sample contains 3.0 × 10²³ molecules. Which expression gives the number of moles? (Nₐ = 6.0 × 10²³ mol⁻¹)",
+            "en": "If the volume of a container is reduced while molecular speeds stay the same, the pressure rises because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(3.0 \\times 10^{23} \\times 6.0 \\times 10^{23}\\)",
+              "en": "temperature must have increased",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3.0 \\times 10^{23}}{6.0 \\times 10^{23}}\\)",
+              "en": "molecules travel a shorter average distance between wall hits, so collision rate increases",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.0 \\times 10^{23}}{3.0 \\times 10^{23}}\\)",
+              "en": "each molecule's mass increases",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{3.0 \\times 10^{23} \\times 6.0 \\times 10^{23}}\\)",
+              "en": "intermolecular attractions switch off",
               "zh": ""
             }
           ],
@@ -3916,28 +3916,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "An ideal gas has pressure p and volume V at absolute temperature T. Which expression gives pV in terms of T?",
+            "en": "Absolute temperature of an ideal gas is proportional to the average kinetic energy per molecule. Therefore at absolute zero in this model,",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{nR}{T}\\)",
+              "en": "pressure would be infinite",
               "zh": ""
             },
             {
-              "en": "\\(nRT\\)",
+              "en": "volume must be infinite",
               "zh": ""
             },
             {
-              "en": "\\(nR + T\\)",
+              "en": "molecular random kinetic energy would be zero",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{RT}{n}\\)",
+              "en": "molecules would move at the speed of light",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 2,
           "topic": "1D-1",
           "qid": "1D-q19"
         },
@@ -4055,28 +4055,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The acceleration of a free-falling object near the Earth's surface, neglecting air resistance, is approximately",
+            "en": "A runner goes once around a circular track and stops at the starting point. Which statement is correct?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(19.6\\ \\text{m s}^{-2}\\)",
+              "en": "Displacement is zero but distance travelled is the circumference",
               "zh": ""
             },
             {
-              "en": "\\(0\\ \\text{m s}^{-2}\\)",
+              "en": "Distance and displacement are both zero",
               "zh": ""
             },
             {
-              "en": "\\(9.81\\ \\text{m s}^{-2}\\)",
+              "en": "Distance is zero but displacement equals the circumference",
               "zh": ""
             },
             {
-              "en": "\\(5\\ \\text{m s}^{-2}\\)",
+              "en": "Distance and displacement both equal the circumference",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "2A-1",
           "qid": "2A-q2"
         },
@@ -4167,168 +4167,168 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A car travels 120 m in 8 s. Which expression gives its average speed in m/s?",
+            "en": "Average speed is calculated from total distance divided by total time. In \\(v = s/t\\), the symbol \\(s\\) represents the",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{8}{120}\\)",
+              "en": "displacement only when direction is fixed",
               "zh": ""
             },
             {
-              "en": "\\(120 \\times 8\\)",
+              "en": "speed",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{120 \\times 8}\\)",
+              "en": "path length (distance) travelled",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{120}{8}\\)",
+              "en": "acceleration",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "2A-1",
           "qid": "2A-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "A car travels 150 m north and then 50 m south in 20 s. Which expression gives its average speed in m/s?",
+            "en": "A ball is thrown vertically upward. At the highest point,",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{150 + 50}{20}\\)",
+              "en": "both velocity and acceleration are zero",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{150 - 50}{20}\\)",
+              "en": "velocity is zero but acceleration is g downward",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{20}{150 + 50}\\)",
+              "en": "acceleration is zero but velocity is maximum",
               "zh": ""
             },
             {
-              "en": "\\(150 + 50\\)",
+              "en": "velocity and acceleration are both maximum upward",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "2A-1",
           "qid": "2A-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "An object accelerates from rest to 20 m/s in 4 s. Which expression gives its acceleration in m s⁻²?",
+            "en": "A car is moving forwards but its acceleration is directed backwards. The car is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{20 \\times 4}\\)",
+              "en": "speeding up",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{20}{4}\\)",
+              "en": "moving backwards",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{4}{20}\\)",
+              "en": "slowing down",
               "zh": ""
             },
             {
-              "en": "\\(20 \\times 4\\)",
+              "en": "moving at constant velocity",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 2,
           "topic": "2A-1",
           "qid": "2A-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A ball is dropped from rest and falls for 3 s (\\(g = 9.81\\ \\text{m s}^{-2}\\)). Which expression gives its speed just before landing in m/s?",
+            "en": "A car travels from town A to town B at 20 m s⁻¹ and returns at 30 m s⁻¹ along the same road. Its average speed for the whole trip",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{3}{9.81}\\)",
+              "en": "equals the arithmetic mean 25 m s⁻¹",
               "zh": ""
             },
             {
-              "en": "\\(9.81 \\times 3\\)",
+              "en": "equals the average velocity, which is zero",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{9.81 \\times 3}\\)",
+              "en": "must be 30 m s⁻¹ because that was the larger speed",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{9.81}{3}\\)",
+              "en": "is total distance divided by total time, which is less than 25 m s⁻¹ because more time is spent on the slower leg",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "2A-1",
           "qid": "2A-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A car slows from 30 m/s to 10 m/s in 5 s. Which expression gives its deceleration in m s⁻²?",
+            "en": "Free fall near Earth without air resistance means",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{30 + 10}{5}\\)",
+              "en": "the object accelerates downward at g regardless of its mass",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{5}{30 - 10}\\)",
+              "en": "the object has zero acceleration",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{30 - 10}{5}\\)",
+              "en": "heavier objects accelerate faster than lighter ones",
               "zh": ""
             },
             {
-              "en": "\\((30 - 10) \\times 5\\)",
+              "en": "velocity is constant while falling",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "2A-1",
           "qid": "2A-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "From rest under constant acceleration, the time of travel is doubled. The final speed",
+            "en": "When air resistance on a falling object becomes equal in magnitude to its weight,",
             "zh": ""
           },
           "options": [
             {
-              "en": "is unchanged",
+              "en": "the object stops instantly",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "acceleration becomes zero and it continues at terminal speed",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "acceleration becomes 2g downward",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "weight becomes zero",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "2A-1",
           "qid": "2A-q11"
         },
@@ -4531,28 +4531,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A car travels a total distance of 300 m in 15 s. Which expression gives its average speed in m/s?",
+            "en": "Displacement can be negative, but distance travelled cannot. This is because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(300 \\times 15\\)",
+              "en": "distance and displacement are both vectors",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{300 \\times 15}\\)",
+              "en": "distance is always smaller than displacement",
               "zh": ""
             },
             {
-              "en": "\\(15 \\div 300\\)",
+              "en": "distance is a scalar, while displacement is a vector whose sign shows direction",
               "zh": ""
             },
             {
-              "en": "\\(300 \\div 15\\)",
+              "en": "negative distance means the object has returned to the start",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "2A-1",
           "qid": "2A-q19"
         },
@@ -4670,28 +4670,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "When a constant resultant force acts on a body, its acceleration is",
+            "en": "According to Newton's first law, a force is needed to",
             "zh": ""
           },
           "options": [
             {
-              "en": "independent of its mass",
+              "en": "change the velocity of a body",
               "zh": ""
             },
             {
-              "en": "inversely proportional to its mass",
+              "en": "keep a body moving at constant velocity",
               "zh": ""
             },
             {
-              "en": "proportional to its velocity",
+              "en": "keep a body at rest when no other force acts",
               "zh": ""
             },
             {
-              "en": "directly proportional to its mass",
+              "en": "make mass equal to weight",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "2B-1",
           "qid": "2B-q2"
         },
@@ -4754,52 +4754,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The newton is the SI unit of",
+            "en": "A passenger standing on a bus leans forward when the bus brakes suddenly. This happens because",
             "zh": ""
           },
           "options": [
             {
-              "en": "power",
+              "en": "a forward force acts on the passenger",
               "zh": ""
             },
             {
-              "en": "mass",
+              "en": "the passenger's inertia tends to keep their body moving forward while the bus slows",
               "zh": ""
             },
             {
-              "en": "energy",
+              "en": "gravity momentarily reverses direction",
               "zh": ""
             },
             {
-              "en": "force",
+              "en": "Newton's third law stops acting during braking",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "2B-1",
           "qid": "2B-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "A resultant force of 20 N acts on a 4 kg mass. Which expression gives the acceleration in m s⁻²?",
+            "en": "In a lift accelerating upward, a passenger's apparent weight (reading on a scale) is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{4}{20}\\)",
+              "en": "less than the true weight",
               "zh": ""
             },
             {
-              "en": "\\(20 \\times 4\\)",
+              "en": "always equal to mg regardless of acceleration",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{20}{4}\\)",
+              "en": "greater than the true weight because the scale must provide a larger upward force",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{20 \\times 4}\\)",
+              "en": "zero",
               "zh": ""
             }
           ],
@@ -4810,24 +4810,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A 5 kg mass accelerates at \\(3\\ \\text{m s}^{-2}\\). Which expression gives the resultant force in N?",
+            "en": "A swimmer pushes backward on the water and moves forward. The force that makes the swimmer accelerate forward is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{5 \\times 3}\\)",
+              "en": "the force the swimmer exerts on the water",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3}{5}\\)",
+              "en": "the swimmer's weight",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{5}{3}\\)",
+              "en": "a force that acts on the water in the forward direction",
               "zh": ""
             },
             {
-              "en": "\\(5 \\times 3\\)",
+              "en": "the force the water exerts on the swimmer",
               "zh": ""
             }
           ],
@@ -4838,140 +4838,140 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A 1200 kg car decelerates at \\(2\\ \\text{m s}^{-2}\\). Which expression gives the resultant force on it in N?",
+            "en": "A box rests on a rough horizontal floor. A horizontal pull smaller than the maximum static friction is applied. The box",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{2}{1200}\\)",
+              "en": "remains at rest because friction balances the pull so the resultant force is zero",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{1200 \\times 2}\\)",
+              "en": "accelerates because any force produces acceleration",
               "zh": ""
             },
             {
-              "en": "\\(1200 \\times 2\\)",
+              "en": "must move at constant speed",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1200}{2}\\)",
+              "en": "floats because weight is cancelled by the pull",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "2B-1",
           "qid": "2B-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A resultant force of 30 N gives a body an acceleration of \\(6\\ \\text{m s}^{-2}\\). Which expression gives its mass in kg?",
+            "en": "A body is accelerating. The resultant force on it",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(30 \\times 6\\)",
+              "en": "is zero if the speed is constant",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6}{30}\\)",
+              "en": "is in the same direction as the acceleration",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{30 \\times 6}\\)",
+              "en": "is always in the same direction as the velocity",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{30}{6}\\)",
+              "en": "must be equal to the weight",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "2B-1",
           "qid": "2B-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A 2 kg object changes its velocity by 6 m/s in 3 s. Which expression gives the resultant force on it in N?",
+            "en": "A lift cable snaps and the lift falls freely. Inside, a passenger's apparent weight is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{2 \\times 6}{3}\\)",
+              "en": "larger than mg",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2 \\times 3}{6}\\)",
+              "en": "equal to mg as on the ground",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6}{2 \\times 3}\\)",
+              "en": "approximately zero because passenger and lift accelerate downward at g together",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 6 \\times 3\\)",
+              "en": "directed upward",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "2B-1",
           "qid": "2B-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "For a fixed resultant force, if the mass is doubled the acceleration",
+            "en": "Pushing a wall does not make you fall through the floor mainly because",
             "zh": ""
           },
           "options": [
             {
-              "en": "halves",
+              "en": "the wall exerts no force back",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "your mass becomes infinite when you push",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "Newton's second law does not apply to people",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "the wall pushes back on you (third law) and friction/normal forces from the floor can balance the forces on you",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "2B-1",
           "qid": "2B-q11"
         },
         {
           "title": "",
           "q": {
-            "en": "For a fixed mass, if the resultant force doubles the acceleration",
+            "en": "Two forces of equal magnitude act on the same body in opposite directions along the same line. The body's acceleration",
             "zh": ""
           },
           "options": [
             {
-              "en": "is unchanged",
+              "en": "is zero because the resultant force is zero",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "is twice what one force alone would produce",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "depends only on the larger-looking arrow in a diagram",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "is always g downward",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "2B-1",
           "qid": "2B-q12"
         },
@@ -5090,56 +5090,56 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A resultant force of 12 N acts on a 3 kg mass. Which expression gives the acceleration in m/s²?",
+            "en": "In the equation \\(a=F/m\\), the symbol \\(F\\) stands for the",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(12 \\times 3\\)",
+              "en": "friction only",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{12 \\times 3}\\)",
+              "en": "resultant force",
               "zh": ""
             },
             {
-              "en": "\\(3 \\div 12\\)",
+              "en": "weight only",
               "zh": ""
             },
             {
-              "en": "\\(12 \\div 3\\)",
+              "en": "mass",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "2B-1",
           "qid": "2B-q17"
         },
         {
           "title": "",
           "q": {
-            "en": "Which of the following is the SI unit of force?",
+            "en": "Kinetic friction on a sliding block acts",
             "zh": ""
           },
           "options": [
             {
-              "en": "newton",
+              "en": "in the direction of motion",
               "zh": ""
             },
             {
-              "en": "joule",
+              "en": "opposite to the direction of the relative motion between the surfaces",
               "zh": ""
             },
             {
-              "en": "watt",
+              "en": "always vertically upward",
               "zh": ""
             },
             {
-              "en": "pascal",
+              "en": "only when the block is at rest",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "2B-1",
           "qid": "2B-q18"
         },
@@ -5174,28 +5174,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A 2 kg mass and a 5 kg mass are each acted on by the same resultant force. The acceleration of the 2 kg mass is",
+            "en": "A block is pulled by a string. If the string tension is T and friction is f opposite to motion, the acceleration has magnitude",
             "zh": ""
           },
           "options": [
             {
-              "en": "the same as that of the 5 kg mass",
+              "en": "T/m, ignoring friction",
               "zh": ""
             },
             {
-              "en": "2.5 times that of the 5 kg mass",
+              "en": "(T + f)/m",
               "zh": ""
             },
             {
-              "en": "0.4 times that of the 5 kg mass",
+              "en": "(T − f)/m, using the resultant force",
               "zh": ""
             },
             {
-              "en": "5 times that of the 5 kg mass",
+              "en": "f/T",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 2,
           "topic": "2B-1",
           "qid": "2B-q20"
         },
@@ -5230,28 +5230,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The SI unit of the moment of a force is the",
+            "en": "A longer spanner makes it easier to loosen a tight nut mainly because",
             "zh": ""
           },
           "options": [
             {
-              "en": "watt",
+              "en": "the perpendicular distance from the nut's axis to the line of action of your force is larger, so the moment is larger for the same force",
               "zh": ""
             },
             {
-              "en": "newton metre",
+              "en": "the force you apply becomes larger automatically",
               "zh": ""
             },
             {
-              "en": "pascal",
+              "en": "friction in the nut disappears when the spanner is long",
               "zh": ""
             },
             {
-              "en": "joule",
+              "en": "mass of the spanner cancels the moment",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "2B-2",
           "qid": "2B-q22"
         },
@@ -5314,24 +5314,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The centre of gravity of a uniform metre rule is at its",
+            "en": "Two equal, opposite and parallel forces whose lines of action do not coincide form a couple. A couple",
             "zh": ""
           },
           "options": [
             {
-              "en": "100 cm end",
+              "en": "has a resultant force but no turning effect",
               "zh": ""
             },
             {
-              "en": "50 cm mark",
+              "en": "has a turning effect but no resultant force",
               "zh": ""
             },
             {
-              "en": "0 cm end",
+              "en": "has neither a resultant force nor a turning effect",
               "zh": ""
             },
             {
-              "en": "25 cm mark",
+              "en": "can be replaced by a single force acting at the centre",
               "zh": ""
             }
           ],
@@ -5342,24 +5342,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A force of 20 N acts at right angles to a spanner 0.3 m from the nut. Which expression gives the moment in N m?",
+            "en": "In the moment equation \\(M = Fd\\), the symbol \\(d\\) represents the",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{20 \\times 0.3}\\)",
+              "en": "diameter of the object",
               "zh": ""
             },
             {
-              "en": "\\(20 \\times 0.3\\)",
+              "en": "perpendicular distance from the pivot",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{20}{0.3}\\)",
+              "en": "density of the material",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.3}{20}\\)",
+              "en": "displacement of the load",
               "zh": ""
             }
           ],
@@ -5370,140 +5370,140 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A uniform metre rule is balanced with a 4 N weight 30 cm from the pivot. Which expression gives the moment of this weight in N m?",
+            "en": "A uniform beam is balanced on a pivot at its centre. If a child sits on one end, the other end",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(4 \\times 0.3\\)",
+              "en": "always stays balanced because the beam is uniform",
               "zh": ""
             },
             {
-              "en": "\\(4 \\times 30\\)",
+              "en": "falls because gravity switches off on that side",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.3}{4}\\)",
+              "en": "rises unless an equal moment is provided on the other side",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{4}{0.3}\\)",
+              "en": "cannot produce a moment about the centre",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "2B-2",
           "qid": "2B-q27"
         },
         {
           "title": "",
           "q": {
-            "en": "A 6 N weight 0.25 m from a pivot balances a 3 N weight on the other side at distance \\(d\\). Which expression gives \\(d\\) in m?",
+            "en": "An object hangs in equilibrium from a string. Its centre of gravity lies",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{3 \\times 0.25}{6}\\)",
+              "en": "above the point of suspension",
               "zh": ""
             },
             {
-              "en": "\\(6 \\times 0.25 \\times 3\\)",
+              "en": "anywhere on the horizontal through the suspension point",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6 \\times 0.25}{3}\\)",
+              "en": "outside the object always",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6}{3 \\times 0.25}\\)",
+              "en": "vertically below the point of suspension",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "2B-2",
           "qid": "2B-q28"
         },
         {
           "title": "",
           "q": {
-            "en": "A lever has an effort of 50 N at 0.6 m from the pivot and a load at 20 cm from the pivot. Which expression gives the load in N?",
+            "en": "For a lever in equilibrium, \\(F_1 d_1 = F_2 d_2\\). The products \\(F d\\) each represent a",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{50 \\times 0.6}{0.2}\\)",
+              "en": "power",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{50 \\times 0.6}{20}\\)",
+              "en": "pressure",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{50 \\times 0.2}{0.6}\\)",
+              "en": "momentum",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{50}{0.6 \\times 0.2}\\)",
+              "en": "moment of a force",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "2B-2",
           "qid": "2B-q29"
         },
         {
           "title": "",
           "q": {
-            "en": "Two workers push a bar with equal forces \\(F\\) at perpendicular distances \\(d_1\\) and \\(d_2\\) on the same side of a pivot. Which expression gives the total moment in N m?",
+            "en": "Standing with feet apart on a moving bus helps you stay stable mainly because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{F}{d_1 d_2}\\)",
+              "en": "your base is wider, so a larger tilt is needed before the line of weight falls outside the base",
               "zh": ""
             },
             {
-              "en": "\\(F(d_1 - d_2)\\)",
+              "en": "your weight decreases",
               "zh": ""
             },
             {
-              "en": "\\(F(d_1 + d_2)\\)",
+              "en": "friction becomes zero",
               "zh": ""
             },
             {
-              "en": "\\(F d_1 d_2\\)",
+              "en": "your centre of gravity rises, which always increases stability",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "2B-2",
           "qid": "2B-q30"
         },
         {
           "title": "",
           "q": {
-            "en": "For a fixed force, if its perpendicular distance from the pivot is increased the moment",
+            "en": "When taking moments for a uniform beam, the weight of the beam can be taken as acting at",
             "zh": ""
           },
           "options": [
             {
-              "en": "is unchanged",
+              "en": "the end farthest from the pivot",
               "zh": ""
             },
             {
-              "en": "becomes zero",
+              "en": "the centre of gravity of the beam",
               "zh": ""
             },
             {
-              "en": "decreases",
+              "en": "the pivot, where its moment is always largest",
               "zh": ""
             },
             {
-              "en": "increases",
+              "en": "any point, because the weight has no moment",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "2B-2",
           "qid": "2B-q31"
         },
@@ -5538,24 +5538,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "On a balanced see-saw, moving a fixed load further from the pivot means the effort needed",
+            "en": "The centre of gravity of an irregular flat sheet can be found by",
             "zh": ""
           },
           "options": [
             {
-              "en": "becomes zero",
+              "en": "suspending it from one point only and measuring its mass",
               "zh": ""
             },
             {
-              "en": "stays the same",
+              "en": "balancing it on its thickest edge",
               "zh": ""
             },
             {
-              "en": "decreases",
+              "en": "suspending it from different points and finding where the vertical lines from the suspension points cross",
               "zh": ""
             },
             {
-              "en": "increases",
+              "en": "finding the point farthest from every edge",
               "zh": ""
             }
           ],
@@ -5566,24 +5566,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The weight of a body may be taken to act at a single point called its",
+            "en": "The resultant force on a rigid body is zero, but the resultant moment is not zero. The body",
             "zh": ""
           },
           "options": [
             {
-              "en": "pivot",
+              "en": "must be in complete equilibrium",
               "zh": ""
             },
             {
-              "en": "fulcrum of mass",
+              "en": "will accelerate in a straight line but cannot rotate",
               "zh": ""
             },
             {
-              "en": "centre of pressure",
+              "en": "must have no forces acting on it",
               "zh": ""
             },
             {
-              "en": "centre of gravity",
+              "en": "has no translational acceleration, but it will start to rotate",
               "zh": ""
             }
           ],
@@ -5650,56 +5650,56 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The moment of a force is measured in",
+            "en": "A ladder leans against a smooth wall (no friction at the wall) and a rough floor. The wall's contact force is",
             "zh": ""
           },
           "options": [
             {
-              "en": "joule",
+              "en": "horizontal, because a smooth surface can only exert a normal force",
               "zh": ""
             },
             {
-              "en": "newton metre",
+              "en": "along the ladder",
               "zh": ""
             },
             {
-              "en": "newton",
+              "en": "vertical, supporting the full weight",
               "zh": ""
             },
             {
-              "en": "watt",
+              "en": "zero because the wall is smooth",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "2B-2",
           "qid": "2B-q37"
         },
         {
           "title": "",
           "q": {
-            "en": "A force of 12 N acts at a perpendicular distance of 0.5 m from a pivot. Which expression gives the moment in N m?",
+            "en": "When solving an equilibrium problem, taking moments about the pivot is useful because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(12 \\times 0.5\\)",
+              "en": "the pivot reaction is always zero",
               "zh": ""
             },
             {
-              "en": "\\(12 \\div 0.5\\)",
+              "en": "the reaction at the pivot has no moment about the pivot, so it does not appear in the moment equation",
               "zh": ""
             },
             {
-              "en": "\\(0.5 \\div 12\\)",
+              "en": "moments about the pivot are always larger than forces",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{12 \\times 0.5}\\)",
+              "en": "the weight of the object can be ignored",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "2B-2",
           "qid": "2B-q38"
         },
@@ -5734,28 +5734,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Moving the load of a lever further from the pivot, for the same effort, increases the",
+            "en": "The moment of a force about a pivot is zero when",
             "zh": ""
           },
           "options": [
             {
-              "en": "efficiency",
+              "en": "the force is perpendicular to the line joining its point of application to the pivot",
               "zh": ""
             },
             {
-              "en": "distance moved by the load",
+              "en": "the force is very large",
               "zh": ""
             },
             {
-              "en": "weight of the load",
+              "en": "the line of action of the force passes through the pivot",
               "zh": ""
             },
             {
-              "en": "moment",
+              "en": "the pivot is at the centre of gravity",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "2B-2",
           "qid": "2B-q40"
         }
@@ -5845,56 +5845,56 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The SI unit of work and energy is the",
+            "en": "You carry a heavy bag and walk horizontally at constant speed. The work done by the upward force you apply on the bag is",
             "zh": ""
           },
           "options": [
             {
-              "en": "watt",
+              "en": "zero, because the displacement is horizontal while that force is vertical",
               "zh": ""
             },
             {
-              "en": "joule",
+              "en": "large because the bag is heavy",
               "zh": ""
             },
             {
-              "en": "newton",
+              "en": "equal to the bag's weight times the distance walked",
               "zh": ""
             },
             {
-              "en": "pascal",
+              "en": "equal to the kinetic energy of the bag only",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "2C-1",
           "qid": "2C-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "The SI unit of power is the",
+            "en": "In uniform circular motion, the centripetal force does no work on the object because",
             "zh": ""
           },
           "options": [
             {
-              "en": "newton",
+              "en": "the force is zero",
               "zh": ""
             },
             {
-              "en": "volt",
+              "en": "the force is always perpendicular to the velocity (and to the instantaneous displacement)",
               "zh": ""
             },
             {
-              "en": "joule",
+              "en": "speed is zero",
               "zh": ""
             },
             {
-              "en": "watt",
+              "en": "energy cannot exist in circles",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "2C-1",
           "qid": "2C-q3"
         },
@@ -5929,52 +5929,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Kinetic energy is the energy possessed by a body because of its",
+            "en": "A block slides down a rough incline and reaches the bottom with less kinetic energy than mgh would suggest. The 'missing' energy",
             "zh": ""
           },
           "options": [
             {
-              "en": "motion",
+              "en": "has been destroyed",
               "zh": ""
             },
             {
-              "en": "position",
+              "en": "is stored as extra gravitational potential forever",
               "zh": ""
             },
             {
-              "en": "temperature",
+              "en": "has mainly become internal energy (thermal) because of work done against friction",
               "zh": ""
             },
             {
-              "en": "charge",
+              "en": "must appear as sound only, never as heat",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "2C-1",
           "qid": "2C-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "A force of 50 N moves an object 4 m in the direction of the force. Which expression gives the work done in J?",
+            "en": "The kilowatt-hour is a unit of",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{4}{50}\\)",
+              "en": "power, because it contains the word kilowatt",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{50 \\times 4}\\)",
+              "en": "force, because it is used for electrical appliances",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{50}{4}\\)",
+              "en": "power multiplied by force",
               "zh": ""
             },
             {
-              "en": "\\(50 \\times 4\\)",
+              "en": "energy, because it is a power multiplied by a time",
               "zh": ""
             }
           ],
@@ -5985,140 +5985,140 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A 2 kg mass moves at 3 m/s. Which expression gives its kinetic energy in J?",
+            "en": "Gravitational potential energy near Earth is often written mgh. The height h must be measured",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2 \\times 3^{2}\\)",
+              "en": "from any chosen reference level; only changes in h matter for ΔU",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 3\\)",
+              "en": "from the centre of the Earth only",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2} \\times 2 \\times 3^{2}\\)",
+              "en": "in kilometres always",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2} \\times 2 \\times 3\\)",
+              "en": "only when the object is moving",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "2C-1",
           "qid": "2C-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A 5 kg mass is lifted 2 m (\\(g = 9.81\\ \\text{m s}^{-2}\\)). Which expression gives the gravitational potential energy gained in J?",
+            "en": "A ball is thrown vertically upward and returns to the same height. Neglecting air resistance, the total work done by gravity over the whole trip is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{2} \\times 5 \\times 9.81\\)",
+              "en": "positive, because gravity speeds the ball up on the way down",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{5 \\times 9.81}{2}\\)",
+              "en": "zero, because the work done by gravity on the way up is cancelled by the work done by gravity on the way down",
               "zh": ""
             },
             {
-              "en": "\\(5 \\times 9.81 \\times 2\\)",
+              "en": "negative, because gravity always removes energy",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{5 \\times 9.81 \\times 2}\\)",
+              "en": "equal to the initial kinetic energy",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "2C-1",
           "qid": "2C-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A machine does 600 J of work in 20 s. Which expression gives its power in W?",
+            "en": "Two motors lift the same load through the same height. The one with greater power",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{600 \\times 20}\\)",
+              "en": "does more total work",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{20}{600}\\)",
+              "en": "does less work but takes longer",
               "zh": ""
             },
             {
-              "en": "\\(600 \\times 20\\)",
+              "en": "does the same work but in less time",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{600}{20}\\)",
+              "en": "must use a smaller force",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "2C-1",
           "qid": "2C-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A 60 W lamp is switched on for 120 s. Which expression gives the energy transferred in J?",
+            "en": "Kinetic energy is a scalar. If a car turns a corner at constant speed,",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{120}{60}\\)",
+              "en": "its kinetic energy changes because direction changes",
               "zh": ""
             },
             {
-              "en": "\\(60 \\times 120\\)",
+              "en": "kinetic energy becomes negative",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{60 \\times 120}\\)",
+              "en": "work must have been done by the centripetal force",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{60}{120}\\)",
+              "en": "its kinetic energy stays the same because speed is unchanged",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "2C-1",
           "qid": "2C-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "If the mass of a moving body doubles at the same speed, its kinetic energy",
+            "en": "The work–energy theorem states that the net work done on a particle equals",
             "zh": ""
           },
           "options": [
             {
-              "en": "halves",
+              "en": "its change in kinetic energy",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "its potential energy only",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "its mass times velocity",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "its power divided by time",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "2C-1",
           "qid": "2C-q11"
         },
@@ -6153,24 +6153,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A constant force acts through twice the distance. The work done",
+            "en": "A ball is thrown upward. On the way up, the work done by gravity is",
             "zh": ""
           },
           "options": [
             {
-              "en": "is unchanged",
+              "en": "positive because height increases",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "negative because the gravitational force is opposite to the displacement",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "zero because gravity is a conservative force",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "equal to the ball's kinetic energy at the top",
               "zh": ""
             }
           ],
@@ -6237,24 +6237,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which of the following is the SI unit of energy?",
+            "en": "Efficiency of a machine is less than 100% mainly because",
             "zh": ""
           },
           "options": [
             {
-              "en": "watt",
+              "en": "energy is destroyed in the machine",
               "zh": ""
             },
             {
-              "en": "newton",
+              "en": "output work is always larger than input work",
               "zh": ""
             },
             {
-              "en": "joule",
+              "en": "some input energy is transferred to less useful forms such as heat due to friction",
               "zh": ""
             },
             {
-              "en": "pascal",
+              "en": "power cannot be defined for machines",
               "zh": ""
             }
           ],
@@ -6293,56 +6293,56 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A body of mass 4 kg moves at 5 m/s. Which expression gives its kinetic energy in J?",
+            "en": "Elastic potential energy stored in a stretched spring is greater when the extension is greater because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(4 \\times 5\\)",
+              "en": "mass of the spring increases with extension",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2} \\times 4 \\times 5\\)",
+              "en": "gravity does more positive work on the spring",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2} \\times 4 \\times 5^{2}\\)",
+              "en": "kinetic energy of the spring must be maximum at maximum extension",
               "zh": ""
             },
             {
-              "en": "\\(4 \\times 5^{2}\\)",
+              "en": "average force during stretching is larger for larger extension (U = ½kx²)",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "2C-1",
           "qid": "2C-q18"
         },
         {
           "title": "",
           "q": {
-            "en": "A force of 30 N moves an object 5 m in the direction of the force. Which expression gives the work done in J?",
+            "en": "In \\(W=Fs\\), when work is done by a force, \\(s\\) must be the displacement",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(30 \\div 5\\)",
+              "en": "in any direction",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{30 \\times 5}\\)",
+              "en": "perpendicular to the force",
               "zh": ""
             },
             {
-              "en": "\\(5 \\div 30\\)",
+              "en": "in the direction of the force",
               "zh": ""
             },
             {
-              "en": "\\(30 \\times 5\\)",
+              "en": "opposite to the force",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "2C-1",
           "qid": "2C-q19"
         },
@@ -6405,28 +6405,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The unit of momentum is",
+            "en": "In an elastic collision between two bodies,",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\text{N s}^{-1}\\)",
+              "en": "both momentum and kinetic energy are conserved",
               "zh": ""
             },
             {
-              "en": "\\(\\text{kg m}^{-1}\\text{s}^{-1}\\)",
+              "en": "momentum is conserved but kinetic energy is not",
               "zh": ""
             },
             {
-              "en": "\\(\\text{kg m s}^{-1}\\)",
+              "en": "kinetic energy is conserved but momentum is not",
               "zh": ""
             },
             {
-              "en": "\\(\\text{J s}^{-1}\\)",
+              "en": "neither momentum nor kinetic energy is conserved",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "2C-2",
           "qid": "2C-q22"
         },
@@ -6517,52 +6517,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A 2 kg ball moves at 5 m/s. Which expression gives its momentum in kg m s⁻¹?",
+            "en": "In a perfectly inelastic collision the bodies stick together. Kinetic energy",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2 \\times 5\\)",
+              "en": "is always conserved",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{5}{2}\\)",
+              "en": "decreases; some appears as thermal energy, deformation or sound",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2} \\times 2 \\times 5^{2}\\)",
+              "en": "increases because sticking creates energy",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2}{5}\\)",
+              "en": "becomes infinite",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "2C-2",
           "qid": "2C-q26"
         },
         {
           "title": "",
           "q": {
-            "en": "A force of 100 N acts for 0.2 s. Which expression gives the impulse in N s?",
+            "en": "A car airbag reduces injury in a crash mainly because it",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{0.2}{100}\\)",
+              "en": "increases the force on the passenger",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{100}{0.2}\\)",
+              "en": "makes the change in momentum larger than without a bag",
               "zh": ""
             },
             {
-              "en": "\\(100 \\times 0.2\\)",
+              "en": "increases the time over which momentum changes, reducing the average force",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{100 \\times 0.2}\\)",
+              "en": "eliminates the need for any impulse",
               "zh": ""
             }
           ],
@@ -6573,140 +6573,140 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A 0.5 kg ball changes its velocity from 4 m/s to -4 m/s. Which expression gives the change in momentum in kg m s⁻¹?",
+            "en": "A ball reverses its velocity from \\(+v\\) to \\(-v\\) without changing speed. Compared with \\(mv\\), the magnitude of its change in momentum is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{4 - (-4)}{0.5}\\)",
+              "en": "zero",
               "zh": ""
             },
             {
-              "en": "\\(0.5 \\times (4 - 4)\\)",
+              "en": "\\(mv\\)",
               "zh": ""
             },
             {
-              "en": "\\(0.5 \\times (4 + (-4))\\)",
+              "en": "\\(2mv\\)",
               "zh": ""
             },
             {
-              "en": "\\(0.5 \\times (4 - (-4))\\)",
+              "en": "\\(4mv\\)",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "2C-2",
           "qid": "2C-q28"
         },
         {
           "title": "",
           "q": {
-            "en": "A 1500 kg car moving at 20 m/s stops in 5 s. Which expression gives the average braking force in N?",
+            "en": "An explosion separates a firework into fragments. Compared with before the explosion,",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1500 \\times 20}{5}\\)",
+              "en": "total momentum increases because chemical energy appears",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{20}{1500 \\times 5}\\)",
+              "en": "total kinetic energy must decrease",
               "zh": ""
             },
             {
-              "en": "\\(1500 \\times 20 \\times 5\\)",
+              "en": "momentum is not a vector after an explosion",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1500 \\times 5}{20}\\)",
+              "en": "total momentum of the fragments (if no external resultant force) is still the same, but total kinetic energy is larger",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "2C-2",
           "qid": "2C-q29"
         },
         {
           "title": "",
           "q": {
-            "en": "Two coupled masses 2 kg and 3 kg move together at 4 m/s. Which expression gives their total momentum in kg m s⁻¹?",
+            "en": "Newton's second law can be stated as: the resultant force on a body equals",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\((3 - 2) \\times 4\\)",
+              "en": "the rate of change of its momentum",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 3 \\times 4\\)",
+              "en": "its momentum divided by its mass",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2 + 3}{4}\\)",
+              "en": "its change in kinetic energy",
               "zh": ""
             },
             {
-              "en": "\\((2 + 3) \\times 4\\)",
+              "en": "its mass multiplied by its velocity",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "2C-2",
           "qid": "2C-q30"
         },
         {
           "title": "",
           "q": {
-            "en": "If the speed of a body doubles at constant mass, its momentum",
+            "en": "Why is kinetic energy not always conserved in collisions even when momentum is?",
             "zh": ""
           },
           "options": [
             {
-              "en": "is unchanged",
+              "en": "Momentum conservation requires energy conservation always",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "Some macroscopic kinetic energy can convert to microscopic energy (heat, sound, permanent deformation) while total momentum of the system is unchanged if no external resultant force acts",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "Energy is never conserved in mechanics",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "Momentum is a scalar so it cannot constrain energy",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "2C-2",
           "qid": "2C-q31"
         },
         {
           "title": "",
           "q": {
-            "en": "If the speed of a body doubles at constant mass, its kinetic energy becomes",
+            "en": "In an elastic collision, the total kinetic energy is conserved because",
             "zh": ""
           },
           "options": [
             {
-              "en": "twice as large",
+              "en": "the bodies stick together and share their energy",
               "zh": ""
             },
             {
-              "en": "unchanged",
+              "en": "momentum is a scalar, so energy cannot change",
               "zh": ""
             },
             {
-              "en": "half as large",
+              "en": "any kinetic energy stored temporarily as elastic potential energy during the collision is returned as kinetic energy",
               "zh": ""
             },
             {
-              "en": "four times as large",
+              "en": "friction always increases the kinetic energy",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "2C-2",
           "qid": "2C-q32"
         },
@@ -6741,80 +6741,80 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "An airbag increases the time of a collision for the same change in momentum, so the force on the passenger",
+            "en": "A rocket in space fires exhaust gas backwards and speeds up forwards. This happens because",
             "zh": ""
           },
           "options": [
             {
-              "en": "decreases",
+              "en": "the exhaust pushes against the air behind the rocket",
               "zh": ""
             },
             {
-              "en": "becomes zero",
+              "en": "the total momentum of the rocket and exhaust increases",
               "zh": ""
             },
             {
-              "en": "increases",
+              "en": "the rocket loses mass, so gravity pulls it less",
               "zh": ""
             },
             {
-              "en": "stays the same",
+              "en": "the rocket pushes the gas backwards, and the gas pushes the rocket forwards with an equal and opposite force",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "2C-2",
           "qid": "2C-q34"
         },
         {
           "title": "",
           "q": {
-            "en": "Two cars, one twice as heavy as the other, move at the same speed. The heavier car has",
+            "en": "Two skaters at rest on frictionless ice push each other apart. Afterwards",
             "zh": ""
           },
           "options": [
             {
-              "en": "less momentum",
+              "en": "they move in opposite directions, and the lighter skater has the larger speed",
               "zh": ""
             },
             {
-              "en": "greater momentum",
+              "en": "both move in the same direction with the same speed",
               "zh": ""
             },
             {
-              "en": "the same momentum",
+              "en": "only the lighter skater moves",
               "zh": ""
             },
             {
-              "en": "zero momentum",
+              "en": "the heavier skater has the larger speed because it has more inertia",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "2C-2",
           "qid": "2C-q35"
         },
         {
           "title": "",
           "q": {
-            "en": "A force of 20 N acts for 3 s. Which expression gives the impulse in N s?",
+            "en": "The area under a force-time graph for a collision represents the",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(20 \\div 3\\)",
+              "en": "work done by the force",
               "zh": ""
             },
             {
-              "en": "\\(20 \\times 3\\)",
+              "en": "impulse, which equals the change in momentum",
               "zh": ""
             },
             {
-              "en": "\\(3 \\div 20\\)",
+              "en": "power delivered during the collision",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{20 \\times 3}\\)",
+              "en": "kinetic energy after the collision",
               "zh": ""
             }
           ],
@@ -6853,84 +6853,84 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A body of mass 3 kg moves at 4 m/s. Which expression gives its momentum in kg m/s?",
+            "en": "A rifle recoils when fired. The bullet has much larger speed than the rifle because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(3 \\times 4\\)",
+              "en": "the rifle has larger momentum than the bullet",
               "zh": ""
             },
             {
-              "en": "\\(4 \\div 3\\)",
+              "en": "energy conservation forbids rifle motion",
               "zh": ""
             },
             {
-              "en": "\\(3 \\div 4\\)",
+              "en": "momentum magnitudes are equal and opposite, and the rifle has much larger mass so its speed is smaller",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2} \\times 3 \\times 4^{2}\\)",
+              "en": "the bullet has larger mass than the rifle",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "2C-2",
           "qid": "2C-q38"
         },
         {
           "title": "",
           "q": {
-            "en": "A 0.2 kg ball hits a wall at 5 m/s and rebounds at 3 m/s. Which expression gives the magnitude of its change in momentum in kg m/s?",
+            "en": "A ball hits a wall and rebounds with a smaller speed in the opposite direction. The magnitude of its change in momentum is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.2 \\times (5 - 3)\\)",
+              "en": "m(u−v) only, ignoring direction",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{5 + 3}{0.2}\\)",
+              "en": "mu only",
               "zh": ""
             },
             {
-              "en": "\\(0.2 \\times (5 + 3)\\)",
+              "en": "mv only",
               "zh": ""
             },
             {
-              "en": "\\(0.2 \\times 5 + 3\\)",
+              "en": "m(u+v)",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "2C-2",
           "qid": "2C-q39"
         },
         {
           "title": "",
           "q": {
-            "en": "A 4 kg body changes velocity from +3 m/s to -3 m/s. Which expression gives the magnitude of its change in momentum in kg m/s?",
+            "en": "Change in momentum is a",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{3 - (-3)}{4}\\)",
+              "en": "vector equal to final momentum minus initial momentum",
               "zh": ""
             },
             {
-              "en": "\\(4 \\times (3 + (-3))\\)",
+              "en": "scalar equal to mass times speed",
               "zh": ""
             },
             {
-              "en": "\\(4 \\times (3 - (-3))\\)",
+              "en": "scalar equal to kinetic energy change",
               "zh": ""
             },
             {
-              "en": "\\(4 \\times 3\\)",
+              "en": "force divided by time only when speed is constant",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "2C-2",
           "qid": "2C-q40"
         },
@@ -7077,52 +7077,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A ball is projected horizontally at 15 m/s from a 20 m high cliff (\\(g = 9.81\\ \\text{m s}^{-2}\\)). Which expression gives the time to reach the ground in s?",
+            "en": "A ball is thrown horizontally from a cliff at the same instant an identical ball is dropped from rest from the same height. Neglecting air resistance,",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{20}{15}\\)",
+              "en": "both hit the ground at the same time because vertical motions are the same",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2 \\times 20}{9.81}\\)",
+              "en": "the thrown ball hits the ground later because it travels farther",
               "zh": ""
             },
             {
-              "en": "\\(\\sqrt{\\frac{20}{9.81}}\\)",
+              "en": "the dropped ball hits later",
               "zh": ""
             },
             {
-              "en": "\\(\\sqrt{\\frac{2 \\times 20}{9.81}}\\)",
+              "en": "horizontal speed affects the vertical acceleration",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "2C-3",
           "qid": "2C-q46"
         },
         {
           "title": "",
           "q": {
-            "en": "A projectile is launched at 20 m/s at 30° to the horizontal. Which expression gives its horizontal velocity component in m/s?",
+            "en": "At the highest point of a projectile launched at an angle (not vertical), the speed is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{20}{\\cos 30^\\circ}\\)",
+              "en": "zero",
               "zh": ""
             },
             {
-              "en": "\\(20\\cos 30^\\circ\\)",
+              "en": "equal to the horizontal component of the initial velocity (vertical component is zero)",
               "zh": ""
             },
             {
-              "en": "\\(20\\sin 30^\\circ\\)",
+              "en": "equal to the vertical component only",
               "zh": ""
             },
             {
-              "en": "\\(20\\tan 30^\\circ\\)",
+              "en": "maximum for the whole flight",
               "zh": ""
             }
           ],
@@ -7133,80 +7133,80 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A projectile is launched at 20 m/s at 30° to the horizontal. Which expression gives its vertical velocity component in m/s?",
+            "en": "Air resistance on a real projectile typically",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(20\\tan 30^\\circ\\)",
+              "en": "increases both range and maximum height",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{20}{\\sin 30^\\circ}\\)",
+              "en": "affects only the horizontal motion, never the vertical",
               "zh": ""
             },
             {
-              "en": "\\(20\\cos 30^\\circ\\)",
+              "en": "reduces speed, cutting both range and height compared with the no-resistance ideal",
               "zh": ""
             },
             {
-              "en": "\\(20\\sin 30^\\circ\\)",
+              "en": "makes acceleration exactly zero",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "2C-3",
           "qid": "2C-q48"
         },
         {
           "title": "",
           "q": {
-            "en": "A ball thrown horizontally at 12 m/s falls for 2 s. Which expression gives the horizontal distance travelled in m?",
+            "en": "Why can the horizontal and vertical motions of a projectile be treated separately?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{2} \\times 9.81 \\times 2^{2}\\)",
+              "en": "Because gravity has both horizontal and vertical components always",
               "zh": ""
             },
             {
-              "en": "\\(12 \\times 2\\)",
+              "en": "Because projectiles do not obey Newton's laws",
               "zh": ""
             },
             {
-              "en": "\\(12 \\times 2^{2}\\)",
+              "en": "Because displacement is a scalar",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{12}{2}\\)",
+              "en": "Because (with no air resistance) the only acceleration is vertical (−g), so horizontal velocity stays constant while vertical velocity changes independently",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "2C-3",
           "qid": "2C-q49"
         },
         {
           "title": "",
           "q": {
-            "en": "A ball falls from rest for 2 s (\\(g = 9.81\\ \\text{m s}^{-2}\\)). Which expression gives the vertical distance fallen in m?",
+            "en": "For complementary angles such as 30° and 60° with the same launch speed on level ground,",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{2} \\times 9.81 \\times 2^{2}\\)",
+              "en": "ranges are equal (in the no-air-resistance model) but maximum heights and times of flight differ",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2} \\times 9.81 \\times 2\\)",
+              "en": "both range and height are identical in every respect",
               "zh": ""
             },
             {
-              "en": "\\(9.81 \\times 2^{2}\\)",
+              "en": "30° always gives a longer time of flight than 60°",
               "zh": ""
             },
             {
-              "en": "\\(9.81 \\times 2\\)",
+              "en": "ranges cannot be equal for any pair of angles",
               "zh": ""
             }
           ],
@@ -7469,28 +7469,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A projectile is dropped from rest and falls a vertical height h. Which expression gives the time of fall?",
+            "en": "Neglecting air resistance, the path of a projectile launched at an angle is a parabola because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{h}{g}\\)",
+              "en": "both horizontal and vertical motions have constant acceleration g",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2h}{g}\\)",
+              "en": "the horizontal displacement increases at a constant rate while the vertical motion has constant acceleration",
               "zh": ""
             },
             {
-              "en": "\\(\\sqrt{\\frac{h}{g}}\\)",
+              "en": "the horizontal velocity decreases steadily",
               "zh": ""
             },
             {
-              "en": "\\(\\sqrt{\\frac{2h}{g}}\\)",
+              "en": "gravity acts horizontally as well as vertically",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "2C-3",
           "qid": "2C-q60"
         }
@@ -7580,28 +7580,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Angular velocity is measured in",
+            "en": "Why does the centripetal force do no work in uniform circular motion?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\text{m s}^{-2}\\)",
+              "en": "Because the force is always perpendicular to the velocity, so the power F·v is zero",
               "zh": ""
             },
             {
-              "en": "\\(\\text{m s}^{-1}\\)",
+              "en": "Because the force is zero",
               "zh": ""
             },
             {
-              "en": "\\(\\text{rad s}^{-1}\\)",
+              "en": "Because kinetic energy must change in circular motion",
               "zh": ""
             },
             {
-              "en": "Hz",
+              "en": "Because speed continually decreases",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "2D-1",
           "qid": "2D-q2"
         },
@@ -7636,80 +7636,80 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The period \\(T\\) and frequency \\(f\\) of circular motion are related by",
+            "en": "A car turns a level curve. The centripetal force is provided mainly by",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(T = 2\\pi f\\)",
+              "en": "the car's weight",
               "zh": ""
             },
             {
-              "en": "\\(T = \\frac{2\\pi}{f}\\)",
+              "en": "static friction between tyres and road toward the centre of the curve",
               "zh": ""
             },
             {
-              "en": "\\(T = \\frac{1}{f}\\)",
+              "en": "air resistance along the tangent",
               "zh": ""
             },
             {
-              "en": "\\(T = f\\)",
+              "en": "the engine force alone, independent of the road",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "2D-1",
           "qid": "2D-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "The angular velocity \\(\\omega\\) and period \\(T\\) of circular motion are related by",
+            "en": "At the top of a vertical loop, a roller-coaster car just stays on the track when",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\omega = \\frac{1}{T}\\)",
+              "en": "speed is zero",
               "zh": ""
             },
             {
-              "en": "\\(\\omega = 2\\pi T\\)",
+              "en": "normal force is upward and larger than weight",
               "zh": ""
             },
             {
-              "en": "\\(\\omega = T\\)",
+              "en": "the required centripetal force can be supplied by the car's weight (and any normal force downward)",
               "zh": ""
             },
             {
-              "en": "\\(\\omega = \\frac{2\\pi}{T}\\)",
+              "en": "gravity switches off",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "2D-1",
           "qid": "2D-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "A wheel completes one revolution every 0.5 s. Which expression gives its frequency in Hz?",
+            "en": "The term centripetal force refers to",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2\\pi \\times \\frac{1}{0.5}\\)",
+              "en": "a new kind of force that appears only in circular motion",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.5}{2\\pi}\\)",
+              "en": "a force that acts outward on the object in an inertial frame",
               "zh": ""
             },
             {
-              "en": "\\(2\\pi \\times 0.5\\)",
+              "en": "the force that keeps the speed changing",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.5}\\)",
+              "en": "the resultant force toward the centre, which must be provided by real forces such as tension, friction or gravity",
               "zh": ""
             }
           ],
@@ -7720,52 +7720,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A wheel completes one revolution every 0.5 s. Which expression gives its angular velocity in rad/s?",
+            "en": "For an object in uniform circular motion, the velocity is always",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2\\pi \\times 0.5\\)",
+              "en": "tangent to the circle, and perpendicular to the centripetal acceleration",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.5}\\)",
+              "en": "directed toward the centre, parallel to the acceleration",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.5}{2\\pi}\\)",
+              "en": "zero at every point",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2\\pi}{0.5}\\)",
+              "en": "in the same direction as the centripetal force",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "2D-1",
           "qid": "2D-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A body moves in a circle of radius 2 m at speed 4 m/s. Which expression gives its centripetal acceleration in m s⁻²?",
+            "en": "A stone on a string moves in a horizontal circle. If the string breaks, the stone",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{4}{2}\\)",
+              "en": "flies radially outward along the radius",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{4^{2}}{2}\\)",
+              "en": "continues along the tangent to the circle at the breaking instant (Newton's first law)",
               "zh": ""
             },
             {
-              "en": "\\(4 \\times 2\\)",
+              "en": "stops immediately",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2}{4^{2}}\\)",
+              "en": "spirals into the centre",
               "zh": ""
             }
           ],
@@ -7776,84 +7776,84 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A body of mass 3 kg moves at 4 m/s in a circle of radius 2 m. Which expression gives the centripetal force in N?",
+            "en": "Banking a curve helps cars turn safely because the road's normal force",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{3 \\times 4}{2}\\)",
+              "en": "becomes zero",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3 \\times 4^{2}}{2}\\)",
+              "en": "acts along the velocity",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3 \\times 2}{4^{2}}\\)",
+              "en": "gains a horizontal component toward the centre of the curve, contributing to the centripetal force",
               "zh": ""
             },
             {
-              "en": "\\(3 \\times 4^{2} \\times 2\\)",
+              "en": "cancels the need for any centripetal force",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 2,
           "topic": "2D-1",
           "qid": "2D-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A body moves in a circle of radius \\(r\\) at angular velocity \\(\\omega\\). Which expression gives its linear speed in m/s?",
+            "en": "A force is needed to keep an object moving in a circle even when its speed is constant, because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\omega r\\)",
+              "en": "a force is needed to keep any motion going",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{r}{\\omega}\\)",
+              "en": "the speed keeps increasing",
               "zh": ""
             },
             {
-              "en": "\\(\\omega^{2} r\\)",
+              "en": "friction must be balanced by an outward force",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{\\omega}{r}\\)",
+              "en": "the direction of the velocity keeps changing, so there is an acceleration that needs a resultant force",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "2D-1",
           "qid": "2D-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "If the radius of circular motion doubles at the same speed, the centripetal force",
+            "en": "In uniform circular motion the acceleration is perpendicular to the velocity. Because of this,",
             "zh": ""
           },
           "options": [
             {
-              "en": "is unchanged",
+              "en": "the acceleration changes the direction of the velocity but not its magnitude",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "the acceleration increases the speed",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "the acceleration decreases the speed",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "the velocity must be zero",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "2D-1",
           "qid": "2D-q11"
         },
@@ -7916,24 +7916,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "If the period of circular motion halves, the angular velocity",
+            "en": "For a conical pendulum the horizontal component of tension",
             "zh": ""
           },
           "options": [
             {
-              "en": "halves",
+              "en": "balances the weight",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "provides the centripetal force for the circular motion of the bob",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "is always zero",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "does work that increases kinetic energy each lap",
               "zh": ""
             }
           ],
@@ -7972,24 +7972,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A body moves in a circle of radius r at speed v. Which expression gives its centripetal acceleration?",
+            "en": "At the bottom of a vertical circle on a string, the tension is larger than the weight because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{v}{r}\\)",
+              "en": "tension alone equals weight",
               "zh": ""
             },
             {
-              "en": "\\(v r\\)",
+              "en": "weight becomes negative at the bottom",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{v^{2}}{r}\\)",
+              "en": "tension must supply weight plus the upward centripetal force requirement (T − mg = mv²/r)",
               "zh": ""
             },
             {
-              "en": "\\(v^{2} r\\)",
+              "en": "speed is zero at the bottom",
               "zh": ""
             }
           ],
@@ -8000,24 +8000,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A wheel completes one revolution in 0.4 s. Which expression gives its frequency in Hz?",
+            "en": "A satellite in a circular orbit is often described as continually falling toward the Earth. This means that",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.4\\)",
+              "en": "its sideways speed is zero, so it falls straight down",
               "zh": ""
             },
             {
-              "en": "\\(0.4 \\div 2\\pi\\)",
+              "en": "there is no gravity in orbit",
               "zh": ""
             },
             {
-              "en": "\\(2\\pi \\times 0.4\\)",
+              "en": "the satellite moves in a straight line away from Earth",
               "zh": ""
             },
             {
-              "en": "\\(1 \\div 0.4\\)",
+              "en": "gravity keeps changing the direction of its velocity, so it falls around the Earth instead of hitting it",
               "zh": ""
             }
           ],
@@ -8084,24 +8084,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A body moves in a circle of radius 2 m at an angular velocity of 3 rad/s. Which expression gives its linear speed in m/s?",
+            "en": "An object rests on a rotating turntable. If the friction is not large enough to provide the required centripetal force, the object",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(3 \\times 2\\)",
+              "en": "slides outward relative to the turntable",
               "zh": ""
             },
             {
-              "en": "\\(3 \\div 2\\)",
+              "en": "moves toward the centre",
               "zh": ""
             },
             {
-              "en": "\\(3^{2} \\times 2\\)",
+              "en": "stays at rest relative to the ground and the turntable",
               "zh": ""
             },
             {
-              "en": "\\(2 \\div 3\\)",
+              "en": "moves in a circle of smaller radius",
               "zh": ""
             }
           ],
@@ -8112,84 +8112,84 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Gravitational field strength \\(g\\) is measured in",
+            "en": "Astronauts inside an orbiting shuttle appear weightless because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\text{kg N}^{-1}\\)",
+              "en": "they and the shuttle are in free fall together, accelerating toward Earth at the same rate",
               "zh": ""
             },
             {
-              "en": "\\(\\text{N kg}^{-1}\\)",
+              "en": "there is no gravity beyond the atmosphere",
               "zh": ""
             },
             {
-              "en": "\\(\\text{N m}\\)",
+              "en": "their mass becomes zero in orbit",
               "zh": ""
             },
             {
-              "en": "\\(\\text{kg m}\\)",
+              "en": "the shuttle cancels Earth's gravity with engines continuously",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "2D-2",
           "qid": "2D-q21"
         },
         {
           "title": "",
           "q": {
-            "en": "Newton's law of gravitation says the force between two masses depends on the product of the masses and the",
+            "en": "According to Newton's law of gravitation, the gravitational force between two point masses is",
             "zh": ""
           },
           "options": [
             {
-              "en": "inversely proportional to the square of the distance between them",
+              "en": "proportional to the sum of the masses and to their separation",
               "zh": ""
             },
             {
-              "en": "distance between them",
+              "en": "proportional to the product of the masses and inversely proportional to the square of their separation",
               "zh": ""
             },
             {
-              "en": "sum of the masses",
+              "en": "independent of the distance between the masses",
               "zh": ""
             },
             {
-              "en": "cube of the distance between them",
+              "en": "proportional to the square of the distance between the masses",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "2D-2",
           "qid": "2D-q22"
         },
         {
           "title": "",
           "q": {
-            "en": "The gravitational field strength on the Moon's surface is smaller than on Earth's because the Moon has",
+            "en": "Why is the gravitational field strength g on the Moon's surface smaller than on Earth's surface?",
             "zh": ""
           },
           "options": [
             {
-              "en": "a smaller radius only",
+              "en": "Because the Moon has no mass",
               "zh": ""
             },
             {
-              "en": "its greater distance from the Sun",
+              "en": "Because g = GM/R²; the Moon's smaller mass reduces g more than its smaller radius increases g, so the net surface g is smaller",
               "zh": ""
             },
             {
-              "en": "a smaller mass",
+              "en": "Because g depends only on radius and not on mass",
               "zh": ""
             },
             {
-              "en": "a lower atmospheric pressure",
+              "en": "Because the Moon is not attracted by the Earth",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "2D-2",
           "qid": "2D-q23"
         },
@@ -8252,80 +8252,80 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Two point masses of 2 kg and 3 kg are separated by 5 m. Which expression gives the gravitational force between them in N?",
+            "en": "The Earth pulls the Moon with a gravitational force. The force with which the Moon pulls the Earth is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(G \\times 2 \\times 3 \\times 5^{2}\\)",
+              "en": "smaller, because the Moon has less mass",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{G \\times 2 \\times 3}{5^{3}}\\)",
+              "en": "zero, because the Moon has no gravity",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{G \\times 2 \\times 3}{5}\\)",
+              "en": "equal in magnitude and opposite in direction",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{G \\times 2 \\times 3}{5^{2}}\\)",
+              "en": "larger, because the Moon is smaller",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "2D-2",
           "qid": "2D-q26"
         },
         {
           "title": "",
           "q": {
-            "en": "The gravitational force between two point masses is proportional to",
+            "en": "A satellite in orbit still has weight, even though astronauts inside appear weightless. This is because",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{r}\\)",
+              "en": "weight becomes zero above the atmosphere",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{r^{2}}\\)",
+              "en": "apparent weightlessness means gravity has stopped",
               "zh": ""
             },
             {
-              "en": "\\(r\\)",
+              "en": "the satellite's mass becomes zero in orbit",
               "zh": ""
             },
             {
-              "en": "\\(r^{2}\\)",
+              "en": "weight is the gravitational force on the satellite, and gravity still acts in orbit",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "2D-2",
           "qid": "2D-q27"
         },
         {
           "title": "",
           "q": {
-            "en": "A 60 kg person stands on Earth (\\(g = 9.81\\ \\text{N kg}^{-1}\\)). Which expression gives their weight in N?",
+            "en": "To move a satellite from a lower circular orbit to a higher circular orbit, rockets must",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(60 \\times 9.81\\)",
+              "en": "give the satellite more total energy, even though its kinetic energy in the higher orbit is smaller",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{9.81}{60}\\)",
+              "en": "remove energy, because a higher orbit has less total energy",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{60}{9.81}\\)",
+              "en": "do nothing, because both orbits have the same energy",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{60 \\times 9.81}\\)",
+              "en": "reduce the satellite's mass to zero",
               "zh": ""
             }
           ],
@@ -8336,28 +8336,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A planet has mass \\(6 \\times 10^{24}\\) kg and radius \\(6.4 \\times 10^{6}\\) m. Which expression gives the gravitational field strength at its surface in N kg⁻¹?",
+            "en": "Compared with sea level, the gravitational field strength at the top of a high mountain is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{G \\times (6.4 \\times 10^{6})^{2}}{6 \\times 10^{24}}\\)",
+              "en": "larger, because the mountain adds mass",
               "zh": ""
             },
             {
-              "en": "\\(G \\times 6 \\times 10^{24} \\times (6.4 \\times 10^{6})^{2}\\)",
+              "en": "slightly smaller, because the point is farther from the centre of the Earth",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{G \\times 6 \\times 10^{24}}{6.4 \\times 10^{6}}\\)",
+              "en": "the same, because gravitational field strength does not depend on height",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{G \\times 6 \\times 10^{24}}{(6.4 \\times 10^{6})^{2}}\\)",
+              "en": "zero, because mountains are above the atmosphere",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "2D-2",
           "qid": "2D-q29"
         },
@@ -8392,56 +8392,56 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "If the separation of two masses is doubled, the gravitational force between them",
+            "en": "Inside a spherical planet of uniform density, gravitational field strength increases linearly with distance from the centre. At the centre,",
             "zh": ""
           },
           "options": [
             {
-              "en": "becomes one quarter",
+              "en": "g is maximum",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "g equals the surface value",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "g is zero by symmetry: attractions from all directions cancel",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "g is infinite",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "2D-2",
           "qid": "2D-q31"
         },
         {
           "title": "",
           "q": {
-            "en": "If one of two attracting masses is doubled while their separation stays the same, the gravitational force",
+            "en": "The reading on a bathroom scale is the person's apparent weight. This reading is",
             "zh": ""
           },
           "options": [
             {
-              "en": "halves",
+              "en": "always equal to the gravitational force on the person",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "equal to the person's mass",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "zero whenever the person stands still",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "the contact force between the person and the scale, which can differ from the gravitational force if the person accelerates",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "2D-2",
           "qid": "2D-q32"
         },
@@ -8476,28 +8476,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Far from a planet, the gravitational field strength decreases with",
+            "en": "Geostationary satellites orbit above the equator with a period of one day so that",
             "zh": ""
           },
           "options": [
             {
-              "en": "no change",
+              "en": "they stay fixed above the same point on Earth as Earth rotates",
               "zh": ""
             },
             {
-              "en": "distance",
+              "en": "they escape the Solar System",
               "zh": ""
             },
             {
-              "en": "distance squared",
+              "en": "their orbital radius equals Earth's radius",
               "zh": ""
             },
             {
-              "en": "distance cubed",
+              "en": "gravity is zero at that height",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "2D-2",
           "qid": "2D-q34"
         },
@@ -8532,84 +8532,84 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which of the following is the SI unit of gravitational field strength?",
+            "en": "Newton's law of gravitation applies between",
             "zh": ""
           },
           "options": [
             {
-              "en": "N",
+              "en": "Earth and the Moon only",
               "zh": ""
             },
             {
-              "en": "N m",
+              "en": "any two masses, with force along the line joining them",
               "zh": ""
             },
             {
-              "en": "kg N⁻¹",
+              "en": "charged objects only",
               "zh": ""
             },
             {
-              "en": "N kg⁻¹",
+              "en": "objects in contact only",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "2D-2",
           "qid": "2D-q36"
         },
         {
           "title": "",
           "q": {
-            "en": "A 50 kg student stands on the Earth (g = 9.81 N kg⁻¹). Which expression gives the student's weight in N?",
+            "en": "Escape speed from a planet is the launch speed needed so that",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(9.81 \\div 50\\)",
+              "en": "the projectile orbits just above the surface forever",
               "zh": ""
             },
             {
-              "en": "\\(50 \\div 9.81\\)",
+              "en": "gravity becomes repulsive",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{50 \\times 9.81}\\)",
+              "en": "it can reach infinity with zero residual speed in the ideal model (overcoming gravitational binding)",
               "zh": ""
             },
             {
-              "en": "\\(50 \\times 9.81\\)",
+              "en": "period equals one day",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "2D-2",
           "qid": "2D-q37"
         },
         {
           "title": "",
           "q": {
-            "en": "If the distance between two masses is doubled, the gravitational force becomes",
+            "en": "Gravitational forces differ from electric forces between charges because gravitational forces",
             "zh": ""
           },
           "options": [
             {
-              "en": "one quarter",
+              "en": "can be attractive or repulsive",
               "zh": ""
             },
             {
-              "en": "half",
+              "en": "act only between the Earth and the Moon",
               "zh": ""
             },
             {
-              "en": "double",
+              "en": "become repulsive at very large distances",
               "zh": ""
             },
             {
-              "en": "four times",
+              "en": "are always attractive",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "2D-2",
           "qid": "2D-q38"
         },
@@ -8644,28 +8644,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A planet has twice the mass of the Earth and the same radius. The gravitational field strength on its surface is",
+            "en": "Total mechanical energy of a satellite in a circular orbit is negative. This means",
             "zh": ""
           },
           "options": [
             {
-              "en": "half that on Earth",
+              "en": "it is bound in orbit; kinetic energy is less than the magnitude of the (negative) potential energy",
               "zh": ""
             },
             {
-              "en": "the same as on Earth",
+              "en": "the satellite cannot move",
               "zh": ""
             },
             {
-              "en": "twice that on Earth",
+              "en": "energy formulas are wrong in space",
               "zh": ""
             },
             {
-              "en": "four times that on Earth",
+              "en": "potential energy must be taken as positive always",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "2D-2",
           "qid": "2D-q40"
         }
@@ -8839,164 +8839,164 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A periscope uses",
+            "en": "Why is the image formed by a plane mirror described as virtual?",
             "zh": ""
           },
           "options": [
             {
-              "en": "a glass prism only",
+              "en": "The reflected rays only appear to come from behind the mirror; they do not actually meet there.",
               "zh": ""
             },
             {
-              "en": "a single convex lens",
+              "en": "The reflected rays pass through the mirror and meet at a point behind it.",
               "zh": ""
             },
             {
-              "en": "two concave mirrors",
+              "en": "The image is formed by light emitted by the mirror itself.",
               "zh": ""
             },
             {
-              "en": "two plane mirrors",
+              "en": "The image can be caught on a screen placed behind the mirror.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "3A-1",
           "qid": "3A-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "A ray strikes a plane mirror at 30° to the normal. Which expression gives the angle between the incident and reflected rays in degrees?",
+            "en": "The incident ray, the normal and the reflected ray at a plane mirror",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(30^\\circ \\div 2\\)",
+              "en": "lie in three different planes.",
               "zh": ""
             },
             {
-              "en": "\\(30^\\circ \\times 30^\\circ\\)",
+              "en": "all lie in the same plane.",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 30^\\circ\\)",
+              "en": "are always at right angles to one another.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2 \\times 30^\\circ}\\)",
+              "en": "are all parallel to the mirror surface.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "3A-1",
           "qid": "3A-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "A ray strikes a plane mirror at 20° to the mirror surface. Which expression gives the angle of reflection in degrees?",
+            "en": "A student measures the angle between an incident ray and a plane mirror and calls it the angle of incidence. Why is this wrong?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(90^\\circ - 20^\\circ\\)",
+              "en": "The angle of incidence should be measured from the reflected ray.",
               "zh": ""
             },
             {
-              "en": "\\(20^\\circ\\)",
+              "en": "The angle of incidence is measured from the mirror only when the mirror is vertical.",
               "zh": ""
             },
             {
-              "en": "\\(90^\\circ + 20^\\circ\\)",
+              "en": "The angle of incidence is measured from the normal, which is perpendicular to the mirror, not from the mirror surface.",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 20^\\circ\\)",
+              "en": "The angle of incidence must always be 90°.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "3A-1",
           "qid": "3A-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A person stands 2 m in front of a plane mirror. Which expression gives the distance between the person and the image in m?",
+            "en": "Parallel rays of light fall on a rough sheet of paper. The reflected rays go in many different directions. Why?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{2 \\times 2}\\)",
+              "en": "The law of reflection does not apply to rough surfaces.",
               "zh": ""
             },
             {
-              "en": "\\(2\\)",
+              "en": "The paper absorbs the light and then sends it out again in random directions.",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 2\\)",
+              "en": "Rough surfaces change the frequency of the light, which changes its direction.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2}{2}\\)",
+              "en": "Different parts of the rough surface face different directions, so each ray meets a normal pointing a different way, although each ray still obeys the law of reflection.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "3A-1",
           "qid": "3A-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A ray has an angle of incidence \\(i\\). Which expression gives the angle between the incident ray and the reflected ray in degrees?",
+            "en": "A student says that light must travel behind a plane mirror to form the image seen there. Why is this wrong?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(180^\\circ - i\\)",
+              "en": "No light travels behind the mirror; the reflected rays only appear to come from the image position.",
               "zh": ""
             },
             {
-              "en": "\\(i\\)",
+              "en": "Light does travel behind the mirror, but it is invisible.",
               "zh": ""
             },
             {
-              "en": "\\(90^\\circ - i\\)",
+              "en": "The image is formed by light that passes through the mirror and is reflected by the wall behind it.",
               "zh": ""
             },
             {
-              "en": "\\(2i\\)",
+              "en": "The mirror stores the light and releases it behind the mirror later.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "3A-1",
           "qid": "3A-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "Light travels to a plane mirror a distance \\(d\\) away and reflects back to its source. Which expression gives the total path length in terms of \\(d\\)?",
+            "en": "A plane mirror is often said to swap left and right. What does the mirror actually reverse?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{d}{2}\\)",
+              "en": "It reverses top and bottom.",
               "zh": ""
             },
             {
-              "en": "\\(2d\\)",
+              "en": "It reverses front and back, along the direction perpendicular to the mirror.",
               "zh": ""
             },
             {
-              "en": "\\(d\\)",
+              "en": "It rotates the image upside down.",
               "zh": ""
             },
             {
-              "en": "\\(4d\\)",
+              "en": "It reverses left and right by turning the object round.",
               "zh": ""
             }
           ],
@@ -9007,84 +9007,84 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A ray hits a plane mirror at 30° incidence. The angle of reflection is",
+            "en": "Light is reflected by a plane mirror in air. Which statement about the reflected light is correct?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(30^\\circ\\)",
+              "en": "It travels more slowly than the incident light because the mirror absorbs energy.",
               "zh": ""
             },
             {
-              "en": "\\(15^\\circ\\)",
+              "en": "It travels faster than the incident light because it is reflected.",
               "zh": ""
             },
             {
-              "en": "\\(60^\\circ\\)",
+              "en": "It travels at the same speed as the incident light, but in a different direction.",
               "zh": ""
             },
             {
-              "en": "\\(90^\\circ\\)",
+              "en": "It has a different frequency from the incident light.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "3A-1",
           "qid": "3A-q11"
         },
         {
           "title": "",
           "q": {
-            "en": "Each plane mirror in a periscope turns the light through",
+            "en": "A periscope lets a person see over a wall. How do its two plane mirrors make the final image upright?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(360^\\circ\\)",
+              "en": "Each mirror focuses the light, so the image is made upright by focusing.",
               "zh": ""
             },
             {
-              "en": "\\(45^\\circ\\)",
+              "en": "The mirrors refract the light, and refraction turns the image upright.",
               "zh": ""
             },
             {
-              "en": "\\(90^\\circ\\)",
+              "en": "The first mirror turns the image upright and the second mirror turns it upside down.",
               "zh": ""
             },
             {
-              "en": "\\(180^\\circ\\)",
+              "en": "Each mirror turns the light through a right angle, and the second reflection cancels the change made by the first, so the final image is upright.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "3A-1",
           "qid": "3A-q12"
         },
         {
           "title": "",
           "q": {
-            "en": "A plane mirror is rotated through 10°. The reflected ray turns through",
+            "en": "When a plane mirror is rotated through an angle θ, the reflected ray of a fixed incident ray turns through 2θ. Why?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(5^\\circ\\)",
+              "en": "The normal turns through θ, so the angle of incidence changes by θ, and the reflected ray turns through θ on the other side of the normal as well.",
               "zh": ""
             },
             {
-              "en": "\\(10^\\circ\\)",
+              "en": "The mirror pushes the reflected ray, so the ray turns through the same angle as the mirror.",
               "zh": ""
             },
             {
-              "en": "\\(20^\\circ\\)",
+              "en": "The angle of incidence stays the same, but the reflected ray speeds up.",
               "zh": ""
             },
             {
-              "en": "\\(40^\\circ\\)",
+              "en": "The normal stays fixed, so only the reflected ray moves.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "3A-1",
           "qid": "3A-q13"
         },
@@ -9147,84 +9147,84 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A ray of light strikes a plane mirror at 40° to the normal. Which expression gives the angle between the incident and reflected rays?",
+            "en": "A girl stands in front of a vertical plane mirror and walks towards it. What happens to her image?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2 \\times 40^\\circ\\)",
+              "en": "It stays fixed behind the mirror while she moves.",
               "zh": ""
             },
             {
-              "en": "\\(40^\\circ \\div 2\\)",
+              "en": "It moves towards the mirror from behind, staying the same distance behind the mirror as she is in front.",
               "zh": ""
             },
             {
-              "en": "\\(90^\\circ - 40^\\circ\\)",
+              "en": "It moves away from the mirror as she moves towards it.",
               "zh": ""
             },
             {
-              "en": "\\(90^\\circ + 40^\\circ\\)",
+              "en": "It moves behind the mirror at a different speed from the girl, so the distances become unequal.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "3A-1",
           "qid": "3A-q16"
         },
         {
           "title": "",
           "q": {
-            "en": "An object is placed 30 cm in front of a plane mirror. Which expression gives the distance between the object and its image in cm?",
+            "en": "A clock with hands is placed facing a plane mirror. In the mirror, the hands appear to move",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2 \\times 30\\)",
+              "en": "clockwise, as on the real clock, because a plane mirror does not change the image.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{30}{2}\\)",
+              "en": "in the same direction, but more slowly, because the image is behind the mirror.",
               "zh": ""
             },
             {
-              "en": "\\(30\\)",
+              "en": "anticlockwise, because the mirror reverses front and back.",
               "zh": ""
             },
             {
-              "en": "\\(30^{2}\\)",
+              "en": "clockwise, because the mirror turns the image upside down.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "3A-1",
           "qid": "3A-q17"
         },
         {
           "title": "",
           "q": {
-            "en": "A periscope uses two plane mirrors set at",
+            "en": "You can see your face clearly in a plane mirror but not in a white wall. Why?",
             "zh": ""
           },
           "options": [
             {
-              "en": "30° to the tube",
+              "en": "The wall absorbs all the light falling on it.",
               "zh": ""
             },
             {
-              "en": "45° to the tube",
+              "en": "The wall reflects light regularly, but the mirror scatters it.",
               "zh": ""
             },
             {
-              "en": "60° to the tube",
+              "en": "The mirror gives out its own light, but the wall does not.",
               "zh": ""
             },
             {
-              "en": "90° to the tube",
+              "en": "The mirror reflects light regularly, so rays from one point of your face reach the eye in a definite direction; the wall scatters them in many directions.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "3A-1",
           "qid": "3A-q18"
         },
@@ -9287,24 +9287,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The refractive index of a material has",
+            "en": "Why does the frequency of light stay the same when it passes from air into glass?",
             "zh": ""
           },
           "options": [
             {
-              "en": "the unit degree",
+              "en": "The glass increases the frequency, but the boundary then decreases it by the same amount.",
               "zh": ""
             },
             {
-              "en": "no unit (it is dimensionless)",
+              "en": "The frequency is set by the source, and at the boundary the wave crests arriving each second must equal the wave crests leaving each second.",
               "zh": ""
             },
             {
-              "en": "the unit kg",
+              "en": "Frequency depends only on the speed of light, and the speed does not change.",
               "zh": ""
             },
             {
-              "en": "the unit \\(\\text{m s}^{-1}\\)",
+              "en": "The frequency changes, but the change is too small to notice.",
               "zh": ""
             }
           ],
@@ -9399,7 +9399,7 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The refractive index of a medium is defined as the ratio of the speed of light in a vacuum to its speed in the",
+            "en": "By definition, refractive index equals the speed of light in vacuum divided by the speed of light in the",
             "zh": ""
           },
           "options": [
@@ -9427,80 +9427,80 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Light travels at \\(3.0 \\times 10^{8}\\) m/s in a vacuum and \\(2.0 \\times 10^{8}\\) m/s in a medium. Which expression gives the refractive index of the medium (dimensionless)?",
+            "en": "Why does the wavelength of light become shorter when light passes from air into glass?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{3.0 \\times 10^{8} \\times 2.0 \\times 10^{8}}\\)",
+              "en": "The frequency increases, so the wavelength becomes shorter.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2.0 \\times 10^{8}}{3.0 \\times 10^{8}}\\)",
+              "en": "The glass absorbs some wave crests, so fewer crests are left.",
               "zh": ""
             },
             {
-              "en": "\\(3.0 \\times 10^{8} \\times 2.0 \\times 10^{8}\\)",
+              "en": "The frequency stays the same but the light slows down, so the wave crests are closer together.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3.0 \\times 10^{8}}{2.0 \\times 10^{8}}\\)",
+              "en": "The wavelength stays the same, but the light appears shorter because it bends.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "3A-2",
           "qid": "3A-q26"
         },
         {
           "title": "",
           "q": {
-            "en": "The refractive index of glass is 1.5. Which expression gives the speed of light in the glass in terms of \\(c\\)?",
+            "en": "A beam of light enters glass from air at an angle. Why does it bend towards the normal?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{1.5 c}\\)",
+              "en": "The whole wavefront slows down at the same moment, so it turns towards the normal.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{c}{1.5}\\)",
+              "en": "The glass pulls the light towards its centre.",
               "zh": ""
             },
             {
-              "en": "\\(1.5 c\\)",
+              "en": "The frequency of the light decreases, so the ray turns.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1.5}{c}\\)",
+              "en": "One side of each wavefront enters the glass and slows down before the other side, so the wavefront turns.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "3A-2",
           "qid": "3A-q27"
         },
         {
           "title": "",
           "q": {
-            "en": "A ray passes from air into glass with angle of incidence 45° and angle of refraction 28°. Which expression gives the refractive index of the glass (dimensionless)?",
+            "en": "Why is a ray of light not bent when it enters glass along the normal?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{\\sin 45^\\circ}{\\sin 28^\\circ}\\)",
+              "en": "The whole wavefront enters the glass at the same moment, so every part slows down together and the wavefront does not turn.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{\\cos 45^\\circ}{\\cos 28^\\circ}\\)",
+              "en": "Light travelling along the normal does not slow down in glass.",
               "zh": ""
             },
             {
-              "en": "\\(\\sin 45^\\circ \\times \\sin 28^\\circ\\)",
+              "en": "The normal is a line where the glass has no refractive index.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{\\sin 28^\\circ}{\\sin 45^\\circ}\\)",
+              "en": "The light is reflected back along the normal, so it cannot bend.",
               "zh": ""
             }
           ],
@@ -9511,56 +9511,56 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The refractive index of a medium is 1.5. Which expression gives its critical angle \\(C\\) in degrees?",
+            "en": "Why does a critical angle exist only when light travels from glass towards air, and not from air towards glass?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\sin^{-1}\\!\\left(\\frac{1}{1.5}\\right)\\)",
+              "en": "Only glass can reflect light.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{\\sin^{-1} 1.5}\\)",
+              "en": "Only when light goes into a less optically dense medium does it bend away from the normal, so the refracted angle can reach 90°.",
               "zh": ""
             },
             {
-              "en": "\\(\\cos^{-1}\\!\\left(\\frac{1}{1.5}\\right)\\)",
+              "en": "Light going from air into glass speeds up, so it bends away from the normal.",
               "zh": ""
             },
             {
-              "en": "\\(\\sin^{-1}(1.5)\\)",
+              "en": "The critical angle depends only on the colour of the light, not on the media.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "3A-2",
           "qid": "3A-q29"
         },
         {
           "title": "",
           "q": {
-            "en": "Light passes from medium 1 (\\(n_1 = 1.5\\)) into medium 2 (\\(n_2 = 1.0\\)) with angle of incidence 30°. Which expression gives \\(\\sin r\\)?",
+            "en": "At the critical angle, the refracted ray travels along the boundary. If the angle of incidence in the glass is made larger than the critical angle, what happens?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1.5 \\sin 30^\\circ}{1.0}\\)",
+              "en": "The refracted ray bends back towards the normal.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1.0 \\sin 30^\\circ}{1.5}\\)",
+              "en": "The light passes into the air but with a longer wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(1.5 \\times 1.0 \\times \\sin 30^\\circ\\)",
+              "en": "No light is refracted out; all of it is reflected back into the glass.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{\\sin 30^\\circ}{1.5 \\times 1.0}\\)",
+              "en": "The light is absorbed at the boundary.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "3A-2",
           "qid": "3A-q30"
         },
@@ -9763,52 +9763,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A ray passes from glass (n = 1.5) into air. Which expression gives the critical angle C?",
+            "en": "Optical fibres carry light along a bent fibre. How is the light kept inside the fibre?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\sin^{-1}(1.5)\\)",
+              "en": "It is refracted out of the fibre and then bent back by the air.",
               "zh": ""
             },
             {
-              "en": "\\(\\cos^{-1}(1.5)\\)",
+              "en": "The fibre absorbs light that tries to leave and sends it back.",
               "zh": ""
             },
             {
-              "en": "\\(\\sin^{-1}\\!\\left(\\frac{1}{1.5}\\right)\\)",
+              "en": "Light always travels in a straight line, so it stays in the fibre.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{\\sin^{-1} 1.5}\\)",
+              "en": "It hits the inside surface at an angle greater than the critical angle, so it is totally internally reflected again and again.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "3A-2",
           "qid": "3A-q38"
         },
         {
           "title": "",
           "q": {
-            "en": "The critical angle of a medium is 42°. Which expression gives its refractive index?",
+            "en": "A fish in a pond looks up at the water surface. Why can the surface act like a mirror for the fish?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{\\sin 42^\\circ}\\)",
+              "en": "Light from underwater hitting the surface at more than the critical angle is totally internally reflected back into the water.",
               "zh": ""
             },
             {
-              "en": "\\(\\sin 42^\\circ\\)",
+              "en": "Water always reflects all light that reaches its surface.",
               "zh": ""
             },
             {
-              "en": "\\(\\cos 42^\\circ\\)",
+              "en": "The surface absorbs light and gives it out again later.",
               "zh": ""
             },
             {
-              "en": "\\(\\tan 42^\\circ\\)",
+              "en": "Light from the fish changes frequency at the surface and turns back.",
               "zh": ""
             }
           ],
@@ -9847,52 +9847,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A converging lens is also called a",
+            "en": "Why does a convex glass lens make parallel rays converge?",
             "zh": ""
           },
           "options": [
             {
-              "en": "convex lens",
+              "en": "The lens reflects the rays from its curved surfaces.",
               "zh": ""
             },
             {
-              "en": "cylindrical lens",
+              "en": "The lens absorbs the outer rays, so only the middle rays pass through.",
               "zh": ""
             },
             {
-              "en": "plane lens",
+              "en": "The lens is thicker in the middle, and at each surface the rays are refracted towards the principal axis.",
               "zh": ""
             },
             {
-              "en": "concave lens",
+              "en": "The lens increases the speed of light, which pulls the rays together.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "3A-3",
           "qid": "3A-q41"
         },
         {
           "title": "",
           "q": {
-            "en": "A diverging lens is also called a",
+            "en": "Why does a concave lens make parallel rays spread out?",
             "zh": ""
           },
           "options": [
             {
-              "en": "convex lens",
+              "en": "The lens reflects the rays away from the principal axis.",
               "zh": ""
             },
             {
-              "en": "plane lens",
+              "en": "The lens is thicker in the middle, so the rays are bent inwards.",
               "zh": ""
             },
             {
-              "en": "magnifying lens",
+              "en": "The lens slows the middle rays more, which makes them turn inwards.",
               "zh": ""
             },
             {
-              "en": "concave lens",
+              "en": "The lens is thinner in the middle, and at each surface the rays are refracted away from the principal axis.",
               "zh": ""
             }
           ],
@@ -9959,84 +9959,84 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "An object is 30 cm from a converging lens and its image is 60 cm away. Which expression gives \\(1/f\\) in cm⁻¹?",
+            "en": "What is the difference between a real image and a virtual image formed by a lens?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{30 + 60}\\)",
+              "en": "A real image is where rays actually meet and can be caught on a screen; a virtual image is where rays only appear to come from.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{30} + \\frac{1}{60}\\)",
+              "en": "A real image is always upright, and a virtual image is always inverted.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{30} - \\frac{1}{60}\\)",
+              "en": "A real image is formed by reflection, and a virtual image by refraction.",
               "zh": ""
             },
             {
-              "en": "\\(30 \\times 60\\)",
+              "en": "A virtual image can be caught on a screen, but a real image cannot.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "3A-3",
           "qid": "3A-q46"
         },
         {
           "title": "",
           "q": {
-            "en": "A lens forms a real image with object distance 20 cm and image distance 30 cm. Which expression gives its focal length \\(f\\) in cm?",
+            "en": "Why does a convex lens form a virtual image when the object is placed inside its focal length?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(20 + 30\\)",
+              "en": "The rays meet on the other side of the lens, but the image is too small to see.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{20 \\times 30}{20 + 30}\\)",
+              "en": "After refraction the rays are still spreading out, so they never meet; they only appear to come from a point behind the object.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{\\frac{1}{20} + \\frac{1}{30}}\\)",
+              "en": "The lens reflects the rays back towards the object.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{20} + \\frac{1}{30}\\)",
+              "en": "The rays become parallel, so the image is formed at infinity.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "3A-3",
           "qid": "3A-q47"
         },
         {
           "title": "",
           "q": {
-            "en": "An image is 60 cm from a lens and the object is 20 cm from it. Which expression gives the magnification?",
+            "en": "The top half of a convex lens is covered with black paper. What happens to the real image on the screen?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(60 \\times 20\\)",
+              "en": "The top half of the image disappears.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{60}{20}\\)",
+              "en": "The bottom half of the image disappears.",
               "zh": ""
             },
             {
-              "en": "\\(60 - 20\\)",
+              "en": "The whole image is still formed, but it is dimmer, because every point of the object sends light through all parts of the lens.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{20}{60}\\)",
+              "en": "The image becomes inverted the other way up.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 2,
           "topic": "3A-3",
           "qid": "3A-q49"
         },
@@ -10490,108 +10490,108 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The period \\(T\\) and frequency \\(f\\) of a wave are related by",
+            "en": "A small floating leaf bobs up and down as water waves pass. What does this show about the wave?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(T = 2\\pi f\\)",
+              "en": "The water travels along with the wave and carries the leaf forward.",
               "zh": ""
             },
             {
-              "en": "\\(T = \\frac{1}{f}\\)",
+              "en": "The leaf moves because the wave pushes water from the source to the leaf.",
               "zh": ""
             },
             {
-              "en": "\\(T = f^{2}\\)",
+              "en": "The wave carries the leaf because waves carry matter, not energy.",
               "zh": ""
             },
             {
-              "en": "\\(T = f\\)",
+              "en": "The wave carries energy past the leaf, but the water itself does not travel along with the wave.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "3B-1",
           "qid": "3B-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "The speed of a wave is given by",
+            "en": "How is a transverse wave different from a longitudinal wave?",
             "zh": ""
           },
           "options": [
             {
-              "en": "frequency \\(+\\) wavelength",
+              "en": "In a transverse wave the particles vibrate perpendicular to the direction in which the wave travels; in a longitudinal wave they vibrate parallel to it.",
               "zh": ""
             },
             {
-              "en": "wavelength \\(\\div\\) frequency",
+              "en": "In a transverse wave the particles travel along with the wave; in a longitudinal wave they stay still.",
               "zh": ""
             },
             {
-              "en": "frequency \\(\\div\\) wavelength",
+              "en": "A transverse wave needs a medium, but a longitudinal wave does not.",
               "zh": ""
             },
             {
-              "en": "frequency \\(\\times\\) wavelength",
+              "en": "A transverse wave carries energy, but a longitudinal wave does not.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "3B-1",
           "qid": "3B-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "A wave has frequency 50 Hz and wavelength 0.2 m. Which expression gives its speed in m/s?",
+            "en": "A wave travels from one medium into another. What decides the frequency of the wave in the second medium?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.2 \\div 50\\)",
+              "en": "The speed of the wave in the second medium.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{50 \\times 0.2}\\)",
+              "en": "The source, because each particle in the second medium is driven to vibrate at the same rate as the wave arriving.",
               "zh": ""
             },
             {
-              "en": "\\(50 \\times 0.2\\)",
+              "en": "The wavelength in the second medium.",
               "zh": ""
             },
             {
-              "en": "\\(50 \\div 0.2\\)",
+              "en": "The amplitude of the wave in the second medium.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "3B-1",
           "qid": "3B-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "A wave has period 0.02 s. Which expression gives its frequency in Hz?",
+            "en": "A wave passes from one medium into another where it travels more slowly. What happens to its wavelength, and why?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.02\\)",
+              "en": "The wavelength becomes longer, because the wave slows down.",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 0.02\\)",
+              "en": "The wavelength stays the same, because the medium does not affect wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.02}\\)",
+              "en": "The wavelength becomes shorter, because the frequency is unchanged and the wave travels a shorter distance in each period.",
               "zh": ""
             },
             {
-              "en": "\\(0.02^{2}\\)",
+              "en": "The wavelength becomes shorter, because the frequency increases.",
               "zh": ""
             }
           ],
@@ -10602,112 +10602,112 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A wave travels at 340 m/s with frequency 500 Hz. Which expression gives its wavelength in m?",
+            "en": "Which graph can be used to read the wavelength of a wave directly?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(340 \\times 500\\)",
+              "en": "A graph of displacement against time for one particle.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{340}{500}\\)",
+              "en": "A graph of speed against time for the wave.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{500}{340}\\)",
+              "en": "A graph of frequency against amplitude.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{340 \\times 500}\\)",
+              "en": "A graph of displacement against distance along the wave at one moment.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "3B-1",
           "qid": "3B-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A wave of speed 340 m/s has a wavelength of 0.5 m. Which expression gives its frequency in Hz?",
+            "en": "Which graph can be used to read the period of a wave directly?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{340 \\times 0.5}\\)",
+              "en": "A graph of displacement against time for one particle of the medium.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{340}{0.5}\\)",
+              "en": "A graph of displacement against distance along the wave at one moment.",
               "zh": ""
             },
             {
-              "en": "\\(340 \\times 0.5\\)",
+              "en": "A graph of wavelength against speed.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.5}{340}\\)",
+              "en": "A graph of amplitude against distance.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "3B-1",
           "qid": "3B-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A wave has frequency 60 Hz. Which expression gives its period in s?",
+            "en": "In the time taken for one particle of a wave to complete one oscillation, how far does the wave travel?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(60^{2}\\)",
+              "en": "One amplitude.",
               "zh": ""
             },
             {
-              "en": "\\(60\\)",
+              "en": "One wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(2\\pi \\times 60\\)",
+              "en": "Half a wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{60}\\)",
+              "en": "The distance from the source to the observer.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "3B-1",
           "qid": "3B-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "If the frequency of a wave doubles while its speed stays the same, its wavelength",
+            "en": "Two waves of the same type travel in the same medium. One has a larger amplitude than the other. Which statement is correct?",
             "zh": ""
           },
           "options": [
             {
-              "en": "becomes four times",
+              "en": "The wave with the larger amplitude travels faster.",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "The wave with the larger amplitude has a higher frequency.",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "The wave with the larger amplitude carries more energy, but both waves travel at the same speed.",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "Both waves carry the same energy, because they are in the same medium.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "3B-1",
           "qid": "3B-q11"
         },
@@ -10826,52 +10826,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A wave has frequency 25 Hz. Which expression gives its period in s?",
+            "en": "Two particles in a wave are one wavelength apart. How do their motions compare?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{25}\\)",
+              "en": "They are exactly out of phase: one is at a crest when the other is at a trough.",
               "zh": ""
             },
             {
-              "en": "\\(25\\)",
+              "en": "They always move in opposite directions.",
               "zh": ""
             },
             {
-              "en": "\\(2\\pi \\times 25\\)",
+              "en": "One particle never moves while the other oscillates.",
               "zh": ""
             },
             {
-              "en": "\\(25^{2}\\)",
+              "en": "They are in phase: they move in the same direction and reach their highest points at the same time.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "3B-1",
           "qid": "3B-q16"
         },
         {
           "title": "",
           "q": {
-            "en": "A wave travels at 20 m/s with frequency 5 Hz. Which expression gives its wavelength in m?",
+            "en": "In a longitudinal wave, what are compressions and rarefactions?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{20}{5}\\)",
+              "en": "A compression is a region where the particles are closer together; a rarefaction is a region where they are further apart.",
               "zh": ""
             },
             {
-              "en": "\\(20 \\times 5\\)",
+              "en": "A compression is a high point of the wave; a rarefaction is a low point.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{5}{20}\\)",
+              "en": "A compression is where particles stop moving; a rarefaction is where they move fastest.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{20 \\times 5}\\)",
+              "en": "A compression is a region of high frequency; a rarefaction is a region of low frequency.",
               "zh": ""
             }
           ],
@@ -10882,28 +10882,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The period of a wave is 0.05 s. Which expression gives its frequency in Hz?",
+            "en": "A pulse travels along a rope. After the pulse has passed, a point on the rope",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{0.05}\\)",
+              "en": "moves along the rope in the direction of the pulse.",
               "zh": ""
             },
             {
-              "en": "\\(0.05\\)",
+              "en": "returns to its original position, because the particles only vibrate about their rest positions.",
               "zh": ""
             },
             {
-              "en": "\\(2\\pi \\times 0.05\\)",
+              "en": "keeps moving away from the rope.",
               "zh": ""
             },
             {
-              "en": "\\(0.05^{2}\\)",
+              "en": "stays at its highest position.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "3B-1",
           "qid": "3B-q18"
         },
@@ -10938,28 +10938,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A wave has speed v and frequency f. Which expression gives its wavelength?",
+            "en": "On a wave, a wavefront is a line",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{v}{f}\\)",
+              "en": "joining a crest to the next trough.",
               "zh": ""
             },
             {
-              "en": "\\(v f\\)",
+              "en": "along which the particles travel with the wave.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{f}{v}\\)",
+              "en": "joining points that are all in phase, such as points on the same crest.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{v f}\\)",
+              "en": "that shows the amplitude of the wave.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "3B-1",
           "qid": "3B-q20"
         },
@@ -11106,80 +11106,80 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Two waves, each of amplitude \\(A\\), meet exactly in phase. Which expression gives the resultant amplitude?",
+            "en": "When two waves meet at a point, how is the displacement of the medium at that point found?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{A}{2}\\)",
+              "en": "By adding the displacements that each wave would produce there at that moment, taking direction into account.",
               "zh": ""
             },
             {
-              "en": "\\(2A\\)",
+              "en": "By taking the larger of the two displacements only.",
               "zh": ""
             },
             {
-              "en": "\\(A\\)",
+              "en": "By multiplying the two displacements together.",
               "zh": ""
             },
             {
-              "en": "\\(0\\)",
+              "en": "By adding the amplitudes only, whatever the phase of the waves.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "3B-2",
           "qid": "3B-q26"
         },
         {
           "title": "",
           "q": {
-            "en": "Two waves, each of amplitude \\(A\\), meet exactly out of phase. Which expression gives the resultant amplitude?",
+            "en": "In an interference pattern there are places where the waves cancel and the medium hardly moves. What happens to the energy of the waves?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{A}{2}\\)",
+              "en": "It is destroyed at the places of cancellation.",
               "zh": ""
             },
             {
-              "en": "\\(A\\)",
+              "en": "It is not destroyed; it is redistributed, so the places of cancellation have less energy and the places of reinforcement have more.",
               "zh": ""
             },
             {
-              "en": "\\(2A\\)",
+              "en": "It is changed into heat at every point.",
               "zh": ""
             },
             {
-              "en": "\\(0\\)",
+              "en": "It is reflected back to the sources and lost.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "3B-2",
           "qid": "3B-q27"
         },
         {
           "title": "",
           "q": {
-            "en": "A stationary wave has 3 loops on a string of length \\(L\\) fixed at both ends. Which expression gives the wavelength in terms of \\(L\\)?",
+            "en": "Two sources produce a stable interference pattern only if they are coherent. What does coherent mean?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(3L\\)",
+              "en": "The sources have the same amplitude only.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3L}{2}\\)",
+              "en": "The sources are placed at the same point.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2L}{3}\\)",
+              "en": "The sources have the same frequency and a constant phase difference.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{L}{3}\\)",
+              "en": "The sources send out waves in the same direction only.",
               "zh": ""
             }
           ],
@@ -11442,24 +11442,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "For a stationary wave on a string fixed at both ends, the distance between a node and the next antinode is",
+            "en": "Why does a stationary wave on a string not carry energy along the string?",
             "zh": ""
           },
           "options": [
             {
-              "en": "one wavelength",
+              "en": "The string does not vibrate at all.",
               "zh": ""
             },
             {
-              "en": "half a wavelength",
+              "en": "The energy is destroyed at the nodes.",
               "zh": ""
             },
             {
-              "en": "twice the wavelength",
+              "en": "Stationary waves have no amplitude.",
               "zh": ""
             },
             {
-              "en": "a quarter of a wavelength",
+              "en": "It is formed by two waves travelling in opposite directions, which carry energy in opposite directions, so there is no net transfer along the string.",
               "zh": ""
             }
           ],
@@ -11470,24 +11470,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The distance between two successive nodes of a stationary wave is",
+            "en": "How is a stationary wave different from a progressive (travelling) wave?",
             "zh": ""
           },
           "options": [
             {
-              "en": "half a wavelength",
+              "en": "In a stationary wave the wave pattern does not move along, and neighbouring points between two nodes vibrate in phase; in a progressive wave the pattern moves along and energy is carried forward.",
               "zh": ""
             },
             {
-              "en": "one wavelength",
+              "en": "In a stationary wave every point has the same amplitude.",
               "zh": ""
             },
             {
-              "en": "twice the wavelength",
+              "en": "In a stationary wave the particles travel along the string.",
               "zh": ""
             },
             {
-              "en": "a quarter of a wavelength",
+              "en": "A progressive wave has nodes and antinodes, but a stationary wave does not.",
               "zh": ""
             }
           ],
@@ -11498,28 +11498,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A string of length L is fixed at both ends and vibrates in its fundamental mode. Its wavelength is",
+            "en": "Why is a wave on a string inverted when it is reflected from a fixed end?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2L\\)",
+              "en": "The fixed end absorbs the wave and sends out a new wave of higher frequency.",
               "zh": ""
             },
             {
-              "en": "\\(L\\)",
+              "en": "The fixed end cannot move, so the reflected wave must cancel the incoming wave there, which means it is inverted.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{L}{2}\\)",
+              "en": "The fixed end speeds up the wave, which turns it over.",
               "zh": ""
             },
             {
-              "en": "\\(4L\\)",
+              "en": "The wave is inverted because the string is longer after reflection.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "3B-2",
           "qid": "3B-q40"
         }
@@ -11609,24 +11609,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The wavelength of visible light ranges approximately from",
+            "en": "Why can electromagnetic waves travel through a vacuum, while sound cannot?",
             "zh": ""
           },
           "options": [
             {
-              "en": "1000 nm to 2000 nm",
+              "en": "Electromagnetic waves are carried by air particles that sound cannot use.",
               "zh": ""
             },
             {
-              "en": "400 nm to 700 nm",
+              "en": "Electromagnetic waves are changing electric and magnetic fields, which do not need a material medium; sound needs particles to pass on vibrations.",
               "zh": ""
             },
             {
-              "en": "1 mm to 1 m",
+              "en": "Sound is too slow to travel through a vacuum.",
               "zh": ""
             },
             {
-              "en": "100 nm to 200 nm",
+              "en": "A vacuum absorbs sound but reflects electromagnetic waves.",
               "zh": ""
             }
           ],
@@ -11637,28 +11637,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which electromagnetic wave has the shortest wavelength?",
+            "en": "Light can be polarised, but sound cannot. What does this show about light?",
             "zh": ""
           },
           "options": [
             {
-              "en": "infrared",
+              "en": "Light is a longitudinal wave.",
               "zh": ""
             },
             {
-              "en": "radio waves",
+              "en": "Light needs a medium to travel.",
               "zh": ""
             },
             {
-              "en": "microwaves",
+              "en": "Light is a transverse wave, because only transverse waves can be polarised.",
               "zh": ""
             },
             {
-              "en": "gamma rays",
+              "en": "Light travels more slowly than sound.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "3C-1",
           "qid": "3C-q3"
         },
@@ -11693,168 +11693,168 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The speed of light in a vacuum is approximately",
+            "en": "Why does the frequency of light not change when the light passes from air into glass?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(3 \\times 10^{10}\\ \\text{m s}^{-1}\\)",
+              "en": "Glass increases the frequency, and the boundary decreases it again.",
               "zh": ""
             },
             {
-              "en": "\\(3 \\times 10^{8}\\ \\text{m s}^{-1}\\)",
+              "en": "Frequency depends on the speed, and the speed of light does not change in glass.",
               "zh": ""
             },
             {
-              "en": "\\(3 \\times 10^{6}\\ \\text{m s}^{-1}\\)",
+              "en": "The frequency does change, but the colour hides the change.",
               "zh": ""
             },
             {
-              "en": "\\(340\\ \\text{m s}^{-1}\\)",
+              "en": "The frequency is set by the source, and the number of wave crests reaching the boundary each second equals the number leaving it each second.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "3C-1",
           "qid": "3C-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "Light of wavelength 500 nm travels at \\(3 \\times 10^{8}\\ \\text{m s}^{-1}\\). Which expression gives its frequency in Hz?",
+            "en": "When light passes from air into glass, its wavelength becomes shorter. Why?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{3 \\times 10^{8} \\times 500 \\times 10^{-9}}\\)",
+              "en": "Its frequency stays the same but it travels more slowly in glass, so the wave crests are closer together.",
               "zh": ""
             },
             {
-              "en": "\\(3 \\times 10^{8} \\times 500 \\times 10^{-9}\\)",
+              "en": "Its frequency increases in glass.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{500 \\times 10^{-9}}{3 \\times 10^{8}}\\)",
+              "en": "The glass absorbs some of the wave crests.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3 \\times 10^{8}}{500 \\times 10^{-9}}\\)",
+              "en": "The wavelength stays the same, but refraction makes it look shorter.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "3C-1",
           "qid": "3C-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "Light has frequency \\(5.0 \\times 10^{14}\\) Hz and wavelength \\(6.0 \\times 10^{-7}\\) m. Which expression gives its speed in m/s?",
+            "en": "The fringe separation formula for a double slit, Δy = λD/a, can be used only if",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(5.0 \\times 10^{14} \\times 6.0 \\times 10^{-7}\\)",
+              "en": "the slit separation a is much greater than the distance D.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{5.0 \\times 10^{14} \\times 6.0 \\times 10^{-7}}\\)",
+              "en": "the distance D from the slits to the screen is much greater than the slit separation a.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{5.0 \\times 10^{14}}{6.0 \\times 10^{-7}}\\)",
+              "en": "the wavelength λ is much greater than the distance D.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.0 \\times 10^{-7}}{5.0 \\times 10^{14}}\\)",
+              "en": "the screen is placed very close to the slits.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "3C-1",
           "qid": "3C-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A wavelength of 600 nm is expressed in metres as",
+            "en": "Why are the bright fringes in a double-slit pattern equally spaced across the screen?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{600}{10^{9}}\\)",
+              "en": "The slits are equally spaced, so the fringes must be equally spaced.",
               "zh": ""
             },
             {
-              "en": "\\(600 \\times 10^{9}\\)",
+              "en": "The screen reflects the light at equal angles.",
               "zh": ""
             },
             {
-              "en": "\\(600 \\times 10^{-6}\\)",
+              "en": "Moving along the screen, the path difference from the two slits changes steadily, so the positions where the waves arrive in phase are evenly spaced.",
               "zh": ""
             },
             {
-              "en": "\\(600 \\times 10^{-9}\\)",
+              "en": "The bright fringes are places where the light is absorbed equally.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "3C-1",
           "qid": "3C-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "Light travels at \\(3 \\times 10^{8}\\ \\text{m s}^{-1}\\). Which expression gives the time to travel 3 m in s?",
+            "en": "In a double-slit experiment, red light is replaced by blue light. What happens to the fringes?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{3}{3 \\times 10^{8}}\\)",
+              "en": "They become further apart, because blue light has a longer wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3 \\times 10^{8}}{3}\\)",
+              "en": "They stay the same distance apart, because fringe separation does not depend on wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{3 \\times 3 \\times 10^{8}}\\)",
+              "en": "They disappear, because blue light cannot interfere.",
               "zh": ""
             },
             {
-              "en": "\\(3 \\times 3 \\times 10^{8}\\)",
+              "en": "They become closer together, because blue light has a shorter wavelength.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "3C-1",
           "qid": "3C-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A radio wave has frequency \\(1.0 \\times 10^{8}\\) Hz. Which expression gives its wavelength in m? (\\(c = 3.0 \\times 10^{8}\\) m/s)",
+            "en": "White light is used in a double-slit experiment. What is seen on the screen?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1.0 \\times 10^{8}}{3.0 \\times 10^{8}}\\)",
+              "en": "A white central fringe, with coloured fringes on each side, because different colours have different fringe separations.",
               "zh": ""
             },
             {
-              "en": "\\(3.0 \\times 10^{8} \\times 1.0 \\times 10^{8}\\)",
+              "en": "Only white fringes, because all colours have the same wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3.0 \\times 10^{8}}{1.0 \\times 10^{8}}\\)",
+              "en": "A black central fringe, because all colours cancel there.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{3.0 \\times 10^{8} \\times 1.0 \\times 10^{8}}\\)",
+              "en": "Coloured fringes with a red central fringe, because red light is brightest.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "3C-1",
           "qid": "3C-q10"
         },
@@ -11973,140 +11973,140 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which list is in order of increasing wavelength?",
+            "en": "Why does white light split into colours when it passes through a glass prism?",
             "zh": ""
           },
           "options": [
             {
-              "en": "radio, infrared, visible, ultraviolet",
+              "en": "The prism adds colours to the white light.",
               "zh": ""
             },
             {
-              "en": "visible, infrared, ultraviolet, gamma",
+              "en": "Different colours travel at slightly different speeds in glass, so they are refracted by different amounts.",
               "zh": ""
             },
             {
-              "en": "gamma, ultraviolet, visible, infrared",
+              "en": "Different colours have the same speed in glass, but the prism reflects them differently.",
               "zh": ""
             },
             {
-              "en": "infrared, gamma, visible, ultraviolet",
+              "en": "The prism changes the frequency of the light, which creates new colours.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "3C-1",
           "qid": "3C-q15"
         },
         {
           "title": "",
           "q": {
-            "en": "Which electromagnetic wave has the longest wavelength?",
+            "en": "Light passing through a narrow slit spreads out most noticeably when",
             "zh": ""
           },
           "options": [
             {
-              "en": "radio waves",
+              "en": "the width of the slit is much larger than the wavelength of the light.",
               "zh": ""
             },
             {
-              "en": "visible light",
+              "en": "the light is very bright.",
               "zh": ""
             },
             {
-              "en": "gamma rays",
+              "en": "the width of the slit is about the same as the wavelength of the light.",
               "zh": ""
             },
             {
-              "en": "ultraviolet",
+              "en": "the slit is made of glass.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "3C-1",
           "qid": "3C-q16"
         },
         {
           "title": "",
           "q": {
-            "en": "The wavelength of visible light is roughly",
+            "en": "Compared with visible light, X-rays have",
             "zh": ""
           },
           "options": [
             {
-              "en": "1 mm to 1 m",
+              "en": "longer wavelength and lower frequency",
               "zh": ""
             },
             {
-              "en": "1000 nm to 2000 nm",
+              "en": "shorter wavelength and higher frequency",
               "zh": ""
             },
             {
-              "en": "100 nm to 200 nm",
+              "en": "the same wavelength in a vacuum",
               "zh": ""
             },
             {
-              "en": "400 nm to 700 nm",
+              "en": "longer wavelength and higher frequency",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "3C-1",
           "qid": "3C-q17"
         },
         {
           "title": "",
           "q": {
-            "en": "Light has frequency 6.0 × 10¹⁴ Hz and travels at 3.0 × 10⁸ m/s. Which expression gives its wavelength in m?",
+            "en": "To see a stable interference pattern with light, the two sources must be coherent. Why?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(6.0 \\times 10^{14} \\times 3.0 \\times 10^{8}\\)",
+              "en": "Only then do they have the same brightness.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.0 \\times 10^{14}}{3.0 \\times 10^{8}}\\)",
+              "en": "Only then do they give out light of different wavelengths.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3.0 \\times 10^{8}}{6.0 \\times 10^{14}}\\)",
+              "en": "Only then is the light polarised.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{6.0 \\times 10^{14} \\times 3.0 \\times 10^{8}}\\)",
+              "en": "Only then do they keep a constant phase difference, so the positions of bright and dark fringes do not keep changing.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "3C-1",
           "qid": "3C-q18"
         },
         {
           "title": "",
           "q": {
-            "en": "Which list shows visible light in order of increasing frequency?",
+            "en": "In a double-slit pattern, a bright fringe is formed at a point where the path difference from the two slits is",
             "zh": ""
           },
           "options": [
             {
-              "en": "violet, blue, green, red",
+              "en": "a whole number of wavelengths, so the waves arrive in phase.",
               "zh": ""
             },
             {
-              "en": "red, green, blue, violet",
+              "en": "an odd number of half wavelengths, so the waves arrive in phase.",
               "zh": ""
             },
             {
-              "en": "blue, red, violet, green",
+              "en": "a whole number of wavelengths, so the waves arrive out of phase.",
               "zh": ""
             },
             {
-              "en": "green, violet, red, blue",
+              "en": "zero only, because only the centre can be bright.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "3C-1",
           "qid": "3C-q19"
         },
@@ -12169,28 +12169,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The speed of sound in air at room temperature is approximately",
+            "en": "Why can sound not travel through a vacuum?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(1\\ \\text{m s}^{-1}\\)",
+              "en": "Sound travels too slowly to cross a vacuum.",
               "zh": ""
             },
             {
-              "en": "\\(3000\\ \\text{m s}^{-1}\\)",
+              "en": "A vacuum reflects all sound back to the source.",
               "zh": ""
             },
             {
-              "en": "\\(3 \\times 10^{8}\\ \\text{m s}^{-1}\\)",
+              "en": "Sound is passed on by particles vibrating and colliding with neighbouring particles, and a vacuum has no particles.",
               "zh": ""
             },
             {
-              "en": "\\(340\\ \\text{m s}^{-1}\\)",
+              "en": "Sound is a transverse wave, and transverse waves cannot cross a vacuum.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "3C-2",
           "qid": "3C-q22"
         },
@@ -12253,52 +12253,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "An echo returns from a wall 340 m away after 2 s. Which expression gives the speed of sound in m/s?",
+            "en": "Why does sound usually travel faster in a solid than in a gas of the same material?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{2}{340}\\)",
+              "en": "The particles in a solid are further apart, so they can move more easily.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{340}{2}\\)",
+              "en": "Sound in a solid is electromagnetic, so it travels faster.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2 \\times 340}{2}\\)",
+              "en": "Solids have no particles to slow the sound down.",
               "zh": ""
             },
             {
-              "en": "\\(340 \\times 2\\)",
+              "en": "The particles in a solid are closer together and held more strongly, so vibrations are passed on more quickly.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "3C-2",
           "qid": "3C-q25"
         },
         {
           "title": "",
           "q": {
-            "en": "A sound wave has frequency 500 Hz and speed 340 m/s. Which expression gives its wavelength in m?",
+            "en": "A sound wave passes from air into water, where it travels faster. What happens to its wavelength, and why?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{340}{500}\\)",
+              "en": "The wavelength becomes longer, because the frequency stays the same and the wave travels further in each period.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{340 \\times 500}\\)",
+              "en": "The wavelength becomes shorter, because the sound speeds up.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{500}{340}\\)",
+              "en": "The wavelength stays the same, because water does not affect wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(500 \\times 340\\)",
+              "en": "The wavelength becomes longer, because the frequency increases.",
               "zh": ""
             }
           ],
@@ -12309,80 +12309,80 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A sound wave has frequency 250 Hz. Which expression gives its period in s?",
+            "en": "Two musical notes have the same pitch and the same loudness, but they sound different. What is different about the two sound waves?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2\\pi \\times 250\\)",
+              "en": "Their frequencies.",
               "zh": ""
             },
             {
-              "en": "\\(250^{2}\\)",
+              "en": "Their waveforms, which give each instrument its own quality or timbre.",
               "zh": ""
             },
             {
-              "en": "\\(250\\)",
+              "en": "Their amplitudes.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{250}\\)",
+              "en": "Their speeds in air.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "3C-2",
           "qid": "3C-q27"
         },
         {
           "title": "",
           "q": {
-            "en": "Sound travels at 340 m/s. Which expression gives the time to travel 170 m in s?",
+            "en": "A person shouts near a wall and hears an echo. Why can the echo be heard as a separate sound?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{170}{340}\\)",
+              "en": "The reflected sound has a different frequency from the original sound.",
               "zh": ""
             },
             {
-              "en": "\\(340 \\times 170\\)",
+              "en": "The reflected sound travels faster than the original sound.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{340}{170}\\)",
+              "en": "The reflected sound returns after a long enough time gap for the ear to tell it apart from the original sound.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{340 \\times 170}\\)",
+              "en": "The wall produces a new sound of its own.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "3C-2",
           "qid": "3C-q28"
         },
         {
           "title": "",
           "q": {
-            "en": "A sound wave has wavelength 0.68 m and speed 340 m/s. Which expression gives its frequency in Hz?",
+            "en": "Why can you hear someone talking around the corner of a wall, but you cannot see them?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{340 \\times 0.68}\\)",
+              "en": "Sound travels faster than light, so it reaches you first.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.68}{340}\\)",
+              "en": "Light is absorbed by air, but sound is not.",
               "zh": ""
             },
             {
-              "en": "\\(0.68 \\times 340\\)",
+              "en": "Sound is reflected by the wall, but light passes through it.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{340}{0.68}\\)",
+              "en": "Sound has a wavelength comparable to the size of the opening, so it diffracts a lot; light has a much shorter wavelength, so it diffracts very little.",
               "zh": ""
             }
           ],
@@ -12533,24 +12533,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A sound wave has frequency 400 Hz and speed 340 m/s. Which expression gives its wavelength in m?",
+            "en": "A person walks between two loudspeakers that give out the same note and finds places where the sound is very quiet. Why?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{340}{400}\\)",
+              "en": "At those places the waves from the two speakers arrive out of phase and cancel each other.",
               "zh": ""
             },
             {
-              "en": "\\(400 \\times 340\\)",
+              "en": "At those places the sound is absorbed by the air.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{400}{340}\\)",
+              "en": "At those places the sound changes into a higher frequency.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{340 \\times 400}\\)",
+              "en": "At those places the speakers stop vibrating.",
               "zh": ""
             }
           ],
@@ -12561,52 +12561,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "An echo returns from a wall 170 m away after 1 s. Which expression gives the speed of sound in m/s?",
+            "en": "On a warm day, sound travels faster in air than on a cold day. Why?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{170}{1}\\)",
+              "en": "Warm air has more particles, so sound has more to push against.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2 \\times 170}\\)",
+              "en": "The air particles move faster when the air is warmer, so they pass on the vibrations more quickly.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2 \\times 170}{1}\\)",
+              "en": "Warm air changes sound into light, which travels faster.",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 170 \\times 1\\)",
+              "en": "The frequency of sound increases on a warm day.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "3C-2",
           "qid": "3C-q36"
         },
         {
           "title": "",
           "q": {
-            "en": "An echo is heard 0.4 s after a short clap in front of a wall. Which expression gives the distance to the wall in m? (speed of sound = 340 m/s)",
+            "en": "A ship sends a sound pulse down to the seabed and measures the time for the echo to return. Why must the distance to the seabed be found from half of the distance the sound travels?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(340 \\times 0.4\\)",
+              "en": "Half of the sound is absorbed by the seabed.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{340}{0.4 \\times 2}\\)",
+              "en": "The sound travels more slowly on the way back.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{340 \\times 0.4}{2}\\)",
+              "en": "The sound travels down to the seabed and then back up to the ship, so the total path is twice the depth.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.4}{340}\\)",
+              "en": "The echo has half the frequency of the original sound.",
               "zh": ""
             }
           ],
@@ -12756,28 +12756,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The SI unit of electric charge is the",
+            "en": "Why does a plastic rod become charged when it is rubbed with a cloth?",
             "zh": ""
           },
           "options": [
             {
-              "en": "volt",
+              "en": "Electrons are transferred between the rod and the cloth, so one becomes negative and the other positive.",
               "zh": ""
             },
             {
-              "en": "ohm",
+              "en": "Protons are transferred from the rod to the cloth.",
               "zh": ""
             },
             {
-              "en": "coulomb",
+              "en": "New charges are created on the rod by rubbing.",
               "zh": ""
             },
             {
-              "en": "ampere",
+              "en": "The rubbing turns the atoms of the rod into electrons.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "4A-1",
           "qid": "4A-q1"
         },
@@ -12868,24 +12868,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Coulomb's law states that the force between two point charges is proportional to the product of the charges and",
+            "en": "Coulomb's law states that the electrostatic force between two point charges is",
             "zh": ""
           },
           "options": [
             {
-              "en": "inversely proportional to the square of the distance",
+              "en": "proportional to \\(q_1 q_2\\) and inversely proportional to \\(r^{2}\\)",
               "zh": ""
             },
             {
-              "en": "the square of the distance between them",
+              "en": "proportional to \\(q_1 + q_2\\) only",
               "zh": ""
             },
             {
-              "en": "independent of the distance",
+              "en": "proportional to \\(r^{2}\\)",
               "zh": ""
             },
             {
-              "en": "the distance between them",
+              "en": "independent of both charge and separation",
               "zh": ""
             }
           ],
@@ -12896,80 +12896,80 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Two point charges of \\(2.0 \\times 10^{-6}\\) C and \\(3.0 \\times 10^{-6}\\) C are 0.5 m apart. Which expression gives the force between them in N? (\\(k = 9.0 \\times 10^{9}\\))",
+            "en": "Why does the electrostatic force between two point charges fall off so quickly as they move apart?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(9.0 \\times 10^{9} \\times 2.0 \\times 10^{-6} \\times 3.0 \\times 10^{-6} \\times 0.5^{2}\\)",
+              "en": "The charges lose charge as they move apart.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{9.0 \\times 10^{9}}{2.0 \\times 10^{-6} \\times 3.0 \\times 10^{-6} \\times 0.5^{2}}\\)",
+              "en": "The force follows an inverse-square law, because the influence of a point charge spreads out in all directions over an area that grows with the square of the distance.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{9.0 \\times 10^{9} \\times 2.0 \\times 10^{-6} \\times 3.0 \\times 10^{-6}}{0.5}\\)",
+              "en": "The force falls because the charges slow down.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{9.0 \\times 10^{9} \\times 2.0 \\times 10^{-6} \\times 3.0 \\times 10^{-6}}{0.5^{2}}\\)",
+              "en": "The force falls because air between the charges absorbs the force.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "4A-1",
           "qid": "4A-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "The electrostatic force between two point charges is proportional to",
+            "en": "Two charged spheres repel each other. A student concludes that both spheres must be positively charged. Why is this conclusion not justified?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(r^{2}\\)",
+              "en": "The spheres could have opposite charges, because unlike charges repel.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{r^{2}}\\)",
+              "en": "The spheres must both be positive, because only positive charges can repel.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{r}\\)",
+              "en": "The spheres could both be negatively charged, because any two like charges repel.",
               "zh": ""
             },
             {
-              "en": "the distance \\(r\\)",
+              "en": "The spheres must be neutral, because only neutral objects repel.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 2,
           "topic": "4A-1",
           "qid": "4A-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A charge of \\(2 \\times 10^{-6}\\ \\text{C}\\) experiences a force of 0.02 N. Which expression gives the electric field strength in N/C?",
+            "en": "The direction of an electric field at a point is defined as the direction of",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{0.02 \\times 2 \\times 10^{-6}}\\)",
+              "en": "the force on a small negative test charge placed at that point.",
               "zh": ""
             },
             {
-              "en": "\\(0.02 \\times 2 \\times 10^{-6}\\)",
+              "en": "the motion of the electrons in a nearby wire.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2 \\times 10^{-6}}{0.02}\\)",
+              "en": "the force on any neutral object placed at that point.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.02}{2 \\times 10^{-6}}\\)",
+              "en": "the force on a small positive test charge placed at that point.",
               "zh": ""
             }
           ],
@@ -13008,84 +13008,84 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Two charges of \\(1 \\times 10^{-6}\\ \\text{C}\\) each are 10 cm apart. Which expression gives the force between them in N? (\\(k = 9 \\times 10^{9}\\))",
+            "en": "Why can two electric field lines never cross?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(9 \\times 10^{9} \\times (1 \\times 10^{-6})^{2} \\times 0.1^{2}\\)",
+              "en": "At a crossing point the field would have two different directions, but the force on a test charge at one point can have only one direction.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{9 \\times 10^{9} \\times (1 \\times 10^{-6})^{2}}{0.1^{2}}\\)",
+              "en": "Field lines are made of charged particles that would collide.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{9 \\times 10^{9}}{(1 \\times 10^{-6})^{2} \\times 0.1^{2}}\\)",
+              "en": "Field lines only exist near positive charges.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{9 \\times 10^{9} \\times (1 \\times 10^{-6})^{2}}{10^{2}}\\)",
+              "en": "Field lines always run parallel to each other.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "4A-1",
           "qid": "4A-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "If the separation of two point charges is doubled, the force between them",
+            "en": "A metal sphere on an insulating stand is touched by a charged rod and then the rod is removed. Why does the sphere keep a charge?",
             "zh": ""
           },
           "options": [
             {
-              "en": "becomes one quarter",
+              "en": "The sphere keeps the charge because the rod's charge is copied onto it.",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "Charge has been transferred to the sphere, and it cannot flow away because the stand is an insulator.",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "The sphere keeps the charge only while the rod is nearby.",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "The insulating stand creates new charge on the sphere.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "4A-1",
           "qid": "4A-q11"
         },
         {
           "title": "",
           "q": {
-            "en": "If one of two point charges is doubled while their separation stays the same, the force between them",
+            "en": "Why can a metal object be charged by rubbing only if it is held by an insulating handle?",
             "zh": ""
           },
           "options": [
             {
-              "en": "halves",
+              "en": "Metal cannot gain or lose electrons at all.",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "The insulating handle creates the charge on the metal.",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "Metal is a conductor, so if it is held by hand the transferred charge flows through the body to the earth.",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "Rubbing only works on insulators because insulators contain more electrons.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 2,
           "topic": "4A-1",
           "qid": "4A-q12"
         },
@@ -13120,24 +13120,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The electric field strength due to a point charge decreases with distance \\(r\\) as",
+            "en": "Between two parallel metal plates connected to a battery, the electric field is uniform. What does this mean?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(r^{2}\\)",
+              "en": "The field is zero everywhere between the plates.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{r}\\)",
+              "en": "The field is strongest near the positive plate and zero near the negative plate.",
               "zh": ""
             },
             {
-              "en": "\\(r\\)",
+              "en": "The field lines run in circles between the plates.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{r^{2}}\\)",
+              "en": "The field has the same strength and direction everywhere between the plates, away from the edges.",
               "zh": ""
             }
           ],
@@ -13176,56 +13176,56 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Two point charges are separated by a distance r. If r is halved, the force between them becomes",
+            "en": "A charged conductor is connected to the earth by a wire. Why does it lose its charge?",
             "zh": ""
           },
           "options": [
             {
-              "en": "half",
+              "en": "Electrons flow through the wire between the conductor and the earth until the conductor is neutral.",
               "zh": ""
             },
             {
-              "en": "double",
+              "en": "The wire absorbs the charge and destroys it.",
               "zh": ""
             },
             {
-              "en": "four times",
+              "en": "The earth pushes the charge into the air.",
               "zh": ""
             },
             {
-              "en": "one quarter",
+              "en": "The charge stays on the conductor but becomes neutral by itself.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "4A-1",
           "qid": "4A-q16"
         },
         {
           "title": "",
           "q": {
-            "en": "A charge of 3 × 10⁻⁶ C experiences a force of 0.03 N. Which expression gives the electric field strength in N/C?",
+            "en": "Why is a small positive test charge used when defining electric field strength, rather than a large charge?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.03 \\times 3 \\times 10^{-6}\\)",
+              "en": "A large charge would not feel any force.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3 \\times 10^{-6}}{0.03}\\)",
+              "en": "A large charge would change the distribution of the charges producing the field, so the field being measured would change.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.03}{3 \\times 10^{-6}}\\)",
+              "en": "A large charge always moves in the opposite direction to the field.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.03 \\times 3 \\times 10^{-6}}\\)",
+              "en": "A small charge is used because electric field has no direction.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "4A-1",
           "qid": "4A-q17"
         },
@@ -13260,52 +13260,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Coulomb's law states that the force between two point charges is inversely proportional to the",
+            "en": "Why do two objects with like charges repel each other?",
             "zh": ""
           },
           "options": [
             {
-              "en": "square of the distance between them",
+              "en": "Like charges repel because they exchange electrons until both are neutral.",
               "zh": ""
             },
             {
-              "en": "distance between them",
+              "en": "Like charges repel because the air between them is pushed away.",
               "zh": ""
             },
             {
-              "en": "product of the charges",
+              "en": "Each charge produces an electric field, and the other charge in that field experiences a force directed away from the first charge.",
               "zh": ""
             },
             {
-              "en": "sum of the charges",
+              "en": "Like charges repel because each charge loses its charge to the other.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "4A-1",
           "qid": "4A-q19"
         },
         {
           "title": "",
           "q": {
-            "en": "A charge of 5 × 10⁻⁶ C is placed in an electric field of strength 2 × 10⁴ N/C. Which expression gives the force on it in N?",
+            "en": "In electrostatic charging, the total charge of an isolated system stays the same. Why?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{5 \\times 10^{-6}}{2 \\times 10^{4}}\\)",
+              "en": "Charging creates equal amounts of new positive and negative charge on each object.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{5 \\times 10^{-6} \\times 2 \\times 10^{4}}\\)",
+              "en": "The total charge stays the same because charges disappear when objects touch.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2 \\times 10^{4}}{5 \\times 10^{-6}}\\)",
+              "en": "The total charge stays the same only if both objects are conductors.",
               "zh": ""
             },
             {
-              "en": "\\(5 \\times 10^{-6} \\times 2 \\times 10^{4}\\)",
+              "en": "Charging only moves electrons from one object to another; charge is not created or destroyed.",
               "zh": ""
             }
           ],
@@ -13399,84 +13399,84 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The SI unit of resistance is the",
+            "en": "Why must an ammeter be connected in series with a component?",
             "zh": ""
           },
           "options": [
             {
-              "en": "ohm",
+              "en": "The ammeter must be in series because it has a very high resistance.",
               "zh": ""
             },
             {
-              "en": "volt",
+              "en": "The current to be measured must flow through the ammeter, and the ammeter has a very low resistance so that it does not noticeably change that current.",
               "zh": ""
             },
             {
-              "en": "ampere",
+              "en": "The ammeter must be in series so that it measures the potential difference.",
               "zh": ""
             },
             {
-              "en": "watt",
+              "en": "The ammeter can only work if it is connected across the battery.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "4B-1",
           "qid": "4B-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "An ammeter is connected into a circuit in",
+            "en": "Why must a voltmeter be connected in parallel with a component?",
             "zh": ""
           },
           "options": [
             {
-              "en": "parallel with the component",
+              "en": "It must be in parallel because it has a very low resistance.",
               "zh": ""
             },
             {
-              "en": "series with the component",
+              "en": "It must be in parallel so that all the circuit current flows through it.",
               "zh": ""
             },
             {
-              "en": "either way",
+              "en": "It must measure the potential difference between the two ends of the component, and its very high resistance means it takes almost no current from the circuit.",
               "zh": ""
             },
             {
-              "en": "place of the battery",
+              "en": "It must be in parallel because it measures the charge stored in the component.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 2,
           "topic": "4B-1",
           "qid": "4B-q3"
         },
         {
           "title": "",
           "q": {
-            "en": "A voltmeter is connected into a circuit in",
+            "en": "Why does an ammeter have a very low resistance?",
             "zh": ""
           },
           "options": [
             {
-              "en": "series with the component",
+              "en": "So that it can take a large share of the voltage in the circuit.",
               "zh": ""
             },
             {
-              "en": "either way",
+              "en": "So that no current flows through it.",
               "zh": ""
             },
             {
-              "en": "parallel with the component",
+              "en": "So that it can be connected in parallel without affecting the circuit.",
               "zh": ""
             },
             {
-              "en": "place of the battery",
+              "en": "So that connecting it in series does not noticeably reduce the current it is measuring.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "4B-1",
           "qid": "4B-q4"
         },
@@ -13511,24 +13511,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A current of 2 A flows for 5 s. Which expression gives the charge transferred in C?",
+            "en": "A student says that a resistor 'uses up' current, so the current leaving a resistor is smaller than the current entering it. Why is this wrong?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2 \\times 5\\)",
+              "en": "Current is the flow of charge, and charge is conserved, so the current is the same on both sides of the resistor; it is energy that is transferred in the resistor.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{5}{2}\\)",
+              "en": "The current leaving is larger because the resistor adds electrons.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2 \\times 5}\\)",
+              "en": "The current is used up because electrons are destroyed in the resistor.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2}{5}\\)",
+              "en": "The current is the same only if the resistor has no resistance.",
               "zh": ""
             }
           ],
@@ -13539,108 +13539,108 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A charge of 12 C flows past a point in 4 s. Which expression gives the current in A?",
+            "en": "Why does the resistance of a metal wire increase when the wire gets hotter?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{4}{12}\\)",
+              "en": "The electrons stop moving completely when the wire is hot.",
               "zh": ""
             },
             {
-              "en": "\\(12 \\times 4\\)",
+              "en": "The metal ions vibrate more, so the drifting electrons collide with them more often.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{12}{4}\\)",
+              "en": "The wire gains more electrons when it is hot, which block the current.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{12 \\times 4}\\)",
+              "en": "The voltage across the wire becomes zero when it is hot.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "4B-1",
           "qid": "4B-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A resistor of 5 Ω carries a current of 2 A. Which expression gives the voltage across it in V?",
+            "en": "Why is Ohm's law only true for a metal wire at constant temperature?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{5 \\times 2}\\)",
+              "en": "At other temperatures the current stops flowing.",
               "zh": ""
             },
             {
-              "en": "\\(5 \\times 2\\)",
+              "en": "At other temperatures the voltage becomes zero.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{5}{2}\\)",
+              "en": "The resistance of the wire changes with temperature, so if the temperature changes the current is no longer proportional to the voltage.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2}{5}\\)",
+              "en": "Ohm's law only applies to insulators at constant temperature.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 2,
           "topic": "4B-1",
           "qid": "4B-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A 12 V supply drives a current of 3 A through a resistor. Which expression gives its resistance in Ω?",
+            "en": "Why does a thin wire have a greater resistance than a thick wire of the same material and length?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{12}{3}\\)",
+              "en": "The thin wire contains more free electrons, which block each other.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{12 \\times 3}\\)",
+              "en": "The thin wire has a greater resistance because it has a higher voltage across it.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3}{12}\\)",
+              "en": "The thick wire has a greater resistance because it contains more metal.",
               "zh": ""
             },
             {
-              "en": "\\(12 \\times 3\\)",
+              "en": "In the thin wire the drifting electrons have a narrower path, so they are more restricted and collide more with the metal ions.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "4B-1",
           "qid": "4B-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A current of 2 A flows through a 6 Ω resistor. Which expression gives the power dissipated in W?",
+            "en": "For a fixed resistance, if the current is doubled, the power dissipated in the resistor",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2^{2} \\times 6\\)",
+              "en": "becomes four times",
               "zh": ""
             },
             {
-              "en": "\\(6^{2} \\times 2\\)",
+              "en": "doubles",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 6\\)",
+              "en": "halves",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2^{2}}{6}\\)",
+              "en": "is unchanged",
               "zh": ""
             }
           ],
@@ -13651,52 +13651,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "If the resistance of a component doubles at constant voltage, the current",
+            "en": "The potential difference across a component is 6 V. What does this tell us?",
             "zh": ""
           },
           "options": [
             {
-              "en": "becomes four times",
+              "en": "Each coulomb of charge passing through the component transfers 6 J of electrical energy.",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "Each coulomb of charge passing through the component transfers 6 A of current.",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "The component stores 6 C of charge.",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "The component carries 6 J of charge each second.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "4B-1",
           "qid": "4B-q11"
         },
         {
           "title": "",
           "q": {
-            "en": "If the voltage across a fixed resistor doubles, the current",
+            "en": "Why is the voltage of the supply shared between resistors connected in series?",
             "zh": ""
           },
           "options": [
             {
-              "en": "is unchanged",
+              "en": "The voltage is shared because the current is split between the resistors.",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "Each coulomb of charge passes through every resistor in turn and transfers some of its energy in each one, so the energy per coulomb is shared.",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "The voltage is shared because each resistor creates its own voltage.",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "The voltage is shared only if all the resistors have different resistances.",
               "zh": ""
             }
           ],
@@ -13791,80 +13791,80 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A current of 4 A flows through a 3 Ω resistor. Which expression gives the voltage across it in V?",
+            "en": "Why does a diode allow current to flow in only one direction?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(4 \\div 3\\)",
+              "en": "It stores charge in one direction and releases it in the other.",
               "zh": ""
             },
             {
-              "en": "\\(3 \\div 4\\)",
+              "en": "It has the same low resistance in both directions.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{4 \\times 3}\\)",
+              "en": "It has a very low resistance in one direction but a very high resistance in the opposite direction.",
               "zh": ""
             },
             {
-              "en": "\\(4 \\times 3\\)",
+              "en": "It increases the voltage in one direction and decreases it in the other.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "4B-1",
           "qid": "4B-q16"
         },
         {
           "title": "",
           "q": {
-            "en": "Which of these is the correct unit of electric current?",
+            "en": "Why does a short circuit cause a very large current?",
             "zh": ""
           },
           "options": [
             {
-              "en": "volt",
+              "en": "The short circuit increases the resistance of the circuit.",
               "zh": ""
             },
             {
-              "en": "ohm",
+              "en": "The short circuit decreases the current because charge is lost.",
               "zh": ""
             },
             {
-              "en": "ampere",
+              "en": "The short circuit increases the voltage of the battery.",
               "zh": ""
             },
             {
-              "en": "coulomb",
+              "en": "The current finds a path of very low resistance, so for the same supply voltage the current becomes very large.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "4B-1",
           "qid": "4B-q17"
         },
         {
           "title": "",
           "q": {
-            "en": "A voltmeter is used to measure the",
+            "en": "At a junction in a circuit, the total current flowing in equals the total current flowing out. Why?",
             "zh": ""
           },
           "options": [
             {
-              "en": "potential difference across a component",
+              "en": "Charge cannot build up at the junction or disappear, so the charge arriving each second equals the charge leaving each second.",
               "zh": ""
             },
             {
-              "en": "current through a component",
+              "en": "The junction stores charge and releases it later.",
               "zh": ""
             },
             {
-              "en": "resistance of a component",
+              "en": "The currents are equal only if all branches have the same resistance.",
               "zh": ""
             },
             {
-              "en": "charge stored in a component",
+              "en": "The junction creates extra current for each branch.",
               "zh": ""
             }
           ],
@@ -13875,112 +13875,112 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Two resistors of 6 Ω and 3 Ω are connected in parallel. Which expression gives their combined resistance in Ω?",
+            "en": "Two unequal resistors are connected in parallel. Compared with the smaller resistor alone, the combined resistance is",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(6 + 3\\)",
+              "en": "larger than either resistor",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{6} + \\frac{1}{3}\\)",
+              "en": "equal to the larger resistor",
               "zh": ""
             },
             {
-              "en": "\\(6 \\times 3\\)",
+              "en": "smaller than either resistor",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6 \\times 3}{6 + 3}\\)",
+              "en": "equal to their arithmetic mean",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "4B-1",
           "qid": "4B-q19"
         },
         {
           "title": "",
           "q": {
-            "en": "Which component allows current to flow in only one direction?",
+            "en": "Why do the lamps in a home lighting circuit stay lit when one lamp is switched off?",
             "zh": ""
           },
           "options": [
             {
-              "en": "a resistor",
+              "en": "The lamps are connected in series, so the current skips the lamp that is off.",
               "zh": ""
             },
             {
-              "en": "a fuse",
+              "en": "The lamps are connected in parallel, so each lamp has its own path to the supply.",
               "zh": ""
             },
             {
-              "en": "a capacitor",
+              "en": "The lamps store charge and keep glowing.",
               "zh": ""
             },
             {
-              "en": "a diode",
+              "en": "The switched-off lamp passes its current to the others through the switch.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "4B-1",
           "qid": "4B-q20"
         },
         {
           "title": "",
           "q": {
-            "en": "The frequency of the mains electricity supply in Hong Kong is",
+            "en": "Why is mains electricity supplied as alternating current rather than direct current?",
             "zh": ""
           },
           "options": [
             {
-              "en": "50 Hz",
+              "en": "Alternating current does not heat the cables at all.",
               "zh": ""
             },
             {
-              "en": "200 Hz",
+              "en": "Direct current cannot flow through wires.",
               "zh": ""
             },
             {
-              "en": "10 Hz",
+              "en": "Alternating current can be changed to a higher or lower voltage easily by transformers, which makes transmission more efficient.",
               "zh": ""
             },
             {
-              "en": "100 Hz",
+              "en": "Alternating current has no voltage.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "4B-2",
           "qid": "4B-q21"
         },
         {
           "title": "",
           "q": {
-            "en": "In a three-pin plug the earth wire is connected to the",
+            "en": "Why is the earth wire connected to the metal case of an appliance?",
             "zh": ""
           },
           "options": [
             {
-              "en": "fuse only",
+              "en": "The earth wire carries the normal working current to the appliance.",
               "zh": ""
             },
             {
-              "en": "metal case of the appliance",
+              "en": "The earth wire increases the voltage supplied to the case.",
               "zh": ""
             },
             {
-              "en": "live terminal",
+              "en": "The earth wire stores charge so that the case cannot become live.",
               "zh": ""
             },
             {
-              "en": "neutral terminal",
+              "en": "If the live wire touches the case, a large current flows through the earth wire and blows the fuse, disconnecting the appliance.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "4B-2",
           "qid": "4B-q22"
         },
@@ -14071,24 +14071,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "An appliance draws 5 A from the 220 V mains. Which expression gives its power in W?",
+            "en": "Why does a fuse protect the wiring of a circuit, and not just the appliance?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(220 \\times 5\\)",
+              "en": "If the current is too large, the cables can overheat; the fuse melts and cuts off the current before the cables become dangerously hot.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{220}{5}\\)",
+              "en": "The fuse protects the wiring by increasing the resistance of the cables.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{5}{220}\\)",
+              "en": "The fuse protects the wiring by lowering the mains voltage.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{220 \\times 5}\\)",
+              "en": "The fuse protects the wiring by storing the extra current.",
               "zh": ""
             }
           ],
@@ -14099,52 +14099,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A 2200 W heater runs on 220 V. Which expression gives the current it draws in A?",
+            "en": "Why are some appliances described as double insulated and do not need an earth wire?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{2200 \\times 220}\\)",
+              "en": "They use a lower voltage, so they cannot give an electric shock.",
               "zh": ""
             },
             {
-              "en": "\\(2200 \\times 220\\)",
+              "en": "Their casing is made of insulating material, or they have extra insulation, so the user cannot touch a live metal part.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2200}{220}\\)",
+              "en": "They have a fuse in the earth wire instead.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{220}{2200}\\)",
+              "en": "They do not use any current.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "4B-2",
           "qid": "4B-q27"
         },
         {
           "title": "",
           "q": {
-            "en": "A 1 kW appliance runs for 2 hours. Which expression gives the energy used in kWh?",
+            "en": "Why is electrical energy in the home measured in kilowatt-hours rather than kilowatts?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{2 \\times 1000}\\)",
+              "en": "The kilowatt-hour is a unit of power, and the kilowatt is a unit of energy.",
               "zh": ""
             },
             {
-              "en": "\\(1000 \\times 2\\)",
+              "en": "The kilowatt-hour measures the current drawn by the appliance.",
               "zh": ""
             },
             {
-              "en": "\\(1 \\times 2\\)",
+              "en": "The kilowatt is a unit of power, the rate of using energy; the energy used also depends on how long the appliance runs.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2}\\)",
+              "en": "The kilowatt-hour measures the voltage of the supply.",
               "zh": ""
             }
           ],
@@ -14155,56 +14155,56 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A 3 kW appliance operates on 220 V. Which expression gives the current it draws in A?",
+            "en": "Why can an overloaded extension lead become hot and cause a fire?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(3000 \\times 220\\)",
+              "en": "The voltage of the supply increases when more appliances are connected.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3000}{220}\\)",
+              "en": "The cable absorbs charge and stores it as heat.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{3000 \\times 220}\\)",
+              "en": "The fuse makes the cable hotter when it is about to melt.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{220}{3000}\\)",
+              "en": "A large current flows through the cable, and the heating in the cable depends strongly on the current, so the cable heats up.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "4B-2",
           "qid": "4B-q29"
         },
         {
           "title": "",
           "q": {
-            "en": "An appliance draws 3 A at 220 V for 10 s. Which expression gives the energy transferred in J?",
+            "en": "Why is a circuit breaker sometimes used instead of a fuse?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{220}{3 \\times 10}\\)",
+              "en": "A circuit breaker switches off the circuit when the current is too large and can be reset, while a fuse melts and must be replaced.",
               "zh": ""
             },
             {
-              "en": "\\(220 \\times 3\\)",
+              "en": "A circuit breaker increases the current when there is a fault.",
               "zh": ""
             },
             {
-              "en": "\\(220 \\times 3 \\times 10\\)",
+              "en": "A circuit breaker works only with direct current.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{220 \\times 3 \\times 10}\\)",
+              "en": "A circuit breaker reduces the voltage of the supply to zero at all times.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "4B-2",
           "qid": "4B-q30"
         },
@@ -14323,168 +14323,168 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A 5 A fuse is unsuitable for a 2000 W appliance on 220 V because the normal current is about",
+            "en": "A fuse should be rated a little above the appliance’s normal operating current. If that operating current is larger than 5 A, a 5 A fuse is",
             "zh": ""
           },
           "options": [
             {
-              "en": "9 A",
+              "en": "ideal because it is smaller",
               "zh": ""
             },
             {
-              "en": "0.1 A",
+              "en": "likely to blow in normal use",
               "zh": ""
             },
             {
-              "en": "5 A",
+              "en": "suitable if the cable is thick",
               "zh": ""
             },
             {
-              "en": "220 A",
+              "en": "needed for lighting only",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "4B-2",
           "qid": "4B-q35"
         },
         {
           "title": "",
           "q": {
-            "en": "An appliance draws 4 A from the 220 V mains. Which expression gives its power in W?",
+            "en": "Why is the switch of an appliance placed in the live wire?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(220 \\times 4\\)",
+              "en": "The switch is placed in the live wire because the neutral wire carries no current.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{220}{4}\\)",
+              "en": "When the switch is open, the appliance is disconnected from the live wire, so it is not live and is safer to touch.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{4}{220}\\)",
+              "en": "The switch in the live wire increases the voltage to the appliance.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{220 \\times 4}\\)",
+              "en": "The switch in the live wire earths the appliance.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "4B-2",
           "qid": "4B-q36"
         },
         {
           "title": "",
           "q": {
-            "en": "A 2200 W appliance operates on 220 V. Which expression gives the current it draws in A?",
+            "en": "Why is the metal case of an appliance dangerous if it becomes connected to the live wire and there is no working earth connection?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2200 \\times 220\\)",
+              "en": "The case becomes live at zero voltage, so it attracts static charge.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{220}{2200}\\)",
+              "en": "The case becomes dangerous only if it is connected to the neutral wire.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2200 \\times 220}\\)",
+              "en": "The case becomes live at the mains voltage, so a person who touches it and is connected to earth can receive a large electric shock.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2200}{220}\\)",
+              "en": "The case becomes dangerous because it stores heat from the current.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "4B-2",
           "qid": "4B-q37"
         },
         {
           "title": "",
           "q": {
-            "en": "In a mains cable, the earth wire is usually coloured",
+            "en": "Why is the neutral wire of the mains supply at about the same potential as the earth?",
             "zh": ""
           },
           "options": [
             {
-              "en": "brown",
+              "en": "The neutral wire is connected to the live wire inside the socket.",
               "zh": ""
             },
             {
-              "en": "green and yellow",
+              "en": "The neutral wire carries no current at any time.",
               "zh": ""
             },
             {
-              "en": "blue",
+              "en": "The neutral wire is at a higher potential than the live wire.",
               "zh": ""
             },
             {
-              "en": "black",
+              "en": "The neutral wire is connected to earth at the supply, so the potential difference between the live wire and neutral is about the mains voltage.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "4B-2",
           "qid": "4B-q38"
         },
         {
           "title": "",
           "q": {
-            "en": "The live wire in a mains cable is usually coloured",
+            "en": "An appliance is rated 220 V, 1000 W. What does this tell us?",
             "zh": ""
           },
           "options": [
             {
-              "en": "blue",
+              "en": "When connected to a 220 V supply, it transfers 1000 J of electrical energy each second.",
               "zh": ""
             },
             {
-              "en": "green and yellow",
+              "en": "It always transfers 1000 J of energy each second, whatever the supply voltage.",
               "zh": ""
             },
             {
-              "en": "brown",
+              "en": "It uses 1000 J of energy in total before it stops.",
               "zh": ""
             },
             {
-              "en": "white",
+              "en": "It needs a current of 1000 A to work.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "4B-2",
           "qid": "4B-q39"
         },
         {
           "title": "",
           "q": {
-            "en": "An appliance is marked '220 V, 1000 W'. Which expression gives its resistance in Ω when operating normally?",
+            "en": "Why is it dangerous to touch a mains appliance with wet hands?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(1000 \\times 220\\)",
+              "en": "Water increases the voltage of the mains supply.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1000}{220}\\)",
+              "en": "Wet skin has a much lower resistance than dry skin, so a larger current can flow through the body.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1000}{220^{2}}\\)",
+              "en": "Wet skin has a higher resistance, so the voltage across the body increases.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{220^{2}}{1000}\\)",
+              "en": "Water makes the body an insulator, so charge builds up on the skin.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "4B-2",
           "qid": "4B-q40"
         }
@@ -14546,56 +14546,56 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The direction of the magnetic field around a straight current-carrying wire is found using",
+            "en": "Why are magnetic field lines drawn as closed loops?",
             "zh": ""
           },
           "options": [
             {
-              "en": "the right-hand grip rule",
+              "en": "Magnetic field lines start on a north pole and end on a south pole, so they stop inside the magnet.",
               "zh": ""
             },
             {
-              "en": "Lenz's law",
+              "en": "Magnetic field lines are closed because magnets have no poles.",
               "zh": ""
             },
             {
-              "en": "Faraday's law",
+              "en": "Magnetic field lines are closed only outside the magnet.",
               "zh": ""
             },
             {
-              "en": "Fleming's left-hand rule",
+              "en": "Magnetic poles always come in north-south pairs, so field lines continue inside the magnet from south to north and form closed loops.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "4C-1",
           "qid": "4C-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "The SI unit of magnetic flux density is the",
+            "en": "Why does a compass needle point along the magnetic field?",
             "zh": ""
           },
           "options": [
             {
-              "en": "weber",
+              "en": "The magnetic field exerts a turning effect on the needle until it lines up with the field direction.",
               "zh": ""
             },
             {
-              "en": "farad",
+              "en": "The compass needle is attracted only by gravity.",
               "zh": ""
             },
             {
-              "en": "henry",
+              "en": "The compass needle points along the field because it carries an electric current.",
               "zh": ""
             },
             {
-              "en": "tesla",
+              "en": "The compass needle points at right angles to the field.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "4C-1",
           "qid": "4C-q2"
         },
@@ -14686,84 +14686,84 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A straight wire of length 0.25 m carries 2 A at right angles to a 0.6 T field. Which expression gives the force on it in N?",
+            "en": "Why does placing a soft iron core inside a solenoid make the electromagnet stronger?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.6 \\times 2 \\times 0.25\\)",
+              "en": "The soft iron increases the current in the coil.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.6 \\times 2 \\times 0.25}\\)",
+              "en": "The soft iron becomes magnetised by the field of the solenoid, and its own field adds to the field of the coil.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.6 \\times 2}{0.25}\\)",
+              "en": "The soft iron blocks the magnetic field outside the coil.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2 \\times 0.25}{0.6}\\)",
+              "en": "The soft iron turns the magnetic field into an electric field.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "4C-1",
           "qid": "4C-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "A charge of \\(2 \\times 10^{-6}\\) C moves at 300 m/s perpendicular to a 0.4 T field. Which expression gives the force on it in N?",
+            "en": "Why is soft iron used for the core of an electromagnet rather than steel?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.4 \\times 2 \\times 10^{-6} \\times 300\\)",
+              "en": "Soft iron keeps its magnetism permanently after the current is switched off.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.4 \\times 2 \\times 10^{-6} \\times 300}\\)",
+              "en": "Steel cannot be magnetised at all.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{300}{0.4 \\times 2 \\times 10^{-6}}\\)",
+              "en": "Soft iron loses its magnetism quickly when the current is switched off, so the electromagnet can be turned on and off.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.4 \\times 2 \\times 10^{-6}}{300}\\)",
+              "en": "Soft iron is used because it does not conduct electricity.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "4C-1",
           "qid": "4C-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A wire of length 0.2 m carries 3 A at right angles to a 0.5 T field. Which expression gives the force on it in N?",
+            "en": "Why does the magnetic field become weaker further away from a long straight current-carrying wire?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{0.5 \\times 3}{0.2}\\)",
+              "en": "The current in the wire becomes smaller further from the wire.",
               "zh": ""
             },
             {
-              "en": "\\(0.5 \\times 3 \\times 0.2\\)",
+              "en": "The field becomes weaker because the wire loses charge with distance.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.5 \\times 3 \\times 0.2}\\)",
+              "en": "The field becomes weaker because air absorbs the magnetic field.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3 \\times 0.2}{0.5}\\)",
+              "en": "The field lines are circles around the wire, and further from the wire the circles are larger, so the field lines are spread further apart.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "4C-1",
           "qid": "4C-q8"
         },
@@ -14826,28 +14826,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "If the current through a straight wire doubles, the magnetic field strength at a fixed nearby point",
+            "en": "Two long straight wires carry currents in the same direction. Why do they attract each other?",
             "zh": ""
           },
           "options": [
             {
-              "en": "becomes four times",
+              "en": "Each wire is in the magnetic field produced by the other, and the force on each current-carrying wire is towards the other wire.",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "The wires attract because they carry opposite charges.",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "The wires attract because the currents cancel each other.",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "The wires attract because the magnetic field between them is zero.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "4C-1",
           "qid": "4C-q11"
         },
@@ -15078,28 +15078,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The strength of the magnetic field at a distance r from a long straight wire is proportional to the",
+            "en": "How can the direction of the magnetic field around a straight current-carrying wire be found?",
             "zh": ""
           },
           "options": [
             {
-              "en": "distance r",
+              "en": "Grip the wire with the right hand, with the thumb pointing in the direction of the field; the fingers curl in the direction of the current.",
               "zh": ""
             },
             {
-              "en": "square of the current",
+              "en": "Grip the wire with the right hand, with the thumb pointing in the direction of the current; the fingers curl in the direction of the field.",
               "zh": ""
             },
             {
-              "en": "current",
+              "en": "Use Fleming's left-hand rule, with the first finger pointing along the wire.",
               "zh": ""
             },
             {
-              "en": "square of the distance",
+              "en": "The field points in the same direction as the current, along the wire.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "4C-1",
           "qid": "4C-q20"
         },
@@ -15190,24 +15190,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "In Fleming's left-hand rule, the first finger represents the",
+            "en": "Why does a current-carrying wire experience a force in a magnetic field?",
             "zh": ""
           },
           "options": [
             {
-              "en": "magnetic field",
+              "en": "The moving charges that make up the current experience a force from the magnetic field, and this force is passed on to the wire.",
               "zh": ""
             },
             {
-              "en": "current",
+              "en": "The wire experiences a force because it becomes electrically charged.",
               "zh": ""
             },
             {
-              "en": "charge",
+              "en": "The wire experiences a force because the magnetic field heats the wire.",
               "zh": ""
             },
             {
-              "en": "force",
+              "en": "The wire experiences a force only if it is a permanent magnet.",
               "zh": ""
             }
           ],
@@ -15246,168 +15246,168 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A wire of length 0.4 m carries 5 A perpendicular to a 0.3 T field. Which expression gives the force on it in N?",
+            "en": "Why is a split-ring commutator used in a simple d.c. motor?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.3 \\times 5 \\times 0.4\\)",
+              "en": "It changes the alternating current from the supply into direct current.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.3 \\times 5 \\times 0.4}\\)",
+              "en": "It reverses the current in the coil every half turn, so the turning effect keeps acting in the same direction and the coil keeps rotating.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{5 \\times 0.4}{0.3}\\)",
+              "en": "It increases the current in the coil every half turn.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.3 \\times 5}{0.4}\\)",
+              "en": "It stops the coil from turning after half a turn.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "4C-2",
           "qid": "4C-q26"
         },
         {
           "title": "",
           "q": {
-            "en": "A particle of mass \\(2 \\times 10^{-26}\\) kg and charge \\(1.6 \\times 10^{-19}\\) C moves at \\(3 \\times 10^{5}\\) m/s perpendicular to a 0.5 T field. Which expression gives the radius of its path in m?",
+            "en": "Why does a charged particle moving perpendicular to a uniform magnetic field follow a circular path?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{0.5 \\times 1.6 \\times 10^{-19}}{2 \\times 10^{-26} \\times 3 \\times 10^{5}}\\)",
+              "en": "The magnetic force is always in the direction of motion, so the particle speeds up in a circle.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2 \\times 10^{-26} \\times 3 \\times 10^{5}}{1.6 \\times 10^{-19}}\\)",
+              "en": "The magnetic force pulls the particle towards the magnet in a straight line.",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 10^{-26} \\times 3 \\times 10^{5} \\times 0.5 \\times 1.6 \\times 10^{-19}\\)",
+              "en": "The magnetic force is always perpendicular to the velocity, so it changes the direction of motion but not the speed.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2 \\times 10^{-26} \\times 3 \\times 10^{5}}{0.5 \\times 1.6 \\times 10^{-19}}\\)",
+              "en": "The particle follows a circle because the magnetic force does work on it.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "4C-2",
           "qid": "4C-q27"
         },
         {
           "title": "",
           "q": {
-            "en": "A force of 0.6 N acts on a wire of length 0.5 m carrying 4 A perpendicular to a magnetic field. Which expression gives the field \\(B\\) in T?",
+            "en": "Why does the magnetic force on a moving charged particle do no work on the particle?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.6 \\times 4 \\times 0.5\\)",
+              "en": "The force is always parallel to the motion, so it speeds the particle up.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.6}{4 \\times 0.5}\\)",
+              "en": "The force is zero whenever the particle moves.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{4 \\times 0.5}{0.6}\\)",
+              "en": "The force does no work because magnetic fields have no energy.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.6 \\times 4 \\times 0.5}\\)",
+              "en": "The force is always perpendicular to the motion, so the particle does not move in the direction of the force.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "4C-2",
           "qid": "4C-q28"
         },
         {
           "title": "",
           "q": {
-            "en": "A motor coil has 200 turns and an area of 15 cm². It carries a current of 4 A in a field of 0.02 T. Which expression gives the turning effect in N m?",
+            "en": "Why does a current-carrying coil in a magnetic field experience a turning effect?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(200 \\times 0.0015 \\times 4 \\div 0.02\\)",
+              "en": "The forces on opposite sides of the coil are in opposite directions, so they form a couple that turns the coil.",
               "zh": ""
             },
             {
-              "en": "\\(200 \\times 0.0015 \\times 4 \\times 0.02\\)",
+              "en": "The forces on opposite sides of the coil are in the same direction, so the coil moves sideways.",
               "zh": ""
             },
             {
-              "en": "\\(200 \\times 15 \\times 4 \\times 0.02\\)",
+              "en": "The coil turns because it becomes a permanent magnet with no forces.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{200 \\times 4 \\times 0.02}{0.0015}\\)",
+              "en": "The coil turns because the current heats one side more than the other.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "4C-2",
           "qid": "4C-q29"
         },
         {
           "title": "",
           "q": {
-            "en": "A wire of length 0.5 m carries 4 A at 90° to a 0.2 T field. Which expression gives the force on it in N?",
+            "en": "In a loudspeaker, why does the cone vibrate when an alternating current flows through the coil?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.2 \\times 4 \\times 0.5\\)",
+              "en": "The coil heats up and cools down, which pushes the cone.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.2 \\times 4 \\times 0.5}\\)",
+              "en": "The coil is in a magnetic field, so the alternating current produces an alternating force on the coil, which moves the cone to and fro.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{4 \\times 0.5}{0.2}\\)",
+              "en": "The coil becomes electrically charged and attracts the cone.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.2 \\times 4}{0.5}\\)",
+              "en": "The alternating current produces a steady force in one direction only.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "4C-2",
           "qid": "4C-q30"
         },
         {
           "title": "",
           "q": {
-            "en": "If the current through a conductor in a magnetic field doubles, the force on it",
+            "en": "Why is there no force on a current-carrying wire placed parallel to a magnetic field?",
             "zh": ""
           },
           "options": [
             {
-              "en": "doubles",
+              "en": "The magnetic field is zero near a wire that is parallel to it.",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "The current stops flowing when the wire is parallel to the field.",
               "zh": ""
             },
             {
-              "en": "is unchanged",
+              "en": "The magnetic force depends on the component of the current perpendicular to the field, and this component is zero when the wire is parallel to the field.",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "The force is zero because the wire is parallel to the field and so has no resistance.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "4C-2",
           "qid": "4C-q31"
         },
@@ -15526,28 +15526,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A wire of length 0.5 m carries 4 A perpendicular to a 0.2 T field. Which expression gives the force on it in N?",
+            "en": "A charged particle enters a uniform magnetic field at an angle, so its velocity has one component parallel to the field and one perpendicular to it. What path does it follow?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{4 \\times 0.5}{0.2}\\)",
+              "en": "A circle, because the parallel component is cancelled by the magnetic force.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.2 \\times 4}{0.5}\\)",
+              "en": "A straight line, because the two components cancel each other.",
               "zh": ""
             },
             {
-              "en": "\\(0.2 \\times 4 \\times 0.5\\)",
+              "en": "A parabola, because the magnetic force is constant in one direction.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.2 \\times 4 \\times 0.5}\\)",
+              "en": "A helix, because the perpendicular component makes it circle while the parallel component carries it along the field.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "4C-2",
           "qid": "4C-q36"
         },
@@ -15610,52 +15610,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "In Fleming's left-hand rule, the second finger represents the",
+            "en": "Why are carbon brushes used in a d.c. motor?",
             "zh": ""
           },
           "options": [
             {
-              "en": "magnetic field",
+              "en": "They keep electrical contact between the supply and the rotating commutator.",
               "zh": ""
             },
             {
-              "en": "current",
+              "en": "They reverse the magnetic field every half turn.",
               "zh": ""
             },
             {
-              "en": "force",
+              "en": "They stop the coil from rotating.",
               "zh": ""
             },
             {
-              "en": "charge",
+              "en": "They increase the resistance of the coil.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "4C-2",
           "qid": "4C-q39"
         },
         {
           "title": "",
           "q": {
-            "en": "The SI unit of the force on a current-carrying conductor is the",
+            "en": "Why does a moving-coil loudspeaker need a permanent magnet?",
             "zh": ""
           },
           "options": [
             {
-              "en": "joule",
+              "en": "The magnet provides the current in the coil.",
               "zh": ""
             },
             {
-              "en": "newton",
+              "en": "The magnet provides the magnetic field, so that the current in the coil experiences a force.",
               "zh": ""
             },
             {
-              "en": "tesla",
+              "en": "The magnet stops the coil from moving.",
               "zh": ""
             },
             {
-              "en": "weber",
+              "en": "The magnet changes the alternating current into direct current.",
               "zh": ""
             }
           ],
@@ -15721,28 +15721,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The SI unit of magnetic flux is the",
+            "en": "Why is an emf induced in a coil when a magnet is moved towards it, but not when the magnet is held still nearby?",
             "zh": ""
           },
           "options": [
             {
-              "en": "volt",
+              "en": "An emf is induced only when the magnet is still, because the field is then strongest.",
               "zh": ""
             },
             {
-              "en": "tesla",
+              "en": "An emf is induced only while the magnetic flux through the coil is changing, and the flux changes only while the magnet is moving.",
               "zh": ""
             },
             {
-              "en": "henry",
+              "en": "An emf is induced by the moving magnet because the magnet transfers charge to the coil.",
               "zh": ""
             },
             {
-              "en": "weber",
+              "en": "An emf is induced only if the coil is made of a magnetic material.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "4D-1",
           "qid": "4D-q1"
         },
@@ -15861,164 +15861,164 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A coil of 50 turns has its magnetic flux changing by 0.02 Wb in 0.5 s. Which expression gives the induced emf in V?",
+            "en": "Why is a larger emf induced when a magnet is moved into a coil more quickly?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{50 \\times 0.5}{0.02}\\)",
+              "en": "The magnetic flux linkage becomes larger when the magnet moves faster.",
               "zh": ""
             },
             {
-              "en": "\\(50 \\times 0.02 \\times 0.5\\)",
+              "en": "The resistance of the coil decreases when the magnet moves faster.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.02}{50 \\times 0.5}\\)",
+              "en": "The magnetic flux linkage changes more quickly, and the induced emf depends on the rate of change of flux linkage.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{50 \\times 0.02}{0.5}\\)",
+              "en": "The magnet produces more magnetic field when it moves faster.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "4D-1",
           "qid": "4D-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "The magnetic flux through a single-turn coil changes by 0.03 Wb in 0.6 s. Which expression gives the induced emf in V?",
+            "en": "Why must the induced current oppose the change that produces it?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.03 \\times 0.6\\)",
+              "en": "If it helped the change, the current would stop flowing.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.03}{0.6}\\)",
+              "en": "The induced current opposes the change because it has no energy.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.6}{0.03}\\)",
+              "en": "The induced current opposes the change only in superconductors.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.03 \\times 0.6}\\)",
+              "en": "If it helped the change, the change would grow by itself and energy would be produced from nothing, which would break conservation of energy.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "4D-1",
           "qid": "4D-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A coil of 200 turns and area 0.01 m² lies in a field changing at 0.5 T/s. Which expression gives the induced emf in V?",
+            "en": "Why does a simple a.c. generator use slip rings rather than a split-ring commutator?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{200 \\times 0.01 \\times 0.5}\\)",
+              "en": "The slip rings keep each end of the coil connected to the same brush, so the output current reverses every half turn, as in the coil.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{200 \\times 0.01}{0.5}\\)",
+              "en": "The slip rings reverse the connections every half turn, so the output is direct current.",
               "zh": ""
             },
             {
-              "en": "\\(200 \\times 0.01 \\times 0.5\\)",
+              "en": "The slip rings stop the coil from rotating.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.5}{200 \\times 0.01}\\)",
+              "en": "The slip rings increase the magnetic field of the generator.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "4D-1",
           "qid": "4D-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A conductor of length 0.5 m moves at 4 m/s perpendicular to a 0.2 T field. Which expression gives the induced emf in V?",
+            "en": "Why are eddy currents induced in a metal plate moving through a magnetic field?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{4}{0.2 \\times 0.5}\\)",
+              "en": "The metal plate becomes electrically charged by the field.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.2 \\times 0.5 \\times 4}\\)",
+              "en": "The moving plate has changing magnetic flux through parts of it, so emfs are induced and currents flow in loops within the metal.",
               "zh": ""
             },
             {
-              "en": "\\(0.2 \\times 0.5 \\times 4\\)",
+              "en": "The magnetic field turns into an electric current.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.2 \\times 0.5}{4}\\)",
+              "en": "Eddy currents flow only when the plate is stationary.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "4D-1",
           "qid": "4D-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "The flux linkage of a coil changes from 0 to 0.05 Wb in 0.1 s. Which expression gives the induced emf in V?",
+            "en": "A magnet is dropped through a copper tube and falls more slowly than through a plastic tube. Why?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.05 \\times 0.1\\)",
+              "en": "The copper tube attracts the magnet because copper is magnetic.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.1}{0.05}\\)",
+              "en": "The copper tube slows the magnet because it has more air resistance.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.05 \\times 0.1}\\)",
+              "en": "The changing flux induces eddy currents in the copper, and by Lenz's law these currents produce a magnetic field that opposes the motion of the magnet.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.05}{0.1}\\)",
+              "en": "The copper tube removes the weight of the magnet.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "4D-1",
           "qid": "4D-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "If the rate of change of magnetic flux doubles, the induced emf",
+            "en": "Why is an emf induced across the ends of a metal rod moving through a magnetic field?",
             "zh": ""
           },
           "options": [
             {
-              "en": "is unchanged",
+              "en": "The rod becomes a magnet and attracts charges from the air.",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "The rod heats up and produces a voltage.",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "The magnetic field turns into charge on the rod.",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "The charges in the rod move with the rod through the field and experience a magnetic force that pushes them towards one end.",
               "zh": ""
             }
           ],
@@ -16141,28 +16141,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The magnetic flux through a single-turn coil changes by 0.06 Wb in 0.3 s. Which expression gives the induced emf in V?",
+            "en": "When the north pole of a magnet is pushed towards a coil, the induced current makes the near end of the coil a north pole. Why?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.06 \\times 0.3\\)",
+              "en": "The near end must repel the approaching north pole to oppose the increase of flux, as required by Lenz's law.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.3}{0.06}\\)",
+              "en": "The near end must attract the approaching magnet to help it enter.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.06}{0.3}\\)",
+              "en": "The near end becomes a north pole because the magnet loses its poles.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.06 \\times 0.3}\\)",
+              "en": "The near end becomes a north pole because the coil is made of iron.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "4D-1",
           "qid": "4D-q16"
         },
@@ -16197,28 +16197,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A coil of 100 turns has a flux change of 0.2 Wb in 4 s. Which expression gives the induced emf in V?",
+            "en": "Why does a bicycle dynamo produce alternating current?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{100 \\times 0.2}{4}\\)",
+              "en": "The dynamo produces alternating current because the coil reverses its direction of rotation.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.2}{4}\\)",
+              "en": "As the magnet rotates, the flux through the coil increases and decreases in turn, so the induced emf reverses direction repeatedly.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{4}{100 \\times 0.2}\\)",
+              "en": "The dynamo produces alternating current because the magnet stops every half turn.",
               "zh": ""
             },
             {
-              "en": "\\(100 \\times 0.2 \\times 4\\)",
+              "en": "The dynamo produces alternating current because the resistance changes.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "4D-1",
           "qid": "4D-q18"
         },
@@ -16365,80 +16365,80 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A transformer that decreases the voltage is called a",
+            "en": "Why does a transformer not work with a steady direct current in the primary coil?",
             "zh": ""
           },
           "options": [
             {
-              "en": "rectifier",
+              "en": "A steady current produces no magnetic field at all.",
               "zh": ""
             },
             {
-              "en": "step-down transformer",
+              "en": "Direct current cannot flow through the primary coil.",
               "zh": ""
             },
             {
-              "en": "step-up transformer",
+              "en": "A steady current produces a steady magnetic flux in the core, and an emf is induced in the secondary only when the flux is changing.",
               "zh": ""
             },
             {
-              "en": "inverter",
+              "en": "A steady current makes the core lose its magnetism.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 2,
           "topic": "4D-2",
           "qid": "4D-q24"
         },
         {
           "title": "",
           "q": {
-            "en": "A transformer has 500 primary turns and 50 secondary turns. The primary voltage is 220 V. Which expression gives the secondary voltage in V?",
+            "en": "Why does transmitting electrical power at high voltage reduce the power lost in the cables?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{220}{500 \\times 50}\\)",
+              "en": "A higher voltage reduces the resistance of the cables.",
               "zh": ""
             },
             {
-              "en": "\\(220 \\times \\frac{500}{50}\\)",
+              "en": "A higher voltage increases the current, which reduces the loss.",
               "zh": ""
             },
             {
-              "en": "\\(220 \\times \\frac{50}{500}\\)",
+              "en": "A higher voltage means no current flows in the cables.",
               "zh": ""
             },
             {
-              "en": "\\(220 \\times 500 \\times 50\\)",
+              "en": "For the same power, a higher voltage means a smaller current, and the power lost as heat in the cables depends on the square of the current.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "4D-2",
           "qid": "4D-q25"
         },
         {
           "title": "",
           "q": {
-            "en": "A transformer steps 220 V down to 11 V. Which expression gives the turns ratio \\(N_p / N_s\\)?",
+            "en": "Why is the secondary current of a step-up transformer smaller than the primary current?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{220}{11}\\)",
+              "en": "An ideal transformer cannot give out more power than it takes in, so if the voltage is stepped up, the current must be stepped down.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{11}{220}\\)",
+              "en": "The transformer stores some of the current in its core.",
               "zh": ""
             },
             {
-              "en": "\\(220 \\times 11\\)",
+              "en": "The secondary coil has more resistance, so it destroys current.",
               "zh": ""
             },
             {
-              "en": "\\(220 - 11\\)",
+              "en": "The current is smaller because the frequency is reduced.",
               "zh": ""
             }
           ],
@@ -16449,52 +16449,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A current of 5 A flows through a transmission cable of resistance 4 Ω. Which expression gives the power lost in W?",
+            "en": "For a transmission cable of fixed resistance, if the current is doubled, the power loss",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{5^{2}}{4}\\)",
+              "en": "doubles",
               "zh": ""
             },
             {
-              "en": "\\(5^{2} \\times 4\\)",
+              "en": "halves",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{5^{2} \\times 4}\\)",
+              "en": "becomes four times",
               "zh": ""
             },
             {
-              "en": "\\(5 \\times 4\\)",
+              "en": "is unchanged",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 2,
           "topic": "4D-2",
           "qid": "4D-q27"
         },
         {
           "title": "",
           "q": {
-            "en": "A cable of resistance 2 Ω carries a current of 10 A. Which expression gives the power lost in W?",
+            "en": "Why do eddy currents in a transformer core cause energy loss?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(10 \\times 2\\)",
+              "en": "The eddy currents increase the voltage of the secondary.",
               "zh": ""
             },
             {
-              "en": "\\(10^{2} \\times 2\\)",
+              "en": "The eddy currents flow through the resistance of the core and heat it, so some energy is lost as heat.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{10^{2} \\times 2}\\)",
+              "en": "The eddy currents store energy and release it later as light.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{10^{2}}{2}\\)",
+              "en": "The eddy currents stop the flux from changing.",
               "zh": ""
             }
           ],
@@ -16505,28 +16505,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "For an ideal transformer the secondary voltage is 10 times the primary voltage. Which expression gives the secondary current in terms of the primary current \\(I_p\\)?",
+            "en": "Why is a soft iron core used in a transformer?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{I_p}{10}\\)",
+              "en": "It connects the primary and secondary coils electrically.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{I_p}{10^{2}}\\)",
+              "en": "It stops the magnetic flux from reaching the secondary coil.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{10}{I_p}\\)",
+              "en": "It carries the changing magnetic flux from the primary coil to the secondary coil, and it is easily magnetised and demagnetised.",
               "zh": ""
             },
             {
-              "en": "\\(10 I_p\\)",
+              "en": "It changes alternating current into direct current.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "4D-2",
           "qid": "4D-q29"
         },
@@ -16561,28 +16561,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "If the transmission voltage is increased ten times for the same power, the power loss in the cable becomes",
+            "en": "Why are transmission cables made thick?",
             "zh": ""
           },
           "options": [
             {
-              "en": "100 times",
+              "en": "A thick cable has a higher resistance, so it carries more voltage.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{10}\\)",
+              "en": "A thick cable increases the current in the cable.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{100}\\)",
+              "en": "A thick cable changes the frequency of the supply.",
               "zh": ""
             },
             {
-              "en": "10 times",
+              "en": "A thick cable has a lower resistance, so less power is lost as heat in the cable.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "4D-2",
           "qid": "4D-q31"
         },
@@ -16673,84 +16673,84 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A transformer has 400 primary turns and 40 secondary turns. The primary voltage is 220 V. Which expression gives the secondary voltage in V?",
+            "en": "Why must the primary and secondary coils of a transformer be electrically insulated from each other?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(220 \\times \\frac{400}{40}\\)",
+              "en": "The energy is transferred by the changing magnetic flux in the core, not by charge flowing between the coils, and insulation keeps the two circuits separate.",
               "zh": ""
             },
             {
-              "en": "\\(220 \\times 400 \\times 40\\)",
+              "en": "The coils must be insulated so that magnetic flux cannot pass between them.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{220}{400 \\times 40}\\)",
+              "en": "The coils must be insulated so that the transformer can work with direct current.",
               "zh": ""
             },
             {
-              "en": "\\(220 \\times \\frac{40}{400}\\)",
+              "en": "The coils must be insulated so that the core does not become magnetised.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "4D-2",
           "qid": "4D-q35"
         },
         {
           "title": "",
           "q": {
-            "en": "A cable of resistance 5 Ω carries a current of 2 A. Which expression gives the power lost in W?",
+            "en": "To reduce \\(I^2R\\) losses for the same power transmitted, the current in the cables should be",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2^{2} \\times 5\\)",
+              "en": "increased",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 5\\)",
+              "en": "kept as large as possible",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2^{2}}{5}\\)",
+              "en": "reduced",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2^{2} \\times 5}\\)",
+              "en": "made alternating at higher frequency only",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "4D-2",
           "qid": "4D-q36"
         },
         {
           "title": "",
           "q": {
-            "en": "A step-down transformer changes 240 V to 12 V. Which expression gives the ratio Ns/Np?",
+            "en": "Why is the voltage stepped down before electricity reaches homes?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{20}\\)",
+              "en": "A lower voltage reduces the resistance of household wiring.",
               "zh": ""
             },
             {
-              "en": "\\(20\\)",
+              "en": "A lower voltage is safer for users and suitable for household appliances.",
               "zh": ""
             },
             {
-              "en": "\\(12\\)",
+              "en": "A lower voltage is needed because transformers cannot work at high voltage.",
               "zh": ""
             },
             {
-              "en": "\\(240\\)",
+              "en": "A lower voltage increases the power delivered to homes.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "4D-2",
           "qid": "4D-q37"
         },
@@ -16785,28 +16785,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "An ideal transformer has a primary current of 2 A and a secondary current of 8 A. Which expression gives Np/Ns?",
+            "en": "In a transformer, why is an emf induced in the secondary coil?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(8 \\div 2\\)",
+              "en": "The primary and secondary coils are connected by wires.",
               "zh": ""
             },
             {
-              "en": "\\(2 \\div 8\\)",
+              "en": "The core carries current from the primary to the secondary.",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 8\\)",
+              "en": "The alternating current in the primary produces a changing magnetic flux in the core, which links with the secondary coil.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2 \\times 8}\\)",
+              "en": "The secondary coil produces its own steady magnetic field.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "4D-2",
           "qid": "4D-q39"
         },
@@ -17030,24 +17030,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A source emits 6000 particles in 2 minutes. Which expression gives the count rate per second?",
+            "en": "Count rate is defined as the number of counts recorded divided by the",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(6000 \\times 2\\)",
+              "en": "mass of the source",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6000}{120}\\)",
+              "en": "time interval of counting",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{120}{6000}\\)",
+              "en": "volume of the detector",
               "zh": ""
             },
             {
-              "en": "\\(6000 \\times 120\\)",
+              "en": "atomic number",
               "zh": ""
             }
           ],
@@ -17058,112 +17058,112 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A Geiger counter records 120 counts in 20 s. Which expression gives the average count rate in counts/s?",
+            "en": "The count rate from a radioactive source is measured several times for the same time interval, and the readings are different. Why?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{120}{20}\\)",
+              "en": "The detector changes the half-life of the source during each measurement.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{120 \\times 20}\\)",
+              "en": "The source stops decaying between measurements.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{20}{120}\\)",
+              "en": "The readings differ because the source becomes hotter during counting.",
               "zh": ""
             },
             {
-              "en": "\\(120 \\times 20\\)",
+              "en": "Radioactive decay is random, so the number of nuclei that decay in each interval is not exactly the same.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "5A-1",
           "qid": "5A-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A source gives a count rate of 200 counts/s, of which 40 counts/s is background. Which expression gives the corrected count rate in counts/s?",
+            "en": "The corrected count rate of a radioactive source is obtained by",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(200 + 40\\)",
+              "en": "adding the background count rate",
               "zh": ""
             },
             {
-              "en": "\\(200 \\times 40\\)",
+              "en": "subtracting the background count rate",
               "zh": ""
             },
             {
-              "en": "\\(200 - 40\\)",
+              "en": "multiplying by the background count rate",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{200}{40}\\)",
+              "en": "dividing by the background count rate",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "5A-1",
           "qid": "5A-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A radioactive source of initial count rate \\(R\\) has a half-life of 5 minutes. Which expression gives its count rate after 15 minutes?",
+            "en": "Why does alpha radiation travel only a few centimetres in air?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{R}{2}\\)",
+              "en": "Alpha particles are strongly ionising, so they lose their energy quickly by ionising air molecules and soon stop.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{R}{3}\\)",
+              "en": "Alpha particles are weakly ionising, so they are easily absorbed by air.",
               "zh": ""
             },
             {
-              "en": "\\(R \\times 3\\)",
+              "en": "Alpha particles travel only a short distance because they have no mass.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{R}{2^{3}}\\)",
+              "en": "Alpha particles stop in air because air reflects them back to the source.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "5A-1",
           "qid": "5A-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A source emits 900 particles in 3 minutes. Which expression gives the count rate per minute?",
+            "en": "If counts are recorded for twice as long from a steady source, the average count rate",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{900}{3}\\)",
+              "en": "doubles",
               "zh": ""
             },
             {
-              "en": "\\(900 \\times 3\\)",
+              "en": "halves",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3}{900}\\)",
+              "en": "is unchanged",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{900 \\times 3}\\)",
+              "en": "becomes four times",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "5A-1",
           "qid": "5A-q10"
         },
@@ -17338,24 +17338,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A source gives a count rate of 500 counts/s, of which 50 counts/s is background. Which expression gives the corrected count rate in counts/s?",
+            "en": "If only the background count rate doubles while the measured (gross) count rate stays the same, the corrected count rate",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(500 + 50\\)",
+              "en": "increases",
               "zh": ""
             },
             {
-              "en": "\\(500 - 50\\)",
+              "en": "decreases",
               "zh": ""
             },
             {
-              "en": "\\(500 \\times 50\\)",
+              "en": "is unchanged",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{500}{50}\\)",
+              "en": "becomes zero always",
               "zh": ""
             }
           ],
@@ -17366,28 +17366,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Alpha, beta and gamma radiation can all be detected by a",
+            "en": "How does a Geiger-Müller tube detect radiation?",
             "zh": ""
           },
           "options": [
             {
-              "en": "thermometer",
+              "en": "The radiation heats the tube, and the temperature rise is counted.",
               "zh": ""
             },
             {
-              "en": "barometer",
+              "en": "The radiation ionises the gas in the tube, and the ions and electrons move to the electrodes, producing a pulse of current.",
               "zh": ""
             },
             {
-              "en": "voltmeter",
+              "en": "The radiation is absorbed by the tube and turned into light.",
               "zh": ""
             },
             {
-              "en": "Geiger-Müller tube",
+              "en": "The radiation makes the tube magnetic, and the magnetism is counted.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "5A-1",
           "qid": "5A-q18"
         },
@@ -17499,28 +17499,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The SI unit of radioactivity (activity) is the",
+            "en": "Why is the half-life of a radioactive isotope not changed by heating or cooling the sample?",
             "zh": ""
           },
           "options": [
             {
-              "en": "curie",
+              "en": "Decay happens in the nucleus, and the nucleus is not affected by temperature or other chemical conditions.",
               "zh": ""
             },
             {
-              "en": "becquerel",
+              "en": "Heating increases the half-life, but cooling decreases it by the same amount.",
               "zh": ""
             },
             {
-              "en": "gray",
+              "en": "The half-life depends on temperature, but the change is too small to measure.",
               "zh": ""
             },
             {
-              "en": "sievert",
+              "en": "The half-life is not changed because heating stops all decay.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "5B-1",
           "qid": "5B-q1"
         },
@@ -17583,52 +17583,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "When a nucleus emits an alpha particle its atomic number decreases by",
+            "en": "Why does the atomic number of a nucleus decrease by 2 when it emits an alpha particle?",
             "zh": ""
           },
           "options": [
             {
-              "en": "2",
+              "en": "An alpha particle contains 2 electrons, so the nucleus loses 2 electrons.",
               "zh": ""
             },
             {
-              "en": "4",
+              "en": "An alpha particle is a helium nucleus, which contains 2 protons, so the nucleus loses 2 protons.",
               "zh": ""
             },
             {
-              "en": "0",
+              "en": "An alpha particle contains 4 protons, but 2 stay in the nucleus.",
               "zh": ""
             },
             {
-              "en": "1",
+              "en": "The atomic number decreases because the nucleus loses 2 neutrons.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "5B-1",
           "qid": "5B-q4"
         },
         {
           "title": "",
           "q": {
-            "en": "When a nucleus emits a beta particle its atomic number",
+            "en": "Why does the atomic number of a nucleus increase by 1 when it emits a beta particle?",
             "zh": ""
           },
           "options": [
             {
-              "en": "decreases by 1",
+              "en": "In beta decay a proton changes into a neutron and an electron.",
               "zh": ""
             },
             {
-              "en": "decreases by 2",
+              "en": "In beta decay the nucleus captures an extra proton from outside.",
               "zh": ""
             },
             {
-              "en": "increases by 1",
+              "en": "In beta decay a neutron in the nucleus changes into a proton and an electron, and the electron is emitted.",
               "zh": ""
             },
             {
-              "en": "stays the same",
+              "en": "In beta decay the nucleus loses one proton.",
               "zh": ""
             }
           ],
@@ -17639,52 +17639,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A sample has an activity of 64 Bq and a half-life of 2 s. Which expression gives its activity after 6 s in Bq?",
+            "en": "Why can we not say exactly when a particular radioactive nucleus will decay?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(64 \\times 3\\)",
+              "en": "Decay is random, so the half-life of a sample cannot be measured.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{64}{2}\\)",
+              "en": "A nucleus decays only when it is heated, and the heating cannot be predicted.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{64}{2^{3}}\\)",
+              "en": "The time of decay depends on the age of the nucleus, which is unknown.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{64}{3}\\)",
+              "en": "Decay is random: each nucleus has a fixed chance of decaying in a given time, but which nucleus decays and when cannot be predicted.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "5B-1",
           "qid": "5B-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "The half-life of a source is \\(T\\). Which expression gives the fraction remaining after 3 half-lives?",
+            "en": "Why does a large sample of a radioactive isotope have a well-defined half-life even though decay is random?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\left(\\frac{1}{2}\\right)^{3}\\)",
+              "en": "With a very large number of nuclei, the fraction that decays in a given time is predictable, even though individual decays are not.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2^{3}} \\times 3\\)",
+              "en": "In a large sample, decay stops being random.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{3}\\)",
+              "en": "In a large sample, all nuclei decay at the same moment.",
               "zh": ""
             },
             {
-              "en": "\\(3 \\times \\frac{1}{2}\\)",
+              "en": "The half-life is well-defined only for small samples.",
               "zh": ""
             }
           ],
@@ -17695,24 +17695,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A source of half-life 5 hours has an initial count rate of 800 per minute. Which expression gives its count rate after 20 hours?",
+            "en": "A radioactive source is used as a tracer in medicine. Why should it have a short half-life?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{800}{4}\\)",
+              "en": "A short half-life means the radiation is less ionising.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{800}{2^{4}}\\)",
+              "en": "Its activity falls quickly, so the patient is exposed to radiation for a shorter time.",
               "zh": ""
             },
             {
-              "en": "\\(800 \\times 4\\)",
+              "en": "A short half-life means the source gives out no radiation at first.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{800}{2}\\)",
+              "en": "A short half-life makes the radiation penetrate less.",
               "zh": ""
             }
           ],
@@ -17723,84 +17723,84 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which expression gives the fraction of radioactive nuclei remaining after 2 half-lives?",
+            "en": "Why does a radioactive sample never become completely safe after a few half-lives?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{2}\\)",
+              "en": "After a few half-lives the activity starts to increase again.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2} + 2\\)",
+              "en": "After a few half-lives all the nuclei decay at once.",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times \\frac{1}{2}\\)",
+              "en": "Each half-life halves the number of undecayed nuclei, so the activity gets smaller but does not become exactly zero.",
               "zh": ""
             },
             {
-              "en": "\\(\\left(\\frac{1}{2}\\right)^{2}\\)",
+              "en": "The sample stays radioactive because its half-life increases with time.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "5B-1",
           "qid": "5B-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A count rate falls from 120 to 15 in 21 days. Which expression gives the half-life in days?",
+            "en": "Why does the activity of a radioactive sample decrease with time?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(21 \\times 3\\)",
+              "en": "Each nucleus decays more slowly as it gets older.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{120}{21}\\)",
+              "en": "The half-life of the sample increases with time.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{21}{3}\\)",
+              "en": "The detector becomes less sensitive with time.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{21}{2}\\)",
+              "en": "As nuclei decay, fewer undecayed nuclei remain, so fewer nuclei decay each second.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "5B-1",
           "qid": "5B-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "If the decay constant of a radioactive substance triples, its half-life",
+            "en": "Why is a radioactive source with a long half-life suitable for measuring the thickness of paper in a factory?",
             "zh": ""
           },
           "options": [
             {
-              "en": "stays the same",
+              "en": "Its activity stays nearly constant over a long time, so changes in the reading are due to changes in thickness, not to the source decaying.",
               "zh": ""
             },
             {
-              "en": "triples",
+              "en": "A long half-life means the radiation is stopped by paper.",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "A long half-life means the source gives out alpha particles only.",
               "zh": ""
             },
             {
-              "en": "becomes one third",
+              "en": "A long half-life means the source does not emit radiation.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "5B-1",
           "qid": "5B-q11"
         },
@@ -17891,24 +17891,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which expression gives the fraction of radioactive nuclei remaining after 3 half-lives?",
+            "en": "Why is the decay curve of a radioactive sample a curve that falls steeply at first and then more slowly?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{3}\\)",
+              "en": "The half-life becomes longer as time passes.",
               "zh": ""
             },
             {
-              "en": "\\(\\left(\\frac{1}{2}\\right)^{3}\\)",
+              "en": "The number of decays each second is proportional to the number of undecayed nuclei, which keeps decreasing.",
               "zh": ""
             },
             {
-              "en": "\\(3 \\times \\frac{1}{2}\\)",
+              "en": "The nuclei decay faster when there are fewer of them.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2} + 3\\)",
+              "en": "The detector records fewer counts because it gets tired.",
               "zh": ""
             }
           ],
@@ -17919,24 +17919,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A source of half-life 2 hours has an initial count rate of 320 counts/min. Which expression gives its count rate after 6 hours?",
+            "en": "Why must radioactive waste with a long half-life be stored safely for a very long time?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{320}{3}\\)",
+              "en": "Its activity increases with time, so it becomes more dangerous later.",
               "zh": ""
             },
             {
-              "en": "\\(320 \\times 2^{3}\\)",
+              "en": "Its half-life becomes shorter if it is stored, so it must be watched.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{320}{2^{3}}\\)",
+              "en": "Its activity decreases very slowly, so it remains radioactive and dangerous for a very long time.",
               "zh": ""
             },
             {
-              "en": "\\(320 - 3\\)",
+              "en": "It must be stored because it becomes chemically poisonous over time.",
               "zh": ""
             }
           ],
@@ -17947,24 +17947,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which of the following is a use of a radioactive isotope?",
+            "en": "Why can gamma radiation be used to sterilise medical equipment?",
             "zh": ""
           },
           "options": [
             {
-              "en": "refrigerating food",
+              "en": "Gamma radiation heats the equipment until bacteria burn.",
               "zh": ""
             },
             {
-              "en": "producing light in a bulb",
+              "en": "Gamma radiation is stopped by paper, so it stays on the surface.",
               "zh": ""
             },
             {
-              "en": "storing electrical energy",
+              "en": "Gamma radiation makes the equipment radioactive, which kills bacteria.",
               "zh": ""
             },
             {
-              "en": "sterilising medical equipment",
+              "en": "Gamma radiation is very penetrating and ionising enough to kill bacteria, so it can pass through packaging and sterilise the equipment inside.",
               "zh": ""
             }
           ],
@@ -18003,28 +18003,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Beta radiation can pass through a few millimetres of aluminium but is stopped by",
+            "en": "Why is alpha radiation more dangerous inside the body than outside it?",
             "zh": ""
           },
           "options": [
             {
-              "en": "a sheet of paper",
+              "en": "Alpha particles are strongly ionising, and inside the body they can ionise living cells directly, while outside the body they are stopped by the skin.",
               "zh": ""
             },
             {
-              "en": "several centimetres of lead",
+              "en": "Alpha particles become more penetrating inside the body.",
               "zh": ""
             },
             {
-              "en": "air",
+              "en": "Alpha particles are dangerous outside the body because they pass through skin easily.",
               "zh": ""
             },
             {
-              "en": "a vacuum",
+              "en": "Alpha particles are dangerous inside the body because they have no charge.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "5B-1",
           "qid": "5B-q19"
         },
@@ -18108,28 +18108,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Einstein's mass-energy equivalence is expressed as",
+            "en": "Why is energy released in a nuclear reaction when the total mass decreases?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(E = mc^{2}\\)",
+              "en": "The lost mass is turned into extra neutrons with no energy.",
               "zh": ""
             },
             {
-              "en": "\\(E = mgh\\)",
+              "en": "Mass and energy are equivalent, so a loss of mass appears as released energy.",
               "zh": ""
             },
             {
-              "en": "\\(E = \\frac{1}{2}mv^{2}\\)",
+              "en": "The lost mass is turned into electric charge.",
               "zh": ""
             },
             {
-              "en": "\\(E = mc\\)",
+              "en": "Energy is released only when the total mass increases.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "5C-1",
           "qid": "5C-q1"
         },
@@ -18248,24 +18248,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A mass defect of 0.02 u occurs in a nuclear reaction. Which expression gives the energy released in MeV?",
+            "en": "Why must the temperature be extremely high for fusion to occur?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{931}{0.02}\\)",
+              "en": "The nuclei must be heated so that they lose their charge.",
               "zh": ""
             },
             {
-              "en": "\\(931 \\times 0.02^{2}\\)",
+              "en": "High temperature is needed to split the nuclei into protons.",
               "zh": ""
             },
             {
-              "en": "\\(931 \\times 0.02\\)",
+              "en": "The nuclei are both positively charged and repel each other, so they must move very fast to get close enough to fuse.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{931 \\times 0.02}\\)",
+              "en": "High temperature is needed because fusion only happens in solids.",
               "zh": ""
             }
           ],
@@ -18276,52 +18276,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A mass defect of \\(\\Delta m\\) kg occurs in a nuclear reaction. Which expression gives the energy released in J?",
+            "en": "Why does a moderator slow down neutrons in a nuclear reactor?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{\\Delta m}{c^{2}}\\)",
+              "en": "Slow neutrons are less likely to cause fission, so the reaction is safer.",
               "zh": ""
             },
             {
-              "en": "\\(\\Delta m c^{2}\\)",
+              "en": "The moderator slows neutrons so that they can be absorbed by the coolant.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2} \\Delta m c^{2}\\)",
+              "en": "Slow neutrons have more energy, so they cause more fission.",
               "zh": ""
             },
             {
-              "en": "\\(\\Delta m c\\)",
+              "en": "Slow neutrons are more likely to be absorbed by uranium-235 nuclei and cause fission.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "5C-1",
           "qid": "5C-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A nucleus loses 0.1 u of mass. Which expression gives the energy released in MeV?",
+            "en": "Why is energy released in fission and fusion, in terms of binding energy?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(931 \\times 0.1\\)",
+              "en": "The products have a higher binding energy per nucleon than the original nuclei, so the nuclei become more tightly bound and energy is released.",
               "zh": ""
             },
             {
-              "en": "\\(931 \\times 0.1^{2}\\)",
+              "en": "The products have a lower binding energy per nucleon, so energy is released.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{931}{0.1}\\)",
+              "en": "Energy is released because the binding energy of the nuclei becomes zero.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{931 \\times 0.1}\\)",
+              "en": "Energy is released because the nucleons gain mass during the reaction.",
               "zh": ""
             }
           ],
@@ -18332,24 +18332,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A mass of 0.002 kg is converted into energy. Which expression gives the energy released in J? (\\(c = 3 \\times 10^{8}\\) m/s)",
+            "en": "Why must there be a minimum amount of fissile material, called the critical mass, for a chain reaction to be sustained?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{0.002}{(3 \\times 10^{8})^{2}}\\)",
+              "en": "If the amount is too small, the neutrons move too slowly to cause fission.",
               "zh": ""
             },
             {
-              "en": "\\(0.002 \\times (3 \\times 10^{8})^{2}\\)",
+              "en": "If the amount is too small, too many neutrons escape from the surface before causing fission.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.002 \\times (3 \\times 10^{8})^{2}}\\)",
+              "en": "If the amount is too small, the nuclei stop being radioactive.",
               "zh": ""
             },
             {
-              "en": "\\(0.002 \\times (3 \\times 10^{8})\\)",
+              "en": "The critical mass is needed because small amounts of fuel absorb no neutrons at all.",
               "zh": ""
             }
           ],
@@ -18556,28 +18556,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Control rods in a nuclear reactor are usually made of",
+            "en": "Why are control rods made of a material that absorbs neutrons?",
             "zh": ""
           },
           "options": [
             {
-              "en": "lead",
+              "en": "Absorbing neutrons produces more neutrons, which speeds up the reaction.",
               "zh": ""
             },
             {
-              "en": "uranium",
+              "en": "Control rods absorb neutrons to make the fuel hotter.",
               "zh": ""
             },
             {
-              "en": "copper",
+              "en": "Absorbing neutrons reduces the number of neutrons available to cause fission, so the rate of the chain reaction can be controlled.",
               "zh": ""
             },
             {
-              "en": "boron",
+              "en": "Control rods absorb neutrons so that the moderator can slow them down.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "5C-1",
           "qid": "5C-q17"
         },
@@ -18779,28 +18779,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Below the threshold frequency, no photoelectrons are emitted regardless of the light's",
+            "en": "Increasing only the intensity of radiation whose frequency is below a metal's threshold frequency",
             "zh": ""
           },
           "options": [
             {
-              "en": "duration of illumination",
+              "en": "causes photoelectrons to be emitted with higher kinetic energy",
               "zh": ""
             },
             {
-              "en": "wavelength",
+              "en": "does not produce photoelectrons",
               "zh": ""
             },
             {
-              "en": "intensity",
+              "en": "lowers the work function of the metal",
               "zh": ""
             },
             {
-              "en": "distance from the source",
+              "en": "increases the threshold frequency of the metal",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "E2A-1",
           "qid": "E2A-q3"
         },
@@ -18863,24 +18863,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A metal has work function \\(3.2 \\times 10^{-19}\\) J. Which expression gives its threshold frequency in Hz? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
+            "en": "Why does a metal with a larger work function have a higher threshold frequency for the photoelectric effect?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{3.2 \\times 10^{-19}}{6.6 \\times 10^{-34}}\\)",
+              "en": "A larger work function means each electron needs more energy to escape, so the photons must have a higher frequency to supply that energy.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34}}{3.2 \\times 10^{-19}}\\)",
+              "en": "A larger work function means electrons need less energy to escape, so a lower frequency is enough.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{3.2 \\times 10^{-19} \\times 6.6 \\times 10^{-34}}\\)",
+              "en": "The threshold frequency depends only on the intensity of the light, not on the work function.",
               "zh": ""
             },
             {
-              "en": "\\(3.2 \\times 10^{-19} \\times 6.6 \\times 10^{-34}\\)",
+              "en": "A larger work function lowers the threshold frequency because Planck's constant decreases.",
               "zh": ""
             }
           ],
@@ -18891,24 +18891,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Light of frequency \\(1.0 \\times 10^{15}\\) Hz strikes a metal of work function \\(3.2 \\times 10^{-19}\\) J. Which expression gives the maximum kinetic energy of the photoelectrons in J? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
+            "en": "Why is the maximum kinetic energy of a photoelectron equal to the photon energy minus the work function?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times 1.0 \\times 10^{15} + 3.2 \\times 10^{-19}\\)",
+              "en": "The work function is added to the photon energy to give the kinetic energy.",
               "zh": ""
             },
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times 1.0 \\times 10^{15} - 3.2 \\times 10^{-19}\\)",
+              "en": "Part of the photon's energy is used to free the electron from the metal; only the leftover energy can appear as kinetic energy.",
               "zh": ""
             },
             {
-              "en": "\\(3.2 \\times 10^{-19} - 6.6 \\times 10^{-34} \\times 1.0 \\times 10^{15}\\)",
+              "en": "The whole photon energy becomes kinetic energy, and the work function is ignored.",
               "zh": ""
             },
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times 1.0 \\times 10^{15}\\)",
+              "en": "The work function is the kinetic energy, and the photon energy is not involved.",
               "zh": ""
             }
           ],
@@ -18919,52 +18919,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A photon has frequency \\(5 \\times 10^{14}\\) Hz. Which expression gives its energy in J? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
+            "en": "Why does a photon of higher frequency carry more energy?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{5 \\times 10^{14}}{6.6 \\times 10^{-34}}\\)",
+              "en": "Higher-frequency photons travel faster, so they have more energy.",
               "zh": ""
             },
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times (5 \\times 10^{14})^{2}\\)",
+              "en": "Higher frequency means more photons arrive each second, so each photon has more energy.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34}}{5 \\times 10^{14}}\\)",
+              "en": "Photon energy is proportional to frequency (E = hf), so raising the frequency raises the energy of each photon.",
               "zh": ""
             },
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times 5 \\times 10^{14}\\)",
+              "en": "Photon energy depends only on intensity, not on frequency.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "E2A-1",
           "qid": "E2A-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "Light of frequency \\(8 \\times 10^{14}\\) Hz strikes a metal of work function \\(2.0 \\times 10^{-19}\\) J. Which expression gives the maximum kinetic energy of the photoelectrons in J? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
+            "en": "In the photoelectric effect, why can increasing the light intensity not increase the maximum kinetic energy of the photoelectrons?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2.0 \\times 10^{-19} - 6.6 \\times 10^{-34} \\times 8 \\times 10^{14}\\)",
+              "en": "Higher intensity gives each photon more energy, so the kinetic energy must increase.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34} \\times 8 \\times 10^{14}}{2.0 \\times 10^{-19}}\\)",
+              "en": "Higher intensity lowers the work function, so the kinetic energy increases.",
               "zh": ""
             },
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times 8 \\times 10^{14} + 2.0 \\times 10^{-19}\\)",
+              "en": "Higher intensity raises the threshold frequency, so the kinetic energy increases.",
               "zh": ""
             },
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times 8 \\times 10^{14} - 2.0 \\times 10^{-19}\\)",
+              "en": "Higher intensity means more photons per second, but each photon still has the same energy hf, so the leftover energy after freeing an electron stays the same.",
               "zh": ""
             }
           ],
@@ -18975,24 +18975,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A photon has energy \\(4.0 \\times 10^{-19}\\) J. Which expression gives its momentum in kg m/s? (\\(c = 3.0 \\times 10^{8}\\) m/s)",
+            "en": "Why does a photon of shorter wavelength have greater momentum?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{4.0 \\times 10^{-19}}{3.0 \\times 10^{8}}\\)",
+              "en": "Photon momentum is p = h/λ, so a shorter wavelength means a larger momentum.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3.0 \\times 10^{8}}{4.0 \\times 10^{-19}}\\)",
+              "en": "Shorter wavelength means smaller momentum, because momentum is proportional to wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{4.0 \\times 10^{-19} \\times 3.0 \\times 10^{8}}\\)",
+              "en": "Photon momentum depends only on intensity, not on wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(4.0 \\times 10^{-19} \\times 3.0 \\times 10^{8}\\)",
+              "en": "Photons have zero momentum because they have no rest mass.",
               "zh": ""
             }
           ],
@@ -19143,28 +19143,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A photon has energy 5.0 × 10⁻¹⁹ J. Which expression gives its frequency in Hz? (h = 6.6 × 10⁻³⁴ J s)",
+            "en": "Why must the frequency of the incident light be above the threshold frequency before photoelectrons can be emitted?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{5.0 \\times 10^{-19}}{6.6 \\times 10^{-34}}\\)",
+              "en": "Below the threshold frequency the metal reflects all light, so no energy reaches the electrons.",
               "zh": ""
             },
             {
-              "en": "\\(5.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}\\)",
+              "en": "Only then does each photon have enough energy to overcome the work function and free an electron.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34}}{5.0 \\times 10^{-19}}\\)",
+              "en": "The threshold frequency is needed to heat the metal until electrons boil off.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{5.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}}\\)",
+              "en": "Below the threshold frequency the intensity is always zero, so no electrons can leave.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "E2A-1",
           "qid": "E2A-q16"
         },
@@ -19227,52 +19227,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A photon has energy 2.0 × 10⁻¹⁹ J. Which expression gives its frequency in Hz? (h = 6.6 × 10⁻³⁴ J s)",
+            "en": "Why does applying a stopping potential stop the photoelectrons from reaching the collector?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{2.0 \\times 10^{-19}}{6.6 \\times 10^{-34}}\\)",
+              "en": "The stopping potential increases the work function until no electrons can leave the metal.",
               "zh": ""
             },
             {
-              "en": "\\(2.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}\\)",
+              "en": "The stopping potential absorbs the photons before they reach the metal.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34}}{2.0 \\times 10^{-19}}\\)",
+              "en": "The stopping potential does work against the electrons and removes their kinetic energy, so the most energetic electrons just fail to arrive.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}}\\)",
+              "en": "The stopping potential reverses the charge of the photoelectrons so they cannot move.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "E2A-1",
           "qid": "E2A-q19"
         },
         {
           "title": "",
           "q": {
-            "en": "A metal has work function 4.0 × 10⁻¹⁹ J. Which expression gives its threshold frequency? (h = 6.6 × 10⁻³⁴ J s)",
+            "en": "Why is there no time delay between switching on light (above threshold) and the emission of photoelectrons?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(4.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}\\)",
+              "en": "The metal stores light energy for a long time and then releases many electrons together.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{4.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}}\\)",
+              "en": "Electrons need time to heat up the surface before they can leave.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34}}{4.0 \\times 10^{-19}}\\)",
+              "en": "Photons must accumulate until their total energy equals the work function.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{4.0 \\times 10^{-19}}{6.6 \\times 10^{-34}}\\)",
+              "en": "Emission happens when a single photon is absorbed by a single electron, so the electron can leave as soon as that absorption occurs.",
               "zh": ""
             }
           ],
@@ -19394,28 +19394,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The ionization energy of a hydrogen atom in its ground state is approximately",
+            "en": "Why must energy be supplied to ionise a hydrogen atom that is in its ground state?",
             "zh": ""
           },
           "options": [
             {
-              "en": "10.2 eV",
+              "en": "In the ground state the electron is bound with negative total energy, so positive energy must be given to free it completely from the atom.",
               "zh": ""
             },
             {
-              "en": "1.5 eV",
+              "en": "The ground-state electron already has positive energy, so ionisation releases energy instead of needing it.",
               "zh": ""
             },
             {
-              "en": "0 eV",
+              "en": "Ionisation needs no energy because the electron is already free in the ground state.",
               "zh": ""
             },
             {
-              "en": "13.6 eV",
+              "en": "Energy is needed only to move the electron to n = 2, not to remove it from the atom.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "E2B-1",
           "qid": "E2B-q3"
         },
@@ -19478,52 +19478,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "An electron falls from \\(-1.5\\) eV to \\(-3.4\\) eV. Which expression gives the energy of the emitted photon in eV?",
+            "en": "Why does an atom emit a photon when an electron moves from a higher energy level to a lower one?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(-1.5 - (-3.4)\\)",
+              "en": "The electron gains energy in the jump, and a photon is absorbed.",
               "zh": ""
             },
             {
-              "en": "\\(-3.4 - (-1.5)\\)",
+              "en": "The electron loses energy in the jump, and that energy difference is carried away as a photon.",
               "zh": ""
             },
             {
-              "en": "\\(-1.5 + (-3.4)\\)",
+              "en": "The nucleus emits the photon while the electron stays in the same level.",
               "zh": ""
             },
             {
-              "en": "\\((-1.5) \\times (-3.4)\\)",
+              "en": "A photon is emitted only when the electron leaves the atom completely.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "E2B-1",
           "qid": "E2B-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "An electron is excited from \\(-13.6\\) eV to \\(-3.4\\) eV. Which expression gives the energy absorbed in eV?",
+            "en": "Why must an atom absorb a photon of exactly the right energy to excite an electron between two levels?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\((-3.4) \\times (-13.6)\\)",
+              "en": "Any photon energy works, because the atom can store leftover energy as heat.",
               "zh": ""
             },
             {
-              "en": "\\(-13.6 - (-3.4)\\)",
+              "en": "Only photons with energy larger than the ionisation energy can cause excitation.",
               "zh": ""
             },
             {
-              "en": "\\(-3.4 - (-13.6)\\)",
+              "en": "The energy levels are discrete, so only a photon whose energy matches the gap between two levels can cause that jump.",
               "zh": ""
             },
             {
-              "en": "\\(-3.4 + (-13.6)\\)",
+              "en": "Excitation does not involve photons; the electron jumps by itself at random.",
               "zh": ""
             }
           ],
@@ -19534,84 +19534,84 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "An emitted photon has energy \\(3.0 \\times 10^{-19}\\) J. Which expression gives its frequency in Hz? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
+            "en": "Why does a larger energy gap between two levels produce a photon of higher frequency when the electron falls?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34}}{3.0 \\times 10^{-19}}\\)",
+              "en": "A larger gap means a longer wavelength and therefore a lower frequency.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{3.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}}\\)",
+              "en": "Photon frequency depends only on the intensity of the light source, not on the energy gap.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3.0 \\times 10^{-19}}{6.6 \\times 10^{-34}}\\)",
+              "en": "A larger gap produces more photons, but each photon has the same frequency.",
               "zh": ""
             },
             {
-              "en": "\\(3.0 \\times 10^{-19} \\times 6.6 \\times 10^{-34}\\)",
+              "en": "The photon energy equals the energy gap, and energy is proportional to frequency, so a larger gap means a higher frequency.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "E2B-1",
           "qid": "E2B-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A photon has wavelength \\(5.0 \\times 10^{-7}\\) m. Which expression gives its energy in J? (\\(h = 6.6 \\times 10^{-34}\\) J s, \\(c = 3.0 \\times 10^{8}\\) m/s)",
+            "en": "Why do different elements produce different line spectra?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34} \\times 5.0 \\times 10^{-7}}{3.0 \\times 10^{8}}\\)",
+              "en": "Each element has its own set of energy levels, so the photon energies (and wavelengths) from jumps between those levels are characteristic of that element.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34} \\times 3.0 \\times 10^{8}}{5.0 \\times 10^{-7}}\\)",
+              "en": "All atoms have the same energy levels, so spectra differ only because of temperature.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{5.0 \\times 10^{-7}}{6.6 \\times 10^{-34} \\times 3.0 \\times 10^{8}}\\)",
+              "en": "Line spectra depend only on the mass of the nucleus, not on electron energy levels.",
               "zh": ""
             },
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times 3.0 \\times 10^{8} \\times 5.0 \\times 10^{-7}\\)",
+              "en": "Different elements emit the same lines, but filters in the apparatus change the colours.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "E2B-1",
           "qid": "E2B-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "The ionization energy of hydrogen is 13.6 eV. Which expression gives this energy in J? (1 eV = \\(1.6 \\times 10^{-19}\\) J)",
+            "en": "Why does an absorption spectrum show dark lines at the same wavelengths as the bright lines in that element's emission spectrum?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{13.6 \\times 1.6 \\times 10^{-19}}\\)",
+              "en": "Absorption lines are caused by a different set of energy levels from emission lines.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{13.6}{1.6 \\times 10^{-19}}\\)",
+              "en": "The same energy gaps are involved: atoms absorb photons that match those gaps, removing those wavelengths from a continuous background.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1.6 \\times 10^{-19}}{13.6}\\)",
+              "en": "Dark lines appear because the atoms emit those wavelengths more strongly than the background.",
               "zh": ""
             },
             {
-              "en": "\\(13.6 \\times 1.6 \\times 10^{-19}\\)",
+              "en": "Absorption and emission spectra never match; any overlap is a coincidence.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "E2B-1",
           "qid": "E2B-q10"
         },
@@ -19842,28 +19842,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "An electron is excited from -13.6 eV to -1.5 eV. Which expression gives the energy absorbed in eV?",
+            "en": "Why do the energy levels of hydrogen become closer together as the principal quantum number n increases?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(-1.5 - (-13.6)\\)",
+              "en": "The levels become farther apart because the electron is farther from the nucleus.",
               "zh": ""
             },
             {
-              "en": "\\(-13.6 - (-1.5)\\)",
+              "en": "The levels stay equally spaced for all values of n.",
               "zh": ""
             },
             {
-              "en": "\\(-1.5 + (-13.6)\\)",
+              "en": "In the Bohr model the level energies approach zero from below and crowd together as n becomes large.",
               "zh": ""
             },
             {
-              "en": "\\((-1.5) \\times (-13.6)\\)",
+              "en": "Higher-n levels disappear, so there are no levels to compare.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "E2B-1",
           "qid": "E2B-q19"
         },
@@ -19975,28 +19975,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "One nanometre (1 nm) equals",
+            "en": "Why are matter-wave effects usually noticeable only for particles such as electrons, not for everyday objects?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(10^{-3}\\) m",
+              "en": "Everyday objects do not move, so they have no wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(10^{-9}\\) m",
+              "en": "Only charged particles can have a de Broglie wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(10^{-12}\\) m",
+              "en": "Matter waves exist only inside atoms, never for free particles.",
               "zh": ""
             },
             {
-              "en": "\\(10^{-6}\\) m",
+              "en": "Everyday objects have much larger momentum, so their de Broglie wavelengths are far too small to observe.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "E2C-1",
           "qid": "E2C-q2"
         },
@@ -20087,52 +20087,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A particle has momentum \\(2.0 \\times 10^{-24}\\) kg m/s. Which expression gives its de Broglie wavelength in m? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
+            "en": "Why does increasing a particle's momentum shorten its de Broglie wavelength?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{6.6 \\times 10^{-34} \\times 2.0 \\times 10^{-24}}\\)",
+              "en": "The de Broglie relation is λ = h/p, so wavelength is inversely proportional to momentum.",
               "zh": ""
             },
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times 2.0 \\times 10^{-24}\\)",
+              "en": "Wavelength is proportional to momentum, so increasing momentum lengthens the wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34}}{2.0 \\times 10^{-24}}\\)",
+              "en": "Momentum and wavelength are independent; wavelength depends only on mass.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2.0 \\times 10^{-24}}{6.6 \\times 10^{-34}}\\)",
+              "en": "Increasing momentum increases Planck's constant, which shortens the wavelength.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "E2C-1",
           "qid": "E2C-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "An electron of mass \\(9.1 \\times 10^{-31}\\) kg moves at \\(2.0 \\times 10^{6}\\) m/s. Which expression gives its de Broglie wavelength in m? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
+            "en": "Why can a fast electron resolve finer detail in an electron microscope than a slower electron?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times 9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}\\)",
+              "en": "A faster electron has a longer wavelength, which spreads out and resolves more detail.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34}}{9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}}\\)",
+              "en": "A faster electron has larger momentum and therefore a shorter de Broglie wavelength, which allows finer resolution.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{6.6 \\times 10^{-34} \\times 9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}}\\)",
+              "en": "Resolution depends only on the electron's charge, not on its speed.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}}{6.6 \\times 10^{-34}}\\)",
+              "en": "Slower electrons always resolve better because they spend more time near the specimen.",
               "zh": ""
             }
           ],
@@ -20143,112 +20143,112 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A wavelength of 5 nm is expressed in metres as",
+            "en": "Why is the nanometre a useful unit when discussing nanotechnology and matter waves for electrons?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(5 \\times 10^{-6}\\)",
+              "en": "A nanometre is about the size of a room, so it matches everyday objects.",
               "zh": ""
             },
             {
-              "en": "\\(5 \\times 10^{-3}\\)",
+              "en": "Nanotechnology deals only with kilometre-scale machines, so the nanometre is just a name.",
               "zh": ""
             },
             {
-              "en": "\\(5 \\times 10^{9}\\)",
+              "en": "Structures and electron wavelengths of interest are often on the scale of about 10⁻⁹ m, so the nanometre matches that size.",
               "zh": ""
             },
             {
-              "en": "\\(5 \\times 10^{-9}\\)",
+              "en": "Electron wavelengths are always many metres long, so the nanometre is unrelated.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "E2C-1",
           "qid": "E2C-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "An electron of mass \\(9.1 \\times 10^{-31}\\) kg has kinetic energy \\(1.0 \\times 10^{-18}\\) J. Which expression gives its momentum in kg m/s?",
+            "en": "For a particle of given mass, why does greater kinetic energy mean a shorter de Broglie wavelength?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\sqrt{2 \\times 9.1 \\times 10^{-31} \\times 1.0 \\times 10^{-18}}\\)",
+              "en": "Greater kinetic energy means smaller momentum, so the wavelength becomes longer.",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 9.1 \\times 10^{-31} \\times 1.0 \\times 10^{-18}\\)",
+              "en": "Kinetic energy does not affect momentum, so the wavelength is unchanged.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{9.1 \\times 10^{-31}}{1.0 \\times 10^{-18}}\\)",
+              "en": "Greater kinetic energy increases Planck's constant, which lengthens the wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(\\sqrt{\\frac{9.1 \\times 10^{-31}}{1.0 \\times 10^{-18}}}\\)",
+              "en": "Greater kinetic energy means greater speed and thus greater momentum, and wavelength shortens as momentum increases.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "E2C-1",
           "qid": "E2C-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A photon has wavelength \\(5.0 \\times 10^{-7}\\) m. Which expression gives its momentum in kg m/s? (\\(h = 6.6 \\times 10^{-34}\\) J s)",
+            "en": "Why does a photon have momentum even though it has zero rest mass?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{6.6 \\times 10^{-34} \\times 5.0 \\times 10^{-7}}\\)",
+              "en": "A photon carries energy and momentum related by p = E/c = h/λ; rest mass zero does not mean momentum zero for light.",
               "zh": ""
             },
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times 5.0 \\times 10^{-7}\\)",
+              "en": "Photons have zero momentum because they have no rest mass.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34}}{5.0 \\times 10^{-7}}\\)",
+              "en": "Photon momentum comes from the mass they gain when they move.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{5.0 \\times 10^{-7}}{6.6 \\times 10^{-34}}\\)",
+              "en": "Only charged particles can have momentum; photons are uncharged so they have none.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "E2C-1",
           "qid": "E2C-q10"
         },
         {
           "title": "",
           "q": {
-            "en": "If a particle's momentum increases, its de Broglie wavelength",
+            "en": "Why does an electron diffraction pattern provide evidence that electrons behave as waves?",
             "zh": ""
           },
           "options": [
             {
-              "en": "becomes infinite",
+              "en": "Diffraction proves electrons are purely particles with no wave properties.",
               "zh": ""
             },
             {
-              "en": "increases",
+              "en": "Diffraction is a wave phenomenon; a pattern of fringes or rings means the electrons have a wavelength.",
               "zh": ""
             },
             {
-              "en": "stays the same",
+              "en": "Diffraction patterns are caused only by the charge of the electron, not by any wavelength.",
               "zh": ""
             },
             {
-              "en": "decreases",
+              "en": "Electrons diffract because they heat the crystal, not because they behave as waves.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "E2C-1",
           "qid": "E2C-q11"
         },
@@ -20311,24 +20311,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "An electron of mass 9.1 × 10⁻³¹ kg moves at 2.0 × 10⁶ m/s. Which expression gives its de Broglie wavelength in m? (h = 6.6 × 10⁻³⁴ J s)",
+            "en": "In the de Broglie relation, why is momentum used rather than speed alone?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times 9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}\\)",
+              "en": "Wavelength depends only on speed, so mass never matters.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}}{6.6 \\times 10^{-34}}\\)",
+              "en": "Momentum is used only because it is easier to measure than speed.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34}}{9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}}\\)",
+              "en": "Wavelength depends on momentum p = mv; two particles with the same speed but different mass have different wavelengths.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{6.6 \\times 10^{-34} \\times 9.1 \\times 10^{-31} \\times 2.0 \\times 10^{6}}\\)",
+              "en": "The de Broglie wavelength depends on kinetic energy alone, never on momentum.",
               "zh": ""
             }
           ],
@@ -20339,28 +20339,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A photon has wavelength 4.0 × 10⁻⁷ m. Which expression gives its momentum in kg m/s? (h = 6.6 × 10⁻³⁴ J s)",
+            "en": "Why does a photon of blue light have greater momentum than a photon of red light?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times 4.0 \\times 10^{-7}\\)",
+              "en": "Blue light travels faster than red light, so its photons have more momentum.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34}}{4.0 \\times 10^{-7}}\\)",
+              "en": "Blue photons have greater rest mass than red photons.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{4.0 \\times 10^{-7}}{6.6 \\times 10^{-34}}\\)",
+              "en": "Red light has a shorter wavelength, so red photons have greater momentum.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{6.6 \\times 10^{-34} \\times 4.0 \\times 10^{-7}}\\)",
+              "en": "Blue light has a shorter wavelength than red light, and photon momentum is inversely proportional to wavelength.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "E2C-1",
           "qid": "E2C-q15"
         },
@@ -20423,56 +20423,56 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The de Broglie wavelength of an electron is 1.0 × 10⁻¹⁰ m. Which expression gives its momentum in kg m/s? (h = 6.6 × 10⁻³⁴ J s)",
+            "en": "At the same speed, why does a proton have a shorter de Broglie wavelength than an electron?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times 1.0 \\times 10^{-10}\\)",
+              "en": "The proton has greater mass, so at the same speed it has greater momentum and therefore a shorter wavelength.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1.0 \\times 10^{-10}}{6.6 \\times 10^{-34}}\\)",
+              "en": "The proton has greater mass, so its wavelength is longer.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34}}{1.0 \\times 10^{-10}}\\)",
+              "en": "Mass does not affect de Broglie wavelength; only charge does.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{6.6 \\times 10^{-34} \\times 1.0 \\times 10^{-10}}\\)",
+              "en": "The electron always has the shorter wavelength because it is negatively charged.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "E2C-1",
           "qid": "E2C-q18"
         },
         {
           "title": "",
           "q": {
-            "en": "A particle of mass 2.0 × 10⁻³⁰ kg has a de Broglie wavelength of 3.0 × 10⁻¹⁰ m. Which expression gives its speed in m/s? (h = 6.6 × 10⁻³⁴ J s)",
+            "en": "Why can nanotechnology properties differ from those of the same material in bulk form?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(6.6 \\times 10^{-34} \\times 2.0 \\times 10^{-30} \\times 3.0 \\times 10^{-10}\\)",
+              "en": "Nanometre pieces always have exactly the same properties as large pieces of the same material.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2.0 \\times 10^{-30} \\times 3.0 \\times 10^{-10}}{6.6 \\times 10^{-34}}\\)",
+              "en": "At nanometre scales a large fraction of atoms are at surfaces, and quantum effects can matter, so behaviour can change.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{6.6 \\times 10^{-34}}{2.0 \\times 10^{-30} \\times 3.0 \\times 10^{-10}}\\)",
+              "en": "Nanotechnology changes the chemical identity of the element itself.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{6.6 \\times 10^{-34} \\times 2.0 \\times 10^{-30} \\times 3.0 \\times 10^{-10}}\\)",
+              "en": "Properties change only because nanometre objects travel at the speed of light.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "E2C-1",
           "qid": "E2C-q19"
         },
@@ -22383,63 +22383,63 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The SI unit of luminous flux is the",
+            "en": "Why is luminous flux a useful idea when comparing lamps for lighting?",
             "zh": ""
           },
           "options": [
             {
-              "en": "lumen (lm)",
+              "en": "Luminous flux measures only the heat produced by the lamp.",
               "zh": ""
             },
             {
-              "en": "candela (cd)",
+              "en": "Luminous flux is the same as electrical power, so a higher wattage always means more light.",
               "zh": ""
             },
             {
-              "en": "lux (lx)",
+              "en": "It measures how much visible light the lamp emits, which is what matters for seeing, not just the electrical power it consumes.",
               "zh": ""
             },
             {
-              "en": "watt (W)",
+              "en": "Luminous flux measures the colour of the light, not how much light there is.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "E3A-1",
           "qid": "E3A-q1"
         },
         {
           "title": "",
           "q": {
-            "en": "The SI unit of illuminance is the",
+            "en": "Why can a surface still look dim even if a lamp emits a large luminous flux?",
             "zh": ""
           },
           "options": [
             {
-              "en": "lux (lm m\\(^{-2}\\))",
+              "en": "Illuminance depends only on the colour of the lamp, not on distance or area.",
               "zh": ""
             },
             {
-              "en": "lumen (lm)",
+              "en": "A large luminous flux always produces high illuminance everywhere.",
               "zh": ""
             },
             {
-              "en": "watt (W)",
+              "en": "Illuminance is larger when the same flux is spread over a larger area.",
               "zh": ""
             },
             {
-              "en": "candela (cd)",
+              "en": "Illuminance depends on how that flux is spread over area; far away or over a large area the light per square metre is small.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 3,
           "topic": "E3A-1",
           "qid": "E3A-q2"
         },
         {
           "title": "",
           "q": {
-            "en": "The efficiency of an appliance is defined as the ratio of",
+            "en": "Efficiency of an electrical appliance equals which ratio?",
             "zh": ""
           },
           "options": [
@@ -22495,52 +22495,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The power rating of a lamp is measured in",
+            "en": "Why is the power rating of a lamp not by itself a measure of how bright it looks?",
             "zh": ""
           },
           "options": [
             {
-              "en": "lumens",
+              "en": "Power rating is the electrical power input; brightness depends on how much of that power becomes visible light (luminous flux).",
               "zh": ""
             },
             {
-              "en": "watts",
+              "en": "Power rating is defined as luminous flux, so it directly measures brightness.",
               "zh": ""
             },
             {
-              "en": "lux",
+              "en": "A higher power rating always means higher luminous efficacy.",
               "zh": ""
             },
             {
-              "en": "joules",
+              "en": "Power rating measures only the colour temperature of the lamp.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "topic": "E3A-1",
           "qid": "E3A-q5"
         },
         {
           "title": "",
           "q": {
-            "en": "A lamp emits a luminous flux of 900 lm with a power input of 60 W. Which expression gives its luminous efficacy in lm/W?",
+            "en": "Why does a lamp with higher luminous efficacy give more visible light for the same electrical power input?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{60}{900}\\)",
+              "en": "Higher efficacy means the lamp uses more power for the same amount of light.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{900}{60}\\)",
+              "en": "Luminous efficacy is luminous flux per unit input power, so a higher value means more light out for each watt in.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{900 \\times 60}\\)",
+              "en": "Efficacy measures only heat output, not light.",
               "zh": ""
             },
             {
-              "en": "\\(900 \\times 60\\)",
+              "en": "Efficacy is the same for every lamp that has the same power rating.",
               "zh": ""
             }
           ],
@@ -22551,52 +22551,52 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "An appliance has a useful output of 120 J for an input of 200 J. Which expression gives its efficiency?",
+            "en": "Why is the efficiency of a real electrical appliance always less than 100%?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(120 \\times 200\\)",
+              "en": "Efficiency is always 100% because energy is conserved.",
               "zh": ""
             },
             {
-              "en": "\\(200 - 120\\)",
+              "en": "Efficiency can exceed 100% when the appliance cools the room.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{200}{120}\\)",
+              "en": "Some of the input energy is always wasted (for example as unwanted heat), so useful output is less than total input.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{120}{200}\\)",
+              "en": "Efficiency is less than 100% only for lamps, never for heaters.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "E3A-1",
           "qid": "E3A-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A lamp of power 100 W produces a luminous flux of 1200 lm. Which expression gives its luminous efficacy in lm/W?",
+            "en": "Why is an LED usually more energy-efficient for lighting than a filament lamp of similar brightness?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{1200 \\times 100}\\)",
+              "en": "An LED uses more electrical power to produce the same luminous flux.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{100}{1200}\\)",
+              "en": "An LED is more efficient because it produces mainly infrared heat.",
               "zh": ""
             },
             {
-              "en": "\\(1200 \\times 100\\)",
+              "en": "Filament lamps convert nearly all electrical energy into visible light.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1200}{100}\\)",
+              "en": "An LED converts a larger fraction of electrical energy into visible light and wastes less as heat.",
               "zh": ""
             }
           ],
@@ -22607,24 +22607,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "An appliance has an input of 500 W and a useful output of 300 W. Which expression gives its efficiency as a percentage?",
+            "en": "Why does a tungsten filament need a very high melting point to work as a lamp?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{300}{500} \\times 100\\%\\)",
+              "en": "It must get very hot to glow brightly with visible light, so the metal must not melt at that temperature.",
               "zh": ""
             },
             {
-              "en": "\\(300 \\times 500 \\times 100\\%\\)",
+              "en": "A high melting point makes the filament a better electrical insulator.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{500}{300} \\times 100\\%\\)",
+              "en": "The filament must melt slightly to emit light.",
               "zh": ""
             },
             {
-              "en": "\\((500 - 300) \\times 100\\%\\)",
+              "en": "Melting point does not matter; only the colour of the metal matters.",
               "zh": ""
             }
           ],
@@ -22635,28 +22635,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A 2 kW heater runs for 3 hours. Which expression gives the energy used in kWh?",
+            "en": "Why is energy use of home appliances often quoted in kilowatt-hours rather than joules?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{3}{2}\\)",
+              "en": "A kilowatt-hour is a unit of power, not energy.",
               "zh": ""
             },
             {
-              "en": "\\(2000 \\times 3\\)",
+              "en": "A kilowatt-hour is a convenient unit for the energy used when a power in kilowatts runs for a time in hours, matching electricity bills.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2}{3}\\)",
+              "en": "Joules cannot measure electrical energy, only heat.",
               "zh": ""
             },
             {
-              "en": "\\(2 \\times 3\\)",
+              "en": "Kilowatt-hours are used because they are smaller than joules.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "topic": "E3A-1",
           "qid": "E3A-q10"
         },
@@ -22747,24 +22747,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "If a lamp's power is doubled while its luminous flux stays the same, its luminous efficacy",
+            "en": "If two lamps give the same luminous flux but one draws twice the electrical power, why is its luminous efficacy lower?",
             "zh": ""
           },
           "options": [
             {
-              "en": "becomes four times",
+              "en": "Efficacy doubles when power doubles, because more power always means higher efficacy.",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "Efficacy depends only on luminous flux, not on power.",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "Efficacy is luminous flux divided by input power, so doubling the power for the same flux halves the efficacy.",
               "zh": ""
             },
             {
-              "en": "stays the same",
+              "en": "Efficacy becomes four times larger because power appears squared in the definition.",
               "zh": ""
             }
           ],
@@ -22831,56 +22831,56 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "An appliance has a useful output of 150 J for an input of 500 J. Which expression gives its efficiency?",
+            "en": "Why does wasting less energy as heat make a lamp more efficient for lighting?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{500}{150}\\)",
+              "en": "Heat is the useful output of a lamp, so more heat means higher lighting efficiency.",
               "zh": ""
             },
             {
-              "en": "\\(150 \\times 500\\)",
+              "en": "Efficiency does not depend on how energy is split between light and heat.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{150}{500}\\)",
+              "en": "A lamp that produces more heat must have higher luminous flux.",
               "zh": ""
             },
             {
-              "en": "\\(500 - 150\\)",
+              "en": "Efficiency for lighting is the fraction of input energy that becomes useful light; less heat waste means a larger useful fraction.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "E3A-1",
           "qid": "E3A-q17"
         },
         {
           "title": "",
           "q": {
-            "en": "A lamp of power 50 W produces a luminous flux of 800 lm. Which expression gives its luminous efficacy in lm/W?",
+            "en": "Why can a low-power LED replace a higher-power filament lamp for the same room lighting task?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{50}{800}\\)",
+              "en": "The LED has higher luminous efficacy, so it can produce similar luminous flux while drawing less electrical power.",
               "zh": ""
             },
             {
-              "en": "\\(800 \\times 50\\)",
+              "en": "The LED draws more power but somehow looks brighter.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{800}{50}\\)",
+              "en": "Room lighting depends only on electrical power, not on luminous flux.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{800 \\times 50}\\)",
+              "en": "Filament lamps always produce more luminous flux per watt than LEDs.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "E3A-1",
           "qid": "E3A-q18"
         },
@@ -23132,24 +23132,24 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A slab has thermal conductivity \\(0.5\\ \\text{W m}^{-1}\\text{K}^{-1}\\), area \\(2\\ \\text{m}^2\\), thickness \\(0.1\\ \\text{m}\\) and temperature difference 20 K. Which expression gives the rate of heat conduction in W?",
+            "en": "Why does a larger temperature difference across a wall increase the rate of heat loss through it?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{0.5 \\times 2 \\times 0.1}{20}\\)",
+              "en": "Heat flows from cold to hot, so a larger difference reduces heat loss.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.5 \\times 2 \\times 20}{0.1}\\)",
+              "en": "The rate of conduction is proportional to the temperature difference; a larger difference drives a faster heat flow.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.5 \\times 0.1}{2 \\times 20}\\)",
+              "en": "Temperature difference does not affect conduction; only the wall's colour matters.",
               "zh": ""
             },
             {
-              "en": "\\(0.5 \\times 2 \\times 20 \\times 0.1\\)",
+              "en": "A larger temperature difference always halves the heat loss.",
               "zh": ""
             }
           ],
@@ -23160,108 +23160,108 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A refrigerator extracts 400 J from the cold space using 100 J of work. Which expression gives its COP?",
+            "en": "Why can the coefficient of performance (COP) of a refrigerator be greater than 1?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{400}{100}\\)",
+              "en": "COP greater than 1 would violate conservation of energy, so it is impossible.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{100}{400}\\)",
+              "en": "COP is always less than 1 because refrigerators are inefficient.",
               "zh": ""
             },
             {
-              "en": "\\(400 \\times 100\\)",
+              "en": "COP is heat removed from the cold space divided by the work input; the heat removed can be larger than the work supplied.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{400 \\times 100}\\)",
+              "en": "COP counts heat rejected to the room as the useful output, which is always less than the work.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "topic": "E3B-1",
           "qid": "E3B-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A refrigerator has a COP of 4 and its compressor does 100 J of work. Which expression gives the energy extracted from the cold space in J?",
+            "en": "Why does a vacuum between two panes of glass reduce heat transfer so effectively?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{1}{4 \\times 100}\\)",
+              "en": "A vacuum stops radiation completely but leaves conduction unchanged.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{100}{4}\\)",
+              "en": "A vacuum increases convection because air molecules move faster.",
               "zh": ""
             },
             {
-              "en": "\\(4 \\times 100\\)",
+              "en": "A vacuum mainly stores heat in the empty space.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{4}{100}\\)",
+              "en": "With almost no material present, conduction and convection across the gap are removed; only radiation remains.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "E3B-1",
           "qid": "E3B-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A wall loses 2000 W, has area 20 m², thickness 0.2 m and conductivity 0.5. Which expression gives the temperature difference in K?",
+            "en": "Why does filling a wall cavity with insulation foam reduce heat loss?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2000 \\times 0.5 \\times 20 \\times 0.2\\)",
+              "en": "The foam traps air and blocks convection currents in the cavity, and it is a poor conductor.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2000 \\times 0.5}{20 \\times 0.2}\\)",
+              "en": "The foam is a good conductor, so heat flows out faster.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.5 \\times 20}{2000 \\times 0.2}\\)",
+              "en": "The foam increases the temperature difference across the wall.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2000 \\times 0.2}{0.5 \\times 20}\\)",
+              "en": "The foam works only by reflecting sound, not by affecting heat flow.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 0,
           "topic": "E3B-1",
           "qid": "E3B-q9"
         },
         {
           "title": "",
           "q": {
-            "en": "A window has U-value \\(2.0\\ \\text{W m}^{-2}\\text{K}^{-1}\\), area \\(1.5\\ \\text{m}^2\\) and temperature difference 10 K. Which expression gives the rate of heat loss in W?",
+            "en": "What does a smaller U-value of a building element mean for heat loss?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{2.0 \\times 1.5}{10}\\)",
+              "en": "A smaller U-value means heat escapes faster.",
               "zh": ""
             },
             {
-              "en": "\\(2.0 \\times 1.5 \\times 10\\)",
+              "en": "A smaller U-value means a lower rate of heat loss per unit area for the same temperature difference.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2.0 \\times 1.5 \\times 10}\\)",
+              "en": "U-value measures only the colour of the wall, not heat loss.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2.0 \\times 10}{1.5}\\)",
+              "en": "U-value is the heat capacity of the wall material.",
               "zh": ""
             }
           ],
@@ -23272,28 +23272,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "If the temperature difference across a wall doubles, the rate of heat loss through it",
+            "en": "Why does making an insulating layer thicker reduce the rate of heat conduction through it?",
             "zh": ""
           },
           "options": [
             {
-              "en": "is unchanged",
+              "en": "A thicker layer always increases conduction because there is more material to carry heat.",
               "zh": ""
             },
             {
-              "en": "halves",
+              "en": "Thickness does not appear in the conduction relation; only area matters.",
               "zh": ""
             },
             {
-              "en": "becomes four times",
+              "en": "The conduction rate is inversely proportional to thickness, so a thicker layer gives a smaller heat flow for the same temperature difference.",
               "zh": ""
             },
             {
-              "en": "doubles",
+              "en": "Thickening the layer doubles conduction while halving the temperature difference.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "E3B-1",
           "qid": "E3B-q11"
         },
@@ -23328,7 +23328,7 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "The COP of a refrigerator is the ratio of the heat extracted to the",
+            "en": "For a refrigerator, COP equals the heat removed from the cold space divided by the",
             "zh": ""
           },
           "options": [
@@ -23440,56 +23440,56 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A window has U-value 2.0 W m⁻² K⁻¹, area 2.0 m² and a temperature difference of 10 K. Which expression gives the rate of heat loss in W?",
+            "en": "Why does double glazing reduce heat loss better than a single pane of the same total glass thickness?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{2.0 \\times 2.0}{10}\\)",
+              "en": "Double glazing works only because glass is a better insulator than air.",
               "zh": ""
             },
             {
-              "en": "\\(2.0 \\times 2.0 \\times 10\\)",
+              "en": "Double glazing reduces heat loss mainly by stopping all radiation.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2.0 \\times 10}{2.0}\\)",
+              "en": "Double glazing increases the temperature difference, which reduces heat flow.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{2.0 \\times 2.0 \\times 10}\\)",
+              "en": "The trapped air (or gas) layer is a poor conductor and also suppresses convection between the panes.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "E3B-1",
           "qid": "E3B-q17"
         },
         {
           "title": "",
           "q": {
-            "en": "A refrigerator extracts 300 J from the cold space using 150 J of work. Which expression gives its COP?",
+            "en": "For a refrigerator, why is the useful quantity in the COP the heat extracted from the cold space, not the heat rejected to the room?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{150}{300}\\)",
+              "en": "The purpose of a refrigerator is to remove heat from the cold space; COP compares that useful cooling to the work paid for.",
               "zh": ""
             },
             {
-              "en": "\\(300 \\times 150\\)",
+              "en": "The useful output is the heat dumped into the kitchen, so that should appear in the COP.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{300}{150}\\)",
+              "en": "COP ignores heat entirely and is only a ratio of temperatures.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{300 \\times 150}\\)",
+              "en": "Work done on the refrigerator is the useful cooling effect.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "topic": "E3B-1",
           "qid": "E3B-q18"
         },
@@ -23657,7 +23657,7 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "Which of these is a renewable energy source?",
+            "en": "Identify the renewable energy source from the options below.",
             "zh": ""
           },
           "options": [
@@ -23741,108 +23741,108 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A wind turbine's power \\(P\\) is proportional to \\(v^{3}\\). If the wind speed doubles, which expression gives the new power in terms of \\(P\\)?",
+            "en": "Why does the power available from a wind turbine rise so steeply when the wind speed increases?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(2P\\)",
+              "en": "Wind power is proportional only to wind speed, so doubling speed only doubles power.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{P}{2^{3}}\\)",
+              "en": "The kinetic energy brought per second by the air depends on mass flow and on v²; together these make power proportional to v³.",
               "zh": ""
             },
             {
-              "en": "\\(2^{3} P\\)",
+              "en": "Wind power depends on wind speed squared, not cubed.",
               "zh": ""
             },
             {
-              "en": "\\(2^{2} P\\)",
+              "en": "Wind turbine power is independent of wind speed once the blades are turning.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "topic": "E3C-1",
           "qid": "E3C-q6"
         },
         {
           "title": "",
           "q": {
-            "en": "A power station has an energy input of 1000 MJ and an output of 400 MJ. Which expression gives its efficiency?",
+            "en": "Why is the overall efficiency of a thermal power station always less than 100%?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(1000 \\times 400\\)",
+              "en": "Efficiency is always 100% because energy cannot be created or destroyed.",
               "zh": ""
             },
             {
-              "en": "\\(1000 - 400\\)",
+              "en": "Thermal power stations produce more electrical energy than the fuel energy input.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1000}{400}\\)",
+              "en": "Not all of the fuel's energy becomes electricity; much is lost as waste heat to the surroundings.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{400}{1000}\\)",
+              "en": "Efficiency is less than 100% only when the fuel is wet.",
               "zh": ""
             }
           ],
-          "answer": 3,
+          "answer": 2,
           "topic": "E3C-1",
           "qid": "E3C-q7"
         },
         {
           "title": "",
           "q": {
-            "en": "A wind turbine has blades of radius 30 m. Which expression gives the area swept by the blades in m²?",
+            "en": "Why does the area swept by a wind turbine's blades matter for the power it can capture?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(4\\pi \\times 30^{2}\\)",
+              "en": "Swept area does not affect power; only the colour of the blades matters.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{\\pi \\times 30^{2}}{2}\\)",
+              "en": "A larger swept area always reduces power because the wind is diluted.",
               "zh": ""
             },
             {
-              "en": "\\(\\pi \\times 30^{2}\\)",
+              "en": "Power depends on blade thickness only, not on the circle the blades sweep.",
               "zh": ""
             },
             {
-              "en": "\\(2\\pi \\times 30\\)",
+              "en": "A larger swept area intercepts more air each second, so more kinetic energy arrives per second.",
               "zh": ""
             }
           ],
-          "answer": 2,
+          "answer": 3,
           "topic": "E3C-1",
           "qid": "E3C-q8"
         },
         {
           "title": "",
           "q": {
-            "en": "A solar panel of area \\(2.0\\ \\text{m}^2\\) receives irradiance \\(800\\ \\text{W m}^{-2}\\). Which expression gives the power it receives in W?",
+            "en": "Why does a solar panel receive more radiant power when the irradiance of sunlight increases?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(800 \\times 2.0\\)",
+              "en": "Irradiance is power per unit area; for a fixed panel area, higher irradiance means higher power received.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{2.0}{800}\\)",
+              "en": "Irradiance is unrelated to power; only the panel's colour matters.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{800 \\times 2.0}\\)",
+              "en": "Higher irradiance always means less power because the panel overheats and shuts off.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{800}{2.0}\\)",
+              "en": "Power received equals irradiance divided by area.",
               "zh": ""
             }
           ],
@@ -23853,28 +23853,28 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A hydroelectric plant converts 600 MJ of input energy with an efficiency of 0.4. Which expression gives the electrical output in MJ?",
+            "en": "In a hydroelectric plant, why is water stored high up useful for generating electricity?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(0.4 \\times 600\\)",
+              "en": "High water stores chemical energy that is burned to make electricity.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{600}{0.4}\\)",
+              "en": "Raised water has gravitational potential energy that can be converted to kinetic energy and then to electrical energy.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{0.4}{600}\\)",
+              "en": "The height of the water does not matter; only its temperature matters.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{0.4 \\times 600}\\)",
+              "en": "Hydroelectric plants convert nuclear energy in water into electricity.",
               "zh": ""
             }
           ],
-          "answer": 0,
+          "answer": 1,
           "topic": "E3C-1",
           "qid": "E3C-q10"
         },
@@ -24049,56 +24049,56 @@ window.PBA_THEME = {
         {
           "title": "",
           "q": {
-            "en": "A power station has an energy input of 800 MJ and an electrical output of 320 MJ. Which expression gives its efficiency?",
+            "en": "Why are fossil fuels described as non-renewable energy sources?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{800}{320}\\)",
+              "en": "They cannot produce any useful energy when burned.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{320}{800}\\)",
+              "en": "They are gases, and all gases are non-renewable.",
               "zh": ""
             },
             {
-              "en": "\\(800 - 320\\)",
+              "en": "They take millions of years to form, so on a human timescale they cannot be replaced once used.",
               "zh": ""
             },
             {
-              "en": "\\(800 \\times 320\\)",
+              "en": "They renew themselves every year through rainfall.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 2,
           "topic": "E3C-1",
           "qid": "E3C-q17"
         },
         {
           "title": "",
           "q": {
-            "en": "A solar panel of area 3.0 m² receives irradiance 600 W m⁻². Which expression gives the power it receives in W?",
+            "en": "Why is wind power described as intermittent?",
             "zh": ""
           },
           "options": [
             {
-              "en": "\\(\\frac{600}{3.0}\\)",
+              "en": "Wind turbines can run only during daylight hours.",
               "zh": ""
             },
             {
-              "en": "\\(600 \\times 3.0\\)",
+              "en": "Wind power is intermittent because the fuel must be delivered by trucks.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{3.0}{600}\\)",
+              "en": "Intermittent means the turbines produce nuclear waste between bursts of power.",
               "zh": ""
             },
             {
-              "en": "\\(\\frac{1}{600 \\times 3.0}\\)",
+              "en": "The wind does not blow steadily; calm periods mean little or no generation until the weather changes.",
               "zh": ""
             }
           ],
-          "answer": 1,
+          "answer": 3,
           "topic": "E3C-1",
           "qid": "E3C-q18"
         },

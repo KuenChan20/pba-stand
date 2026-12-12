@@ -28,7 +28,7 @@
 | `GAME_DESIGN.txt` | 老師參考：遊戲設計與機制說明（戰鬥、技能、成長、Ball Run、波紋對決） | 唔使每次同步；以 `ARCHITECTURE.md` 為準 |
 | `README.md` | 本索引（只係指路） | — |
 | `RACE3D.md` | 老師參考：Ball Run 3D 交接文件（模組、常數、fallback、測試、TODO） | 改 3D 前可參考；唔使每次同步；以 `ARCHITECTURE.md` 為準 |
-| `questions_v2.csv` | **現行主題庫（canonical）**：860 題 = 43 課題 × 20 | 匯入 Google Sheet `questions` 分頁用 |
+| `questions_v2.csv` | **現行主題庫（canonical）**：855 題，43 課題；多數每課 20 題，1A-1 有 18 題、1A-2 有 19 題、3A-3 有 18 題。內容跟雲端題庫一致 | 匯入 Google Sheet `questions` 分頁用 |
 
 ## 歷史紀錄（`sql/archive/`，有 git 追蹤、唔會部署）
 

@@ -21,7 +21,7 @@
   │ Pages (主站) │    │  (後端服務)     │    │  (試題庫)        │
   │ Vercel (備援)│    │                │    │                 │
   │              │    │ auth.users     │    │ questions tab   │
-  │ index.html   │◄──►│ public.results │    │ (860 題)         │
+  │ index.html   │◄──►│ public.results │    │ (855 題)         │
    │ app.js       │    │ public.user_   │    │                 │
    │ supabase.js  │    │   profiles     │◄───│ gviz public API │
    │ theme.js     │    │                │    │ (公開讀取)        │
@@ -343,7 +343,7 @@ site-physics-bizarre-adventure/   # git root（/Users/kuenchan/Desktop/Projects/
 
 **Key change 關鍵變更**: `data/scientists_data.js` and `data/scientists_history.js` are no longer loaded (directory removed). Their content has been merged into `js/theme.js` along with all configuration previously spread across `index.html`, `app.js`, `supabase.js`, and `gas-sync.js`. The engine files now contain zero hardcoded subject content — they read everything from `window.PBA_THEME`.
 
-**Note**: The built-in question bank in `js/theme.js` (860 questions, synced with the cloud bank since v6.19) is the offline fallback. The cloud bank (Google Sheet `questions` tab) overrides it at runtime; the built-in copy now mirrors it (same questions, answer keys and `question_id`s) so a physically offline/blocked client sees the same content. Keep both in sync via `data/_sync_theme.py` after any bank change. See §10.
+**Note**: The built-in question bank in `js/theme.js` (855 questions) is the offline fallback. The cloud bank (Google Sheet `questions` tab) overrides it at runtime. Since the 2026-12-12 concept rewrite, the built-in copy matches the cloud bank except 17 Astronomy and Medical Physics questions (`E1A-q9`, `E1A-q11`, `E1A-q18`, `E1B-q6`, `E1B-q8`, `E1B-q9`, `E1C-q15`, `E4A-q6`, `E4A-q7`, `E4B-q7`, `E4B-q15`, `E4B-q17`, `E4B-q18`, `E4B-q20`, `E4C-q6`, `E4C-q9`, `E4C-q18`), which were left unchanged in the built-in bank. `docs/questions_v2.csv` matches the cloud bank. See §10.
 
 ---
 
@@ -498,7 +498,7 @@ else                        → GasSync.leaderboard(50)
 ### 10. Question Bank 試題庫
 
 **Source 來源**: Google Sheet `1xAeTNrN10WW8yKIIcy-Lv7PEHvBwYRyQtD75jaRtw2w`, tab `questions`
-**Content 內容 (v7.22.3)**: **855 questions** across 43 topics — most topics have 20; after the syllabus audit 1A-1 has 18, 1A-2 has 19, 3A-3 has 18 (16 out-of-sequence items removed, 11 in-syllabus replacements added). Master copy to import: `docs/questions_v2.csv` (same content embedded as the offline fallback in `js/theme.js`).
+**Content 內容 (2026-12-12)**: **855 questions** across 43 topics — most topics have 20; 1A-1 has 18, 1A-2 has 19, 3A-3 has 18. On 2026-12-12 the cloud bank and the built-in bank were rewritten toward conceptual questions for Heat, Force and Motion, Wave Motion, Electricity and Magnetism, Radioactivity and Nuclear Energy, Atomic World, and Energy and Use of Energy. Astronomy and Space Science and Medical Physics were not rewritten. Master copy to import: `docs/questions_v2.csv`, which matches the cloud bank. The offline fallback in `js/theme.js` matches it except the 17 Astronomy and Medical Physics questions listed above.
 **Question types 題型 (v6.19)**: most topics have 20 questions (see counts above), **concept-first** (definitions, units, key facts, short stems) plus single-step calculation items whose options are candidate LaTeX **expressions** for the target quantity — students choose *how* to combine the numbers, **no numeric answer** (e.g. `600 × 20` vs `600 ÷ 20`). There are deliberately **no numeric-answer calculation MCQs** (game pace). LaTeX is rendered by KaTeX at battle time (`renderMathInElement` on `#bt-question` / `#bt-options`).
 **Distractor design rules (v6.19, clarified v7.22.2)**: for calculation items, distractors stay within the same operation family — reciprocal, wrong numerator/denominator, missing/extra square, or a **unit-conversion trap** (cm↔m, cm²↔m², g↔kg, min↔s, mA↔A, nm↔m, °C↔K, eV↔J). **Absurd fillers are banned** — in particular do not drop an unrelated `9.81` into a non-gravity calculation (v7.22.2 removed 6 such items). `+`/`−` may only appear where it encodes a **genuine misconception** (e.g. `frequency + wavelength`, `h f + φ`, `6 + 3` for parallel resistors, total distance before dividing by time, Δp/ΔT/ΔE, `F(d₁+d₂)`, `T = θ + 273`); it must not be used as a lazy filler in place of ×/÷ (v7.22.2 removed 12 such items). Concept items use genuine misconceptions only (no `colour…`-style fillers). Answer positions are balanced **A–D as evenly as the topic size allows** (20-question topics: 5 each; 18-question topics: 5/4/5/4 or 5/4/4/5) and option lengths are kept comparable (measured unique-longest-answer ≈ 26%, i.e. no test-wiseness cue).
 **Columns**: `scientist_id | question | opt_a | opt_b | opt_c | opt_d | answer | topic | question_id`
@@ -528,7 +528,7 @@ Internal:  {scientist_id: [{q: {en,zh}, options: [{en,zh}], answer: 0-3}]}
 
 **Fallback chain 備援鏈**:
 1. Cloud question bank (Google Sheet gviz) — primary 主力
-2. Built‑in questions (`js/theme.js`, its own 860-question bank, **synced with the cloud bank since v6.19**) — last resort 最終備援. Cloud overrides at runtime; the built-in copy mirrors it (same questions/answers/`question_id`s), so an offline client sees the same content. Re-sync with `data/_sync_theme.py` after any bank change.
+2. Built‑in questions (`js/theme.js`, its own 855-question bank) — last resort 最終備援. Cloud overrides at runtime. After the 2026-12-12 concept rewrite, the built-in copy matches the cloud bank except 17 Astronomy and Medical Physics questions. Re-sync with `data/_sync_theme.py` only after checking that source file; `data/question_bank_v2.csv` is an older 860-question copy and is not the current bank.
 
 **Skill interaction 技能互動**: The Hand (eliminate two wrong options) applies to **all** questions — the bank contains no numeric-answer calculation MCQs, so no type detection is needed. King Crimson adds 8s elapsed (v6.2 fixed late‑cast time‑reset: `qStart -= 8000/timeScale` instead of resetting to 8s). The World pauses 6s (v6.2: unified from 10s; pause excluded from elapsed via `qStart += pauseDur` on resume). Made in Heaven sets timeScale=2 (timer runs at 2× speed) and multiplies both outgoing and incoming damage by 1.5 — persists for the entire battle. The World (pause timer 6s, no answer correction), D4C (swap question), and Bite the Dust (re‑start timer) work as before.
 
@@ -855,7 +855,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 | 內容 Content | 存在哪裡 Where it lives | 你能否修改 Can you edit? |
 |-------------|----------------------|:--:|
-| 題目 Questions (860題) | Google Sheet `questions` 分頁 | ✅ Yes 是 — 直接編輯即時生效 |
+| 題目 Questions (855題) | Google Sheet `questions` 分頁 | ✅ Yes 是 — 直接編輯即時生效 |
 | 學生成績 Scores | Supabase `results` 表 | ✅ Yes — Supabase 後台可查看 / 修改 |
 | 學生暱稱 Nicknames | Supabase `user_profiles` 表 | ✅ Yes — 學生自行輸入 |
 | 排行榜 Leaderboard | Supabase 自動計算 | ❌ No — 全自動 |
