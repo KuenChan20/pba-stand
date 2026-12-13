@@ -26,7 +26,7 @@
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
 <link rel="stylesheet" href="css/style.css?v=133">
-<link rel="stylesheet" href="css/hamon.css?v=1">
+<link rel="stylesheet" href="css/hamon.css?v=5">
 </head>
 <body class="high-contrast">
 <!-- ======================= FIXED UI ======================= -->
@@ -147,17 +147,17 @@
           <div class="dash-title">競速模式</div>
           <div class="dash-progress"><div class="dash-stat-row" id="dash-run-stats"></div></div>
           <div class="dash-next" id="dash-run-next"></div>
-          <span class="dash-cta" id="dash-run-cta">選擇課題 <span class="dash-cta-arrow" aria-hidden="true">→</span></span>
+          <span class="dash-cta" id="dash-run-cta">選擇模式 <span class="dash-cta-arrow" aria-hidden="true">→</span></span>
         </div>
       </div>
       <div class="dash-card dash-hamon" id="dash-hamon" role="button" tabindex="0" aria-label="前往波紋對決">
         <div class="dash-card-bg" aria-hidden="true"></div>
         <div class="dash-card-body">
-          <div class="dash-kicker"><span class="dash-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="8"/></svg></span> HAMON ARENA · 2v2 即時對決</div>
+          <div class="dash-kicker"><span class="dash-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="8"/></svg></span> HAMON ARENA · 2v2–5v5 即時對決</div>
           <div class="dash-title">波紋對決</div>
           <div class="dash-progress"><div class="dash-stat-row" id="dash-hamon-stats"></div></div>
           <div class="dash-next" id="dash-hamon-next"></div>
-          <span class="dash-cta" id="dash-hamon-cta">選擇課題 <span class="dash-cta-arrow" aria-hidden="true">→</span></span>
+          <span class="dash-cta" id="dash-hamon-cta">選擇模式 <span class="dash-cta-arrow" aria-hidden="true">→</span></span>
         </div>
       </div>
     </div>
@@ -615,12 +615,66 @@
 <!-- ======================= HAMON ARENA (2v2 3D BATTLE) ======================= -->
 <section id="screen-hamon" class="screen hamon-mode">
   <div id="hamon-canvas"></div>
-  <div id="hamon-faction-screen" class="hamon-overlay">
-    <div class="hamon-panel">
-      <h2 class="hamon-title">揀陣營 CHOOSE FACTION</h2>
-      <p class="hamon-sub">羅馬鬥獸場 · 月夜 2v2 即時物理混戰</p>
+  <div id="hamon-mode-screen" class="hamon-overlay">
+    <div class="hamon-panel hamon-panel-wide hamon-panel-mode">
+      <div class="mode-topbar">
+        <button id="hamon-btn-mode-home" class="hamon-back-link" type="button">← 返回 HOME</button>
+      </div>
+      <div id="hamon-leftover" class="hamon-leftover hidden" role="region" aria-label="未結束的房間">
+        <p id="hamon-leftover-text" class="hamon-leftover-text"></p>
+        <div class="hamon-leftover-actions">
+          <button id="hamon-leftover-return" class="mode-cta" type="button">返回房間</button>
+          <button id="hamon-leftover-leave" class="hamon-back-link" type="button">離開房間</button>
+        </div>
+      </div>
+      <h2 class="hamon-title">HAMON ARENA<span class="hamon-title-zh">選擇對戰方式</span></h2>
+      <p class="hamon-sub">支援 2v2–5v5 即時物理混戰。獨自操練，或與同學同場對決</p>
+      <form id="hamon-join-form" class="hamon-join-form" aria-label="以房號加入房間">
+        <label for="hamon-join-code">已有房號，直接加入</label>
+        <div class="join-row">
+          <input id="hamon-join-code" name="code" type="text" maxlength="4" minlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="0000" required>
+          <button id="hamon-btn-join-room" class="mode-cta" type="submit">加入房間 JOIN</button>
+        </div>
+      </form>
+      <p id="hamon-mode-note" class="mode-note" role="status" aria-live="polite"></p>
+      <div class="mode-grid">
+        <button id="hamon-btn-mode-solo" class="mode-box mode-card mode-card-solo" type="button">
+          <span class="mode-kicker">SOLO</span>
+          <span class="mode-h">單人模式</span>
+          <span class="mode-p">獨自對電腦練習，自選 2–10 個課題、2v2–5v5 規模與 10 款造型。下一步：選擇課題。</span>
+          <span class="mode-card-cta">選擇課題並選角 →</span>
+        </button>
+        <div class="mode-box mode-box-online mode-card mode-card-online">
+          <div class="mode-online-head">
+            <div>
+              <div class="mode-kicker">ONLINE</div>
+              <div class="mode-h">聯機模式</div>
+            </div>
+            <div id="hamon-online-size-row" class="size-row size-row-sm" role="group" aria-label="房間人數">
+              <button class="size-pill" type="button" data-osize="2">2v2</button>
+              <button class="size-pill" type="button" data-osize="3">3v3</button>
+              <button class="size-pill" type="button" data-osize="4">4v4</button>
+              <button class="size-pill active" type="button" data-osize="5">5v5</button>
+            </div>
+          </div>
+          <p class="mode-p">2v2–5v5 同場對決，支援電腦補位與投射 QR Code。下一步：選擇課題並開設房間。</p>
+          <button id="hamon-btn-create-room" class="mode-cta" type="button">選擇課題並開房 HOST →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="hamon-faction-screen" class="hamon-overlay hidden">
+    <div class="hamon-panel hamon-panel-wide">
+      <h2 class="hamon-title">揀陣營與角色 FACTION &amp; FIGHTER</h2>
+      <p id="hamon-mode-sub" class="hamon-sub">羅馬鬥獸場 · 月夜 2v2 即時物理混戰</p>
+      <div id="hamon-size-row" class="size-row" role="group" aria-label="對戰人數">
+        <button class="size-pill active" type="button" data-size="2">2v2</button>
+        <button class="size-pill" type="button" data-size="3">3v3</button>
+        <button class="size-pill" type="button" data-size="4">4v4</button>
+        <button class="size-pill" type="button" data-size="5">5v5</button>
+      </div>
       <div class="button-row">
-        <button id="hamon-btn-hamon" class="faction-card hamon" type="button">
+        <button id="hamon-btn-hamon" class="faction-card hamon active" type="button">
           <span class="faction-title">波紋使者</span>
           <span class="faction-en">HAMON WARRIOR</span>
           <span class="faction-desc">波紋連擊拳 · 黃之波紋</span>
@@ -631,12 +685,64 @@
           <span class="faction-desc">暗夜突襲 · 空裂眼刺驚</span>
         </button>
       </div>
-      <button id="hamon-btn-back-topics" class="hamon-back-link" type="button">← 更換課題 CHANGE TOPICS</button>
+      <div id="hamon-char-row" class="char-row" role="group" aria-label="選擇角色造型"></div>
+      <div class="button-row">
+        <button id="hamon-btn-back-mode" class="hamon-back-link" type="button">← 返回模式</button>
+        <button id="hamon-btn-back-topics" class="hamon-back-link" type="button">更換課題 TOPICS</button>
+        <button id="hamon-btn-start-solo" class="mode-cta" type="button">開始對決 FIGHT!</button>
+      </div>
+    </div>
+  </div>
+  <div id="hamon-lobby-screen" class="hamon-overlay hidden">
+    <div class="hamon-panel hamon-panel-lobby">
+      <div class="lobby-head">
+        <div>
+          <span class="lobby-kicker">ROOM CODE 房間號碼</span>
+          <div class="lobby-code-row">
+            <span id="hamon-room-code" class="lobby-code">0000</span>
+            <span id="hamon-lobby-size" class="lobby-size-badge">5v5</span>
+          </div>
+        </div>
+        <div class="lobby-head-right">
+          <div class="lobby-share-row">
+            <button id="hamon-copy-code" class="lobby-share-btn" type="button" aria-label="複製房號">複製房號 COPY</button>
+            <button id="hamon-copy-link" class="lobby-share-btn" type="button" aria-label="複製邀請連結">複製連結 LINK</button>
+            <button id="hamon-show-qr" class="lobby-share-btn lobby-qr-btn" type="button" aria-label="投射 QR Code">投射 QR CODE</button>
+          </div>
+          <label class="lobby-bot-toggle">
+            <input id="hamon-lobby-bot-fill" type="checkbox" checked>
+            <span>電腦補位</span>
+          </label>
+        </div>
+      </div>
+      <ul id="hamon-lobby-topics" class="lobby-topics hidden"></ul>
+      <p id="hamon-lobby-counts" class="lobby-counts">真人 1 / 10</p>
+      <div class="lobby-teams">
+        <div class="lobby-col hamon">
+          <div class="lobby-col-head"><span>波紋使者 HAMON</span><span id="hamon-lobby-hcount">0/5</span></div>
+          <div id="hamon-lobby-hamon" class="lobby-list"></div>
+        </div>
+        <div class="lobby-col vampire">
+          <div class="lobby-col-head"><span>吸血鬼 VAMPIRE</span><span id="hamon-lobby-vcount">0/5</span></div>
+          <div id="hamon-lobby-vampire" class="lobby-list"></div>
+        </div>
+      </div>
+      <div class="lobby-pick-label">我的造型 MY FIGHTER</div>
+      <div id="hamon-lobby-chars" class="char-row char-row-sm" role="group" aria-label="大廳角色造型"></div>
+      <p id="hamon-lobby-note" class="mode-note" role="status" aria-live="polite"></p>
+      <div class="button-row">
+        <button id="hamon-btn-leave-room" class="hamon-back-link" type="button">← 離開房間 LEAVE</button>
+        <button id="hamon-btn-switch-team" type="button">換邊 SWITCH</button>
+        <button id="hamon-btn-ready" type="button">就緒 READY</button>
+        <button id="hamon-btn-start-room" class="mode-cta" type="button">開戰 START</button>
+      </div>
     </div>
   </div>
   <div id="hamon-hud" class="hidden">
     <div id="hamon-vfx-overlay"></div>
     <div id="hamon-threat-indicators"></div>
+    <div id="hamon-nameplates"></div>
+    <div id="hamon-minimap-wrap"><canvas id="hamon-minimap" width="112" height="112"></canvas></div>
     <div class="hud-timers">
       <div class="timer-row">
         <button id="hamon-btn-exit" class="hud-chip icon-btn" type="button" aria-label="離開波紋對決">← 首頁 HOME</button>
@@ -665,7 +771,7 @@
         <div id="hamon-question-feedback"></div>
       </div>
     </div>
-    <div id="hamon-control-hint" class="hud-chip hint hidden">WASD 移動 · F 普攻 · Shift/L 閃避 · Space 跳躍 · Tab 切目標 · 1/2 出招</div>
+    <div id="hamon-control-hint" class="hud-chip hint hidden">WASD 移動 · F 普攻 · Shift/L 閃避 · Space 跳躍 · Tab 切目標 · 1/2 出招 · Z/X/C/V 答題</div>
     <div id="hamon-status-text" class="hud-chip status"></div>
     <div id="hamon-action-cluster">
       <div class="action-top-row">
@@ -1045,7 +1151,7 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=18"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=132"></script>
+<script src="js/app.js?v=133"></script>
 <script src="js/pbr-logic.js?v=10"></script>
 <script src="js/pbr-online.js?v=50"></script>
 <script type="importmap">

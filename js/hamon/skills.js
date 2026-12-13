@@ -51,28 +51,36 @@ export class Skills {
     const boosted = actorBody.state.isPlayer && skill.cost > 0 && this.game.streakBonusPct > 0;
     const dmg = (actorBody.state.isPlayer && skill.cost > 0) ? this.game.consumePlayerBonus(baseDmg) : baseDmg;
     const dir = new THREE.Vector3().subVectors(targetBody.position, actorBody.position).setY(0);
-    this.game.dealDamage(targetBody.state.id, dmg, actorBody.state.isPlayer);
+    const dealt = this.game.dealDamage(targetBody.state.id, dmg, actorBody.state.isPlayer);
     targetBody.applyHit(dir, kb);
     if (skill.id === 'shadow_freeze') this.game.applyHalfQuotaDebuff(targetBody.state.id);
     const fxColor = actorBody.state.faction === 'vampire' ? 0xff4466 : 0xffd760;
     if (this.effects) this.effects.hitBurst(targetBody.position, skill.heavy || isFinisher, fxColor);
-    if (skill.id === 'basic_combo' && !isFinisher) sfx.lightHit();
+    if (skill.id === 'basic_combo' && !isFinisher) sfx.lightHit(step);
     else sfx.hit(skill.heavy);
     if (skill.heavy) this.game.triggerHitstop(70, 0.05);
-    else if (isFinisher) this.game.triggerHitstop(35, 0.25);
+    else if (isFinisher) this.game.triggerHitstop(40, 0.22);
     if (this.game.onHitImpact) {
       this.game.onHitImpact(targetBody.state.id, skill.heavy || isFinisher, skill.id, {
-        dmg, pos: targetBody.position, boosted
+        dmg: dealt || dmg, pos: targetBody.position, boosted
       });
     }
-    return dmg;
+    return dealt || dmg;
+  }
+
+  handleDodge(targetBody) {
+    this.game.grantPerfectDodge(targetBody.state.id);
+    sfx.perfectDodge();
+    if (this.effects) this.effects.perfectDodgeBurst(targetBody.position, targetBody.state.faction);
+    if (targetBody.state.isPlayer) this.game.triggerHitstop(85, 0.18);
+    if (this.game.onDodgePopup) this.game.onDodgePopup(targetBody.position, true);
   }
 
   cast(actorBody, skill, bodies, preferredTarget = null) {
     const s = actorBody.state;
     if (s.dead || s.hitStunTimer > 0 || actorBody.dodgeTimer > 0) return false;
-    if (actorBody.castPhase === 'windup') return false;
-    if (actorBody.castPhase === 'recovery' && skill.id !== 'basic_combo') return false;
+    if (actorBody.castPhase === 'windup' || actorBody.castPhase === 'active') return false;
+    if (actorBody.castPhase === 'recovery' && skill.cost === 0 && skill.id !== 'basic_combo') return false;
     if (skill.cost > 0 && !this.game.spendQuota(s, skill)) return false;
 
     this.pendingCasts = this.pendingCasts.filter((c) => c.actorBody !== actorBody);
@@ -83,12 +91,13 @@ export class Skills {
 
     if (skill.id === 'basic_combo') {
       actorBody.comboStep = (actorBody.comboStep % 3) + 1;
-      actorBody.comboResetTimer = 0.75;
+      actorBody.comboResetTimer = 0.85;
     }
     const windup = skill.windup ?? 0.14;
     const recovery = skill.recovery ?? 0.22;
+    const activeDur = (skill.aoe || skill.beam) ? 0 : (skill.lungeDist > 0 ? 0.15 : 0.08);
     actorBody.castPhase = 'windup';
-    actorBody.triggerAttack(skill.id, windup, 'windup');
+    actorBody.triggerAttack(skill.id, windup, 'windup', actorBody.comboStep);
     actorBody.squashY = 1.08;
 
     if (this.effects) {
@@ -108,7 +117,8 @@ export class Skills {
 
     this.pendingCasts.push({
       actorBody, skill, target, aimDir, step: actorBody.comboStep,
-      phase: 'windup', timer: windup, maxWindup: windup, recTimer: recovery
+      phase: 'windup', timer: windup, maxWindup: windup, activeTimer: activeDur, recTimer: recovery,
+      hitIds: new Set(), dodgedIds: new Set(), hits: 0, dodges: 0
     });
     return true;
   }
@@ -130,10 +140,26 @@ export class Skills {
           if (ab.mesh) faceToward(ab.mesh, ab.position, c.target.position);
         }
         if (c.timer <= 0) {
-          this.resolveActive(c, bodies);
+          if (c.skill.aoe || c.skill.beam) {
+            this.resolveAoeBeam(c, bodies);
+            c.phase = 'recovery';
+            ab.castPhase = 'recovery';
+            ab.triggerAttack(c.skill.id, c.recTimer, 'active', c.step);
+          } else {
+            this.startMeleeActive(c);
+            c.phase = 'active';
+            ab.castPhase = 'active';
+            ab.triggerAttack(c.skill.id, c.activeTimer + c.recTimer, 'active', c.step);
+            this.scanMeleeHits(c, bodies);
+          }
+        }
+      } else if (c.phase === 'active') {
+        c.activeTimer -= dt;
+        this.scanMeleeHits(c, bodies);
+        if (c.activeTimer <= 0) {
+          this.finishMeleeActive(c);
           c.phase = 'recovery';
           ab.castPhase = 'recovery';
-          ab.triggerAttack(c.skill.id, c.recTimer, 'active');
         }
       } else {
         c.recTimer -= dt;
@@ -145,54 +171,51 @@ export class Skills {
     }
   }
 
-  resolveActive(c, bodies) {
+  resolveAoeBeam(c, bodies) {
     const { actorBody, skill, aimDir, step } = c;
     const who = actorBody.state.isPlayer ? '' : actorBody.state.label + '：';
-    const target = (c.target && !c.target.state.dead) ? c.target : this.getNearestEnemy(actorBody, bodies).target;
     const enemies = bodies.filter((b) => !b.state.dead && b.state.team !== actorBody.state.team);
+    let hits = 0, dodged = 0;
 
     if (skill.aoe) {
       sfx.hamonBurst();
       if (this.effects) this.effects.yellowOverdrive(actorBody.position);
-      let hits = 0, dodged = 0;
       for (const e of enemies) {
         if (this.arena.distance(actorBody.position, e.position) <= skill.range && Math.abs(actorBody.position.y - e.position.y) <= 3.2) {
-          if (e.isInvulnerable && e.isInvulnerable()) { dodged++; if (this.effects) this.effects.dodgeFlash(e.position); if (this.game.onDodgePopup) this.game.onDodgePopup(e.position); }
+          if (e.isInvulnerable && e.isInvulnerable()) { dodged++; this.handleDodge(e); }
           else { this.applyHit(actorBody, e, skill, step); hits++; }
         }
       }
-      if (dodged > 0) sfx.dodgeSuccess();
       this.game.lastLog = hits > 0 ? who + skill.name + '命中 ×' + hits : (dodged > 0 ? '閃避成功！' : who + skill.name + '打空');
       return;
     }
 
-    if (skill.beam) {
-      sfx.laser();
-      const rawEnd = actorBody.position.clone().addScaledVector(aimDir, skill.range);
-      const ray = this.arena.raycastPillars(actorBody.position, rawEnd);
-      const beamEnd = ray.blocked ? ray.hitPoint : rawEnd;
-      if (this.effects) this.effects.eyeBeam(actorBody.position, beamEnd);
-      let hits = 0, dodged = 0;
-      for (const e of enemies) {
-        if (this.pointToSegDistXZ(e.position, actorBody.position, beamEnd) <= 1.45 && Math.abs(actorBody.position.y - e.position.y) <= 3.0) {
-          if (e.isInvulnerable && e.isInvulnerable()) { dodged++; if (this.effects) this.effects.dodgeFlash(e.position); if (this.game.onDodgePopup) this.game.onDodgePopup(e.position); }
-          else { this.applyHit(actorBody, e, skill, step); hits++; }
-        }
+    sfx.laser();
+    const rawEnd = actorBody.position.clone().addScaledVector(aimDir, skill.range);
+    const ray = this.arena.raycastPillars(actorBody.position, rawEnd);
+    const beamEnd = ray.blocked ? ray.hitPoint : rawEnd;
+    if (this.effects) this.effects.eyeBeam(actorBody.position, beamEnd);
+    for (const e of enemies) {
+      if (this.pointToSegDistXZ(e.position, actorBody.position, beamEnd) <= 1.45 && Math.abs(actorBody.position.y - e.position.y) <= 3.0) {
+        if (e.isInvulnerable && e.isInvulnerable()) { dodged++; this.handleDodge(e); }
+        else { this.applyHit(actorBody, e, skill, step); hits++; }
       }
-      if (dodged > 0) sfx.dodgeSuccess();
-      if (hits === 0 && ray.blocked && this.effects) this.effects.hitBurst(ray.hitPoint);
-      this.game.lastLog = hits > 0 ? who + skill.name + '貫穿命中 ×' + hits : ray.blocked ? who + '雷射被石柱擋住！' : dodged > 0 ? '閃避成功！' : who + skill.name + '打空';
-      return;
     }
+    if (hits === 0 && ray.blocked && this.effects) this.effects.hitBurst(ray.hitPoint);
+    this.game.lastLog = hits > 0 ? who + skill.name + '貫穿命中 ×' + hits : ray.blocked ? who + '雷射被石柱擋住！' : dodged > 0 ? '閃避成功！' : who + skill.name + '打空';
+  }
 
+  startMeleeActive(c) {
+    const { actorBody, skill, aimDir, step } = c;
+    const target = (c.target && !c.target.state.dead) ? c.target : null;
     const before = actorBody.position.clone();
     if (skill.lungeDist > 0) {
       const dist = target ? this.arena.distance(actorBody.position, target.position) : skill.lungeDist;
       const moveD = target ? Math.min(skill.lungeDist, Math.max(0, dist - 1.3)) : skill.lungeDist * 0.6;
-      if (moveD > 0.1) actorBody.startLunge(aimDir, moveD, 0.14);
+      if (moveD > 0.1) actorBody.startLunge(aimDir, moveD, c.activeTimer);
     }
     if (skill.id === 'basic_combo') {
-      sfx.swing();
+      sfx.swing(step);
       if (this.effects) this.effects.lightSlash(actorBody.position, actorBody.mesh ? actorBody.mesh.rotation.y : 0, actorBody.state.faction, step);
     } else if (skill.id === 'shadow_freeze') {
       sfx.freeze();
@@ -201,24 +224,44 @@ export class Skills {
         this.effects.freezeMist(target ? target.position : before.clone().addScaledVector(aimDir, 4));
       }
     } else {
-      sfx.swing();
+      sfx.swing(2);
       if (this.effects) this.effects.hamonPunch(target ? target.position.clone().lerp(actorBody.position, 0.25) : before.clone().addScaledVector(aimDir, 3));
     }
+  }
 
-    const hitTarget = (target && this.arena.distance(actorBody.position, target.position) <= skill.range + 0.6 && Math.abs(actorBody.position.y - target.position.y) <= 3.0) ? target : null;
-    if (hitTarget) {
-      if (hitTarget.isInvulnerable && hitTarget.isInvulnerable()) {
-        sfx.dodgeSuccess();
-        if (this.effects) this.effects.dodgeFlash(hitTarget.position);
-        if (this.game.onDodgePopup) this.game.onDodgePopup(hitTarget.position);
-        this.game.lastLog = hitTarget.state.isPlayer ? '閃避成功！' : hitTarget.state.label + ' 閃避了攻擊';
+  scanMeleeHits(c, bodies) {
+    const { actorBody, skill, aimDir, step } = c;
+    const who = actorBody.state.isPlayer ? '' : actorBody.state.label + '：';
+    const reach = skill.id === 'basic_combo' ? 3.55 : 3.85;
+    for (const e of bodies) {
+      if (e.state.dead || e.state.team === actorBody.state.team || c.hitIds.has(e.state.id) || c.dodgedIds.has(e.state.id)) continue;
+      if (Math.abs(actorBody.position.y - e.position.y) > 3.0) continue;
+      const dx = e.position.x - actorBody.position.x;
+      const dz = e.position.z - actorBody.position.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > reach) continue;
+      const dot = dist > 0.01 ? (dx * aimDir.x + dz * aimDir.z) / dist : 1;
+      if (dist > 2.2 && dot < 0.3) continue;
+      if (e.isInvulnerable && e.isInvulnerable()) {
+        c.dodgedIds.add(e.state.id);
+        c.dodges++;
+        this.handleDodge(e);
+        this.game.lastLog = e.state.isPlayer ? '完美閃避！+0.5格' : e.state.label + ' 閃避了攻擊';
       } else {
-        const dmg = this.applyHit(actorBody, hitTarget, skill, step);
-        this.game.lastLog = who + (skill.id === 'basic_combo' ? '輕擊' + step + '段' : skill.name) + '命中（-' + dmg + '）';
+        c.hitIds.add(e.state.id);
+        c.hits++;
+        actorBody.lungeTimer = Math.min(actorBody.lungeTimer, 0.035);
+        const dmg = this.applyHit(actorBody, e, skill, step);
+        this.game.lastLog = who + (skill.id === 'basic_combo' ? '輕擊' + step + '段' : skill.name) + (c.hits > 1 ? ' ×' + c.hits : '命中（-' + dmg + '）');
       }
-    } else {
-      if (actorBody.state.isPlayer && this.game.onHitImpact) this.game.onHitImpact(null, false, skill.id);
-      this.game.lastLog = who + skill.name + '打空';
+    }
+  }
+
+  finishMeleeActive(c) {
+    if (c.hits === 0 && c.dodges === 0) {
+      const who = c.actorBody.state.isPlayer ? '' : c.actorBody.state.label + '：';
+      if (c.actorBody.state.isPlayer && this.game.onHitImpact) this.game.onHitImpact(null, false, c.skill.id);
+      this.game.lastLog = who + c.skill.name + '打空';
     }
   }
 }

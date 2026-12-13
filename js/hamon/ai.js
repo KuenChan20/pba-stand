@@ -6,8 +6,10 @@ export class AIManager {
     this.arena = arena;
     this.bodies = bodies;
     this.skills = skills;
-    this.cooldowns = { ally: 0.7, enemy1: 1.0, enemy2: 1.4 };
+    this.enabled = true;
+    this.cooldowns = {};
     this.dodgeChecks = {};
+    this.targetMap = new Map();
   }
 
   avoidPillars(body, dirX, dirZ) {
@@ -34,26 +36,43 @@ export class AIManager {
   pickTarget(actorBody) {
     const enemies = this.bodies.filter((b) => !b.state.dead && b.state.team !== actorBody.state.team);
     if (enemies.length === 0) return { target: null, dist: Infinity };
-    let best = enemies[0], bestDist = this.arena.distance(actorBody.position, best.position);
-    for (let i = 1; i < enemies.length; i++) {
-      const d = this.arena.distance(actorBody.position, enemies[i].position);
-      if (d < bestDist) { bestDist = d; best = enemies[i]; }
+
+    const counts = new Map();
+    for (const mate of this.bodies) {
+      if (mate === actorBody || mate.state.dead || mate.state.team !== actorBody.state.team || mate.state.isPlayer) continue;
+      const tid = this.targetMap.get(mate.state.id);
+      if (tid) counts.set(tid, (counts.get(tid) || 0) + 1);
     }
-    const player = this.bodies[0];
-    if (actorBody.state.id === 'ally' && enemies.length > 1 && player && !player.state.dead && bestDist > 4.5) {
-      let peel = enemies[0], pMin = Infinity;
-      for (const e of enemies) {
+
+    const player = this.bodies.find((b) => b.state.isPlayer) || this.bodies[0];
+    const isAlly = actorBody.state.team === 'ally';
+    let best = enemies[0];
+    let bestDist = Infinity;
+    let bestScore = Infinity;
+
+    for (const e of enemies) {
+      const d = this.arena.distance(actorBody.position, e.position);
+      const crowd = counts.get(e.state.id) || 0;
+      let score = d + crowd * 9.5;
+      if (isAlly && player && !player.state.dead) {
         const pd = this.arena.distance(player.position, e.position);
-        if (pd < pMin) { pMin = pd; peel = e; }
+        if (pd < 6.5) score -= 6.0;
       }
-      if (pMin < 7.5) return { target: peel, dist: this.arena.distance(actorBody.position, peel.position) };
+      if (score < bestScore) {
+        bestScore = score;
+        best = e;
+        bestDist = d;
+      }
     }
+    this.targetMap.set(actorBody.state.id, best.state.id);
     return { target: best, dist: bestDist };
   }
 
   update(dt, rawDt = dt) {
+    if (!this.enabled) return;
+    if (this.game.phase !== PHASES.BATTLE && this.targetMap.size > 0) this.targetMap.clear();
     for (const body of this.bodies) {
-      if (!body.state.isPlayer) this.updateOne(body, dt, rawDt);
+      if (!body.state.isPlayer && !body.state.isRemote) this.updateOne(body, dt, rawDt);
     }
   }
 

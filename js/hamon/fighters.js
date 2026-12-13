@@ -3,7 +3,10 @@ import { FACTIONS } from './game.js';
 import { createFighter, animateFighter, faceToward } from './characters.js';
 import { sfx } from './audio.js';
 
-const RING_COLORS = { player: 0xf0d060, ally: 0x4cc9f0, enemy1: 0xe04858, enemy2: 0xc03040 };
+function ringColorFor(state) {
+  if (state.isPlayer) return 0xf0d060;
+  return state.team === 'ally' ? 0x4cc9f0 : 0xe04858;
+}
 
 export class FighterBody {
   constructor(scene, game, arena, state, effects = null, skin = null) {
@@ -46,15 +49,17 @@ export class FighterBody {
   createMesh() {
     if (this.mesh) this.scene.remove(this.mesh);
     const kind = this.state.faction === FACTIONS.VAMPIRE ? 'vampire' : 'hamon';
-    const isLead = this.state.id === 'player' || this.state.id === 'enemy1';
-    const archetype = kind === 'vampire'
-      ? (isLead ? 'dio' : 'mask')
-      : (isLead ? 'jonathan' : 'zeppeli');
-    this.mesh = createFighter(kind, this.skin, archetype);
+    const isEven = ((this.state.archetypeIndex || 0) % 2) === 0;
+    const archetype = this.state.archetype || (kind === 'vampire'
+      ? (isEven ? 'dio' : 'mask')
+      : (isEven ? 'jonathan' : 'zeppeli'));
+    const isCoarse = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const liteOutline = this.game.teamSize >= 4 || isCoarse;
+    this.mesh = createFighter(kind, this.skin, archetype, { liteOutline });
     this.ringMesh = new THREE.Mesh(
       new THREE.RingGeometry(0.62, 0.84, 24),
       new THREE.MeshBasicMaterial({
-        color: RING_COLORS[this.state.id] || 0xffffff,
+        color: ringColorFor(this.state),
         transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false
       })
     );
@@ -111,21 +116,25 @@ export class FighterBody {
     this.lungeVel.copy(d.normalize().multiplyScalar(dist / duration));
   }
 
-  triggerAttack(skillId, duration = 0.36, phase = 'active') {
-    this.attackAnim = { id: skillId, timer: 0, duration: Math.max(0.05, duration), phase };
+  triggerAttack(skillId, duration = 0.36, phase = 'active', step = 1) {
+    this.attackAnim = { id: skillId, timer: 0, duration: Math.max(0.05, duration), phase, step };
   }
 
   applyHit(dirVec, knockbackDist) {
     if (this.state.dead) return;
-    this.state.hitStunTimer = 0.24;
-    this.lungeTimer = 0;
+    const shielded = (this.state.shieldTimer || 0) > 0;
+    if (!shielded) {
+      this.state.hitStunTimer = 0.24;
+      this.lungeTimer = 0;
+    }
     this.flashTimer = 0.22;
-    this.squashY = 0.84;
+    this.squashY = shielded ? 0.94 : 0.84;
+    const kbScale = shielded ? 0.4 : 1;
     if (knockbackDist > 0 && dirVec) {
       const dir = dirVec.clone().setY(0);
       if (dir.lengthSq() > 1e-6) {
         dir.normalize();
-        this.knockbackVel.copy(dir.multiplyScalar(knockbackDist * 5.2));
+        this.knockbackVel.copy(dir.multiplyScalar(knockbackDist * 5.2 * kbScale));
       }
     }
   }
@@ -179,6 +188,7 @@ export class FighterBody {
     }
 
     if (s.hitStunTimer > 0) s.hitStunTimer = Math.max(0, s.hitStunTimer - dt);
+    if (s.shieldTimer > 0) s.shieldTimer = Math.max(0, s.shieldTimer - dt);
     if (this.comboResetTimer > 0) {
       this.comboResetTimer = Math.max(0, this.comboResetTimer - dt);
       if (this.comboResetTimer <= 0) this.comboStep = 0;
@@ -231,9 +241,11 @@ export class FighterBody {
         moving: this.moving, airborne: !this.grounded, dodging: this.dodgeTimer > 0, squashY: this.squashY, quota: s.quota,
         attackId: this.attackAnim ? this.attackAnim.id : null,
         attackPhase: this.attackAnim ? this.attackAnim.phase : null,
+        attackStep: this.attackAnim ? this.attackAnim.step : 1,
         attackT: this.attackAnim ? Math.min(1, this.attackAnim.timer / this.attackAnim.duration) : 0,
         hitStunT: s.hitStunTimer > 0 ? s.hitStunTimer / 0.24 : 0,
-        flashT: this.flashTimer > 0 ? this.flashTimer / 0.22 : 0
+        flashT: this.flashTimer > 0 ? this.flashTimer / 0.22 : 0,
+        shielded: (s.shieldTimer || 0) > 0
       });
     }
   }

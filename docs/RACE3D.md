@@ -219,7 +219,7 @@ js/vendor/three.module.js Three.js r170（1.28 MB，必須入 git）
 
 - **v7.17.0**：聯機真人上限 20；電腦仍只補到 6；單人你 + 18 電腦；右側 live 名次軌道。`sql/pbr_cap20.sql` 已於 2026-11-26 套用，不要重跑。
 - **v7.18.0**：完賽場次存檔 + 教師「鋼鐵球競速 · 場次」。`sql/pbr_race_archive.sql` 已於 2026-11-26 套用，不要重跑。
-- **v7.19.0**：聯機技能對齊單人。按鈕左／先＝黃金迴旋、右／後＝替身攻擊。即時分改為 1＋連打＋快答＋（黃金 +4），去掉烘焙 2.5／6.5。官方距離分段累積：黃金 ×3.0／3.6s、普通 ×2.2／2.2s、替身 ×0.55／2.5s（真人＋補位電腦，官方 KM ≤25）、馬蹄 pickup 經 `pba_pbr_claim_pickup` ×1.6／3s。`sql/pbr_skill_align.sql` 已於 2026-11-26 套用，不要重跑。現行 cache：`style.css?v=101`、`theme.js?v=26`、`supabase.js?v=18`、`app.js?v=103`、`pbr-logic.js?v=8`、`pbr-online.js?v=32`、`pbr-3d.js?v=39`。
+- **v7.19.0**：聯機技能對齊單人。按鈕左／先＝黃金迴旋、右／後＝替身攻擊。即時分改為 1＋連打＋快答＋（黃金 +4），去掉烘焙 2.5／6.5。官方距離分段累積：黃金 ×3.0／3.6s、普通 ×2.2／2.2s、替身 ×0.55／2.5s（真人＋補位電腦，官方 KM ≤25）、馬蹄 pickup 經 `pba_pbr_claim_pickup` ×1.6／3s。`sql/pbr_skill_align.sql` 已於 2026-11-26 套用，不要重跑。當時 cache：`style.css?v=101`、`theme.js?v=26`、`supabase.js?v=18`、`app.js?v=103`、`pbr-logic.js?v=8`、`pbr-online.js?v=32`、`pbr-3d.js?v=39`。現值以 `index.html` 為準（2026-12-13：133／32／18／132／10／50／57）。
 
 ## 3.20 v7.20.0  HUD 準確性與回饋（Phase 1）
 

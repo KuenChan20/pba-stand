@@ -1489,7 +1489,7 @@ function renderHome(){
     hamonStats.innerHTML = '<span><b>'+hm+'</b> 對戰</span><span><b>'+hw+'</b> 勝場</span><span><b>'+hs+'</b> 連對</span>';
   }
   const hamonNext = $('#dash-hamon-next');
-  if (hamonNext) hamonNext.textContent = !(save.hamonMatches) ? '選擇 2–10 課題，2v2 即時戰鬥儲能' : '羅馬鬥獸場 · 答對答題儲能施放絕招';
+  if (hamonNext) hamonNext.textContent = !(save.hamonMatches) ? '選擇 2–10 課題，2v2–5v5 即時戰鬥儲能' : '羅馬鬥獸場 · 答對題目儲能施放絕招';
   const dexNum = $('#dash-dex-num');
   if (dexNum) dexNum.textContent = _dc + ' / ' + scientists.length;
   const recNum = $('#dash-records-num');
@@ -3976,8 +3976,10 @@ function applyOnlineRunFinish(stats){
 window.applyOnlineRunFinish = applyOnlineRunFinish;
 
 let topicPickerMode = 'run';
+let hamonPendingHostSize = 5;
 let hamonCtrl = null;
 let hamonMountSeq = 0;
+const PENDING_HAMON_KEY = 'pba_pending_hamon_room';
 function unmountHamonMode(){
   hamonMountSeq++;
   if (hamonCtrl && typeof hamonCtrl.destroy === 'function'){
@@ -3986,6 +3988,31 @@ function unmountHamonMode(){
   hamonCtrl = null;
 }
 window.Hamon3D = { unmount: unmountHamonMode };
+
+function captureHamonRoomFromUrl(){
+  try {
+    const m = /[?&]hamon=(\d{4})(?:&|$)/.exec(location.search || '');
+    if (!m) return '';
+    sessionStorage.setItem(PENDING_HAMON_KEY, m[1]);
+    const sub = $('#title-cta-sub');
+    if (sub && sub.textContent && sub.textContent.indexOf(m[1]) < 0){
+      sub.textContent = sub.textContent + '（登入後將自動帶入波紋對決房號 ' + m[1] + '）';
+    }
+    if (history && history.replaceState){
+      history.replaceState(null, '', (location.pathname || '/') + (location.hash || ''));
+    }
+    return m[1];
+  } catch (e) { return ''; }
+}
+function consumePendingHamonRoom(){
+  try {
+    const code = sessionStorage.getItem(PENDING_HAMON_KEY) || '';
+    if (code) sessionStorage.removeItem(PENDING_HAMON_KEY);
+    if (!/^\d{4}$/.test(code)) return false;
+    openHamonMode({ pendingCode: code });
+    return true;
+  } catch (e) { return false; }
+}
 
 function openBallRun(){
   topicPickerMode = 'run';
@@ -3996,27 +4023,34 @@ function openBallRun(){
   openRouteSelect('run');
 }
 
+function openHamonMode(opts){
+  return startHamonMatch(Object.assign({ initialPhase: 'mode-select', topics: [] }, opts || {}));
+}
 function openHamonPicker(){
-  openRouteSelect('hamon');
+  openRouteSelect('hamon-solo');
 }
 
 function openRouteSelect(mode){
-  topicPickerMode = (mode === 'hamon') ? 'hamon' : 'run';
+  topicPickerMode = (mode === 'hamon-solo' || mode === 'hamon-host') ? mode : 'run';
   showScreen('routes');
   playSound('open');
 }
 function renderRoutesScreen(){
-  const isHamon = topicPickerMode === 'hamon';
+  const isHamonSolo = topicPickerMode === 'hamon-solo';
+  const isHamonHost = topicPickerMode === 'hamon-host';
+  const isHamon = isHamonSolo || isHamonHost;
   const titleEl = $('#screen-routes .screen-title');
   const subEl = $('#screen-routes .screen-sub');
   const backEl = $('#btn-routes-back');
   const startEl = $('#btn-run-topics-start');
-  if (titleEl) titleEl.innerHTML = isHamon ? 'HAMON ARENA<span class="screen-title-zh">波紋對決 · 自選課題</span>' : 'BALL RUN<span class="screen-title-zh">自選課題</span>';
-  if (subEl) subEl.textContent = isHamon
-    ? '選擇 2–10 個科學家課題作為對戰儲能題庫；答對即儲能施放絕招。'
-    : '按領域分組選擇科學家課題，最少 2 個、最多 10 個。混合選擇時，賽道主題跟隨第一個課題所屬領域。';
-  if (backEl) backEl.textContent = isHamon ? '返回首頁 HOME' : '返回 BALL RUN';
-  if (startEl) startEl.textContent = isHamon ? '進入波紋對決 START' : '開始比賽';
+  if (titleEl) titleEl.innerHTML = isHamonHost
+    ? 'HAMON ARENA<span class="screen-title-zh">波紋對決 · 聯機開房課題</span>'
+    : (isHamonSolo ? 'HAMON ARENA<span class="screen-title-zh">波紋對決 · 單人自選課題</span>' : 'BALL RUN<span class="screen-title-zh">自選課題</span>');
+  if (subEl) subEl.textContent = isHamonHost
+    ? '房主選擇 2–10 個課題並開設房間；同房學生會自動同步此題庫。'
+    : (isHamonSolo ? '選擇 2–10 個科學家課題作為對戰儲能題庫；答對即儲能施放絕招。' : '按領域分組選擇科學家課題，最少 2 個、最多 10 個。混合選擇時，賽道主題跟隨第一個課題所屬領域。');
+  if (backEl) backEl.textContent = isHamon ? '返回波紋對決' : '返回 BALL RUN';
+  if (startEl) startEl.textContent = isHamonHost ? '開設房間 HOST' : (isHamonSolo ? '下一步：選角 →' : '開始比賽');
   if (isHamon) document.title = '波紋對決 自選課題 — Physics Bizarre Adventure';
   renderRunTopicPick();
 }
@@ -4151,9 +4185,38 @@ function toggleRunTopic(tid, card){
   }
   updateRunTopicNote();
 }
+function makeHamonQuestionProvider(topics){
+  const list = Array.isArray(topics) ? topics.filter(Boolean) : [];
+  if (!list.length) return null;
+  const map = runTopicMap();
+  const sids = [];
+  list.forEach(tid => {
+    const item = map[tid];
+    if (item && sids.indexOf(item.sc.id) < 0) sids.push(item.sc.id);
+  });
+  let pool = buildRoutePool({ sids, topics: list });
+  if (!pool.length) return null;
+  let passIdx = 0;
+  const shufflePool = () => {
+    for (let i = pool.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+  };
+  return {
+    count: () => pool.length,
+    getQuestion: (idx) => {
+      const lap = Math.floor(idx / pool.length);
+      if (lap !== passIdx){ passIdx = lap; shufflePool(); }
+      const q = pool[idx % pool.length];
+      return { text: q.q, options: q.options, answer: q.answer, explanation: '' };
+    }
+  };
+}
 async function startHamonMatch(route){
-  let pool = buildRoutePool(route);
-  if (!pool.length){
+  const topics = (route && Array.isArray(route.topics)) ? route.topics : [];
+  const provider = topics.length ? makeHamonQuestionProvider(topics) : null;
+  if (topics.length && !provider){
     showError('HAMON 題庫載入失敗 — 請確認雲端題庫已同步。');
     showScreen('home');
     return;
@@ -4162,26 +4225,18 @@ async function startHamonMatch(route){
   const seq = ++hamonMountSeq;
   showScreen('hamon');
   stopAllSfx();
-  let passIdx = 0;
-  const shufflePool = () => {
-    for (let i = pool.length - 1; i > 0; i--){
-      const j = Math.floor(Math.random() * (i + 1));
-      const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
-    }
-  };
   try{
-    const mod = await import(new URL('js/hamon/main.js?v=2', document.baseURI).href);
+    const mod = await import(new URL('js/hamon/main.js?v=6', document.baseURI).href);
     if (seq !== hamonMountSeq || currentScreen !== 'hamon') return;
     hamonCtrl = mod.mountHamon($('#screen-hamon'), {
-      questionProvider: {
-        count: () => pool.length,
-        getQuestion: (idx) => {
-          const lap = Math.floor(idx / pool.length);
-          if (lap !== passIdx){ passIdx = lap; shufflePool(); }
-          const q = pool[idx % pool.length];
-          return { text: q.q, options: q.options, answer: q.answer, explanation: '' };
-        }
-      },
+      initialPhase: (route && route.initialPhase) || 'mode-select',
+      pendingCode: (route && route.pendingCode) || '',
+      autoCreateHost: (route && route.autoCreateHost) || null,
+      topics,
+      questionProvider: provider,
+      buildQuestionProvider: makeHamonQuestionProvider,
+      onPickTopicsForSolo: () => { unmountHamonMode(); openRouteSelect('hamon-solo'); },
+      onPickTopicsForHost: (sz) => { hamonPendingHostSize = sz || 5; unmountHamonMode(); openRouteSelect('hamon-host'); },
       onMatchComplete: (summary) => {
         const xpGain = (summary.winner === 'ally' ? 90 : 35)
           + (summary.correctCount || 0) * 6 + (summary.maxStreak || 0) * 5;
@@ -4198,7 +4253,7 @@ async function startHamonMatch(route){
         }
       },
       onExit: () => goHome('home'),
-      onChangeTopics: () => { unmountHamonMode(); openHamonPicker(); },
+      onChangeTopics: () => { unmountHamonMode(); openRouteSelect('hamon-solo'); },
       isQuietMode: () => document.body.classList.contains('quiet-mode') || reducedMotion,
     });
     playHamonBGM();
@@ -4224,8 +4279,12 @@ function startRunTopics(){
   };
   LAST_RUN_CUSTOM = custom;
   saveLastTopics(custom.topics);
-  if (topicPickerMode === 'hamon'){
-    startHamonMatch(custom);
+  if (topicPickerMode === 'hamon-solo'){
+    startHamonMatch(Object.assign({}, custom, { initialPhase: 'faction-select' }));
+    return;
+  }
+  if (topicPickerMode === 'hamon-host'){
+    openHamonMode({ topics: custom.topics, autoCreateHost: { teamSize: hamonPendingHostSize || 5, topics: custom.topics } });
     return;
   }
   const begin = () => initRace(-1, custom);
@@ -4237,7 +4296,7 @@ function bindRaceButtons(){
   const routesBack = $('#btn-routes-back');
   if (routesBack) routesBack.onclick = () => {
     playSound('click');
-    if (topicPickerMode === 'hamon'){ showScreen('home'); return; }
+    if (topicPickerMode === 'hamon-solo' || topicPickerMode === 'hamon-host'){ openHamonMode(); return; }
     if (window.PBROnline && PBROnline.openMode) PBROnline.openMode(); else showScreen('home');
   };
   const topicStart = $('#btn-run-topics-start');
@@ -4979,6 +5038,7 @@ function initSupabaseAuth(){
       }
       if (window.PBROnline && PBROnline.resume) PBROnline.resume();
       if (window.PBROnline && PBROnline.consumePendingRoom) PBROnline.consumePendingRoom();
+      consumePendingHamonRoom();
     } else {
       authBtn.classList.remove('logged-in');
       authBtn.innerHTML = I.user;
@@ -5042,7 +5102,7 @@ function bindGlobal(){
     _dr.addEventListener('mouseenter', ()=>playSound('hover'));
   }
   const _dh = $('#dash-hamon'); if(_dh){
-    _dh.addEventListener('click', ()=>{ if (!requireSchoolLogin()) return; openHamonPicker(); });
+    _dh.addEventListener('click', ()=>{ if (!requireSchoolLogin()) return; openHamonMode(); });
     _dh.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); _dh.click(); }});
     _dh.addEventListener('mouseenter', ()=>playSound('hover'));
   }
@@ -5288,5 +5348,5 @@ function renderRiderLook(){
     if (typeof playSound === 'function') playSound('click');
   };
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderRiderLook);
-else renderRiderLook();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { renderRiderLook(); captureHamonRoomFromUrl(); });
+else { renderRiderLook(); captureHamonRoomFromUrl(); }

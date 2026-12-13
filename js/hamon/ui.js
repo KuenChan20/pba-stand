@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FACTIONS, PHASES, HAMON_SKILLS, VAMPIRE_SKILLS, BASIC_ATTACK } from './game.js';
+import { CHARACTER_ROSTER } from './characters.js';
 import { sfx } from './audio.js';
 
 export class UI {
@@ -12,21 +13,55 @@ export class UI {
     this.lockControl = lockControl;
     this.root = opts.root || document;
     this.callbacks = opts;
+    this.online = opts.online || null;
+    this.onlineTeamSize = 5;
     this.ac = new AbortController();
     this.nextQTimer = null;
     this.hintTimer = null;
     this.showDiag = false;
     this.fighterRefs = {};
+    this.getPlayerBody = () => this.player.body || this.bodies.find((b) => b.state.isPlayer) || this.bodies[0];
 
     const q = (id) => (this.root !== document && this.root.querySelector ? this.root.querySelector('#' + id) : document.getElementById(id));
     this.q = q;
     this.screens = {
+      mode: q('hamon-mode-screen'),
       faction: q('hamon-faction-screen'),
+      lobby: q('hamon-lobby-screen'),
       battle: q('hamon-hud'),
       result: q('hamon-result-screen')
     };
 
     this.el = {
+      hud: q('hamon-hud'),
+      sizeRow: q('hamon-size-row'),
+      onlineSizeRow: q('hamon-online-size-row'),
+      charRow: q('hamon-char-row'),
+      modeNote: q('hamon-mode-note'),
+      leftoverBox: q('hamon-leftover'),
+      leftoverText: q('hamon-leftover-text'),
+      leftoverReturn: q('hamon-leftover-return'),
+      leftoverLeave: q('hamon-leftover-leave'),
+      joinForm: q('hamon-join-form'),
+      joinCode: q('hamon-join-code'),
+      lobbyCode: q('hamon-room-code'),
+      lobbySize: q('hamon-lobby-size'),
+      lobbyBotFill: q('hamon-lobby-bot-fill'),
+      lobbyTopics: q('hamon-lobby-topics'),
+      lobbyCounts: q('hamon-lobby-counts'),
+      copyCode: q('hamon-copy-code'),
+      copyLink: q('hamon-copy-link'),
+      showQr: q('hamon-show-qr'),
+      lobbyHCount: q('hamon-lobby-hcount'),
+      lobbyVCount: q('hamon-lobby-vcount'),
+      lobbyHamon: q('hamon-lobby-hamon'),
+      lobbyVampire: q('hamon-lobby-vampire'),
+      lobbyChars: q('hamon-lobby-chars'),
+      lobbyNote: q('hamon-lobby-note'),
+      btnStartRoom: q('hamon-btn-start-room'),
+      btnReady: q('hamon-btn-ready'),
+      btnModeHome: q('hamon-btn-mode-home'),
+      modeSub: q('hamon-mode-sub'),
       allyBars: q('hamon-ally-bars'),
       enemyBars: q('hamon-enemy-bars'),
       spectateBadge: q('hamon-spectate-badge'),
@@ -49,6 +84,8 @@ export class UI {
       actionCluster: q('hamon-action-cluster'),
       vfxOverlay: q('hamon-vfx-overlay'),
       threatContainer: q('hamon-threat-indicators'),
+      nameplatesContainer: q('hamon-nameplates'),
+      minimapCanvas: q('hamon-minimap'),
       skillPanel: q('hamon-skill-panel'),
       btnJump: q('hamon-btn-jump'),
       btnDodge: q('hamon-btn-dodge'),
@@ -70,6 +107,10 @@ export class UI {
     };
 
     this.threatArrows = {};
+    this.nameplates = {};
+    this.minimapLast = 0;
+    this.leftoverSnap = null;
+    this.qrActive = false;
     this.setupEventListeners();
     this.setupJoystick();
     game.onPhaseChange = (phase) => this.onPhaseChange(phase);
@@ -81,13 +122,56 @@ export class UI {
     const sig = { signal: this.ac.signal };
     const hamonBtn = this.q('hamon-btn-hamon');
     const vampBtn = this.q('hamon-btn-vampire');
-    if (hamonBtn) hamonBtn.addEventListener('click', () => this.game.selectFaction(FACTIONS.HAMON), sig);
-    if (vampBtn) vampBtn.addEventListener('click', () => this.game.selectFaction(FACTIONS.VAMPIRE), sig);
+    const pickFac = (f) => {
+      this.game.setSelectedFaction(f);
+      if (hamonBtn) hamonBtn.classList.toggle('active', f === FACTIONS.HAMON);
+      if (vampBtn) vampBtn.classList.toggle('active', f === FACTIONS.VAMPIRE);
+      this.renderCharRow();
+      if (this.callbacks.onPreviewChange) this.callbacks.onPreviewChange();
+    };
+    if (hamonBtn) hamonBtn.addEventListener('click', () => pickFac(FACTIONS.HAMON), sig);
+    if (vampBtn) vampBtn.addEventListener('click', () => pickFac(FACTIONS.VAMPIRE), sig);
+    const soloBtn = this.q('hamon-btn-mode-solo');
+    const backModeBtn = this.q('hamon-btn-back-mode');
+    const startSoloBtn = this.q('hamon-btn-start-solo');
+    if (this.el.btnModeHome) this.el.btnModeHome.addEventListener('click', () => { if (this.callbacks.onExit) this.callbacks.onExit(); }, sig);
+    if (soloBtn) soloBtn.addEventListener('click', () => {
+      if (this.callbacks.onPickTopicsForSolo) { this.callbacks.onPickTopicsForSolo(); return; }
+      this.game.mode = 'solo'; this.game.setPhase(PHASES.FACTION_SELECT);
+    }, sig);
+    if (backModeBtn) backModeBtn.addEventListener('click', () => this.game.setPhase(PHASES.MODE_SELECT), sig);
+    if (startSoloBtn) startSoloBtn.addEventListener('click', () => this.game.selectFaction(this.game.selectedFaction), sig);
+    if (this.el.onlineSizeRow) {
+      this.el.onlineSizeRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-osize]');
+        if (!btn) return;
+        this.onlineTeamSize = Number(btn.dataset.osize) || 5;
+        this.el.onlineSizeRow.querySelectorAll('[data-osize]').forEach((b) => b.classList.toggle('active', Number(b.dataset.osize) === this.onlineTeamSize));
+      }, sig);
+    }
+    this.setupOnlineListeners(sig);
+    if (this.el.sizeRow) {
+      this.el.sizeRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-size]');
+        if (!btn) return;
+        const n = this.game.setTeamSize(Number(btn.dataset.size));
+        this.el.sizeRow.querySelectorAll('[data-size]').forEach((b) => b.classList.toggle('active', Number(b.dataset.size) === n));
+        if (this.el.modeSub) this.el.modeSub.textContent = '羅馬鬥獸場 · 月夜 ' + n + 'v' + n + ' 即時物理混戰';
+      }, sig);
+    }
+    if (this.el.spectateBadge) {
+      this.el.spectateBadge.addEventListener('click', () => {
+        if (this.lockControl && this.lockControl.cycleSpectateTarget) this.lockControl.cycleSpectateTarget();
+      }, sig);
+    }
     if (this.el.btnRestart) this.el.btnRestart.addEventListener('click', () => this.game.reset(), sig);
     if (this.el.btnExit) this.el.btnExit.addEventListener('click', () => { if (this.callbacks.onExit) this.callbacks.onExit(); }, sig);
     if (this.el.btnBackTopics) this.el.btnBackTopics.addEventListener('click', () => { if (this.callbacks.onChangeTopics) this.callbacks.onChangeTopics(); }, sig);
     if (this.el.btnChange) this.el.btnChange.addEventListener('click', () => { if (this.callbacks.onChangeTopics) this.callbacks.onChangeTopics(); }, sig);
-    if (this.el.btnHome) this.el.btnHome.addEventListener('click', () => { if (this.callbacks.onExit) this.callbacks.onExit(); }, sig);
+    if (this.el.btnHome) this.el.btnHome.addEventListener('click', async () => {
+      if (this.online && this.online.isInRoom()) await this.online.leaveRoom();
+      if (this.callbacks.onExit) this.callbacks.onExit();
+    }, sig);
     if (this.el.btnMute) {
       this.el.btnMute.addEventListener('click', () => {
         this.el.btnMute.textContent = sfx.toggleMute() ? '🔇' : '🔊';
@@ -118,7 +202,7 @@ export class UI {
         if (this.camera) this.camera.getWorldDirection(fwd);
         fwd.y = 0;
         if (fwd.lengthSq() > 1e-6) fwd.normalize(); else fwd.set(0, 0, -1);
-        this.player.requestDodge(fwd);
+        if (!this.player.requestDodge(fwd)) this.player.bufferAction({ type: 'dodge', dir: fwd });
         this.updateHUD();
       }, sig);
     }
@@ -219,6 +303,10 @@ export class UI {
     this.fighterRefs = {};
     this.el.allyBars.innerHTML = '';
     this.el.enemyBars.innerHTML = '';
+    const compact = this.game.teamSize >= 4;
+    this.el.allyBars.classList.toggle('is-compact', compact);
+    this.el.enemyBars.classList.toggle('is-compact', compact);
+    if (this.el.hud) this.el.hud.classList.toggle('is-large-match', compact);
     for (const f of this.game.fighters) {
       const row = document.createElement('div');
       row.className = 'fighter-row';
@@ -238,11 +326,260 @@ export class UI {
     }
   }
 
+  setupOnlineListeners(sig) {
+    const setNote = (msg, el = this.el.modeNote) => { if (el) el.textContent = msg || ''; };
+    const createBtn = this.q('hamon-btn-create-room');
+    const leaveBtn = this.q('hamon-btn-leave-room');
+    const switchBtn = this.q('hamon-btn-switch-team');
+    if (createBtn) createBtn.addEventListener('click', () => {
+      if (!this.online || !this.online.isAvailable()) { setNote('請先登入學校帳號先可以使用聯機開房'); return; }
+      if (this.callbacks.onPickTopicsForHost) { this.callbacks.onPickTopicsForHost(this.onlineTeamSize); return; }
+      this.autoCreateOnlineRoom({ teamSize: this.onlineTeamSize, topics: this.callbacks.topics || [] });
+    }, sig);
+    if (this.el.joinForm) this.el.joinForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!this.online || !this.online.isAvailable()) { setNote('請先登入學校帳號先可以加入房間'); return; }
+      setNote('加入房間中…');
+      try { await this.online.joinRoom(this.el.joinCode ? this.el.joinCode.value : ''); setNote(''); }
+      catch (err) { setNote(err.message); }
+    }, sig);
+    if (this.el.joinCode) this.el.joinCode.addEventListener('input', () => setNote(''), sig);
+    if (this.el.leftoverReturn) this.el.leftoverReturn.addEventListener('click', async () => {
+      if (!this.online || !this.leftoverSnap) return;
+      setNote('返回房間中…');
+      try { await this.online.resumeRoom(this.leftoverSnap); setNote(''); }
+      catch (err) { setNote(err.message); }
+    }, sig);
+    if (this.el.leftoverLeave) this.el.leftoverLeave.addEventListener('click', async () => {
+      if (!this.online || !this.leftoverSnap) return;
+      await this.online.leaveRoomById(this.leftoverSnap.room.id);
+      this.leftoverSnap = null;
+      if (this.el.leftoverBox) this.el.leftoverBox.classList.add('hidden');
+      setNote('已離開舊房間');
+    }, sig);
+    if (leaveBtn) leaveBtn.addEventListener('click', async () => {
+      this.closeQrModal();
+      if (this.online) await this.online.leaveRoom();
+      this.game.mode = 'solo';
+      this.game.setPhase(PHASES.MODE_SELECT);
+    }, sig);
+    if (switchBtn) switchBtn.addEventListener('click', async () => {
+      if (!this.online || !this.online.roomSnap) return;
+      const me = this.online.roomSnap.seats.find((s) => s.user_id === this.online.uid());
+      const nextFac = me && me.faction === 'hamon' ? 'vampire' : 'hamon';
+      const nextArch = (CHARACTER_ROSTER[nextFac] || [])[0].id;
+      try { await this.online.updateSeat({ faction: nextFac, archetype: nextArch }); setNote('', this.el.lobbyNote); }
+      catch (err) { setNote(err.message, this.el.lobbyNote); }
+    }, sig);
+    if (this.el.btnReady) this.el.btnReady.addEventListener('click', async () => {
+      if (!this.online || !this.online.roomSnap) return;
+      const me = this.online.roomSnap.seats.find((s) => s.user_id === this.online.uid());
+      try { await this.online.updateSeat({ ready: !(me && me.ready) }); } catch (err) { setNote(err.message, this.el.lobbyNote); }
+    }, sig);
+    if (this.el.lobbyBotFill) this.el.lobbyBotFill.addEventListener('change', async () => {
+      if (!this.online || !this.online.isHost()) return;
+      try { await this.online.setBotFill(this.el.lobbyBotFill.checked); } catch (err) { setNote(err.message, this.el.lobbyNote); }
+    }, sig);
+    if (this.el.btnStartRoom) this.el.btnStartRoom.addEventListener('click', async () => {
+      if (!this.online || !this.online.isHost()) return;
+      try { await this.online.startMatch(); } catch (err) { setNote(err.message, this.el.lobbyNote); }
+    }, sig);
+    this.setupShareListeners(sig, setNote);
+  }
+
+  setupShareListeners(sig, setNote) {
+    const copyText = (text, okMsg, fallback) => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => setNote(okMsg, this.el.lobbyNote))
+          .catch(() => setNote(fallback || text, this.el.lobbyNote));
+      } else setNote(fallback || text, this.el.lobbyNote);
+    };
+    if (this.el.copyCode) this.el.copyCode.addEventListener('click', () => {
+      const code = this.online?.roomSnap?.room?.code || '';
+      if (!/^\d{4}$/.test(code)) return;
+      copyText(code, '已複製房號 ' + code, '房號：' + code);
+    }, sig);
+    if (this.el.copyLink) this.el.copyLink.addEventListener('click', () => {
+      const url = this.currentInviteUrl();
+      if (url) copyText(url, '已複製邀請連結，學生點開登入即可加入');
+    }, sig);
+    if (this.el.showQr) this.el.showQr.addEventListener('click', () => this.openQrModal(), sig);
+    const qrCopy = document.getElementById('btn-pbr-qr-copy');
+    const qrClose = document.getElementById('btn-pbr-qr-close');
+    const qrOk = document.getElementById('btn-pbr-qr-ok');
+    const qrModal = document.getElementById('modal-pbr-qr');
+    if (qrCopy) qrCopy.addEventListener('click', () => {
+      if (!this.qrActive) return;
+      const url = this.currentInviteUrl();
+      if (url) copyText(url, '已複製邀請連結，學生點開登入即可加入');
+    }, sig);
+    const onClose = () => { if (this.qrActive) this.qrActive = false; };
+    if (qrClose) qrClose.addEventListener('click', onClose, sig);
+    if (qrOk) qrOk.addEventListener('click', onClose, sig);
+    if (qrModal) qrModal.addEventListener('click', (e) => { if (e.target === qrModal) onClose(); }, sig);
+  }
+
+  currentInviteUrl() {
+    const code = this.online?.roomSnap?.room?.code || '';
+    if (!/^\d{4}$/.test(code)) return '';
+    return location.origin + location.pathname + '?hamon=' + code;
+  }
+
+  openQrModal() {
+    const modal = document.getElementById('modal-pbr-qr');
+    const code = this.online?.roomSnap?.room?.code || '';
+    const url = this.currentInviteUrl();
+    if (!modal || !url) return;
+    this.qrActive = true;
+    const codeEl = document.getElementById('pbr-qr-code-text');
+    const urlEl = document.getElementById('pbr-qr-url');
+    const box = document.getElementById('pbr-qr-box');
+    const titleEl = document.getElementById('pbr-qr-title');
+    if (titleEl) titleEl.innerHTML = '波紋對決 · 掃碼加入房間<span>SCAN TO JOIN</span>';
+    if (codeEl) codeEl.textContent = code;
+    if (urlEl) urlEl.textContent = url;
+    if (box && window.PBRLogic?.qrSvg) box.innerHTML = window.PBRLogic.qrSvg(url, { size: 260, label: '波紋對決房號 ' + code + ' QR Code' });
+    modal.style.display = 'flex';
+    if (window.ModalFocus?.open) window.ModalFocus.open(modal, document.getElementById('btn-pbr-qr-ok'));
+  }
+
+  closeQrModal() {
+    this.qrActive = false;
+    const modal = document.getElementById('modal-pbr-qr');
+    if (!modal || modal.style.display === 'none') return;
+    modal.style.display = 'none';
+    if (window.ModalFocus?.close) window.ModalFocus.close(modal);
+  }
+
+  applyPendingCode(code) {
+    if (this.el.joinCode) this.el.joinCode.value = code || '';
+    if (this.el.modeNote && code) this.el.modeNote.textContent = '已帶入邀請房號 ' + code + '，按「加入房間 JOIN」即可進入。';
+  }
+
+  async autoCreateOnlineRoom(opts = {}) {
+    if (!this.online || !this.online.isAvailable()) {
+      if (this.el.modeNote) this.el.modeNote.textContent = '請先登入學校帳號先可以使用聯機開房';
+      return;
+    }
+    if (this.el.modeNote) this.el.modeNote.textContent = '建立房間中…';
+    try {
+      await this.online.createRoom(opts.teamSize || this.onlineTeamSize, true, opts.topics || this.callbacks.topics || []);
+      if (this.el.modeNote) this.el.modeNote.textContent = '';
+    } catch (err) {
+      if (this.el.modeNote) this.el.modeNote.textContent = err.message;
+    }
+  }
+
+  async checkLeftoverRoom() {
+    if (!this.online || !this.el.leftoverBox) return;
+    const snap = await this.online.currentRoom();
+    this.leftoverSnap = snap;
+    if (!snap || !snap.room) { this.el.leftoverBox.classList.add('hidden'); return; }
+    const r = snap.room;
+    const st = r.status === 'playing' ? '進行中' : '候賽中';
+    if (this.el.leftoverText) this.el.leftoverText.textContent = '你有未結束的房間 #' + r.code + '（' + r.team_size + 'v' + r.team_size + ' · ' + st + '）';
+    this.el.leftoverBox.classList.remove('hidden');
+  }
+
+  renderCharRow(container = this.el.charRow, faction = this.game.selectedFaction, pickedId = null, onPick = null) {
+    if (!container) return;
+    const f = faction === FACTIONS.VAMPIRE ? FACTIONS.VAMPIRE : FACTIONS.HAMON;
+    const list = CHARACTER_ROSTER[f] || [];
+    const activeId = pickedId || this.game.playerArchetype[f] || list[0]?.id;
+    container.innerHTML = '';
+    for (const c of list) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'char-card' + (c.id === activeId ? ' active' : '');
+      btn.style.setProperty('--cc', c.color);
+      btn.innerHTML = '<span class="char-swatch"></span><span class="char-name">' + c.name + '</span><span class="char-tag">' + c.tag + '</span>';
+      btn.addEventListener('click', () => {
+        if (onPick) { onPick(c.id); return; }
+        this.game.setPlayerArchetype(f, c.id);
+        this.renderCharRow(container, f, c.id);
+        if (this.callbacks.onPreviewChange) this.callbacks.onPreviewChange();
+      });
+      container.appendChild(btn);
+    }
+  }
+
+  renderLobby(snap) {
+    if (!snap || !snap.room) return;
+    const r = snap.room;
+    const seats = snap.seats || [];
+    const myUid = this.online ? this.online.uid() : null;
+    const me = seats.find((s) => s.user_id === myUid);
+    const isHost = r.host_uid === myUid;
+    if (this.el.lobbyCode) this.el.lobbyCode.textContent = r.code || '0000';
+    if (this.el.lobbySize) this.el.lobbySize.textContent = r.team_size + 'v' + r.team_size;
+    if (this.el.lobbyBotFill) { this.el.lobbyBotFill.checked = !!r.bot_fill; this.el.lobbyBotFill.disabled = !isHost; }
+    if (this.el.btnStartRoom) { this.el.btnStartRoom.style.display = isHost ? '' : 'none'; }
+    if (this.el.btnReady) { this.el.btnReady.textContent = (me && me.ready) ? '取消 CANCEL' : '就緒 READY'; }
+    if (this.el.lobbyTopics) {
+      const rt = Array.isArray(r.topics) ? r.topics : [];
+      const tMap = window.PBARunBridge?.getTopicMap ? window.PBARunBridge.getTopicMap() : {};
+      this.el.lobbyTopics.innerHTML = '';
+      this.el.lobbyTopics.classList.toggle('hidden', rt.length === 0);
+      for (const tid of rt) {
+        const li = document.createElement('li');
+        const info = tMap[tid];
+        li.textContent = info?.topic ? (info.topic.en || info.topic.zh || tid) : tid;
+        this.el.lobbyTopics.appendChild(li);
+      }
+    }
+    const readyCnt = seats.filter((s) => s.ready).length;
+    if (this.el.lobbyCounts) {
+      this.el.lobbyCounts.textContent = '真人 ' + seats.length + ' / ' + (r.team_size * 2) + ' · 已就緒 ' + readyCnt + (r.bot_fill ? '（空席電腦補位）' : '');
+    }
+    if (this.el.lobbyNote) {
+      const canStart = r.bot_fill || seats.length >= 2;
+      this.el.lobbyNote.textContent = isHost
+        ? (canStart ? '可以開戰。未就緒者亦會一同進場，或可先按就緒確認。' : '至少需要 2 位玩家或開啟電腦補位才可開戰。')
+        : '等候房主開戰… 可先換邊或挑選角色造型。';
+    }
+    const renderSide = (el, countEl, fac) => {
+      const list = seats.filter((s) => s.faction === fac);
+      const roster = CHARACTER_ROSTER[fac] || [];
+      if (countEl) countEl.textContent = list.length + '/' + r.team_size;
+      if (!el) return;
+      el.innerHTML = '';
+      for (let i = 0; i < r.team_size; i++) {
+        const s = list[i];
+        const row = document.createElement('div');
+        if (s) {
+          const ch = roster.find((c) => c.id === s.archetype);
+          row.className = 'lobby-seat' + (s.user_id === myUid ? ' is-me' : '');
+          row.textContent = (s.user_id === r.host_uid ? '★ ' : '') + s.nickname + ' · ' + (ch ? ch.name : s.archetype) + (s.ready ? ' ✓' : '');
+        } else {
+          row.className = 'lobby-seat is-empty';
+          row.textContent = r.bot_fill ? '🤖 電腦補位' : '— 空席 —';
+        }
+        el.appendChild(row);
+      }
+    };
+    renderSide(this.el.lobbyHamon, this.el.lobbyHCount, 'hamon');
+    renderSide(this.el.lobbyVampire, this.el.lobbyVCount, 'vampire');
+    if (me) {
+      this.renderCharRow(this.el.lobbyChars, me.faction, me.archetype, async (archId) => {
+        if (!this.online) return;
+        try { await this.online.updateSeat({ archetype: archId }); } catch (err) {}
+      });
+    }
+  }
+
   onPhaseChange(phase) {
     if (this.nextQTimer) { clearTimeout(this.nextQTimer); this.nextQTimer = null; }
     if (this.hintTimer) { clearTimeout(this.hintTimer); this.hintTimer = null; }
+    if (phase !== PHASES.LOBBY) this.closeQrModal();
     this.showScreen(phase);
-    if (phase === PHASES.BATTLE) {
+    if (phase === PHASES.MODE_SELECT) {
+      this.checkLeftoverRoom();
+    } else if (phase === PHASES.FACTION_SELECT) {
+      this.renderCharRow();
+      if (this.callbacks.onPreviewChange) this.callbacks.onPreviewChange();
+    } else if (phase === PHASES.LOBBY && this.online && this.online.roomSnap) {
+      this.renderLobby(this.online.roomSnap);
+    } else if (phase === PHASES.BATTLE) {
       this.buildFighterBars();
       this.renderQuestion();
       this.renderSkillButtons();
@@ -256,9 +593,11 @@ export class UI {
   }
 
   showScreen(phase) {
-    this.screens.faction.classList.toggle('hidden', phase !== PHASES.FACTION_SELECT);
-    this.screens.battle.classList.toggle('hidden', phase !== PHASES.BATTLE);
-    this.screens.result.classList.toggle('hidden', phase !== PHASES.RESULT);
+    if (this.screens.mode) this.screens.mode.classList.toggle('hidden', phase !== PHASES.MODE_SELECT);
+    if (this.screens.faction) this.screens.faction.classList.toggle('hidden', phase !== PHASES.FACTION_SELECT);
+    if (this.screens.lobby) this.screens.lobby.classList.toggle('hidden', phase !== PHASES.LOBBY);
+    if (this.screens.battle) this.screens.battle.classList.toggle('hidden', phase !== PHASES.BATTLE);
+    if (this.screens.result) this.screens.result.classList.toggle('hidden', phase !== PHASES.RESULT);
     this.el.joystickZone.classList.toggle('hidden', phase !== PHASES.BATTLE || this.game.isSpectating);
   }
 
@@ -272,7 +611,13 @@ export class UI {
     this.el.questionOptions.innerHTML = '';
     q.options.forEach((opt, idx) => {
       const btn = document.createElement('button');
-      btn.textContent = opt;
+      const k = document.createElement('span');
+      k.className = 'q-key';
+      k.textContent = ['Z', 'X', 'C', 'V'][idx] || '';
+      const t = document.createElement('span');
+      t.textContent = opt;
+      btn.appendChild(k);
+      btn.appendChild(t);
       btn.addEventListener('click', () => this.handleAnswer(idx, btn));
       this.el.questionOptions.appendChild(btn);
     });
@@ -291,6 +636,13 @@ export class UI {
     }
   }
 
+  triggerQuestionOption(idx) {
+    if (this.game.phase !== PHASES.BATTLE || this.game.questionCooldown > 0) return;
+    const buttons = this.el.questionOptions ? this.el.questionOptions.querySelectorAll('button') : null;
+    if (!buttons || !buttons[idx] || buttons[idx].disabled) return;
+    this.handleAnswer(idx, buttons[idx]);
+  }
+
   handleAnswer(idx, btn) {
     if (this.game.phase !== PHASES.BATTLE || this.game.questionCooldown > 0) return;
     const q = this.game.currentQuestion();
@@ -300,8 +652,16 @@ export class UI {
     const exp = q.explanation ? ' ' + q.explanation : '';
     if (correct) {
       btn.classList.add('correct');
-      this.el.questionFeedback.textContent = '答對 Correct！' + (exp || '+1 技能能量');
-      if (this.bodies[0]) this.spawnFloatText(this.bodies[0].position, '+能量!', 'charge', 3.1);
+      this.el.questionFeedback.textContent = '答對 Correct！' + (exp || '+1 技能能量 · 護盾');
+      sfx.shieldUp();
+      const pb = this.getPlayerBody();
+      if (pb) {
+        if (pb.effects) pb.effects.shieldFlash(pb.position);
+        this.spawnFloatText(pb.position, '+能量 · 護盾!', 'charge', 3.1);
+        if (this.game.mode === 'online' && this.online && !this.online.isHost()) {
+          this.online.broadcast('inp', { k: 'shield', id: pb.state.id });
+        }
+      }
     } else {
       btn.classList.add('wrong');
       if (buttons[q.answer]) buttons[q.answer].classList.add('correct');
@@ -329,18 +689,36 @@ export class UI {
 
   triggerBasicAttack() {
     if (this.game.phase !== PHASES.BATTLE) return;
-    const actorBody = this.bodies[0];
+    const actorBody = this.getPlayerBody();
     if (!actorBody || actorBody.state.dead) return;
     const target = this.lockControl ? this.lockControl.getLockedTarget() : null;
-    this.skills.cast(actorBody, BASIC_ATTACK, this.bodies, target);
+    if (!this.skills.cast(actorBody, BASIC_ATTACK, this.bodies, target)) {
+      this.player.bufferAction({ type: 'attack' });
+    } else if (this.game.mode === 'online' && this.online && !this.online.isHost()) {
+      this.online.broadcast('inp', { k: 'cast', id: actorBody.state.id, s: -1, tid: target ? target.state.id : null });
+    }
     this.updateHUD();
+  }
+
+  tryBufferedBasicAttack() {
+    const actorBody = this.getPlayerBody();
+    if (!actorBody || actorBody.state.dead) return false;
+    const target = this.lockControl ? this.lockControl.getLockedTarget() : null;
+    const ok = this.skills.cast(actorBody, BASIC_ATTACK, this.bodies, target);
+    if (ok) {
+      if (this.game.mode === 'online' && this.online && !this.online.isHost()) {
+        this.online.broadcast('inp', { k: 'cast', id: actorBody.state.id, s: -1, tid: target ? target.state.id : null });
+      }
+      this.updateHUD();
+    }
+    return ok;
   }
 
   triggerSkillIndex(idx) {
     if (this.game.phase !== PHASES.BATTLE) return;
     const list = this.game.playerFaction === FACTIONS.HAMON ? HAMON_SKILLS : VAMPIRE_SKILLS;
     const skill = list[idx];
-    const actorBody = this.bodies[0];
+    const actorBody = this.getPlayerBody();
     if (!skill || !actorBody) return;
     if (!this.game.canCast(actorBody.state, skill)) {
       sfx.denied();
@@ -349,8 +727,28 @@ export class UI {
       return;
     }
     const target = this.lockControl ? this.lockControl.getLockedTarget() : null;
-    this.skills.cast(actorBody, skill, this.bodies, target);
+    if (!this.skills.cast(actorBody, skill, this.bodies, target)) {
+      this.player.bufferAction({ type: 'skill', idx });
+    } else if (this.game.mode === 'online' && this.online && !this.online.isHost()) {
+      this.online.broadcast('inp', { k: 'cast', id: actorBody.state.id, s: idx, tid: target ? target.state.id : null });
+    }
     this.updateHUD();
+  }
+
+  tryBufferedSkill(idx) {
+    const list = this.game.playerFaction === FACTIONS.HAMON ? HAMON_SKILLS : VAMPIRE_SKILLS;
+    const skill = list[idx];
+    const actorBody = this.getPlayerBody();
+    if (!skill || !actorBody || !this.game.canCast(actorBody.state, skill)) return false;
+    const target = this.lockControl ? this.lockControl.getLockedTarget() : null;
+    const ok = this.skills.cast(actorBody, skill, this.bodies, target);
+    if (ok) {
+      if (this.game.mode === 'online' && this.online && !this.online.isHost()) {
+        this.online.broadcast('inp', { k: 'cast', id: actorBody.state.id, s: idx, tid: target ? target.state.id : null });
+      }
+      this.updateHUD();
+    }
+    return ok;
   }
 
   spawnFloatText(worldPos, text, variant = 'dmg', offsetY = 2.6, offsetX = 0) {
@@ -402,12 +800,93 @@ export class UI {
     }
   }
 
+  updateNameplates(bodies, lockedTarget) {
+    const container = this.el.nameplatesContainer;
+    if (!container || !this.camera) return;
+    const active = this.game.phase === PHASES.BATTLE;
+    const lockedId = lockedTarget ? lockedTarget.state.id : null;
+    const seen = new Set();
+    for (const b of bodies) {
+      if (b.state.isPlayer) continue;
+      const id = b.state.id;
+      seen.add(id);
+      let np = this.nameplates[id];
+      if (!np) {
+        const el = document.createElement('div');
+        el.className = 'hamon-nameplate ' + (b.state.team === 'ally' ? 'ally' : 'enemy');
+        el.innerHTML = '<span class="np-label"></span><div class="np-bar"><div class="np-fill"></div></div>';
+        container.appendChild(el);
+        np = { el, label: el.querySelector('.np-label'), fill: el.querySelector('.np-fill') };
+        np.label.textContent = b.state.label;
+        this.nameplates[id] = np;
+      }
+      if (!active || b.state.dead) { np.el.classList.add('hidden'); continue; }
+      const v = new THREE.Vector3(b.position.x, b.position.y + 3.45, b.position.z).project(this.camera);
+      if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) { np.el.classList.add('hidden'); continue; }
+      np.el.classList.remove('hidden');
+      np.el.classList.toggle('is-locked', id === lockedId);
+      np.el.style.left = Math.round((v.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+      np.el.style.top = Math.round((-v.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+      np.fill.style.width = Math.max(0, (b.state.life / b.state.maxLife) * 100) + '%';
+    }
+    for (const id of Object.keys(this.nameplates)) {
+      if (!seen.has(id)) { this.nameplates[id].el.remove(); delete this.nameplates[id]; }
+    }
+  }
+
+  updateMinimap(bodies, arena, camYaw, lockedTarget) {
+    const cv = this.el.minimapCanvas;
+    if (!cv || !arena || this.game.phase !== PHASES.BATTLE) return;
+    const now = performance.now();
+    if (now - this.minimapLast < 45) return;
+    this.minimapLast = now;
+    const ctx = cv.getContext('2d');
+    const w = cv.width, h = cv.height, cx = w * 0.5, cy = h * 0.5, rMap = cx - 7;
+    const scale = rMap / arena.playRadius;
+    const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
+    const toMap = (wx, wz) => {
+      const rx = wx * cosY - wz * sinY;
+      const rz = wx * sinY + wz * cosY;
+      return [cx + rx * scale, cy + rz * scale];
+    };
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(14, 13, 22, 0.72)';
+    ctx.beginPath(); ctx.arc(cx, cy, rMap + 4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(201, 168, 76, 0.5)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, rMap, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(165, 150, 125, 0.55)';
+    for (const p of arena.cameraPillars) {
+      const [px, py] = toMap(p.x, p.z);
+      ctx.beginPath(); ctx.arc(px, py, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
+    const lockedId = lockedTarget ? lockedTarget.state.id : null;
+    for (const b of bodies) {
+      if (b.state.dead) continue;
+      const [bx, by] = toMap(b.position.x, b.position.z);
+      if (b.state.isPlayer) {
+        const yaw = (b.mesh ? b.mesh.rotation.y : 0) - camYaw;
+        ctx.save(); ctx.translate(bx, by); ctx.rotate(-yaw);
+        ctx.fillStyle = '#ffe066';
+        ctx.beginPath(); ctx.moveTo(0, -5.2); ctx.lineTo(3.8, 4.2); ctx.lineTo(-3.8, 4.2); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.fillStyle = b.state.team === 'ally' ? '#4cc9f0' : '#ff4d60';
+        ctx.beginPath(); ctx.arc(bx, by, 3.2, 0, Math.PI * 2); ctx.fill();
+        if (b.state.id === lockedId) {
+          ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(bx, by, 5.4, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+    }
+  }
+
   toggleDiag() {
     this.showDiag = !this.showDiag;
     this.el.diagPill.classList.toggle('hidden', !this.showDiag);
   }
 
   destroy() {
+    this.closeQrModal();
     this.ac.abort();
     if (this.nextQTimer) { clearTimeout(this.nextQTimer); this.nextQTimer = null; }
     if (this.hintTimer) { clearTimeout(this.hintTimer); this.hintTimer = null; }
@@ -416,8 +895,10 @@ export class UI {
     if (this.el.skillPanel) this.el.skillPanel.innerHTML = '';
     if (this.el.vfxOverlay) this.el.vfxOverlay.innerHTML = '';
     if (this.el.threatContainer) this.el.threatContainer.innerHTML = '';
+    if (this.el.nameplatesContainer) this.el.nameplatesContainer.innerHTML = '';
     if (this.joystick.knob) this.joystick.knob.style.transform = 'translate(0px, 0px)';
     this.threatArrows = {};
+    this.nameplates = {};
   }
 
   updateDiag(d) {
@@ -462,11 +943,11 @@ export class UI {
     this.el.actionCluster.classList.toggle('hidden', g.isSpectating);
 
     const list = g.playerFaction === FACTIONS.HAMON ? HAMON_SKILLS : VAMPIRE_SKILLS;
-    const playerState = g.getFighter('player');
+    const playerState = g.getPlayerFighter();
     this.el.skillPanel.querySelectorAll('button').forEach((btn, i) => {
       btn.classList.toggle('is-disabled', !g.canCast(playerState, list[i]));
     });
-    const pb = this.bodies[0];
+    const pb = this.getPlayerBody();
     if (pb && this.el.btnDodge && this.el.dodgeCdSpan) {
       const cd = pb.dodgeCooldown || 0;
       this.el.btnDodge.classList.toggle('on-cd', cd > 0);
@@ -487,9 +968,15 @@ export class UI {
   renderResult() {
     const w = this.game.winnerTeam || this.game.getWinner();
     this.el.resultTitle.textContent = w === 'ally' ? '我方勝利！VICTORY' : w === 'enemy' ? '敵方勝利 DEFEAT' : '平手和局 DRAW';
-    const lines = this.game.fighters.map((f) => f.label + '：' + Math.ceil(f.life) + ' HP');
+    const allies = this.game.fighters.filter((f) => f.team === 'ally').map((f) => f.label + ' ' + Math.ceil(f.life)).join(' · ');
+    const enemies = this.game.fighters.filter((f) => f.team === 'enemy').map((f) => f.label + ' ' + Math.ceil(f.life)).join(' · ');
+    const lines = ['我方 HP：' + allies, '敵方 HP：' + enemies];
     lines.push('最高連對 Best Streak：' + this.game.maxStreak + ' · 答對 Correct：' + this.game.correctCount + ' / ' + this.game.answeredCount);
     if (this.xpNotice) lines.push(this.xpNotice);
     this.el.resultScores.textContent = lines.join('\n');
+    const isOnline = this.game.mode === 'online';
+    if (this.el.btnRestart) this.el.btnRestart.textContent = isOnline ? '返回大廳 REMATCH' : '再戰 REMATCH';
+    if (this.el.btnChange) this.el.btnChange.classList.toggle('hidden', isOnline);
+    if (this.el.btnHome) this.el.btnHome.textContent = isOnline ? '離開房間 LEAVE' : '回首頁 HOME';
   }
 }

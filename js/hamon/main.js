@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { Game, PHASES, FACTIONS, HAMON_SKILLS, VAMPIRE_SKILLS } from './game.js';
 import { Arena } from './arena.js';
 import { FighterBody } from './fighters.js';
+import { createFighter, animateFighter, clearCharacterCaches } from './characters.js';
+import { HamonOnline, buildOnlineRoster } from './online.js';
 import { Player } from './player.js';
 import { AIManager } from './ai.js';
 import { Skills } from './skills.js';
@@ -56,7 +58,7 @@ export function mountHamon(rootEl, config = {}) {
   const ac = new AbortController();
   const sig = { signal: ac.signal };
   const game = new Game({ questionProvider: cfg.questionProvider, onMatchComplete: cfg.onMatchComplete });
-  const arena = new Arena(scene, renderer);
+  const arena = new Arena(scene, renderer, { teamSize: game.teamSize });
   const effects = new Effects(scene);
   let bodies = game.fighters.map((f) => new FighterBody(scene, game, arena, f, effects, skinFor(f)));
   const player = new Player(game, arena, bodies[0]);
@@ -65,17 +67,53 @@ export function mountHamon(rootEl, config = {}) {
   let lockedTargetId = null;
   let lockOnEnabled = true;
   let manualCamHold = 0;
+  let spectateIdx = 0;
+  const getPlayerBody = () => bodies.find((b) => b.state.isPlayer) || bodies[0];
+  let previewMesh = null;
+  function refreshPreview() {
+    if (previewMesh) { scene.remove(previewMesh); previewMesh = null; }
+    if (game.phase !== PHASES.FACTION_SELECT) return;
+    const f = game.selectedFaction || FACTIONS.HAMON;
+    const arch = game.playerArchetype[f];
+    previewMesh = createFighter(f, null, arch, { liteOutline: true });
+    previewMesh.position.set(0, 0, 12);
+    scene.add(previewMesh);
+  }
+  let activeTopicKey = Array.isArray(cfg.topics) ? cfg.topics.join(',') : '';
+  function syncRoomTopics(snap) {
+    const rt = Array.isArray(snap?.room?.topics) ? snap.room.topics : [];
+    const key = rt.join(',');
+    if (!rt.length || key === activeTopicKey) return;
+    if (typeof cfg.buildQuestionProvider !== 'function') return;
+    const nextProv = cfg.buildQuestionProvider(rt);
+    if (nextProv) {
+      game.questionProvider = nextProv;
+      game.questionIndex = 0;
+      activeTopicKey = key;
+    }
+  }
+  const online = new HamonOnline({
+    onLobbyUpdate: (snap) => {
+      syncRoomTopics(snap);
+      if (game.phase !== PHASES.LOBBY) game.setPhase(PHASES.LOBBY);
+      ui.renderLobby(snap);
+    },
+    onMatchStart: (snap) => { syncRoomTopics(snap); startOnlineFromSnap(snap); },
+    onRemoteInput: (msg) => applyRemoteInput(msg),
+    onRemoteEvent: (msg) => applyRemoteEvent(msg)
+  });
 
 function getAliveEnemies() {
   return bodies.filter((b) => !b.state.dead && b.state.team === 'enemy');
 }
 
 function getLockedTarget() {
+  const pb = getPlayerBody();
   const enemies = getAliveEnemies();
   if (enemies.length === 0) { lockedTargetId = null; return null; }
   const current = enemies.find((e) => e.state.id === lockedTargetId);
   if (current) return current;
-  const { target } = skills.getNearestEnemy(bodies[0], bodies);
+  const { target } = skills.getNearestEnemy(pb, bodies);
   lockedTargetId = target ? target.state.id : enemies[0].state.id;
   return target || enemies[0];
 }
@@ -91,14 +129,35 @@ function switchLockTarget() {
   return next;
 }
 
-const lockControl = { getLockedTarget, switchLockTarget, isLocked: () => lockOnEnabled };
+function cycleSpectateTarget() {
+  const allies = bodies.filter((b) => !b.state.dead && b.state.team === 'ally');
+  if (allies.length === 0) return null;
+  spectateIdx = (spectateIdx + 1) % allies.length;
+  sfx.lockSwitch();
+  return allies[spectateIdx];
+}
+
+const lockControl = { getLockedTarget, switchLockTarget, cycleSpectateTarget, isLocked: () => lockOnEnabled };
 const ui = new UI(game, player, bodies, skills, camera, lockControl, {
   root: host,
+  online,
+  topics: cfg.topics || [],
+  onPreviewChange: () => refreshPreview(),
+  onPickTopicsForSolo: cfg.onPickTopicsForSolo,
+  onPickTopicsForHost: cfg.onPickTopicsForHost,
   onExit: cfg.onExit,
   onChangeTopics: cfg.onChangeTopics,
   isQuietMode: isQuiet
 });
-ui.showScreen(PHASES.FACTION_SELECT);
+if (cfg.initialPhase === PHASES.FACTION_SELECT) {
+  game.mode = 'solo';
+  game.setPhase(PHASES.FACTION_SELECT);
+} else {
+  ui.showScreen(PHASES.MODE_SELECT);
+  if (cfg.pendingCode) ui.applyPendingCode(cfg.pendingCode);
+  if (cfg.autoCreateHost) ui.autoCreateOnlineRoom(cfg.autoCreateHost);
+  else ui.checkLeftoverRoom();
+}
 const targetReticle = createTargetReticle(scene);
 
 let camYaw = 0;
@@ -111,10 +170,11 @@ let fpsAvg = 60;
 const keys = new Set();
 
 function rebuildBodies() {
+  if (previewMesh) { scene.remove(previewMesh); previewMesh = null; }
   skills.clear();
   bodies.forEach((b) => { if (b.mesh) scene.remove(b.mesh); });
   bodies = game.fighters.map((f) => new FighterBody(scene, game, arena, f, effects, skinFor(f)));
-  player.body = bodies[0];
+  player.body = getPlayerBody();
   aiManager.bodies = bodies;
   ui.bodies = bodies;
   lockedTargetId = null;
@@ -124,10 +184,33 @@ function rebuildBodies() {
   snapCamera();
 }
 
+function startOnlineFromSnap(snap) {
+  sfx.unlock();
+  const { defs, teamSize, myFaction } = buildOnlineRoster(snap, online.uid());
+  arena.rebuildForSize(teamSize);
+  game.startOnlineMatch(defs, teamSize, myFaction);
+  aiManager.enabled = online.isHost();
+  spectateIdx = 0;
+  rebuildBodies();
+  if (game.onPhaseChange) game.onPhaseChange(game.phase);
+}
+
 const origSelect = game.selectFaction.bind(game);
-game.selectFaction = (f) => { sfx.unlock(); origSelect(f); rebuildBodies(); if (game.onPhaseChange) game.onPhaseChange(game.phase); };
+game.selectFaction = (f) => {
+  sfx.unlock();
+  aiManager.enabled = true;
+  arena.rebuildForSize(game.teamSize);
+  origSelect(f);
+  spectateIdx = 0;
+  rebuildBodies();
+  if (game.onPhaseChange) game.onPhaseChange(game.phase);
+};
 const origReset = game.reset.bind(game);
-game.reset = () => { origReset(); ui.setXpText(''); rebuildBodies(); if (game.onPhaseChange) game.onPhaseChange(game.phase); };
+game.reset = () => {
+  origReset(); ui.setXpText(''); aiManager.enabled = true; rebuildBodies(); refreshPreview();
+  if (game.phase === PHASES.LOBBY && online.roomSnap) ui.renderLobby(online.roomSnap);
+  if (game.onPhaseChange) game.onPhaseChange(game.phase);
+};
 const origHitstop = game.triggerHitstop.bind(game);
 game.triggerHitstop = (ms, scale) => { if (!isQuiet()) origHitstop(ms, scale); };
 
@@ -147,7 +230,7 @@ game.onHitImpact = (targetId, heavy, skillId, info = null) => {
     fovPunch = Math.min(10, fovPunch + 4);
   }
 };
-game.onDodgePopup = (pos) => ui.spawnFloatText(pos, 'DODGE!', 'dodge', 2.5);
+game.onDodgePopup = (pos, perfect) => ui.spawnFloatText(pos, perfect ? 'PERFECT DODGE! +0.5格' : 'DODGE!', 'dodge', 2.6);
 
 let mouseOrbit = false, lastMX = 0, lastMY = 0, orbitTouchId = null, lastTX = 0, lastTY = 0;
 const dom = renderer.domElement;
@@ -191,9 +274,11 @@ window.addEventListener('touchend', (e) => {
 }, sig);
 
 function getCameraTarget() {
-  if (!bodies[0].state.dead) return bodies[0];
-  if (!bodies[1].state.dead) return bodies[1];
-  return bodies.find((b) => !b.state.dead) || bodies[0];
+  const pb = getPlayerBody();
+  if (pb && !pb.state.dead) return pb;
+  const allies = bodies.filter((b) => !b.state.dead && b.state.team === 'ally');
+  if (allies.length > 0) return allies[spectateIdx % allies.length];
+  return bodies.find((b) => !b.state.dead) || pb;
 }
 
 function computeIdealCamera(targetPos) {
@@ -214,11 +299,12 @@ function updateCamera(dt) {
   manualCamHold = Math.max(0, manualCamHold - dt);
   if (keys.has('KeyQ')) { camYaw += 2.2 * dt; manualCamHold = 0.85; }
   if (keys.has('KeyE')) { camYaw -= 2.2 * dt; manualCamHold = 0.85; }
-  if (game.phase === PHASES.BATTLE && lockOnEnabled && !bodies[0].state.dead && !mouseOrbit && orbitTouchId === null && manualCamHold <= 0) {
+  const pb = getPlayerBody();
+  if (game.phase === PHASES.BATTLE && lockOnEnabled && pb && !pb.state.dead && !mouseOrbit && orbitTouchId === null && manualCamHold <= 0) {
     const lt = getLockedTarget();
     if (lt) {
-      const dx = bodies[0].position.x - lt.position.x;
-      const dz = bodies[0].position.z - lt.position.z;
+      const dx = pb.position.x - lt.position.x;
+      const dz = pb.position.z - lt.position.z;
       if (dx * dx + dz * dz > 2.25) {
         const desiredYaw = Math.atan2(dx, dz);
         const diff = Math.atan2(Math.sin(desiredYaw - camYaw), Math.cos(desiredYaw - camYaw));
@@ -260,10 +346,11 @@ function updateKeyboardMove() {
 }
 
 function updateTargetReticle(dt) {
-  if (game.phase !== PHASES.BATTLE || bodies[0].state.dead) { targetReticle.visible = false; return; }
+  const pb = getPlayerBody();
+  if (game.phase !== PHASES.BATTLE || !pb || pb.state.dead) { targetReticle.visible = false; return; }
   const target = getLockedTarget();
   if (!target) { targetReticle.visible = false; return; }
-  const dist = arena.distance(bodies[0].position, target.position);
+  const dist = arena.distance(pb.position, target.position);
   const list = game.playerFaction === FACTIONS.VAMPIRE ? VAMPIRE_SKILLS : HAMON_SKILLS;
   const inRange = dist <= list[1].range;
   targetReticle.visible = true;
@@ -279,12 +366,22 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') { e.preventDefault(); player.requestJump(); }
   else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyL') {
     const f = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
-    player.requestDodge(f);
+    if (!player.requestDodge(f)) player.bufferAction({ type: 'dodge', dir: f });
   }
-  else if (e.code === 'Tab') { e.preventDefault(); switchLockTarget(); ui.updateHUD(); }
+  else if (e.code === 'Tab') {
+    e.preventDefault();
+    if (game.isSpectating) cycleSpectateTarget();
+    else { switchLockTarget(); ui.updateHUD(); }
+  }
   else if (e.code === 'KeyF') ui.triggerBasicAttack();
   else if (e.code === 'Digit1' || e.code === 'KeyJ') ui.triggerSkillIndex(0);
   else if (e.code === 'Digit2' || e.code === 'KeyK') ui.triggerSkillIndex(1);
+  else if (e.code === 'KeyZ' || e.code === 'KeyX' || e.code === 'KeyC' || e.code === 'KeyV') {
+    if (game.phase === PHASES.BATTLE) {
+      const idx = ['KeyZ', 'KeyX', 'KeyC', 'KeyV'].indexOf(e.code);
+      if (ui.triggerQuestionOption) ui.triggerQuestionOption(idx);
+    }
+  }
   else if (e.code === 'F3') { e.preventDefault(); ui.toggleDiag(); }
 }, sig);
 window.addEventListener('keyup', (e) => keys.delete(e.code), sig);
@@ -297,14 +394,101 @@ window.addEventListener('resize', () => {
 window.__pbaDiag = () => ({
   calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
   geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
-  fps: Math.round(fpsAvg), playerPos: bodies[0].position.toArray().map((n) => +n.toFixed(2)),
+  fps: Math.round(fpsAvg), playerPos: getPlayerBody().position.toArray().map((n) => +n.toFixed(2)),
   camYaw: +camYaw.toFixed(2), camPitch: +camPitch.toFixed(2)
 });
+
+function applyRemoteInput(msg) {
+  if (!msg || !msg.id || game.phase !== PHASES.BATTLE) return;
+  const b = bodies.find((x) => x.state.id === msg.id);
+  if (!b || b.state.isPlayer) return;
+  if (msg.k === 'move') {
+    b.position.set(msg.x, msg.y, msg.z);
+    if (b.mesh) b.mesh.rotation.y = msg.yaw;
+    b.moving = !!msg.mv;
+  } else if (msg.k === 'cast') {
+    const list = b.state.faction === FACTIONS.VAMPIRE ? VAMPIRE_SKILLS : HAMON_SKILLS;
+    const sk = msg.s === -1 ? { id: 'basic_combo', name: '輕擊', cost: 0, range: 3.8, dmg: 5, kb: 0.7, heavy: false, windup: 0.09, recovery: 0.16, lungeDist: 1.5, aoe: false, telegraph: 'none' } : list[msg.s];
+    const t = bodies.find((x) => x.state.id === msg.tid) || null;
+    if (sk) skills.cast(b, sk, bodies, t);
+  } else if (msg.k === 'dodge') {
+    b.requestDodge(msg.dx || 0, msg.dz || 0);
+  } else if (msg.k === 'shield') {
+    b.state.shieldTimer = 1.2;
+    b.state.quota = Math.min(b.state.maxQuota, b.state.quota + 1);
+    effects.shieldFlash(b.position);
+  }
+}
+
+function applyRemoteEvent(msg) {
+  if (!msg || game.phase !== PHASES.BATTLE) return;
+  if (msg.k === 'hit') {
+    const t = bodies.find((x) => x.state.id === msg.tid);
+    if (t) { effects.hitBurst(t.position, !!msg.hv, msg.c || 0xffd760); ui.pulseLifeBar(t.state.id); }
+  } else if (msg.k === 'end') {
+    const pf = game.playerFaction;
+    const w = msg.wf === 'draw' ? 'draw' : (msg.wf === pf ? 'ally' : 'enemy');
+    game.endMatch(w);
+  }
+}
+
+let netSyncTimer = 0;
+function syncOnlineBattle(rawDt) {
+  if (game.mode !== 'online' || !online.isInRoom() || game.phase !== PHASES.BATTLE) return;
+  netSyncTimer += rawDt;
+  if (online.isHost()) {
+    if (netSyncTimer < 0.055) return;
+    netSyncTimer = 0;
+    online.broadcast('snap', {
+      t: +game.matchTimer.toFixed(2),
+      f: bodies.map((b) => [b.state.id, +b.position.x.toFixed(2), +b.position.y.toFixed(2), +b.position.z.toFixed(2), +(b.mesh ? b.mesh.rotation.y : 0).toFixed(2), Math.ceil(b.state.life), +b.state.quota.toFixed(1), b.state.dead ? 1 : 0, b.state.shieldTimer > 0 ? 1 : 0, b.moving ? 1 : 0])
+    });
+  } else {
+    const snap = online.lastRemoteSnap;
+    if (snap && Array.isArray(snap.f)) {
+      game.matchTimer = Math.max(0, snap.t || game.matchTimer);
+      for (const row of snap.f) {
+        const b = bodies.find((x) => x.state.id === row[0]);
+        if (!b) continue;
+        if (!b.state.isPlayer) {
+          b.position.x += (row[1] - b.position.x) * Math.min(1, rawDt * 14);
+          b.position.y += (row[2] - b.position.y) * Math.min(1, rawDt * 14);
+          b.position.z += (row[3] - b.position.z) * Math.min(1, rawDt * 14);
+          if (b.mesh) b.mesh.rotation.y = row[4];
+          b.moving = !!row[9];
+          b.updateMeshPosition();
+        }
+        b.state.life = row[5];
+        if (!b.state.isPlayer) b.state.quota = row[6];
+        b.state.dead = !!row[7];
+        b.state.shieldTimer = row[8] ? 0.5 : 0;
+      }
+      game.isSpectating = getPlayerBody().state.dead;
+      ui.updateHUD();
+    }
+    if (netSyncTimer >= 0.055) {
+      netSyncTimer = 0;
+      const pb = getPlayerBody();
+      online.broadcast('inp', { k: 'move', id: pb.state.id, x: +pb.position.x.toFixed(2), y: +pb.position.y.toFixed(2), z: +pb.position.z.toFixed(2), yaw: +(pb.mesh ? pb.mesh.rotation.y : 0).toFixed(2), mv: pb.moving ? 1 : 0 });
+    }
+  }
+}
 
 const clock = new THREE.Clock();
 let rafId = 0;
 let destroyed = false;
 snapCamera();
+const origEndMatch = game.endMatch.bind(game);
+game.endMatch = (winner) => {
+  const wasBattle = game.phase === PHASES.BATTLE;
+  origEndMatch(winner);
+  if (wasBattle && game.mode === 'online' && online.isHost()) {
+    const wf = game.winnerTeam === 'draw' ? 'draw' : (game.winnerTeam === 'ally' ? game.playerFaction : game.enemyFaction);
+    online.broadcast('evt', { k: 'end', wf });
+    online.finishMatch(wf);
+  }
+};
+
 function animate() {
   if (destroyed) return;
   rafId = requestAnimationFrame(animate);
@@ -312,17 +496,44 @@ function animate() {
   if (rawDt > 0) fpsAvg = fpsAvg * 0.92 + (1 / rawDt) * 0.08;
   const dt = game.updateTimeScale(rawDt);
 
+  if (previewMesh && game.phase === PHASES.FACTION_SELECT) {
+    previewMesh.rotation.y += rawDt * 0.85;
+    animateFighter(previewMesh, rawDt, { moving: false, quota: 1 });
+  }
   if (ui.joystick.active) ui.refreshJoystickMove(); else updateKeyboardMove();
-  game.update(dt);
-  skills.update(dt, bodies);
+  const isClientOnline = game.mode === 'online' && online.isInRoom() && !online.isHost();
+  if (!isClientOnline) {
+    game.update(dt);
+    skills.update(dt, bodies);
+  }
   player.update(dt, rawDt);
-  aiManager.update(dt, rawDt);
+  player.tickBuffer(rawDt);
+  if (player.buffered && game.phase === PHASES.BATTLE) {
+    const b = player.buffered;
+    let ok = false;
+    if (b.type === 'dodge') ok = player.requestDodge(b.dir);
+    else if (b.type === 'attack') ok = ui.tryBufferedBasicAttack ? ui.tryBufferedBasicAttack() : false;
+    else if (b.type === 'skill') ok = ui.tryBufferedSkill ? ui.tryBufferedSkill(b.idx) : false;
+    if (ok) player.consumeBuffer();
+  }
+  if (isClientOnline) {
+    for (const b of bodies) {
+      if (b.state.isPlayer) continue;
+      if (b.state.dead) b.deathAge += rawDt;
+      if (b.mesh) animateFighter(b.mesh, rawDt, { moving: b.moving, quota: b.state.quota, shielded: b.state.shieldTimer > 0, dead: b.state.dead, deathAge: b.deathAge });
+    }
+  } else {
+    aiManager.update(dt, rawDt);
+  }
   if (game.phase === PHASES.BATTLE) arena.resolveFighterSeparation(bodies);
+  syncOnlineBattle(rawDt);
   arena.update(dt);
   effects.update(dt);
   updateTargetReticle(rawDt);
   updateCamera(rawDt);
   ui.updateThreatIndicators(bodies);
+  ui.updateNameplates(bodies, lockControl.getLockedTarget());
+  ui.updateMinimap(bodies, arena, camYaw, lockControl.getLockedTarget());
   ui.updateDiag(window.__pbaDiag());
   renderer.render(scene, camera);
   frameCount += 1;
@@ -348,10 +559,13 @@ animate();
     cancelAnimationFrame(rafId);
     ac.abort();
     skills.clear();
+    if (online.isInRoom()) online.leaveRoom();
     if (ui.destroy) ui.destroy();
+    arena.dispose();
     scene.traverse((obj) => {
-      if (obj.geometry) obj.geometry.dispose();
+      if (obj.geometry && !obj.geometry.userData?._hamonCached) obj.geometry.dispose();
     });
+    clearCharacterCaches();
     try { renderer.dispose(); } catch (err) {}
     if (dom.parentNode) dom.parentNode.removeChild(dom);
     if (window.__pbaDiag) delete window.__pbaDiag;
@@ -360,6 +574,7 @@ animate();
   return {
     destroy,
     reset: () => game.reset(),
-    setXpText: (txt) => ui.setXpText(txt)
+    setXpText: (txt) => ui.setXpText(txt),
+    renderLobbyPreview: (snap) => { game.setPhase(PHASES.LOBBY); ui.renderLobby(snap); }
   };
 }

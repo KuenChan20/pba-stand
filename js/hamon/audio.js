@@ -54,7 +54,11 @@ class SoundFX {
   step() { this.noise(0.055, 0.035, 520); }
   jump() { this.tone(190, 420, 0.13, 'triangle', 0.1); }
   land() { this.noise(0.09, 0.08, 360); this.tone(110, 52, 0.1, 'sine', 0.1); }
-  swing() { this.noise(0.11, 0.07, 1400); this.tone(360, 140, 0.11, 'triangle', 0.08); }
+  swing(step = 1) {
+    const k = 1 + (step - 1) * 0.14;
+    this.noise(0.11, 0.07, 1400 * k);
+    this.tone(360 * k, 140 * k, 0.11, 'triangle', 0.085);
+  }
   hit(heavy) {
     this.noise(heavy ? 0.22 : 0.12, heavy ? 0.18 : 0.11, heavy ? 1200 : 850);
     this.tone(heavy ? 180 : 240, 48, heavy ? 0.22 : 0.13, 'sawtooth', heavy ? 0.18 : 0.12);
@@ -69,9 +73,21 @@ class SoundFX {
   denied() { this.tone(170, 130, 0.1, 'square', 0.06); }
   dash() { this.noise(0.14, 0.1, 1600); this.tone(260, 520, 0.12, 'triangle', 0.09); }
   dodgeSuccess() { this.tone(620, 980, 0.12, 'sine', 0.11); }
+  perfectDodge() {
+    this.tone(740, 1180, 0.14, 'sine', 0.13);
+    this.tone(1110, 1560, 0.16, 'triangle', 0.1, 0.04);
+  }
+  shieldUp() {
+    this.tone(440, 660, 0.16, 'triangle', 0.1);
+    this.tone(660, 880, 0.18, 'sine', 0.09, 0.05);
+  }
   lockSwitch() { this.tone(480, 640, 0.06, 'triangle', 0.06); }
   charge() { this.tone(220, 560, 0.28, 'sine', 0.08); }
-  lightHit() { this.noise(0.08, 0.08, 1100); this.tone(300, 110, 0.08, 'triangle', 0.09); }
+  lightHit(step = 1) {
+    const k = 1 + (step - 1) * 0.12;
+    this.noise(0.08, 0.08, 1100 * k);
+    this.tone(300 * k, 110 * k, 0.08, 'triangle', 0.095);
+  }
 }
 
 export const sfx = new SoundFX();

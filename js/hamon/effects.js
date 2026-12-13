@@ -429,21 +429,62 @@ export class Effects {
     });
   }
 
+  perfectDodgeBurst(pos, kind = 'hamon') {
+    const c = kind === 'vampire' ? 0x99f6ff : 0xffe885;
+    this.flashLight(pos, c, 24, 0.24);
+    const group = new THREE.Group();
+    group.position.set(pos.x, pos.y + 1.0, pos.z);
+    const m1 = new THREE.MeshBasicMaterial({ color: 0x88f4ff, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const m2 = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const r1 = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.95, 24), m1);
+    const r2 = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.65, 24), m2);
+    r1.rotation.x = -Math.PI / 2;
+    r2.rotation.x = Math.PI / 3;
+    group.add(r1, r2);
+    this.spawn(group, 0.34, (fx, t) => {
+      group.scale.setScalar(1 + t * 2.6);
+      r2.rotation.z = t * 3.0;
+      m1.opacity = 0.95 * (1 - t);
+      m2.opacity = 0.85 * (1 - t);
+    });
+  }
+
+  shieldFlash(pos) {
+    this.flashLight(pos, 0xffe066, 18, 0.28);
+    const m = new THREE.MeshBasicMaterial({ color: 0xffdf68, transparent: true, opacity: 0.82, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.05, 8, 24), m);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(pos.x, pos.y + 1.25, pos.z);
+    this.spawn(ring, 0.45, (fx, t) => {
+      ring.scale.setScalar(0.9 + t * 0.75);
+      ring.rotation.z = t * 2.5;
+      m.opacity = 0.82 * (1 - t);
+    });
+  }
+
   lightSlash(pos, yaw, kind, step = 1) {
     const color = kind === 'vampire' ? 0xff4466 : 0xffe066;
+    if (step === 3) this.flashLight(pos, color, 20, 0.18);
     const mat = new THREE.MeshBasicMaterial({
       color, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
     });
     const group = new THREE.Group();
     group.position.set(pos.x, pos.y + 1.35, pos.z);
     group.rotation.y = yaw;
-    const arc = new THREE.Mesh(new THREE.RingGeometry(0.65, 1.35, 14, 1, -Math.PI * 0.5 - 0.95, 1.9), mat);
+    const span = step === 3 ? 2.4 : step === 2 ? 2.1 : 1.85;
+    const arc = new THREE.Mesh(new THREE.RingGeometry(0.7, step === 3 ? 1.6 : 1.4, 16, 1, -Math.PI * 0.5 - span * 0.5, span), mat);
     arc.rotation.x = -Math.PI / 2;
-    arc.rotation.y = step === 3 ? 0 : (step % 2 ? 0.32 : -0.32);
+    arc.rotation.y = step === 3 ? 0.14 : (step === 2 ? -0.38 : 0.36);
     group.add(arc);
-    this.spawn(group, 0.18, (fx, t) => {
-      group.scale.setScalar(1 + t * (step === 3 ? 0.75 : 0.45));
-      mat.opacity = 0.88 * (1 - t);
+    if (step === 3) {
+      const arc2 = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.85, 16, 1, -Math.PI * 0.5 - 1.25, 2.5), mat);
+      arc2.rotation.x = -Math.PI / 2;
+      arc2.rotation.y = -0.2;
+      group.add(arc2);
+    }
+    this.spawn(group, step === 3 ? 0.24 : 0.18, (fx, t) => {
+      group.scale.setScalar(1 + t * (step === 3 ? 0.9 : 0.5));
+      mat.opacity = 0.9 * (1 - t);
     });
   }
 }

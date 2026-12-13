@@ -181,7 +181,7 @@
 | Frontend | **Vanilla JS** (no framework) | Zero build step, single `index.html` + `.js` files |
 | Config | **theme.js** (single file) | All subject content in one ~880 KB file — swap for new subjects |
 | Math rendering | **KaTeX** (CDN) | Physics formula display |
-| Styling | **Vanilla CSS** (~120 KB single file) | Responsive, dark JoJo theme |
+| Styling | **Vanilla CSS** (~174 KB `css/style.css`, plus `css/hamon.css`) | Responsive, dark JoJo theme |
 | Fonts | **Noto Serif TC** (local woff2) | Chinese/English typography |
 | Images | **WebP** (42 files, ~11 MB) | Scientist portraits (30), backgrounds (5), skill icons (7). Subdirs: scientists/ backgrounds/ skills/; `scientists/thumb/` = 960px thumbnails (v6.10, `tools/make_thumbs.sh`); `skills/thumb/` = 480px (v6.11, same script); `backgrounds/element/` = skill-select bg (v6.11); `backgrounds/small/` (640px) + `backgrounds/large/` (1280px) (v6.10, `tools/make_bg_small.sh`) |
 | Audio | **MP3** (25 files, ~35 MB) | SFX stay in both deploys (~1.2 MB). BGM (6 tracks, plus `bgm_hamon.mp3` for 波紋對決, ~37 MB) lives only on Cloudflare Pages; both sites play `https://pba-stand.pages.dev/audio/bgm/…`. |
@@ -302,11 +302,11 @@ site-physics-bizarre-adventure/   # git root（/Users/kuenchan/Desktop/Projects/
 ├── AGENTS.md                # Agent rules + 「想改乜 → 睇邊幾個檔」
 ├── docs/                    # ARCHITECTURE (this), DEPLOY, RACE3D, GAME_DESIGN.txt, README index (tracked whitelist)
 ├── sql/                     # Ball Run online SQL records (in git, never deployed); sql/README.md = applied/do-not-rerun; sql/archive/ = moved history
-├── css/style.css            # All styles (~120 KB)
+├── css/style.css            # All styles (~174 KB)
 ├── css/hamon.css            # 波紋對決 Hamon Arena styles (scoped to #screen-hamon)
 ├── js/
-│   ├── theme.js             # ★ SINGLE CONFIG: all content + settings (~880 KB)
-│   ├── app.js               # Game engine: auth, battle, leaderboard, save, screens (~190 KB)
+│   ├── theme.js             # ★ SINGLE CONFIG: all content + settings (~935 KB)
+│   ├── app.js               # Game engine: auth, battle, leaderboard, save, screens (~236 KB)
 │   ├── supabase.js          # SupabaseAuth + SupabaseAPI (reads config from theme)
 │   ├── gas-sync.js          # Question bank loader (gviz only, retired: GAS SSO/scores/leaderboard — now Supabase)
 │   ├── pbr-logic.js         # Ball Run shared logic
@@ -319,12 +319,11 @@ site-physics-bizarre-adventure/   # git root（/Users/kuenchan/Desktop/Projects/
 │   ├── migration_v2.sql     # RLS policies + user_profiles table DDL
 │   └── cleanup_unused.sql   # Drops 8 unused legacy tables + leftover auth trigger
 ├── gas/
-│   ├── Code1_Auth.gs        # GAS Workspace auth (legacy fallback)
-│   ├── Code2_Store.gs       # GAS personal score store (legacy fallback)
-│   └── SETUP.md
+│   ├── Code1_Auth.gs        # GAS Workspace auth (legacy, not loaded)
+│   └── Code2_Store.gs       # GAS personal score store (legacy, not loaded)
 ├── audio/                   # SFX in git (~1.2 MB); BGM local-only, Pages Direct Upload
-├── img/                     # 47 WebP images (~25 MB)
-└── fonts/                   # Noto Serif TC (3 woff2)
+├── img/                     # 93 WebP images
+└── fonts/                   # Noto Serif TC (3 woff2) + Cinzel (2 woff2)
 ```
 
 ---
@@ -339,6 +338,9 @@ site-physics-bizarre-adventure/   # git root（/Users/kuenchan/Desktop/Projects/
 5. js/supabase.js                    ← registers window.SupabaseAuth, window.SupabaseAPI (reads theme.supabase)
 6. js/gas-sync.js                    ← registers window.GasSync (gviz bank only, retired: GAS SSO/scores/leaderboard)
 7. js/app.js                         ← game engine (reads ALL content from window.PBA_THEME)
+8. js/pbr-logic.js                   ← Ball Run shared scoring / goal (180s, 130 KM, cruise 0.56)
+9. js/pbr-online.js                  ← Ball Run online client
+10. import map + js/pbr-3d.js        ← Ball Run 3D (module). Hamon is not in this list; `startHamonMatch()` lazy-imports `js/hamon/main.js`
 ```
 
 **Key change 關鍵變更**: `data/scientists_data.js` and `data/scientists_history.js` are no longer loaded (directory removed). Their content has been merged into `js/theme.js` along with all configuration previously spread across `index.html`, `app.js`, `supabase.js`, and `gas-sync.js`. The engine files now contain zero hardcoded subject content — they read everything from `window.PBA_THEME`.
@@ -491,7 +493,7 @@ else                        → GasSync.leaderboard(50)
 
 **UI 介面** (Records page `#nick-editor`):
 - `#nick-input` prefilled with cached nickname
-- `#btn-nick-save` writes to both `SupabaseAPI.saveNickname()` + `GasSync.setNickname()` (dual path)
+- `#btn-nick-save` writes only `SupabaseAPI.saveNickname()`. `GasSync` has no `setNickname`.
 
 ---
 
@@ -502,22 +504,17 @@ else                        → GasSync.leaderboard(50)
 **Question types 題型 (2026-12-12)**: rewritten topics mainly test physics laws and related concepts. Distractors are related misconceptions. Questions that only ask which formula symbol represents a quantity, and straightforward plug-in calculations, were removed. Pure 1:1 proportion items were removed. Definition questions stay. Applicability questions stay, such as the conditions under which a gas law applies. Each lesson keeps at most one or two deeper proportion questions. Astronomy and Space Science and Medical Physics were not rewritten, so older items there can remain. There are deliberately **no numeric-answer calculation MCQs** (game pace). LaTeX is rendered by KaTeX at battle time (`renderMathInElement` on `#bt-question` / `#bt-options`).
 **Distractor design rules (2026-12-12)**: distractors are related misconceptions. The older calculation-item rules below apply only where a calculation-style item is still present, mainly in Astronomy and Medical Physics, which were not rewritten: for those calculation items, distractors stay within the same operation family — reciprocal, wrong numerator/denominator, missing/extra square, or a **unit-conversion trap** (cm↔m, cm²↔m², g↔kg, min↔s, mA↔A, nm↔m, °C↔K, eV↔J). **Absurd fillers are banned** — in particular do not drop an unrelated `9.81` into a non-gravity calculation (v7.22.2 removed 6 such items). `+`/`−` may only appear where it encodes a **genuine misconception** (e.g. `frequency + wavelength`, `h f + φ`, `6 + 3` for parallel resistors, total distance before dividing by time, Δp/ΔT/ΔE, `F(d₁+d₂)`, `T = θ + 273`); it must not be used as a lazy filler in place of ×/÷ (v7.22.2 removed 12 such items). Concept items use genuine misconceptions only (no `colour…`-style fillers). Answer positions are balanced **A–D as evenly as the topic size allows** (20-question topics: 5 each; 18-question topics: 5/4/5/4 or 5/4/4/5) and option lengths are kept comparable. After the 2026-12-12 length rebalance, the correct option is the unique longest in 285 of 855 cloud questions (33.3%), down from 492 of 855 (57.5%) after the concept rewrite.
 **Columns**: `scientist_id | question | opt_a | opt_b | opt_c | opt_d | answer | topic | question_id`
-**question_id** (v6.3): teacher‑assigned per‑question key (`1A-q1 … E4C-q15`, unique per scientist). Read by `gas-sync.js` (col 9) → `normalizeCloudBank` carries `qid`; built‑in theme questions without one get a stable `T:<sid>:<hash>` fallback so they still aggregate.
+**question_id**: `{topic}-q{n}`，同一科學家內唯一。編號可以大過 15；`docs/questions_v2.csv` 去到 `q63`。`gas-sync.js` 讀第 9 欄 → `normalizeCloudBank` 帶 `qid`；內建題沒有 qid 時用 `T:<sid>:<hash>`。
 
-**Read path 讀取路徑** (`GasSync.fetchBank()`, `gas-sync.js:270`):
+**Read path 讀取路徑**（`js/gas-sync.js` 只剩 gviz，沒有 GAS token、沒有 jsonp、沒有 `PBA_GAS_CONFIG`）:
 ```
-loadQuestionBank() (app.js:802)
+loadQuestionBank() in js/app.js
     │
     └─ GasSync.fetchBank(force)
-        │
-        ├─ If GAS token exists → jsonp('action=bank') (GAS Code2, real‑time)
-        │   └─ Fallback: fetchBankPublic() (gviz)
-        │
-        └─ If no GAS token → fetchBankPublic() (gviz)
-            └─ Fallback: jsonp('action=bank') (GAS)
+            └─ fetchBankPublic() (gviz)
 ```
 
-**Format transformation 格式轉換** (`normalizeCloudBank()`, `app.js:786`):
+**Format transformation 格式轉換** (`normalizeCloudBank()` in `js/app.js`):
 ```
 Sheet row: {scientist_id, question, opts: [A,B,C,D], answer: 'A'|'1'}
     ↓
@@ -528,7 +525,7 @@ Internal:  {scientist_id: [{q: {en,zh}, options: [{en,zh}], answer: 0-3}]}
 
 **Fallback chain 備援鏈**:
 1. Cloud question bank (Google Sheet gviz) — primary 主力
-2. Built‑in questions (`js/theme.js`, its own 855-question bank) — last resort 最終備援. Cloud overrides at runtime. After the 2026-12-12 concept rewrite, the built-in copy matches the cloud bank except 17 Astronomy and Medical Physics questions. Re-sync with `data/_sync_theme.py` only after checking that source file; `data/question_bank_v2.csv` is an older 860-question copy and is not the current bank.
+2. Built‑in questions (`js/theme.js`, its own 855-question bank) — last resort 最終備援. Cloud overrides at runtime. After the 2026-12-12 concept rewrite, the built-in copy matches the cloud bank except 17 Astronomy and Medical Physics questions. Do not rebuild `theme.js` from `docs/question_new.csv` or `tools/integrate_topics.js`（該腳本只改課題歸屬，而且讀舊的 645 題 csv）。`data/_sync_theme.py` 仍寫死舊路徑 `/Users/kuenchan/Desktop/Project/Physics Bizarre Adventure`，並讀 860 題的 `data/question_bank_v2.csv`。未改路徑之前不要跑。現行匯入檔是 `docs/questions_v2.csv`。
 
 **Skill interaction 技能互動**: The Hand (eliminate two wrong options) applies to **all** questions — the bank contains no numeric-answer calculation MCQs, so no type detection is needed. King Crimson adds 8s elapsed (v6.2 fixed late‑cast time‑reset: `qStart -= 8000/timeScale` instead of resetting to 8s). The World pauses 6s (v6.2: unified from 10s; pause excluded from elapsed via `qStart += pauseDur` on resume). Made in Heaven sets timeScale=2 (timer runs at 2× speed) and multiplies both outgoing and incoming damage by 1.5 — persists for the entire battle. The World (pause timer 6s, no answer correction), D4C (swap question), and Bite the Dust (re‑start timer) work as before.
 
@@ -536,15 +533,15 @@ Internal:  {scientist_id: [{q: {en,zh}, options: [{en,zh}], answer: 0-3}]}
 
 **Teacher workflow 老師操作**: Edit Google Sheet `questions` tab → students refresh page → new questions load immediately (gviz has `_r=<timestamp>` cache‑buster). v7.15.1 corrected two option texts in the Sheet (D119 `1D-q18`, C263 `2D-q22`) and mirrored them into the offline `js/theme.js` copy — keep both in sync after any bank edit.
 
-**Guard 守衛**: `loadQuestionBank()` only executes when `GasSync.isConfigured()` (both GAS URLs set in `index.html:PBA_GAS_CONFIG`). Does NOT depend on GAS for data (uses public gviz endpoint which requires no auth).
+**Guard 守衛**: `GasSync.isConfigured()` 只睇 `theme.sheets.storeUrl`。`index.html` 沒有 `PBA_GAS_CONFIG`。gviz 公開端點不需要 GAS 登入。
 
-**Note 注意**: 「GAS configured」只表示 GAS URL 有填入，不表示 GAS 是主力。gviz (Google Sheet 公開 API) 本身不需要 GAS 認證。此 guard 僅是為了防止題庫在不該載入時觸發網路請求。
+**Note 注意**: `gas/Code1_Auth.gs` 同 `Code2_Store.gs` 留在資料夾，頁面不載入。成績同暱稱走 Supabase。
 
 ---
 
 ### 11. Game Content Data (Theme Configuration) 遊戲內容（主題設定檔）
 
-All game content except live questions and scores lives in a single file: **`js/theme.js`** (~880 KB).
+All game content except live questions and scores lives in a single file: **`js/theme.js`** (~935 KB).
 除了即時題目和成績，所有遊戲內容集中在一個檔案：**`js/theme.js`**。
 
 The theme file exports `window.PBA_THEME` with all content. Engine files (`app.js`, `supabase.js`, `gas-sync.js`) read from this single source.
@@ -690,13 +687,13 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 ### 19. Ball Run online 同學聯機（已上線）
 
-**狀態：** `theme.supabase.ballRunOnline` 係 `true`（`theme.js?v=26`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已由人手套用。電腦補位的增量 `sql/pbr_bot_fill_upgrade.sql` 同計分收緊 `sql/pbr_score_tighten.sql` 都已在正式庫執行。`sql/pbr_online_180s_130km.sql` 已於 2026-11-25 在正式庫執行（180 秒／130 KM／巡航 0.56 km/s）。v7.15.2 的 `sql/pbr_cleanup_stuck_races.sql`、`sql/pbr_leave_finish_race.sql`，以及 v7.15.0 的 `sql/pbr_stand_nearest.sql`、`sql/pbr_per_player_shuffle.sql`，都已於 2026-11-25 在正式庫執行。其後步驟 16–21（`pbr_stand_guarded_fix.sql`、`pbr_read_state_left_fix.sql`、可選的閒置大廳清理、`pbr_cap20.sql`、`pbr_race_archive.sql`、`pbr_skill_align.sql`）亦已套用（16–17、19–21 於 2026-11-26）。步驟 22（`pbr_drive_align.sql`）已於 2026-11-29 套用。步驟 23（`pbr_results_achv.sql`）已於 2026-11-29 套用（累計榜／成就）。**全部不要重跑**，尤其不要重跑 `pbr_stand_nearest.sql`（會蓋掉 guarded 修復）或 skill_align 之前的分數檔。進行中的房不要在中途執行舊增量。靜態站仍然不提供 `sql/` 或 `tests/`。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
+**狀態：** `theme.supabase.ballRunOnline` 係 `true`（快取號以 `index.html` 為準，2026-12-13 係 `theme.js?v=32`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已由人手套用。電腦補位的增量 `sql/pbr_bot_fill_upgrade.sql` 同計分收緊 `sql/pbr_score_tighten.sql` 都已在正式庫執行。`sql/pbr_online_180s_130km.sql` 已於 2026-11-25 在正式庫執行（180 秒／130 KM／巡航 0.56 km/s）。v7.15.2 的 `sql/pbr_cleanup_stuck_races.sql`、`sql/pbr_leave_finish_race.sql`，以及 v7.15.0 的 `sql/pbr_stand_nearest.sql`、`sql/pbr_per_player_shuffle.sql`，都已於 2026-11-25 在正式庫執行。其後步驟 16–21（`pbr_stand_guarded_fix.sql`、`pbr_read_state_left_fix.sql`、可選的閒置大廳清理、`pbr_cap20.sql`、`pbr_race_archive.sql`、`pbr_skill_align.sql`）亦已套用（16–17、19–21 於 2026-11-26）。步驟 22（`pbr_drive_align.sql`）已於 2026-11-29 套用。步驟 23（`pbr_results_achv.sql`）已於 2026-11-29 套用（累計榜／成就）。**全部不要重跑**，尤其不要重跑 `pbr_stand_nearest.sql`（會蓋掉 guarded 修復）或 skill_align 之前的分數檔。進行中的房不要在中途執行舊增量。靜態站仍然不提供 `sql/` 或 `tests/`。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
 
 **開關與入口：** `js/pbr-online.js` 只有在旗標為 `true` 時才包住 `openBallRun`。模式名稱是「單人模式」同「聯機模式」。單人呼叫原本的 `openBallRun`。聯機畫面是新的 `#screen-pbr` / `#screen-pbr-race`，不改 `#screen-race` 的單機 DOM。
 
 **伺服器：** 權威邏輯在未暴露 schema `pba_pbr` 的 security definer 函數。`public.pba_pbr_*` 只是 security invoker 轉發。表有 RLS、沒有 policy（預設拒絕），而且沒有把表權限給 `anon` / `authenticated`。授權只用 `auth.uid()` 同現有 `public.pba_is_school()`，不用 `user_metadata` 做授權。顯示名先取 JWT `user_metadata` 的姓名，含 `@` 就改顯示「賽手」。頭像只接受無 `@` 的 `https` URL。廣播不放題目答案，RPC 回給會員的快照亦沒有 `answer`。
 
-**房間：** 房號是 4 位數字（0000–9999）。還在開的房不會共用房號；已關閉的房號可以再發。10000 個都在用時開房會回 `pbr:code_exhausted`，不會改寫別人的房。舊的 6 位英數房號會被拒，不會誤入另一間房。入座鎖住房列，真人座位 1–20 有 unique（v7.17.0；`sql/pbr_cap20.sql` 已於 2026-11-26 在正式庫執行）。第 21 位真人回 `pbr:room_full`。電腦補位不寫入 `seats`，所以不會擋住真人。同一 `auth.uid` 在同一房再入會回到原座。房主在大廳可以關「電腦補位」（預設開）。2–5 位真人開賽時，伺服器鎖定最多補到 6 人的科學家電腦；6–20 位真人就沒有電腦。電腦名單、速度同相位在開賽時寫入 `pba_pbr.bots`，之後距離只由 `bot_km(pace, phase, 經過秒數)` 決定，重複 tick、重新整理或房主離開都不會各算各的，也不會把斷線的真人改成電腦。電腦不寫 `pba_pbr.results`，不用 `auth.uid`，也不佔 Realtime presence。已上線的舊頁面會忽略不認識的 JSON 欄位；電腦名字在資料庫仍可帶「 · 電腦」，畫面改顯示科學家英文全名同中文名。要顯示開關、四位房號、路線圖和電腦頭像，而且開房頁路線圖卡可撳，開賽畫面要貼頂並在伺服器確認後先播答對／答錯特效，客戶端要載入 `style.css?v=101`、`theme.js?v=26`、`supabase.js?v=18`、`app.js?v=103`、`pbr-logic.js?v=8`、`pbr-online.js?v=32` 同 `pbr-3d.js?v=39`。倒數到起跑時刻會再要一次狀態，房間才由 `countdown` 轉成 `racing`。開賽前房主離開，由剩餘最小座位接任；開賽後比賽繼續，新房主只負責再賽或解散。未就緒的人在「至少兩名就緒」的同一個交易裡被移出；如果就緒不足 2 人，開賽失敗而且**不會**先把人移走。倒數 3 秒，比賽 **180 秒**，終點 **130 KM**，巡航／漂移 **0.56 km/s**（180 秒不答題 100.8 KM，餘下 29.2 KM 靠答題）用伺服器時鐘。**v7.19.0**（`sql/pbr_skill_align.sql`／DEPLOY 步驟 21，已於 2026-11-26 在正式庫執行，不要重跑）：即時分 `score_answer`／`PBRLogic.scoreCorrect` ＝ `1.0 + least(greatest(combo−1,0)×0.3, 1.5) + (≤4 秒 ? 0.5 : 0) + (黃金 ? 4.0 : 0)`，另以 live burst（黃金 ×3.0／3.6s、普通 ×2.2／2.2s）、替身官方巡航 ×0.55／2.5s（真人與補位電腦；距離用官方 KM ≤25）、馬蹄 pickup ×1.6／3s 做分段巡航積分。舊 v7.13 把爆發折進即時分的 `2.5`／`6.5` 已不再使用。電腦 pace ×13/9，最快電腦仍大約在 180 秒碰到 130 KM。答錯不扣距離但鎖 2 秒。先被伺服器確認到達 130 KM 的人是冠軍（`frozen_km` 定為 130），時鐘繼續，直到其餘人都完結或 180 秒。DNF / 中途退出不能當冠軍。最後一個真人離開（即使仍有電腦）會先把比賽收到 `results` 並寫 `finished_at`，再關房間；`tick` 即使房間已 `closed` 也會收尾仍在 countdown／racing 的一場。斷線寬限原為 30 秒（v7.15.2）；**v7.29.3** 起改為約 5 秒心跳（`sql/pbr_leave_on_disconnect.sql`，**待教師確認後才套用**），大廳／倒數／比賽／結算都會清失聯座位；客戶端關頁亦會 keepalive 呼叫 `pba_pbr_leave`。同距離而且伺服器時間戳與序號都相同先並列。聯機結果寫 `pba_pbr.results`；v7.27.0（DEPLOY 步驟 23）起另把每位真人導出到 `public.results`（`scientist_id='RUN'`，棄權／DNF 用距離名次），累計榜與雲端橫幅會算入。電腦不導出。不解鎖課程、不加 XP。
+**房間：** 房號是 4 位數字（0000–9999）。還在開的房不會共用房號；已關閉的房號可以再發。10000 個都在用時開房會回 `pbr:code_exhausted`，不會改寫別人的房。舊的 6 位英數房號會被拒，不會誤入另一間房。入座鎖住房列，真人座位 1–20 有 unique（v7.17.0；`sql/pbr_cap20.sql` 已於 2026-11-26 在正式庫執行）。第 21 位真人回 `pbr:room_full`。電腦補位不寫入 `seats`，所以不會擋住真人。同一 `auth.uid` 在同一房再入會回到原座。房主在大廳可以關「電腦補位」（預設開）。2–5 位真人開賽時，伺服器鎖定最多補到 6 人的科學家電腦；6–20 位真人就沒有電腦。電腦名單、速度同相位在開賽時寫入 `pba_pbr.bots`，之後距離只由 `bot_km(pace, phase, 經過秒數)` 決定，重複 tick、重新整理或房主離開都不會各算各的，也不會把斷線的真人改成電腦。電腦不寫 `pba_pbr.results`，不用 `auth.uid`，也不佔 Realtime presence。已上線的舊頁面會忽略不認識的 JSON 欄位；電腦名字在資料庫仍可帶「 · 電腦」，畫面改顯示科學家英文全名同中文名。要顯示開關、四位房號、路線圖和電腦頭像，而且開房頁路線圖卡可撳，開賽畫面要貼頂並在伺服器確認後先播答對／答錯特效，客戶端快取號以 `index.html` 為準。2026-12-13 係 `style.css?v=133`、`theme.js?v=32`、`supabase.js?v=18`、`app.js?v=132`、`pbr-logic.js?v=10`、`pbr-online.js?v=50`、`pbr-3d.js?v=57`。舊文寫過 101／26／103／8／32／39，那些已經不是現值。倒數到起跑時刻會再要一次狀態，房間才由 `countdown` 轉成 `racing`。開賽前房主離開，由剩餘最小座位接任；開賽後比賽繼續，新房主只負責再賽或解散。未就緒的人在「至少兩名就緒」的同一個交易裡被移出；如果就緒不足 2 人，開賽失敗而且**不會**先把人移走。倒數 3 秒，比賽 **180 秒**，終點 **130 KM**，巡航／漂移 **0.56 km/s**（180 秒不答題 100.8 KM，餘下 29.2 KM 靠答題）用伺服器時鐘。**v7.19.0**（`sql/pbr_skill_align.sql`／DEPLOY 步驟 21，已於 2026-11-26 在正式庫執行，不要重跑）：即時分 `score_answer`／`PBRLogic.scoreCorrect` ＝ `1.0 + least(greatest(combo−1,0)×0.3, 1.5) + (≤4 秒 ? 0.5 : 0) + (黃金 ? 4.0 : 0)`，另以 live burst（黃金 ×3.0／3.6s、普通 ×2.2／2.2s）、替身官方巡航 ×0.55／2.5s（真人與補位電腦；距離用官方 KM ≤25）、馬蹄 pickup ×1.6／3s 做分段巡航積分。舊 v7.13 把爆發折進即時分的 `2.5`／`6.5` 已不再使用。電腦 pace ×13/9，最快電腦仍大約在 180 秒碰到 130 KM。答錯不扣距離但鎖 2 秒。先被伺服器確認到達 130 KM 的人是冠軍（`frozen_km` 定為 130），時鐘繼續，直到其餘人都完結或 180 秒。DNF / 中途退出不能當冠軍。最後一個真人離開（即使仍有電腦）會先把比賽收到 `results` 並寫 `finished_at`，再關房間；`tick` 即使房間已 `closed` 也會收尾仍在 countdown／racing 的一場。斷線寬限原為 30 秒（v7.15.2）；**v7.29.3** 起改為約 5 秒心跳（`sql/pbr_leave_on_disconnect.sql`，**已於 2026-12-04 在正式 PBA 套用；不要重跑**），大廳／倒數／比賽／結算都會清失聯座位；客戶端關頁亦會 keepalive 呼叫 `pba_pbr_leave`。同距離而且伺服器時間戳與序號都相同先並列。聯機結果寫 `pba_pbr.results`；v7.27.0（DEPLOY 步驟 23）起另把每位真人導出到 `public.results`（`scientist_id='RUN'`，棄權／DNF 用距離名次），累計榜與雲端橫幅會算入。電腦不導出。不解鎖課程、不加 XP。
 
 **房間復原與離開：** 開 Ball Run、按「聯機模式」、登入完成，或由首頁再入時，客戶端會 peek `pba_pbr_state`；v7.14.0 起進入頁只顯示殘餘房間橫幅（返回／離開），唔會自動入場。`join`／`create` 回 `already_in_room` 時，v7.15.3 起會先離開殘餘座位（倒數／比賽中仍先確認）再自動重試開房或加入，唔會把人送回舊房，亦唔會停在「已離開先前的房間」而第一次開不成。進入頁橫幅仍可「返回房間」。只要仲在房，Home、底部 tab、Esc、H、1–5 都經 `showScreen` 的 `PBROnline.onLeaveScreen` 攔截：取消就留在房，確認才 `pba_pbr_leave` 再轉頁；比賽畫面維持原本封鎖。底部「競速」tab 在房內只 `resume()`，不再用 `openMode()` 清走 state 但留住伺服器座位。大廳顯示「已就緒 x / 真人 y」，少過兩位真人就緒時房主「開賽 START」停用，並提示未按就緒者開賽時會被移出；電腦唔計入就緒或真人數。v7.15.2（`sql/pbr_leave_finish_race.sql` 已於 2026-11-25 在正式庫執行，不要重跑）之後：最後一個真人座位離開會先完賽再關房（電腦不留住房間）；成功 leave（座位已刪）就可以開新房或加入另一間未鎖定的房。斷線後座位應盡快消失以免擋 `already_in_room`。用房號加入已開賽的房仍是 `race_locked`。v7.29.1：課題頁「開設房間」必須以 `createTopicRoom(false)` 呼叫。若把 click handler 直接傳入，瀏覽器會把 Event 當成 `retried`，第一次 `already_in_room` 只把「你仍在另一個房間。請先離開。」寫進 `#pbr-sci-note`，不會跑 `leaveThenRetry`，畫面上也沒有返回／離開。v7.29.3：關頁／殺分頁會 keepalive 呼叫 `pba_pbr_leave`；伺服器側（`sql/pbr_leave_on_disconnect.sql`，**已於 2026-12-04 在正式 PBA 套用；不要重跑；勿在 MSA 執行**）把斷線寬限改為 5 秒，並在大廳／倒數／比賽／結算清失聯暱稱座位。成功確認離開仍即時刪座（`leave_room` 不變）。失聯結算座位亦會按 5 秒心跳清掉。v7.29.7（`sql/pbr_presence_rate_coord.sql`，**已於 2026-12-06 在正式 PBA 套用；不要重跑；勿在 MSA 執行**）：已入座時即使 state／drive 額度已滿，仍先更新 `last_seen_at` 並回 `presence_only`，避免誤踢仍在比賽或答題的學生。成績頁「離開 LEAVE」與 Home／底部 tab 的確認離開會呼叫 leave。課題頁在離開仍失敗時顯示「返回房間」「離開房間」。答題／技能失敗只顯示遊戲句（例如「今次未能作答，請再選一次」），不顯示函數重疊或錯誤碼。
 
@@ -708,7 +705,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 **Supabase 專案** `rfmzuojgofcmjbestzfn`（Postgres 17.6）。套用前的唯讀 catalog：`public.pba_is_school()` 已在，是 STABLE、security invoker、`search_path=public`，用 JWT 頂層 `email` 判斷 `@lstyoungkhl.edu.hk`，`authenticated` 可執行、`anon` 不可。當時 `pba_pbr` 同 `public.pba_pbr_*` 尚未存在。`realtime.messages` 是分割父表而且 RLS 已開。`public` 已有 `rooms` / `players` / `matches` / `answers` / `bot_matches`，所以聯機表放在 `pba_pbr`，不在 `public` 建同名表。其後使用者已在 SQL Editor 執行 setup，並核對過函數本體；這次只打開入口，不再執行 setup，也不改 Exposed schemas 或 “Allow public access”。e-Phy repo 現時沒有 Supabase client；說明寫舊的 `ephy_attempts` / `ephy_quiz_results` 留在這個 project，setup 不碰它們。
 
-**手動 SQL：** 先跑只讀的 `sql/pbr_preflight.sql`，再跑 `sql/pbr_setup.sql`。回滾是 `sql/pbr_rollback.sql`（`supabase/` 仍然 gitignore）。回滾只刪 `pba_pbr` 同 `public.pba_pbr_*`，以及兩條名為 `pba_pbr_realtime_*` 的 Realtime policy。
+**手動 SQL（已完成，不要再跑）：** 初次安裝先跑只讀的 `sql/pbr_preflight.sql`，再跑 `sql/pbr_setup.sql`。正式庫已經跑過，而且其後多份增量把賽事改成 180 秒／130 KM。`pbr_setup.sql` 檔頭寫明再跑會寫回 120 秒／60 KM。不要再貼 `pbr_setup.sql`、`pbr_bot_fill_upgrade.sql`、`pbr_skills_recharge.sql` 或 `pbr_score_tighten.sql`。狀態以 `sql/README.md` 為準。回滾檔 `sql/pbr_rollback.sql` 只在要拆除整套聯機時先用（`supabase/` 仍然 gitignore）。回滾只刪 `pba_pbr` 同 `public.pba_pbr_*`，以及兩條名為 `pba_pbr_realtime_*` 的 Realtime policy。
 
 **同規劃不完全一樣的地方：**
 
@@ -728,7 +725,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 |---|---|
 | `js/pbr-3d.js` | 場景、相機、PMREM 環境光、粒子、輸入、與 `app.js` 的 snapshot 橋接 |
 | `js/race3d/track.js` | 程序化世界：泥路、台地、仙人掌、石、旗幟；albedo/normal 貼圖 |
-| `js/race3d/horse.js` | 8 匹原創西部造型（幾何組裝，v7.0 改膠囊／球體） |
+| `js/race3d/horse.js` | 11 套 `LOOKS` 西部造型（幾何組裝，v7.0 改膠囊／球體） |
 | `js/race3d/drive.js` | 慣性、轉向、進度、步態 |
 | `js/race3d/course.js` | 路線長度、賽段表 |
 | `js/race3d/frame.js` | 鏡頭跟拍 |
@@ -736,7 +733,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | `js/race3d/shade.js` | `MeshStandardMaterial` 快取（舊名 `toonMat` 保留） |
 | `js/vendor/three.module.js` | Three.js r170，本地載入，經 `index.html` import map 解析 |
 
-**載入：** `index.html` 尾部 `<script type="importmap">{"three":"./js/vendor/three.module.js?v=1"}</script>` + `<script type="module" src="js/pbr-3d.js?v=1">`。CSP 用現有 `script-src 'self' 'unsafe-inline'`（inline import map），**不可**改回 CDN。
+**載入：** `index.html` 尾部 import map 指向 `./js/vendor/three.module.js?v=1`，再以 module 載入 `js/pbr-3d.js`。2026-12-13 該 module 係 `?v=57`。之後以 `index.html` 的數字為準，不要改回 `?v=1`。CSP 用現有 `script-src 'self' 'unsafe-inline'`（inline import map），**不可**改回 CDN。
 
 **開關與 fallback：**
 1. `theme.race3d`（`js/theme.js`，預設 `true`）
@@ -765,21 +762,21 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 ---
 
-### 21. 波紋對決 Hamon Arena（2026-12-11，未有版本號）
+### 21. 波紋對決 Hamon Arena（2026-12-11，2026-12-13 對齊 5v5＋聯機）
 
-**狀態：** 首頁第三張大卡「波紋對決」（`#dash-hamon`，kicker「HAMON ARENA · 2v2 即時對決」）。本機 2v2 即時 3D 戰鬥（你＋1 隊友 AI 對 2 敵人 AI），唔係聯機，冇新 SQL。入口要學校帳號登入（`requireSchoolLogin()`）。
+**狀態：** 首頁第三張大卡「波紋對決」（`#dash-hamon`，kicker「HAMON ARENA · 2v2–5v5 即時對決」，CTA「選擇模式 →」與競速模式一致）。支援本機單人（2v2–5v5 對電腦）及聯機開房（4 位數字房號、電腦補位、Supabase `pba_hamon` + Realtime Broadcast Host-Authoritative 同步；需先在 Supabase SQL Editor 執行 `sql/hamon_online_setup.sql`）。入口要學校帳號登入（`requireSchoolLogin()`）。
 
-**流程：** `#dash-hamon` → 共用 Ball Run 嘅自選課題頁 `#screen-routes`（`topicPickerMode = 'hamon'`，最少 2、最多 10 個課題；返回掣返首頁）→ `#screen-hamon` 揀陣營（波紋使者／吸血鬼）→ 戰鬥（180 秒）→ 結算（再戰／換課題／回首頁）。離開 `#screen-hamon` 會 `unmountHamonMode()` 銷毀場景。
+**流程（對齊 Ball Run §19）：** `#dash-hamon` → `#screen-hamon` 模式選擇（未結束房間橫幅 `#hamon-leftover`、頂部 4 位房號直入或 `?hamon=XXXX` 邀請連結直入、`SOLO 單人模式`／`ONLINE 聯機模式` 雙金邊大卡）→ 單人或開房主前往共用自選課題頁 `#screen-routes`（`topicPickerMode = 'hamon-solo'` / `'hamon-host'`，最少 2、最多 10 個課題；加入者自動按 `room.topics` 同步房主題庫）→ 單人選人數（2v2–5v5）、陣營與 10 款造型（每陣營 5 款）或聯機大廳（複製房號／連結／投射 QR Code 共用 `#modal-pbr-qr`＋`PBRLogic.qrSvg()`、課題膠囊、換邊、選角、就緒、電腦補位）→ 戰鬥（180 秒，場地按人數縮放半徑 36–56，含圓形雷達與頭頂血條）→ 結算（單人：再戰／換課題／回首頁；聯機：返回大廳／離開房間）。離開 `#screen-hamon` 會 `unmountHamonMode()` 銷毀場景並離開房間。課堂共用機制與 §19 一致，差別在於本模式為 2–10 人 5v5 Host-Authoritative 即時對決，完場只寫本機 EXP／存檔、唔寫 Supabase 榜單。
 
 **首頁卡同音樂：** 首頁「波紋對決」底圖係 `img/backgrounds/small/background_hamon.webp`，深淺同冒險、競速兩張模式卡一致。入到波紋對決會播 `theme.audio.hamonBgm`（`https://pba-stand.pages.dev/audio/bgm/bgm_hamon.mp3`）；離開後恢復一般 BGM。呢首歌唔放入一般輪播，亦唔佔鋼鐵球競速最後一首嘅位置。音檔只放 Cloudflare Pages，唔入 git。
 
-**載入：** 唔喺開頁時載入。`app.js` `startHamonMatch()` 先 `import(new URL('js/hamon/main.js?v=2', document.baseURI).href)`，再叫 `mountHamon(#screen-hamon, config)`。用 `document.baseURI` 係為咗 Safari（commit `2685200`）。Three.js 用同一個 import map（`js/vendor/three.module.js`），冇新 CDN。
+**載入：** 唔喺開頁時載入。`app.js` `startHamonMatch()` 先 `import(new URL('js/hamon/main.js?v=6', document.baseURI).href)`，再叫 `mountHamon(#screen-hamon, config)`。用 `document.baseURI` 係為咗 Safari（commit `2685200`）。Three.js 用同一個 import map（`js/vendor/three.module.js`），冇新 CDN。
 
-**題目：** 由 `app.js` 用 `buildRoutePool(route)`（雲端題庫優先，冇就用 theme.js 內建題）砌題池，經 `questionProvider` 傳入；題池用完會重新洗牌再循環。`js/hamon/questions.js` 只係冇 provider 時嘅後備。題目以純文字顯示（`textContent`），冇經 KaTeX。每題 10 秒，逾時換下一題。
+**題目：** 由 `app.js` 用 `makeHamonQuestionProvider(topics)`（包 `buildRoutePool()`，雲端題庫優先，冇就用 theme.js 內建題）砌題池，經 `questionProvider` / `buildQuestionProvider` 傳入；加入聯機房間時按 `room.topics` 動態切換題池，題池用完會重新洗牌再循環。`js/hamon/questions.js` 只係冇 provider 時嘅後備。每題 10 秒，逾時換下一題（桌面支援 `Z/X/C/V` 作答）。
 
-**儲能：** 答對 +1 格（最多 3 格；被「暗夜突襲」打中後下一次只得半格），答錯唔扣生命、連啱歸零。連啱每題令下一招 +10% 傷害（上限 +30%）。AI 約每 10 秒自己 +1 格。絕招：波紋使者「波紋連擊拳」（1 格）／「黃之波紋」（2 格）；吸血鬼「暗夜突襲」（1 格）／「空裂眼刺驚」（2 格）；普攻唔使格。PBA 題目卡**冇**「自由回能」掣（`index.html` 冇 `#hamon-btn-q-practice`），所以只能靠答對儲能。
+**儲能與戰鬥手感：** 答對 +1 格（最多 3 格；被「暗夜突襲」打中後下一次只得半格）並獲得 1.2 秒金色霸體護盾（減傷 50%、免疫硬直），答錯唔扣生命、連啱歸零。連啱每題令下一招 +10% 傷害（上限 +30%）。近戰支援主動前衝掃擊、160ms 輸入緩衝、普攻 3 段差異化連擊（後搖可用絕招／閃避取消），成功在無敵幀閃避攻擊觸發「完美閃避」獎勵 +0.5 格。AI 約每 10 秒自己 +1 格並分流目標避免集火。絕招：波紋使者「波紋連擊拳」（1 格）／「黃之波紋」（2 格）；吸血鬼「暗夜突襲」（1 格）／「空裂眼刺驚」（2 格）；普攻唔使格。PBA 題目卡**冇**「自由回能」掣（`index.html` 冇 `#hamon-btn-q-practice`）。
 
-**勝負：** 一方兩人都倒下即結束；時間到比雙方剩餘生命總和，相同為平手。玩家倒下但隊友仍在 → 觀戰。
+**勝負：** 一方全員倒下即結束；時間到比雙方剩餘生命總和，相同為平手。玩家倒下但隊友仍在 → 觀戰（`Tab` 或點觀戰膠囊切換隊友視角）。
 
 **紀錄：** 完場只寫本機 `pba_save_v2`：`hamonMatches`、`hamonWins`、`hamonBestStreak`、`hamonTotalCorrect`、`hamonTotalQuestions`（首頁卡顯示對戰／勝場／連對），並加 EXP：勝 90／其他 35，另每題答對 +6、最高連啱每題 +5。**唔寫 Supabase**（冇 results、冇 question_attempts、冇排行榜）。
 
@@ -795,6 +792,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | `js/hamon/skills.js`、`effects.js` | 出招判定、特效 |
 | `js/hamon/audio.js` | WebAudio 合成音效 |
 | `js/hamon/questions.js` | 後備題目（冇 provider 先用） |
+| `js/hamon/online.js`、`sql/hamon_online_setup.sql` | 聯機房間 RPC、Realtime Broadcast 同步與 Supabase schema |
 | `css/hamon.css` | 波紋對決樣式（限 `#screen-hamon`） |
 | `js/app.js`、`index.html` | 入口卡、課題頁切換、載入、紀錄與 EXP；`#screen-hamon` DOM |
 
@@ -824,7 +822,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 - 單人同聯機都用 3D 畫面，2D 只作 fallback（§20）。
 
 **波紋對決 Hamon Arena**
-- 本機 2v2（你 + 1 隊友電腦 對 2 敵人電腦），180 秒。自選 2–10 個課題。答對題目儲技能能量。完場只記本機存檔 + EXP，唔寫 Supabase。詳見 §21。
+- 對齊 Ball Run 先入模式頁：4 位房號直入或 `?hamon=XXXX` 邀請，未結束房間可返回或離開；單人／開房主各自選 2–10 個課題（加入者自動同步房主題庫）。支援 2v2–5v5（每陣營 5 款造型、大廳投射 QR Code＋電腦補位），180 秒。答對儲能並獲得 1.2s 護盾，完美閃避獎勵 +0.5 格。完場只記本機存檔 + EXP，唔寫成績入 Supabase。詳見 §21。
 
 ---
 
@@ -845,7 +843,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | 服務 Service | 做什麼 What it does | 比喻 Analogy |
 |-------------|-------------------|-------------|
 | **Cloudflare Pages** | 放遊戲網頁檔案（主站） Hosts the game files (primary) | 店鋪 Storefront |
-| **Vercel** | 備援鏡像（內容完全相同） Mirror backup (identical content) | 分店 Branch store |
+| **Vercel** | 備援鏡像。網頁檔同 Pages 相同；BGM 只放 Pages，Vercel 外連 `pba-stand.pages.dev` | 分店 Branch store |
 | **Supabase** | 處理登入 + 存成績 + 存暱稱 + 計排行榜 Handles login, scores, nicknames, leaderboard | 後台辦公室 Back office |
 | **Google Sheet** | 放題目（你編輯的地方）Stores the quiz questions (your editing surface) | 題庫本 Question bank notebook |
 

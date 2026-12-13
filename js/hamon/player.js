@@ -9,6 +9,24 @@ export class Player {
     this.body = body;
     this.targetMove = new THREE.Vector3(0, 0, 0);
     this.sprint = false;
+    this.buffered = null;
+  }
+
+  bufferAction(action) {
+    if (this.game.phase !== PHASES.BATTLE || this.body.state.dead) return;
+    this.buffered = { ...action, ttl: 0.16 };
+  }
+
+  tickBuffer(dt) {
+    if (!this.buffered) return;
+    this.buffered.ttl -= dt;
+    if (this.buffered.ttl <= 0) this.buffered = null;
+  }
+
+  consumeBuffer() {
+    const b = this.buffered;
+    this.buffered = null;
+    return b;
   }
 
   get position() { return this.body.position; }

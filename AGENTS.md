@@ -41,7 +41,7 @@ Static SPA (`index.html` + `js/app.js` + `js/theme.js`) + Supabase (Google OAuth
 
 **Ball Run standing rules (from the archived notes):** solo is 180s / 130 KM (`raceTick()`: `RUN_RACE_TIME`, `RUN_DIST_GOAL`, cruise `RUN_PLAYER_BASE_SPEED`); online follows the server. Labels stay 「單人模式」／「聯機模式」; typography stays Noto Serif TC (body/Chinese) and Cinzel (display English/numbers/room codes); spelling is **黃金迴旋**. Skills are cooldown-only (no charge counts). Old SQL such as `sql/pbr_setup.sql`, `sql/pbr_bot_fill_upgrade.sql`, `sql/pbr_score_tighten.sql` still contain old 120s / 60 KM rules — **do not re-run**. Per-version details: [`sql/archive/AGENTS-CHANGELOG.md`](sql/archive/AGENTS-CHANGELOG.md).
 
-**波紋對決 (Hamon Arena, added 2026-12-11, no version number yet):** home card `#dash-hamon` → shared topic picker `#screen-routes` (2–10 topics) → `#screen-hamon`. Local 2v2 vs AI, `js/hamon/*` + `css/hamon.css`, lazy-loaded by `startHamonMatch()` in `js/app.js`; result goes to local save + EXP only (no Supabase). Details: `docs/ARCHITECTURE.md` §21.
+**波紋對決 (Hamon Arena, 2026-12-11，2026-12-13 對齊 5v5＋聯機):** home card `#dash-hamon` → `#screen-hamon` mode select（未結束房間橫幅、4 位房號直入或 `?hamon=XXXX` 邀請直入、`SOLO 單人模式`／`ONLINE 聯機模式`）→ 單人或開房主至 shared topic picker `#screen-routes`（2–10 topics；加入者自動同步房主課題）。支援 2v2–5v5 單人對電腦或 Supabase `pba_hamon` + Realtime Broadcast 聯機開房（電腦補位、投射 QR Code、`js/hamon/*` + `css/hamon.css`），lazy-loaded by `startHamonMatch()` in `js/app.js`; result goes to local save + EXP only (no Supabase leaderboard). Details: `docs/ARCHITECTURE.md` §21.
 
 ## 想改乜 → 睇邊幾個檔
 
@@ -56,10 +56,10 @@ Open only the files in the row. `js/theme.js` is very large (content + config) �
 | Cloud question bank (Google Sheet) | `js/gas-sync.js` | `docs/questions_v2.csv`; `docs/DEPLOY.md` 雲端題庫 |
 | Solo Ball Run gameplay (time, distance, skills, scoring) | `js/app.js` (`raceTick()`, `RUN_*` constants) | `docs/ARCHITECTURE.md` §20, §22 |
 | Ball Run 3D scene, horse, track, camera, effects | `js/pbr-3d.js`, `js/race3d/*` | `docs/ARCHITECTURE.md` §20 (`js/race3d/shade.js` is shared with Hamon) |
-| Ball Run online (rooms, sync, heartbeat) | `js/pbr-online.js` | `docs/ARCHITECTURE.md` §19; `sql/README.md` |
-| 波紋對決 Hamon Arena (battle, skills, AI, HUD, styles) | `js/hamon/*` (`main.js` entry), `css/hamon.css` | `js/app.js` (`startHamonMatch()`, `onMatchComplete`), `index.html` `#screen-hamon`; `docs/ARCHITECTURE.md` §21 |
+| Ball Run online (rooms, sync, heartbeat) | `js/pbr-online.js` | `js/pbr-logic.js`（180 秒／130 KM／巡航 0.56，唔喺 `app.js` 的 `RUN_*`）；`docs/ARCHITECTURE.md` §19; `sql/README.md` |
+| 波紋對決 Hamon Arena (battle, skills, AI, online, HUD, styles) | `js/hamon/*` (`main.js` entry, `online.js` rooms/sync), `css/hamon.css` | `js/app.js` (`openHamonMode()`, `startHamonMatch()`, `onMatchComplete`), `index.html` `#screen-hamon`, `sql/hamon_online_setup.sql`; `docs/ARCHITECTURE.md` §21 |
 | Deploy (Vercel / Cloudflare Pages / BGM) | `tools/deploy_pages.sh`, `.vercelignore`, `_headers`, `vercel.json` | `docs/ARCHITECTURE.md` §2 + Deployment Pipeline |
-| SQL records (online) | `sql/README.md` | `docs/ARCHITECTURE.md` §19 |
+| SQL records (online) | `sql/README.md`, `sql/hamon_online_setup.sql` | `docs/ARCHITECTURE.md` §19, §21 |
 
 ## Gotchas
 - **`js/theme.js` is JS, not JSON** — contains real functions (`titles[].check`), never reformat to JSON. LaTeX needs doubled backslashes (`\\(`).
@@ -67,7 +67,7 @@ Open only the files in the row. `js/theme.js` is very large (content + config) �
 - **Cloudflare deploy:** `wrangler pages deploy .` leaks `docs/` `data/` (`client_secret_*.json`) `gas/` `supabase/` `tools/*.py` `sql/` `tests/` — use `tools/deploy_pages.sh` (allowlist copy to `.pages_staging/` + `404.html` stubs in excluded directories). Do not treat `.assetsignore` as a Pages filter.
 - **Pages quirks:** `pba-stand.pages.dev` 308 without `-L` (`curl -sL`). A top-level `404.html` is the not-found page; check status and body. Status 200 with the game index or the 404 page is not proof a removed file is still readable, and status 200 with SQL text means it is.
 - **Supabase:** `supabase/*.sql` run manually in Dashboard SQL Editor, no CLI.
-- **Generated files:** `data/notes_data.js` (pandoc) overwritten — edit source, not output.
+- **No `data/notes_data.js` in this repo.** That file belongs to My Science Academia. Do not recreate it here.
 - **No type system** — JS typos fail silently.
 - **Hamon load (Safari):** `app.js` imports `js/hamon/main.js` via `new URL('js/hamon/main.js?v=N', document.baseURI)` — keep `document.baseURI`, a bare relative path failed in Safari. `js/hamon/*` import each other **without** `?v=`; bump only that one import.
 - **BGM paths:** `theme.audio.bgm` must be absolute `https://pba-stand.pages.dev/audio/bgm/…` (`%20` for spaces, e.g. `bgm_ball%20run.mp3`). SFX stay relative `audio/…`. New BGM host → whitelist `media-src` on both `_headers` and `vercel.json`, bump `theme.js?v=`.

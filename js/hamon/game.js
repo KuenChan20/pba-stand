@@ -1,5 +1,6 @@
 import { QUESTIONS } from './questions.js';
 import { sfx } from './audio.js';
+import { CHARACTER_ROSTER } from './characters.js';
 
 export const BASIC_ATTACK = {
   id: 'basic_combo', name: '輕擊', cost: 0, range: 3.8, dmg: 5, kb: 0.7, heavy: false,
@@ -17,13 +18,23 @@ export const VAMPIRE_SKILLS = [
 ];
 
 export const FACTIONS = { HAMON: 'hamon', VAMPIRE: 'vampire' };
-export const PHASES = { FACTION_SELECT: 'faction-select', BATTLE: 'battle', RESULT: 'result' };
+export const PHASES = {
+  MODE_SELECT: 'mode-select',
+  FACTION_SELECT: 'faction-select',
+  LOBBY: 'lobby',
+  BATTLE: 'battle',
+  RESULT: 'result'
+};
 
 export class Game {
   constructor(opts = {}) {
     this.questionProvider = opts.questionProvider || null;
     this.onMatchComplete = opts.onMatchComplete || null;
-    this.phase = PHASES.FACTION_SELECT;
+    this.teamSize = Math.max(2, Math.min(5, opts.teamSize || 2));
+    this.mode = 'solo';
+    this.phase = PHASES.MODE_SELECT;
+    this.selectedFaction = FACTIONS.HAMON;
+    this.playerArchetype = { hamon: 'jonathan', vampire: 'dio' };
     this.playerFaction = null;
     this.enemyFaction = null;
     this.fighters = [];
@@ -55,17 +66,77 @@ export class Game {
     this.initFighters(FACTIONS.HAMON);
   }
 
-  initFighters(playerFaction) {
+  setTeamSize(size) {
+    const n = Math.max(2, Math.min(5, Math.round(Number(size) || 2)));
+    if (this.teamSize === n) return n;
+    this.teamSize = n;
+    this.initFighters(this.playerFaction || FACTIONS.HAMON, n);
+    this.emit();
+    return n;
+  }
+
+  setSelectedFaction(faction) {
+    this.selectedFaction = faction === FACTIONS.VAMPIRE ? FACTIONS.VAMPIRE : FACTIONS.HAMON;
+    this.emit();
+  }
+
+  setPlayerArchetype(faction, archId) {
+    const f = faction === FACTIONS.VAMPIRE ? FACTIONS.VAMPIRE : FACTIONS.HAMON;
+    const pool = CHARACTER_ROSTER[f] || [];
+    if (pool.some((c) => c.id === archId)) this.playerArchetype[f] = archId;
+    this.emit();
+  }
+
+  getPlayerFighter() {
+    return this.fighters.find((f) => f.isPlayer) || this.fighterMap.player || this.fighters[0] || null;
+  }
+
+  initFighters(playerFaction, teamSize = this.teamSize, rosterOverride = null) {
     const pf = playerFaction || FACTIONS.HAMON;
     const ef = pf === FACTIONS.HAMON ? FACTIONS.VAMPIRE : FACTIONS.HAMON;
-    const defs = [
-      { id: 'player', label: '你', isPlayer: true, team: 'ally', faction: pf, spawn: [-5, 11], speed: 14, quotaTimer: 0 },
-      { id: 'ally', label: '隊友', isPlayer: false, team: 'ally', faction: pf, spawn: [5, 11], speed: 11.5, quotaTimer: 7.0 },
-      { id: 'enemy1', label: '敵人一', isPlayer: false, team: 'enemy', faction: ef, spawn: [-6, -10], speed: 11.5, quotaTimer: 10.0 },
-      { id: 'enemy2', label: '敵人二', isPlayer: false, team: 'enemy', faction: ef, spawn: [6, -10], speed: 11.5, quotaTimer: 8.5 }
-    ];
+    const n = Math.max(2, Math.min(5, teamSize || 2));
+    this.teamSize = n;
+    let defs;
+    if (Array.isArray(rosterOverride) && rosterOverride.length > 0) {
+      defs = rosterOverride;
+    } else {
+      const spawnZ = n <= 2 ? 12 : n === 3 ? 16 : n === 4 ? 19 : 22;
+      const spread = n <= 2 ? 5.5 : n === 3 ? 10 : n === 4 ? 13 : 16;
+      const allyZh = ['一', '二', '三', '四'];
+      const enemyZh = ['一', '二', '三', '四', '五'];
+      const pPick = this.playerArchetype[pf] || CHARACTER_ROSTER[pf][0].id;
+      const allyPool = [pPick, ...CHARACTER_ROSTER[pf].map((c) => c.id).filter((id) => id !== pPick)];
+      const enemyPool = CHARACTER_ROSTER[ef].map((c) => c.id);
+      defs = [];
+      for (let i = 0; i < n; i++) {
+        const t = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
+        const x = +(t * spread).toFixed(2);
+        const arcOffset = Math.abs(t) * (n >= 4 ? 2.4 : 1.0);
+        defs.push({
+          id: i === 0 ? 'player' : 'ally' + i,
+          label: i === 0 ? '你' : '隊友' + allyZh[i - 1],
+          isPlayer: i === 0, isRemote: false,
+          team: 'ally', faction: pf, archetype: allyPool[i % allyPool.length], archetypeIndex: i,
+          spawn: [x, +(spawnZ - arcOffset).toFixed(2)],
+          speed: i === 0 ? 14 : 11.5, quotaTimer: i === 0 ? 0 : 6.5 + i * 1.1
+        });
+      }
+      for (let i = 0; i < n; i++) {
+        const t = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
+        const x = +(t * spread).toFixed(2);
+        const arcOffset = Math.abs(t) * (n >= 4 ? 2.4 : 1.0);
+        defs.push({
+          id: 'enemy' + (i + 1),
+          label: '敵人' + enemyZh[i],
+          isPlayer: false, isRemote: false,
+          team: 'enemy', faction: ef, archetype: enemyPool[i % enemyPool.length], archetypeIndex: i,
+          spawn: [x, +(-(spawnZ - arcOffset)).toFixed(2)],
+          speed: 11.5, quotaTimer: 7.5 + i * 1.0
+        });
+      }
+    }
     this.fighters = defs.map((d) => ({
-      ...d, life: 100, maxLife: 100, quota: 1, maxQuota: 3, halfQuotaDebuff: false, dead: false, hitStunTimer: 0
+      ...d, life: 100, maxLife: 100, quota: 1, maxQuota: 3, halfQuotaDebuff: false, shieldTimer: 0, dead: false, hitStunTimer: 0
     }));
     this.fighterMap = Object.fromEntries(this.fighters.map((f) => [f.id, f]));
   }
@@ -89,13 +160,14 @@ export class Game {
   }
 
   selectFaction(faction) {
+    this.mode = 'solo';
     this.playerFaction = faction;
     this.enemyFaction = faction === FACTIONS.HAMON ? FACTIONS.VAMPIRE : FACTIONS.HAMON;
     this.startMatch();
   }
 
-  startMatch() {
-    this.initFighters(this.playerFaction);
+  startMatch(rosterOverride = null) {
+    this.initFighters(this.playerFaction, this.teamSize, rosterOverride);
     this.matchTimer = this.matchTime;
     this.questionIndex = 0;
     this.questionTimer = this.questionMaxTime;
@@ -112,8 +184,16 @@ export class Game {
     this.winnerTeam = null;
     this.timeScale = 1.0;
     this.hitstopRemaining = 0;
-    this.lastLog = '羅馬鬥獸場夜戰開始！';
+    this.lastLog = this.mode === 'online' ? '聯機對決開始！' : '羅馬鬥獸場夜戰開始！';
     this.setPhase(PHASES.BATTLE);
+  }
+
+  startOnlineMatch(roster, teamSize, playerFaction) {
+    this.mode = 'online';
+    this.teamSize = Math.max(2, Math.min(5, teamSize || 2));
+    this.playerFaction = playerFaction || FACTIONS.HAMON;
+    this.enemyFaction = this.playerFaction === FACTIONS.HAMON ? FACTIONS.VAMPIRE : FACTIONS.HAMON;
+    this.startMatch(roster);
   }
 
   totalQuestions() {
@@ -133,7 +213,7 @@ export class Game {
   answerQuestion(selectedIndex) {
     if (this.phase !== PHASES.BATTLE || this.questionCooldown > 0) return false;
     const q = this.currentQuestion();
-    const player = this.getFighter('player');
+    const player = this.getPlayerFighter();
     const correct = selectedIndex === q.answer;
     this.answeredCount += 1;
     if (correct) this.correctCount += 1;
@@ -145,10 +225,11 @@ export class Game {
       const gain = player.halfQuotaDebuff ? 0.5 : 1;
       player.halfQuotaDebuff = false;
       player.quota = Math.min(player.maxQuota, player.quota + gain);
+      player.shieldTimer = 1.2;
       this.streak += 1;
       this.maxStreak = Math.max(this.maxStreak, this.streak);
       this.streakBonusPct = Math.min(0.30, this.streak * 0.10);
-      this.lastLog = gain < 1 ? '答啱！冷凍影響只儲半格' : '答啱！技能格 +1';
+      this.lastLog = gain < 1 ? '答啱！冷凍影響只儲半格' : '答啱！技能格 +1 · 護盾 1.2s';
     } else {
       this.streak = 0;
       this.streakBonusPct = 0;
@@ -196,16 +277,25 @@ export class Game {
 
   dealDamage(targetId, amount, attackerIsPlayer = false) {
     const f = this.getFighter(targetId);
-    if (!f || f.dead || this.phase !== PHASES.BATTLE) return;
-    if (attackerIsPlayer) this.damageDealt += amount;
-    if (f.isPlayer) this.damageTaken += amount;
-    f.life = Math.max(0, f.life - amount);
+    if (!f || f.dead || this.phase !== PHASES.BATTLE) return 0;
+    const finalAmt = f.shieldTimer > 0 ? Math.max(1, Math.round(amount * 0.5)) : amount;
+    if (attackerIsPlayer) this.damageDealt += finalAmt;
+    if (f.isPlayer) this.damageTaken += finalAmt;
+    f.life = Math.max(0, f.life - finalAmt);
     if (f.life <= 0) {
       f.life = 0; f.dead = true;
       this.isSpectating = this.isSpectating || f.isPlayer;
       this.lastLog = f.isPlayer ? '你已倒下！進入觀戰模式' : f.label + ' 倒下！';
       this.checkTeamElimination();
     }
+    this.emit();
+    return finalAmt;
+  }
+
+  grantPerfectDodge(fighterId) {
+    const f = this.getFighter(fighterId);
+    if (!f || f.dead || this.phase !== PHASES.BATTLE) return;
+    f.quota = Math.min(f.maxQuota, f.quota + 0.5);
     this.emit();
   }
 
@@ -230,7 +320,7 @@ export class Game {
       if (this.onQuestionTimeout) this.onQuestionTimeout();
     }
     if (this.practiceMode) {
-      const p = this.getFighter('player');
+      const p = this.getPlayerFighter();
       if (p && !p.dead && (this.practiceTimer -= dt) <= 0) {
         this.practiceTimer = 5.0;
         const gain = p.halfQuotaDebuff ? 0.5 : 1.0;
@@ -239,7 +329,7 @@ export class Game {
       }
     }
     for (const f of this.fighters) {
-      if (f.dead || f.isPlayer || (f.quotaTimer -= dt) > 0) continue;
+      if (f.dead || f.isPlayer || f.isRemote || (f.quotaTimer -= dt) > 0) continue;
       f.quotaTimer = 10.0;
       const gain = f.halfQuotaDebuff ? 0.5 : 1.0;
       f.halfQuotaDebuff = false;
@@ -270,10 +360,10 @@ export class Game {
   }
 
   reset() {
-    this.playerFaction = null; this.enemyFaction = null; this.initFighters(FACTIONS.HAMON);
+    this.playerFaction = null; this.enemyFaction = null; this.initFighters(FACTIONS.HAMON, this.teamSize);
     this.matchTimer = this.matchTime; this.streak = 0; this.maxStreak = 0; this.streakBonusPct = 0;
     this.answeredCount = 0; this.correctCount = 0; this.damageDealt = 0; this.damageTaken = 0;
     this.isSpectating = false; this.winnerTeam = null; this.timeScale = 1.0; this.hitstopRemaining = 0;
-    this.lastLog = ''; this.setPhase(PHASES.FACTION_SELECT);
+    this.lastLog = ''; this.setPhase(this.mode === 'online' ? PHASES.LOBBY : PHASES.FACTION_SELECT);
   }
 }

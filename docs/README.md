@@ -42,7 +42,7 @@
 
 | 檔案 | 角色 | 用途 |
 |---|---|---|
-| `question_new.csv` | 離線題庫來源（theme.js 內建題） | `tools/build_15.py`、`tools/integrate_topics.js` 讀取 |
+| `question_new.csv` | 舊 645 題離線稿（43×15）。不是現行題庫 | `tools/integrate_topics.js` 仍讀它來改課題歸屬，不會用 855 題重生 `theme.js`。不要當來源 |
 | `topic_codes.csv` | 課題 ↔ 科學家對照表 | `tools/build_15.py` 讀取；機讀 mapping |
 | `scientist_bios.md` | 科學家生平素材 | 內容來源（人工） |
 | `文案優化分析.md` | 文案優化分析 | 參考 |
@@ -51,7 +51,7 @@
 ## 工作流程提示
 
 - **改題目**：編輯 `questions_v2.csv` → 匯入 Google Sheet `questions` 分頁（檔案 → 匯入 → 取代目前工作表）。學生重新整理即生效。
-- **改離線題庫**：改 `question_new.csv` → 跑 `tools/build_15.py`（必要時）→ `tools/integrate_topics.js` 重新產生 `js/theme.js`。
+- **改離線題庫**：改 `docs/questions_v2.csv`（855 題），再同步 `js/theme.js` 的對應題。不要跑 `tools/build_15.py` 或 `tools/integrate_topics.js` 去重生 `theme.js`。`data/_sync_theme.py` 仍指向舊資料夾 `/Users/kuenchan/Desktop/Project/Physics Bizarre Adventure` 同 860 題的 `data/question_bank_v2.csv`，未改路徑之前不要跑。
 - **改 docs 追蹤政策**：編輯根目錄 `.gitignore` 嘅 `docs/*` 白名單。
-- **Ball Run 聯機 SQL**（setup、電腦補位、計分收緊均已在正式庫執行；見 `ARCHITECTURE.md` §19）：`sql/pbr_preflight.sql`、`sql/pbr_setup.sql`、`sql/pbr_rollback.sql`、`sql/pbr_bot_fill_upgrade.sql`、`sql/pbr_bot_fill_rollback.sql`。說明在 `ARCHITECTURE.md` §19 同 `DEPLOY.md`。這些檔不進靜態站。`supabase/` 仍然不入 git。
+- **Ball Run 聯機 SQL**：正式庫已套用，包括其後的 180 秒／130 KM。不要重跑 `sql/pbr_setup.sql`、`sql/pbr_bot_fill_upgrade.sql`、`sql/pbr_score_tighten.sql`（會寫回 120 秒／60 KM）。完整「不要重跑」清單見 `sql/README.md`。說明在 `ARCHITECTURE.md` §19 同 `DEPLOY.md`。這些檔不進靜態站。`supabase/` 仍然不入 git。
 - 想加新 docs 檔案並入 git：喺 `.gitignore` 加 `!docs/<檔名>`，再 `git add -f docs/<檔名>`。
