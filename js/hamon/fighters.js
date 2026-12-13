@@ -75,6 +75,26 @@ export class FighterBody {
     if (this.mesh) this.mesh.position.copy(this.position);
   }
 
+  respawnAt(x, z) {
+    this.position.set(x, 0, z);
+    this.vel.set(0, 0, 0);
+    this.vy = 0;
+    this.grounded = true;
+    this.knockbackVel.set(0, 0, 0);
+    this.dodgeTimer = 0;
+    this.dodgeInvulnTimer = 0;
+    this.dodgeCooldown = 0;
+    this.lungeTimer = 0;
+    this.castPhase = null;
+    this.attackAnim = null;
+    this.deathAge = 0;
+    this.flashTimer = 0;
+    this.squashY = 1;
+    if (this.mesh) this.mesh.visible = true;
+    if (this.ringMesh) this.ringMesh.visible = true;
+    this.updateMeshPosition();
+  }
+
   requestJump() {
     if (!this.state.dead && this.state.hitStunTimer <= 0) this.jumpBuffer = 0.11;
   }

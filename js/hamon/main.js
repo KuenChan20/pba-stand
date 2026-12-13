@@ -72,12 +72,6 @@ export function mountHamon(rootEl, config = {}) {
   let previewMesh = null;
   function refreshPreview() {
     if (previewMesh) { scene.remove(previewMesh); previewMesh = null; }
-    if (game.phase !== PHASES.FACTION_SELECT) return;
-    const f = game.selectedFaction || FACTIONS.HAMON;
-    const arch = game.playerArchetype[f];
-    previewMesh = createFighter(f, null, arch, { liteOutline: true });
-    previewMesh.position.set(0, 0, 12);
-    scene.add(previewMesh);
   }
   let activeTopicKey = Array.isArray(cfg.topics) ? cfg.topics.join(',') : '';
   function syncRoomTopics(snap) {
@@ -186,13 +180,21 @@ function rebuildBodies() {
 
 function startOnlineFromSnap(snap) {
   sfx.unlock();
-  const { defs, teamSize, myFaction } = buildOnlineRoster(snap, online.uid());
-  arena.rebuildForSize(teamSize);
-  game.startOnlineMatch(defs, teamSize, myFaction);
-  aiManager.enabled = online.isHost();
-  spectateIdx = 0;
-  rebuildBodies();
-  if (game.onPhaseChange) game.onPhaseChange(game.phase);
+  ui.setLoading(true, '正在進入對戰場地…');
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (destroyed) return;
+    try {
+      const { defs, teamSize, myFaction } = buildOnlineRoster(snap, online.uid());
+      arena.rebuildForSize(teamSize);
+      game.startOnlineMatch(defs, teamSize, myFaction);
+      aiManager.enabled = online.isHost();
+      spectateIdx = 0;
+      rebuildBodies();
+      if (game.onPhaseChange) game.onPhaseChange(game.phase);
+    } finally {
+      ui.setLoading(false);
+    }
+  }));
 }
 
 const origSelect = game.selectFaction.bind(game);
@@ -231,6 +233,37 @@ game.onHitImpact = (targetId, heavy, skillId, info = null) => {
   }
 };
 game.onDodgePopup = (pos, perfect) => ui.spawnFloatText(pos, perfect ? 'PERFECT DODGE! +0.5格' : 'DODGE!', 'dodge', 2.6);
+
+function pickRespawnPoint(f) {
+  const baseX = (f.spawn && f.spawn[0]) || 0;
+  const baseZ = (f.spawn && f.spawn[1]) || (f.faction === FACTIONS.HAMON ? 20 : -20);
+  const maxR = Math.max(8, arena.playRadius - 2.5);
+  const enemies = bodies.filter((b) => !b.state.dead && b.state.team !== f.team);
+  let best = [baseX, baseZ], bestMin = -1;
+  for (const off of [0, -10, 10, -20, 20]) {
+    let x = baseX + off, z = baseZ;
+    const len = Math.hypot(x, z);
+    if (len > maxR) { x = (x / len) * maxR; z = (z / len) * maxR; }
+    let minD = 1e9;
+    for (const e of enemies) minD = Math.min(minD, Math.hypot(x - e.position.x, z - e.position.z));
+    if (minD >= 14) return [x, z];
+    if (minD > bestMin) { bestMin = minD; best = [x, z]; }
+  }
+  return best;
+}
+
+game.onFighterKO = (f) => {
+  const b = bodies.find((x) => x.state.id === f.id);
+  if (b) ui.spawnFloatText(b.position, 'KO! +1', 'crit', 3.0);
+};
+game.onFighterRespawn = (f) => {
+  const b = bodies.find((x) => x.state.id === f.id);
+  if (!b) return;
+  const [rx, rz] = pickRespawnPoint(f);
+  b.respawnAt(rx, rz);
+  effects.shieldFlash(b.position);
+  if (f.isPlayer) { snapCamera(); if (ui.resetJoystick) ui.resetJoystick(); }
+};
 
 let mouseOrbit = false, lastMX = 0, lastMY = 0, orbitTouchId = null, lastTX = 0, lastTY = 0;
 const dom = renderer.domElement;
@@ -441,16 +474,30 @@ function syncOnlineBattle(rawDt) {
     netSyncTimer = 0;
     online.broadcast('snap', {
       t: +game.matchTimer.toFixed(2),
-      f: bodies.map((b) => [b.state.id, +b.position.x.toFixed(2), +b.position.y.toFixed(2), +b.position.z.toFixed(2), +(b.mesh ? b.mesh.rotation.y : 0).toFixed(2), Math.ceil(b.state.life), +b.state.quota.toFixed(1), b.state.dead ? 1 : 0, b.state.shieldTimer > 0 ? 1 : 0, b.moving ? 1 : 0])
+      sc: [game.factionScores.hamon || 0, game.factionScores.vampire || 0],
+      f: bodies.map((b) => [b.state.id, +b.position.x.toFixed(2), +b.position.y.toFixed(2), +b.position.z.toFixed(2), +(b.mesh ? b.mesh.rotation.y : 0).toFixed(2), Math.ceil(b.state.life), +b.state.quota.toFixed(1), b.state.dead ? 1 : 0, b.state.shieldTimer > 0 ? 1 : 0, b.moving ? 1 : 0, +(b.state.respawnTimer || 0).toFixed(1)])
     });
   } else {
     const snap = online.lastRemoteSnap;
     if (snap && Array.isArray(snap.f)) {
       game.matchTimer = Math.max(0, snap.t || game.matchTimer);
+      if (Array.isArray(snap.sc)) {
+        game.factionScores.hamon = snap.sc[0] || 0;
+        game.factionScores.vampire = snap.sc[1] || 0;
+        const myH = game.playerFaction === FACTIONS.HAMON;
+        game.scores.ally = myH ? game.factionScores.hamon : game.factionScores.vampire;
+        game.scores.enemy = myH ? game.factionScores.vampire : game.factionScores.hamon;
+      }
       for (const row of snap.f) {
         const b = bodies.find((x) => x.state.id === row[0]);
         if (!b) continue;
-        if (!b.state.isPlayer) {
+        const wasDead = b.state.dead;
+        const nowDead = !!row[7];
+        if (wasDead && !nowDead) {
+          b.respawnAt(row[1], row[3]);
+          effects.shieldFlash(b.position);
+          if (b.state.isPlayer) snapCamera();
+        } else if (!b.state.isPlayer) {
           b.position.x += (row[1] - b.position.x) * Math.min(1, rawDt * 14);
           b.position.y += (row[2] - b.position.y) * Math.min(1, rawDt * 14);
           b.position.z += (row[3] - b.position.z) * Math.min(1, rawDt * 14);
@@ -460,7 +507,8 @@ function syncOnlineBattle(rawDt) {
         }
         b.state.life = row[5];
         if (!b.state.isPlayer) b.state.quota = row[6];
-        b.state.dead = !!row[7];
+        b.state.dead = nowDead;
+        b.state.respawnTimer = row[10] || 0;
         b.state.shieldTimer = row[8] ? 0.5 : 0;
       }
       game.isSpectating = getPlayerBody().state.dead;
@@ -493,13 +541,9 @@ function animate() {
   if (destroyed) return;
   rafId = requestAnimationFrame(animate);
   const rawDt = Math.min(clock.getDelta(), 0.1);
+  if (game.phase !== PHASES.BATTLE && game.phase !== PHASES.RESULT) return;
   if (rawDt > 0) fpsAvg = fpsAvg * 0.92 + (1 / rawDt) * 0.08;
   const dt = game.updateTimeScale(rawDt);
-
-  if (previewMesh && game.phase === PHASES.FACTION_SELECT) {
-    previewMesh.rotation.y += rawDt * 0.85;
-    animateFighter(previewMesh, rawDt, { moving: false, quota: 1 });
-  }
   if (ui.joystick.active) ui.refreshJoystickMove(); else updateKeyboardMove();
   const isClientOnline = game.mode === 'online' && online.isInRoom() && !online.isHost();
   if (!isClientOnline) {

@@ -51,7 +51,7 @@ export class Skills {
     const boosted = actorBody.state.isPlayer && skill.cost > 0 && this.game.streakBonusPct > 0;
     const dmg = (actorBody.state.isPlayer && skill.cost > 0) ? this.game.consumePlayerBonus(baseDmg) : baseDmg;
     const dir = new THREE.Vector3().subVectors(targetBody.position, actorBody.position).setY(0);
-    const dealt = this.game.dealDamage(targetBody.state.id, dmg, actorBody.state.isPlayer);
+    const dealt = this.game.dealDamage(targetBody.state.id, dmg, actorBody.state.isPlayer, actorBody.state.id);
     targetBody.applyHit(dir, kb);
     if (skill.id === 'shadow_freeze') this.game.applyHalfQuotaDebuff(targetBody.state.id);
     const fxColor = actorBody.state.faction === 'vampire' ? 0xff4466 : 0xffd760;

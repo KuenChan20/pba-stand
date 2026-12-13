@@ -89,6 +89,8 @@
   var goldenCdMax = 0;
   var plates = [];
   var plateKeys = '';
+  var joinedAsGuestRoomId = '';
+  var hostAutoReadyKey = '';
   var ONLINE_HOST = {
     screenId: 'screen-pbr-race',
     canvasId: 'race-view',
@@ -116,20 +118,22 @@
     plateKeys = '';
     screen = $('screen-pbr-race');
     if (screen) screen.classList.remove('pbr-use-2d');
-    /* Always stop the shared loop. A half-started view used to return
-       early and leave race3d-on set, which then fell through to the 2D lanes. */
     try { if (window.PBR3D && PBR3D.sleep) PBR3D.sleep(); } catch (e) {}
-    document.body.classList.remove('race3d-on');
+    /* Keep race3d-on while #screen-pbr-race is still visible (e.g. during the
+       600ms retreat FX) so leaving never flashes an unstyled/2D frame. */
+    if (!screen || !screen.classList.contains('active')) {
+      document.body.classList.remove('race3d-on');
+    }
     pbr3dStarted = false;
     home = document.getElementById('race-stage3d');
     canvas = document.getElementById('race-view');
     if (home && canvas && canvas.parentElement !== home) home.appendChild(canvas);
   }
   function use2DFallback() {
-    var screen = $('screen-pbr-race');
+    var failEl = $('pbr-webgl-fail');
     pbr3dStarted = false;
-    document.body.classList.remove('race3d-on');
-    if (screen) screen.classList.add('pbr-use-2d');
+    document.body.classList.add('race3d-on');
+    if (failEl) failEl.hidden = false;
   }
   function runnerKey(r) {
     return String((r && (r.id || r.seat_no || r.user_id)) || 'me');
@@ -434,8 +438,10 @@
   }
   function go(screen) {
     var el = document.getElementById('screen-' + screen);
-    if (el && el.classList.contains('active')) return;
-    if (typeof showScreen === 'function') showScreen(screen);
+    if (!el || !el.classList.contains('active')) {
+      if (typeof showScreen === 'function') showScreen(screen);
+    }
+    if (screen !== 'pbr-race') document.body.classList.remove('race3d-on');
   }
 
   function rpc(name, args) {
@@ -473,11 +479,16 @@
     if (!next || next.left || next.closed) {
       state = null;
       needsServerLeave = false;
+      joinedAsGuestRoomId = '';
+      hostAutoReadyKey = '';
       return;
     }
     /* Soft presence ack from rate-limited read_state — keep current snapshot. */
     if (next.presence_only) return;
     applyClock(next);
+    if (next.room && next.room.id && (!state || !state.room || state.room.id !== next.room.id)) {
+      joinedAsGuestRoomId = next.room.you_host ? '' : next.room.id;
+    }
     /* After a local clear, accept the server snapshot even if its seq is
        older than a broadcast we already saw. Ignoring it left the topic
        screen believing the seat was gone while create still saw it. */
@@ -936,17 +947,7 @@
       paintOnlineWind();
     }
     var rows = state.race.runners || [];
-    var lanes = document.querySelectorAll('#pbr-track .lane');
     var goal = L.GOAL;
-    var i, km, pct, runner, dist;
-    for (i = 0; i < rows.length && i < lanes.length; i++) {
-      km = runnerKm(rows[i]);
-      pct = Math.max(0, Math.min(100, km / goal * 100));
-      runner = lanes[i].querySelector('.lane-runner');
-      dist = lanes[i].querySelector('.lane-dist');
-      if (runner) runner.style.left = pct.toFixed(1) + '%';
-      if (dist) dist.textContent = Math.round(km) + ' KM';
-    }
     /* v7.16.0: persistent 130 KM progress (the 2D lane readout is hidden in 3D). */
     var me = youRunner();
     var myKm = me ? runnerKm(me) : 0;
@@ -981,9 +982,6 @@
     if (typeof paintRankRail === 'function') {
       paintRankRail('pbr', rank || 1, rows.length || 1, onlineRaceLeaders(rows));
     }
-    /* 2D fallback: vibrate the local runner while stand-slowed. */
-    var youRunnerEl = document.querySelector('#pbr-track .lane-you .lane-runner');
-    if (youRunnerEl) youRunnerEl.classList.toggle('hit-shake', Date.now() < standSlowUntil);
     paintGap();
     updateStandUI();
     updateGoldenUI();
@@ -1334,19 +1332,6 @@
     $('pbr-stage').innerHTML = head + '<span class="stage-zh">' + esc(sub) + ' · 遠路才是最近的秘徑</span>';
     paintCombo(you);
     paintGap();
-    var track = rows.map(function (r) {
-      var mine = r.user_id === uid() || r.self;
-      var km = runnerKm(r);
-      var pct = Math.max(0, Math.min(100, km / L.GOAL * 100));
-      return '<div class="lane' + (mine ? ' lane-you' : '') + (r.bot ? ' lane-bot' : '') + '">' +
-        '<div class="lane-info"><div class="lane-name">' + esc(runnerName(r)) + (mine ? ' · 你' : '') + '</div>' +
-        '<div class="lane-sub">' + (r.status === 'dnf' || r.status === 'quit' ? 'DNF' : ('COMBO ' + (r.combo || 0))) + '</div></div>' +
-        '<div class="lane-rail"><div class="rail-line"></div><div class="finish-flag"></div>' +
-        '<div class="lane-runner" style="left:' + pct.toFixed(1) + '%"><div class="run-face">' + faceHTML(runnerName(r), r.bot ? null : r.avatar_url, r.bot ? r.scientist_id : '') + '</div></div></div>' +
-        '<div class="lane-dist">' + Math.round(km) + ' KM</div></div>';
-    }).join('');
-    $('pbr-track').innerHTML = track;
-    bindAvatars($('pbr-track'));
     var q = (race.questions || [])[you.next_ord % Math.max(1, (race.questions || []).length)] || null;
     var locked = you.status && you.status !== 'racing';
     var stumble = parseTime(you.lock_until) > serverNow();
@@ -1458,9 +1443,10 @@
     }).join('');
     bindAvatars($('pbr-results-list'));
     maybeApplyOnlineFinish();
-    var host = state.room && state.room.you_host;
-    $('pbr-rematch').hidden = !host;
-    $('pbr-dismiss').hidden = !host;
+    var host = !!(state.room && state.room.you_host);
+    var originalHost = host && state.room.id !== joinedAsGuestRoomId;
+    $('pbr-rematch').hidden = !originalHost;
+    $('pbr-dismiss').hidden = !originalHost;
   }
 
   function render() {
@@ -1500,16 +1486,25 @@
       renderSeats();
       var me = null;
       (state.seats || []).forEach(function (s) { if (s.user_id === uid() || s.self) me = s; });
-      $('pbr-ready').textContent = me && me.ready ? '取消 CANCEL' : '就緒 READY';
       var ready = readyHumanCount();
       var humans = humanCount();
-      var host = !!state.room.you_host;
+      var host = !!(state.room && state.room.you_host);
+      $('pbr-ready').hidden = host;
+      $('pbr-ready').textContent = me && me.ready ? '取消 CANCEL' : '就緒 READY';
+      if (host && me && !me.ready) {
+        var rKey = String(state.room.id || '') + ':' + (state.room.status || '');
+        if (hostAutoReadyKey !== rKey) {
+          hostAutoReadyKey = rKey;
+          rpc('pba_pbr_ready', { p_ready: true }).then(after).catch(function () {});
+        }
+      }
+      var effectiveReady = ready + (host && me && !me.ready ? 1 : 0);
       $('pbr-start').hidden = !host;
-      $('pbr-start').disabled = !host || ready < 2;
+      $('pbr-start').disabled = !host || effectiveReady < 2;
       note('pbr-lobby-note', host
-        ? (ready < 2
-          ? '已就緒 ' + ready + ' / 真人 ' + humans + '：至少兩人就緒才可開賽。未按就緒者開賽時會被移出。'
-          : '已就緒 ' + ready + ' / 真人 ' + humans + '：可以開賽。未按就緒者開賽時會被移出。')
+        ? (effectiveReady < 2
+          ? '已就緒 ' + effectiveReady + ' / 真人 ' + humans + '：等候至少一位同學按「就緒」即可開賽。'
+          : '已就緒 ' + effectiveReady + ' / 真人 ' + humans + '：你是房主，可直接按「開賽 START」。未按就緒者開賽時會被移出。')
         : '等候房主開賽。未按就緒者開賽時會被移出。');
       /* v7.11.1: skill briefing on first lobby entry per session, not on mode entry. */
       if (window.PBARunBrief && PBARunBrief.maybeShow) PBARunBrief.maybeShow();
@@ -2204,12 +2199,25 @@
       rpc('pba_pbr_ready', { p_ready: !(me && me.ready) }).then(after).catch(fail);
     });
     $('pbr-start').addEventListener('click', function () {
-      if (readyHumanCount() < 2) {
+      var me = null;
+      (state && state.seats || []).forEach(function (s) { if (s.self || s.user_id === uid()) me = s; });
+      var effectiveReady = readyHumanCount() + (state && state.room && state.room.you_host && me && !me.ready ? 1 : 0);
+      if (effectiveReady < 2) {
         note('pbr-flag-note', ERR.need_two);
-        note('pbr-lobby-note', '至少兩人就緒，才可開賽。未按就緒者開賽時會被移出。');
+        note('pbr-lobby-note', '等候至少一位同學按「就緒」才可開賽。未按就緒者開賽時會被移出。');
         return;
       }
-      uploadBank().then(function () { return rpc('pba_pbr_start'); }).then(after).catch(fail);
+      var startBtn = $('pbr-start');
+      if (startBtn) startBtn.disabled = true;
+      note('pbr-lobby-note', '正在啟動比賽…');
+      var prep = (me && !me.ready) ? rpc('pba_pbr_ready', { p_ready: true }).then(after) : Promise.resolve();
+      prep.then(function () { return uploadBank(); })
+        .then(function () { return rpc('pba_pbr_start'); })
+        .then(after)
+        .catch(function (err) {
+          if (startBtn) startBtn.disabled = false;
+          fail(err);
+        });
     });
     if ($('pbr-bot-fill')) {
       $('pbr-bot-fill').addEventListener('change', function () {

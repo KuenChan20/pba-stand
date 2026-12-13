@@ -46,7 +46,10 @@ export class UI {
       joinCode: q('hamon-join-code'),
       lobbyCode: q('hamon-room-code'),
       lobbySize: q('hamon-lobby-size'),
+      lobbyBotWrap: q('hamon-lobby-bot-wrap'),
       lobbyBotFill: q('hamon-lobby-bot-fill'),
+      loadingOverlay: q('hamon-loading-overlay'),
+      loadingText: q('hamon-loading-text'),
       lobbyTopics: q('hamon-lobby-topics'),
       lobbyCounts: q('hamon-lobby-counts'),
       copyCode: q('hamon-copy-code'),
@@ -80,6 +83,8 @@ export class UI {
       questionFeedback: q('hamon-question-feedback'),
       controlHint: q('hamon-control-hint'),
       matchTimer: q('hamon-match-timer'),
+      scoreAlly: q('hamon-score-ally'),
+      scoreEnemy: q('hamon-score-enemy'),
       statusText: q('hamon-status-text'),
       actionCluster: q('hamon-action-cluster'),
       vfxOverlay: q('hamon-vfx-overlay'),
@@ -102,8 +107,10 @@ export class UI {
     };
 
     this.joystick = {
+      base: q('hamon-joystick-base'),
       knob: q('hamon-joystick-knob'),
-      active: false, touchId: null, centerX: 0, centerY: 0, radius: 68, dx: 0, dz: 0
+      active: false, pointerId: null, centerX: 0, centerY: 0,
+      maxTravel: 42, fullSpeedDist: 36, deadzone: 5, dx: 0, dz: 0
     };
 
     this.threatArrows = {};
@@ -143,6 +150,7 @@ export class UI {
     if (startSoloBtn) startSoloBtn.addEventListener('click', () => this.game.selectFaction(this.game.selectedFaction), sig);
     if (this.el.onlineSizeRow) {
       this.el.onlineSizeRow.addEventListener('click', (e) => {
+        e.stopPropagation();
         const btn = e.target.closest('[data-osize]');
         if (!btn) return;
         this.onlineTeamSize = Number(btn.dataset.osize) || 5;
@@ -224,65 +232,76 @@ export class UI {
     }
   }
 
+  setLoading(on, text = '載入中…') {
+    if (this.el.loadingText) this.el.loadingText.textContent = text;
+    if (this.el.loadingOverlay) this.el.loadingOverlay.classList.toggle('hidden', !on);
+  }
+
+  resetJoystick() {
+    const j = this.joystick;
+    const zone = this.el.joystickZone;
+    j.active = false;
+    j.pointerId = null;
+    if (zone) zone.classList.remove('is-active');
+    if (j.base) { j.base.style.left = ''; j.base.style.top = ''; j.base.style.bottom = ''; }
+    if (j.knob) j.knob.style.transform = 'translate(0px, 0px)';
+    j.dx = 0;
+    j.dz = 0;
+    this.player.setMoveInput(0, 0);
+  }
+
   setupJoystick() {
     const zone = this.el.joystickZone;
     const j = this.joystick;
-    const start = (x, y) => {
-      if (this.game.isSpectating) return;
-      j.active = true;
-      const rect = zone.getBoundingClientRect();
-      j.centerX = rect.left + rect.width / 2;
-      j.centerY = rect.top + rect.height / 2;
-      this.moveKnob(x, y);
-    };
-    const end = () => {
-      j.active = false;
-      j.touchId = null;
-      j.knob.style.transform = 'translate(0px, 0px)';
-      j.dx = 0;
-      j.dz = 0;
-      this.player.setMoveInput(0, 0);
-    };
+    if (!zone) return;
     const sig = { signal: this.ac.signal };
-    zone.addEventListener('mousedown', (e) => { e.preventDefault(); start(e.clientX, e.clientY); }, sig);
-    window.addEventListener('mousemove', (e) => { if (j.active && j.touchId === null) this.moveKnob(e.clientX, e.clientY); }, sig);
-    window.addEventListener('mouseup', () => { if (j.active && j.touchId === null) end(); }, sig);
-    zone.addEventListener('touchstart', (e) => {
-      e.preventDefault(); e.stopPropagation();
-      if (j.touchId === null && e.changedTouches.length > 0) {
-        const t = e.changedTouches[0];
-        j.touchId = t.identifier;
-        start(t.clientX, t.clientY);
+    zone.addEventListener('pointerdown', (e) => {
+      if (this.game.isSpectating || j.pointerId !== null) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation(); sfx.unlock();
+      j.pointerId = e.pointerId;
+      j.active = true;
+      zone.classList.add('is-active');
+      if (zone.setPointerCapture) { try { zone.setPointerCapture(e.pointerId); } catch (err) {} }
+      const zr = zone.getBoundingClientRect();
+      const half = (j.base && j.base.offsetWidth ? j.base.offsetWidth : 132) / 2;
+      j.centerX = Math.max(zr.left + half, Math.min(zr.right - half, e.clientX));
+      j.centerY = Math.max(zr.top + half, Math.min(zr.bottom - half, e.clientY));
+      if (j.base) {
+        j.base.style.left = Math.round(j.centerX - zr.left - half) + 'px';
+        j.base.style.top = Math.round(j.centerY - zr.top - half) + 'px';
+        j.base.style.bottom = 'auto';
       }
-    }, { passive: false, signal: this.ac.signal });
-    window.addEventListener('touchmove', (e) => {
-      if (!j.active || j.touchId === null) return;
-      for (const t of e.changedTouches) {
-        if (t.identifier === j.touchId) { e.preventDefault(); this.moveKnob(t.clientX, t.clientY); break; }
-      }
-    }, { passive: false, signal: this.ac.signal });
-    const onTouchEnd = (e) => {
-      if (j.touchId === null) return;
-      for (const t of e.changedTouches) {
-        if (t.identifier === j.touchId) { end(); break; }
-      }
-    };
-    window.addEventListener('touchend', onTouchEnd, sig);
-    window.addEventListener('touchcancel', onTouchEnd, sig);
+      this.moveKnob(e.clientX, e.clientY);
+    }, sig);
+    zone.addEventListener('pointermove', (e) => {
+      if (!j.active || e.pointerId !== j.pointerId) return;
+      e.preventDefault();
+      this.moveKnob(e.clientX, e.clientY);
+    }, sig);
+    const onEnd = (e) => { if (j.pointerId === e.pointerId) this.resetJoystick(); };
+    zone.addEventListener('pointerup', onEnd, sig);
+    zone.addEventListener('pointercancel', onEnd, sig);
+    zone.addEventListener('lostpointercapture', onEnd, sig);
   }
 
   moveKnob(x, y) {
     const j = this.joystick;
-    let dx = x - j.centerX;
-    let dy = y - j.centerY;
+    const dx = x - j.centerX;
+    const dy = y - j.centerY;
     const dist = Math.hypot(dx, dy);
-    if (dist > j.radius) {
-      dx = (dx / dist) * j.radius;
-      dy = (dy / dist) * j.radius;
+    const vis = Math.min(dist, j.maxTravel);
+    const vx = dist > 1e-4 ? (dx / dist) * vis : 0;
+    const vy = dist > 1e-4 ? (dy / dist) * vis : 0;
+    if (j.knob) j.knob.style.transform = 'translate(' + vx.toFixed(1) + 'px, ' + vy.toFixed(1) + 'px)';
+    if (dist <= j.deadzone) {
+      j.dx = 0; j.dz = 0;
+    } else {
+      const eff = Math.min(1, (dist - j.deadzone) / (j.fullSpeedDist - j.deadzone));
+      const mag = Math.pow(eff, 0.72);
+      j.dx = (dx / dist) * mag;
+      j.dz = (dy / dist) * mag;
     }
-    j.knob.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
-    j.dx = dx / j.radius;
-    j.dz = dy / j.radius;
     this.refreshJoystickMove();
   }
 
@@ -331,24 +350,37 @@ export class UI {
     const createBtn = this.q('hamon-btn-create-room');
     const leaveBtn = this.q('hamon-btn-leave-room');
     const switchBtn = this.q('hamon-btn-switch-team');
-    if (createBtn) createBtn.addEventListener('click', () => {
-      if (!this.online || !this.online.isAvailable()) { setNote('請先登入學校帳號先可以使用聯機開房'); return; }
-      if (this.callbacks.onPickTopicsForHost) { this.callbacks.onPickTopicsForHost(this.onlineTeamSize); return; }
-      this.autoCreateOnlineRoom({ teamSize: this.onlineTeamSize, topics: this.callbacks.topics || [] });
-    }, sig);
+    if (createBtn) {
+      const triggerHost = () => {
+        if (!this.online || !this.online.isAvailable()) { setNote('請先登入學校帳號先可以使用聯機開房'); return; }
+        if (this.callbacks.onPickTopicsForHost) { this.callbacks.onPickTopicsForHost(this.onlineTeamSize); return; }
+        this.autoCreateOnlineRoom({ teamSize: this.onlineTeamSize, topics: this.callbacks.topics || [] });
+      };
+      createBtn.addEventListener('click', (e) => {
+        if (e.target.closest('#hamon-online-size-row')) return;
+        triggerHost();
+      }, sig);
+      createBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerHost(); }
+      }, sig);
+    }
     if (this.el.joinForm) this.el.joinForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!this.online || !this.online.isAvailable()) { setNote('請先登入學校帳號先可以加入房間'); return; }
       setNote('加入房間中…');
+      this.setLoading(true, '正在加入房間…');
       try { await this.online.joinRoom(this.el.joinCode ? this.el.joinCode.value : ''); setNote(''); }
       catch (err) { setNote(err.message); }
+      finally { this.setLoading(false); }
     }, sig);
     if (this.el.joinCode) this.el.joinCode.addEventListener('input', () => setNote(''), sig);
     if (this.el.leftoverReturn) this.el.leftoverReturn.addEventListener('click', async () => {
       if (!this.online || !this.leftoverSnap) return;
       setNote('返回房間中…');
+      this.setLoading(true, '正在返回房間…');
       try { await this.online.resumeRoom(this.leftoverSnap); setNote(''); }
       catch (err) { setNote(err.message); }
+      finally { this.setLoading(false); }
     }, sig);
     if (this.el.leftoverLeave) this.el.leftoverLeave.addEventListener('click', async () => {
       if (!this.online || !this.leftoverSnap) return;
@@ -382,7 +414,14 @@ export class UI {
     }, sig);
     if (this.el.btnStartRoom) this.el.btnStartRoom.addEventListener('click', async () => {
       if (!this.online || !this.online.isHost()) return;
-      try { await this.online.startMatch(); } catch (err) { setNote(err.message, this.el.lobbyNote); }
+      this.el.btnStartRoom.disabled = true;
+      this.setLoading(true, '正在進入對戰場地…');
+      try { await this.online.startMatch(); }
+      catch (err) {
+        this.setLoading(false);
+        this.el.btnStartRoom.disabled = false;
+        setNote(err.message, this.el.lobbyNote);
+      }
     }, sig);
     this.setupShareListeners(sig, setNote);
   }
@@ -462,11 +501,14 @@ export class UI {
       return;
     }
     if (this.el.modeNote) this.el.modeNote.textContent = '建立房間中…';
+    this.setLoading(true, '正在建立房間…');
     try {
       await this.online.createRoom(opts.teamSize || this.onlineTeamSize, true, opts.topics || this.callbacks.topics || []);
       if (this.el.modeNote) this.el.modeNote.textContent = '';
     } catch (err) {
       if (this.el.modeNote) this.el.modeNote.textContent = err.message;
+    } finally {
+      this.setLoading(false);
     }
   }
 
@@ -512,9 +554,13 @@ export class UI {
     const isHost = r.host_uid === myUid;
     if (this.el.lobbyCode) this.el.lobbyCode.textContent = r.code || '0000';
     if (this.el.lobbySize) this.el.lobbySize.textContent = r.team_size + 'v' + r.team_size;
+    if (this.el.lobbyBotWrap) this.el.lobbyBotWrap.classList.toggle('hidden', !isHost);
     if (this.el.lobbyBotFill) { this.el.lobbyBotFill.checked = !!r.bot_fill; this.el.lobbyBotFill.disabled = !isHost; }
-    if (this.el.btnStartRoom) { this.el.btnStartRoom.style.display = isHost ? '' : 'none'; }
-    if (this.el.btnReady) { this.el.btnReady.textContent = (me && me.ready) ? '取消 CANCEL' : '就緒 READY'; }
+    if (this.el.btnStartRoom) { this.el.btnStartRoom.style.display = isHost ? '' : 'none'; this.el.btnStartRoom.disabled = false; }
+    if (this.el.btnReady) {
+      this.el.btnReady.classList.toggle('hidden', isHost);
+      this.el.btnReady.textContent = (me && me.ready) ? '取消 CANCEL' : '就緒 READY';
+    }
     if (this.el.lobbyTopics) {
       const rt = Array.isArray(r.topics) ? r.topics : [];
       const tMap = window.PBARunBridge?.getTopicMap ? window.PBARunBridge.getTopicMap() : {};
@@ -534,7 +580,7 @@ export class UI {
     if (this.el.lobbyNote) {
       const canStart = r.bot_fill || seats.length >= 2;
       this.el.lobbyNote.textContent = isHost
-        ? (canStart ? '可以開戰。未就緒者亦會一同進場，或可先按就緒確認。' : '至少需要 2 位玩家或開啟電腦補位才可開戰。')
+        ? (canStart ? '你是房主，可直接按「開戰 START」開始對決。' : '至少需要 2 位玩家或開啟電腦補位才可開戰。')
         : '等候房主開戰… 可先換邊或挑選角色造型。';
     }
     const renderSide = (el, countEl, fac) => {
@@ -570,6 +616,7 @@ export class UI {
   onPhaseChange(phase) {
     if (this.nextQTimer) { clearTimeout(this.nextQTimer); this.nextQTimer = null; }
     if (this.hintTimer) { clearTimeout(this.hintTimer); this.hintTimer = null; }
+    if (phase !== PHASES.BATTLE && this.joystick.active) this.resetJoystick();
     if (phase !== PHASES.LOBBY) this.closeQrModal();
     this.showScreen(phase);
     if (phase === PHASES.MODE_SELECT) {
@@ -593,6 +640,9 @@ export class UI {
   }
 
   showScreen(phase) {
+    if (this.root && this.root.classList) {
+      this.root.classList.toggle('is-menu-bg', phase !== PHASES.BATTLE && phase !== PHASES.RESULT);
+    }
     if (this.screens.mode) this.screens.mode.classList.toggle('hidden', phase !== PHASES.MODE_SELECT);
     if (this.screens.faction) this.screens.faction.classList.toggle('hidden', phase !== PHASES.FACTION_SELECT);
     if (this.screens.lobby) this.screens.lobby.classList.toggle('hidden', phase !== PHASES.LOBBY);
@@ -919,12 +969,14 @@ export class UI {
     const mins = Math.floor(Math.floor(g.matchTimer) / 60).toString().padStart(2, '0');
     const secs = (Math.floor(g.matchTimer) % 60).toString().padStart(2, '0');
     this.el.matchTimer.textContent = mins + ':' + secs;
+    if (this.el.scoreAlly) this.el.scoreAlly.textContent = String((g.scores && g.scores.ally) || 0);
+    if (this.el.scoreEnemy) this.el.scoreEnemy.textContent = String((g.scores && g.scores.enemy) || 0);
 
     for (const f of g.fighters) {
       const ref = this.fighterRefs[f.id];
       if (!ref) continue;
       ref.row.classList.toggle('dead', f.dead);
-      ref.hpText.textContent = f.dead ? '陣亡' : Math.ceil(f.life);
+      ref.hpText.textContent = f.dead ? ('復活 ' + Math.max(1, Math.ceil(f.respawnTimer || 0)) + 's') : Math.ceil(f.life);
       ref.fill.style.width = (f.life / f.maxLife * 100) + '%';
       ref.pips.forEach((pip, i) => {
         const fill = Math.max(0, Math.min(1, f.quota - i));
@@ -939,6 +991,12 @@ export class UI {
     if (showBonus) this.el.streakBadge.textContent = '連啱×' + g.streak + ' 下招+' + Math.round(g.streakBonusPct * 100) + '%';
 
     this.el.spectateBadge.classList.toggle('hidden', !g.isSpectating);
+    if (g.isSpectating) {
+      const ps = g.getPlayerFighter();
+      const rt = Math.max(1, Math.ceil((ps && ps.respawnTimer) || 0));
+      this.el.spectateBadge.textContent = '復活倒數 ' + rt + 's · 觀戰隊友';
+    }
+    if (g.isSpectating && this.joystick.active) this.resetJoystick();
     this.el.joystickZone.classList.toggle('hidden', g.isSpectating);
     this.el.actionCluster.classList.toggle('hidden', g.isSpectating);
 
@@ -968,9 +1026,10 @@ export class UI {
   renderResult() {
     const w = this.game.winnerTeam || this.game.getWinner();
     this.el.resultTitle.textContent = w === 'ally' ? '我方勝利！VICTORY' : w === 'enemy' ? '敵方勝利 DEFEAT' : '平手和局 DRAW';
-    const allies = this.game.fighters.filter((f) => f.team === 'ally').map((f) => f.label + ' ' + Math.ceil(f.life)).join(' · ');
-    const enemies = this.game.fighters.filter((f) => f.team === 'enemy').map((f) => f.label + ' ' + Math.ceil(f.life)).join(' · ');
-    const lines = ['我方 HP：' + allies, '敵方 HP：' + enemies];
+    const sc = this.game.scores || { ally: 0, enemy: 0 };
+    const pf = this.game.getPlayerFighter();
+    const lines = ['最終擊倒比分：我方 ' + sc.ally + ' — ' + sc.enemy + ' 敵方'];
+    if (pf) lines.push('個人戰績：擊倒 ' + (pf.kills || 0) + ' · 倒下 ' + (pf.deaths || 0));
     lines.push('最高連對 Best Streak：' + this.game.maxStreak + ' · 答對 Correct：' + this.game.correctCount + ' / ' + this.game.answeredCount);
     if (this.xpNotice) lines.push(this.xpNotice);
     this.el.resultScores.textContent = lines.join('\n');

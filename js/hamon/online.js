@@ -6,8 +6,8 @@ export function buildOnlineRoster(snap, myUid) {
   const n = Math.max(2, Math.min(5, room.team_size || 2));
   const mySeat = seats.find((s) => s.user_id === myUid);
   const myFaction = mySeat ? mySeat.faction : 'hamon';
-  const spawnZ = n <= 2 ? 12 : n === 3 ? 16 : n === 4 ? 19 : 22;
-  const spread = n <= 2 ? 5.5 : n === 3 ? 10 : n === 4 ? 13 : 16;
+  const spawnZ = n <= 2 ? 20 : n === 3 ? 25 : n === 4 ? 30 : 35;
+  const spread = n <= 2 ? 9 : n === 3 ? 15 : n === 4 ? 20 : 25;
   const botZh = ['一', '二', '三', '四', '五'];
   const defs = [];
 

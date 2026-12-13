@@ -86,10 +86,10 @@ export class Arena {
   }
 
   radiusForSize(n) {
-    if (n >= 5) return 56;
-    if (n === 4) return 50;
-    if (n === 3) return 44;
-    return 36;
+    if (n >= 5) return 84;
+    if (n === 4) return 74;
+    if (n === 3) return 64;
+    return 54;
   }
 
   dispose() {
@@ -135,18 +135,18 @@ export class Arena {
 
   buildSkyAndLighting() {
     const sky = new THREE.Mesh(
-      new THREE.SphereGeometry(240, 24, 14),
+      new THREE.SphereGeometry(280, 24, 14),
       new THREE.MeshBasicMaterial({ color: 0x0a1022, side: THREE.BackSide, fog: false, depthWrite: false })
     );
     this.group.add(sky);
     this.scene.background = new THREE.Color(0x0a1022);
-    this.scene.fog = new THREE.FogExp2(0x0f1628, Math.max(0.0032, 0.175 / this.radius));
+    this.scene.fog = new THREE.FogExp2(0x0f1628, Math.max(0.0024, 0.175 / this.radius));
 
     const starPos = new Float32Array(420 * 3);
     for (let i = 0; i < 420; i++) {
       const theta = hash01(i * 1.7) * Math.PI * 2;
       const phi = hash01(i * 2.9) * Math.PI * 0.44 + 0.04;
-      const r = 205;
+      const r = 240;
       starPos[i * 3] = Math.cos(theta) * Math.cos(phi) * r;
       starPos[i * 3 + 1] = Math.sin(phi) * r;
       starPos[i * 3 + 2] = Math.sin(theta) * Math.cos(phi) * r;
@@ -193,7 +193,7 @@ export class Arena {
     this.group.add(floor);
 
     const outer = new THREE.Mesh(
-      new THREE.RingGeometry(this.radius, 220, 48),
+      new THREE.RingGeometry(this.radius, 260, 48),
       new THREE.MeshStandardMaterial({ color: 0x161820, roughness: 0.98 })
     );
     outer.rotation.x = -Math.PI / 2;

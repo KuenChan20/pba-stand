@@ -1159,7 +1159,7 @@ body.race3d-on #screen-race .race-gap{flex:0 1 auto;max-width:11rem;font-size:.6
 .race-gap.ahead{color:#7dff8a;border-color:rgba(46,204,64,.5);text-shadow:0 0 10px rgba(46,204,64,.45)}
 .race-console.stumbling{animation:runStumble .42s ease-in-out}
 @keyframes runStumble{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
-.race-track{position:relative;z-index:2;padding:.6rem 1.4rem .5rem;display:flex;flex-direction:column;gap:.72rem}
+.race-track{display:none !important}
 .lane{display:flex;align-items:center;gap:.65rem;font-family:'Cinzel',serif}
 .lane-info{flex:0 0 158px;min-width:0}
 .lane-name{font-size:.66rem;letter-spacing:1px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
@@ -1224,11 +1224,8 @@ body.race3d-on .race-stage3d{display:block;position:absolute;inset:0;z-index:1;o
 body.race3d-on #screen-race .race-stage3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* v7.3.0: the shared canvas is reparented, so styling must be screen-agnostic. */
 body.race3d-on .race-stage3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-/* Online 2D lanes stay hidden unless 3D start failed. Leaving the race
-   must not reveal them just because body.race3d-on was removed. */
-#screen-pbr-race .race-track{display:none}
-#screen-pbr-race.pbr-use-2d .race-track{display:flex}
-body.race3d-on #screen-pbr-race .race-track{display:none}
+/* Online 2D track permanently removed; keep only 3D race layout. */
+#screen-pbr-race .race-track{display:none !important}
 body.race3d-on #screen-pbr-race .race-topbar{position:absolute;top:0;left:0;right:0;z-index:5;padding:max(.7rem, env(safe-area-inset-top)) 10.2rem .4rem .9rem;background:linear-gradient(180deg,rgba(6,6,10,.78),rgba(6,6,10,0))}
 body.race3d-on #screen-pbr-race .run-retreat{position:absolute;top:max(.7rem, env(safe-area-inset-top));right:.8rem;z-index:6;margin:0}
 /* Hidden until a skill is kicked, whether or not body.race3d-off is set. */
@@ -1443,6 +1440,7 @@ body.race3d-on .race-stage3d.bursting{box-shadow:inset 0 0 110px rgba(255,215,0,
 .pbr-seat b,.pbr-result b{display:block}
 .pbr-seat span,.pbr-result span{color:var(--text-dim);font-size:.85rem}
 .pbr-fill{display:flex;align-items:center;justify-content:center;gap:.75rem;min-height:44px;margin:.4rem auto .2rem;font-size:1rem}
+.pbr-fill[hidden]{display:none !important}
 .pbr-fill input{width:1.35rem;height:1.35rem;accent-color:var(--gold-light);margin:0}
 .pbr-fill input:focus-visible{outline:3px solid var(--gold-light);outline-offset:4px}
 .pbr-seat.bot,.lane-bot .lane-name{color:var(--text)}
@@ -2067,9 +2065,7 @@ body.high-contrast .screen-title-zh{color:var(--gold-light)}
 .dash-mini-label{color:#ebe0cc;text-shadow:0 1px 5px rgba(0,0,0,.9)}
 .dash-mini-icon{color:var(--gold-light);filter:drop-shadow(0 2px 5px rgba(0,0,0,.75))}
 
-/* ================= v7.30.0 — PHASE 1 UI / IA & QUIET MODE ================= */
-#quiet-toggle.on{border-color:var(--gold-light);background:rgba(201,168,76,.18);color:var(--gold-light)}
-@media(max-width:480px){#quiet-toggle .quiet-label{display:none}}
+/* ================= v7.30.0 — PHASE 1 UI / IA ================= */
 body.quiet-mode #particle-canvas,
 body.quiet-mode #bg-eq-layer,
 body.quiet-mode #menace-layer{display:none!important}

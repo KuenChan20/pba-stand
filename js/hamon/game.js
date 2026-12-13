@@ -41,6 +41,10 @@ export class Game {
     this.fighterMap = {};
     this.matchTime = 180;
     this.matchTimer = 180;
+    this.respawnDuration = 5.0;
+    this.respawnShieldDuration = 3.0;
+    this.scores = { ally: 0, enemy: 0 };
+    this.factionScores = { hamon: 0, vampire: 0 };
     this.questionIndex = 0;
     this.questionTimer = 10.0;
     this.questionMaxTime = 10.0;
@@ -63,6 +67,8 @@ export class Game {
     this.onStateChange = null;
     this.onQuestionTimeout = null;
     this.onHitImpact = null;
+    this.onFighterKO = null;
+    this.onFighterRespawn = null;
     this.initFighters(FACTIONS.HAMON);
   }
 
@@ -100,8 +106,8 @@ export class Game {
     if (Array.isArray(rosterOverride) && rosterOverride.length > 0) {
       defs = rosterOverride;
     } else {
-      const spawnZ = n <= 2 ? 12 : n === 3 ? 16 : n === 4 ? 19 : 22;
-      const spread = n <= 2 ? 5.5 : n === 3 ? 10 : n === 4 ? 13 : 16;
+      const spawnZ = n <= 2 ? 20 : n === 3 ? 25 : n === 4 ? 30 : 35;
+      const spread = n <= 2 ? 9 : n === 3 ? 15 : n === 4 ? 20 : 25;
       const allyZh = ['一', '二', '三', '四'];
       const enemyZh = ['一', '二', '三', '四', '五'];
       const pPick = this.playerArchetype[pf] || CHARACTER_ROSTER[pf][0].id;
@@ -136,7 +142,7 @@ export class Game {
       }
     }
     this.fighters = defs.map((d) => ({
-      ...d, life: 100, maxLife: 100, quota: 1, maxQuota: 3, halfQuotaDebuff: false, shieldTimer: 0, dead: false, hitStunTimer: 0
+      ...d, life: 100, maxLife: 100, quota: 1, maxQuota: 3, halfQuotaDebuff: false, shieldTimer: 0, dead: false, respawnTimer: 0, kills: 0, deaths: 0, hitStunTimer: 0
     }));
     this.fighterMap = Object.fromEntries(this.fighters.map((f) => [f.id, f]));
   }
@@ -169,6 +175,8 @@ export class Game {
   startMatch(rosterOverride = null) {
     this.initFighters(this.playerFaction, this.teamSize, rosterOverride);
     this.matchTimer = this.matchTime;
+    this.scores = { ally: 0, enemy: 0 };
+    this.factionScores = { hamon: 0, vampire: 0 };
     this.questionIndex = 0;
     this.questionTimer = this.questionMaxTime;
     this.questionCooldown = 0;
@@ -275,7 +283,7 @@ export class Game {
     return rawDt * this.timeScale;
   }
 
-  dealDamage(targetId, amount, attackerIsPlayer = false) {
+  dealDamage(targetId, amount, attackerIsPlayer = false, attackerId = null) {
     const f = this.getFighter(targetId);
     if (!f || f.dead || this.phase !== PHASES.BATTLE) return 0;
     const finalAmt = f.shieldTimer > 0 ? Math.max(1, Math.round(amount * 0.5)) : amount;
@@ -284,9 +292,16 @@ export class Game {
     f.life = Math.max(0, f.life - finalAmt);
     if (f.life <= 0) {
       f.life = 0; f.dead = true;
+      f.respawnTimer = this.respawnDuration;
+      f.deaths = (f.deaths || 0) + 1;
+      const atk = attackerId ? this.getFighter(attackerId) : null;
+      if (atk) atk.kills = (atk.kills || 0) + 1;
+      this.scores[f.team === 'ally' ? 'enemy' : 'ally'] += 1;
+      const winFac = f.faction === FACTIONS.HAMON ? FACTIONS.VAMPIRE : FACTIONS.HAMON;
+      this.factionScores[winFac] = (this.factionScores[winFac] || 0) + 1;
       this.isSpectating = this.isSpectating || f.isPlayer;
-      this.lastLog = f.isPlayer ? '你已倒下！進入觀戰模式' : f.label + ' 倒下！';
-      this.checkTeamElimination();
+      this.lastLog = f.isPlayer ? '你已倒下！5 秒後復活…' : f.label + ' 被擊倒！（+1 分）';
+      if (this.onFighterKO) this.onFighterKO(f, atk);
     }
     this.emit();
     return finalAmt;
@@ -304,16 +319,24 @@ export class Game {
     if (f && !f.dead) f.halfQuotaDebuff = true;
   }
 
-  checkTeamElimination() {
-    if (this.phase !== PHASES.BATTLE) return;
-    if (!this.fighters.some((f) => f.team === 'ally' && !f.dead)) this.endMatch('enemy');
-    else if (!this.fighters.some((f) => f.team === 'enemy' && !f.dead)) this.endMatch('ally');
-  }
-
   update(dt) {
     if (this.phase !== PHASES.BATTLE) return;
     this.matchTimer = Math.max(0, this.matchTimer - dt);
     if (this.matchTimer <= 0) { this.endMatch(this.getWinner()); return; }
+    for (const f of this.fighters) {
+      if (!f.dead) continue;
+      f.respawnTimer = Math.max(0, (f.respawnTimer || 0) - dt);
+      if (f.respawnTimer <= 0) {
+        f.dead = false;
+        f.life = f.maxLife;
+        f.hitStunTimer = 0;
+        f.halfQuotaDebuff = false;
+        f.shieldTimer = this.respawnShieldDuration;
+        if (f.isPlayer) this.isSpectating = false;
+        this.lastLog = f.isPlayer ? '已復活！（3 秒保護護盾）' : f.label + ' 已復活！';
+        if (this.onFighterRespawn) this.onFighterRespawn(f);
+      }
+    }
     if (this.questionCooldown > 0) this.questionCooldown = Math.max(0, this.questionCooldown - dt);
     else if ((this.questionTimer -= dt) <= 0) {
       this.questionTimer = this.questionMaxTime; this.questionIndex += 1;
@@ -354,6 +377,9 @@ export class Game {
   }
 
   getWinner() {
+    if (this.scores.ally !== this.scores.enemy) {
+      return this.scores.ally > this.scores.enemy ? 'ally' : 'enemy';
+    }
     const allyHp = this.fighters.filter((f) => f.team === 'ally').reduce((s, f) => s + f.life, 0);
     const enemyHp = this.fighters.filter((f) => f.team === 'enemy').reduce((s, f) => s + f.life, 0);
     return allyHp > enemyHp ? 'ally' : enemyHp > allyHp ? 'enemy' : 'draw';
@@ -361,7 +387,8 @@ export class Game {
 
   reset() {
     this.playerFaction = null; this.enemyFaction = null; this.initFighters(FACTIONS.HAMON, this.teamSize);
-    this.matchTimer = this.matchTime; this.streak = 0; this.maxStreak = 0; this.streakBonusPct = 0;
+    this.matchTimer = this.matchTime; this.scores = { ally: 0, enemy: 0 }; this.factionScores = { hamon: 0, vampire: 0 };
+    this.streak = 0; this.maxStreak = 0; this.streakBonusPct = 0;
     this.answeredCount = 0; this.correctCount = 0; this.damageDealt = 0; this.damageTaken = 0;
     this.isSpectating = false; this.winnerTeam = null; this.timeScale = 1.0; this.hitstopRemaining = 0;
     this.lastLog = ''; this.setPhase(this.mode === 'online' ? PHASES.LOBBY : PHASES.FACTION_SELECT);

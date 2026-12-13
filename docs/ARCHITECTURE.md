@@ -735,13 +735,9 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 **載入：** `index.html` 尾部 import map 指向 `./js/vendor/three.module.js?v=1`，再以 module 載入 `js/pbr-3d.js`。2026-12-13 該 module 係 `?v=57`。之後以 `index.html` 的數字為準，不要改回 `?v=1`。CSP 用現有 `script-src 'self' 'unsafe-inline'`（inline import map），**不可**改回 CDN。
 
-**開關與 fallback：**
+**模式與 WebGL 保護：**
 1. `theme.race3d`（`js/theme.js`，預設 `true`）
-2. `?race3d=0`
-3. `localStorage.pba_race3d = '0'`
-4. 自動：`HTMLScriptElement.supports('importmap')` 為 false、冇 WebGL、或 `PBR3D.start()` 回 `false` → `setRace3dMode(false)` 切回 2D 車道（數值相同）
-
-`body.race3d-on` / `body.race3d-off` 控制版面；2D 車道 DOM（`#race-track`）一直保留，3D 模式下由 CSS 隱藏。
+2. 舊版 2D 跑道（`#race-track` / `#pbr-track`）已移除，單人同聯機一律採用 3D 賽道（`body.race3d-on`）；若 WebGL 初始化失敗則顯示 `#race-webgl-fail` / `#pbr-webgl-fail` 提示，唔再切回 2D 跑道。聯機房主大廳自動就緒、免按「就緒 READY」；非房主隱藏「電腦補位」；非原開房者完場後唔顯示「解散房間」。
 
 **玩法（Hybrid）：** 現行規則見 §22。常數集中在 `js/app.js` 的 `RUN_*`；題目由玩家按黃金迴旋或替身攻擊開啟（`RUN_STATE.pendingSkill`，答啱先生效）；技能自 v7.12.0 起**無次數、只有冷卻**（黃金答啱 3s／答錯 5s，替身 6s／6s），舊「開場 1 次、每 10 秒回 1」已移除。開場有 3・2・1・GO 倒數（`#race-count3d`）。v7.21.0 起貼邊掠過障礙物有 +0.2 KM／whoosh 獎勵，金馬蹄改成 6 組弧線引導轉向。
 
@@ -758,7 +754,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 - 手動：正常一場、黃金迴旋／替身攻擊各連按（睇 CD 5s／6s）、答錯減速、紫色箭嘴由自己飛向對手、`?race3d=0` 2D fallback、完成結算
 - 裝置：iPhone SE 375×667、iPad 768×1024、iPad 橫向、桌面
 
-**已知限制：** 聯機自 v7.3.0 起共用 3D 畫面（`#pbr-track` 只作 2D fallback）；尾流／金馬蹄拾取已有，**鬼影同最佳成績重播未做**；轉向／碰撞／風向喺聯機只係視覺，官方距離由 server 決定；Safari < 16.4 冇 import map → 自動 2D；3D 世界係原創西部美術，不含 JoJo 專有名詞。
+**已知限制：** 聯機自 v7.3.0 起共用 3D 畫面；尾流／金馬蹄拾取已有，**鬼影同最佳成績重播未做**；轉向／碰撞／風向喺聯機只係視覺，官方距離由 server 決定；3D 世界係原創西部美術，不含 JoJo 專有名詞。
 
 ---
 
@@ -766,17 +762,17 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 **狀態：** 首頁第三張大卡「波紋對決」（`#dash-hamon`，kicker「HAMON ARENA · 2v2–5v5 即時對決」，CTA「選擇模式 →」與競速模式一致）。支援本機單人（2v2–5v5 對電腦）及聯機開房（4 位數字房號、電腦補位、Supabase `pba_hamon` + Realtime Broadcast Host-Authoritative 同步；需先在 Supabase SQL Editor 執行 `sql/hamon_online_setup.sql`）。入口要學校帳號登入（`requireSchoolLogin()`）。
 
-**流程（對齊 Ball Run §19）：** `#dash-hamon` → `#screen-hamon` 模式選擇（未結束房間橫幅 `#hamon-leftover`、頂部 4 位房號直入或 `?hamon=XXXX` 邀請連結直入、`SOLO 單人模式`／`ONLINE 聯機模式` 雙金邊大卡）→ 單人或開房主前往共用自選課題頁 `#screen-routes`（`topicPickerMode = 'hamon-solo'` / `'hamon-host'`，最少 2、最多 10 個課題；加入者自動按 `room.topics` 同步房主題庫）→ 單人選人數（2v2–5v5）、陣營與 10 款造型（每陣營 5 款）或聯機大廳（複製房號／連結／投射 QR Code 共用 `#modal-pbr-qr`＋`PBRLogic.qrSvg()`、課題膠囊、換邊、選角、就緒、電腦補位）→ 戰鬥（180 秒，場地按人數縮放半徑 36–56，含圓形雷達與頭頂血條）→ 結算（單人：再戰／換課題／回首頁；聯機：返回大廳／離開房間）。離開 `#screen-hamon` 會 `unmountHamonMode()` 銷毀場景並離開房間。課堂共用機制與 §19 一致，差別在於本模式為 2–10 人 5v5 Host-Authoritative 即時對決，完場只寫本機 EXP／存檔、唔寫 Supabase 榜單。
+**流程（對齊 Ball Run §19）：** `#dash-hamon` → `#screen-hamon` 模式選擇（純主頁背景 `.is-menu-bg`，不渲染背後 3D；未結束房間橫幅 `#hamon-leftover`、頂部 4 位房號直入或 `?hamon=XXXX` 邀請連結直入、對齊 Ball Run 嘅「單人模式」`background_hamon.webp`／「聯機模式」`background_front.webp` 雙圖卡，含載入遮罩 `#hamon-loading-overlay`）→ 單人或開房主前往共用自選課題頁 `#screen-routes`（`topicPickerMode = 'hamon-solo'` / `'hamon-host'`，最少 2、最多 10 個課題；加入者自動按 `room.topics` 同步房主題庫）→ 單人選人數（2v2–5v5）、陣營與 10 款造型（純主頁背景）或聯機大廳（複製房號／連結／投射 QR Code 共用 `#modal-pbr-qr`＋`PBRLogic.qrSvg()`、課題膠囊、換邊、選角；房主免按就緒、非房主隱藏電腦補位）→ 戰鬥（180 秒限時擊倒積分制，場地按人數縮放半徑 `54 / 64 / 74 / 84`，含圓形雷達、即時 KO 比分牌、頭頂血條、加大答題框與 Pointer Events 浮動搖桿）→ 結算（單人：再戰／換課題／回首頁；聯機：返回大廳／離開房間）。離開 `#screen-hamon` 會 `unmountHamonMode()` 銷毀場景並離開房間。完場只寫本機 EXP／存檔、唔寫 Supabase 榜單。
 
 **首頁卡同音樂：** 首頁「波紋對決」底圖係 `img/backgrounds/small/background_hamon.webp`，深淺同冒險、競速兩張模式卡一致。入到波紋對決會播 `theme.audio.hamonBgm`（`https://pba-stand.pages.dev/audio/bgm/bgm_hamon.mp3`）；離開後恢復一般 BGM。呢首歌唔放入一般輪播，亦唔佔鋼鐵球競速最後一首嘅位置。音檔只放 Cloudflare Pages，唔入 git。
 
-**載入：** 唔喺開頁時載入。`app.js` `startHamonMatch()` 先 `import(new URL('js/hamon/main.js?v=6', document.baseURI).href)`，再叫 `mountHamon(#screen-hamon, config)`。用 `document.baseURI` 係為咗 Safari（commit `2685200`）。Three.js 用同一個 import map（`js/vendor/three.module.js`），冇新 CDN。
+**載入：** 唔喺開頁時載入。`app.js` `startHamonMatch()` 先 `import(new URL('js/hamon/main.js?v=8', document.baseURI).href)`，再叫 `mountHamon(#screen-hamon, config)`。用 `document.baseURI` 係為咗 Safari（commit `2685200`）。Three.js 用同一個 import map（`js/vendor/three.module.js`），冇新 CDN。
 
 **題目：** 由 `app.js` 用 `makeHamonQuestionProvider(topics)`（包 `buildRoutePool()`，雲端題庫優先，冇就用 theme.js 內建題）砌題池，經 `questionProvider` / `buildQuestionProvider` 傳入；加入聯機房間時按 `room.topics` 動態切換題池，題池用完會重新洗牌再循環。`js/hamon/questions.js` 只係冇 provider 時嘅後備。每題 10 秒，逾時換下一題（桌面支援 `Z/X/C/V` 作答）。
 
 **儲能與戰鬥手感：** 答對 +1 格（最多 3 格；被「暗夜突襲」打中後下一次只得半格）並獲得 1.2 秒金色霸體護盾（減傷 50%、免疫硬直），答錯唔扣生命、連啱歸零。連啱每題令下一招 +10% 傷害（上限 +30%）。近戰支援主動前衝掃擊、160ms 輸入緩衝、普攻 3 段差異化連擊（後搖可用絕招／閃避取消），成功在無敵幀閃避攻擊觸發「完美閃避」獎勵 +0.5 格。AI 約每 10 秒自己 +1 格並分流目標避免集火。絕招：波紋使者「波紋連擊拳」（1 格）／「黃之波紋」（2 格）；吸血鬼「暗夜突襲」（1 格）／「空裂眼刺驚」（2 格）；普攻唔使格。PBA 題目卡**冇**「自由回能」掣（`index.html` 冇 `#hamon-btn-q-practice`）。
 
-**勝負：** 一方全員倒下即結束；時間到比雙方剩餘生命總和，相同為平手。玩家倒下但隊友仍在 → 觀戰（`Tab` 或點觀戰膠囊切換隊友視角）。
+**勝負與復活：** 打滿 180 秒限時擊倒積分制。角色倒下後相手陣營 KO +1 分，5 秒後自動於安全出生點滿血復活並獲 3 秒保護護盾；倒下期間短暫觀戰隊友。時間到以 KO 比分決勝，同分則比雙方當下剩餘生命總和，再相同為平手。
 
 **紀錄：** 完場只寫本機 `pba_save_v2`：`hamonMatches`、`hamonWins`、`hamonBestStreak`、`hamonTotalCorrect`、`hamonTotalQuestions`（首頁卡顯示對戰／勝場／連對），並加 EXP：勝 90／其他 35，另每題答對 +6、最高連啱每題 +5。**唔寫 Supabase**（冇 results、冇 question_attempts、冇排行榜）。
 
@@ -819,10 +815,10 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 - 單人：180 秒、終點 130 KM、巡航 0.56 km/s（`RUN_RACE_TIME`、`RUN_DIST_GOAL`、`RUN_PLAYER_BASE_SPEED`）。自選 2–10 個科學家課題。
 - 馬會自動向前；答題係主要推進力。答錯唔後退，但連擊歸零並短暫減速。技能只有冷卻、冇次數。
 - 聯機：規則由伺服器決定，同樣 180 秒／130 KM；真人最多 20 位（§19）。
-- 單人同聯機都用 3D 畫面，2D 只作 fallback（§20）。
+- 單人同聯機一律用 3D 畫面（舊版 2D 跑道已移除，§20）。
 
 **波紋對決 Hamon Arena**
-- 對齊 Ball Run 先入模式頁：4 位房號直入或 `?hamon=XXXX` 邀請，未結束房間可返回或離開；單人／開房主各自選 2–10 個課題（加入者自動同步房主題庫）。支援 2v2–5v5（每陣營 5 款造型、大廳投射 QR Code＋電腦補位），180 秒。答對儲能並獲得 1.2s 護盾，完美閃避獎勵 +0.5 格。完場只記本機存檔 + EXP，唔寫成績入 Supabase。詳見 §21。
+- 對齊 Ball Run 先入模式頁（純主頁背景＋雙圖卡）：4 位房號直入或 `?hamon=XXXX` 邀請，未結束房間可返回或離開；單人／開房主各自選 2–10 個課題（加入者自動同步房主題庫）。支援 2v2–5v5（每陣營 5 款造型、大廳投射 QR Code＋電腦補位；房主免就緒、非房主隱藏電腦補位）。180 秒限時擊倒積分制，5 秒復活＋3 秒復活護盾。答對儲能並獲得 1.2s 護盾，完美閃避獎勵 +0.5 格。完場只記本機存檔 + EXP，唔寫成績入 Supabase。詳見 §21。
 
 ---
 

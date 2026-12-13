@@ -39,11 +39,9 @@ function preloadFull(file){
   if (!file || _fullPreloaded[file]) return;
   try { const im = new Image(); im.decoding = 'async'; im.src = file; _fullPreloaded[file] = im; } catch (e) {}
 }
-const QUIET_MODE_KEY = 'pba_quiet_mode';
 const systemReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let userQuietMode = false;
-try { userQuietMode = localStorage.getItem(QUIET_MODE_KEY) === '1'; } catch (e) {}
-let reducedMotion = systemReducedMotion || userQuietMode;
+try { localStorage.removeItem('pba_quiet_mode'); } catch (e) {}
+const reducedMotion = systemReducedMotion;
 function isReducedMotion(){ return reducedMotion; }
 window.isReducedMotion = isReducedMotion;
 const isTouchDevice = window.matchMedia('(pointer:coarse)').matches;
@@ -1208,34 +1206,7 @@ function ensureParticleLoop(){
   })();
 }
 ensureParticleLoop();
-function applyQuietModeUI(){
-  reducedMotion = systemReducedMotion || userQuietMode;
-  document.body.classList.toggle('quiet-mode', !!reducedMotion);
-  const btn = $('#quiet-toggle');
-  if (btn){
-    btn.classList.toggle('on', !!userQuietMode);
-    btn.setAttribute('aria-pressed', userQuietMode ? 'true' : 'false');
-    btn.title = userQuietMode ? '專注模式：已開啟（點擊恢復背景動態）' : '專注模式：減低背景動態';
-  }
-  const eqLayer = $('#bg-eq-layer');
-  if (reducedMotion){
-    pctx.clearRect(0,0,canvas.width,canvas.height);
-    const ml = $('#menace-layer');
-    if (ml) ml.innerHTML = '';
-    if (eqLayer) eqLayer.style.display = 'none';
-  } else {
-    ensureParticleLoop();
-    if (eqLayer){
-      if (!eqLayer.children.length) spawnFloatingEqs();
-      eqLayer.style.display = (currentScreen === 'home' || currentScreen === 'zone') ? '' : 'none';
-    }
-  }
-}
-function setQuietMode(on){
-  userQuietMode = !!on;
-  try { localStorage.setItem(QUIET_MODE_KEY, userQuietMode ? '1' : '0'); } catch (e) {}
-  applyQuietModeUI();
-}
+document.body.classList.remove('quiet-mode');
 function spawnMenace(x, y, size){
   if (reducedMotion) return;
   const layer = $('#menace-layer');
@@ -2941,11 +2912,9 @@ function kickRace3D(){
       const ok = PBR3D.start(raceSnapshot());
       stopRace3dWait();
       if (ok === false){
-        /* WebGL failed at build time: drop to the 2D lane view immediately. */
-        setRace3dMode(false);
-        race3dMode = false;
-        renderRace();
-        showError('3D 賽道未能啟動，已切回 2D 賽道。');
+        const failNode = $('#race-webgl-fail');
+        if (failNode) failNode.hidden = false;
+        showError('3D 賽道未能啟動，請重新整理或檢查瀏覽器 WebGL 設定。');
       }
       return true;
     }
@@ -2958,11 +2927,9 @@ function kickRace3D(){
     if (go()) return;
     if (n >= 50){
       stopRace3dWait();
-      /* Import map / module failed: drop to the 2D lane view mid-race. */
-      setRace3dMode(false);
-      race3dMode = false;
-      renderRace();
-      showError('3D 賽道載入失敗，已切回 2D 賽道。');
+      const failNode = $('#race-webgl-fail');
+      if (failNode) failNode.hidden = false;
+      showError('3D 賽道載入失敗，請重新整理或檢查瀏覽器 WebGL 設定。');
     }
   }, 100);
 }
@@ -2971,9 +2938,8 @@ function initRace(routeIdx, customRoute){
   const route = customRoute || RUN_ROUTES[routeIdx];
   if (!route) return;
   const custom = !!customRoute;
-  /* v7.0: pick 3D or the 2D fallback before the screen is shown. */
-  const use3d = RACE3D_ENABLED && supportsImportMap() && hasWebGL();
-  setRace3dMode(use3d);
+  /* 3D-only race mode (legacy 2D track removed). */
+  setRace3dMode(true);
   RUN_STATE.over = false; RUN_STATE.route = route;
   RUN_STATE.routeIdx = custom ? Math.max(0, RUN_ROUTES.findIndex(r => r.zone === route.zone)) : routeIdx;
   RUN_STATE.qIdx = 0; RUN_STATE.answered = false; RUN_STATE.busy = false;
@@ -3106,25 +3072,7 @@ function renderRaceTrack(){
   const rankEl = $('#race-rank');
   if (rankEl) rankEl.textContent = RUN_STATE.rank;
   paintRankRail('race', RUN_STATE.rank || 1, (RUN_STATE.racers.length || 0) + 1, soloRaceLeaders());
-  if (race3dMode){ pushRace3D(); return; }
-  /* v7.17.0: 2D fallback lanes follow the full field (you + up to 18). */
-  const all = [
-    { id:'you', name:'YOU', zh:'賽手', img:'', dist:RUN_STATE.dist, you:true },
-  ].concat(RUN_STATE.racers.map(r => ({ id:r.id, name:r.name, zh:r.zh, img:r.img, dist:r.dist, you:false })));
-  const track = $('#race-track');
-  if (!track) return;
-  track.innerHTML = all.map(l => {
-    const pct = Math.max(0, Math.min(100, l.dist / RUN_STATE.goal * 100)).toFixed(1);
-    return '<div class="lane' + (l.you ? ' lane-you' : '') + '">' +
-      '<div class="lane-info">' +
-        '<div class="lane-name">' + esc(l.name) + '</div>' +
-        '<div class="lane-sub">' + (l.you ? 'COMBO ' + RUN_STATE.combo : esc(l.zh || '')) + '</div>' +
-      '</div>' +
-      '<div class="lane-rail"><div class="rail-line"></div><div class="finish-flag"></div>' +
-        '<div class="lane-runner" style="left:' + pct + '%">' + runFaceHTML(l) + '</div></div>' +
-      '<div class="lane-dist">' + Math.round(l.dist) + ' KM</div>' +
-    '</div>';
-  }).join('');
+  if (race3dMode) pushRace3D();
 }
 
 function renderRunCombo(){
@@ -3720,19 +3668,7 @@ function raceTick(){
   if (RUN_STATE.timeLeft <= 0) return finishRun(true);
 }
 function updateRacePositions(){
-  if (race3dMode){ pushRace3D(); return; }
-  const lanes = $$('#race-track .lane');
-  const setLane = (lane, dist) => {
-    if (!lane) return;
-    const pct = Math.max(0, Math.min(100, dist / RUN_STATE.goal * 100));
-    const runner = lane.querySelector('.lane-runner');
-    const distEl = lane.querySelector('.lane-dist');
-    if (runner) runner.style.left = pct + '%';
-    if (distEl) distEl.textContent = Math.round(dist) + ' KM';
-  };
-  setLane(lanes[0], RUN_STATE.dist);
-  for (let i = 0; i < RUN_STATE.racers.length && i + 1 < lanes.length; i++)
-    setLane(lanes[i + 1], RUN_STATE.racers[i].dist);
+  if (race3dMode) pushRace3D();
 }
 
 /* v6.16:顯示與最接近對手嘅差距,加強被追趕感 */
@@ -4225,9 +4161,17 @@ async function startHamonMatch(route){
   const seq = ++hamonMountSeq;
   showScreen('hamon');
   stopAllSfx();
+  const hLoad = $('#hamon-loading-overlay');
+  const hLoadText = $('#hamon-loading-text');
+  if (hLoadText) hLoadText.textContent = (route && route.autoCreateHost) ? '正在建立房間…' : '正在載入波紋對決…';
+  if (hLoad) hLoad.classList.remove('hidden');
   try{
-    const mod = await import(new URL('js/hamon/main.js?v=6', document.baseURI).href);
-    if (seq !== hamonMountSeq || currentScreen !== 'hamon') return;
+    const mod = await import(new URL('js/hamon/main.js?v=8', document.baseURI).href);
+    if (seq !== hamonMountSeq || currentScreen !== 'hamon') {
+      if (hLoad) hLoad.classList.add('hidden');
+      return;
+    }
+    if (hLoad && !(route && route.autoCreateHost)) hLoad.classList.add('hidden');
     hamonCtrl = mod.mountHamon($('#screen-hamon'), {
       initialPhase: (route && route.initialPhase) || 'mode-select',
       pendingCode: (route && route.pendingCode) || '',
@@ -4258,6 +4202,7 @@ async function startHamonMatch(route){
     });
     playHamonBGM();
   }catch(err){
+    if (hLoad) hLoad.classList.add('hidden');
     showError('波紋對決載入失敗：' + (err && err.message || err));
     showScreen('home');
   }
@@ -5076,9 +5021,6 @@ function bindGlobal(){
   };
   $('#music-mute').onclick = toggleMute;
   $('#music-next').onclick = nextTrack;
-  const _qt = $('#quiet-toggle');
-  if (_qt) _qt.onclick = () => { playSound('click'); setQuietMode(!userQuietMode); };
-  applyQuietModeUI();
   const _ma = $('#menu-adventure'); if(_ma) _ma.onclick = () => { if (!requireSchoolLogin()) return; playSfx('adventure', .42); openDomainSelect(); };
   const _mr = $('#menu-run'); if(_mr) _mr.onclick = () => { if (!requireSchoolLogin()) return; openBallRun(); };
   const _md = $('#menu-dex'); if(_md) _md.onclick = () => { if (!requireSchoolLogin()) return; playSound('open'); showScreen('dex'); };
