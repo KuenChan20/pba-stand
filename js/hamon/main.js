@@ -137,6 +137,7 @@ const ui = new UI(game, player, bodies, skills, camera, lockControl, {
   online,
   topics: cfg.topics || [],
   onPreviewChange: () => refreshPreview(),
+  onPhaseChange: cfg.onPhaseChange,
   onPickTopicsForSolo: cfg.onPickTopicsForSolo,
   onPickTopicsForHost: cfg.onPickTopicsForHost,
   onExit: cfg.onExit,

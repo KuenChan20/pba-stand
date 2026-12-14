@@ -3,6 +3,10 @@ import { FACTIONS, PHASES, HAMON_SKILLS, VAMPIRE_SKILLS, BASIC_ATTACK } from './
 import { CHARACTER_ROSTER } from './characters.js';
 import { sfx } from './audio.js';
 
+const SVG_SOUND_ON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+const SVG_SOUND_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+const SVG_BOT = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><line x1="12" y1="4" x2="12" y2="8"/><circle cx="12" cy="3" r="1"/><circle cx="9.5" cy="13.5" r="1"/><circle cx="14.5" cy="13.5" r="1"/><line x1="9" y1="17" x2="15" y2="17"/></svg>';
+
 export class UI {
   constructor(game, player, bodies, skills, camera, lockControl = null, opts = {}) {
     this.game = game;
@@ -181,8 +185,15 @@ export class UI {
       if (this.callbacks.onExit) this.callbacks.onExit();
     }, sig);
     if (this.el.btnMute) {
+      const syncMuteBtn = (muted) => {
+        this.el.btnMute.innerHTML = muted ? SVG_SOUND_OFF : SVG_SOUND_ON;
+        this.el.btnMute.classList.toggle('is-muted', !!muted);
+        this.el.btnMute.setAttribute('aria-pressed', muted ? 'true' : 'false');
+        this.el.btnMute.setAttribute('aria-label', muted ? '開啟音效' : '靜音音效');
+      };
+      syncMuteBtn(sfx.muted);
       this.el.btnMute.addEventListener('click', () => {
-        this.el.btnMute.textContent = sfx.toggleMute() ? '🔇' : '🔊';
+        syncMuteBtn(sfx.toggleMute());
       }, sig);
     }
     if (this.el.btnPractice) {
@@ -597,8 +608,19 @@ export class UI {
           row.className = 'lobby-seat' + (s.user_id === myUid ? ' is-me' : '');
           row.textContent = (s.user_id === r.host_uid ? '★ ' : '') + s.nickname + ' · ' + (ch ? ch.name : s.archetype) + (s.ready ? ' ✓' : '');
         } else {
-          row.className = 'lobby-seat is-empty';
-          row.textContent = r.bot_fill ? '🤖 電腦補位' : '— 空席 —';
+          row.className = 'lobby-seat is-empty' + (r.bot_fill ? ' is-bot' : '');
+          if (r.bot_fill) {
+            const icon = document.createElement('span');
+            icon.className = 'seat-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.innerHTML = SVG_BOT;
+            const label = document.createElement('span');
+            label.textContent = '電腦補位';
+            row.appendChild(icon);
+            row.appendChild(label);
+          } else {
+            row.textContent = '— 空席 —';
+          }
         }
         el.appendChild(row);
       }
@@ -643,6 +665,7 @@ export class UI {
     if (this.root && this.root.classList) {
       this.root.classList.toggle('is-menu-bg', phase !== PHASES.BATTLE && phase !== PHASES.RESULT);
     }
+    if (this.callbacks.onPhaseChange) this.callbacks.onPhaseChange(phase);
     if (this.screens.mode) this.screens.mode.classList.toggle('hidden', phase !== PHASES.MODE_SELECT);
     if (this.screens.faction) this.screens.faction.classList.toggle('hidden', phase !== PHASES.FACTION_SELECT);
     if (this.screens.lobby) this.screens.lobby.classList.toggle('hidden', phase !== PHASES.LOBBY);

@@ -25,8 +25,8 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=135">
-<link rel="stylesheet" href="css/hamon.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=136">
+<link rel="stylesheet" href="css/hamon.css?v=8">
 </head>
 <body class="high-contrast">
 <!-- ======================= FIXED UI ======================= -->
@@ -72,6 +72,10 @@
   <button class="tab-btn" data-tab="run" aria-label="競速 BALL RUN">
     <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3a9 9 0 0 1 0 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2.4 3.2" stroke-linecap="round"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span>
     <span class="tab-label">RUN</span><span class="tab-label-zh">競速</span>
+  </button>
+  <button class="tab-btn" data-tab="hamon" aria-label="波紋對決 HAMON">
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 8c2.2-2.4 4.8-2.4 7 0s4.8 2.4 7 0 4.2-2.4 6 0"/><path d="M2 13.5c2.2-2.4 4.8-2.4 7 0s4.8 2.4 7 0 4.2-2.4 6 0"/><path d="M4 19c2-1.8 4.2-1.8 6 0s4 1.8 6 0 2.8-1.8 4 0"/></svg></span>
+    <span class="tab-label">HAMON</span><span class="tab-label-zh">波紋</span>
   </button>
   <button class="tab-btn" data-tab="dex" aria-label="圖鑑 DEX">
     <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/></svg></span>
@@ -150,7 +154,7 @@
       <div class="dash-card dash-hamon" id="dash-hamon" role="button" tabindex="0" aria-label="前往波紋對決">
         <div class="dash-card-bg" aria-hidden="true"></div>
         <div class="dash-card-body">
-          <div class="dash-kicker"><span class="dash-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="8"/></svg></span> HAMON ARENA · 2v2–5v5 即時對決</div>
+          <div class="dash-kicker"><span class="dash-icon"><svg viewBox="0 0 24 24"><path d="M2 8c2.2-2.4 4.8-2.4 7 0s4.8 2.4 7 0 4.2-2.4 6 0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 13.5c2.2-2.4 4.8-2.4 7 0s4.8 2.4 7 0 4.2-2.4 6 0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 19c2-1.8 4.2-1.8 6 0s4 1.8 6 0 2.8-1.8 4 0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span> HAMON ARENA · 2v2–5v5 即時對決</div>
           <div class="dash-title">波紋對決</div>
           <div class="dash-progress"><div class="dash-stat-row" id="dash-hamon-stats"></div></div>
           <div class="dash-next" id="dash-hamon-next"></div>
@@ -611,7 +615,7 @@
   <div id="hamon-mode-screen" class="hamon-overlay">
     <div class="hamon-panel hamon-panel-wide hamon-panel-mode">
       <div class="mode-topbar">
-        <button id="hamon-btn-mode-home" class="hamon-back-link" type="button">← 返回 HOME</button>
+        <button id="hamon-btn-mode-home" class="back-btn hamon-back-link" type="button">返回 HOME</button>
       </div>
       <div id="hamon-leftover" class="hamon-leftover hidden" role="region" aria-label="未結束的房間">
         <p id="hamon-leftover-text" class="hamon-leftover-text"></p>
@@ -620,14 +624,14 @@
           <button id="hamon-leftover-leave" class="hamon-back-link" type="button">離開房間</button>
         </div>
       </div>
-      <h2 class="hamon-title">HAMON ARENA<span class="hamon-title-zh">選擇對戰方式</span></h2>
-      <p class="hamon-sub">支援 2v2–5v5 即時物理混戰。獨自操練，或與同學同場對決</p>
+      <h2 class="screen-title hamon-title">HAMON ARENA<span class="screen-title-zh hamon-title-zh">選擇對戰方式</span></h2>
+      <p class="screen-sub hamon-sub">支援 2v2–5v5 即時物理混戰。獨自操練，或與同學同場對決</p>
       <form id="hamon-join-form" class="hamon-join-form" aria-label="以房號加入房間">
-        <label for="hamon-join-code">已有房號，直接加入</label>
-        <div class="join-row">
-          <input id="hamon-join-code" name="code" type="text" maxlength="4" minlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="0000" required>
-          <button id="hamon-btn-join-room" class="mode-cta" type="submit">加入房間 JOIN</button>
-        </div>
+        <p class="pbr-join-lead">已有房號，直接加入</p>
+        <label for="hamon-join-code">房號 CODE</label>
+        <input id="hamon-join-code" name="code" type="text" maxlength="4" minlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="0000" aria-describedby="hamon-code-hint" required>
+        <p id="hamon-code-hint">四位數字，由 0000 至 9999</p>
+        <button id="hamon-btn-join-room" class="big-cta mode-cta" type="submit">加入房間 JOIN</button>
       </form>
       <p id="hamon-mode-note" class="mode-note" role="status" aria-live="polite"></p>
       <div class="mode-grid">
@@ -746,7 +750,7 @@
       <div class="timer-row">
         <button id="hamon-btn-exit" class="hud-chip icon-btn" type="button" aria-label="離開波紋對決">← 首頁 HOME</button>
         <div id="hamon-match-timer" class="hud-chip">03:00</div>
-        <button id="hamon-btn-mute" class="hud-chip icon-btn" type="button" title="開關音效">🔊</button>
+        <button id="hamon-btn-mute" class="hud-chip icon-btn" type="button" title="開關音效" aria-label="靜音音效" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
       </div>
       <div id="hamon-scoreboard" class="hud-scoreboard">
         <span class="sb-ally">我方 <b id="hamon-score-ally">0</b></span>
@@ -1162,7 +1166,7 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=18"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=136"></script>
+<script src="js/app.js?v=137"></script>
 <script src="js/pbr-logic.js?v=10"></script>
 <script src="js/pbr-online.js?v=52"></script>
 <script type="importmap">

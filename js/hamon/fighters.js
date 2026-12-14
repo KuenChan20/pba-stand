@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { FACTIONS } from './game.js';
-import { createFighter, animateFighter, faceToward } from './characters.js';
+import { createFighter, animateFighter, faceToward, restoreFighterMaterials } from './characters.js';
 import { sfx } from './audio.js';
 
 function ringColorFor(state) {
@@ -90,7 +90,10 @@ export class FighterBody {
     this.deathAge = 0;
     this.flashTimer = 0;
     this.squashY = 1;
-    if (this.mesh) this.mesh.visible = true;
+    if (this.mesh) {
+      this.mesh.visible = true;
+      restoreFighterMaterials(this.mesh);
+    }
     if (this.ringMesh) this.ringMesh.visible = true;
     this.updateMeshPosition();
   }

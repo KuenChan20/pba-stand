@@ -1308,15 +1308,15 @@ function showScreen(name){
   $$('.race-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   SCREENS.forEach(n => $('#screen-'+n).classList.toggle('active', n === name));
   document.title = SCREEN_TITLES[name] || 'Physics Bizarre Adventure';
-  $('#home-btn').style.display = (name === 'title' || name === 'battle' || name === 'race' || name === 'pbr-race' || name === 'hamon') ? 'none' : 'inline-flex';
+  $('#home-btn').style.display = (name === 'title' || name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'inline-flex';
   const topRight = $('.top-right-btns');
-  if (topRight) topRight.style.display = (name === 'battle' || name === 'race' || name === 'pbr-race' || name === 'hamon') ? 'none' : 'flex';
+  if (topRight) topRight.style.display = (name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'flex';
   window.scrollTo({top:0});
   if (lbRefreshTimer) { clearInterval(lbRefreshTimer); lbRefreshTimer = null; }
   /* show bg-eq-layer only on home/zone when not in quiet mode; hide during battle for focus */
   $('#bg-eq-layer').style.display = (!reducedMotion && (name === 'home' || name === 'zone')) ? '' : 'none';
   if (name !== 'notes'){ notesReturnZone = null; notesHighlightZone = null; }
-  document.body.classList.toggle('in-battle', name === 'battle' || name === 'race' || name === 'pbr-race' || name === 'hamon');
+  document.body.classList.toggle('in-battle', name === 'battle' || name === 'race' || name === 'pbr-race');
   document.body.classList.toggle('is-title', name === 'title');
   syncBottomTab(name);
   if (name === 'race' || name === 'pbr-race'){
@@ -1347,8 +1347,9 @@ function showScreen(name){
 }
 /* bottom tab sync */
 function syncBottomTab(screen){
-  const map = { home:'home', adv:'adventure', routes:'run', zone:'adventure', battle:'adventure', race:'run', hamon:'home', pbr:'run', 'pbr-sci':'run', 'pbr-race':'run', dex:'dex', records:'records', notes:'home' };
-  const tab = map[screen] || '';
+  const map = { home:'home', adv:'adventure', routes:'run', zone:'adventure', battle:'adventure', race:'run', hamon:'hamon', pbr:'run', 'pbr-sci':'run', 'pbr-race':'run', dex:'dex', records:'records', notes:'home' };
+  let tab = map[screen] || '';
+  if (screen === 'routes' && (topicPickerMode === 'hamon-solo' || topicPickerMode === 'hamon-host')) tab = 'hamon';
   $$('#bottom-tab .tab-btn').forEach(b=>{
     const on = b.dataset.tab === tab;
     b.classList.toggle('active', on);
@@ -3916,6 +3917,14 @@ let hamonPendingHostSize = 5;
 let hamonCtrl = null;
 let hamonMountSeq = 0;
 const PENDING_HAMON_KEY = 'pba_pending_hamon_room';
+function syncHamonChrome(inBattle){
+  if (currentScreen !== 'hamon') return;
+  document.body.classList.toggle('in-battle', !!inBattle);
+  const homeBtn = $('#home-btn');
+  if (homeBtn) homeBtn.style.display = inBattle ? 'none' : 'inline-flex';
+  const topRight = $('.top-right-btns');
+  if (topRight) topRight.style.display = inBattle ? 'none' : 'flex';
+}
 function unmountHamonMode(){
   hamonMountSeq++;
   if (hamonCtrl && typeof hamonCtrl.destroy === 'function'){
@@ -4166,7 +4175,7 @@ async function startHamonMatch(route){
   if (hLoadText) hLoadText.textContent = (route && route.autoCreateHost) ? '正在建立房間…' : '正在載入波紋對決…';
   if (hLoad) hLoad.classList.remove('hidden');
   try{
-    const mod = await import(new URL('js/hamon/main.js?v=8', document.baseURI).href);
+    const mod = await import(new URL('js/hamon/main.js?v=9', document.baseURI).href);
     if (seq !== hamonMountSeq || currentScreen !== 'hamon') {
       if (hLoad) hLoad.classList.add('hidden');
       return;
@@ -4179,6 +4188,7 @@ async function startHamonMatch(route){
       topics,
       questionProvider: provider,
       buildQuestionProvider: makeHamonQuestionProvider,
+      onPhaseChange: (phase) => syncHamonChrome(phase === 'battle' || phase === 'result'),
       onPickTopicsForSolo: () => { unmountHamonMode(); openRouteSelect('hamon-solo'); },
       onPickTopicsForHost: (sz) => { hamonPendingHostSize = sz || 5; unmountHamonMode(); openRouteSelect('hamon-host'); },
       onMatchComplete: (summary) => {
@@ -5059,7 +5069,7 @@ function bindGlobal(){
   $$('#bottom-tab .tab-btn').forEach(btn=>{
     btn.addEventListener('click',()=>{
       const tab = btn.dataset.tab;
-      if (currentScreen==='battle' || currentScreen==='race' || currentScreen==='pbr-race' || currentScreen==='hamon') return;
+      if (currentScreen==='battle' || currentScreen==='race' || currentScreen==='pbr-race' || (currentScreen==='hamon' && document.body.classList.contains('in-battle'))) return;
       if (!requireSchoolLogin()) return;
       playSound('click');
       if(navigator.vibrate) try{navigator.vibrate(8)}catch(e){}
@@ -5069,6 +5079,7 @@ function bindGlobal(){
         if (window.PBROnline && PBROnline.inRoom && PBROnline.inRoom()) PBROnline.resume();
         else openBallRun();
       }
+      else if(tab==='hamon'){ if (currentScreen !== 'hamon') openHamonMode(); }
       else if(tab==='dex'){ showScreen('dex'); }
       else if(tab==='records'){ showScreen('records'); }
     });

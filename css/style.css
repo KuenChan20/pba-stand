@@ -708,8 +708,9 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
 }
 @media(max-width:480px){
   :root{--tab-h:66px}
-  .tab-label{font-size:.60rem}
-  .tab-label-zh{font-size:.68rem}
+  .tab-btn{padding:.3rem .08rem}
+  .tab-label{font-size:.56rem;letter-spacing:.5px}
+  .tab-label-zh{font-size:.66rem}
   .tab-icon{width:20px;height:20px}
 }
 
@@ -895,9 +896,9 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
 .dash-hamon{background:var(--obsidian2)}
 .dash-adv .dash-card-bg,
 .dash-run .dash-card-bg{opacity:.14}
-.dash-adv .dash-card-bg{background-image:url("../img/backgrounds/small/background_adventure.webp");background-position:center 35%}
-.dash-run .dash-card-bg{background-image:url("../img/backgrounds/small/background_ball%20run.webp");background-position:center 20%}
-.dash-hamon .dash-card-bg{background-image:url("../img/backgrounds/small/background_hamon.webp");background-position:72% 28%}
+.dash-adv .dash-card-bg{background-image:url("../img/backgrounds/background_adventure.webp");background-position:center 35%}
+.dash-run .dash-card-bg{background-image:url("../img/backgrounds/background_ball%20run.webp");background-position:center 20%}
+.dash-hamon .dash-card-bg{background-image:url("../img/backgrounds/background_hamon.webp");background-position:72% 28%}
 .dash-card-body{position:relative;z-index:1;padding:1.2rem 1.3rem}
 .dash-kicker{font-family:'Cinzel','Noto Serif TC',serif;font-size:.62rem;letter-spacing:2px;color:var(--gold-dark);display:flex;align-items:center;gap:.4rem}
 .dash-kicker .dash-icon{width:16px;height:16px;color:var(--gold)}
@@ -919,9 +920,9 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
 .dash-mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem}
 .dash-mini{position:relative;border-radius:12px;border:1px solid rgba(201,168,76,.14);background:var(--obsidian2);padding:.9rem .7rem;text-align:center;cursor:pointer;transition:all .2s;overflow:hidden;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .dash-mini-bg{position:absolute;inset:0;opacity:.14;background-size:cover;background-position:center;filter:saturate(.9)}
-#dash-mini-dex .dash-mini-bg{background-image:url("../img/backgrounds/small/background_stand%20dex.webp")}
-#dash-mini-notes .dash-mini-bg{background-image:url("../img/backgrounds/small/background_training.webp")}
-#dash-mini-records .dash-mini-bg{background-image:url("../img/backgrounds/small/background_records.webp")}
+#dash-mini-dex .dash-mini-bg{background-image:url("../img/backgrounds/background_stand%20dex.webp")}
+#dash-mini-notes .dash-mini-bg{background-image:url("../img/backgrounds/background_training.webp")}
+#dash-mini-records .dash-mini-bg{background-image:url("../img/backgrounds/background_records.webp")}
 .dash-mini>*:not(.dash-mini-bg){position:relative;z-index:1}
 .dash-mini:hover{border-color:var(--gold);transform:translateY(-2px)}
 .dash-mini:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
@@ -1628,31 +1629,36 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
   --mode-soft:rgba(155,48,255,.16);
   --mode-border:rgba(185,140,255,.55);
 }
+.dash-hamon{
+  --mode:#ff6b57;
+  --mode-soft:rgba(255,107,87,.18);
+  --mode-border:rgba(255,120,98,.58);
+}
 .dash-adv .dash-card-bg,
 .dash-run .dash-card-bg,
-.dash-hamon .dash-card-bg{opacity:.32}
+.dash-hamon .dash-card-bg{opacity:.58;filter:saturate(1.06) contrast(1.04)}
 .dash-card::after{
   content:'';
   position:absolute;
   inset:0;
   z-index:0;
   pointer-events:none;
-  background:linear-gradient(90deg,rgba(20,18,28,.95) 0%,rgba(20,18,28,.80) 48%,rgba(20,18,28,.30) 100%);
+  background:linear-gradient(90deg,rgba(18,16,26,.92) 0%,rgba(18,16,26,.78) 42%,rgba(18,16,26,.36) 72%,rgba(18,16,26,.14) 100%);
 }
 .dash-card-body{z-index:1;padding:1rem 1.25rem}
-.dash-kicker{font-size:.72rem;letter-spacing:1.6px;color:var(--mode,var(--gold));gap:.5rem}
+.dash-kicker{font-size:.72rem;letter-spacing:1.6px;color:var(--mode,var(--gold));gap:.5rem;text-shadow:0 1px 8px rgba(0,0,0,.85)}
 .dash-kicker .dash-icon{
   width:32px;height:32px;padding:.4rem;border-radius:8px;
   background:var(--mode-soft);border:1px solid var(--mode-border);
   color:var(--mode);flex:0 0 32px;
 }
-.dash-title{font-size:1.4rem;letter-spacing:2.5px;margin:.25rem 0 .35rem}
+.dash-title{font-size:1.4rem;letter-spacing:2.5px;margin:.25rem 0 .35rem;text-shadow:0 1px 8px rgba(0,0,0,.85)}
 .dash-progress{margin-bottom:.45rem}
 .dash-progress .xp-bar{height:9px}
 .dash-pct{font-size:.72rem;color:var(--gold);letter-spacing:.5px}
-.dash-next{font-size:.84rem;line-height:1.5}
+.dash-next{font-size:.84rem;line-height:1.5;text-shadow:0 1px 8px rgba(0,0,0,.85)}
 .dash-stats-mini,
-.dash-stat-row{font-size:.72rem}
+.dash-stat-row{font-size:.72rem;text-shadow:0 1px 8px rgba(0,0,0,.85)}
 .dash-stats-mini{margin-bottom:.5rem}
 .dash-stat-row b{font-size:.95rem}
 .dash-cta{
@@ -2005,7 +2011,7 @@ body{
 /* P4D: a little more image presence on the existing cards. */
 .dash-adv .dash-card-bg,
 .dash-run .dash-card-bg,
-.dash-hamon .dash-card-bg{opacity:.38}
+.dash-hamon .dash-card-bg{opacity:.58}
 /* Quieter artwork so icon + Cinzel labels stay readable. */
 .dash-mini-bg{opacity:.18}
 .pbr-mode-bg{opacity:.38}
@@ -2035,16 +2041,19 @@ body.high-contrast .lb-section{
 }
 body.high-contrast .dash-adv{border-left-color:#b98cff}
 body.high-contrast .dash-run{border-left-color:#f0d060}
-body.high-contrast .dash-hamon{border-left-color:#f0d060}
+body.high-contrast .dash-hamon{border-left-color:#ff6b57}
 body.high-contrast .dash-adv .dash-card-bg,
 body.high-contrast .dash-run .dash-card-bg,
-body.high-contrast .dash-hamon .dash-card-bg{opacity:.34}
-body.high-contrast .dash-mini-bg{opacity:.22}
+body.high-contrast .dash-hamon .dash-card-bg{opacity:.58}
+body.high-contrast .dash-mini-bg{opacity:.34}
 body.high-contrast .pbr-mode-bg,
 body.high-contrast .topic-bg{opacity:.5}
 body.high-contrast .dex-card.unknown .dc-img img{filter:brightness(.45) saturate(.6) blur(1px)}
 body.high-contrast .dash-cta{
   background:rgba(201,168,76,.28);border-color:var(--gold-light);color:#fff8e0
+}
+body.high-contrast .dash-hamon .dash-cta{
+  background:rgba(255,107,87,.24);border-color:#ff8675;color:#fff2ee
 }
 body.high-contrast .quiz-option{
   background:rgba(255,248,230,.14);border-color:rgba(240,208,96,.75)

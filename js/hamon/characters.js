@@ -332,6 +332,7 @@ export function createFighter(kind, skinConfig = null, archetype = null, opts = 
     orb.position.set(Math.cos(a) * 0.72, (i - 1) * 0.35, Math.sin(a) * 0.72);
     aura.add(orb);
   }
+  aura.userData._isAura = true;
   body.add(aura);
 
   root.userData = {
@@ -339,9 +340,32 @@ export function createFighter(kind, skinConfig = null, archetype = null, opts = 
     auraMats: [auraMat1, auraMat2],
     cape: body.getObjectByName('cape') || null,
     flashMats: [coat, shirt, accent],
+    _isFaded: false,
     phase: Math.random() * Math.PI * 2
   };
   return root;
+}
+
+function isUnderAura(obj, body, aura) {
+  let cur = obj;
+  while (cur && cur !== body) {
+    if (cur === aura || (cur.userData && cur.userData._isAura)) return true;
+    cur = cur.parent;
+  }
+  return false;
+}
+
+export function restoreFighterMaterials(root) {
+  if (!root || !root.userData || !root.userData.body) return;
+  const u = root.userData;
+  u.body.traverse((obj) => {
+    if (obj.isMesh && obj.userData && obj.userData._origMat) {
+      obj.material = obj.userData._origMat;
+    }
+  });
+  u.body.rotation.x = 0;
+  u.body.position.y = 0;
+  u._isFaded = false;
 }
 
 export function animateFighter(root, dt, opts = {}) {
@@ -357,13 +381,21 @@ export function animateFighter(root, dt, opts = {}) {
     u.body.position.y = fall * 0.35;
     const opacity = Math.max(0, 1 - Math.max(0, deathAge - 0.35) / 0.75);
     u.body.traverse((obj) => {
-      if (obj.isMesh && obj.material) {
-        if (!obj.material.transparent) { obj.material = obj.material.clone(); obj.material.transparent = true; }
-        obj.material.opacity = opacity;
+      if (!obj.isMesh || !obj.material || isUnderAura(obj, u.body, u.aura)) return;
+      if (!obj.userData._origMat) {
+        obj.userData._origMat = obj.material;
+        const fadeMat = obj.material.clone();
+        fadeMat.transparent = true;
+        obj.userData._fadeMat = fadeMat;
       }
+      obj.material = obj.userData._fadeMat;
+      obj.material.opacity = opacity * (obj.userData._origMat.opacity ?? 1);
     });
+    u._isFaded = true;
     return;
   }
+
+  if (u._isFaded) restoreFighterMaterials(root);
 
   u.phase += dt * (moving ? 11 : 2.2);
   const breath = Math.sin(u.phase * 0.5) * 0.015;
