@@ -69,6 +69,7 @@ export class Arena {
   constructor(scene, renderer, opts = {}) {
     this.scene = scene;
     this.renderer = renderer;
+    this.lowPower = !!opts.lowPower;
     this.teamSize = Math.max(2, Math.min(5, opts.teamSize || 2));
     this.radius = this.radiusForSize(this.teamSize);
     this.playRadius = this.radius - 1.5;
@@ -166,7 +167,8 @@ export class Arena {
     const key = new THREE.DirectionalLight(0xc4dcff, 2.3);
     key.position.set(-42, 58, -50);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    const sMap = this.lowPower ? 1024 : 2048;
+    key.shadow.mapSize.set(sMap, sMap);
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.03;
     const cam = key.shadow.camera;
@@ -244,8 +246,8 @@ export class Arena {
     const piers = new THREE.InstancedMesh(pierGeo, stoneMat, N * 3);
     const lintels = new THREE.InstancedMesh(lintelGeo, stoneMat, N * 3);
     const backs = new THREE.InstancedMesh(archBackGeo, darkArchMat, N * 3);
-    piers.castShadow = true; piers.receiveShadow = true;
-    lintels.castShadow = true; lintels.receiveShadow = true;
+    piers.castShadow = false; piers.receiveShadow = true;
+    lintels.castShadow = false; lintels.receiveShadow = true;
 
     const dummy = new THREE.Object3D();
     let idx = 0;
@@ -303,7 +305,7 @@ export class Arena {
       this.group.add(flame);
       this.flames.push(flame);
 
-      if (i % lightStep === 0) {
+      if (!this.lowPower && i % lightStep === 0) {
         const pl = new THREE.PointLight(0xff8432, 34, 30, 1.6);
         pl.position.set(x * 0.92, 3.2, z * 0.92);
         this.group.add(pl);

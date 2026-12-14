@@ -266,6 +266,9 @@ export class UI {
     const j = this.joystick;
     if (!zone) return;
     const sig = { signal: this.ac.signal };
+    const blockTouch = (e) => { if (e.cancelable) e.preventDefault(); };
+    zone.addEventListener('touchstart', blockTouch, { passive: false, signal: this.ac.signal });
+    zone.addEventListener('touchmove', blockTouch, { passive: false, signal: this.ac.signal });
     zone.addEventListener('pointerdown', (e) => {
       if (this.game.isSpectating || j.pointerId !== null) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;

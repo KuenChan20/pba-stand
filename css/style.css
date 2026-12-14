@@ -27,6 +27,8 @@
 html{scroll-behavior:smooth}
 body{font-family:'Noto Serif TC',serif;background:var(--obsidian);color:var(--text);min-height:100vh;line-height:1.6}
 body.modal-open{overflow:hidden}
+html.hamon-battle-lock,body.hamon-battle-lock{position:fixed;inset:0;width:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body.hamon-battle-lock #particle-canvas,body.hamon-battle-lock #bg-eq-layer,body.hamon-battle-lock .bg-motif{display:none!important}
 body.shake{animation:bodyShake .45s ease}
 @keyframes bodyShake{0%,100%{transform:translate(0,0)}15%{transform:translate(-8px,4px)}30%{transform:translate(7px,-5px)}45%{transform:translate(-6px,-3px)}60%{transform:translate(5px,4px)}75%{transform:translate(-3px,2px)}}
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--obsidian)}::-webkit-scrollbar-thumb{background:var(--gold-dark);border-radius:3px}

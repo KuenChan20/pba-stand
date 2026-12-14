@@ -30,24 +30,29 @@ export function mountHamon(rootEl, config = {}) {
   const baseFov = 54;
   const camera = new THREE.PerspectiveCamera(baseFov, window.innerWidth / window.innerHeight, 0.1, 400);
 
-  const BASE_PIXEL_CAP = 1.5;
-  const MIN_PIXEL_CAP = 1.25;
+  const isTouchDevice = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  const BASE_PIXEL_CAP = isTouchDevice ? 1.25 : 1.5;
+  const MIN_PIXEL_CAP = isTouchDevice ? 0.9 : 1.15;
   let qualityCap = BASE_PIXEL_CAP;
   let qualitySlow = 0;
   let qualityFast = 0;
   let frameCount = 0;
 
   function applyPixelCap() {
+    const w = (window.visualViewport && window.visualViewport.width) || window.innerWidth;
+    const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    camera.aspect = w / Math.max(1, h);
+    camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, qualityCap));
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(w, h);
   }
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: !isTouchDevice, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = isTouchDevice ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
   applyPixelCap();
   container.innerHTML = '';
   container.appendChild(renderer.domElement);
@@ -58,7 +63,7 @@ export function mountHamon(rootEl, config = {}) {
   const ac = new AbortController();
   const sig = { signal: ac.signal };
   const game = new Game({ questionProvider: cfg.questionProvider, onMatchComplete: cfg.onMatchComplete });
-  const arena = new Arena(scene, renderer, { teamSize: game.teamSize });
+  const arena = new Arena(scene, renderer, { teamSize: game.teamSize, lowPower: isTouchDevice });
   const effects = new Effects(scene);
   let bodies = game.fighters.map((f) => new FighterBody(scene, game, arena, f, effects, skinFor(f)));
   const player = new Player(game, arena, bodies[0]);
@@ -285,15 +290,17 @@ dom.addEventListener('wheel', (e) => { camDist = Math.max(7.5, Math.min(20, camD
 
 dom.addEventListener('touchstart', (e) => {
   if (e.target !== dom) return;
+  if (game.phase === PHASES.BATTLE && e.cancelable) e.preventDefault();
   sfx.unlock();
   for (const t of e.changedTouches) {
     if (orbitTouchId === null && t.clientX > window.innerWidth * 0.42) {
       orbitTouchId = t.identifier; lastTX = t.clientX; lastTY = t.clientY;
     }
   }
-}, { passive: true, signal: ac.signal });
+}, { passive: false, signal: ac.signal });
 window.addEventListener('touchmove', (e) => {
   if (orbitTouchId === null) return;
+  if (e.cancelable) e.preventDefault();
   for (const t of e.changedTouches) {
     if (t.identifier === orbitTouchId) {
       manualCamHold = 0.85;
@@ -302,10 +309,12 @@ window.addEventListener('touchmove', (e) => {
       lastTX = t.clientX; lastTY = t.clientY;
     }
   }
-}, { passive: true, signal: ac.signal });
-window.addEventListener('touchend', (e) => {
+}, { passive: false, signal: ac.signal });
+const endOrbitTouch = (e) => {
   for (const t of e.changedTouches) if (t.identifier === orbitTouchId) orbitTouchId = null;
-}, sig);
+};
+window.addEventListener('touchend', endOrbitTouch, sig);
+window.addEventListener('touchcancel', endOrbitTouch, sig);
 
 function getCameraTarget() {
   const pb = getPlayerBody();
@@ -419,11 +428,8 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'F3') { e.preventDefault(); ui.toggleDiag(); }
 }, sig);
 window.addEventListener('keyup', (e) => keys.delete(e.code), sig);
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  applyPixelCap();
-}, sig);
+window.addEventListener('resize', applyPixelCap, sig);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', applyPixelCap, sig);
 
 window.__pbaDiag = () => ({
   calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
@@ -582,11 +588,11 @@ function animate() {
   ui.updateDiag(window.__pbaDiag());
   renderer.render(scene, camera);
   frameCount += 1;
-  if (frameCount > 150 && rawDt > 0) {
+  if (frameCount > 60 && rawDt > 0) {
     if (rawDt > 0.024) { qualitySlow += rawDt; qualityFast = 0; }
     else if (rawDt < 0.0185) { qualityFast += rawDt; qualitySlow = Math.max(0, qualitySlow - rawDt * 0.5); }
-    if (qualitySlow > 2 && qualityCap > MIN_PIXEL_CAP) {
-      qualityCap = Math.max(MIN_PIXEL_CAP, qualityCap - 0.1);
+    if (qualitySlow > 1.5 && qualityCap > MIN_PIXEL_CAP) {
+      qualityCap = Math.max(MIN_PIXEL_CAP, qualityCap - 0.12);
       qualitySlow = 0;
       applyPixelCap();
     } else if (qualityFast > 4 && qualityCap < BASE_PIXEL_CAP) {

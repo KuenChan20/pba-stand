@@ -1192,7 +1192,7 @@ function ensureParticleLoop(){
       particleLoopStarted = false;
       return;
     }
-    if (!document.hidden){
+    if (!document.hidden && !document.body.classList.contains('hamon-battle-lock')){
       pctx.clearRect(0,0,canvas.width,canvas.height);
       for (const p of particles){
         p.x+=p.vx; p.y+=p.vy;
@@ -3919,14 +3919,19 @@ let hamonMountSeq = 0;
 const PENDING_HAMON_KEY = 'pba_pending_hamon_room';
 function syncHamonChrome(inBattle){
   if (currentScreen !== 'hamon') return;
-  document.body.classList.toggle('in-battle', !!inBattle);
+  const locked = !!inBattle;
+  document.documentElement.classList.toggle('hamon-battle-lock', locked);
+  document.body.classList.toggle('hamon-battle-lock', locked);
+  document.body.classList.toggle('in-battle', locked);
   const homeBtn = $('#home-btn');
-  if (homeBtn) homeBtn.style.display = inBattle ? 'none' : 'inline-flex';
+  if (homeBtn) homeBtn.style.display = locked ? 'none' : 'inline-flex';
   const topRight = $('.top-right-btns');
-  if (topRight) topRight.style.display = inBattle ? 'none' : 'flex';
+  if (topRight) topRight.style.display = locked ? 'none' : 'flex';
 }
 function unmountHamonMode(){
   hamonMountSeq++;
+  document.documentElement.classList.remove('hamon-battle-lock');
+  document.body.classList.remove('hamon-battle-lock');
   if (hamonCtrl && typeof hamonCtrl.destroy === 'function'){
     try { hamonCtrl.destroy(); } catch(e){}
   }
@@ -4175,7 +4180,7 @@ async function startHamonMatch(route){
   if (hLoadText) hLoadText.textContent = (route && route.autoCreateHost) ? '正在建立房間…' : '正在載入波紋對決…';
   if (hLoad) hLoad.classList.remove('hidden');
   try{
-    const mod = await import(new URL('js/hamon/main.js?v=9', document.baseURI).href);
+    const mod = await import(new URL('js/hamon/main.js?v=10', document.baseURI).href);
     if (seq !== hamonMountSeq || currentScreen !== 'hamon') {
       if (hLoad) hLoad.classList.add('hidden');
       return;
