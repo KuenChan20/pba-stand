@@ -6,8 +6,8 @@ export function buildOnlineRoster(snap, myUid) {
   const n = Math.max(2, Math.min(5, room.team_size || 2));
   const mySeat = seats.find((s) => s.user_id === myUid);
   const myFaction = mySeat ? mySeat.faction : 'hamon';
-  const spawnZ = n <= 2 ? 20 : n === 3 ? 25 : n === 4 ? 30 : 35;
-  const spread = n <= 2 ? 9 : n === 3 ? 15 : n === 4 ? 20 : 25;
+  const spawnZ = n <= 2 ? 28 : n === 3 ? 36 : n === 4 ? 44 : 52;
+  const spread = n <= 2 ? 13 : n === 3 ? 21 : n === 4 ? 28 : 36;
   const botZh = ['一', '二', '三', '四', '五'];
   const defs = [];
 
@@ -20,7 +20,7 @@ export function buildOnlineRoster(snap, myUid) {
     for (let i = 0; i < count; i++) {
       const t = count <= 1 ? 0 : (i / (count - 1)) * 2 - 1;
       const x = +(t * spread).toFixed(2);
-      const arcOffset = Math.abs(t) * (n >= 4 ? 2.4 : 1.0);
+      const arcOffset = Math.abs(t) * (n >= 4 ? 3.2 : 1.4);
       const zSign = faction === 'hamon' ? 1 : -1;
       const z = +(zSign * (spawnZ - arcOffset)).toFixed(2);
       const seat = teamSeats[i];
@@ -37,7 +37,7 @@ export function buildOnlineRoster(snap, myUid) {
           archetype: seat.archetype || CHARACTER_ROSTER[faction][i % 5].id,
           archetypeIndex: i,
           spawn: [x, z],
-          speed: isMe ? 14 : 12.5,
+          speed: isMe ? 16 : 14,
           quotaTimer: 0
         });
       } else {
@@ -53,7 +53,7 @@ export function buildOnlineRoster(snap, myUid) {
           archetype: arch,
           archetypeIndex: i,
           spawn: [x, z],
-          speed: 11.5,
+          speed: 13,
           quotaTimer: 7.0 + i * 1.1
         });
       }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FACTIONS, PHASES, HAMON_SKILLS, VAMPIRE_SKILLS, BASIC_ATTACK } from './game.js';
+import { FACTIONS, PHASES, HAMON_SKILLS, VAMPIRE_SKILLS } from './game.js';
 import { CHARACTER_ROSTER } from './characters.js';
 import { sfx } from './audio.js';
 
@@ -41,6 +41,7 @@ export class UI {
       hud: q('hamon-hud'),
       sizeRow: q('hamon-size-row'),
       onlineSizeRow: q('hamon-online-size-row'),
+      setupSummary: q('hamon-setup-summary'),
       charRow: q('hamon-char-row'),
       modeNote: q('hamon-mode-note'),
       leftoverBox: q('hamon-leftover'),
@@ -99,7 +100,6 @@ export class UI {
       skillPanel: q('hamon-skill-panel'),
       btnJump: q('hamon-btn-jump'),
       btnDodge: q('hamon-btn-dodge'),
-      btnAttack: q('hamon-btn-attack'),
       btnLockSwitch: q('hamon-btn-lock-switch'),
       dodgeCdSpan: q('hamon-btn-dodge') ? q('hamon-btn-dodge').querySelector('[data-cd]') : null,
       lockTargetSpan: q('hamon-btn-lock-switch') ? q('hamon-btn-lock-switch').querySelector('[data-target]') : null,
@@ -155,11 +155,15 @@ export class UI {
     if (startSoloBtn) startSoloBtn.addEventListener('click', () => this.game.selectFaction(this.game.selectedFaction), sig);
     if (this.el.onlineSizeRow) {
       this.el.onlineSizeRow.addEventListener('click', (e) => {
-        e.stopPropagation();
         const btn = e.target.closest('[data-osize]');
         if (!btn) return;
-        this.onlineTeamSize = Number(btn.dataset.osize) || 5;
-        this.el.onlineSizeRow.querySelectorAll('[data-osize]').forEach((b) => b.classList.toggle('active', Number(b.dataset.osize) === this.onlineTeamSize));
+        const n = Math.max(2, Math.min(5, Number(btn.dataset.osize) || 5));
+        this.onlineTeamSize = n;
+        this.game.setTeamSize(n);
+        this.el.onlineSizeRow.querySelectorAll('[data-osize]').forEach((b) => b.classList.toggle('on', Number(b.dataset.osize) === n));
+        if (this.el.setupSummary) this.el.setupSummary.textContent = n + 'v' + n;
+        if (this.el.sizeRow) this.el.sizeRow.querySelectorAll('[data-size]').forEach((b) => b.classList.toggle('active', Number(b.dataset.size) === n));
+        if (this.el.modeSub) this.el.modeSub.textContent = '羅馬鬥獸場 · 月夜 ' + n + 'v' + n + ' 即時物理混戰';
       }, sig);
     }
     this.setupOnlineListeners(sig);
@@ -235,12 +239,6 @@ export class UI {
     }
     if (this.el.questionCard) {
       this.el.questionCard.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true, signal: this.ac.signal });
-    }
-    if (this.el.btnAttack) {
-      this.el.btnAttack.addEventListener('pointerdown', (e) => {
-        e.preventDefault(); e.stopPropagation(); sfx.unlock();
-        this.triggerBasicAttack();
-      }, sig);
     }
   }
 
@@ -366,17 +364,10 @@ export class UI {
     const leaveBtn = this.q('hamon-btn-leave-room');
     const switchBtn = this.q('hamon-btn-switch-team');
     if (createBtn) {
-      const triggerHost = () => {
+      createBtn.addEventListener('click', () => {
         if (!this.online || !this.online.isAvailable()) { setNote('請先登入學校帳號先可以使用聯機開房'); return; }
         if (this.callbacks.onPickTopicsForHost) { this.callbacks.onPickTopicsForHost(this.onlineTeamSize); return; }
         this.autoCreateOnlineRoom({ teamSize: this.onlineTeamSize, topics: this.callbacks.topics || [] });
-      };
-      createBtn.addEventListener('click', (e) => {
-        if (e.target.closest('#hamon-online-size-row')) return;
-        triggerHost();
-      }, sig);
-      createBtn.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerHost(); }
       }, sig);
     }
     if (this.el.joinForm) this.el.joinForm.addEventListener('submit', async (e) => {
@@ -648,6 +639,8 @@ export class UI {
     if (phase === PHASES.MODE_SELECT) {
       this.checkLeftoverRoom();
     } else if (phase === PHASES.FACTION_SELECT) {
+      if (this.el.sizeRow) this.el.sizeRow.querySelectorAll('[data-size]').forEach((b) => b.classList.toggle('active', Number(b.dataset.size) === this.game.teamSize));
+      if (this.el.modeSub) this.el.modeSub.textContent = '羅馬鬥獸場 · 月夜 ' + this.game.teamSize + 'v' + this.game.teamSize + ' 即時物理混戰';
       this.renderCharRow();
       if (this.callbacks.onPreviewChange) this.callbacks.onPreviewChange();
     } else if (phase === PHASES.LOBBY && this.online && this.online.roomSnap) {
@@ -667,7 +660,7 @@ export class UI {
 
   showScreen(phase) {
     if (this.root && this.root.classList) {
-      this.root.classList.toggle('is-menu-bg', phase !== PHASES.BATTLE && phase !== PHASES.RESULT);
+      this.root.classList.toggle('is-menu-bg', phase !== PHASES.BATTLE);
     }
     if (this.callbacks.onPhaseChange) this.callbacks.onPhaseChange(phase);
     if (this.screens.mode) this.screens.mode.classList.toggle('hidden', phase !== PHASES.MODE_SELECT);
@@ -764,33 +757,6 @@ export class UI {
     });
   }
 
-  triggerBasicAttack() {
-    if (this.game.phase !== PHASES.BATTLE) return;
-    const actorBody = this.getPlayerBody();
-    if (!actorBody || actorBody.state.dead) return;
-    const target = this.lockControl ? this.lockControl.getLockedTarget() : null;
-    if (!this.skills.cast(actorBody, BASIC_ATTACK, this.bodies, target)) {
-      this.player.bufferAction({ type: 'attack' });
-    } else if (this.game.mode === 'online' && this.online && !this.online.isHost()) {
-      this.online.broadcast('inp', { k: 'cast', id: actorBody.state.id, s: -1, tid: target ? target.state.id : null });
-    }
-    this.updateHUD();
-  }
-
-  tryBufferedBasicAttack() {
-    const actorBody = this.getPlayerBody();
-    if (!actorBody || actorBody.state.dead) return false;
-    const target = this.lockControl ? this.lockControl.getLockedTarget() : null;
-    const ok = this.skills.cast(actorBody, BASIC_ATTACK, this.bodies, target);
-    if (ok) {
-      if (this.game.mode === 'online' && this.online && !this.online.isHost()) {
-        this.online.broadcast('inp', { k: 'cast', id: actorBody.state.id, s: -1, tid: target ? target.state.id : null });
-      }
-      this.updateHUD();
-    }
-    return ok;
-  }
-
   triggerSkillIndex(idx) {
     if (this.game.phase !== PHASES.BATTLE) return;
     const list = this.game.playerFaction === FACTIONS.HAMON ? HAMON_SKILLS : VAMPIRE_SKILLS;
@@ -799,7 +765,7 @@ export class UI {
     if (!skill || !actorBody) return;
     if (!this.game.canCast(actorBody.state, skill)) {
       sfx.denied();
-      this.game.lastLog = actorBody.state.dead ? '你已倒下' : '能量不足';
+      this.game.lastLog = actorBody.state.dead ? '你已倒下' : '能量不足（需 ' + skill.cost + ' 格，請先答題儲能）';
       this.el.statusText.textContent = this.game.lastLog;
       return;
     }
@@ -843,7 +809,7 @@ export class UI {
     }, 260);
   }
 
-  spawnFloatText(worldPos, text, variant = 'dmg', offsetY = 2.6, offsetX = 0) {
+  spawnFloatText(worldPos, text, variant = 'dmg', offsetY = 1.9, offsetX = 0) {
     const overlay = this.el.vfxOverlay;
     if (!overlay || !this.camera || !worldPos) return;
     const v = new THREE.Vector3(worldPos.x, worldPos.y + offsetY, worldPos.z).project(this.camera);
@@ -913,7 +879,7 @@ export class UI {
         this.nameplates[id] = np;
       }
       if (!active || b.state.dead) { np.el.classList.add('hidden'); continue; }
-      const v = new THREE.Vector3(b.position.x, b.position.y + 3.45, b.position.z).project(this.camera);
+      const v = new THREE.Vector3(b.position.x, b.position.y + 2.55, b.position.z).project(this.camera);
       if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) { np.el.classList.add('hidden'); continue; }
       np.el.classList.remove('hidden');
       np.el.classList.toggle('is-locked', id === lockedId);

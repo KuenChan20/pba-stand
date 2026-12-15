@@ -2,19 +2,14 @@ import { QUESTIONS } from './questions.js';
 import { sfx } from './audio.js';
 import { CHARACTER_ROSTER } from './characters.js';
 
-export const BASIC_ATTACK = {
-  id: 'basic_combo', name: '輕擊', cost: 0, range: 3.8, dmg: 5, kb: 0.7, heavy: false,
-  windup: 0.09, recovery: 0.16, lungeDist: 1.5, aoe: false, telegraph: 'none', desc: '0格快速三連擊'
-};
-
 export const HAMON_SKILLS = [
-  { id: 'hamon_punch', name: '波紋連擊拳', cost: 1, range: 5.5, dmg: 14, kb: 2.2, heavy: false, windup: 0.14, recovery: 0.22, lungeDist: 2.8, aoe: false, telegraph: 'none', desc: '前衝近戰波紋拳' },
-  { id: 'yellow_overdrive', name: '黃之波紋', cost: 2, range: 8.5, dmg: 24, kb: 4.0, heavy: true, windup: 0.36, recovery: 0.34, lungeDist: 0, aoe: true, telegraph: 'ring', desc: '太陽金色爆發重擊' }
+  { id: 'hamon_punch', name: '波紋連擊拳', cost: 1, range: 7.5, dmg: 14, kb: 2.2, heavy: false, windup: 0.14, recovery: 0.22, lungeDist: 4.0, aoe: false, telegraph: 'none', desc: '前衝近戰波紋拳' },
+  { id: 'yellow_overdrive', name: '黃之波紋', cost: 2, range: 11.5, dmg: 24, kb: 4.0, heavy: true, windup: 0.36, recovery: 0.34, lungeDist: 0, aoe: true, telegraph: 'ring', desc: '太陽金色爆發重擊' }
 ];
 
 export const VAMPIRE_SKILLS = [
-  { id: 'shadow_freeze', name: '暗夜突襲', cost: 1, range: 9.0, dmg: 12, kb: 1.8, heavy: false, windup: 0.18, recovery: 0.24, lungeDist: 6.0, aoe: false, telegraph: 'line', desc: '影閃冷凍，下次充能減半' },
-  { id: 'eye_beam', name: '空裂眼刺驚', cost: 2, range: 18.0, dmg: 22, kb: 4.0, heavy: true, windup: 0.38, recovery: 0.30, lungeDist: 0, aoe: false, beam: true, telegraph: 'beam', desc: '遠程高壓雷射貫穿' }
+  { id: 'shadow_freeze', name: '暗夜突襲', cost: 1, range: 12.5, dmg: 12, kb: 1.8, heavy: false, windup: 0.18, recovery: 0.24, lungeDist: 8.5, aoe: false, telegraph: 'line', desc: '影閃冷凍，下次充能減半' },
+  { id: 'eye_beam', name: '空裂眼刺驚', cost: 2, range: 25.0, dmg: 22, kb: 4.0, heavy: true, windup: 0.38, recovery: 0.30, lungeDist: 0, aoe: false, beam: true, telegraph: 'beam', desc: '遠程高壓雷射貫穿' }
 ];
 
 export const FACTIONS = { HAMON: 'hamon', VAMPIRE: 'vampire' };
@@ -106,8 +101,8 @@ export class Game {
     if (Array.isArray(rosterOverride) && rosterOverride.length > 0) {
       defs = rosterOverride;
     } else {
-      const spawnZ = n <= 2 ? 20 : n === 3 ? 25 : n === 4 ? 30 : 35;
-      const spread = n <= 2 ? 9 : n === 3 ? 15 : n === 4 ? 20 : 25;
+      const spawnZ = n <= 2 ? 28 : n === 3 ? 36 : n === 4 ? 44 : 52;
+      const spread = n <= 2 ? 13 : n === 3 ? 21 : n === 4 ? 28 : 36;
       const allyZh = ['一', '二', '三', '四'];
       const enemyZh = ['一', '二', '三', '四', '五'];
       const pPick = this.playerArchetype[pf] || CHARACTER_ROSTER[pf][0].id;
@@ -117,32 +112,32 @@ export class Game {
       for (let i = 0; i < n; i++) {
         const t = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
         const x = +(t * spread).toFixed(2);
-        const arcOffset = Math.abs(t) * (n >= 4 ? 2.4 : 1.0);
+        const arcOffset = Math.abs(t) * (n >= 4 ? 3.2 : 1.4);
         defs.push({
           id: i === 0 ? 'player' : 'ally' + i,
           label: i === 0 ? '你' : '隊友' + allyZh[i - 1],
           isPlayer: i === 0, isRemote: false,
           team: 'ally', faction: pf, archetype: allyPool[i % allyPool.length], archetypeIndex: i,
           spawn: [x, +(spawnZ - arcOffset).toFixed(2)],
-          speed: i === 0 ? 14 : 11.5, quotaTimer: i === 0 ? 0 : 6.5 + i * 1.1
+          speed: i === 0 ? 16 : 13, quotaTimer: i === 0 ? 0 : 6.5 + i * 1.1
         });
       }
       for (let i = 0; i < n; i++) {
         const t = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
         const x = +(t * spread).toFixed(2);
-        const arcOffset = Math.abs(t) * (n >= 4 ? 2.4 : 1.0);
+        const arcOffset = Math.abs(t) * (n >= 4 ? 3.2 : 1.4);
         defs.push({
           id: 'enemy' + (i + 1),
           label: '敵人' + enemyZh[i],
           isPlayer: false, isRemote: false,
           team: 'enemy', faction: ef, archetype: enemyPool[i % enemyPool.length], archetypeIndex: i,
           spawn: [x, +(-(spawnZ - arcOffset)).toFixed(2)],
-          speed: 11.5, quotaTimer: 7.5 + i * 1.0
+          speed: 13, quotaTimer: 7.5 + i * 1.0
         });
       }
     }
     this.fighters = defs.map((d) => ({
-      ...d, life: 100, maxLife: 100, quota: 1, maxQuota: 3, halfQuotaDebuff: false, shieldTimer: 0, dead: false, respawnTimer: 0, kills: 0, deaths: 0, hitStunTimer: 0
+      ...d, life: 100, maxLife: 100, quota: 0, maxQuota: 3, halfQuotaDebuff: false, shieldTimer: 0, dead: false, respawnTimer: 0, kills: 0, deaths: 0, hitStunTimer: 0
     }));
     this.fighterMap = Object.fromEntries(this.fighters.map((f) => [f.id, f]));
   }
@@ -192,7 +187,7 @@ export class Game {
     this.winnerTeam = null;
     this.timeScale = 1.0;
     this.hitstopRemaining = 0;
-    this.lastLog = this.mode === 'online' ? '聯機對決開始！' : '羅馬鬥獸場夜戰開始！';
+    this.lastLog = this.mode === 'online' ? '聯機對決開始！先答題儲能再出招' : '夜戰開始！先答題儲能再出招';
     this.setPhase(PHASES.BATTLE);
   }
 

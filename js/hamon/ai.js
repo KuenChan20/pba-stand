@@ -1,4 +1,4 @@
-import { FACTIONS, PHASES, HAMON_SKILLS, VAMPIRE_SKILLS, BASIC_ATTACK } from './game.js';
+import { FACTIONS, PHASES, HAMON_SKILLS, VAMPIRE_SKILLS } from './game.js';
 
 export class AIManager {
   constructor(game, arena, bodies, skills) {
@@ -95,7 +95,7 @@ export class AIManager {
 
     if (this.dodgeChecks[s.id] <= 0 && body.dodgeCooldown <= 0 && body.dodgeTimer <= 0) {
       this.dodgeChecks[s.id] = 0.45;
-      const threat = this.bodies.find((b) => !b.state.dead && b.state.team !== s.team && b.castPhase === 'windup' && this.arena.distance(body.position, b.position) < 9.5);
+      const threat = this.bodies.find((b) => !b.state.dead && b.state.team !== s.team && b.castPhase === 'windup' && this.arena.distance(body.position, b.position) < 13.0);
       if (threat && Math.random() < 0.22) {
         const tx = threat.position.x - body.position.x, tz = threat.position.z - body.position.z;
         body.requestDodge(-tz, tx);
@@ -111,13 +111,18 @@ export class AIManager {
     const dz = target.position.z - body.position.z;
     const len = Math.hypot(dx, dz) || 1;
     let mx = 0, mz = 0;
-    if (s.faction === FACTIONS.VAMPIRE && s.quota >= 2 && dist < 14) {
+    const list = s.faction === FACTIONS.VAMPIRE ? VAMPIRE_SKILLS : HAMON_SKILLS;
+    if (s.quota < list[0].cost) {
+      if (dist < 9.0) { mx = -dx / len; mz = -dz / len; }
+      else if (dist > 15.0) { mx = dx / len; mz = dz / len; }
+      else { mx = -dz / len; mz = dx / len; }
+    } else if (s.faction === FACTIONS.VAMPIRE && s.quota >= 2 && dist < 20.0) {
       if (this.arena.raycastPillars(body.position, target.position).blocked) {
         mx = -dz / len; mz = dx / len;
-      } else if (dist < 6.5) {
+      } else if (dist < 9.0) {
         mx = -dx / len; mz = -dz / len;
       }
-    } else if (dist > 2.2) {
+    } else if (dist > 3.0) {
       mx = dx / len; mz = dz / len;
     }
 
@@ -147,10 +152,9 @@ export class AIManager {
       }
     }
     if (!chosen && s.quota >= list[0].cost && dist <= list[0].range - 0.3) chosen = list[0];
-    if (!chosen && dist <= BASIC_ATTACK.range - 0.3) chosen = BASIC_ATTACK;
 
     if (chosen && this.skills.cast(body, chosen, this.bodies, target)) {
-      this.cooldowns[s.id] = chosen.cost === 0 ? 0.65 : 1.25;
+      this.cooldowns[s.id] = 1.25;
     }
   }
 }

@@ -3,6 +3,8 @@ import { FACTIONS } from './game.js';
 import { createFighter, animateFighter, faceToward, restoreFighterMaterials } from './characters.js';
 import { sfx } from './audio.js';
 
+const FIGHTER_SCALE = 0.7;
+
 function ringColorFor(state) {
   if (state.isPlayer) return 0xf0d060;
   return state.team === 'ally' ? 0x4cc9f0 : 0xe04858;
@@ -16,7 +18,7 @@ export class FighterBody {
     this.state = state;
     this.effects = effects;
     this.skin = skin;
-    this.radius = 0.95;
+    this.radius = 0.66;
     this.position = new THREE.Vector3(state.spawn[0], 0, state.spawn[1]);
     this.vel = new THREE.Vector3();
     this.vy = 0;
@@ -56,6 +58,7 @@ export class FighterBody {
     const isCoarse = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     const liteOutline = this.game.teamSize >= 4 || isCoarse;
     this.mesh = createFighter(kind, this.skin, archetype, { liteOutline });
+    this.mesh.scale.setScalar(FIGHTER_SCALE);
     this.ringMesh = new THREE.Mesh(
       new THREE.RingGeometry(0.62, 0.84, 24),
       new THREE.MeshBasicMaterial({
@@ -64,7 +67,7 @@ export class FighterBody {
       })
     );
     this.ringMesh.rotation.x = -Math.PI / 2;
-    this.ringMesh.position.y = 0.04;
+    this.ringMesh.position.y = 0.05;
     this.mesh.add(this.ringMesh);
     this.mesh.position.copy(this.position);
     this.scene.add(this.mesh);
@@ -224,7 +227,7 @@ export class FighterBody {
     if (this.dodgeInvulnTimer > 0) this.dodgeInvulnTimer = Math.max(0, this.dodgeInvulnTimer - dt);
     if (this.dodgeTimer > 0) {
       this.dodgeTimer = Math.max(0, this.dodgeTimer - dt);
-      this.moveBy(this.dodgeDir.clone().multiplyScalar(28 * dt));
+      this.moveBy(this.dodgeDir.clone().multiplyScalar(32 * dt));
       this.afterImageTimer -= dt;
       if (this.afterImageTimer <= 0 && this.effects) {
         this.afterImageTimer = 0.065;

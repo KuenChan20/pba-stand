@@ -44,10 +44,9 @@ export class Skills {
     return dir.normalize();
   }
 
-  applyHit(actorBody, targetBody, skill, step = 1) {
-    const isFinisher = skill.id === 'basic_combo' && step === 3;
-    const baseDmg = isFinisher ? 8 : skill.dmg;
-    const kb = isFinisher ? 1.6 : skill.kb;
+  applyHit(actorBody, targetBody, skill) {
+    const baseDmg = skill.dmg;
+    const kb = skill.kb;
     const boosted = actorBody.state.isPlayer && skill.cost > 0 && this.game.streakBonusPct > 0;
     const dmg = (actorBody.state.isPlayer && skill.cost > 0) ? this.game.consumePlayerBonus(baseDmg) : baseDmg;
     const dir = new THREE.Vector3().subVectors(targetBody.position, actorBody.position).setY(0);
@@ -55,13 +54,11 @@ export class Skills {
     targetBody.applyHit(dir, kb);
     if (skill.id === 'shadow_freeze') this.game.applyHalfQuotaDebuff(targetBody.state.id);
     const fxColor = actorBody.state.faction === 'vampire' ? 0xff4466 : 0xffd760;
-    if (this.effects) this.effects.hitBurst(targetBody.position, skill.heavy || isFinisher, fxColor);
-    if (skill.id === 'basic_combo' && !isFinisher) sfx.lightHit(step);
-    else sfx.hit(skill.heavy);
+    if (this.effects) this.effects.hitBurst(targetBody.position, skill.heavy, fxColor);
+    sfx.hit(skill.heavy);
     if (skill.heavy) this.game.triggerHitstop(70, 0.05);
-    else if (isFinisher) this.game.triggerHitstop(40, 0.22);
     if (this.game.onHitImpact) {
-      this.game.onHitImpact(targetBody.state.id, skill.heavy || isFinisher, skill.id, {
+      this.game.onHitImpact(targetBody.state.id, skill.heavy, skill.id, {
         dmg: dealt || dmg, pos: targetBody.position, boosted
       });
     }
@@ -80,7 +77,7 @@ export class Skills {
     const s = actorBody.state;
     if (s.dead || s.hitStunTimer > 0 || actorBody.dodgeTimer > 0) return false;
     if (actorBody.castPhase === 'windup' || actorBody.castPhase === 'active') return false;
-    if (actorBody.castPhase === 'recovery' && skill.cost === 0 && skill.id !== 'basic_combo') return false;
+    if (actorBody.castPhase === 'recovery' && skill.cost === 0) return false;
     if (skill.cost > 0 && !this.game.spendQuota(s, skill)) return false;
 
     this.pendingCasts = this.pendingCasts.filter((c) => c.actorBody !== actorBody);
@@ -89,15 +86,11 @@ export class Skills {
     if (target && actorBody.mesh) faceToward(actorBody.mesh, actorBody.position, target.position);
     const aimDir = this.getAimDir(actorBody, target);
 
-    if (skill.id === 'basic_combo') {
-      actorBody.comboStep = (actorBody.comboStep % 3) + 1;
-      actorBody.comboResetTimer = 0.85;
-    }
     const windup = skill.windup ?? 0.14;
     const recovery = skill.recovery ?? 0.22;
     const activeDur = (skill.aoe || skill.beam) ? 0 : (skill.lungeDist > 0 ? 0.15 : 0.08);
     actorBody.castPhase = 'windup';
-    actorBody.triggerAttack(skill.id, windup, 'windup', actorBody.comboStep);
+    actorBody.triggerAttack(skill.id, windup, 'windup', 1);
     actorBody.squashY = 1.08;
 
     if (this.effects) {
@@ -110,13 +103,13 @@ export class Skills {
         this.effects.telegraphBeam(actorBody.position, ray.blocked ? ray.hitPoint : rawEnd, windup, 0xff3355);
         sfx.charge();
       } else if (skill.telegraph === 'line') {
-        const dashEnd = actorBody.position.clone().addScaledVector(aimDir, Math.min(skill.range, 7.5));
+        const dashEnd = actorBody.position.clone().addScaledVector(aimDir, Math.min(skill.range, 10.5));
         this.effects.telegraphBeam(actorBody.position, dashEnd, windup, 0xdd3366);
       }
     }
 
     this.pendingCasts.push({
-      actorBody, skill, target, aimDir, step: actorBody.comboStep,
+      actorBody, skill, target, aimDir, step: 1,
       phase: 'windup', timer: windup, maxWindup: windup, activeTimer: activeDur, recTimer: recovery,
       hitIds: new Set(), dodgedIds: new Set(), hits: 0, dodges: 0
     });
@@ -196,7 +189,7 @@ export class Skills {
     const beamEnd = ray.blocked ? ray.hitPoint : rawEnd;
     if (this.effects) this.effects.eyeBeam(actorBody.position, beamEnd);
     for (const e of enemies) {
-      if (this.pointToSegDistXZ(e.position, actorBody.position, beamEnd) <= 1.45 && Math.abs(actorBody.position.y - e.position.y) <= 3.0) {
+      if (this.pointToSegDistXZ(e.position, actorBody.position, beamEnd) <= 1.8 && Math.abs(actorBody.position.y - e.position.y) <= 3.0) {
         if (e.isInvulnerable && e.isInvulnerable()) { dodged++; this.handleDodge(e); }
         else { this.applyHit(actorBody, e, skill, step); hits++; }
       }
@@ -214,25 +207,22 @@ export class Skills {
       const moveD = target ? Math.min(skill.lungeDist, Math.max(0, dist - 1.3)) : skill.lungeDist * 0.6;
       if (moveD > 0.1) actorBody.startLunge(aimDir, moveD, c.activeTimer);
     }
-    if (skill.id === 'basic_combo') {
-      sfx.swing(step);
-      if (this.effects) this.effects.lightSlash(actorBody.position, actorBody.mesh ? actorBody.mesh.rotation.y : 0, actorBody.state.faction, step);
-    } else if (skill.id === 'shadow_freeze') {
+    if (skill.id === 'shadow_freeze') {
       sfx.freeze();
       if (this.effects) {
-        this.effects.dashStreak(before, before.clone().addScaledVector(aimDir, Math.min(skill.lungeDist, 5)));
-        this.effects.freezeMist(target ? target.position : before.clone().addScaledVector(aimDir, 4));
+        this.effects.dashStreak(before, before.clone().addScaledVector(aimDir, Math.min(skill.lungeDist, 8.0)));
+        this.effects.freezeMist(target ? target.position : before.clone().addScaledVector(aimDir, 4.5));
       }
     } else {
       sfx.swing(2);
-      if (this.effects) this.effects.hamonPunch(target ? target.position.clone().lerp(actorBody.position, 0.25) : before.clone().addScaledVector(aimDir, 3));
+      if (this.effects) this.effects.hamonPunch(target ? target.position.clone().lerp(actorBody.position, 0.25) : before.clone().addScaledVector(aimDir, 3.5));
     }
   }
 
   scanMeleeHits(c, bodies) {
     const { actorBody, skill, aimDir, step } = c;
     const who = actorBody.state.isPlayer ? '' : actorBody.state.label + '：';
-    const reach = skill.id === 'basic_combo' ? 3.55 : 3.85;
+    const reach = 5.4;
     for (const e of bodies) {
       if (e.state.dead || e.state.team === actorBody.state.team || c.hitIds.has(e.state.id) || c.dodgedIds.has(e.state.id)) continue;
       if (Math.abs(actorBody.position.y - e.position.y) > 3.0) continue;
@@ -241,7 +231,7 @@ export class Skills {
       const dist = Math.hypot(dx, dz);
       if (dist > reach) continue;
       const dot = dist > 0.01 ? (dx * aimDir.x + dz * aimDir.z) / dist : 1;
-      if (dist > 2.2 && dot < 0.3) continue;
+      if (dist > 2.8 && dot < 0.3) continue;
       if (e.isInvulnerable && e.isInvulnerable()) {
         c.dodgedIds.add(e.state.id);
         c.dodges++;
@@ -252,7 +242,7 @@ export class Skills {
         c.hits++;
         actorBody.lungeTimer = Math.min(actorBody.lungeTimer, 0.035);
         const dmg = this.applyHit(actorBody, e, skill, step);
-        this.game.lastLog = who + (skill.id === 'basic_combo' ? '輕擊' + step + '段' : skill.name) + (c.hits > 1 ? ' ×' + c.hits : '命中（-' + dmg + '）');
+        this.game.lastLog = who + skill.name + (c.hits > 1 ? ' ×' + c.hits : '命中（-' + dmg + '）');
       }
     }
   }

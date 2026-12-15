@@ -164,10 +164,10 @@ export class Arena {
   }
 
   radiusForSize(n) {
-    if (n >= 5) return 84;
-    if (n === 4) return 74;
-    if (n === 3) return 64;
-    return 54;
+    if (n >= 5) return 120;
+    if (n === 4) return 104;
+    if (n === 3) return 88;
+    return 74;
   }
 
   dispose() {
@@ -214,31 +214,31 @@ export class Arena {
 
   buildSkyAndLighting() {
     const sky = new THREE.Mesh(
-      new THREE.SphereGeometry(280, 24, 14),
+      new THREE.SphereGeometry(420, 24, 14),
       new THREE.MeshBasicMaterial({ map: nightSkyTexture(), side: THREE.BackSide, fog: false, depthWrite: false })
     );
     this.group.add(sky);
     this.scene.background = new THREE.Color(0x0a1022);
-    this.scene.fog = new THREE.FogExp2(0x161932, Math.max(0.0024, 0.175 / this.radius));
+    this.scene.fog = new THREE.FogExp2(0x161932, Math.max(0.0018, 0.175 / this.radius));
 
     const starPos = new Float32Array(420 * 3);
     for (let i = 0; i < 420; i++) {
       const theta = hash01(i * 1.7) * Math.PI * 2;
       const phi = hash01(i * 2.9) * Math.PI * 0.44 + 0.04;
-      const r = 240;
+      const r = 360;
       starPos[i * 3] = Math.cos(theta) * Math.cos(phi) * r;
       starPos[i * 3 + 1] = Math.sin(phi) * r;
       starPos[i * 3 + 2] = Math.sin(theta) * Math.cos(phi) * r;
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-    this.group.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xdbe8ff, size: 1.1, fog: false })));
+    this.group.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xdbe8ff, size: 1.4, fog: false })));
 
     const moon = new THREE.Mesh(
-      new THREE.SphereGeometry(5.6, 20, 14),
+      new THREE.SphereGeometry(7.2, 20, 14),
       new THREE.MeshBasicMaterial({ color: 0xeaf2ff, fog: false, toneMapped: false })
     );
-    moon.position.set(-55, 68, -80);
+    moon.position.set(-75, 92, -110);
     const moonHalo = makeGlowSprite(THREE, 0xc8dcff, 36, 0.38, { fog: false });
     moonHalo.position.copy(moon.position);
     this.group.add(moon, moonHalo);
@@ -295,7 +295,7 @@ export class Arena {
     this.group.add(floor);
 
     const outer = new THREE.Mesh(
-      new THREE.RingGeometry(this.radius, 260, 48),
+      new THREE.RingGeometry(this.radius, 380, 48),
       new THREE.MeshStandardMaterial({ color: 0x161820, roughness: 0.98 })
     );
     outer.rotation.x = -Math.PI / 2;
@@ -390,7 +390,7 @@ export class Arena {
     const flameMat = new THREE.MeshBasicMaterial({ color: 0xff9233, transparent: true, opacity: 0.9, toneMapped: false });
     const bowlGeo = new THREE.CylinderGeometry(0.9, 0.45, 1.5, 10);
     const flameGeo = new THREE.ConeGeometry(0.65, 1.8, 7);
-    const count = this.teamSize >= 4 ? 14 : 10;
+    const count = this.teamSize >= 4 ? 18 : 14;
     const bowls = new THREE.InstancedMesh(bowlGeo, bronzeMat, count);
     const d = new THREE.Object3D();
     const rBrazier = this.playRadius - 1.1;
@@ -459,15 +459,19 @@ export class Arena {
     const n = this.teamSize;
     if (n <= 2) {
       let i = 0;
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) this.addPillar(sx * 15.5, sz * 15.5, heights[i++], pillarMat);
+      const rIn = this.radius * 0.29;
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) this.addPillar(sx * rIn, sz * rIn, heights[i++], pillarMat);
     } else if (n === 3) {
+      const rIn = this.radius * 0.33;
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
-        this.addPillar(Math.cos(a) * 21, Math.sin(a) * 21, heights[i], pillarMat);
+        this.addPillar(Math.cos(a) * rIn, Math.sin(a) * rIn, heights[i], pillarMat);
       }
     } else {
       let i = 0;
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) this.addPillar(sx * 14.0, sz * 12.0, heights[i++], pillarMat);
+      const rInX = this.radius * 0.18;
+      const rInZ = this.radius * 0.16;
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) this.addPillar(sx * rInX, sz * rInZ, heights[i++], pillarMat);
       const rOut = this.radius * 0.62;
       for (const [ax, az] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) this.addPillar(ax * rOut, az * rOut, heights[i++], pillarMat);
     }
@@ -503,7 +507,7 @@ export class Arena {
     return 0;
   }
 
-  resolveCollisions(pos, radius = 0.95, currentY = 0) {
+  resolveCollisions(pos, radius = 0.66, currentY = 0) {
     for (let pass = 0; pass < 2; pass++) {
       for (const s of this.slabs) {
         if (currentY >= s.topY - 0.35) continue;
@@ -540,13 +544,13 @@ export class Arena {
   }
 
   resolveFighterSeparation(bodies) {
-    const minDist = 1.85;
+    const minDist = 1.32;
     for (let i = 0; i < bodies.length; i++) {
       const a = bodies[i];
       if (a.state.dead) continue;
       for (let j = i + 1; j < bodies.length; j++) {
         const b = bodies[j];
-        if (b.state.dead || Math.abs(a.position.y - b.position.y) > 1.8) continue;
+        if (b.state.dead || Math.abs(a.position.y - b.position.y) > 1.3) continue;
         const dx = b.position.x - a.position.x, dz = b.position.z - a.position.z;
         const d2 = dx * dx + dz * dz;
         if (d2 >= minDist * minDist) continue;

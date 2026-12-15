@@ -172,9 +172,9 @@ export class Effects {
 
   yellowOverdrive(pos) {
     this.flashLight(pos, 0xffe066, 34, 0.35);
-    this.groundDecal(pos, 6.0, 0xffb830, 2.8);
+    this.groundDecal(pos, 8.4, 0xffb830, 2.8);
     const group = new THREE.Group();
-    group.position.set(pos.x, pos.y + 1.4, pos.z);
+    group.position.set(pos.x, pos.y + 1.1, pos.z);
     const sun = new THREE.Mesh(
       new THREE.SphereGeometry(0.6, 16, 12),
       new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })
@@ -189,14 +189,14 @@ export class Effects {
       group.add(ray);
     }
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.8, 1.4, 32),
+      new THREE.RingGeometry(1.1, 1.9, 32),
       new THREE.MeshBasicMaterial({ color: 0xfff3a0, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
     );
     ring.rotation.x = -Math.PI / 2;
-    const halo = makeGlowSprite(THREE, 0xffdf60, 6.5, 0.92);
+    const halo = makeGlowSprite(THREE, 0xffdf60, 8.8, 0.92);
     group.add(ring, halo);
     this.spawn(group, 0.85, (fx, t) => {
-      group.scale.setScalar(1 + t * 2.2);
+      group.scale.setScalar(1 + t * 2.8);
       group.rotation.y = t * 2;
       group.children.forEach((c) => {
         if (c.material) c.material.opacity = (c.isSprite ? 0.92 : 0.8) * (1 - t);

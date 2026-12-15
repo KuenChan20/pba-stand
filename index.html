@@ -26,7 +26,7 @@
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
 <link rel="stylesheet" href="css/style.css?v=139">
-<link rel="stylesheet" href="css/hamon.css?v=10">
+<link rel="stylesheet" href="css/hamon.css?v=12">
 </head>
 <body class="high-contrast">
 <!-- ======================= FIXED UI ======================= -->
@@ -613,63 +613,61 @@
 <section id="screen-hamon" class="screen hamon-mode">
   <div id="hamon-canvas"></div>
   <div id="hamon-mode-screen" class="hamon-overlay">
-    <div class="hamon-panel hamon-panel-wide hamon-panel-mode">
-      <div class="mode-topbar">
-        <button id="hamon-btn-mode-home" class="back-btn hamon-back-link" type="button">返回 HOME</button>
-      </div>
+    <div class="wrap" id="hamon-mode-wrap">
+      <button id="hamon-btn-mode-home" class="back-btn" type="button">返回 HOME</button>
       <div id="hamon-leftover" class="hamon-leftover hidden" role="region" aria-label="未結束的房間">
         <p id="hamon-leftover-text" class="hamon-leftover-text"></p>
         <div class="hamon-leftover-actions">
-          <button id="hamon-leftover-return" class="mode-cta" type="button">返回房間</button>
-          <button id="hamon-leftover-leave" class="hamon-back-link" type="button">離開房間</button>
+          <button id="hamon-leftover-return" class="big-cta small" type="button">返回房間</button>
+          <button id="hamon-leftover-leave" class="big-cta small alt" type="button">離開房間</button>
         </div>
       </div>
-      <h2 class="screen-title hamon-title">HAMON ARENA<span class="screen-title-zh hamon-title-zh">選擇對戰方式</span></h2>
-      <p class="screen-sub hamon-sub">支援 2v2–5v5 即時物理混戰。獨自操練，或與同學同場對決</p>
-      <form id="hamon-join-form" class="hamon-join-form" aria-label="以房號加入房間">
+      <h2 class="screen-title">HAMON ARENA<span class="screen-title-zh">選擇對戰方式</span></h2>
+      <p class="screen-sub">支援 2v2–5v5 即時物理混戰。獨自操練，或與同學同場對決</p>
+      <form id="hamon-join-form" class="pbr-join-form" aria-label="以房號加入房間">
         <p class="pbr-join-lead">已有房號，直接加入</p>
         <label for="hamon-join-code">房號 CODE</label>
         <input id="hamon-join-code" name="code" type="text" maxlength="4" minlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="0000" aria-describedby="hamon-code-hint" required>
         <p id="hamon-code-hint">四位數字，由 0000 至 9999</p>
-        <button id="hamon-btn-join-room" class="big-cta mode-cta" type="submit">加入房間 JOIN</button>
+        <button id="hamon-btn-join-room" class="big-cta" type="submit">加入房間 JOIN</button>
       </form>
-      <p id="hamon-mode-note" class="mode-note" role="status" aria-live="polite"></p>
-      <div class="mode-grid">
-        <button id="hamon-btn-mode-solo" class="hamon-mode-card hamon-mode-solo" type="button">
-          <span class="hamon-mode-bg hamon-mode-bg-solo" aria-hidden="true"></span>
-          <span class="hamon-mode-shade" aria-hidden="true"></span>
-          <span class="hamon-mode-body">
-            <span class="mode-kicker">SOLO</span>
-            <span class="mode-h">單人模式</span>
-            <span class="mode-p">獨自對電腦練習，自選 2–10 個課題、2v2–5v5 規模與 10 款造型。下一步：選擇課題。</span>
+      <p id="hamon-mode-note" class="pbr-note" role="status" aria-live="polite"></p>
+      <div class="pbr-mode-grid">
+        <button id="hamon-btn-mode-solo" class="pbr-mode-card hamon-mode-card" type="button">
+          <span class="pbr-mode-bg hamon-mode-bg-solo" aria-hidden="true"></span>
+          <span class="pbr-mode-shade" aria-hidden="true"></span>
+          <span class="pbr-mode-body">
+            <span class="pbr-mode-kicker">SOLO</span>
+            <span class="pbr-mode-title">單人模式</span>
+            <span class="pbr-mode-desc">獨自對電腦練習，自選 2–10 個課題、2v2–5v5 規模與 10 款造型。下一步：選擇課題。</span>
           </span>
         </button>
-        <div id="hamon-btn-create-room" class="hamon-mode-card hamon-mode-online" role="button" tabindex="0">
-          <span class="hamon-mode-bg hamon-mode-bg-online" aria-hidden="true"></span>
-          <span class="hamon-mode-shade" aria-hidden="true"></span>
-          <div class="hamon-mode-body">
-            <div class="mode-online-head">
-              <div>
-                <div class="mode-kicker">ONLINE</div>
-                <div class="mode-h">聯機模式</div>
-              </div>
-              <div id="hamon-online-size-row" class="size-row size-row-sm" role="group" aria-label="房間人數">
-                <button class="size-pill" type="button" data-osize="2">2v2</button>
-                <button class="size-pill" type="button" data-osize="3">3v3</button>
-                <button class="size-pill" type="button" data-osize="4">4v4</button>
-                <button class="size-pill active" type="button" data-osize="5">5v5</button>
-              </div>
-            </div>
-            <p class="mode-p">2v2–5v5 同場對決，支援電腦補位與投射 QR Code。下一步：選擇課題並開設房間。</p>
-          </div>
-        </div>
+        <button id="hamon-btn-create-room" class="pbr-mode-card hamon-mode-card" type="button">
+          <span class="pbr-mode-bg hamon-mode-bg-online" aria-hidden="true"></span>
+          <span class="pbr-mode-shade" aria-hidden="true"></span>
+          <span class="pbr-mode-body">
+            <span class="pbr-mode-kicker">ONLINE</span>
+            <span class="pbr-mode-title">聯機模式</span>
+            <span class="pbr-mode-desc">2v2–5v5 同場對決，支援電腦補位與投射 QR Code。下一步：選擇課題並開設房間。</span>
+          </span>
+        </button>
       </div>
+      <details class="pbr-look hamon-setup-look" id="hamon-setup-look">
+        <summary><span class="pbr-look-label">對戰人數 TEAM SIZE</span><span class="pbr-look-name" id="hamon-setup-summary">5v5</span></summary>
+        <div class="pbr-look-list" id="hamon-online-size-row" role="group" aria-label="對戰人數">
+          <button class="pbr-look-btn" type="button" data-osize="2">2v2</button>
+          <button class="pbr-look-btn" type="button" data-osize="3">3v3</button>
+          <button class="pbr-look-btn" type="button" data-osize="4">4v4</button>
+          <button class="pbr-look-btn on" type="button" data-osize="5">5v5</button>
+        </div>
+      </details>
     </div>
   </div>
   <div id="hamon-faction-screen" class="hamon-overlay hidden">
-    <div class="hamon-panel hamon-panel-wide">
-      <h2 class="hamon-title">揀陣營與角色 FACTION &amp; FIGHTER</h2>
-      <p id="hamon-mode-sub" class="hamon-sub">羅馬鬥獸場 · 月夜 2v2 即時物理混戰</p>
+    <div class="wrap hamon-page-wrap">
+      <button id="hamon-btn-back-mode" class="back-btn" type="button">返回模式</button>
+      <h2 class="screen-title">HAMON ARENA<span class="screen-title-zh">陣營與角色</span></h2>
+      <p id="hamon-mode-sub" class="screen-sub">羅馬鬥獸場 · 月夜 2v2 即時物理混戰</p>
       <div id="hamon-size-row" class="size-row" role="group" aria-label="對戰人數">
         <button class="size-pill active" type="button" data-size="2">2v2</button>
         <button class="size-pill" type="button" data-size="3">3v3</button>
@@ -689,37 +687,29 @@
         </button>
       </div>
       <div id="hamon-char-row" class="char-row" role="group" aria-label="選擇角色造型"></div>
-      <div class="button-row">
-        <button id="hamon-btn-back-mode" class="hamon-back-link" type="button">← 返回模式</button>
-        <button id="hamon-btn-back-topics" class="hamon-back-link" type="button">更換課題 TOPICS</button>
-        <button id="hamon-btn-start-solo" class="mode-cta" type="button">開始對決 FIGHT!</button>
+      <div class="pbr-lobby-actions">
+        <button id="hamon-btn-back-topics" class="big-cta small alt" type="button">更換課題 TOPICS</button>
+        <button id="hamon-btn-start-solo" class="big-cta" type="button">開始對決 FIGHT!</button>
       </div>
     </div>
   </div>
   <div id="hamon-lobby-screen" class="hamon-overlay hidden">
-    <div class="hamon-panel hamon-panel-lobby">
-      <div class="lobby-head">
-        <div>
-          <span class="lobby-kicker">ROOM CODE 房間號碼</span>
-          <div class="lobby-code-row">
-            <span id="hamon-room-code" class="lobby-code">0000</span>
-            <span id="hamon-lobby-size" class="lobby-size-badge">5v5</span>
-          </div>
-        </div>
-        <div class="lobby-head-right">
-          <div class="lobby-share-row">
-            <button id="hamon-copy-code" class="lobby-share-btn" type="button" aria-label="複製房號">複製房號 COPY</button>
-            <button id="hamon-copy-link" class="lobby-share-btn" type="button" aria-label="複製邀請連結">複製連結 LINK</button>
-            <button id="hamon-show-qr" class="lobby-share-btn lobby-qr-btn" type="button" aria-label="投射 QR Code">投射 QR CODE</button>
-          </div>
-          <label id="hamon-lobby-bot-wrap" class="lobby-bot-toggle">
-            <input id="hamon-lobby-bot-fill" type="checkbox" checked>
-            <span>電腦補位</span>
-          </label>
-        </div>
+    <div class="wrap hamon-lobby-wrap">
+      <button id="hamon-btn-leave-room" class="back-btn" type="button">離開房間 LEAVE</button>
+      <h2 class="screen-title">ROOM<span class="screen-title-zh">波紋對決候賽</span></h2>
+      <p class="pbr-room-kicker">房號</p>
+      <p class="pbr-code hamon-code-line"><span id="hamon-room-code">----</span><span id="hamon-lobby-size" class="lobby-size-badge">5v5</span></p>
+      <div class="pbr-share-row">
+        <button id="hamon-copy-code" class="pbr-copy" type="button" aria-label="複製房號">複製房號 COPY</button>
+        <button id="hamon-copy-link" class="pbr-copy" type="button" aria-label="複製邀請連結">複製連結 LINK</button>
+        <button id="hamon-show-qr" class="pbr-copy pbr-qr-btn" type="button" aria-label="投射 QR Code">投射 QR CODE</button>
       </div>
-      <ul id="hamon-lobby-topics" class="lobby-topics hidden"></ul>
-      <p id="hamon-lobby-counts" class="lobby-counts">真人 1 / 10</p>
+      <ul id="hamon-lobby-topics" class="pbr-lobby-topics hidden"></ul>
+      <p id="hamon-lobby-counts" class="screen-sub hamon-lobby-counts">真人 1 / 10</p>
+      <label id="hamon-lobby-bot-wrap" class="pbr-fill" for="hamon-lobby-bot-fill">
+        <input id="hamon-lobby-bot-fill" type="checkbox" switch checked>
+        電腦補位
+      </label>
       <div class="lobby-teams">
         <div class="lobby-col hamon">
           <div class="lobby-col-head"><span>波紋使者 HAMON</span><span id="hamon-lobby-hcount">0/5</span></div>
@@ -732,12 +722,13 @@
       </div>
       <div class="lobby-pick-label">我的造型 MY FIGHTER</div>
       <div id="hamon-lobby-chars" class="char-row char-row-sm" role="group" aria-label="大廳角色造型"></div>
-      <p id="hamon-lobby-note" class="mode-note" role="status" aria-live="polite"></p>
-      <div class="button-row">
-        <button id="hamon-btn-leave-room" class="hamon-back-link" type="button">← 離開房間 LEAVE</button>
-        <button id="hamon-btn-switch-team" type="button">換邊 SWITCH</button>
-        <button id="hamon-btn-ready" type="button">就緒 READY</button>
-        <button id="hamon-btn-start-room" class="mode-cta" type="button">開戰 START</button>
+      <div class="pbr-lobby-dock hamon-lobby-dock">
+        <p id="hamon-lobby-note" class="pbr-note" role="status" aria-live="polite"></p>
+        <div class="pbr-lobby-actions">
+          <button id="hamon-btn-switch-team" class="big-cta small alt" type="button">換邊 SWITCH</button>
+          <button id="hamon-btn-ready" class="big-cta alt" type="button">就緒 READY</button>
+          <button id="hamon-btn-start-room" class="big-cta" type="button">開戰 START</button>
+        </div>
       </div>
     </div>
   </div>
@@ -779,7 +770,7 @@
         <div id="hamon-question-feedback"></div>
       </div>
     </div>
-    <div id="hamon-control-hint" class="hud-chip hint hidden">WASD 移動 · F 普攻 · Shift/L 閃避 · Space 跳躍 · Tab 切目標 · 1/2 出招 · Z/X/C/V 答題</div>
+    <div id="hamon-control-hint" class="hud-chip hint hidden">WASD 移動 · Shift/L 閃避 · Space 跳躍 · Tab 切目標 · Z/X/C/V 答題儲能 · 1/2 出招</div>
     <div id="hamon-status-text" class="hud-chip status"></div>
     <div id="hamon-action-cluster">
       <div class="action-top-row">
@@ -789,7 +780,6 @@
       <div class="action-bottom-row">
         <button id="hamon-btn-dodge" class="arc-btn dodge-btn" type="button">閃避<span data-cd>DODGE</span></button>
         <button id="hamon-btn-jump" class="arc-btn jump-btn" type="button">跳躍<span>JUMP</span></button>
-        <button id="hamon-btn-attack" class="arc-btn attack-btn" type="button">普攻<span>ATK</span></button>
       </div>
     </div>
   </div>
@@ -799,13 +789,14 @@
     </div>
   </div>
   <div id="hamon-result-screen" class="hamon-overlay hidden">
-    <div class="hamon-panel">
-      <h2 id="hamon-result-title" class="hamon-title"></h2>
-      <div id="hamon-result-scores"></div>
-      <div class="button-row">
-        <button id="hamon-btn-restart" type="button">再戰 REMATCH</button>
-        <button id="hamon-btn-change" type="button">換課題 CHANGE</button>
-        <button id="hamon-btn-home" type="button">回首頁 HOME</button>
+    <div class="wrap hamon-result-wrap">
+      <h2 class="screen-title">RESULT<span class="screen-title-zh" id="hamon-result-title">對決結果</span></h2>
+      <p class="screen-sub">180 秒限時擊倒積分制 · 戰績已記入本機存檔與 EXP</p>
+      <div id="hamon-result-scores" class="panel hamon-result-card"></div>
+      <div class="pbr-lobby-actions">
+        <button id="hamon-btn-restart" class="big-cta" type="button">再戰 REMATCH</button>
+        <button id="hamon-btn-change" class="big-cta alt" type="button">換課題 CHANGE</button>
+        <button id="hamon-btn-home" class="big-cta small alt" type="button">回首頁 HOME</button>
       </div>
     </div>
   </div>
@@ -1141,7 +1132,7 @@
 <!-- ======================= SSO NOTICE ======================= -->
 <div id="sso-notice" style="display:none" role="alert"></div>
 
-<script src="js/theme.js?v=32"></script>
+<script src="js/theme.js?v=33"></script>
 <script>
 /* 從 theme.js 注入動態 UI 文字 */
 (function(){
@@ -1166,7 +1157,7 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=18"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=141"></script>
+<script src="js/app.js?v=144"></script>
 <script src="js/pbr-logic.js?v=10"></script>
 <script src="js/pbr-online.js?v=52"></script>
 <script type="importmap">

@@ -61,67 +61,6 @@ export const CHARACTER_ROSTER = {
 };
 
 const texCache = new Map();
-function faceTexture(role) {
-  if (texCache.has(role)) return texCache.get(role);
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.scale(2, 2);
-  const isVamp = ['dio', 'mask', 'knight', 'pillar', 'phantom'].includes(role);
-  const baseMap = { mask: '#8a8f9a', knight: '#2e303c', pillar: '#b67d56', dio: '#ece2da', phantom: '#ddd6e4' };
-  ctx.fillStyle = baseMap[role] || '#dca87a';
-  ctx.fillRect(0, 0, 128, 128);
-  const cx = 64;
-  if (role === 'mask' || role === 'knight') {
-    ctx.strokeStyle = role === 'knight' ? '#b8943a' : '#383c48';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(cx, 38); ctx.lineTo(cx, 88); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx - 14, 52); ctx.lineTo(cx + 14, 52); ctx.stroke();
-    ctx.fillStyle = '#12121a';
-    ctx.fillRect(cx - 14, 56, 10, 6); ctx.fillRect(cx + 4, 56, 10, 6);
-    ctx.fillStyle = role === 'knight' ? '#ff9830' : '#ff2848';
-    ctx.fillRect(cx - 10, 58, 3, 3); ctx.fillRect(cx + 7, 58, 3, 3);
-    ctx.fillStyle = '#cfd4e0';
-    for (let i = -10; i <= 10; i += 5) ctx.fillRect(cx + i - 1, 79, 2, 7);
-  } else {
-    ctx.fillStyle = 'rgba(30, 14, 24, 0.14)';
-    ctx.fillRect(cx - 18, 49, 36, 7);
-    ctx.fillStyle = isVamp ? '#d4a438' : role === 'caesar' ? '#c89e38' : '#181a2c';
-    ctx.fillRect(cx - 15, 51, 11, 4); ctx.fillRect(cx + 4, 51, 11, 4);
-    ctx.fillStyle = '#f8f8ff';
-    ctx.fillRect(cx - 13, 58, 8, 5); ctx.fillRect(cx + 5, 58, 8, 5);
-    ctx.fillStyle = isVamp ? '#d82038' : role === 'caesar' ? '#249868' : '#2468d8';
-    ctx.fillRect(cx - 10, 58, 4, 5); ctx.fillRect(cx + 8, 58, 4, 5);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(cx - 10, 58.5, 1.8, 1.8); ctx.fillRect(cx + 8, 58.5, 1.8, 1.8);
-    ctx.strokeStyle = 'rgba(28, 14, 22, 0.42)'; ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.moveTo(cx - 16, 68); ctx.lineTo(cx - 12, 74); ctx.moveTo(cx + 16, 68); ctx.lineTo(cx + 12, 74); ctx.stroke();
-    if (role === 'lisa') {
-      ctx.fillStyle = '#18141c';
-      ctx.fillRect(cx - 15, 56, 12, 8); ctx.fillRect(cx + 3, 56, 12, 8); ctx.fillRect(cx - 3, 58, 6, 2);
-    } else if (role === 'phantom') {
-      ctx.strokeStyle = '#e6be4a'; ctx.lineWidth = 2; ctx.strokeRect(cx + 4, 55, 11, 9);
-      ctx.fillStyle = 'rgba(200, 90, 255, 0.45)'; ctx.fillRect(cx + 5, 56, 9, 7);
-    } else if (role === 'caesar') {
-      ctx.fillStyle = '#2090d8'; ctx.fillRect(cx - 14, 67, 5, 3); ctx.fillRect(cx + 9, 67, 5, 3);
-    } else if (role === 'pillar') {
-      ctx.fillStyle = '#d83828'; ctx.fillRect(cx - 15, 65, 6, 4); ctx.fillRect(cx + 9, 65, 6, 4);
-    }
-    ctx.strokeStyle = 'rgba(28, 16, 18, 0.65)'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(cx, 62); ctx.lineTo(cx - 2, 72); ctx.lineTo(cx + 1, 73); ctx.stroke();
-    if (role === 'zeppeli') {
-      ctx.fillStyle = '#181620';
-      ctx.fillRect(cx - 11, 75, 22, 3); ctx.fillRect(cx - 13, 73, 4, 4); ctx.fillRect(cx + 9, 73, 4, 4);
-    } else {
-      ctx.strokeStyle = isVamp ? '#7a1c28' : '#583024';
-      ctx.beginPath(); ctx.moveTo(cx - 6, 80); ctx.quadraticCurveTo(cx, isVamp ? 83 : 79, cx + 7, isVamp ? 77 : 80); ctx.stroke();
-    }
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  texCache.set(role, tex);
-  return tex;
-}
 
 function checkerHatTexture() {
   if (texCache.has('zeppeli_hat')) return texCache.get('zeppeli_hat');
@@ -175,7 +114,6 @@ export function createFighter(kind, skinConfig = null, archetype = null, opts = 
   const sk = skinConfig || {};
 
   const skin = mat(sk.skinTone ?? pal.skin, { roughness: 0.6 });
-  const faceMat = mat(0xffffff, { map: faceTexture(role), roughness: 0.58 });
   const hair = mat(sk.hairColor ?? pal.hair, { roughness: 0.8 });
   const coat = mat(sk.coatColor ?? pal.coat, { roughness: 0.68 });
   const shirt = mat(sk.shirtColor ?? pal.shirt, { roughness: 0.65 });
@@ -233,7 +171,7 @@ export function createFighter(kind, skinConfig = null, archetype = null, opts = 
   addMesh(rightArm, handGeo, handMat, 0, -0.62, 0, 0, 0, 0, det);
 
   addMesh(body, g('neck', () => new THREE.CylinderGeometry(0.14, 0.16, 0.2, 8)), role === 'mask' ? hair : skin, 0, 2.38, 0, 0, 0, 0, det, false);
-  const head = addMesh(body, g('head', () => new THREE.SphereGeometry(0.34, 14, 12)), faceMat, 0, 2.7, 0, 0, -Math.PI / 2, 0, true, true);
+  const head = addMesh(body, g('head', () => new THREE.SphereGeometry(0.34, 14, 12)), skin, 0, 2.7, 0, 0, -Math.PI / 2, 0, true, true);
   head.name = 'head';
 
   if (role === 'jonathan') {
@@ -275,6 +213,7 @@ export function createFighter(kind, skinConfig = null, archetype = null, opts = 
   } else if (role === 'lisa') {
     addMesh(body, g('l_hair', () => new THREE.SphereGeometry(0.36, 12, 10)), hair, 0, 2.84, -0.07, 0, 0, 0, det);
     addMesh(body, g('l_bun', () => new THREE.SphereGeometry(0.22, 10, 8)), hair, 0, 2.74, -0.38, 0, 0, 0, det);
+    addMesh(body, g('l_shades', () => new THREE.BoxGeometry(0.46, 0.12, 0.1)), mat(0x16141c, { roughness: 0.25, metalness: 0.5 }), 0, 2.74, 0.29, 0, 0, 0, det);
     addMesh(body, g('l_collar', () => new THREE.TorusGeometry(0.28, 0.07, 6, 14)), coat, 0, 2.34, 0.02, Math.PI / 2, 0, 0, det);
     const scarf = addMesh(body, g('l_scarf', () => new THREE.BoxGeometry(0.46, 1.48, 0.09)), mat(0xd82048, { roughness: 0.65 }), 0.08, 1.56, -0.36, 0.18, 0, -0.06, true);
     scarf.name = 'cape';
@@ -286,7 +225,11 @@ export function createFighter(kind, skinConfig = null, archetype = null, opts = 
     const scarf = addMesh(body, g('jo_scarf', () => new THREE.BoxGeometry(0.34, 1.05, 0.08)), mat(0xe8a838), -0.14, 1.82, -0.35, 0.24, 0, 0.1, true);
     scarf.name = 'cape';
   } else if (role === 'knight') {
+    const visorEye = new THREE.MeshBasicMaterial({ color: 0xff9830, toneMapped: false });
     addMesh(body, g('k_helm', () => new THREE.CylinderGeometry(0.35, 0.37, 0.42, 10)), coat, 0, 2.88, -0.04, 0, 0, 0, det);
+    addMesh(body, g('k_visor', () => new THREE.BoxGeometry(0.46, 0.14, 0.12)), mat(0x12121a), 0, 2.74, 0.28, 0, 0, 0, det);
+    addMesh(body, g('k_eye', () => new THREE.BoxGeometry(0.11, 0.045, 0.05)), visorEye, -0.11, 2.74, 0.34, 0, 0, 0, false);
+    addMesh(body, g('k_eye'), visorEye, 0.11, 2.74, 0.34, 0, 0, 0, false);
     addMesh(body, g('k_h1', () => new THREE.ConeGeometry(0.11, 0.56, 6)), accent, -0.28, 3.22, 0, 0, 0, 0.42, det);
     addMesh(body, g('k_h2', () => new THREE.ConeGeometry(0.11, 0.56, 6)), accent, 0.28, 3.22, 0, 0, 0, -0.42, det);
     addMesh(body, g('k_crest', () => new THREE.BoxGeometry(0.12, 0.45, 0.48)), mat(0x9a1828), 0, 3.16, -0.14, 0.2, 0, 0, det);
@@ -304,9 +247,14 @@ export function createFighter(kind, skinConfig = null, archetype = null, opts = 
     addMesh(body, g('ph_brim', () => new THREE.CylinderGeometry(0.54, 0.54, 0.05, 18)), coat, 0, 2.98, 0, 0, 0, 0, det);
     addMesh(body, g('ph_top', () => new THREE.CylinderGeometry(0.3, 0.32, 0.44, 16)), coat, 0, 3.22, 0, 0, 0, 0, true);
     addMesh(body, g('ph_band', () => new THREE.CylinderGeometry(0.315, 0.315, 0.08, 16)), accent, 0, 3.04, 0, 0, 0, 0, det);
+    addMesh(body, g('ph_mono', () => new THREE.TorusGeometry(0.095, 0.022, 6, 12)), accent, 0.12, 2.74, 0.32, 0, 0, 0, false);
     const cloak = addMesh(body, g('ph_cape', () => new THREE.BoxGeometry(1.18, 1.64, 0.09)), mat(0x1e1032), 0, 1.5, -0.37, 0, 0, 0, true);
     cloak.name = 'cape';
   } else {
+    const maskEye = new THREE.MeshBasicMaterial({ color: 0xff2848, toneMapped: false });
+    addMesh(body, g('m_plate', () => new THREE.BoxGeometry(0.42, 0.44, 0.14)), mat(0x9aa4b8, { roughness: 0.72 }), 0, 2.72, 0.27, 0, 0, 0, det);
+    addMesh(body, g('m_eye', () => new THREE.BoxGeometry(0.11, 0.045, 0.05)), maskEye, -0.1, 2.75, 0.34, 0, 0, 0, false);
+    addMesh(body, g('m_eye'), maskEye, 0.1, 2.75, 0.34, 0, 0, 0, false);
     addMesh(body, g('m_hair', () => new THREE.SphereGeometry(0.37, 12, 10)), hair, 0, 2.86, -0.1, 0, 0, 0, det);
     addMesh(body, g('m_c1', () => new THREE.ConeGeometry(0.13, 0.44, 5)), hair, -0.2, 3.12, 0.02, 0.7, 0.3, 0.35, det);
     addMesh(body, g('m_c2', () => new THREE.ConeGeometry(0.12, 0.48, 5)), hair, 0.18, 3.18, 0.0, 0.65, -0.25, -0.3, det);

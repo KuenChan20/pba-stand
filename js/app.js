@@ -4183,7 +4183,7 @@ async function startHamonMatch(route){
   if (hLoadText) hLoadText.textContent = (route && route.autoCreateHost) ? '正在建立房間…' : '正在載入波紋對決…';
   if (hLoad) hLoad.classList.remove('hidden');
   try{
-    const mod = await import(new URL('js/hamon/main.js?v=12', document.baseURI).href);
+    const mod = await import(new URL('js/hamon/main.js?v=15', document.baseURI).href);
     if (seq !== hamonMountSeq || currentScreen !== 'hamon') {
       if (hLoad) hLoad.classList.add('hidden');
       return;
@@ -4196,7 +4196,7 @@ async function startHamonMatch(route){
       topics,
       questionProvider: provider,
       buildQuestionProvider: makeHamonQuestionProvider,
-      onPhaseChange: (phase) => syncHamonChrome(phase === 'battle' || phase === 'result'),
+      onPhaseChange: (phase) => syncHamonChrome(phase === 'battle'),
       onPickTopicsForSolo: () => { unmountHamonMode(); openRouteSelect('hamon-solo'); },
       onPickTopicsForHost: (sz) => { hamonPendingHostSize = sz || 5; unmountHamonMode(); openRouteSelect('hamon-host'); },
       onMatchComplete: (summary) => {

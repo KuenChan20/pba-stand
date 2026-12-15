@@ -28,7 +28,7 @@ export function mountHamon(rootEl, config = {}) {
   const container = host.querySelector('#hamon-canvas') || document.getElementById('canvas-container');
   const scene = new THREE.Scene();
   const baseFov = 54;
-  const camera = new THREE.PerspectiveCamera(baseFov, window.innerWidth / window.innerHeight, 0.1, 400);
+  const camera = new THREE.PerspectiveCamera(baseFov, window.innerWidth / window.innerHeight, 0.1, 600);
 
   const isTouchDevice = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
   const BASE_PIXEL_CAP = isTouchDevice ? 1.25 : 1.5;
@@ -162,7 +162,7 @@ const targetReticle = createTargetReticle(scene);
 
 let camYaw = 0;
 let camPitch = 0.28;
-let camDist = 12.5;
+let camDist = 13.8;
 let trauma = 0;
 let shakeTime = 0;
 let fovPunch = 0;
@@ -232,14 +232,14 @@ game.onHitImpact = (targetId, heavy, skillId, info = null) => {
     ui.pulseLifeBar(targetId);
     if (info && info.pos) {
       const jitter = (Math.random() - 0.5) * 28;
-      ui.spawnFloatText(info.pos, '-' + info.dmg + (heavy || info.boosted ? '!' : ''), heavy || info.boosted ? 'crit' : 'dmg', 2.5, jitter);
-      if (JOJO_WORDS[skillId]) ui.spawnFloatText(info.pos, JOJO_WORDS[skillId], 'jojo', 3.4, -jitter);
+      ui.spawnFloatText(info.pos, '-' + info.dmg + (heavy || info.boosted ? '!' : ''), heavy || info.boosted ? 'crit' : 'dmg', 1.9, jitter);
+      if (JOJO_WORDS[skillId]) ui.spawnFloatText(info.pos, JOJO_WORDS[skillId], 'jojo', 2.6, -jitter);
     }
   } else if (skillId === 'shadow_freeze' && !isQuiet()) {
     fovPunch = Math.min(10, fovPunch + 4);
   }
 };
-game.onDodgePopup = (pos, perfect) => ui.spawnFloatText(pos, perfect ? 'PERFECT DODGE! +0.5格' : 'DODGE!', 'dodge', 2.6);
+game.onDodgePopup = (pos, perfect) => ui.spawnFloatText(pos, perfect ? 'PERFECT DODGE! +0.5格' : 'DODGE!', 'dodge', 2.0);
 
 function pickRespawnPoint(f) {
   const baseX = (f.spawn && f.spawn[0]) || 0;
@@ -261,7 +261,7 @@ function pickRespawnPoint(f) {
 
 game.onFighterKO = (f) => {
   const b = bodies.find((x) => x.state.id === f.id);
-  if (b) ui.spawnFloatText(b.position, 'KO! +1', 'crit', 3.0);
+  if (b) ui.spawnFloatText(b.position, 'KO! +1', 'crit', 2.3);
   if (!isQuiet()) ui.triggerImpactFlash('ko');
 };
 game.onFighterRespawn = (f) => {
@@ -288,7 +288,7 @@ window.addEventListener('mousemove', (e) => {
   lastMX = e.clientX; lastMY = e.clientY;
 }, sig);
 window.addEventListener('mouseup', () => { mouseOrbit = false; }, sig);
-dom.addEventListener('wheel', (e) => { camDist = Math.max(7.5, Math.min(20, camDist + e.deltaY * 0.01)); }, { passive: true, signal: ac.signal });
+dom.addEventListener('wheel', (e) => { camDist = Math.max(8.5, Math.min(24, camDist + e.deltaY * 0.01)); }, { passive: true, signal: ac.signal });
 
 dom.addEventListener('touchstart', (e) => {
   if (e.target !== dom) return;
@@ -329,7 +329,7 @@ function getCameraTarget() {
 function computeIdealCamera(targetPos) {
   const horiz = Math.cos(camPitch) * camDist;
   const vert = Math.sin(camPitch) * camDist;
-  const pivot = new THREE.Vector3(targetPos.x, targetPos.y + 2.2, targetPos.z);
+  const pivot = new THREE.Vector3(targetPos.x, targetPos.y + 1.55, targetPos.z);
   const ideal = new THREE.Vector3(pivot.x + Math.sin(camYaw) * horiz, pivot.y + vert, pivot.z + Math.cos(camYaw) * horiz);
   return { pos: arena.clipCameraSegment(pivot, ideal, 3.8), look: pivot };
 }
@@ -418,7 +418,6 @@ window.addEventListener('keydown', (e) => {
     if (game.isSpectating) cycleSpectateTarget();
     else { switchLockTarget(); ui.updateHUD(); }
   }
-  else if (e.code === 'KeyF') ui.triggerBasicAttack();
   else if (e.code === 'Digit1' || e.code === 'KeyJ') ui.triggerSkillIndex(0);
   else if (e.code === 'Digit2' || e.code === 'KeyK') ui.triggerSkillIndex(1);
   else if (e.code === 'KeyZ' || e.code === 'KeyX' || e.code === 'KeyC' || e.code === 'KeyV') {
@@ -450,7 +449,7 @@ function applyRemoteInput(msg) {
     b.moving = !!msg.mv;
   } else if (msg.k === 'cast') {
     const list = b.state.faction === FACTIONS.VAMPIRE ? VAMPIRE_SKILLS : HAMON_SKILLS;
-    const sk = msg.s === -1 ? { id: 'basic_combo', name: '輕擊', cost: 0, range: 3.8, dmg: 5, kb: 0.7, heavy: false, windup: 0.09, recovery: 0.16, lungeDist: 1.5, aoe: false, telegraph: 'none' } : list[msg.s];
+    const sk = list[msg.s];
     const t = bodies.find((x) => x.state.id === msg.tid) || null;
     if (sk) skills.cast(b, sk, bodies, t);
   } else if (msg.k === 'dodge') {
@@ -550,7 +549,7 @@ function animate() {
   if (destroyed) return;
   rafId = requestAnimationFrame(animate);
   const rawDt = Math.min(clock.getDelta(), 0.1);
-  if (game.phase !== PHASES.BATTLE && game.phase !== PHASES.RESULT) return;
+  if (game.phase !== PHASES.BATTLE) return;
   if (rawDt > 0) fpsAvg = fpsAvg * 0.92 + (1 / rawDt) * 0.08;
   const dt = game.updateTimeScale(rawDt);
   if (ui.joystick.active) ui.refreshJoystickMove(); else updateKeyboardMove();
@@ -565,7 +564,6 @@ function animate() {
     const b = player.buffered;
     let ok = false;
     if (b.type === 'dodge') ok = player.requestDodge(b.dir);
-    else if (b.type === 'attack') ok = ui.tryBufferedBasicAttack ? ui.tryBufferedBasicAttack() : false;
     else if (b.type === 'skill') ok = ui.tryBufferedSkill ? ui.tryBufferedSkill(b.idx) : false;
     if (ok) player.consumeBuffer();
   }
