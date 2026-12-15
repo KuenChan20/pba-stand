@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { makeGlowSprite } from '../race3d/shade.js';
 
 export class Effects {
   constructor(scene) {
@@ -60,7 +61,7 @@ export class Effects {
       if (t >= 1) {
         this.scene.remove(fx.mesh);
         fx.mesh.traverse((obj) => {
-          if (obj.geometry) obj.geometry.dispose();
+          if (obj.geometry && !obj.isSprite && !(obj.geometry.userData && obj.geometry.userData._shared)) obj.geometry.dispose();
           if (obj.material) {
             if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
             else obj.material.dispose();
@@ -98,13 +99,17 @@ export class Effects {
       new THREE.SphereGeometry(0.35, 12, 10),
       new THREE.MeshBasicMaterial({ color: 0xfff0a0, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending })
     );
-    group.add(burst);
+    const glow = makeGlowSprite(THREE, 0xffe066, 3.2, 0.85);
+    group.add(burst, glow);
     this.spawn(group, 0.7, (fx, t) => {
       group.children.forEach((child, i) => {
         if (child.geometry && child.geometry.type === 'RingGeometry') {
           const s = 1 + t * (2.5 + i);
           child.scale.set(s, s, s);
           child.material.opacity = 0.85 * (1 - t);
+        } else if (child.isSprite) {
+          child.scale.setScalar((child.userData.baseScale || 3.2) * (1 + t * 1.4));
+          child.material.opacity = (child.userData.baseOpacity || 0.85) * (1 - t);
         } else {
           child.scale.setScalar(1 + t * 2);
           child.material.opacity = 0.7 * (1 - t);
@@ -188,12 +193,13 @@ export class Effects {
       new THREE.MeshBasicMaterial({ color: 0xfff3a0, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
     );
     ring.rotation.x = -Math.PI / 2;
-    group.add(ring);
+    const halo = makeGlowSprite(THREE, 0xffdf60, 6.5, 0.92);
+    group.add(ring, halo);
     this.spawn(group, 0.85, (fx, t) => {
       group.scale.setScalar(1 + t * 2.2);
       group.rotation.y = t * 2;
       group.children.forEach((c) => {
-        if (c.material) c.material.opacity = 0.8 * (1 - t);
+        if (c.material) c.material.opacity = (c.isSprite ? 0.92 : 0.8) * (1 - t);
       });
     });
   }
@@ -252,11 +258,18 @@ export class Effects {
       puff.userData.vy = 0.4 + Math.random() * 0.6;
       group.add(puff);
     }
+    const coreGlow = makeGlowSprite(THREE, 0x78e4ff, 3.6, 0.65);
+    group.add(coreGlow);
     this.spawn(group, 1.0, (fx, t, dt) => {
       group.children.forEach((c) => {
-        c.position.y += c.userData.vy * dt;
-        c.material.opacity = 0.45 * (1 - t);
-        c.scale.setScalar(1 + t);
+        if (c.isSprite) {
+          c.scale.setScalar((c.userData.baseScale || 3.6) * (1 + t * 0.8));
+          c.material.opacity = (c.userData.baseOpacity || 0.65) * (1 - t);
+        } else {
+          c.position.y += c.userData.vy * dt;
+          c.material.opacity = 0.45 * (1 - t);
+          c.scale.setScalar(1 + t);
+        }
       });
     });
   }
@@ -288,10 +301,14 @@ export class Effects {
       new THREE.MeshBasicMaterial({ color: 0xffa0a0, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending })
     );
     tip.position.set(to.x - mid.x, 0.2, to.z - mid.z);
-    group.add(tip);
+    const tipGlow = makeGlowSprite(THREE, 0xff3858, 2.8, 0.95);
+    tipGlow.position.copy(tip.position);
+    const originGlow = makeGlowSprite(THREE, 0xff5570, 2.0, 0.85);
+    originGlow.position.set(from.x - mid.x, 0.15, from.z - mid.z);
+    group.add(tip, tipGlow, originGlow);
     this.spawn(group, 0.55, (fx, t) => {
       group.children.forEach((c) => {
-        if (c.material) c.material.opacity = 0.9 * (1 - t);
+        if (c.material) c.material.opacity = (c.isSprite ? (c.userData.baseOpacity || 0.9) : 0.9) * (1 - t);
       });
     });
   }
@@ -319,7 +336,9 @@ export class Effects {
     );
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = -1.2;
-    group.add(core, ring);
+    const flare = makeGlowSprite(THREE, color, heavy ? 4.4 : 2.4, heavy ? 0.92 : 0.72);
+    group.add(core, ring, flare);
+    const sparks = [];
     for (let i = 0; i < 5; i++) {
       const spark = new THREE.Mesh(
         new THREE.BoxGeometry(0.09, heavy ? 1.2 : 0.85, 0.09),
@@ -327,14 +346,16 @@ export class Effects {
       );
       spark.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, (i / 5) * Math.PI);
       group.add(spark);
+      sparks.push(spark);
     }
     this.spawn(group, heavy ? 0.34 : 0.26, (fx, t) => {
       core.scale.setScalar(1 + t * 2.2);
       core.material.opacity = 0.95 * (1 - t);
       ring.scale.setScalar(1 + t * 2.8);
       ring.material.opacity = 0.9 * (1 - t);
-      for (let i = 2; i < group.children.length; i++) {
-        const sp = group.children[i];
+      flare.scale.setScalar((flare.userData.baseScale || 2.4) * (1 + t * 0.9));
+      flare.material.opacity = (flare.userData.baseOpacity || 0.72) * (1 - t);
+      for (const sp of sparks) {
         sp.scale.set(1 - t * 0.4, 1 + t * 2.2, 1 - t * 0.4);
         sp.material.opacity = 0.9 * (1 - t);
       }

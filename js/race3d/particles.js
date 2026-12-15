@@ -40,7 +40,7 @@ export function createDust(THREE, scene) {
     color: 0xffffff,
     transparent: true,
     depthWrite: false,
-    opacity: 0.38,
+    opacity: 0.45,
   });
   const mesh = new THREE.InstancedMesh(geometry, material, count);
   mesh.frustumCulled = false;
@@ -49,7 +49,7 @@ export function createDust(THREE, scene) {
   scene.add(mesh);
 
   const hoofColor = new THREE.Color(0xe8d3ae);
-  const goldColor = new THREE.Color(0xffd979);
+  const goldColor = new THREE.Color(0xffe484);
   const creamColor = new THREE.Color(0xfff2d0);
   const parts = [];
   for (let i = 0; i < count; i++) {

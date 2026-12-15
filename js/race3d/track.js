@@ -3,7 +3,7 @@
 
 import { poseOf, pushRibbonIndices, roadEdges } from "./frame.js?v=29";
 import { POST_LAT, ROAD_HALF, SHOULDER_HALF, TOTAL_LENGTH, scenerySpecs, stageTable } from "./course.js?v=34";
-import { toonMat, celOutlineMat } from "./shade.js?v=28";
+import { toonMat, celOutlineMat } from "./shade.js?v=30";
 
 function hash01(n) {
   const x = Math.sin(n * 127.1) * 43758.5453;
@@ -776,6 +776,39 @@ function addRidge(THREE, scene) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.frustumCulled = false;
   mesh.renderOrder = -0.5;
+
+  const farPos = [];
+  const farBase = 640;
+  for (let i = 0; i < segments; i++) {
+    const a0 = (i / segments) * Math.PI * 2;
+    const a1 = ((i + 1) / segments) * Math.PI * 2;
+    const h0 = 30 + hash01(i * 5.7 + 9.1) * 68;
+    const h1 = 30 + hash01((i + 1) * 5.7 + 9.1) * 68;
+    const x0 = Math.cos(a0) * farBase;
+    const z0 = Math.sin(a0) * farBase;
+    const x1 = Math.cos(a1) * farBase;
+    const z1 = Math.sin(a1) * farBase;
+    farPos.push(x0, -8, z0, x0, h0, z0, x1, -8, z1);
+    farPos.push(x0, h0, z0, x1, h1, z1, x1, -8, z1);
+  }
+  const farGeo = new THREE.BufferGeometry();
+  farGeo.setAttribute("position", new THREE.Float32BufferAttribute(farPos, 3));
+  farGeo.computeVertexNormals();
+  const farMesh = new THREE.Mesh(
+    farGeo,
+    new THREE.MeshBasicMaterial({
+      color: 0x8a647a,
+      transparent: true,
+      opacity: 0.52,
+      side: THREE.DoubleSide,
+      fog: false,
+      depthWrite: false,
+    })
+  );
+  farMesh.frustumCulled = false;
+  farMesh.renderOrder = -0.6;
+  mesh.add(farMesh);
+
   scene.add(mesh);
   return mesh;
 }

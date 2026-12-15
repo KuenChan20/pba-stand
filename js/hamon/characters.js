@@ -64,8 +64,9 @@ const texCache = new Map();
 function faceTexture(role) {
   if (texCache.has(role)) return texCache.get(role);
   const c = document.createElement('canvas');
-  c.width = c.height = 128;
+  c.width = c.height = 256;
   const ctx = c.getContext('2d');
+  ctx.scale(2, 2);
   const isVamp = ['dio', 'mask', 'knight', 'pillar', 'phantom'].includes(role);
   const baseMap = { mask: '#8a8f9a', knight: '#2e303c', pillar: '#b67d56', dio: '#ece2da', phantom: '#ddd6e4' };
   ctx.fillStyle = baseMap[role] || '#dca87a';
@@ -83,12 +84,18 @@ function faceTexture(role) {
     ctx.fillStyle = '#cfd4e0';
     for (let i = -10; i <= 10; i += 5) ctx.fillRect(cx + i - 1, 79, 2, 7);
   } else {
+    ctx.fillStyle = 'rgba(30, 14, 24, 0.14)';
+    ctx.fillRect(cx - 18, 49, 36, 7);
     ctx.fillStyle = isVamp ? '#d4a438' : role === 'caesar' ? '#c89e38' : '#181a2c';
     ctx.fillRect(cx - 15, 51, 11, 4); ctx.fillRect(cx + 4, 51, 11, 4);
     ctx.fillStyle = '#f8f8ff';
     ctx.fillRect(cx - 13, 58, 8, 5); ctx.fillRect(cx + 5, 58, 8, 5);
     ctx.fillStyle = isVamp ? '#d82038' : role === 'caesar' ? '#249868' : '#2468d8';
     ctx.fillRect(cx - 10, 58, 4, 5); ctx.fillRect(cx + 8, 58, 4, 5);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - 10, 58.5, 1.8, 1.8); ctx.fillRect(cx + 8, 58.5, 1.8, 1.8);
+    ctx.strokeStyle = 'rgba(28, 14, 22, 0.42)'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(cx - 16, 68); ctx.lineTo(cx - 12, 74); ctx.moveTo(cx + 16, 68); ctx.lineTo(cx + 12, 74); ctx.stroke();
     if (role === 'lisa') {
       ctx.fillStyle = '#18141c';
       ctx.fillRect(cx - 15, 56, 12, 8); ctx.fillRect(cx + 3, 56, 12, 8); ctx.fillRect(cx - 3, 58, 6, 2);
@@ -156,6 +163,13 @@ export function createFighter(kind, skinConfig = null, archetype = null, opts = 
   const lite = !!opts.liteOutline;
   const det = !lite;
   const isHamon = kind === 'hamon';
+  const mat = (color, o = {}) => pbrMat(THREE, color, {
+    bands: 3,
+    rimColor: isHamon ? 0xffe28a : 0xff628c,
+    rimStrength: 0.42,
+    shadowTint: isHamon ? 0x241d42 : 0x2e122c,
+    ...o,
+  });
   const role = archetype || (isHamon ? 'jonathan' : 'dio');
   const pal = PALETTES[role] || PALETTES.jonathan;
   const sk = skinConfig || {};
@@ -169,9 +183,13 @@ export function createFighter(kind, skinConfig = null, archetype = null, opts = 
   const boots = mat(sk.bootColor ?? pal.boot, { roughness: 0.88 });
   const accent = mat(sk.accentColor ?? pal.accent, { roughness: 0.3, metalness: 0.65 });
 
-  // Legs — thicker for high-cam readability
+  // Legs — sculpted capsule legs + tapered boots
   const legGeo = g('leg', () => new THREE.CapsuleGeometry(0.17, 0.5, 4, 8));
-  const bootGeo = g('boot', () => new THREE.BoxGeometry(0.34, 0.34, 0.42));
+  const bootGeo = g('boot', () => {
+    const geo = new THREE.CylinderGeometry(0.155, 0.195, 0.35, 10);
+    geo.scale(0.95, 1, 1.24);
+    return geo;
+  });
   const leftLeg = new THREE.Group();
   leftLeg.name = 'leftLeg';
   leftLeg.position.set(-0.28, 0.95, 0);
@@ -186,11 +204,11 @@ export function createFighter(kind, skinConfig = null, archetype = null, opts = 
   addMesh(rightLeg, legGeo, pants, 0, -0.18, 0, 0, 0, 0, det, true);
   addMesh(rightLeg, bootGeo, boots, 0, -0.69, 0.05, 0, 0, 0, det, false);
 
-  // Hip + torso stack
-  addMesh(body, g('hip', () => new THREE.BoxGeometry(0.72, 0.28, 0.42)), pants, 0, 1.15, 0, 0, 0, 0, det, false);
+  // Hip + V-tapered torso stack
+  addMesh(body, g('hip', () => { const geo = new THREE.CylinderGeometry(0.35, 0.31, 0.28, 10); geo.scale(1.12, 1, 0.72); return geo; }), pants, 0, 1.15, 0, 0, 0, 0, det, false);
   addMesh(body, g('shirt', () => new THREE.CapsuleGeometry(0.32, 0.54, 4, 10)), shirt, 0, 1.65, 0, 0, 0, 0, det, false);
-  addMesh(body, g('coat', () => new THREE.BoxGeometry(0.95, 0.68, 0.52)), coat, 0, 1.75, -0.02, 0, 0, 0, true, true);
-  addMesh(body, g('collar', () => new THREE.BoxGeometry(1.06, 0.22, 0.58)), coat, 0, 2.15, 0, 0, 0, 0, det);
+  addMesh(body, g('coat', () => { const geo = new THREE.CylinderGeometry(0.49, 0.34, 0.72, 12); geo.scale(1.06, 1, 0.64); return geo; }), coat, 0, 1.75, -0.02, 0, 0, 0, true, true);
+  addMesh(body, g('collar', () => { const geo = new THREE.CylinderGeometry(0.52, 0.46, 0.2, 12); geo.scale(1.08, 1, 0.66); return geo; }), coat, 0, 2.15, 0, 0, 0, 0, det);
 
   const armMat = (role === 'jonathan' || role === 'joseph' || role === 'pillar') ? skin : coat;
   const handMat = (role === 'jonathan' || role === 'joseph') ? boots : (role === 'mask' || role === 'knight') ? accent : skin;
@@ -297,7 +315,7 @@ export function createFighter(kind, skinConfig = null, archetype = null, opts = 
     cape.name = 'cape';
   }
 
-  addMesh(body, g('belt', () => new THREE.BoxGeometry(0.86, 0.13, 0.52)), accent, 0, 1.32, 0, 0, 0, 0, det);
+  addMesh(body, g('belt', () => { const geo = new THREE.CylinderGeometry(0.38, 0.38, 0.14, 12); geo.scale(1.1, 1, 0.72); return geo; }), accent, 0, 1.32, 0, 0, 0, 0, det);
   const shadow = new THREE.Mesh(
     g('shad', () => new THREE.CircleGeometry(0.58, 16)),
     new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false })
@@ -482,7 +500,10 @@ export function animateFighter(root, dt, opts = {}) {
       m.emissiveIntensity = 0;
     }
   }
-  if (u.cape) u.cape.rotation.x = (dodging ? 0.72 : airborne ? 0.45 : moving ? 0.28 : 0.08) + Math.sin(u.phase * 0.7) * 0.08;
+  if (u.cape) {
+    u.cape.rotation.x = (dodging ? 0.72 : airborne ? 0.45 : moving ? 0.28 : 0.08) + Math.sin(u.phase * 0.7) * 0.08;
+    u.cape.rotation.z = Math.sin(u.phase * 1.1) * (moving ? 0.08 : 0.025);
+  }
   if (u.aura) {
     u.aura.visible = quota >= 1;
     if (u.aura.visible) {

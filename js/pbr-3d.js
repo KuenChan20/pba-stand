@@ -5,9 +5,9 @@
 import * as THREE from "three";
 import { cameraRig, poseOf, slopeAt } from "./race3d/frame.js?v=29";
 import { TOTAL_LENGTH, stageTable, playHalfAt } from "./race3d/course.js?v=34";
-import { createHorse, createGhostHorse } from "./race3d/horse.js?v=40";
-import { createDust, createDebris, DUST_MAX } from "./race3d/particles.js?v=31";
-import { buildWorld } from "./race3d/track.js?v=37";
+import { createHorse, createGhostHorse } from "./race3d/horse.js?v=42";
+import { createDust, createDebris, DUST_MAX } from "./race3d/particles.js?v=32";
+import { buildWorld } from "./race3d/track.js?v=38";
 import {
   consumeJump,
   createProgress,
@@ -2105,9 +2105,13 @@ function bindStick() {
   if (stickAbort) stickAbort.abort();
   stickAbort = typeof AbortController === "function" ? new AbortController() : null;
   const sig = stickAbort ? { signal: stickAbort.signal } : undefined;
+  const touchOpts = stickAbort ? { passive: false, signal: stickAbort.signal } : { passive: false };
   stickEl = el;
   stickKnob = knob;
   if (!stickEl || !stickKnob) return;
+  const blockTouch = (event) => { if (event.cancelable) event.preventDefault(); };
+  stickEl.addEventListener("touchstart", blockTouch, touchOpts);
+  stickEl.addEventListener("touchmove", blockTouch, touchOpts);
   stickEl.addEventListener("pointerdown", (event) => {
     if (event.button != null && event.button !== 0) return;
     event.preventDefault();
@@ -2141,8 +2145,15 @@ function setStick(event) {
   const len = Math.hypot(dx, dy) || 1;
   if (len > max) { dx = dx / len * max; dy = dy / len * max; }
   stickKnob.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)";
-  const dead = max * 0.08;
-  pad.steer = Math.abs(dx) < dead ? 0 : Math.max(-1, Math.min(1, dx / max));
+  const dead = Math.min(max * 0.06, 5);
+  const fullSteer = Math.min(max * 0.72, 42);
+  const absDx = Math.abs(dx);
+  if (absDx <= dead) {
+    pad.steer = 0;
+  } else {
+    const eff = Math.min(1, (absDx - dead) / Math.max(1, fullSteer - dead));
+    pad.steer = Math.sign(dx) * Math.pow(eff, 0.72);
+  }
 }
 
 function endStick(event) {
@@ -2183,6 +2194,12 @@ window.addEventListener("blur", () => {
   keys.right = false;
   resetStick();
 });
+window.addEventListener("touchmove", (event) => {
+  if (!onRaceScreen() || !event.cancelable) return;
+  const t = event.target;
+  if (t && typeof t.closest === "function" && t.closest(".race-console")) return;
+  event.preventDefault();
+}, { passive: false });
 window.addEventListener("resize", resize);
 bindStick();
 const stageObserver = (typeof ResizeObserver === "function") ? new ResizeObserver(() => resize()) : null;

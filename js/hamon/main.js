@@ -227,6 +227,7 @@ game.onHitImpact = (targetId, heavy, skillId, info = null) => {
     if (!isQuiet()) {
       trauma = Math.min(1, trauma + (heavy ? 0.65 : 0.35));
       fovPunch = Math.min(10, fovPunch + (heavy ? 7 : 3.5));
+      if (heavy) ui.triggerImpactFlash((skillId === 'eye_beam' || skillId === 'shadow_freeze') ? 'vampire' : 'hamon');
     }
     ui.pulseLifeBar(targetId);
     if (info && info.pos) {
@@ -261,6 +262,7 @@ function pickRespawnPoint(f) {
 game.onFighterKO = (f) => {
   const b = bodies.find((x) => x.state.id === f.id);
   if (b) ui.spawnFloatText(b.position, 'KO! +1', 'crit', 3.0);
+  if (!isQuiet()) ui.triggerImpactFlash('ko');
 };
 game.onFighterRespawn = (f) => {
   const b = bodies.find((x) => x.state.id === f.id);

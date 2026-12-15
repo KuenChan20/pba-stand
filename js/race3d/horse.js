@@ -3,7 +3,7 @@
 // Riders differ by original western wardrobe (coat, poncho, scarf, hat), not by a copied likeness.
 // 黃金迴旋 is gold wind-ribbons, halo rings, and dust. There is no sphere and no metal projectile.
 
-import { pbrMat, toonMat, celOutlineMat } from "./shade.js?v=28";
+import { pbrMat, toonMat, celOutlineMat } from "./shade.js?v=30";
 
 const PALETTES = [
   /* Palette 0 (Hero default — Johnny style): palomino stallion + sky-blue star outfit */

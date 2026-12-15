@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { toonMat, pbrMat, celOutlineMat } from '../race3d/shade.js';
+import { toonMat, pbrMat, celOutlineMat, makeGlowSprite } from '../race3d/shade.js';
 
 function addCelOutline(ThreeNs, mesh, scale = 1.045, color) {
   const out = new ThreeNs.Mesh(mesh.geometry, celOutlineMat(ThreeNs, color));
@@ -65,6 +65,83 @@ function stoneTexture() {
   }, [2, 2]);
 }
 
+const arenaTexCache = {};
+function nightSkyTexture() {
+  if (arenaTexCache.sky) return arenaTexCache.sky;
+  const c = document.createElement('canvas');
+  c.width = 16; c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#050816');
+  g.addColorStop(0.38, '#0f1834');
+  g.addColorStop(0.56, '#262044');
+  g.addColorStop(1, '#12101e');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 16, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData._shared = true;
+  arenaTexCache.sky = tex;
+  return tex;
+}
+
+function sandNormalTexture() {
+  if (arenaTexCache.sandN) return arenaTexCache.sandN;
+  const tex = makeCanvasTex(256, (ctx, s) => {
+    ctx.fillStyle = 'rgb(128,128,255)';
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 1400; i++) {
+      const x = hash01(i * 1.3) * s, y = hash01(i * 2.7) * s;
+      const nx = 114 + Math.floor(hash01(i * 4.1) * 28);
+      const ny = 114 + Math.floor(hash01(i * 5.3) * 28);
+      ctx.fillStyle = `rgb(${nx},${ny},248)`;
+      ctx.fillRect(x, y, 3, 2);
+    }
+  }, [6, 6]);
+  tex.userData._shared = true;
+  arenaTexCache.sandN = tex;
+  return tex;
+}
+
+function stoneNormalTexture() {
+  if (arenaTexCache.stoneN) return arenaTexCache.stoneN;
+  const tex = makeCanvasTex(256, (ctx, s) => {
+    ctx.fillStyle = 'rgb(128,128,255)';
+    ctx.fillRect(0, 0, s, s);
+    ctx.lineWidth = 3;
+    for (let y = 0; y < s; y += 32) {
+      ctx.strokeStyle = 'rgb(128,88,240)';
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke();
+      const off = (y / 32) % 2 ? 32 : 0;
+      ctx.strokeStyle = 'rgb(88,128,240)';
+      for (let x = off; x < s; x += 64) {
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 32); ctx.stroke();
+      }
+    }
+  }, [2, 2]);
+  tex.userData._shared = true;
+  arenaTexCache.stoneN = tex;
+  return tex;
+}
+
+function moonBeamTexture() {
+  if (arenaTexCache.beam) return arenaTexCache.beam;
+  const c = document.createElement('canvas');
+  c.width = 16; c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, 'rgba(255,255,255,0)');
+  g.addColorStop(0.25, 'rgba(255,255,255,0.65)');
+  g.addColorStop(0.75, 'rgba(255,255,255,0.45)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 16, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.userData._shared = true;
+  arenaTexCache.beam = tex;
+  return tex;
+}
+
 export class Arena {
   constructor(scene, renderer, opts = {}) {
     this.scene = scene;
@@ -96,11 +173,12 @@ export class Arena {
   dispose() {
     if (this.group) {
       this.group.traverse((obj) => {
-        if (obj.geometry) obj.geometry.dispose();
+        if (obj.geometry && !obj.isSprite && !(obj.geometry.userData && obj.geometry.userData._shared)) obj.geometry.dispose();
         if (obj.material) {
           const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
           for (const m of mats) {
-            if (m && m.map && m.map !== this.stoneTex) m.map.dispose();
+            if (m && m.map && m.map !== this.stoneTex && !(m.map.userData && m.map.userData._shared)) m.map.dispose();
+            if (m && m.normalMap && !(m.normalMap.userData && m.normalMap.userData._shared)) m.normalMap.dispose();
             if (m && typeof m.dispose === 'function' && !m.userData?.shared) m.dispose();
           }
         }
@@ -137,11 +215,11 @@ export class Arena {
   buildSkyAndLighting() {
     const sky = new THREE.Mesh(
       new THREE.SphereGeometry(280, 24, 14),
-      new THREE.MeshBasicMaterial({ color: 0x0a1022, side: THREE.BackSide, fog: false, depthWrite: false })
+      new THREE.MeshBasicMaterial({ map: nightSkyTexture(), side: THREE.BackSide, fog: false, depthWrite: false })
     );
     this.group.add(sky);
     this.scene.background = new THREE.Color(0x0a1022);
-    this.scene.fog = new THREE.FogExp2(0x0f1628, Math.max(0.0024, 0.175 / this.radius));
+    this.scene.fog = new THREE.FogExp2(0x161932, Math.max(0.0024, 0.175 / this.radius));
 
     const starPos = new Float32Array(420 * 3);
     for (let i = 0; i < 420; i++) {
@@ -161,7 +239,9 @@ export class Arena {
       new THREE.MeshBasicMaterial({ color: 0xeaf2ff, fog: false, toneMapped: false })
     );
     moon.position.set(-55, 68, -80);
-    this.group.add(moon);
+    const moonHalo = makeGlowSprite(THREE, 0xc8dcff, 36, 0.38, { fog: false });
+    moonHalo.position.copy(moon.position);
+    this.group.add(moon, moonHalo);
 
     this.group.add(new THREE.HemisphereLight(0x46649c, 0x523f2c, 1.05));
     const key = new THREE.DirectionalLight(0xc4dcff, 2.3);
@@ -180,15 +260,35 @@ export class Arena {
     const rim = new THREE.DirectionalLight(0xffa654, 0.58);
     rim.position.set(34, 18, 36);
     this.group.add(rim);
+
+    const beamGeo = new THREE.CylinderGeometry(2.2, 7.0, 56, 10, 1, true);
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: 0xa8c8ff, map: moonBeamTexture(), transparent: true, opacity: 0.08,
+      depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false
+    });
+    const beamOffsets = this.lowPower ? [[0, 0]] : [[0, 0], [-14, 10], [12, -12]];
+    const beamDir = new THREE.Vector3(-55, 68, -80).normalize();
+    const beamQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), beamDir);
+    for (const [bx, bz] of beamOffsets) {
+      const beam = new THREE.Mesh(beamGeo, beamMat);
+      beam.position.set(bx - 12, 22, bz - 16);
+      beam.quaternion.copy(beamQuat);
+      this.group.add(beam);
+    }
   }
 
   buildSandFloor() {
     const rep = Math.max(6, Math.round(this.radius / 5.5));
     const sandTex = sandTexture();
     sandTex.repeat.set(rep, rep);
+    const sandNorm = sandNormalTexture();
+    sandNorm.repeat.set(rep, rep);
     const floor = new THREE.Mesh(
       new THREE.CircleGeometry(this.radius + 0.5, 64),
-      new THREE.MeshStandardMaterial({ map: sandTex, roughness: 0.94, metalness: 0.02 })
+      new THREE.MeshStandardMaterial({
+        map: sandTex, normalMap: sandNorm, normalScale: new THREE.Vector2(0.55, 0.55),
+        roughness: 0.9, metalness: 0.02
+      })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
@@ -202,7 +302,10 @@ export class Arena {
     outer.position.y = -0.05;
     this.group.add(outer);
 
-    const mosaicMat = new THREE.MeshStandardMaterial({ color: 0x56483a, map: this.stoneTex, roughness: 0.85 });
+    const stoneNorm = stoneNormalTexture();
+    const mosaicMat = new THREE.MeshStandardMaterial({
+      color: 0x56483a, map: this.stoneTex, normalMap: stoneNorm, normalScale: new THREE.Vector2(0.65, 0.65), roughness: 0.85
+    });
     const ringR = Math.round(this.radius * 0.25);
     const ring = new THREE.Mesh(new THREE.RingGeometry(ringR, ringR + 1.1, 48), mosaicMat);
     ring.rotation.x = -Math.PI / 2;
@@ -218,7 +321,10 @@ export class Arena {
   }
 
   buildColosseumWalls() {
-    const stoneMat = toonMat(THREE, 0x9c8e78, { map: this.stoneTex, bands: 4, side: THREE.DoubleSide });
+    const stoneNorm = stoneNormalTexture();
+    const stoneMat = toonMat(THREE, 0x9c8e78, {
+      map: this.stoneTex, normalMap: stoneNorm, normalScale: new THREE.Vector2(0.7, 0.7), bands: 4, side: THREE.DoubleSide
+    });
     const darkArchMat = toonMat(THREE, 0x1e1c26, { bands: 3 });
     const r0 = this.radius + 2.2;
     const podium = new THREE.Mesh(new THREE.CylinderGeometry(r0, r0, 4.2, 48, 1, true), stoneMat);
@@ -305,6 +411,12 @@ export class Arena {
       this.group.add(flame);
       this.flames.push(flame);
 
+      if (!this.lowPower || i % 2 === 0) {
+        const torchGlow = makeGlowSprite(THREE, 0xff9638, 3.8, 0.42);
+        torchGlow.position.set(x, 2.55, z);
+        this.group.add(torchGlow);
+      }
+
       if (!this.lowPower && i % lightStep === 0) {
         const pl = new THREE.PointLight(0xff8432, 34, 30, 1.6);
         pl.position.set(x * 0.92, 3.2, z * 0.92);
@@ -338,8 +450,9 @@ export class Arena {
   }
 
   buildTacticalCover() {
-    const pillarMat = toonMat(THREE, 0x9e907a, { map: this.stoneTex, bands: 4 });
-    const slabMat = toonMat(THREE, 0x807462, { map: this.stoneTex, bands: 4 });
+    const stoneNorm = stoneNormalTexture();
+    const pillarMat = toonMat(THREE, 0x9e907a, { map: this.stoneTex, normalMap: stoneNorm, normalScale: new THREE.Vector2(0.7, 0.7), bands: 4 });
+    const slabMat = toonMat(THREE, 0x807462, { map: this.stoneTex, normalMap: stoneNorm, normalScale: new THREE.Vector2(0.7, 0.7), bands: 4 });
     const heights = [6.4, 8.2, 5.6, 7.4, 6.8, 7.8, 6.0, 7.2];
     if (this.teamSize >= 3) this.addSlab(0, 0, 7.6, 7.6, 0.85, slabMat);
 

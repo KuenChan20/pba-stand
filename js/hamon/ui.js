@@ -22,6 +22,7 @@ export class UI {
     this.ac = new AbortController();
     this.nextQTimer = null;
     this.hintTimer = null;
+    this.impactTimer = null;
     this.showDiag = false;
     this.fighterRefs = {};
     this.getPlayerBody = () => this.player.body || this.bodies.find((b) => b.state.isPlayer) || this.bodies[0];
@@ -827,6 +828,21 @@ export class UI {
     return ok;
   }
 
+  triggerImpactFlash(variant = 'hamon') {
+    const overlay = this.el.vfxOverlay;
+    if (!overlay) return;
+    if (this.callbacks.isQuietMode && this.callbacks.isQuietMode()) return;
+    overlay.classList.remove('impact-hamon', 'impact-vampire', 'impact-ko');
+    void overlay.offsetWidth;
+    const cls = variant === 'ko' ? 'impact-ko' : variant === 'vampire' ? 'impact-vampire' : 'impact-hamon';
+    overlay.classList.add(cls);
+    if (this.impactTimer) clearTimeout(this.impactTimer);
+    this.impactTimer = setTimeout(() => {
+      overlay.classList.remove('impact-hamon', 'impact-vampire', 'impact-ko');
+      this.impactTimer = null;
+    }, 260);
+  }
+
   spawnFloatText(worldPos, text, variant = 'dmg', offsetY = 2.6, offsetX = 0) {
     const overlay = this.el.vfxOverlay;
     if (!overlay || !this.camera || !worldPos) return;
@@ -966,10 +982,14 @@ export class UI {
     this.ac.abort();
     if (this.nextQTimer) { clearTimeout(this.nextQTimer); this.nextQTimer = null; }
     if (this.hintTimer) { clearTimeout(this.hintTimer); this.hintTimer = null; }
+    if (this.impactTimer) { clearTimeout(this.impactTimer); this.impactTimer = null; }
     if (this.el.allyBars) this.el.allyBars.innerHTML = '';
     if (this.el.enemyBars) this.el.enemyBars.innerHTML = '';
     if (this.el.skillPanel) this.el.skillPanel.innerHTML = '';
-    if (this.el.vfxOverlay) this.el.vfxOverlay.innerHTML = '';
+    if (this.el.vfxOverlay) {
+      this.el.vfxOverlay.classList.remove('impact-hamon', 'impact-vampire', 'impact-ko');
+      this.el.vfxOverlay.innerHTML = '';
+    }
     if (this.el.threatContainer) this.el.threatContainer.innerHTML = '';
     if (this.el.nameplatesContainer) this.el.nameplatesContainer.innerHTML = '';
     if (this.joystick.knob) this.joystick.knob.style.transform = 'translate(0px, 0px)';

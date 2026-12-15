@@ -587,6 +587,33 @@
 #screen-hamon #hamon-vfx-overlay, #screen-hamon #hamon-threat-indicators, #screen-hamon #hamon-nameplates {
   position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none !important;
 }
+#screen-hamon #hamon-vfx-overlay::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 50% 50%, transparent 48%, rgba(255, 224, 96, 0.34) 100%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 240, 175, 0.14) 0deg 1.4deg, transparent 1.4deg 14deg);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, transparent 44%, #000 84%);
+  mask-image: radial-gradient(ellipse at 50% 50%, transparent 44%, #000 84%);
+}
+#screen-hamon #hamon-vfx-overlay.impact-hamon::before {
+  animation: hamonMangaFlash 0.25s ease-out forwards;
+}
+#screen-hamon #hamon-vfx-overlay.impact-vampire::before {
+  background: radial-gradient(ellipse at 50% 50%, transparent 48%, rgba(255, 68, 108, 0.36) 100%),
+    repeating-conic-gradient(from 4deg at 50% 50%, rgba(255, 130, 170, 0.14) 0deg 1.4deg, transparent 1.4deg 14deg);
+  animation: hamonMangaFlash 0.25s ease-out forwards;
+}
+#screen-hamon #hamon-vfx-overlay.impact-ko::before {
+  background: radial-gradient(ellipse at 50% 50%, transparent 42%, rgba(255, 215, 0, 0.44) 84%, rgba(255, 96, 72, 0.42) 100%),
+    repeating-conic-gradient(from 2deg at 50% 50%, rgba(255, 245, 200, 0.2) 0deg 1.8deg, transparent 1.8deg 12deg);
+  animation: hamonMangaFlash 0.26s ease-out forwards;
+}
+@keyframes hamonMangaFlash {
+  0% { opacity: 0.95; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #screen-hamon #hamon-vfx-overlay::before { display: none !important; }
+}
 #screen-hamon #hamon-minimap-wrap {
   position: absolute; top: 148px; left: 12px; width: 108px; height: 108px; z-index: 8;
   border-radius: 50%; border: 1.5px solid var(--gold-dark);

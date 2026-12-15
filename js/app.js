@@ -1192,7 +1192,7 @@ function ensureParticleLoop(){
       particleLoopStarted = false;
       return;
     }
-    if (!document.hidden && !document.body.classList.contains('hamon-battle-lock')){
+    if (!document.hidden && !document.body.classList.contains('hamon-battle-lock') && !document.body.classList.contains('race-battle-lock')){
       pctx.clearRect(0,0,canvas.width,canvas.height);
       for (const p of particles){
         p.x+=p.vx; p.y+=p.vy;
@@ -1317,6 +1317,9 @@ function showScreen(name){
   $('#bg-eq-layer').style.display = (!reducedMotion && (name === 'home' || name === 'zone')) ? '' : 'none';
   if (name !== 'notes'){ notesReturnZone = null; notesHighlightZone = null; }
   document.body.classList.toggle('in-battle', name === 'battle' || name === 'race' || name === 'pbr-race');
+  const raceLock = (name === 'race' || name === 'pbr-race');
+  document.documentElement.classList.toggle('race-battle-lock', raceLock);
+  document.body.classList.toggle('race-battle-lock', raceLock);
   document.body.classList.toggle('is-title', name === 'title');
   syncBottomTab(name);
   if (name === 'race' || name === 'pbr-race'){
@@ -4180,7 +4183,7 @@ async function startHamonMatch(route){
   if (hLoadText) hLoadText.textContent = (route && route.autoCreateHost) ? '正在建立房間…' : '正在載入波紋對決…';
   if (hLoad) hLoad.classList.remove('hidden');
   try{
-    const mod = await import(new URL('js/hamon/main.js?v=10', document.baseURI).href);
+    const mod = await import(new URL('js/hamon/main.js?v=12', document.baseURI).href);
     if (seq !== hamonMountSeq || currentScreen !== 'hamon') {
       if (hLoad) hLoad.classList.add('hidden');
       return;

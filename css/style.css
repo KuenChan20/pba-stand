@@ -27,8 +27,8 @@
 html{scroll-behavior:smooth}
 body{font-family:'Noto Serif TC',serif;background:var(--obsidian);color:var(--text);min-height:100vh;line-height:1.6}
 body.modal-open{overflow:hidden}
-html.hamon-battle-lock,body.hamon-battle-lock{position:fixed;inset:0;width:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:none}
-body.hamon-battle-lock #particle-canvas,body.hamon-battle-lock #bg-eq-layer,body.hamon-battle-lock .bg-motif{display:none!important}
+html.hamon-battle-lock,body.hamon-battle-lock,html.race-battle-lock,body.race-battle-lock{position:fixed;inset:0;width:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body.hamon-battle-lock #particle-canvas,body.hamon-battle-lock #bg-eq-layer,body.hamon-battle-lock .bg-motif,body.race-battle-lock #particle-canvas,body.race-battle-lock #bg-eq-layer,body.race-battle-lock .bg-motif{display:none!important}
 body.shake{animation:bodyShake .45s ease}
 @keyframes bodyShake{0%,100%{transform:translate(0,0)}15%{transform:translate(-8px,4px)}30%{transform:translate(7px,-5px)}45%{transform:translate(-6px,-3px)}60%{transform:translate(5px,4px)}75%{transform:translate(-3px,2px)}}
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--obsidian)}::-webkit-scrollbar-thumb{background:var(--gold-dark);border-radius:3px}
@@ -1843,7 +1843,7 @@ body.race3d-on #screen-pbr-race .race-console.open{
   overflow:hidden;
 }
 body.race3d-on #screen-race .race-console .race-qwrap,
-body.race3d-on #screen-pbr-race .race-console.open{max-height:min(46dvh,440px)}
+body.race3d-on #screen-pbr-race .race-console.open{max-height:min(46dvh,440px);overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 body.race3d-on #screen-race .race-qwrap .race-hud,
 body.race3d-on #screen-race .race-qwrap .quiz-verdict,
 body.race3d-on #screen-pbr-race .race-hud,
@@ -1854,6 +1854,7 @@ body.race3d-on #screen-pbr-race #pbr-question.quiz-question{
   min-height:2.4em;
   overflow-y:auto;
   overscroll-behavior:contain;
+  touch-action:pan-y;
   -webkit-overflow-scrolling:touch;
   margin-bottom:.6rem;
 }
@@ -2109,10 +2110,10 @@ body.quiet-mode .dex-card:hover{transform:none!important}
 .dex-empty .back-btn{margin-bottom:0}
 
 /* ================= v7.31.0 — PHASE 2 VISUALS, CALLOUT & PB GHOST ================= */
-.race-stage3d::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .22s ease;background:radial-gradient(ellipse at 50% 54%,transparent 58%,rgba(255,214,96,.16) 86%,rgba(255,196,60,.34) 100%);will-change:transform,opacity}
+.race-stage3d::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .22s ease;background:radial-gradient(ellipse at 50% 54%,transparent 54%,rgba(255,214,96,.20) 84%,rgba(255,196,60,.38) 100%),repeating-conic-gradient(from 2deg at 50% 50%,rgba(255,240,180,.07) 0deg 1.4deg,transparent 1.4deg 16deg);-webkit-mask-image:radial-gradient(ellipse at 50% 52%,transparent 48%,#000 88%);mask-image:radial-gradient(ellipse at 50% 52%,transparent 48%,#000 88%);will-change:transform,opacity}
 .race-stage3d.bursting::after{opacity:1}
-.race-stage3d.pickup-burst::after{opacity:.95;background:radial-gradient(ellipse at 50% 52%,transparent 54%,rgba(255,220,115,.18) 84%,rgba(255,190,65,.36) 100%),repeating-conic-gradient(from 4deg at 50% 50%,rgba(255,240,175,.07) 0deg 1.5deg,transparent 1.5deg 16deg);-webkit-mask-image:radial-gradient(ellipse at 50% 52%,transparent 50%,#000 86%);mask-image:radial-gradient(ellipse at 50% 52%,transparent 50%,#000 86%);animation:raceSpeedPulse .55s ease-in-out infinite alternate}
-.race-stage3d.golden-burst::after{opacity:1;background:radial-gradient(ellipse at 50% 52%,transparent 50%,rgba(255,216,90,.24) 80%,rgba(255,180,32,.48) 100%),repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,232,140,.13) 0deg 2deg,transparent 2deg 13deg);-webkit-mask-image:radial-gradient(ellipse at 50% 52%,transparent 48%,#000 84%);mask-image:radial-gradient(ellipse at 50% 52%,transparent 48%,#000 84%);animation:raceSpeedPulse .38s ease-in-out infinite alternate}
+.race-stage3d.pickup-burst::after{opacity:.95;background:radial-gradient(ellipse at 50% 52%,transparent 54%,rgba(255,220,115,.18) 84%,rgba(255,190,65,.36) 100%),repeating-conic-gradient(from 4deg at 50% 50%,rgba(255,240,175,.08) 0deg 1.5deg,transparent 1.5deg 16deg);-webkit-mask-image:radial-gradient(ellipse at 50% 52%,transparent 50%,#000 86%);mask-image:radial-gradient(ellipse at 50% 52%,transparent 50%,#000 86%);animation:raceSpeedPulse .55s ease-in-out infinite alternate}
+.race-stage3d.golden-burst::after{opacity:1;background:radial-gradient(ellipse at 50% 52%,transparent 46%,rgba(255,224,108,.30) 78%,rgba(255,186,40,.56) 100%),repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,236,155,.16) 0deg 2deg,transparent 2deg 12deg);-webkit-mask-image:radial-gradient(ellipse at 50% 52%,transparent 46%,#000 82%);mask-image:radial-gradient(ellipse at 50% 52%,transparent 46%,#000 82%);animation:raceSpeedPulse .36s ease-in-out infinite alternate}
 @keyframes raceSpeedPulse{0%{transform:scale(1);opacity:.82}100%{transform:scale(1.055);opacity:1}}
 body.quiet-mode .race-stage3d::after{display:none!important}
 @media(prefers-reduced-motion:reduce){.race-stage3d::after{display:none!important}}
