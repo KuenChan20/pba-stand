@@ -41,8 +41,8 @@ export class Game {
     this.scores = { ally: 0, enemy: 0 };
     this.factionScores = { hamon: 0, vampire: 0 };
     this.questionIndex = 0;
-    this.questionTimer = 10.0;
-    this.questionMaxTime = 10.0;
+    this.questionTimer = 30.0;
+    this.questionMaxTime = 30.0;
     this.questionCooldown = 0;
     this.practiceMode = false;
     this.practiceTimer = 5.0;
@@ -232,7 +232,7 @@ export class Game {
       this.streak += 1;
       this.maxStreak = Math.max(this.maxStreak, this.streak);
       this.streakBonusPct = Math.min(0.30, this.streak * 0.10);
-      this.lastLog = gain < 1 ? '答啱！冷凍影響只儲半格' : '答啱！技能格 +1 · 護盾 1.2s';
+      this.lastLog = gain < 1 ? '答對！受冷凍影響僅儲半格能量' : '答對！波紋能量 +1 · 護盾 1.2s';
     } else {
       this.streak = 0;
       this.streakBonusPct = 0;

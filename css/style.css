@@ -1450,14 +1450,35 @@ body.race3d-on .race-stage3d.bursting{box-shadow:inset 0 0 110px rgba(255,215,0,
 .pbr-cpu{display:inline-block;margin-left:.35rem;padding:.05rem .45rem;border:1px solid rgba(201,168,76,.55);border-radius:999px;font-size:.75rem;letter-spacing:.06em;vertical-align:middle}
 .pbr-face{width:32px;height:32px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#2a2418;color:var(--gold-light);font-weight:700;flex:0 0 32px;font-size:.78rem}
 #pbr-computers .pbr-face{width:24px;height:24px;flex-basis:24px;font-size:.68rem}
-#pbr-lobby{padding-bottom:12rem}
-.pbr-lobby-dock{position:fixed;z-index:26;left:50%;transform:translateX(-50%);width:min(40rem,calc(100% - 1.5rem));bottom:calc(.65rem + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:.4rem;padding:.55rem .7rem .6rem;border:1px solid rgba(201,168,76,.32);border-radius:14px;background:linear-gradient(180deg,rgba(20,18,28,.96),rgba(10,10,15,.98));box-shadow:0 -10px 28px rgba(0,0,0,.4)}
-.pbr-lobby-dock .pbr-lobby-actions{margin:0}
-.pbr-lobby-dock .pbr-note{margin:0;font-size:.85rem}
+#screen-pbr:has(#pbr-lobby:not([hidden])){padding-top:4.1rem;padding-bottom:calc(var(--tab-h,68px) + env(safe-area-inset-bottom,0px) + 1.5rem)}
+#pbr-lobby{padding-bottom:1.5rem}
+.pbr-lobby-topbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;max-width:52rem;margin:0 auto .55rem;flex-wrap:wrap}
+.pbr-lobby-topbar .back-btn{margin:0;flex:0 0 auto}
+.pbr-lobby-topbar .lobby-title{margin:0;flex:1 1 auto;text-align:center;font-size:clamp(1.45rem,2.6vw,1.95rem);display:flex;align-items:baseline;justify-content:center;gap:.65rem;flex-wrap:wrap}
+.pbr-lobby-topbar .lobby-title .screen-title-zh{display:inline;margin:0;font-size:.95rem;letter-spacing:.18em}
+.pbr-lobby-hero{max-width:52rem;margin:0 auto .65rem;padding:.65rem .9rem;border-radius:14px;border:1px solid rgba(201,168,76,.34);background:rgba(18,16,28,.82);box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.pbr-lobby-hero-main{display:flex;align-items:center;justify-content:space-between;gap:.65rem 1rem;flex-wrap:wrap}
+.pbr-code-box{display:flex;align-items:center;gap:.5rem}
+.pbr-code-box .pbr-room-kicker{margin:0;letter-spacing:.2em;font-size:.75rem}
+.pbr-code-btn{margin:0;padding:.15rem .45rem;border-radius:8px;border:1px solid transparent;background:transparent;cursor:pointer;transition:border-color .18s,background .18s}
+.pbr-code-btn:hover{border-color:rgba(240,208,96,.45);background:rgba(240,208,96,.08)}
+.pbr-code-btn:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
+.pbr-hero-meta{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.pbr-hero-meta .screen-sub{margin:0;font-size:.84rem}
+.pbr-hero-meta .pbr-fill{margin:0;min-height:36px;font-size:.88rem;gap:.45rem}
+.pbr-lobby-hero .pbr-share-row{margin:0;gap:.45rem}
+.pbr-lobby-hero .pbr-copy{padding:.38rem .7rem;min-height:36px;font-size:.76rem}
+.pbr-lobby-hero .pbr-lobby-topics{margin:.5rem 0 0;justify-content:flex-start}
+.pbr-lobby-hero .pbr-lobby-topics li{font-size:.82rem;padding:.18rem .58rem}
+.pbr-lobby-dock{position:static;transform:none;width:100%;max-width:52rem;margin:0 auto .75rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem .9rem;padding:.55rem .85rem;border:1px solid rgba(201,168,76,.34);border-radius:12px;background:rgba(20,18,30,.9);box-shadow:0 4px 16px rgba(0,0,0,.28)}
+.pbr-lobby-dock .pbr-lobby-actions{margin:0;gap:.55rem;flex:0 0 auto}
+.pbr-lobby-dock .pbr-lobby-actions .big-cta{min-height:44px;min-width:9.5rem;padding:.5rem 1.1rem;font-size:.9rem}
+.pbr-lobby-dock .pbr-note{margin:0;font-size:.86rem;text-align:left;flex:1 1 14rem}
 #pbr-lobby[hidden] .pbr-lobby-dock{display:none}
-@media(max-width:1366px),(pointer:coarse){
-  .pbr-lobby-dock{bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + .35rem)}
-  #pbr-lobby{padding-bottom:calc(12.5rem + env(safe-area-inset-bottom,0px))}
+@media(max-width:640px){
+  .pbr-lobby-dock{flex-direction:column;align-items:stretch}
+  .pbr-lobby-dock .pbr-note{flex:0 0 auto;text-align:center}
+  .pbr-lobby-dock .pbr-lobby-actions{width:100%}
 }
 .pbr-face img,.pbr-avatar{width:100%;height:100%;object-fit:cover;display:block}
 #pbr-track .run-face{width:34px;height:34px}
@@ -1470,9 +1491,9 @@ body.race3d-on .race-stage3d.bursting{box-shadow:inset 0 0 110px rgba(255,215,0,
 #pbr-mode .screen-sub{margin:.45rem 0 1rem}
 .pbr-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:0 0 1.15rem}
 .pbr-mode-card{position:relative;display:block;width:100%;min-height:200px;padding:0;overflow:hidden;text-align:left;color:inherit;cursor:pointer;touch-action:manipulation;border-radius:14px;border:1px solid rgba(201,168,76,.18);background:var(--obsidian2);transition:transform .25s,border-color .25s,box-shadow .25s}
-.pbr-mode-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(.9);opacity:.18;pointer-events:none}
-.pbr-mode-bg-solo{background-image:url("../img/backgrounds/small/background_ball%20run.webp");background-position:center 20%;opacity:.2}
-.pbr-mode-bg-online{background-image:url("../img/backgrounds/large/background_front.webp");background-position:center;opacity:.18}
+.pbr-mode-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(1.12) contrast(1.06);opacity:.72;pointer-events:none}
+.pbr-mode-bg-solo{background-image:url("../img/backgrounds/small/background_ball%20run.webp");background-position:center 20%}
+.pbr-mode-bg-online{background-image:url("../img/backgrounds/large/background_front.webp");background-position:center}
 .pbr-mode-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(16,14,22,.38) 0%,rgba(16,14,22,.14) 46%,rgba(16,14,22,.48) 100%)}
 .pbr-mode-body{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;min-height:200px;padding:1.15rem 1.2rem 1.2rem}
 .pbr-mode-kicker{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.22em;color:var(--gold-dark)}
@@ -1636,9 +1657,9 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
   --mode-soft:rgba(255,107,87,.18);
   --mode-border:rgba(255,120,98,.58);
 }
-.dash-adv .dash-card-bg,
+.dash-adv .dash-card-bg{opacity:.58;filter:saturate(1.06) contrast(1.04)}
 .dash-run .dash-card-bg,
-.dash-hamon .dash-card-bg{opacity:.58;filter:saturate(1.06) contrast(1.04)}
+.dash-hamon .dash-card-bg{opacity:.74;filter:saturate(1.12) contrast(1.06)}
 .dash-card::after{
   content:'';
   position:absolute;
@@ -1646,6 +1667,10 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
   z-index:0;
   pointer-events:none;
   background:linear-gradient(90deg,rgba(18,16,26,.92) 0%,rgba(18,16,26,.78) 42%,rgba(18,16,26,.36) 72%,rgba(18,16,26,.14) 100%);
+}
+.dash-run::after,
+.dash-hamon::after{
+  background:linear-gradient(90deg,rgba(18,16,26,.82) 0%,rgba(18,16,26,.54) 44%,rgba(18,16,26,.22) 74%,rgba(18,16,26,.06) 100%);
 }
 .dash-card-body{z-index:1;padding:1rem 1.25rem}
 .dash-kicker{font-size:.72rem;letter-spacing:1.6px;color:var(--mode,var(--gold));gap:.5rem;text-shadow:0 1px 8px rgba(0,0,0,.85)}
@@ -1747,12 +1772,22 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
   --mode-soft:rgba(155,48,255,.16);
   --mode-border:rgba(185,140,255,.55);
 }
-.pbr-mode-bg{opacity:.32}
-.pbr-mode-shade{background:linear-gradient(90deg,rgba(16,14,22,.86) 0%,rgba(16,14,22,.55) 60%,rgba(16,14,22,.25) 100%)}
+#hamon-btn-mode-solo{
+  --mode:#ff6b57;
+  --mode-soft:rgba(255,107,87,.18);
+  --mode-border:rgba(255,120,98,.58);
+}
+#hamon-btn-create-room{
+  --mode:#b98cff;
+  --mode-soft:rgba(155,48,255,.16);
+  --mode-border:rgba(185,140,255,.55);
+}
+.pbr-mode-bg{opacity:.72;filter:saturate(1.12) contrast(1.06)}
+.pbr-mode-shade{background:linear-gradient(90deg,rgba(16,14,22,.70) 0%,rgba(16,14,22,.34) 55%,rgba(16,14,22,.08) 100%)}
 .pbr-mode-body{min-height:160px;padding:.95rem 1.05rem}
-.pbr-mode-kicker{font-size:.72rem;color:var(--mode,var(--gold));letter-spacing:.18em}
-.pbr-mode-title{font-size:1.3rem}
-.pbr-mode-desc{font-size:.85rem;line-height:1.5}
+.pbr-mode-kicker{font-size:.72rem;color:var(--mode,var(--gold));letter-spacing:.18em;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+.pbr-mode-title{font-size:1.3rem;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+.pbr-mode-desc{font-size:.85rem;line-height:1.5;text-shadow:0 1px 8px rgba(0,0,0,.9)}
 .pbr-mode-card::after{
   content:'›';position:absolute;right:.8rem;top:.7rem;z-index:2;
   font-family:'Cinzel',serif;font-size:1.6rem;line-height:1;
@@ -1948,7 +1983,8 @@ body.race3d-on #screen-pbr-race .run-retreat{z-index:10}
 
 /* ================= v7.23.3 — BALL RUN HOME DUPLICATE ================= */
 /* The fixed top-left HOME button is the single home action on the Ball Run hub. */
-#screen-pbr #pbr-mode-back{display:none}
+#screen-pbr #pbr-mode-back,
+#screen-hamon #hamon-btn-mode-home{display:none}
 
 /* ================= v7.23.2 — P3E TITLE LIFT ================= */
 .title-bg{filter:brightness(.68) saturate(.8) blur(1.5px)}
@@ -2012,12 +2048,12 @@ body{
 .dex-card .dc-lock svg{stroke:rgba(220,205,180,.9)}
 
 /* P4D: a little more image presence on the existing cards. */
-.dash-adv .dash-card-bg,
+.dash-adv .dash-card-bg{opacity:.58}
 .dash-run .dash-card-bg,
-.dash-hamon .dash-card-bg{opacity:.58}
+.dash-hamon .dash-card-bg{opacity:.74}
 /* Quieter artwork so icon + Cinzel labels stay readable. */
 .dash-mini-bg{opacity:.18}
-.pbr-mode-bg{opacity:.38}
+.pbr-mode-bg{opacity:.72}
 .lb-section{border-color:rgba(201,168,76,.3)}
 .notes-chapter-card{border-color:rgba(201,168,76,.24)}
 
@@ -2045,11 +2081,11 @@ body.high-contrast .lb-section{
 body.high-contrast .dash-adv{border-left-color:#b98cff}
 body.high-contrast .dash-run{border-left-color:#f0d060}
 body.high-contrast .dash-hamon{border-left-color:#ff6b57}
-body.high-contrast .dash-adv .dash-card-bg,
+body.high-contrast .dash-adv .dash-card-bg{opacity:.58}
 body.high-contrast .dash-run .dash-card-bg,
-body.high-contrast .dash-hamon .dash-card-bg{opacity:.58}
+body.high-contrast .dash-hamon .dash-card-bg{opacity:.74}
 body.high-contrast .dash-mini-bg{opacity:.34}
-body.high-contrast .pbr-mode-bg,
+body.high-contrast .pbr-mode-bg{opacity:.72}
 body.high-contrast .topic-bg{opacity:.5}
 body.high-contrast .dex-card.unknown .dc-img img{filter:brightness(.45) saturate(.6) blur(1px)}
 body.high-contrast .dash-cta{
@@ -2176,8 +2212,8 @@ body.quiet-mode .race-stage3d::after{display:none!important}
   }
   body.race3d-on #screen-race .race-console .race-qwrap,
   body.race3d-on #screen-pbr-race .race-console.open{
-    max-height:min(35dvh, 260px);
-    padding:.55rem .85rem .6rem;
+    max-height:min(46dvh, 360px);
+    padding:.55rem .9rem .65rem;
     background:linear-gradient(135deg,rgba(14,14,22,.82),rgba(24,22,34,.86));
   }
   body.race3d-on #screen-race .race-qwrap .race-hud,
@@ -2190,7 +2226,7 @@ body.quiet-mode .race-stage3d::after{display:none!important}
     font-size:clamp(.92rem, 1.55vw, 1.04rem);
     line-height:1.42;
     margin-bottom:.45rem;
-    min-height:1.8em;
+    min-height:2.8em;
   }
   body.race3d-on #screen-race #run-options.quiz-options,
   body.race3d-on #screen-pbr-race #pbr-options.quiz-options{
@@ -2226,7 +2262,7 @@ body.quiet-mode .race-stage3d::after{display:none!important}
 @media (min-width:768px) and (max-height:600px){
   body.race3d-on #screen-race .race-console .race-qwrap,
   body.race3d-on #screen-pbr-race .race-console.open{
-    max-height:min(44dvh, 220px);
+    max-height:min(54dvh, 290px);
   }
 }
 

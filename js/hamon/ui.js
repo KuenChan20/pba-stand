@@ -23,6 +23,9 @@ export class UI {
     this.nextQTimer = null;
     this.hintTimer = null;
     this.impactTimer = null;
+    this.shakeTimer = null;
+    this.fxTimers = new Set();
+    this.fxNodes = new Set();
     this.showDiag = false;
     this.fighterRefs = {};
     this.getPlayerBody = () => this.player.body || this.bodies.find((b) => b.state.isPlayer) || this.bodies[0];
@@ -84,6 +87,14 @@ export class UI {
       questionCounter: q('hamon-question-counter'),
       streakBadge: q('hamon-streak-badge'),
       questionTimerFill: q('hamon-question-timer-fill'),
+      qTimerArc: q('hamon-q-timer-arc'),
+      qClockHand: q('hamon-q-clock-hand'),
+      qTimerText: q('hamon-q-timer-text'),
+      selfBar: q('hamon-self-bar'),
+      selfHpTrack: q('hamon-self-hp-track'),
+      selfHpFill: q('hamon-self-hp-fill'),
+      selfHpText: q('hamon-self-hp-text'),
+      selfPips: q('hamon-self-pips') ? Array.from(q('hamon-self-pips').querySelectorAll('.self-pip > span')) : [],
       questionText: q('hamon-question-text'),
       questionOptions: q('hamon-question-options'),
       questionFeedback: q('hamon-question-feedback'),
@@ -365,14 +376,14 @@ export class UI {
     const switchBtn = this.q('hamon-btn-switch-team');
     if (createBtn) {
       createBtn.addEventListener('click', () => {
-        if (!this.online || !this.online.isAvailable()) { setNote('請先登入學校帳號先可以使用聯機開房'); return; }
+        if (!this.online || !this.online.isAvailable()) { setNote('請先登入學校帳號，方可開設聯機房間。'); return; }
         if (this.callbacks.onPickTopicsForHost) { this.callbacks.onPickTopicsForHost(this.onlineTeamSize); return; }
         this.autoCreateOnlineRoom({ teamSize: this.onlineTeamSize, topics: this.callbacks.topics || [] });
       }, sig);
     }
     if (this.el.joinForm) this.el.joinForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!this.online || !this.online.isAvailable()) { setNote('請先登入學校帳號先可以加入房間'); return; }
+      if (!this.online || !this.online.isAvailable()) { setNote('請先登入學校帳號，方可加入房間。'); return; }
       setNote('加入房間中…');
       this.setLoading(true, '正在加入房間…');
       try { await this.online.joinRoom(this.el.joinCode ? this.el.joinCode.value : ''); setNote(''); }
@@ -444,6 +455,8 @@ export class UI {
       if (!/^\d{4}$/.test(code)) return;
       copyText(code, '已複製房號 ' + code, '房號：' + code);
     }, sig);
+    const codeTrigger = this.q('hamon-code-copy-trigger');
+    if (codeTrigger && this.el.copyCode) codeTrigger.addEventListener('click', () => this.el.copyCode.click(), sig);
     if (this.el.copyLink) this.el.copyLink.addEventListener('click', () => {
       const url = this.currentInviteUrl();
       if (url) copyText(url, '已複製邀請連結，學生點開登入即可加入');
@@ -503,7 +516,7 @@ export class UI {
 
   async autoCreateOnlineRoom(opts = {}) {
     if (!this.online || !this.online.isAvailable()) {
-      if (this.el.modeNote) this.el.modeNote.textContent = '請先登入學校帳號先可以使用聯機開房';
+      if (this.el.modeNote) this.el.modeNote.textContent = '請先登入學校帳號，方可開設聯機房間。';
       return;
     }
     if (this.el.modeNote) this.el.modeNote.textContent = '建立房間中…';
@@ -586,8 +599,8 @@ export class UI {
     if (this.el.lobbyNote) {
       const canStart = r.bot_fill || seats.length >= 2;
       this.el.lobbyNote.textContent = isHost
-        ? (canStart ? '你是房主，可直接按「開戰 START」開始對決。' : '至少需要 2 位玩家或開啟電腦補位才可開戰。')
-        : '等候房主開戰… 可先換邊或挑選角色造型。';
+        ? (canStart ? '萬事俱備！按「開戰 START」揭開對決序幕。' : '至少需要 2 位玩家或開啟電腦補位才可開戰。')
+        : 'ゴゴゴ… 等候房主下令開戰，可先換邊或挑選戰士造型。';
     }
     const renderSide = (el, countEl, fac) => {
       const list = seats.filter((s) => s.faction === fac);
@@ -633,6 +646,7 @@ export class UI {
   onPhaseChange(phase) {
     if (this.nextQTimer) { clearTimeout(this.nextQTimer); this.nextQTimer = null; }
     if (this.hintTimer) { clearTimeout(this.hintTimer); this.hintTimer = null; }
+    if (phase !== PHASES.BATTLE) this.clearAnswerFX();
     if (phase !== PHASES.BATTLE && this.joystick.active) this.resetJoystick();
     if (phase !== PHASES.LOBBY) this.closeQrModal();
     this.showScreen(phase);
@@ -673,6 +687,8 @@ export class UI {
 
   renderQuestion() {
     if (this.nextQTimer) { clearTimeout(this.nextQTimer); this.nextQTimer = null; }
+    if (this.el.questionCard) this.el.questionCard.classList.remove('q-shake');
+    this.syncQuestionClock(this.game.questionMaxTime || 30, this.game.questionMaxTime || 30);
     const q = this.game.currentQuestion();
     const totalQ = this.game.totalQuestions ? this.game.totalQuestions() : 8;
     this.el.questionCounter.textContent = '題目 Q' + ((this.game.questionIndex % totalQ) + 1) + ' / ' + totalQ;
@@ -718,8 +734,10 @@ export class UI {
     const q = this.game.currentQuestion();
     const buttons = this.el.questionOptions.querySelectorAll('button');
     buttons.forEach((b) => { b.disabled = true; });
+    const prevStreak = this.game.streak || 0;
     const correct = this.game.answerQuestion(idx);
     const exp = q.explanation ? ' ' + q.explanation : '';
+    this.spawnAnswerTextFX(correct, prevStreak);
     if (correct) {
       btn.classList.add('correct');
       this.el.questionFeedback.textContent = '答對 Correct！' + (exp || '+1 技能能量 · 護盾');
@@ -807,6 +825,96 @@ export class UI {
       overlay.classList.remove('impact-hamon', 'impact-vampire', 'impact-ko');
       this.impactTimer = null;
     }, 260);
+  }
+
+  clearAnswerFX() {
+    if (this.shakeTimer) { clearTimeout(this.shakeTimer); this.shakeTimer = null; }
+    if (this.el.questionCard) this.el.questionCard.classList.remove('q-shake');
+    for (const id of this.fxTimers) clearTimeout(id);
+    this.fxTimers.clear();
+    for (const el of this.fxNodes) { if (el.parentNode) el.remove(); }
+    this.fxNodes.clear();
+  }
+
+  spawnAnswerTextFX(correct, prevStreak = 0) {
+    const quiet = (this.callbacks.isQuietMode && this.callbacks.isQuietMode())
+      || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.triggerImpactFlash(correct ? 'hamon' : 'vampire');
+    if (quiet) return;
+    const layer = document.getElementById('fx-layer') || this.el.vfxOverlay;
+    if (!layer) return;
+    const box = this.el.questionCard ? this.el.questionCard.getBoundingClientRect() : null;
+    const anchorX = box && box.width > 40 ? Math.max(80, box.left - 24) : window.innerWidth * 0.56;
+    const anchorY = box && box.height > 40 ? box.top + box.height * 0.34 : window.innerHeight * 0.32;
+    const addBurst = (text, cls, x, y, sizeRem, rotDeg, delay, dur) => {
+      const t1 = setTimeout(() => {
+        this.fxTimers.delete(t1);
+        if (this.game.phase !== PHASES.BATTLE) return;
+        const el = document.createElement('div');
+        el.className = cls;
+        el.textContent = text;
+        el.style.left = Math.round(x) + 'px';
+        el.style.top = Math.round(y) + 'px';
+        el.style.fontSize = sizeRem.toFixed(2) + 'rem';
+        if (rotDeg != null) el.style.setProperty('--rot', rotDeg.toFixed(1) + 'deg');
+        layer.appendChild(el);
+        this.fxNodes.add(el);
+        const t2 = setTimeout(() => {
+          this.fxTimers.delete(t2); this.fxNodes.delete(el); el.remove();
+        }, dur);
+        this.fxTimers.add(t2);
+      }, delay);
+      this.fxTimers.add(t1);
+    };
+    if (correct) {
+      const words = this.game.streak >= 3 ? ['オラ!', '波紋疾走!', 'オラオラ!'] : ['オラ!', 'オラオラ!', 'オラッ!'];
+      for (let k = 0; k < 3; k++) {
+        addBurst(words[k], 'ora-burst', anchorX + (Math.random() - 0.5) * 120, anchorY + (Math.random() - 0.5) * 90, 1.55 + Math.random() * 0.9, Math.random() * 26 - 13, k * 85, 1900);
+      }
+      const label = this.game.streak >= 2 ? ('+1 能量 · 連對×' + this.game.streak) : '+1 能量!';
+      addBurst(label, 'dmg-num', anchorX - 20, anchorY + 28, 1.45, null, 40, 2100);
+    } else {
+      addBurst(prevStreak >= 3 ? '無駄無駄!' : '無駄ッ!', 'ora-burst muda', anchorX - 10 + (Math.random() - 0.5) * 80, anchorY + (Math.random() - 0.5) * 50, 1.7 + Math.random() * 0.7, Math.random() * 20 - 10, 0, 1900);
+      if (this.el.questionCard) {
+        this.el.questionCard.classList.remove('q-shake');
+        void this.el.questionCard.offsetWidth;
+        this.el.questionCard.classList.add('q-shake');
+        if (this.shakeTimer) clearTimeout(this.shakeTimer);
+        this.shakeTimer = setTimeout(() => {
+          if (this.el.questionCard) this.el.questionCard.classList.remove('q-shake');
+          this.shakeTimer = null;
+        }, 380);
+      }
+    }
+  }
+
+  syncQuestionClock(remaining, maxTime) {
+    const maxT = maxTime || 30;
+    const rem = Math.max(0, Math.min(maxT, remaining));
+    const frac = rem / maxT;
+    const CIRC = 238.76;
+    const state = rem <= 10 ? 'danger' : (rem <= 15 ? 'warn' : '');
+    if (this.el.questionTimerFill) {
+      this.el.questionTimerFill.style.width = (frac * 100) + '%';
+      this.el.questionTimerFill.classList.toggle('warn', state === 'warn');
+      this.el.questionTimerFill.classList.toggle('danger', state === 'danger');
+    }
+    if (this.el.qTimerArc) {
+      this.el.qTimerArc.style.strokeDashoffset = CIRC * (1 - frac);
+      this.el.qTimerArc.setAttribute('class', 'hamon-q-arc' + (state ? ' ' + state : ''));
+    }
+    if (this.el.qClockHand) {
+      const elapsed = maxT - rem;
+      const stepOnly = (this.callbacks.isQuietMode && this.callbacks.isQuietMode())
+        || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const deg = stepOnly ? Math.floor(elapsed) * (360 / maxT) : (elapsed / maxT) * 360;
+      this.el.qClockHand.setAttribute('transform', 'rotate(' + deg.toFixed(1) + ' 50 50)');
+    }
+    if (this.el.qTimerText) {
+      this.el.qTimerText.textContent = String(Math.ceil(rem));
+      this.el.qTimerText.classList.toggle('warn', state === 'warn');
+      this.el.qTimerText.classList.toggle('danger', state === 'danger');
+    }
   }
 
   spawnFloatText(worldPos, text, variant = 'dmg', offsetY = 1.9, offsetX = 0) {
@@ -945,6 +1053,7 @@ export class UI {
 
   destroy() {
     this.closeQrModal();
+    this.clearAnswerFX();
     this.ac.abort();
     if (this.nextQTimer) { clearTimeout(this.nextQTimer); this.nextQTimer = null; }
     if (this.hintTimer) { clearTimeout(this.hintTimer); this.hintTimer = null; }
@@ -970,10 +1079,17 @@ export class UI {
 
   pulseLifeBar(targetId) {
     const ref = this.fighterRefs[targetId];
-    if (!ref) return;
-    ref.lifeBar.classList.remove('hp-hit');
-    void ref.lifeBar.offsetWidth;
-    ref.lifeBar.classList.add('hp-hit');
+    if (ref) {
+      ref.lifeBar.classList.remove('hp-hit');
+      void ref.lifeBar.offsetWidth;
+      ref.lifeBar.classList.add('hp-hit');
+    }
+    const pf = this.game.getPlayerFighter ? this.game.getPlayerFighter() : null;
+    if (pf && pf.id === targetId && this.el.selfHpTrack) {
+      this.el.selfHpTrack.classList.remove('hp-hit');
+      void this.el.selfHpTrack.offsetWidth;
+      this.el.selfHpTrack.classList.add('hp-hit');
+    }
   }
 
   updateHUD() {
@@ -997,10 +1113,23 @@ export class UI {
     }
 
     if (g.phase !== PHASES.BATTLE) return;
-    this.el.questionTimerFill.style.width = Math.max(0, (g.questionTimer / g.questionMaxTime) * 100) + '%';
+    const playerState = g.getPlayerFighter();
+    if (playerState && this.el.selfBar) {
+      this.el.selfBar.classList.toggle('is-dead', !!playerState.dead);
+      if (this.el.selfHpFill) this.el.selfHpFill.style.width = Math.max(0, (playerState.life / playerState.maxLife) * 100) + '%';
+      if (this.el.selfHpText) this.el.selfHpText.textContent = playerState.dead
+        ? ('復活 ' + Math.max(1, Math.ceil(playerState.respawnTimer || 0)) + 's')
+        : String(Math.ceil(playerState.life));
+      if (this.el.selfPips) {
+        this.el.selfPips.forEach((pip, i) => {
+          pip.style.width = (Math.max(0, Math.min(1, playerState.quota - i)) * 100) + '%';
+        });
+      }
+    }
+    if (g.questionCooldown <= 0) this.syncQuestionClock(g.questionTimer, g.questionMaxTime);
     const showBonus = g.streakBonusPct > 0;
     this.el.streakBadge.classList.toggle('hidden', !showBonus);
-    if (showBonus) this.el.streakBadge.textContent = '連啱×' + g.streak + ' 下招+' + Math.round(g.streakBonusPct * 100) + '%';
+    if (showBonus) this.el.streakBadge.textContent = '連對×' + g.streak + ' 下招+' + Math.round(g.streakBonusPct * 100) + '%';
 
     this.el.spectateBadge.classList.toggle('hidden', !g.isSpectating);
     if (g.isSpectating) {
@@ -1013,7 +1142,6 @@ export class UI {
     this.el.actionCluster.classList.toggle('hidden', g.isSpectating);
 
     const list = g.playerFaction === FACTIONS.HAMON ? HAMON_SKILLS : VAMPIRE_SKILLS;
-    const playerState = g.getPlayerFighter();
     this.el.skillPanel.querySelectorAll('button').forEach((btn, i) => {
       btn.classList.toggle('is-disabled', !g.canCast(playerState, list[i]));
     });

@@ -1457,14 +1457,14 @@ function renderHome(){
     runStats.innerHTML = '<span><b>'+(m.runRaces||0)+'</b> 出賽</span><span><b>'+(m.runBestRank ? '#'+m.runBestRank : '—')+'</b> 最佳</span><span><b>'+(m.runWins||0)+'</b> 奪冠</span>';
   }
   const runNext = $('#dash-run-next');
-  if (runNext) runNext.textContent = (!m.runRaces) ? '選擇課題，開始首場競速' : '上次最佳 #' + (m.runBestRank||'—') + ' · 再跑一次挑戰紀錄';
+  if (runNext) runNext.textContent = (!m.runRaces) ? '駕馭黃金迴旋，展開首場 130 KM 競速' : '上次最佳 #' + (m.runBestRank||'—') + ' · 再跑一次挑戰紀錄';
   const hamonStats = $('#dash-hamon-stats');
   if (hamonStats){
     const hm = save.hamonMatches || 0, hw = save.hamonWins || 0, hs = save.hamonBestStreak || 0;
     hamonStats.innerHTML = '<span><b>'+hm+'</b> 對戰</span><span><b>'+hw+'</b> 勝場</span><span><b>'+hs+'</b> 連對</span>';
   }
   const hamonNext = $('#dash-hamon-next');
-  if (hamonNext) hamonNext.textContent = !(save.hamonMatches) ? '選擇 2–10 課題，2v2–5v5 即時戰鬥儲能' : '羅馬鬥獸場 · 答對題目儲能施放絕招';
+  if (hamonNext) hamonNext.textContent = !(save.hamonMatches) ? '調整呼吸！答題蓄積波紋能量，施放必殺奧義' : '羅馬鬥獸場 · 答對題目儲能施放絕招';
   const dexNum = $('#dash-dex-num');
   if (dexNum) dexNum.textContent = _dc + ' / ' + scientists.length;
   const recNum = $('#dash-records-num');
@@ -3997,13 +3997,13 @@ function renderRoutesScreen(){
   const backEl = $('#btn-routes-back');
   const startEl = $('#btn-run-topics-start');
   if (titleEl) titleEl.innerHTML = isHamonHost
-    ? 'HAMON ARENA<span class="screen-title-zh">波紋對決 · 聯機開房課題</span>'
-    : (isHamonSolo ? 'HAMON ARENA<span class="screen-title-zh">波紋對決 · 單人自選課題</span>' : 'BALL RUN<span class="screen-title-zh">自選課題</span>');
+    ? 'HAMON BATTLE<span class="screen-title-zh">波紋對決 · 聯機開房課題</span>'
+    : (isHamonSolo ? 'HAMON BATTLE<span class="screen-title-zh">波紋對決 · 單人自選課題</span>' : 'BALL RUN<span class="screen-title-zh">自選課題</span>');
   if (subEl) subEl.textContent = isHamonHost
     ? '房主選擇 2–10 個課題並開設房間；同房學生會自動同步此題庫。'
     : (isHamonSolo ? '選擇 2–10 個科學家課題作為對戰儲能題庫；答對即儲能施放絕招。' : '按領域分組選擇科學家課題，最少 2 個、最多 10 個。混合選擇時，賽道主題跟隨第一個課題所屬領域。');
   if (backEl) backEl.textContent = isHamon ? '返回波紋對決' : '返回 BALL RUN';
-  if (startEl) startEl.textContent = isHamonHost ? '開設房間 HOST' : (isHamonSolo ? '下一步：選角 →' : '開始比賽');
+  if (startEl) startEl.textContent = isHamonHost ? '開設房間 HOST' : (isHamonSolo ? '挑選陣營 NEXT →' : '全速起跑 START');
   if (isHamon) document.title = '波紋對決 自選課題 — Physics Bizarre Adventure';
   renderRunTopicPick();
 }
@@ -4183,7 +4183,7 @@ async function startHamonMatch(route){
   if (hLoadText) hLoadText.textContent = (route && route.autoCreateHost) ? '正在建立房間…' : '正在載入波紋對決…';
   if (hLoad) hLoad.classList.remove('hidden');
   try{
-    const mod = await import(new URL('js/hamon/main.js?v=15', document.baseURI).href);
+    const mod = await import(new URL('js/hamon/main.js?v=18', document.baseURI).href);
     if (seq !== hamonMountSeq || currentScreen !== 'hamon') {
       if (hLoad) hLoad.classList.add('hidden');
       return;

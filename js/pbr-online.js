@@ -1504,8 +1504,8 @@
       note('pbr-lobby-note', host
         ? (effectiveReady < 2
           ? '已就緒 ' + effectiveReady + ' / 真人 ' + humans + '：等候至少一位同學按「就緒」即可開賽。'
-          : '已就緒 ' + effectiveReady + ' / 真人 ' + humans + '：你是房主，可直接按「開賽 START」。未按就緒者開賽時會被移出。')
-        : '等候房主開賽。未按就緒者開賽時會被移出。');
+          : '已就緒 ' + effectiveReady + ' / 真人 ' + humans + '：你是房主，可直接按「開賽 START」。未按「就緒」的騎師將不會隨隊起跑。')
+        : '等候房主開賽。未按「就緒」的騎師將不會隨隊起跑。');
       /* v7.11.1: skill briefing on first lobby entry per session, not on mode entry. */
       if (window.PBARunBrief && PBARunBrief.maybeShow) PBARunBrief.maybeShow();
       maybeUpload();
@@ -2164,6 +2164,10 @@
         }).catch(function () { note('pbr-lobby-note', '房號：' + code); });
       } else note('pbr-lobby-note', '房號：' + code);
     });
+    on('pbr-room-code', 'click', function () {
+      var b = $('pbr-copy-code');
+      if (b) b.click();
+    });
     function copyInviteLink(noteTarget) {
       var url = currentInviteUrl();
       if (!url) return;
@@ -2204,7 +2208,7 @@
       var effectiveReady = readyHumanCount() + (state && state.room && state.room.you_host && me && !me.ready ? 1 : 0);
       if (effectiveReady < 2) {
         note('pbr-flag-note', ERR.need_two);
-        note('pbr-lobby-note', '等候至少一位同學按「就緒」才可開賽。未按就緒者開賽時會被移出。');
+        note('pbr-lobby-note', '等候至少一位同學按「就緒」才可開賽。未按「就緒」的騎師將不會隨隊起跑。');
         return;
       }
       var startBtn = $('pbr-start');
