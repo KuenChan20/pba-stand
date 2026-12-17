@@ -150,6 +150,8 @@ const scientistsInZone = zid => scientists.filter(s => s.zone === zid);
 /* ============================== SAVE ============================== */
 const SAVE_KEY = 'pba_save_v2';
 const SESSION_KEY = 'pba_save_sess_v2';
+let activeSaveUid = '';
+let cloudSaveTimer = null;
 const defaultSave = () => ({
   v:1, level:1, xp:0,
   defeated:{},            // sid -> {rank, wrong, maxCombo, score, total}
@@ -159,24 +161,44 @@ const defaultSave = () => ({
   runTotalCorrect:0, runTotalQuestions:0, runState:null, routeRanks:{},
   hamonMatches:0, hamonWins:0, hamonBestStreak:0, hamonTotalCorrect:0, hamonTotalQuestions:0,
 });
+function saveKeysFor(uid){
+  return uid
+    ? { local: 'pba_save_u_' + uid, sess: 'pba_save_sess_u_' + uid }
+    : { local: SAVE_KEY, sess: SESSION_KEY };
+}
 function _readStore(key){
   try{ const r = localStorage.getItem(key); return r ? JSON.parse(r) : null; }catch(e){ return null; }
 }
-function loadSave(){
+function loadSave(uid){
   /* 雙存儲:取 localStorage / sessionStorage 中 battles 較高者(較新進度) */
-  const local = _readStore(SAVE_KEY);
-  const sess  = _readStore(SESSION_KEY);
+  const keys = saveKeysFor(uid);
+  const local = _readStore(keys.local);
+  const sess  = _readStore(keys.sess);
   const best = (local && sess) ? ( (local.battles||0) >= (sess.battles||0) ? local : sess )
              : local || sess;
   return best ? Object.assign(defaultSave(), best) : defaultSave();
 }
-let save = loadSave();
+let save = loadSave('');
 let lastPersistFailed = false;
-function persist(){
+function scheduleCloudSave(){
+  if (!activeSaveUid || !(window.SupabaseAPI && SupabaseAPI.saveCloudSave)) return;
+  if (cloudHydrateSkipped()) return;
+  clearTimeout(cloudSaveTimer);
+  const uid = activeSaveUid;
+  const snapshot = save;
+  cloudSaveTimer = setTimeout(() => {
+    cloudSaveTimer = null;
+    if (activeSaveUid !== uid || cloudHydrateSkipped()) return;
+    SupabaseAPI.saveCloudSave(snapshot);
+  }, 800);
+}
+function persist(opts){
+  const keys = saveKeysFor(activeSaveUid);
   var data = JSON.stringify(save), ok = false;
-  try{ localStorage.setItem(SAVE_KEY, data); ok = true; }catch(e){}
-  try{ sessionStorage.setItem(SESSION_KEY, data); ok = true; }catch(e){}
+  try{ localStorage.setItem(keys.local, data); ok = true; }catch(e){}
+  try{ sessionStorage.setItem(keys.sess, data); ok = true; }catch(e){}
   lastPersistFailed = !ok;
+  if (!(opts && opts.skipCloud)) scheduleCloudSave();
 }
 
 /* 雲端橫幅：已登入且有 myProgress 摘要時，首頁／Records 的 bannerModel 跟該帳號；未登入才用本機。絕不寫入 pba_save_v2 */
@@ -272,6 +294,80 @@ function applyCloudBanner(summary){
 function paintProgressSurfaces(){
   try { renderHome(); } catch (e) {}
   if (currentScreen === 'records') { try { renderRecords(); } catch (e2) {} }
+  if (currentScreen === 'adv') { try { renderDomainGrid(); } catch (e3) {} }
+  if (currentScreen === 'zone' && currentZone) { try { openZone(currentZone); } catch (e4) {} }
+  if (currentScreen === 'dex') { try { renderDex(); } catch (e5) {} }
+}
+const RANK_ORDER = { S: 4, A: 3, B: 2, C: 1 };
+function betterRank(a, b){
+  return (RANK_ORDER[a] || 0) >= (RANK_ORDER[b] || 0) ? (a || b || 'C') : b;
+}
+function normalizeDefeatedEntry(s, raw){
+  if (!raw || typeof raw !== 'object') return null;
+  const topics = topicsOf(s);
+  const out = { topics: {}, cleared: false };
+  if (raw.topics && typeof raw.topics === 'object') {
+    for (const k of Object.keys(raw.topics)) {
+      if (raw.topics[k]) out.topics[k] = Object.assign({}, raw.topics[k]);
+    }
+  } else {
+    for (const t of topics) {
+      out.topics[t.id] = {
+        rank: raw.rank || 'C', wrong: raw.wrong || 0, maxCombo: raw.maxCombo || 0,
+        score: raw.score || 0, total: raw.total || 0,
+      };
+    }
+  }
+  out.cleared = topics.length > 0 && topics.every(t => !!out.topics[t.id]);
+  return out;
+}
+function mergeSaveData(a, b){
+  const sa = Object.assign(defaultSave(), a || {});
+  const sb = Object.assign(defaultSave(), b || {});
+  const out = defaultSave();
+  const la = Math.max(1, Math.floor(Number(sa.level) || 1));
+  const lb = Math.max(1, Math.floor(Number(sb.level) || 1));
+  out.level = Math.max(la, lb);
+  out.xp = la > lb ? (Number(sa.xp) || 0) : lb > la ? (Number(sb.xp) || 0) : Math.max(Number(sa.xp) || 0, Number(sb.xp) || 0);
+  const maxKeys = ['battles','wins','totalCorrect','totalWrong','bestCombo','runRaces','runWins','runBestCombo','runTotalCorrect','runTotalQuestions','hamonMatches','hamonWins','hamonBestStreak','hamonTotalCorrect','hamonTotalQuestions'];
+  for (const k of maxKeys) out[k] = Math.max(Number(sa[k]) || 0, Number(sb[k]) || 0);
+  const ra = Number(sa.runBestRank), rb = Number(sb.runBestRank);
+  out.runBestRank = (ra >= 1 && rb >= 1) ? Math.min(ra, rb) : (ra >= 1 ? ra : (rb >= 1 ? rb : null));
+  out.tutorialSeen = !!(sa.tutorialSeen || sb.tutorialSeen);
+  const achvSet = {};
+  (sa.achv || []).concat(sb.achv || []).forEach(id => { if (id) achvSet[id] = 1; });
+  out.achv = Object.keys(achvSet);
+  out.routeRanks = Object.assign({}, sa.routeRanks || {});
+  for (const rid of Object.keys(sb.routeRanks || {})) {
+    out.routeRanks[rid] = out.routeRanks[rid] ? betterRank(out.routeRanks[rid], sb.routeRanks[rid]) : sb.routeRanks[rid];
+  }
+  const sids = Object.assign({}, sa.defeated || {}, sb.defeated || {});
+  for (const sid of Object.keys(sids)) {
+    const s = scientists.find(x => x.id === sid);
+    if (!s) continue;
+    const ea = normalizeDefeatedEntry(s, (sa.defeated || {})[sid]);
+    const eb = normalizeDefeatedEntry(s, (sb.defeated || {})[sid]);
+    if (!ea && !eb) continue;
+    const merged = { topics: {}, cleared: false };
+    const tMap = Object.assign({}, ea ? ea.topics : {}, eb ? eb.topics : {});
+    for (const tid of Object.keys(tMap)) {
+      const ta = ea && ea.topics[tid], tb = eb && eb.topics[tid];
+      if (ta && tb) {
+        merged.topics[tid] = {
+          rank: betterRank(ta.rank, tb.rank),
+          wrong: Math.min(Number(ta.wrong) || 0, Number(tb.wrong) || 0),
+          maxCombo: Math.max(Number(ta.maxCombo) || 0, Number(tb.maxCombo) || 0),
+          score: Math.max(Number(ta.score) || 0, Number(tb.score) || 0),
+          total: Math.max(Number(ta.total) || 0, Number(tb.total) || 0),
+        };
+      } else {
+        merged.topics[tid] = Object.assign({}, ta || tb);
+      }
+    }
+    merged.cleared = topicsOf(s).every(t => !!merged.topics[t.id]);
+    out.defeated[sid] = merged;
+  }
+  return out;
 }
 function clearCloudBanner(){
   cloudLoadGen++;
@@ -304,6 +400,90 @@ function refreshCloudBanner(){
     if (!summary) return;
     applyCloudBanner(summary);
     writeCloudBannerCache(uid, summary);
+    paintProgressSurfaces();
+  }).catch(function () {});
+}
+function backfillSaveFromResults(target, summary){
+  if (!summary || !summary.hasData) return false;
+  let changed = false;
+  const sciRes = summary.scientistResults || {};
+  for (const sid of Object.keys(sciRes)) {
+    const s = scientists.find(x => x.id === sid);
+    if (!s) continue;
+    const topics = topicsOf(s);
+    const info = sciRes[sid];
+    const norm = normalizeDefeatedEntry(s, target.defeated[sid]) || { topics: {}, cleared: false };
+    let done = topics.filter(t => !!norm.topics[t.id]).length;
+    const need = Math.min(Math.max(1, info.count || 1), topics.length);
+    if (done < need) {
+      for (const t of topics) {
+        if (done >= need) break;
+        if (!norm.topics[t.id]) {
+          norm.topics[t.id] = {
+            rank: info.bestRank || 'C',
+            wrong: info.bestRank === 'S' ? 0 : 1,
+            maxCombo: info.maxCombo || 0,
+            score: info.bestScore || 0,
+            total: info.bestTotal || 0,
+          };
+          done++;
+          changed = true;
+        }
+      }
+    }
+    norm.cleared = topics.length > 0 && topics.every(t => !!norm.topics[t.id]);
+    target.defeated[sid] = norm;
+  }
+  const bumps = [
+    ['level', summary.level], ['battles', summary.victories], ['wins', summary.victories],
+    ['totalCorrect', summary.correctSum], ['totalWrong', Math.max(0, (summary.answeredSum || 0) - (summary.correctSum || 0))],
+    ['bestCombo', summary.bestCombo], ['runRaces', summary.runRaces], ['runWins', summary.runWins],
+    ['runBestCombo', summary.runBestCombo],
+  ];
+  for (const [k, v] of bumps) {
+    if ((Number(v) || 0) > (Number(target[k]) || 0)) { target[k] = Number(v); changed = true; }
+  }
+  if (summary.runBestRank >= 1 && (!(target.runBestRank >= 1) || summary.runBestRank < target.runBestRank)) {
+    target.runBestRank = summary.runBestRank; changed = true;
+  }
+  const cloudAchv = achievementsFromCloud(summary);
+  for (const aid of cloudAchv) {
+    if (!target.achv.includes(aid)) { target.achv.push(aid); changed = true; }
+  }
+  return changed;
+}
+function syncAccountSave(uid){
+  if (!uid) return;
+  activeSaveUid = uid;
+  clearTimeout(cloudSaveTimer);
+  save = loadSave(uid);
+  if (!cloudHydrateSkipped()) {
+    const cached = readCloudBannerCache(uid);
+    if (cached) applyCloudBanner(cached);
+  }
+  paintProgressSurfaces();
+  if (!(window.SupabaseAPI && window.SupabaseAuth && SupabaseAuth.user)) return;
+  const gen = ++cloudLoadGen;
+  Promise.all([
+    SupabaseAPI.loadCloudSave ? SupabaseAPI.loadCloudSave() : Promise.resolve(null),
+    SupabaseAPI.myProgress ? SupabaseAPI.myProgress() : Promise.resolve(null),
+  ]).then(function ([cloudSave, summary]) {
+    if (gen !== cloudLoadGen) return;
+    if (!(SupabaseAuth.user && SupabaseAuth.user.id === uid)) return;
+    if (cloudHydrateSkipped()) {
+      cloudView = null;
+      paintProgressSurfaces();
+      return;
+    }
+    const merged = cloudSave ? mergeSaveData(save, cloudSave) : mergeSaveData(defaultSave(), save);
+    const backfilled = backfillSaveFromResults(merged, summary);
+    save = merged;
+    persist({ skipCloud: true });
+    const hasProgress = backfilled || save.battles > 0 || save.runRaces > 0 || Object.keys(save.defeated).length > 0;
+    if ((!cloudSave && hasProgress) || (cloudSave && JSON.stringify(merged) !== JSON.stringify(mergeSaveData(defaultSave(), cloudSave)))) {
+      if (SupabaseAPI.saveCloudSave) SupabaseAPI.saveCloudSave(save);
+    }
+    if (summary) { applyCloudBanner(summary); writeCloudBannerCache(uid, summary); }
     paintProgressSurfaces();
   }).catch(function () {});
 }
@@ -5002,7 +5182,7 @@ function initSupabaseAuth(){
             authBtn.innerHTML = I.user + '<span style="font-size:.72rem">'+esc(nick)+'</span>';
         }).catch(function(){});
       }
-      refreshCloudBanner();
+      syncAccountSave(user.id);
       var _enterHome = false;
       try { _enterHome = sessionStorage.getItem(ENTER_HOME_KEY) === '1'; if (_enterHome) sessionStorage.removeItem(ENTER_HOME_KEY); } catch (e) {}
       if (_enterHome && currentScreen === 'title'){
@@ -5013,6 +5193,10 @@ function initSupabaseAuth(){
       if (window.PBROnline && PBROnline.consumePendingRoom) PBROnline.consumePendingRoom();
       consumePendingHamonRoom();
     } else {
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = null;
+      activeSaveUid = '';
+      save = loadSave('');
       authBtn.classList.remove('logged-in');
       authBtn.innerHTML = I.user;
       authBtn.title = '登入 ('+SupabaseAuth.allowedDomain+')';
@@ -5112,13 +5296,16 @@ function bindGlobal(){
   $('#btn-reset-save').onclick = async () => {
     const ok = await showConfirm({ title: '重置全部本機存檔？', msg: '此操作會清除全部本機進度，且無法復原。\nReset all local progress? This cannot be undone.', okText: '重置全部存檔', danger: true });
     if (ok){
-      save = defaultSave(); persist();
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = null;
+      save = defaultSave(); persist({ skipCloud: true });
       if (window.SupabaseAuth && SupabaseAuth.user){
         try { sessionStorage.setItem(SKIP_CLOUD_KEY, '1'); } catch (e) {}
+        if (window.SupabaseAPI && SupabaseAPI.saveCloudSave) SupabaseAPI.saveCloudSave(null);
       }
       cloudLoadGen++;
       cloudView = null;
-      playSound('click'); renderRecords(); renderHome();
+      playSound('click'); paintProgressSurfaces();
       await showConfirm({ title: '存檔已重置 SAVE CLEARED', msg: '全部進度已清除。\nAll progress has been cleared.', okText: '知道了 GOT IT', showCancel: false });
     }
   };

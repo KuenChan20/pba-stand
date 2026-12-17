@@ -2043,9 +2043,9 @@
 
   api.onLeaveScreen = function (target) {
     if (!inRoom()) return true;
-    if (target === 'title') {
-      /* Logout / session bounce cannot show a confirm. Still drop the
-         server seat so the next create/join is not blocked. */
+    var status = state && state.room && state.room.status;
+    if (target === 'title' || status === 'results' || status === 'closed') {
+      /* Logout or already-finished room: drop server seat quietly so next create/join works immediately. */
       leaveRoom().catch(function () {});
       return true;
     }

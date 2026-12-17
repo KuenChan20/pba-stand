@@ -236,11 +236,12 @@
   };
 
   /* 由 results 列彙總首頁橫幅（純函數，不寫入存檔） */
+  var RANK_ORDER = { S: 4, A: 3, B: 2, C: 1 };
   function aggregateResultRows(rows) {
     var quizCombo = 0, runCombo = 0, level = 1, victories = 0, sRanks = 0;
     var correctSum = 0, answeredSum = 0;
     var runRaces = 0, runWins = 0, runBest = null;
-    var sids = {};
+    var sids = {}, sciRes = {};
     var list = rows || [];
     for (var i = 0; i < list.length; i++) {
       var r = list[i] || {};
@@ -257,10 +258,23 @@
       } else {
         victories++;
         if (combo > quizCombo) quizCombo = combo;
-        if (String(r.rank) === 'S') sRanks++;
-        correctSum += Math.max(0, Math.floor(Number(r.score) || 0));
-        answeredSum += Math.max(0, Math.floor(Number(r.total) || 0));
-        if (sid) sids[sid] = 1;
+        var rRank = String(r.rank || 'C');
+        if (rRank === 'S') sRanks++;
+        var rScore = Math.max(0, Math.floor(Number(r.score) || 0));
+        var rTotal = Math.max(0, Math.floor(Number(r.total) || 0));
+        correctSum += rScore;
+        answeredSum += rTotal;
+        if (sid) {
+          sids[sid] = 1;
+          var cur = sciRes[sid] || (sciRes[sid] = { count: 0, bestRank: 'C', maxCombo: 0, bestScore: 0, bestTotal: 0 });
+          cur.count++;
+          if ((RANK_ORDER[rRank] || 0) > (RANK_ORDER[cur.bestRank] || 0)) cur.bestRank = rRank;
+          if (combo > cur.maxCombo) cur.maxCombo = combo;
+          if (rScore > cur.bestScore || (rScore === cur.bestScore && rTotal > cur.bestTotal)) {
+            cur.bestScore = rScore;
+            cur.bestTotal = rTotal;
+          }
+        }
       }
     }
     if (level < 1) level = 1;
@@ -273,6 +287,7 @@
       correctSum: correctSum,
       answeredSum: answeredSum,
       scientistIds: Object.keys(sids),
+      scientistResults: sciRes,
       runRaces: runRaces,
       runWins: runWins,
       runBestRank: runBest,
@@ -428,6 +443,45 @@
       _log('saveNickname', v);
       sb.from('user_profiles').upsert({ user_id: u.id, display_name: v }, { onConflict: 'user_id' })
         .catch(function (e) { console.warn('Supabase nick save failed:', e); });
+    },
+
+    loadCloudSave: function () {
+      var u = _user;
+      if (!u) return Promise.resolve(null);
+      return sb.from('user_profiles')
+        .select('save_data,save_updated_at')
+        .eq('user_id', u.id)
+        .maybeSingle()
+        .then(function (res) {
+          if (res.error) { _log('loadCloudSave error', res.error); return null; }
+          var d = res.data && res.data.save_data;
+          return (d && typeof d === 'object') ? d : null;
+        }).catch(function (e) { _log('loadCloudSave failed', e); return null; });
+    },
+
+    saveCloudSave: function (saveObj) {
+      var u = _user;
+      if (!u) return Promise.resolve(false);
+      var clean = null;
+      if (saveObj !== null && saveObj && typeof saveObj === 'object') {
+        clean = {};
+        for (var k in saveObj) {
+          if (Object.prototype.hasOwnProperty.call(saveObj, k) && k !== 'runState') {
+            clean[k] = saveObj[k];
+          }
+        }
+      }
+      return sb.from('user_profiles').upsert({
+        user_id: u.id,
+        save_data: clean,
+        save_updated_at: new Date().toISOString(),
+      }, { onConflict: 'user_id' }).then(function (res) {
+        if (res.error) { console.warn('Supabase saveCloudSave failed:', res.error); return false; }
+        return true;
+      }).catch(function (e) {
+        console.warn('Supabase saveCloudSave failed:', e);
+        return false;
+      });
     },
 
     /* 目前登入者的 results 彙總。空陣列 = 沒有戰績；null = 查詢失敗（沿用快取）。 */
