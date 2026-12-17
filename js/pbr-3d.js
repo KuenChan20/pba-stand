@@ -514,8 +514,10 @@ function updateLockReticle(now) {
     return;
   }
   const myDist = Number(latest.dist) || 0;
-  let bestSlot = -1;
-  let bestGap = 25.001;
+  let aheadSlot = -1;
+  let aheadGap = 25.001;
+  let behindSlot = -1;
+  let behindGap = 25.001;
   const maxOpp = Math.min(opponents.length, latest.racers.length);
   for (let i = 0; i < maxOpp; i++) {
     const horse = horses[i + 1];
@@ -523,9 +525,15 @@ function updateLockReticle(now) {
     const entry = latest.racers[i];
     const rDist = typeof entry === "number" ? entry : (entry && entry.dist);
     if (!Number.isFinite(rDist)) continue;
-    const gap = Math.abs(rDist - myDist);
-    if (gap < bestGap) { bestGap = gap; bestSlot = i + 1; }
+    if (rDist > myDist) {
+      const gap = rDist - myDist;
+      if (gap < aheadGap) { aheadGap = gap; aheadSlot = i + 1; }
+    } else {
+      const gap = myDist - rDist;
+      if (gap < behindGap) { behindGap = gap; behindSlot = i + 1; }
+    }
   }
+  const bestSlot = aheadSlot >= 0 ? aheadSlot : behindSlot;
   if (bestSlot < 0 || !horses[bestSlot]) {
     lockReticle.visible = false;
     return;
@@ -873,7 +881,7 @@ function build() {
   scene.add(standTrail);
   /* v7.9.0: the Stand Attack is a purple ray from the player to the target. */
   standBeam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.09, 0.16, 1, 8, 1, true),
+    new THREE.CylinderGeometry(0.15, 0.24, 1, 8, 1, true),
     new THREE.MeshBasicMaterial({
       color: 0xb46cff, transparent: true, opacity: 0,
       depthWrite: false, blending: THREE.AdditiveBlending,
@@ -1448,7 +1456,7 @@ function standBurst(fromIndex, toIndex) {
 
 function updateStandFx(now) {
   if (standBeam && standBeam.visible) {
-    const k = (now - standBeamAt) / 480;
+    const k = (now - standBeamAt) / 650;
     if (k >= 1) standBeam.visible = false;
     else {
       standBeam.material.opacity = 0.9 * (1 - k);

@@ -2873,16 +2873,18 @@ function goldenCdSeconds(now){
   return Math.max(0, (RUN_STATE.goldenReadyAt - now) / 1000);
 }
 
+function nearestRace3DOpponents(now){
+  const myDist = RUN_STATE.dist;
+  return RUN_STATE.racers
+    .map(r => ({ r, dist: r.dist, boost: now < r.boostUntil, d: Math.abs(r.dist - myDist) }))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 6);
+}
 function raceSnapshot(){
   const now = Date.now();
   const bursting = now < RUN_STATE.burstUntil;
-  const myDist = RUN_STATE.dist;
   /* v7.17.0: field can be 19; 3D still draws only the nearest 6 opponents. */
-  const near = RUN_STATE.racers
-    .map(r => ({ dist: r.dist, boost: now < r.boostUntil, d: Math.abs(r.dist - myDist) }))
-    .sort((a, b) => a.d - b.d)
-    .slice(0, 6)
-    .map(r => ({ dist: r.dist, boost: r.boost }));
+  const near = nearestRace3DOpponents(now).map(r => ({ dist: r.dist, boost: r.boost }));
   return {
     goal: RUN_STATE.goal,
     dist: RUN_STATE.dist,
@@ -3378,21 +3380,29 @@ function renderStandBtn(){
 
 /* v7.9.0: pressing either skill now arms it; a correct answer executes it. */
 function nearestStandTarget(){
-  /* v7.15.0: nearest rival within 25 KM, ahead or behind. Solo AI racers stay valid targets. */
+  /* Prefer nearest rival ahead within 25 KM; fall back to nearest behind within 25 KM. */
   const origin = RUN_STATE.dist;
-  let best = null, bestAbs = Infinity;
+  let bestAhead = null, bestAheadGap = Infinity;
+  let bestBehind = null, bestBehindGap = Infinity;
   for (let i = 0; i < RUN_STATE.racers.length; i++){
     const r = RUN_STATE.racers[i];
-    const d = Math.abs(r.dist - origin);
-    if (d <= RUN_STAND_RANGE && d < bestAbs){ best = r; bestAbs = d; }
+    if (r.dist > origin){
+      const gap = r.dist - origin;
+      if (gap <= RUN_STAND_RANGE && gap < bestAheadGap){ bestAhead = r; bestAheadGap = gap; }
+    } else {
+      const gap = origin - r.dist;
+      if (gap <= RUN_STAND_RANGE && gap < bestBehindGap){ bestBehind = r; bestBehindGap = gap; }
+    }
   }
-  return best;
+  return bestAhead || bestBehind;
 }
 function executeStandAttack(now, opts){
   const target = nearestStandTarget();
   if (!target) return false;
   target.slowUntil = now + RUN_STAND_SLOW_MS;
-  const horseIdx = RUN_STATE.racers.indexOf(target) + 1;
+  const near = nearestRace3DOpponents(now);
+  const nearIdx = near.findIndex(x => x.r === target);
+  const horseIdx = nearIdx >= 0 ? nearIdx + 1 : 1;
   /* v7.22.1: gameplay slow applies immediately; standBurst VFX can wait until
      the question card is closed so raceFxRect() lands on the 3D stage. */
   if (!(opts && opts.deferFx)){

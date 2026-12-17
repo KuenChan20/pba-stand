@@ -32,6 +32,8 @@
   var startKickKey = '';
   var startKickTimer = null;
   var channel = null;
+  var realtimeRetryTimer = null;
+  var lastSelfStandFxAt = 0;
   var seenSeq = 0;
   var idem = {};
   var leavePromise = null;
@@ -185,6 +187,30 @@
       return Math.abs(runnerKm(a) - myKm) - Math.abs(runnerKm(b) - myKm);
     });
     return { me: me, others: others.slice(0, ONLINE_HOST.maxOpponents) };
+  }
+
+  function onlineStandTarget() {
+    var rows = (state && state.race && state.race.runners) || [];
+    var me = uid();
+    var meRow = youRunner();
+    var myKm = meRow ? runnerKm(meRow) : 0;
+    var bestAhead = null, bestAheadGap = Infinity;
+    var bestBehind = null, bestBehindGap = Infinity;
+    var i, r, km, gap;
+    for (i = 0; i < rows.length; i++) {
+      r = rows[i];
+      if (!r || r === meRow || (me && r.user_id === me) || r.self) continue;
+      if (r.status && r.status !== 'racing') continue;
+      km = runnerKm(r);
+      if (km > myKm) {
+        gap = km - myKm;
+        if (gap <= 25 && gap < bestAheadGap) { bestAheadGap = gap; bestAhead = r; }
+      } else {
+        gap = myKm - km;
+        if (gap <= 25 && gap < bestBehindGap) { bestBehindGap = gap; bestBehind = r; }
+      }
+    }
+    return bestAhead || bestBehind;
   }
 
   function ensurePlates() {
@@ -478,6 +504,8 @@
   function remember(next) {
     if (!next || next.left || next.closed) {
       state = null;
+      seenSeq = 0;
+      idem = {};
       needsServerLeave = false;
       joinedAsGuestRoomId = '';
       hostAutoReadyKey = '';
@@ -487,6 +515,10 @@
     if (next.presence_only) return;
     applyClock(next);
     if (next.room && next.room.id && (!state || !state.room || state.room.id !== next.room.id)) {
+      if (state && state.room && state.room.id !== next.room.id) {
+        seenSeq = 0;
+        idem = {};
+      }
       joinedAsGuestRoomId = next.room.you_host ? '' : next.room.id;
     }
     /* After a local clear, accept the server snapshot even if its seq is
@@ -523,6 +555,7 @@
     if (animTimer) { clearInterval(animTimer); animTimer = null; }
     if (startKickTimer) { clearTimeout(startKickTimer); startKickTimer = null; }
     if (refreshRetryTimer) { clearTimeout(refreshRetryTimer); refreshRetryTimer = null; }
+    if (realtimeRetryTimer) { clearTimeout(realtimeRetryTimer); realtimeRetryTimer = null; }
     refreshInFlight = null;
     refreshQueued = false;
     refreshQueuedUrgent = false;
@@ -534,7 +567,7 @@
   }
 
   function ensureLoops() {
-    if (!pollTimer) pollTimer = setInterval(function () { refresh().catch(function () {}); }, 4000);
+    if (!pollTimer) pollTimer = setInterval(function () { refresh().catch(function () {}); }, 3000);
     if (!animTimer) animTimer = setInterval(paintMotion, 250);
   }
 
@@ -611,7 +644,9 @@
     channel.on('broadcast', { event: 'stand' }, function (msg) {
       var payload = (msg && msg.payload) || {};
       var iAmTarget = String(payload.target || '') === String(uid());
-      if (window.PBR3D && PBR3D.standBurst) {
+      var isSelfAttacker = String(payload.attacker || '') === String(uid());
+      var skipSelfFx = isSelfAttacker && (Date.now() - lastSelfStandFxAt) < 1200;
+      if (!skipSelfFx && window.PBR3D && PBR3D.standBurst) {
         /* v7.12.0: resolve BOTH ends on every client. Without the attacker id
            an older client cannot draw a truthful beam, so it shows no beam. */
         var data = rows3D();
@@ -640,10 +675,13 @@
           ? horseIndexOfBot(payload.target_bot_no, payload.target_bot_id)
           : horseIndexOf(payload.target);
         /* v7.17.0: allow toIdx === 0 so the local rider still sees the beam when hit. */
-        if (toIdx >= 0 && fromIdx >= 0 && fromIdx !== toIdx) PBR3D.standBurst(fromIdx, toIdx);
+        if (toIdx >= 0 && fromIdx >= 0 && fromIdx !== toIdx) {
+          if (isSelfAttacker) lastSelfStandFxAt = Date.now();
+          PBR3D.standBurst(fromIdx, toIdx);
+        }
         if (toIdx > 0 && window.PBR3D && PBR3D.hitShake) PBR3D.hitShake(toIdx, 2500);
       }
-      if (typeof playSfx === 'function') playSfx('stand_attack', 0.55);
+      if (!skipSelfFx && typeof playSfx === 'function') playSfx('stand_attack', 0.55);
       if (iAmTarget) {
         standSlowUntil = Date.now() + 2500;
         /* In-place hit feel for the full 2.5s slow window (no distance snap). */
@@ -671,6 +709,18 @@
       channel.subscribe(function (status) {
         if (status === 'SUBSCRIBED' && channel) {
           channel.track({ online: true }).catch(function () {});
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          if (channel && state && state.room && state.room.id === roomId && !realtimeRetryTimer) {
+            realtimeRetryTimer = setTimeout(function () {
+              realtimeRetryTimer = null;
+              if (!state || !state.room || state.room.id !== roomId) return;
+              if (channel && sb()) {
+                try { sb().removeChannel(channel); } catch (e) {}
+                channel = null;
+              }
+              subscribe(roomId);
+            }, 2000);
+          }
         }
       });
     });
@@ -1661,6 +1711,28 @@
       try {
         applyFeedback(correct, choice, prev, nextYou || {});
       } catch (e) { /* feedback is best-effort */ }
+      if (correct && prev.stand && (Date.now() - lastSelfStandFxAt) >= 1200) {
+        try {
+          var data3d = rows3D();
+          var targetRow = onlineStandTarget();
+          var meRow = data3d.me;
+          var myKm = meRow ? runnerKm(meRow) : 0;
+          var matchIdx = -1;
+          if (targetRow && data3d.others.length) {
+            for (var k = 0; k < data3d.others.length; k++) {
+              if (runnerKey(data3d.others[k]) === runnerKey(targetRow)) { matchIdx = k; break; }
+            }
+          }
+          if (matchIdx < 0 && data3d.others.length > 0 && Math.abs(runnerKm(data3d.others[0]) - myKm) <= 25) {
+            matchIdx = 0;
+          }
+          if (matchIdx >= 0 && window.PBR3D && PBR3D.standBurst) {
+            lastSelfStandFxAt = Date.now();
+            PBR3D.standBurst(0, matchIdx + 1);
+            if (typeof playSfx === 'function') playSfx('stand_attack', 0.55);
+          }
+        } catch (e) { /* local VFX fallback is best-effort */ }
+      }
       beginHold(900);
     };
     submitOnce().then(finishOk).catch(function (err) {
@@ -1748,6 +1820,8 @@
     leaveGen++;
     restoreToken++;
     state = null;
+    seenSeq = 0;
+    idem = {};
     uploadedLobby = '';
     prevOnlineRank = null;
     onlineCalloutAt = 0;
@@ -2264,7 +2338,9 @@
       clearHoldTimer();
       holdQuestion = false;
       if ($('pbr-golden').disabled || busy) return;
+      busy = true;
       rpc('pba_pbr_arm').then(function (next) {
+        busy = false;
         onlineGoldenUses++;
         after(next);
         /* v7.12.0: no image popup, and no effect until the answer is correct. */
@@ -2453,18 +2529,22 @@
     standPending = !!you.stand_pending;
     standReadyAt = parseTime(you.stand_ready_at);
     var cd = Math.max(0, standReadyAt - serverNow());
+    var locked = you.status && you.status !== 'racing';
+    var stumble = parseTime(you.lock_until) > serverNow();
     var racing = !!(state && state.room && state.race && state.room.status === 'racing');
+    var hasTarget = !!onlineStandTarget();
     if (cd <= 0) standCdMax = 0;
     else standCdMax = Math.max(standCdMax || 6000, cd);
     var cdPct = standCdMax > 0 ? Math.min(100, Math.max(0, (cd / standCdMax) * 100)) : 0;
-    var standUsable = !(!racing || standPending || goldenPending || cd > 0 || Date.now() < standSlowUntil);
+    var standUsable = !(busy || locked || stumble || !racing || standPending || goldenPending || cd > 0 || Date.now() < standSlowUntil || !hasTarget);
     btn.disabled = !standUsable;
     btn.classList.toggle('is-ready', standUsable);
     btn.classList.toggle('is-cooling', cd > 0);
     btn.style.setProperty('--cd-pct', cdPct.toFixed(1) + '%');
     var label = $('pbr-stand-left');
     if (label) label.textContent = standPending ? '答題中…'
-      : (cd > 0 ? '冷卻 ' + Math.ceil(cd / 1000) + ' 秒' : '替身攻擊');
+      : (cd > 0 ? '冷卻 ' + Math.ceil(cd / 1000) + ' 秒'
+        : (racing && !hasTarget ? '無範圍對手' : '替身攻擊'));
   }
 
   function updateGoldenUI() {
@@ -2476,11 +2556,12 @@
     var cd = Math.max(0, goldenReadyAt - serverNow());
     var locked = you.status && you.status !== 'racing';
     var stumble = parseTime(you.lock_until) > serverNow();
+    var slowed = parseTime(you.slow_until) > serverNow() || Date.now() < standSlowUntil;
     var racing = !!(state && state.room && state.race && state.room.status === 'racing');
     if (cd <= 0) goldenCdMax = 0;
     else goldenCdMax = Math.max(goldenCdMax || 3000, cd);
     var cdPct = goldenCdMax > 0 ? Math.min(100, Math.max(0, (cd / goldenCdMax) * 100)) : 0;
-    var goldenUsable = !(busy || locked || stumble || goldenPending || standPending || cd > 0 || !racing);
+    var goldenUsable = !(busy || locked || stumble || slowed || goldenPending || standPending || cd > 0 || !racing);
     btn.disabled = !goldenUsable;
     btn.classList.toggle('active', goldenPending);
     btn.classList.toggle('is-ready', goldenUsable);
@@ -2509,8 +2590,10 @@
       note('pbr-stand-note', '替身攻擊已準備 — 答對後令對手減速');
       setTimeout(function () { note('pbr-stand-note', ''); }, 2400);
     }).catch(function (err) {
+      var msg = playFailMsg(err, false);
       busy = false;
-      note('pbr-stand-note', playFailMsg(err, false));
+      note('pbr-stand-note', msg);
+      if (typeof showRaceVerdictToast === 'function') showRaceVerdictToast(msg, false, 'pbr-arena');
       setTimeout(function () { note('pbr-stand-note', ''); }, 1800);
     });
   }

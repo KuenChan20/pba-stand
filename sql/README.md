@@ -20,6 +20,7 @@
 | `pbr_drop_short_overloads.sql` | 短函數重載已刪除嘅紀錄。不要重跑。 |
 | `pbr_cleanup_idle_lobbies.sql` | 可選清潔工具（DEPLOY 步驟 18）。正式庫未必跑過；只關閒置大廳，唔改遊戲規則。 |
 | `pbr_presence_rate_coord.sql` | 心跳／限速協調。已於 2026-12-06 在正式 PBA 執行。不要重跑。 |
+| `pbr_online_stability.sql` | Ball Run 穩定性補丁（15 秒斷線寬限、提高技能限速、優先鎖定前方 25 KM 對手）。已於 2026-12-17 在正式 PBA（`rfmzuojgofcmjbestzfn`）執行。不要重跑，絕不要於 MSA 執行。 |
 | `hamon_online_setup.sql` | **波紋對決聯機專用**（`pba_hamon` schema、`public.pba_hamon_*` RPC、`realtime.messages` RLS）。**只可於官方 PBA 專案執行一次**，絕不要於 MSA 執行。 |
 
 其餘 `pbr_*.sql` 都係已套用嘅增量補丁，留低做紀錄。
