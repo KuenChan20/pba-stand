@@ -605,7 +605,13 @@ Engine files contain **zero hardcoded subject content**.
 
 `clear_adv` 本機 `checkMilestones` 沒有解鎖點（領域迴圈只會解 `clear_<zoneId>`，而進階領域 id 是 `E1`…不是 `adv`）。雲端格在進階領域科學家都出現在 `scientistIds` 時仍會顯示已解鎖。介面文案與版面與本機存檔相同，不標「雲端」、不加還原說明。課題地圖、圖鑑頁、血量與升級曲線仍只用本機存檔。首頁領域卡的擊破進度條與下一目標也仍讀本機 `defeated`。
 
-**Important**: 完整遊戲存檔仍只在瀏覽器。已登入且雲端橫幅有效時，首頁玩家橫幅、Records 統計條、成就計數與成就格跟該帳號的 `results`。課題地圖、圖鑑頁與 EXP 條仍只用本機（雲端沒有 XP，條維持 0）。清除瀏覽器資料會清掉本機存檔；已上傳的 `results` 還在。
+**Important**: 完整遊戲存檔仍只在瀏覽器（未登入時）。
+
+**2026-12-17 帳號雲端存檔同步（現行）**：
+- **資料表欄位**：`public.user_profiles` 新增 `save_data`（`jsonb`）及 `save_updated_at`（`timestamptz`），沿用現有 `(SELECT auth.uid()) = user_id` RLS 保護。
+- **分帳號本機存檔**：登入後 `app.js` 改用 `pba_save_u_<uid>` / `pba_save_sess_u_<uid>` 儲存，避免課室共用裝置（如 iPad）不同學生進度互相覆蓋；未登入仍用 `pba_save_v2`。
+- **合併與歷史回補**：登入時 `syncAccountSave(uid)` 會同時讀取 `SupabaseAPI.loadCloudSave()` 與 `SupabaseAPI.myProgress()`（含 `scientistResults` 每位科學家的通關次數、最高評級、連擊與分數），透過 `mergeSaveData()` 與 `backfillSaveFromResults()` 自動合併並回補領域、課題進度、圖鑑、等級與成就，並即時重繪首頁、領域、圖鑑與戰績頁。
+- **自動儲存與重置**：遊戲進度寫入時 `persist()` 會以 800ms 防抖自動調用 `SupabaseAPI.saveCloudSave(save)`（略過暫存 `runState`）；按「重置全部本機存檔」時若已登入，亦同步清除雲端 `save_data = null`。
 
 ---
 
@@ -687,7 +693,16 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 ### 19. Ball Run online 同學聯機（已上線）
 
-**狀態：** `theme.supabase.ballRunOnline` 係 `true`（快取號以 `index.html` 為準，2026-12-13 係 `theme.js?v=32`）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已由人手套用。電腦補位的增量 `sql/pbr_bot_fill_upgrade.sql` 同計分收緊 `sql/pbr_score_tighten.sql` 都已在正式庫執行。`sql/pbr_online_180s_130km.sql` 已於 2026-11-25 在正式庫執行（180 秒／130 KM／巡航 0.56 km/s）。v7.15.2 的 `sql/pbr_cleanup_stuck_races.sql`、`sql/pbr_leave_finish_race.sql`，以及 v7.15.0 的 `sql/pbr_stand_nearest.sql`、`sql/pbr_per_player_shuffle.sql`，都已於 2026-11-25 在正式庫執行。其後步驟 16–21（`pbr_stand_guarded_fix.sql`、`pbr_read_state_left_fix.sql`、可選的閒置大廳清理、`pbr_cap20.sql`、`pbr_race_archive.sql`、`pbr_skill_align.sql`）亦已套用（16–17、19–21 於 2026-11-26）。步驟 22（`pbr_drive_align.sql`）已於 2026-11-29 套用。步驟 23（`pbr_results_achv.sql`）已於 2026-11-29 套用（累計榜／成就）。**全部不要重跑**，尤其不要重跑 `pbr_stand_nearest.sql`（會蓋掉 guarded 修復）或 skill_align 之前的分數檔。進行中的房不要在中途執行舊增量。靜態站仍然不提供 `sql/` 或 `tests/`。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
+**2026-12-17 Cloudflare Workers + SQLite Durable Objects 主力後端（方案 A，免費額度）：**
+- **架構與檔案**：`worker/`（`wrangler.toml`、`src/index.js`、`src/auth.js`、`src/registry.js`、`src/room.js`、`src/physics.js`）部署於 Cloudflare Workers Free Tier（`https://pba-room.kuenchanphy.workers.dev`），使用免費版 SQLite Durable Objects：
+  - `RoomRegistry`：派發與回收唯一 4 位數字房號（`0000–9999`）。
+  - `RaceRoom`：每間房獨立單線程實例（零資料庫死鎖與毒丸房問題），採用 WebSocket Hibernation API（`acceptWebSocket` + 25 秒心跳）推送房間狀態與替身事件，配合 Durable Object Alarm 處理倒數轉開賽、180 秒計時結算、離線寬限（大廳 45 秒／賽中 20 秒）及房間自動銷毀（大廳閒置 10 分鐘／完賽 15 分鐘）。
+- **設定與退路**：`theme.supabase.pbrWorkerUrl` 啟用 Worker 後端；`_headers` 與 `vercel.json` 嘅 CSP `connect-src` 已放行該 `https://` 與 `wss://` 域名。網址帶 `?pbr_backend=supabase` 可即時切回舊版 Supabase RPC 模式。
+- **驗證與題庫**：Worker 透過 Supabase `/auth/v1/user` 驗證 Bearer JWT 及 `@lstyoungkhl.edu.hk` 域名；開房時只由房主一次性送出題庫，學生入房免重複上載，撳「開始比賽」直接啟動（`js/pbr-online.js`）。
+- **完賽回寫**：結算時 `RaceRoom.exportToSupabase()` 使用 Worker Secret `SUPABASE_SERVICE_ROLE_KEY`（新版 `sb_secret_...` 僅經 `apikey` 標頭傳遞，不放 `Authorization: Bearer`），自動寫入 `public.results`（排行榜）並呼叫 `public.pba_pbr_worker_archive` 寫入 `pba_pbr.archive_races` / `archive_roster`（教師後台重溫，最多重試 3 次）。
+- **備援 Supabase SQL（`pba_pbr`）同步修補**：2026-12-17 套用 `pbr_fix_deadlock_host_null_and_auto_leave`，修正 `read_state()` 先鎖房間再更新座位消除鎖升級死鎖、`tick()` 空房不寫 `host_id = NULL`、`sweep_limited()` 改用 `FOR UPDATE SKIP LOCKED`、以及 `assert_single_room()` 自動退清未在比賽中的舊房。
+
+**狀態（原 Supabase 備援模式參考）：** `theme.supabase.ballRunOnline` 係 `true`（快取號以 `index.html` 為準）。Ball Run 會先選「單人模式」或「聯機模式」。正式 setup 已由人手套用。電腦補位的增量 `sql/pbr_bot_fill_upgrade.sql` 同計分收緊 `sql/pbr_score_tighten.sql` 都已在正式庫執行。`sql/pbr_online_180s_130km.sql` 已於 2026-11-25 在正式庫執行（180 秒／130 KM／巡航 0.56 km/s）。v7.15.2 的 `sql/pbr_cleanup_stuck_races.sql`、`sql/pbr_leave_finish_race.sql`，以及 v7.15.0 的 `sql/pbr_stand_nearest.sql`、`sql/pbr_per_player_shuffle.sql`，都已於 2026-11-25 在正式庫執行。其後步驟 16–21（`pbr_stand_guarded_fix.sql`、`pbr_read_state_left_fix.sql`、可選的閒置大廳清理、`pbr_cap20.sql`、`pbr_race_archive.sql`、`pbr_skill_align.sql`）亦已套用（16–17、19–21 於 2026-11-26）。步驟 22（`pbr_drive_align.sql`）已於 2026-11-29 套用。步驟 23（`pbr_results_achv.sql`）已於 2026-11-29 套用（累計榜／成就）。**全部不要重跑**，尤其不要重跑 `pbr_stand_nearest.sql`（會蓋掉 guarded 修復）或 skill_align 之前的分數檔。進行中的房不要在中途執行舊增量。靜態站仍然不提供 `sql/` 或 `tests/`。本機測試用獨立 Postgres `pba_pbr_test`，不是正式多帳號驗收。
 
 **開關與入口：** `js/pbr-online.js` 只有在旗標為 `true` 時才包住 `openBallRun`。模式名稱是「單人模式」同「聯機模式」。單人呼叫原本的 `openBallRun`。聯機畫面是新的 `#screen-pbr` / `#screen-pbr-race`，不改 `#screen-race` 的單機 DOM。
 

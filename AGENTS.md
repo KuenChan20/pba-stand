@@ -18,6 +18,7 @@ Daily: edit files here → `git add` → `git commit` → `git push origin main`
 node --check js/app.js          # also js/theme.js — only verification, no tests/lint
 git add <path> && git commit && git push origin main   # Vercel auto-deploys
 ./tools/deploy_pages.sh         # Cloudflare Pages Direct Upload — never wrangler pages deploy .
+cd worker && npm_config_cache=/tmp/npm-cache npx --yes wrangler deploy   # Cloudflare Worker (pba-room)
 ```
 
 Before deploy: bump `?v=N` in `index.html` for `css/style.css`, `js/app.js`, `js/theme.js` (and `css/hamon.css` / the `js/hamon/main.js?v=` inside the `app.js` import if those changed).
@@ -35,7 +36,7 @@ Before deploy: bump `?v=N` in `index.html` for `css/style.css`, `js/app.js`, `js
 
 ## Architecture
 
-Static SPA (`index.html` + `js/app.js` + `js/theme.js`) + Supabase (Google OAuth, `results`/`user_profiles`) + Google Sheet bank (gviz, overrides `theme.js` at runtime, 10-min `sessionStorage` cache). BGM served from Pages only; SFX in both deploys. Details in `docs/ARCHITECTURE.md`, deploy in `docs/DEPLOY.md`. URLs: `pba-stand.pages.dev` (primary), `pba-stand.vercel.app` (mirror, shared backend).
+Static SPA (`index.html` + `js/app.js` + `js/theme.js`) + Supabase (Google OAuth, `results`, `user_profiles.save_data` per-account cloud save + `results` backfill) + Google Sheet bank (gviz, overrides `theme.js` at runtime, 10-min `sessionStorage` cache) + Cloudflare Worker `pba-room` (`worker/`, Workers Free Tier + SQLite Durable Objects + WebSocket Hibernation for Ball Run online, fallback `?pbr_backend=supabase`). BGM served from Pages only; SFX in both deploys. Details in `docs/ARCHITECTURE.md`, deploy in `docs/DEPLOY.md`. URLs: `pba-stand.pages.dev` (primary), `pba-stand.vercel.app` (mirror, shared backend).
 
 **Ball Run 3D:** solo race = `js/pbr-3d.js` + `js/race3d/*` + vendored `js/vendor/three.module.js` (import map in `index.html`). Switch: `theme.race3d`, `?race3d=0`, or `localStorage.pba_race3d=0`. `#race-track` / `#race-console` are the 2D fallback — never delete. Online (`js/pbr-online.js`) shares the 3D view; `#pbr-track` stays as the 2D fallback. Handoff doc: `docs/RACE3D.md`.
 
@@ -56,9 +57,9 @@ Open only the files in the row. `js/theme.js` is very large (content + config) �
 | Cloud question bank (Google Sheet) | `js/gas-sync.js` | `docs/questions_v2.csv`; `docs/DEPLOY.md` 雲端題庫 |
 | Solo Ball Run gameplay (time, distance, skills, scoring) | `js/app.js` (`raceTick()`, `RUN_*` constants) | `docs/ARCHITECTURE.md` §20, §22 |
 | Ball Run 3D scene, horse, track, camera, effects | `js/pbr-3d.js`, `js/race3d/*` | `docs/ARCHITECTURE.md` §20 (`js/race3d/shade.js` is shared with Hamon) |
-| Ball Run online (rooms, sync, heartbeat) | `js/pbr-online.js` | `js/pbr-logic.js`（180 秒／130 KM／巡航 0.56，唔喺 `app.js` 的 `RUN_*`）；`docs/ARCHITECTURE.md` §19; `sql/README.md` |
+| Ball Run online (rooms, sync, heartbeat) | `js/pbr-online.js`, `worker/src/*` (`room.js`, `registry.js`, `physics.js`, `auth.js`, `index.js`) | `js/pbr-logic.js`（180 秒／130 KM／巡航 0.56，唔喺 `app.js` 的 `RUN_*`）；`docs/ARCHITECTURE.md` §19; `sql/README.md` |
 | 波紋對決 Hamon Arena (battle, skills, AI, online, HUD, styles) | `js/hamon/*` (`main.js` entry, `online.js` rooms/sync), `css/hamon.css` | `js/app.js` (`openHamonMode()`, `startHamonMatch()`, `onMatchComplete`), `index.html` `#screen-hamon`, `sql/hamon_online_setup.sql`; `docs/ARCHITECTURE.md` §21 |
-| Deploy (Vercel / Cloudflare Pages / BGM) | `tools/deploy_pages.sh`, `.vercelignore`, `_headers`, `vercel.json` | `docs/ARCHITECTURE.md` §2 + Deployment Pipeline |
+| Deploy (Vercel / Cloudflare Pages / Worker / BGM) | `tools/deploy_pages.sh`, `worker/wrangler.toml`, `.vercelignore`, `_headers`, `vercel.json` | `docs/ARCHITECTURE.md` §2 + Deployment Pipeline |
 | SQL records (online) | `sql/README.md`, `sql/hamon_online_setup.sql` | `docs/ARCHITECTURE.md` §19, §21 |
 
 ## Gotchas
@@ -71,7 +72,8 @@ Open only the files in the row. `js/theme.js` is very large (content + config) �
 - **No type system** — JS typos fail silently.
 - **Hamon load (Safari):** `app.js` imports `js/hamon/main.js` via `new URL('js/hamon/main.js?v=N', document.baseURI)` — keep `document.baseURI`, a bare relative path failed in Safari. `js/hamon/*` import each other **without** `?v=`; bump only that one import.
 - **BGM paths:** `theme.audio.bgm` must be absolute `https://pba-stand.pages.dev/audio/bgm/…` (`%20` for spaces, e.g. `bgm_ball%20run.mp3`). SFX stay relative `audio/…`. New BGM host → whitelist `media-src` on both `_headers` and `vercel.json`, bump `theme.js?v=`.
-- **Security headers:** `_headers` + `vercel.json` contain `CSP` (`script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src https://*.supabase.co https://docs.google.com`; `media-src 'self' https://pba-stand.pages.dev`) + `HSTS`; adding new CDN must whitelist both files.
+- **Security headers:** `_headers` + `vercel.json` contain `CSP` (`script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://docs.google.com https://script.google.com https://pba-room.kuenchanphy.workers.dev wss://pba-room.kuenchanphy.workers.dev`; `media-src 'self' https://pba-stand.pages.dev`) + `HSTS`; adding new CDN or Worker domain must whitelist both files.
+- **Worker Secret (`sb_secret_`):** Cloudflare Worker `pba-room` uses secret `SUPABASE_SERVICE_ROLE_KEY`. With Supabase's new `sb_secret_...` key format (not a JWT), send it ONLY in the `apikey` header (never in `Authorization: Bearer`, which causes PostgREST 401).
 - **SRI:** CDN `<script>`/`<link>` tags and the vendored Supabase SDK in `index.html` have `integrity="sha384-..."` + `crossorigin`; bump version → recalc `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
 - **XSS/robots:** `esc()` in `js/app.js` includes `&<>"'`; new `innerHTML` must `esc()`; `robots.txt` is `Allow: /` only (no sensitive `Disallow`); `.vercelignore` has `**/client_secret*.json` fallback.
 
