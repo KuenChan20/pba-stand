@@ -25,6 +25,7 @@
 
   /* ==================== SupabaseAuth ==================== */
   var _user = null, _ready = false, _isBlocked = false, _listeners = [], _nicknameCache = {};
+  var _accessToken = '';
   var _nameRepair = {}, _nickGen = 0;
 
   var NAME_MAX = 48;
@@ -173,8 +174,9 @@
   sb.auth.onAuthStateChange(function (event, session) {
     _log('authStateChange', event);
     var u = session && session.user ? session.user : null;
-    if (u && !_checkDomain(u)) return;
+    if (u && !_checkDomain(u)) { _accessToken = ''; return; }
     _user = u;
+    _accessToken = (session && session.access_token) || '';
     _ready = true;
     if (u) _ensureLoginName(u);
     _emit(u);
@@ -185,8 +187,9 @@
     _log('getSession', res.data.session ? 'found' : 'none');
     var s = res.data && res.data.session;
     var u = s && s.user ? s.user : null;
-    if (u && !_checkDomain(u)) { _ready = true; return; }
+    if (u && !_checkDomain(u)) { _accessToken = ''; _ready = true; return; }
     _user = u;
+    _accessToken = (s && s.access_token) || '';
     _ready = true;
     if (u) { _ensureLoginName(u); _emit(u); }
   }).catch(function (e) { _log('getSession error', e); _ready = true; });
@@ -293,6 +296,17 @@
       runBestRank: runBest,
       runBestCombo: runCombo,
     };
+  }
+
+  function _cleanSaveObj(saveObj) {
+    if (saveObj === null || !saveObj || typeof saveObj !== 'object') return null;
+    var clean = {};
+    for (var k in saveObj) {
+      if (Object.prototype.hasOwnProperty.call(saveObj, k) && k !== 'runState') {
+        clean[k] = saveObj[k];
+      }
+    }
+    return clean;
   }
 
   /* ==================== SupabaseAPI ==================== */
@@ -462,15 +476,7 @@
     saveCloudSave: function (saveObj) {
       var u = _user;
       if (!u) return Promise.resolve(false);
-      var clean = null;
-      if (saveObj !== null && saveObj && typeof saveObj === 'object') {
-        clean = {};
-        for (var k in saveObj) {
-          if (Object.prototype.hasOwnProperty.call(saveObj, k) && k !== 'runState') {
-            clean[k] = saveObj[k];
-          }
-        }
-      }
+      var clean = _cleanSaveObj(saveObj);
       return sb.from('user_profiles').upsert({
         user_id: u.id,
         save_data: clean,
@@ -482,6 +488,30 @@
         console.warn('Supabase saveCloudSave failed:', e);
         return false;
       });
+    },
+
+    saveCloudSaveKeepalive: function (saveObj) {
+      var u = _user;
+      if (!u || !_accessToken || typeof fetch !== 'function') return false;
+      try {
+        var payload = {
+          user_id: u.id,
+          save_data: _cleanSaveObj(saveObj),
+          save_updated_at: new Date().toISOString(),
+        };
+        fetch(SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/user_profiles?on_conflict=user_id', {
+          method: 'POST',
+          keepalive: true,
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: 'Bearer ' + _accessToken,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=minimal',
+          },
+          body: JSON.stringify(payload),
+        }).catch(function () {});
+        return true;
+      } catch (e) { return false; }
     },
 
     /* 目前登入者的 results 彙總。空陣列 = 沒有戰績；null = 查詢失敗（沿用快取）。 */

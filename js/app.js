@@ -152,6 +152,8 @@ const SAVE_KEY = 'pba_save_v2';
 const SESSION_KEY = 'pba_save_sess_v2';
 let activeSaveUid = '';
 let cloudSaveTimer = null;
+let cloudSaveDirty = false;
+let lastCloudSyncAt = 0;
 const defaultSave = () => ({
   v:1, level:1, xp:0,
   defeated:{},            // sid -> {rank, wrong, maxCombo, score, total}
@@ -182,15 +184,29 @@ let save = loadSave('');
 let lastPersistFailed = false;
 function scheduleCloudSave(){
   if (!activeSaveUid || !(window.SupabaseAPI && SupabaseAPI.saveCloudSave)) return;
-  if (cloudHydrateSkipped()) return;
+  cloudSaveDirty = true;
   clearTimeout(cloudSaveTimer);
   const uid = activeSaveUid;
   const snapshot = save;
   cloudSaveTimer = setTimeout(() => {
     cloudSaveTimer = null;
-    if (activeSaveUid !== uid || cloudHydrateSkipped()) return;
+    if (activeSaveUid !== uid) return;
+    cloudSaveDirty = false;
     SupabaseAPI.saveCloudSave(snapshot);
   }, 800);
+}
+function flushCloudSave(useKeepalive){
+  if (!activeSaveUid || !window.SupabaseAPI) return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = null;
+  if (useKeepalive){
+    if (!cloudSaveDirty) return;
+    cloudSaveDirty = false;
+    if (SupabaseAPI.saveCloudSaveKeepalive) SupabaseAPI.saveCloudSaveKeepalive(save);
+    return;
+  }
+  cloudSaveDirty = false;
+  if (SupabaseAPI.saveCloudSave) SupabaseAPI.saveCloudSave(save);
 }
 function persist(opts){
   const keys = saveKeysFor(activeSaveUid);
@@ -198,63 +214,14 @@ function persist(opts){
   try{ localStorage.setItem(keys.local, data); ok = true; }catch(e){}
   try{ sessionStorage.setItem(keys.sess, data); ok = true; }catch(e){}
   lastPersistFailed = !ok;
-  if (!(opts && opts.skipCloud)) scheduleCloudSave();
+  if (opts && opts.skipCloud) return;
+  if (opts && opts.immediate) flushCloudSave(false);
+  else scheduleCloudSave();
 }
 
-/* 雲端橫幅：已登入且有 myProgress 摘要時，首頁／Records 的 bannerModel 跟該帳號；未登入才用本機。絕不寫入 pba_save_v2 */
-const CLOUD_BANNER_KEY = 'pba_cloud_banner_v1';
-const SKIP_CLOUD_KEY = 'pba_skip_cloud_hydrate';
-let cloudView = null;
+/* 首頁／Records 統一讀取與帳戶同步的 save（user_profiles.save_data + results 回填） */
 let cloudLoadGen = 0;
-function cloudHydrateSkipped(){
-  try { return sessionStorage.getItem(SKIP_CLOUD_KEY) === '1'; } catch (e) { return false; }
-}
-function normalizeCloudSummary(summary){
-  if (!summary || typeof summary !== 'object') return null;
-  var ids = Array.isArray(summary.scientistIds) ? summary.scientistIds.filter(function (id) {
-    return typeof id === 'string' && id && id !== 'RUN';
-  }) : [];
-  var best = summary.runBestRank;
-  var runBest = (best == null || best === '') ? null : Math.floor(Number(best));
-  if (!(runBest >= 1)) runBest = null;
-  return {
-    hasData: !!summary.hasData,
-    level: Math.max(1, Math.floor(Number(summary.level) || 1)),
-    victories: Math.max(0, Math.floor(Number(summary.victories) || 0)),
-    sRanks: Math.max(0, Math.floor(Number(summary.sRanks) || 0)),
-    bestCombo: Math.max(0, Math.floor(Number(summary.bestCombo) || 0)),
-    correctSum: Math.max(0, Math.floor(Number(summary.correctSum) || 0)),
-    answeredSum: Math.max(0, Math.floor(Number(summary.answeredSum) || 0)),
-    scientistIds: ids,
-    runRaces: Math.max(0, Math.floor(Number(summary.runRaces) || 0)),
-    runWins: Math.max(0, Math.floor(Number(summary.runWins) || 0)),
-    runBestRank: runBest,
-    runBestCombo: Math.max(0, Math.floor(Number(summary.runBestCombo) || 0)),
-  };
-}
-function titleSaveFromCloud(summary){
-  var defeated = {};
-  var ids = summary.scientistIds || [];
-  for (var i = 0; i < ids.length; i++) defeated[ids[i]] = { cleared: true };
-  return { defeated: defeated, achv: achievementsFromCloud(summary), level: summary.level, bestCombo: summary.bestCombo };
-}
-function showingCloudBanner(){
-  return !!(cloudView && window.SupabaseAuth && SupabaseAuth.user && !cloudHydrateSkipped());
-}
 function bannerModel(){
-  if (showingCloudBanner()) {
-    var c = cloudView;
-    return {
-      level: c.level, xp: 0,
-      ko: c.scientistIds.length, sRank: c.sRanks, bestCombo: c.bestCombo,
-      titleSave: titleSaveFromCloud(c),
-      battles: c.victories, wins: c.victories,
-      totalCorrect: c.correctSum,
-      totalWrong: Math.max(0, c.answeredSum - c.correctSum),
-      runRaces: c.runRaces, runWins: c.runWins, runBestRank: c.runBestRank, runBestCombo: c.runBestCombo,
-      dexNum: c.scientistIds.length,
-    };
-  }
   return {
     level: save.level, xp: save.xp,
     ko: defeatedCount(), sRank: sRankCount(), bestCombo: save.bestCombo,
@@ -265,31 +232,6 @@ function bannerModel(){
     runBestRank: save.runBestRank, runBestCombo: save.runBestCombo || 0,
     dexNum: defeatedCount(),
   };
-}
-function readCloudBannerCache(userId){
-  try {
-    var parsed = JSON.parse(localStorage.getItem(CLOUD_BANNER_KEY) || 'null');
-    if (!parsed || parsed.userId !== userId) return null;
-    return normalizeCloudSummary(parsed.summary);
-  } catch (e) { return null; }
-}
-function writeCloudBannerCache(userId, summary){
-  try {
-    localStorage.setItem(CLOUD_BANNER_KEY, JSON.stringify({ userId: userId, summary: summary }));
-  } catch (e) {}
-}
-function clearCloudBannerCache(){
-  try { localStorage.removeItem(CLOUD_BANNER_KEY); } catch (e) {}
-}
-function applyCloudBanner(summary){
-  if (cloudHydrateSkipped() || !(window.SupabaseAuth && SupabaseAuth.user)) {
-    cloudView = null;
-    return false;
-  }
-  var norm = normalizeCloudSummary(summary);
-  if (!norm) { cloudView = null; return false; }
-  cloudView = norm;
-  return true;
 }
 function paintProgressSurfaces(){
   try { renderHome(); } catch (e) {}
@@ -369,40 +311,6 @@ function mergeSaveData(a, b){
   }
   return out;
 }
-function clearCloudBanner(){
-  cloudLoadGen++;
-  cloudView = null;
-  paintProgressSurfaces();
-}
-function refreshCloudBanner(){
-  if (!(window.SupabaseAPI && SupabaseAPI.myProgress && window.SupabaseAuth && SupabaseAuth.user)) {
-    if (!(window.SupabaseAuth && SupabaseAuth.user)) clearCloudBanner();
-    return;
-  }
-  if (cloudHydrateSkipped()) {
-    cloudView = null;
-    paintProgressSurfaces();
-    return;
-  }
-  var uid = SupabaseAuth.user.id;
-  var cached = readCloudBannerCache(uid);
-  if (cached) applyCloudBanner(cached);
-  paintProgressSurfaces();
-  var gen = ++cloudLoadGen;
-  SupabaseAPI.myProgress().then(function (summary) {
-    if (gen !== cloudLoadGen) return;
-    if (!(SupabaseAuth.user && SupabaseAuth.user.id === uid)) return;
-    if (cloudHydrateSkipped()) {
-      cloudView = null;
-      paintProgressSurfaces();
-      return;
-    }
-    if (!summary) return;
-    applyCloudBanner(summary);
-    writeCloudBannerCache(uid, summary);
-    paintProgressSurfaces();
-  }).catch(function () {});
-}
 function backfillSaveFromResults(target, summary){
   if (!summary || !summary.hasData) return false;
   let changed = false;
@@ -452,16 +360,20 @@ function backfillSaveFromResults(target, summary){
   }
   return changed;
 }
-function syncAccountSave(uid){
+function syncAccountSave(uid, opts){
   if (!uid) return;
+  const silent = !!(opts && opts.silent);
+  const switched = activeSaveUid !== uid;
   activeSaveUid = uid;
-  clearTimeout(cloudSaveTimer);
-  save = loadSave(uid);
-  if (!cloudHydrateSkipped()) {
-    const cached = readCloudBannerCache(uid);
-    if (cached) applyCloudBanner(cached);
+  if (!silent) {
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = null;
+    cloudSaveDirty = false;
   }
-  paintProgressSurfaces();
+  if (!silent || switched) {
+    save = loadSave(uid);
+    paintProgressSurfaces();
+  }
   if (!(window.SupabaseAPI && window.SupabaseAuth && SupabaseAuth.user)) return;
   const gen = ++cloudLoadGen;
   Promise.all([
@@ -470,21 +382,18 @@ function syncAccountSave(uid){
   ]).then(function ([cloudSave, summary]) {
     if (gen !== cloudLoadGen) return;
     if (!(SupabaseAuth.user && SupabaseAuth.user.id === uid)) return;
-    if (cloudHydrateSkipped()) {
-      cloudView = null;
-      paintProgressSurfaces();
-      return;
-    }
+    lastCloudSyncAt = Date.now();
+    const prevStr = JSON.stringify(save);
     const merged = cloudSave ? mergeSaveData(save, cloudSave) : mergeSaveData(defaultSave(), save);
     const backfilled = backfillSaveFromResults(merged, summary);
     save = merged;
     persist({ skipCloud: true });
     const hasProgress = backfilled || save.battles > 0 || save.runRaces > 0 || Object.keys(save.defeated).length > 0;
     if ((!cloudSave && hasProgress) || (cloudSave && JSON.stringify(merged) !== JSON.stringify(mergeSaveData(defaultSave(), cloudSave)))) {
+      cloudSaveDirty = false;
       if (SupabaseAPI.saveCloudSave) SupabaseAPI.saveCloudSave(save);
     }
-    if (summary) { applyCloudBanner(summary); writeCloudBannerCache(uid, summary); }
-    paintProgressSurfaces();
+    if (!silent || JSON.stringify(merged) !== prevStr) paintProgressSurfaces();
   }).catch(function () {});
 }
 
@@ -604,7 +513,6 @@ function achievementsFromCloud(summary){
   return out;
 }
 function displayedAchvIds(){
-  if (showingCloudBanner()) return achievementsFromCloud(cloudView);
   return save.achv || [];
 }
 function unlockAchv(id){
@@ -2683,7 +2591,7 @@ function endBattle(win, reason){
   clearInterval(menaceTimer);
   const s = BT.s;
   save.bestCombo = Math.max(save.bestCombo, BT.maxCombo);
-  persist();
+  persist({ immediate: true });
 
   if (!win){
     playSfx('lose', .4);
@@ -2737,7 +2645,7 @@ function endBattle(win, reason){
   const ups = gainXP(xpGain);
   if (ups.length) playSound('levelup');
   checkMilestones();
-  persist();
+  persist({ immediate: true });
 
   /* supabase record */
   try{
@@ -4024,7 +3932,7 @@ function finishRun(byTime){
     answered: RUN_STATE.answeredCount,
     elapsedSec,
   });
-  persist();
+  persist({ immediate: true });
 
   try{
     if (window.SupabaseAPI && SupabaseAPI.isConfigured && window.SupabaseAuth && SupabaseAuth.user){
@@ -4094,7 +4002,6 @@ function applyOnlineRunFinish(stats){
   save.runBestCombo = Math.max(save.runBestCombo || 0, combo);
   save.runTotalCorrect += Number(stats.correct) || 0;
   save.runTotalQuestions += answered;
-  persist();
   if (uses >= 1) unlockAchv('run_spin');
   checkRunMilestones(rank, reached, perfect, combo, {
     overtakes: Number(stats.overtakes) || 0,
@@ -4102,6 +4009,7 @@ function applyOnlineRunFinish(stats){
     answered: answered,
     elapsedSec: Number(stats.elapsedSec) || 0,
   });
+  persist({ immediate: true });
 }
 window.applyOnlineRunFinish = applyOnlineRunFinish;
 
@@ -4399,7 +4307,7 @@ async function startHamonMatch(route){
         save.hamonTotalQuestions = (save.hamonTotalQuestions || 0) + (summary.answeredCount || 0);
         const ups = gainXP(xpGain);
         if (ups.length) playSound('levelup');
-        persist();
+        persist({ immediate: true });
         if (hamonCtrl && hamonCtrl.setXpText){
           hamonCtrl.setXpText('獲得 +' + xpGain + ' EXP' + (ups.length ? ' · LEVEL UP!' : ''));
         }
@@ -5165,7 +5073,8 @@ function initSupabaseAuth(){
       authBtn.title = '只允許 '+SupabaseAuth.allowedDomain+' 帳號登入';
       showSsoNotice('<b>此帳號非本校域名。請使用學校帳號（@lstyoungkhl.edu.hk）重新登入。</b><br>Access denied');
       setTimeout(() => SupabaseAuth.clearBlocked(), 5000);
-      clearCloudBanner();
+      cloudLoadGen++;
+      paintProgressSurfaces();
       return;
     }
     authBtn.classList.remove('domain-denied');
@@ -5195,15 +5104,16 @@ function initSupabaseAuth(){
     } else {
       clearTimeout(cloudSaveTimer);
       cloudSaveTimer = null;
+      cloudSaveDirty = false;
+      lastCloudSyncAt = 0;
+      cloudLoadGen++;
       activeSaveUid = '';
       save = loadSave('');
       authBtn.classList.remove('logged-in');
       authBtn.innerHTML = I.user;
       authBtn.title = '登入 ('+SupabaseAuth.allowedDomain+')';
-      try { sessionStorage.removeItem(SKIP_CLOUD_KEY); } catch (e) {}
-      try { sessionStorage.removeItem(ENTER_HOME_KEY); } catch (e) {}
-      clearCloudBannerCache();
-      clearCloudBanner();
+      try { sessionStorage.removeItem(ENTER_HOME_KEY); localStorage.removeItem('pba_cloud_banner_v1'); } catch (e) {}
+      paintProgressSurfaces();
       /* Only bounce + notice on real mid-session logout (not INITIAL_SESSION null on title) */
       if (currentScreen !== 'title'){
         showScreen('title');
@@ -5293,22 +5203,6 @@ function bindGlobal(){
   $('#modal-domain').addEventListener('click', e => { if (e.target.id === 'modal-domain') closeDomainSelect(); });
   $('#btn-card-close').onclick = closeCardModal;
   $('#modal-card').addEventListener('click', e => { if (e.target.id === 'modal-card') closeCardModal(); });
-  $('#btn-reset-save').onclick = async () => {
-    const ok = await showConfirm({ title: '重置全部本機存檔？', msg: '此操作會清除全部本機進度，且無法復原。\nReset all local progress? This cannot be undone.', okText: '重置全部存檔', danger: true });
-    if (ok){
-      clearTimeout(cloudSaveTimer);
-      cloudSaveTimer = null;
-      save = defaultSave(); persist({ skipCloud: true });
-      if (window.SupabaseAuth && SupabaseAuth.user){
-        try { sessionStorage.setItem(SKIP_CLOUD_KEY, '1'); } catch (e) {}
-        if (window.SupabaseAPI && SupabaseAPI.saveCloudSave) SupabaseAPI.saveCloudSave(null);
-      }
-      cloudLoadGen++;
-      cloudView = null;
-      playSound('click'); paintProgressSurfaces();
-      await showConfirm({ title: '存檔已重置 SAVE CLEARED', msg: '全部進度已清除。\nAll progress has been cleared.', okText: '知道了 GOT IT', showCancel: false });
-    }
-  };
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape'){
       if ($('#img-gallery') && $('#img-gallery').style.display !== 'none'){
@@ -5450,9 +5344,11 @@ loadQuestionBank();
 showScreen('title');
 
 /* ============================== POWER SAVE ============================== */
-/* Pause BGM, idle menace, battle menace, skill BG rotation when tab hidden; resume on visible */
+/* Pause BGM, idle menace, battle menace, skill BG rotation when tab hidden; resume + cross-device sync on visible */
+window.addEventListener('pagehide', function(){ flushCloudSave(true); });
 document.addEventListener('visibilitychange', function(){
   if (document.hidden){
+    flushCloudSave(true);
     const bgm = $('#bgm');
     if (bgm && !bgm.paused) bgm.pause();
     stopIdleMenace();
@@ -5463,6 +5359,11 @@ document.addEventListener('visibilitychange', function(){
     startIdleMenace();
     if (currentScreen === 'battle' && !BT.over) battleMenaceLoop();
     if (window.PBROnline && PBROnline.onVisible) PBROnline.onVisible();
+    if (activeSaveUid && window.SupabaseAuth && SupabaseAuth.user && (Date.now() - lastCloudSyncAt) >= 30000){
+      const midMatch = currentScreen === 'battle' || currentScreen === 'race' || currentScreen === 'pbr-race'
+        || (currentScreen === 'hamon' && document.body.classList.contains('in-battle'));
+      if (!midMatch) syncAccountSave(activeSaveUid, { silent: true });
+    }
   }
 });
 window.PBARunBridge = {
