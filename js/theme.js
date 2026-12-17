@@ -537,7 +537,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Heat flowing into a body, as if heat were stored in it.",
+              "en": "heat stored in a body",
               "zh": ""
             },
             {
@@ -1545,11 +1545,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "0 °C is absolute zero, with zero molecular kinetic energy.",
+              "en": "0 °C is absolute zero.",
               "zh": ""
             },
             {
-              "en": "Each 1 °C step equals a 1 K step, but their zeros differ.",
+              "en": "Equal steps, but different zeros.",
               "zh": ""
             },
             {
@@ -1940,7 +1940,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the metal and water have equal specific heat capacities",
+              "en": "metal and water have equal specific heat capacities",
               "zh": ""
             },
             {
@@ -1948,7 +1948,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "heat lost by metal equals heat gained by water and cup",
+              "en": "heat lost by metal equals heat gained by water",
               "zh": ""
             }
           ],
@@ -2328,15 +2328,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "occurs only at a fixed temperature throughout the liquid",
+              "en": "occurs only at one fixed temperature",
               "zh": ""
             },
             {
-              "en": "can occur at any temperature from the surface, and cools the liquid",
+              "en": "occurs at any temperature, from the surface",
               "zh": ""
             },
             {
-              "en": "needs no energy, because it happens below the boiling point",
+              "en": "needs no energy below the boiling point",
               "zh": ""
             },
             {
@@ -2412,11 +2412,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "faster molecules escape, lowering the average kinetic energy of the rest",
+              "en": "faster molecules escape, lowering average kinetic energy",
               "zh": ""
             },
             {
-              "en": "slower molecules escape, lowering the average kinetic energy of the rest",
+              "en": "slower molecules escape, lowering average kinetic energy",
               "zh": ""
             },
             {
@@ -2951,11 +2951,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "The gas constant R applies only to water vapour.",
+              "en": "R applies only to water vapour.",
               "zh": ""
             },
             {
-              "en": "For a fixed amount of gas, pV is proportional to absolute temperature.",
+              "en": "pV is proportional to absolute temperature.",
               "zh": ""
             }
           ],
@@ -3586,15 +3586,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Intermolecular forces are huge, so they dominate the pressure.",
+              "en": "Intermolecular forces dominate the pressure.",
               "zh": ""
             },
             {
-              "en": "Between collisions, molecules move in straight lines at constant speed.",
+              "en": "Molecules move straight at constant speed.",
               "zh": ""
             },
             {
-              "en": "Gas molecules never collide with each other, so forces can be ignored.",
+              "en": "Gas molecules never collide with each other.",
               "zh": ""
             },
             {
@@ -4425,7 +4425,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Always equal to the displacement magnitude, even on a curved path.",
+              "en": "always equal, even on a curved path",
               "zh": ""
             },
             {
@@ -4433,7 +4433,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Always smaller than the displacement magnitude for any real path.",
+              "en": "always smaller for any real path",
               "zh": ""
             },
             {
@@ -4824,7 +4824,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "a force that acts on the water in the forward direction",
+              "en": "a forward force acting on the water",
               "zh": ""
             },
             {
@@ -4940,7 +4940,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Wall pushes back (third law); floor friction and normal can balance you",
+              "en": "the wall pushes back; floor forces balance you",
               "zh": ""
             }
           ],
@@ -5156,7 +5156,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "U-value is the density of the insulating material used in the wall.",
+              "en": "density of the insulating material",
               "zh": ""
             },
             {
@@ -5740,7 +5740,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The force is perpendicular to the line joining its point of application to the pivot",
+              "en": "the force is perpendicular to that line",
               "zh": ""
             },
             {
@@ -5748,7 +5748,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the line of action of the force passes through the pivot",
+              "en": "its line of action passes through the pivot",
               "zh": ""
             },
             {
@@ -6667,7 +6667,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Some macroscopic KE becomes heat, sound or deformation; momentum stays conserved",
+              "en": "Some KE becomes heat, sound or deformation",
               "zh": ""
             },
             {
@@ -6983,7 +6983,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "zero, because no horizontal force acts if air resistance is neglected",
+              "en": "zero, if air resistance is neglected",
               "zh": ""
             }
           ],
@@ -7115,15 +7115,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Equal to the horizontal component of the initial velocity",
+              "en": "equal to the initial horizontal component",
               "zh": ""
             },
             {
-              "en": "Speed equals only the vertical component of velocity",
+              "en": "equal to the vertical component only",
               "zh": ""
             },
             {
-              "en": "Speed is a maximum for the whole flight at the highest point of the trajectory.",
+              "en": "maximum for the whole flight",
               "zh": ""
             }
           ],
@@ -7139,7 +7139,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Air resistance increases both range and maximum height of the projectile.",
+              "en": "increases both range and maximum height",
               "zh": ""
             },
             {
@@ -7147,11 +7147,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Reduces speed, cutting both range and height compared with the no-resistance ideal",
+              "en": "reduces speed, range and maximum height",
               "zh": ""
             },
             {
-              "en": "Air resistance makes the projectile's acceleration zero throughout flight.",
+              "en": "makes the acceleration zero throughout flight",
               "zh": ""
             }
           ],
@@ -7618,11 +7618,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "velocity, even though the direction of motion keeps changing",
+              "en": "velocity, despite changing direction",
               "zh": ""
             },
             {
-              "en": "Net force direction, even though that force always points to the centre",
+              "en": "net-force direction, always towards the centre",
               "zh": ""
             },
             {
@@ -8146,7 +8146,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "proportional to the sum of the masses and to their separation",
+              "en": "proportional to the sum of masses",
               "zh": ""
             },
             {
@@ -8158,7 +8158,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "proportional to the square of the distance between the masses",
+              "en": "proportional to the square of separation",
               "zh": ""
             }
           ],
@@ -8510,11 +8510,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "a vector that depends on location, just like weight",
+              "en": "a vector depending on location",
               "zh": ""
             },
             {
-              "en": "a force measured in newtons, just like weight",
+              "en": "a force measured in newtons",
               "zh": ""
             },
             {
@@ -8522,7 +8522,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the same as weight, so the two words mean one quantity",
+              "en": "the same quantity as weight",
               "zh": ""
             }
           ],
@@ -8789,7 +8789,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "real and diminished, because the rays meet in front of the mirror",
+              "en": "real and diminished",
               "zh": ""
             },
             {
@@ -8797,7 +8797,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "real and enlarged, because the mirror magnifies the object",
+              "en": "real and enlarged",
               "zh": ""
             },
             {
@@ -8829,7 +8829,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "zero, because the image lies on the surface of the mirror",
+              "en": "zero, on the mirror surface",
               "zh": ""
             }
           ],
@@ -9881,19 +9881,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The lens reflects the rays away from the axis.",
+              "en": "It reflects rays away from the axis.",
               "zh": ""
             },
             {
-              "en": "Lens thicker in the middle, so rays bend inwards",
+              "en": "Thicker in the middle, bending rays inwards",
               "zh": ""
             },
             {
-              "en": "Lens slows middle rays more, making them turn inwards",
+              "en": "Slows middle rays more, turning them inwards",
               "zh": ""
             },
             {
-              "en": "Refraction at its surfaces bends rays away from the principal axis.",
+              "en": "Refraction bends rays away from the axis.",
               "zh": ""
             }
           ],
@@ -10085,11 +10085,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "real and inverted, like a real image from a convex lens",
+              "en": "real and inverted",
               "zh": ""
             },
             {
-              "en": "real and magnified, which a diverging lens cannot form",
+              "en": "real and magnified",
               "zh": ""
             }
           ],
@@ -10412,19 +10412,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Amplitude is the maximum speed of a particle as the wave passes.",
+              "en": "maximum speed of a particle",
               "zh": ""
             },
             {
-              "en": "Amplitude is the maximum frequency with which the particles oscillate.",
+              "en": "maximum frequency of particle oscillation",
               "zh": ""
             },
             {
-              "en": "displacement of a particle from its equilibrium position",
+              "en": "displacement from equilibrium position",
               "zh": ""
             },
             {
-              "en": "Amplitude is the distance between one crest and the next crest.",
+              "en": "distance between neighbouring crests",
               "zh": ""
             }
           ],
@@ -10776,7 +10776,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "greater speed, although the two waves travel at the same speed",
+              "en": "greater speed",
               "zh": ""
             },
             {
@@ -11000,19 +11000,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "another wave only, as if reflection needed two waves to meet",
+              "en": "another wave only",
               "zh": ""
             },
             {
-              "en": "a boundary between two media, and part of the wave returns",
+              "en": "a boundary, and partly returns",
               "zh": ""
             },
             {
-              "en": "a point source, which is where the wave begins",
+              "en": "a point source",
               "zh": ""
             },
             {
-              "en": "a vacuum, where there is no medium to reflect it",
+              "en": "a vacuum with no medium",
               "zh": ""
             }
           ],
@@ -11032,15 +11032,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Frequency in the new medium, although frequency is set by the source",
+              "en": "frequency in the new medium",
               "zh": ""
             },
             {
-              "en": "speed as it passes into the new medium",
+              "en": "speed in the new medium",
               "zh": ""
             },
             {
-              "en": "Amplitude at the boundary, which changes how loud or bright it is",
+              "en": "amplitude at the boundary",
               "zh": ""
             }
           ],
@@ -11448,7 +11448,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The string does not vibrate at all in a stationary wave",
+              "en": "The string does not vibrate at all",
               "zh": ""
             },
             {
@@ -11587,7 +11587,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "a speed that is practically zero, because a vacuum stops waves",
+              "en": "almost zero; vacuum stops waves",
               "zh": ""
             },
             {
@@ -11599,7 +11599,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "a speed of about \\(3 \\times 10^{8}\\ \\text{m s}^{-1}\\)",
+              "en": "about \\(3 \\times 10^{8}\\ \\text{m s}^{-1}\\)",
               "zh": ""
             }
           ],
@@ -11791,11 +11791,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Path difference from the two slits changes steadily along the screen",
+              "en": "Path difference changes steadily along screen",
               "zh": ""
             },
             {
-              "en": "Bright fringes are places where the screen absorbs light equally",
+              "en": "The screen absorbs light equally there",
               "zh": ""
             }
           ],
@@ -11927,7 +11927,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the same wavelength, so the colour does not depend on wavelength",
+              "en": "the same wavelength and frequency",
               "zh": ""
             },
             {
@@ -13545,7 +13545,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The electrons stop moving when the wire is hot",
+              "en": "Electrons stop moving when hot",
               "zh": ""
             },
             {
@@ -13553,11 +13553,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "The wire gains more electrons when it is hot",
+              "en": "The wire gains more electrons",
               "zh": ""
             },
             {
-              "en": "The voltage across the wire becomes zero when it is hot",
+              "en": "Voltage becomes zero when hot",
               "zh": ""
             }
           ],
@@ -13825,15 +13825,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "A short circuit increases the resistance of the circuit",
+              "en": "It increases the circuit resistance",
               "zh": ""
             },
             {
-              "en": "A short circuit decreases the current because charge is lost from the circuit at the short.",
+              "en": "Charge is lost at the short",
               "zh": ""
             },
             {
-              "en": "A short circuit increases the voltage of the battery",
+              "en": "It increases the battery voltage",
               "zh": ""
             },
             {
@@ -13993,15 +13993,15 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "protect the user if the live wire touches the case",
+              "en": "protect users if live touches case",
               "zh": ""
             },
             {
-              "en": "carry the working current to the appliance, like the live wire",
+              "en": "carry working current, like live wire",
               "zh": ""
             },
             {
-              "en": "reduce the current drawn by the appliance during normal use",
+              "en": "reduce current during normal use",
               "zh": ""
             },
             {
@@ -14053,7 +14053,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "reduce the voltage across the appliance, like a resistor",
+              "en": "reduce voltage, like a resistor",
               "zh": ""
             },
             {
@@ -14061,7 +14061,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "melt and break the circuit if the current is too large",
+              "en": "melt and break circuit if current excessive",
               "zh": ""
             }
           ],
@@ -14473,7 +14473,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Wet skin has a much lower resistance than dry skin",
+              "en": "Wet skin has much lower resistance",
               "zh": ""
             },
             {
@@ -14481,7 +14481,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Water makes the body an insulator, so charge builds up on the skin.",
+              "en": "Water insulates the body, building up charge.",
               "zh": ""
             }
           ],
@@ -14552,7 +14552,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Field lines begin at a north pole and end at a south pole.",
+              "en": "Lines begin at north, end at south.",
               "zh": ""
             },
             {
@@ -14564,7 +14564,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Poles always occur in north-south pairs, with no isolated pole.",
+              "en": "Poles occur in pairs; none isolated.",
               "zh": ""
             }
           ],
@@ -15028,7 +15028,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "widely spaced and weak, unlike the field outside the solenoid",
+              "en": "widely spaced and weak",
               "zh": ""
             },
             {
@@ -15036,7 +15036,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "circular around the axis, like the field around a straight wire",
+              "en": "circular around the axis",
               "zh": ""
             },
             {
@@ -15224,19 +15224,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The heating effect of a current in a resistor",
+              "en": "heating effect of a current",
               "zh": ""
             },
             {
-              "en": "The charge stored on the plates of a capacitor when a voltage is applied.",
+              "en": "charge stored on capacitor plates",
               "zh": ""
             },
             {
-              "en": "The induced emf in a coil moving through a magnetic field.",
+              "en": "induced emf in a moving coil",
               "zh": ""
             },
             {
-              "en": "the force on a current-carrying conductor in a magnetic field",
+              "en": "force on a current-carrying conductor",
               "zh": ""
             }
           ],
@@ -15480,7 +15480,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "a spiral, because the magnetic force winds the path around",
+              "en": "a spiral around the field lines",
               "zh": ""
             },
             {
@@ -15488,7 +15488,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "A circle, which happens only when the velocity is perpendicular to the field",
+              "en": "a circle",
               "zh": ""
             }
           ],
@@ -15923,11 +15923,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Each end stays on one brush; output reverses each half turn.",
+              "en": "Each end stays on one brush.",
               "zh": ""
             },
             {
-              "en": "Connections reverse each half turn, giving d.c. output.",
+              "en": "Connections reverse, giving d.c. output.",
               "zh": ""
             },
             {
@@ -16539,11 +16539,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "increase the power loss, although the aim is to reduce it",
+              "en": "increase the power loss",
               "zh": ""
             },
             {
-              "en": "increase the current in the cables, which would increase the heating",
+              "en": "increase current and cable heating",
               "zh": ""
             },
             {
@@ -16567,19 +16567,19 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Higher resistance, so it can carry more voltage without loss",
+              "en": "higher resistance, carrying more voltage",
               "zh": ""
             },
             {
-              "en": "Increases the current in the cable for the same transmitted power.",
+              "en": "increases current for same power",
               "zh": ""
             },
             {
-              "en": "Changes the frequency of the alternating supply as power is sent.",
+              "en": "changes frequency of a.c. supply",
               "zh": ""
             },
             {
-              "en": "Lower resistance, so less power is lost as heat in the cable",
+              "en": "lower resistance, losing less heat",
               "zh": ""
             }
           ],
@@ -16739,11 +16739,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "A lower voltage is safer for users and suitable for household appliances.",
+              "en": "Lower voltage is safer for homes.",
               "zh": ""
             },
             {
-              "en": "A lower voltage is needed because transformers cannot work at high voltage.",
+              "en": "Transformers cannot work at high voltage.",
               "zh": ""
             },
             {
@@ -17036,7 +17036,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "mass of the source, rather than the time used for counting",
+              "en": "mass of the source",
               "zh": ""
             },
             {
@@ -17048,7 +17048,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "atomic number, rather than the time used for counting",
+              "en": "atomic number of the source",
               "zh": ""
             }
           ],
@@ -17128,11 +17128,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Alpha particles travel only a short distance because they have no mass.",
+              "en": "They have no mass.",
               "zh": ""
             },
             {
-              "en": "Alpha particles stop in air because air reflects them back to the source.",
+              "en": "Air reflects them to the source.",
               "zh": ""
             }
           ],
@@ -17513,7 +17513,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "It depends on temperature, but changes are too small to measure.",
+              "en": "Temperature effect is too small to measure.",
               "zh": ""
             },
             {
@@ -17533,7 +17533,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The temperature to fall by half, rather than the number of nuclei",
+              "en": "temperature falls by half",
               "zh": ""
             },
             {
@@ -17545,7 +17545,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "The mass to double, rather than for half the nuclei to decay",
+              "en": "mass doubles",
               "zh": ""
             }
           ],
@@ -17937,7 +17937,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "It must be stored because it slowly becomes chemically poisonous even when not radioactive.",
+              "en": "It becomes chemically poisonous over time.",
               "zh": ""
             }
           ],
@@ -17953,7 +17953,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Gamma radiation heats the equipment until the bacteria burn",
+              "en": "It heats equipment until bacteria burn",
               "zh": ""
             },
             {
@@ -17965,7 +17965,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Gamma is penetrating and ionising enough to kill bacteria through packaging",
+              "en": "It kills bacteria through packaging",
               "zh": ""
             }
           ],
@@ -18114,7 +18114,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "The lost mass is turned into extra neutrons with no energy.",
+              "en": "Lost mass becomes extra neutrons.",
               "zh": ""
             },
             {
@@ -18126,7 +18126,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Energy is released only when the total mass increases.",
+              "en": "Energy releases only when mass increases.",
               "zh": ""
             }
           ],
@@ -18198,7 +18198,7 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "a gain in total mass, rather than a loss of mass",
+              "en": "a gain in total mass",
               "zh": ""
             },
             {
@@ -18210,7 +18210,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "the electric charge of the nuclei, rather than the mass defect",
+              "en": "electric charge of the nuclei",
               "zh": ""
             }
           ],
@@ -18406,7 +18406,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "stop further fission, so the reaction dies out after one split",
+              "en": "stop further fission after one split",
               "zh": ""
             }
           ],
@@ -19021,7 +19021,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Electrons are emitted with higher kinetic energy even below the threshold frequency",
+              "en": "electrons emitted with higher kinetic energy",
               "zh": ""
             }
           ],
@@ -19045,11 +19045,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Work function of the metal, although the work function is a property of the metal",
+              "en": "work function of the metal",
               "zh": ""
             },
             {
-              "en": "threshold frequency, although that frequency depends on the metal",
+              "en": "threshold frequency of the metal",
               "zh": ""
             }
           ],
@@ -19400,11 +19400,11 @@ window.PBA_THEME = {
           },
           "options": [
             {
-              "en": "Its bound electron has negative energy, needing energy to escape.",
+              "en": "Its bound electron has negative energy.",
               "zh": ""
             },
             {
-              "en": "Its electron has positive energy, so ionisation releases energy.",
+              "en": "Its electron has positive energy.",
               "zh": ""
             },
             {
@@ -19412,7 +19412,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Energy is needed only to reach n = 2, not remove it.",
+              "en": "Energy only reaches n = 2.",
               "zh": ""
             }
           ],
@@ -19580,7 +19580,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Different elements emit the same spectral lines, but filters in the apparatus change the colours that are seen.",
+              "en": "Filters in the apparatus change the colours",
               "zh": ""
             }
           ],
@@ -20097,15 +20097,15 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Wavelength is proportional to momentum, so increasing momentum lengthens the wavelength.",
+              "en": "Wavelength is proportional to momentum.",
               "zh": ""
             },
             {
-              "en": "Momentum and wavelength are independent; wavelength depends only on mass.",
+              "en": "Wavelength depends only on mass.",
               "zh": ""
             },
             {
-              "en": "Increasing momentum increases Planck's constant, which shortens the wavelength.",
+              "en": "Momentum increases Planck's constant.",
               "zh": ""
             }
           ],
@@ -20209,11 +20209,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Photons have zero momentum because they have no rest mass.",
+              "en": "Photons have zero momentum.",
               "zh": ""
             },
             {
-              "en": "Photon momentum comes from the mass they gain when they move.",
+              "en": "Moving photons gain mass.",
               "zh": ""
             },
             {
@@ -23094,7 +23094,7 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "making the wall thinner, so less material has to be heated",
+              "en": "making the wall thinner",
               "zh": ""
             }
           ],
@@ -23366,11 +23366,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Absorbs heat from the room and stores it instead of conducting it",
+              "en": "absorbs and stores room heat",
               "zh": ""
             },
             {
-              "en": "is a good conductor of heat across the gap",
+              "en": "is a good heat conductor",
               "zh": ""
             },
             {
@@ -23643,11 +23643,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "gravitational potential energy to kinetic energy to electrical energy",
+              "en": "gravitational potential to kinetic to electrical",
               "zh": ""
             },
             {
-              "en": "Electrical energy stored as gravitational potential energy in raised water afterwards.",
+              "en": "electrical to gravitational potential energy",
               "zh": ""
             }
           ],
@@ -24087,11 +24087,11 @@ window.PBA_THEME = {
               "zh": ""
             },
             {
-              "en": "Wind power is intermittent because the fuel must be delivered by trucks.",
+              "en": "Fuel must be delivered by trucks.",
               "zh": ""
             },
             {
-              "en": "Intermittent means the turbines produce nuclear waste between bursts of power.",
+              "en": "Turbines produce nuclear waste between bursts.",
               "zh": ""
             },
             {
