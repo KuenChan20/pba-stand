@@ -1,0 +1,21 @@
+name = "pba-room"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[[durable_objects.bindings]]
+name = "ROOM_REGISTRY"
+class_name = "RoomRegistry"
+
+[[durable_objects.bindings]]
+name = "RACE_ROOM"
+class_name = "RaceRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomRegistry", "RaceRoom"]
+
+[vars]
+SUPABASE_URL = "https://rfmzuojgofcmjbestzfn.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_tCcDx4x2Dhl98GXb_o4iZg_LyvHi8Es"
+ALLOWED_DOMAIN = "@lstyoungkhl.edu.hk"
+ALLOWED_ORIGINS = "https://pba-stand.pages.dev,https://pba-stand.vercel.app,http://localhost:8000,http://127.0.0.1:8000"

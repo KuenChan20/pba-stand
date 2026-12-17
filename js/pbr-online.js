@@ -56,6 +56,20 @@
   var needsServerLeave = false;
   var cachedAccessToken = '';
   var unloadLeaveSent = false;
+  var WORKER_ROOM_KEY = 'pba_pbr_worker_room_v1';
+  var workerUrl = (/[?&]pbr_backend=supabase\b/.test(location.search)) ? '' : String(cfg.pbrWorkerUrl || '').replace(/\/+$/, '');
+  var workerRoomId = '';
+  try { workerRoomId = sessionStorage.getItem(WORKER_ROOM_KEY) || ''; } catch (e) {}
+  var workerWs = null;
+  var workerPingTimer = null;
+  var workerReconnTimer = null;
+  function setWorkerRoom(id) {
+    workerRoomId = id ? String(id) : '';
+    try {
+      if (workerRoomId) sessionStorage.setItem(WORKER_ROOM_KEY, workerRoomId);
+      else sessionStorage.removeItem(WORKER_ROOM_KEY);
+    } catch (e) {}
+  }
   var PLAY_ANSWER_FAIL = '今次未能作答，請再選一次';
   var PLAY_ACTION_FAIL = '今次未能完成，請再試一次。';
   var PLAY_SLOWED = '減速中，稍後再答';
@@ -470,10 +484,67 @@
     if (screen !== 'pbr-race') document.body.classList.remove('race3d-on');
   }
 
+  function getFreshToken() {
+    var client = sb();
+    if (client && client.auth && client.auth.getSession) {
+      return client.auth.getSession().then(function (res) {
+        var tok = res && res.data && res.data.session && res.data.session.access_token;
+        if (tok) { cachedAccessToken = tok; return tok; }
+        return readStoredAccessToken();
+      }).catch(function () { return readStoredAccessToken(); });
+    }
+    return Promise.resolve(readStoredAccessToken());
+  }
+
+  function workerPost(path, body) {
+    return getFreshToken().then(function (tok) {
+      if (!tok) throw new Error('pbr:unauthorized');
+      return fetch(workerUrl + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+        body: JSON.stringify(body || {})
+      });
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) {
+          var code = (data && data.code) || String((data && data.message) || '').replace(/^pbr:/, '') || 'unknown';
+          if (code === 'not_in_room' || code === 'not_found' || res.status === 404) setWorkerRoom('');
+          throw new Error((data && data.message) || ('pbr:' + code));
+        }
+        if (data && data.room && data.room.id) setWorkerRoom(data.room.id);
+        return data;
+      });
+    });
+  }
+
   function rpc(name, args) {
+    var a = args || {};
+    if (workerUrl) {
+      if (name === 'pba_pbr_create_topic_room') {
+        var bank = (window.PBARunBridge && L.collectRouteBank)
+          ? L.collectRouteBank({ sids: a.p_sids || [], topics: a.p_topics || [] }, PBARunBridge.getScientists(), PBARunBridge.getBank())
+          : [];
+        return workerPost('/pbr/create', { route_id: a.p_route, sids: a.p_sids, topics: a.p_topics, bank: bank });
+      }
+      if (name === 'pba_pbr_join') return workerPost('/pbr/join', { p_code: a.p_code });
+      if (name === 'pba_pbr_upload_bank') {
+        if (state && state.room && !state.room.you_host) return Promise.resolve(state);
+        if (!workerRoomId) return Promise.reject(new Error('pbr:not_in_room'));
+        return workerPost('/pbr/room/' + workerRoomId + '/upload_bank', a);
+      }
+      var act = String(name || '').replace(/^pba_pbr_/, '');
+      if (!workerRoomId) {
+        if (act === 'leave' || act === 'dismiss') return Promise.resolve({ ok: true, left: true });
+        return Promise.reject(new Error('pbr:not_in_room'));
+      }
+      return workerPost('/pbr/room/' + workerRoomId + '/' + act, a).then(function (data) {
+        if (act === 'leave' || act === 'dismiss') setWorkerRoom('');
+        return data;
+      });
+    }
     var client = sb();
     if (!client) return Promise.reject(new Error('pbr:backend'));
-    return client.rpc(name, args || {}).then(function (res) {
+    return client.rpc(name, a).then(function (res) {
       if (res.error) throw res.error;
       return res.data;
     });
@@ -509,6 +580,7 @@
       needsServerLeave = false;
       joinedAsGuestRoomId = '';
       hostAutoReadyKey = '';
+      setWorkerRoom('');
       return;
     }
     /* Soft presence ack from rate-limited read_state — keep current snapshot. */
@@ -556,6 +628,12 @@
     if (startKickTimer) { clearTimeout(startKickTimer); startKickTimer = null; }
     if (refreshRetryTimer) { clearTimeout(refreshRetryTimer); refreshRetryTimer = null; }
     if (realtimeRetryTimer) { clearTimeout(realtimeRetryTimer); realtimeRetryTimer = null; }
+    if (workerPingTimer) { clearInterval(workerPingTimer); workerPingTimer = null; }
+    if (workerReconnTimer) { clearTimeout(workerReconnTimer); workerReconnTimer = null; }
+    if (workerWs) {
+      try { workerWs._manualClose = true; workerWs.close(); } catch (e) {}
+      workerWs = null;
+    }
     refreshInFlight = null;
     refreshQueued = false;
     refreshQueuedUrgent = false;
@@ -567,7 +645,13 @@
   }
 
   function ensureLoops() {
-    if (!pollTimer) pollTimer = setInterval(function () { refresh().catch(function () {}); }, 3000);
+    if (!pollTimer) {
+      var pollMs = workerUrl ? 15000 : 3000;
+      pollTimer = setInterval(function () {
+        if (workerUrl && workerWs && workerWs.readyState === 1) return;
+        refresh().catch(function () {});
+      }, pollMs);
+    }
     if (!animTimer) animTimer = setInterval(paintMotion, 250);
   }
 
@@ -617,7 +701,19 @@
     url = String(theme.url || '').replace(/\/$/, '');
     anon = theme.anonKey || '';
     token = readStoredAccessToken();
-    if (!url || !anon || !token) return;
+    if (!token) return;
+    if (workerUrl && workerRoomId) {
+      unloadLeaveSent = true;
+      try {
+        fetch(workerUrl + '/pbr/room/' + workerRoomId + '/leave', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: '{}', keepalive: true, credentials: 'omit'
+        }).catch(function () {});
+      } catch (e) {}
+      return;
+    }
+    if (!url || !anon) return;
     unloadLeaveSent = true;
     endpoint = url + '/rest/v1/rpc/pba_pbr_leave';
     try {
@@ -636,65 +732,108 @@
     } catch (e) {}
   }
 
+  function handleStandPayload(payload) {
+    payload = payload || {};
+    var iAmTarget = String(payload.target || '') === String(uid());
+    var isSelfAttacker = String(payload.attacker || '') === String(uid());
+    var skipSelfFx = isSelfAttacker && (Date.now() - lastSelfStandFxAt) < 1200;
+    if (!skipSelfFx && window.PBR3D && PBR3D.standBurst) {
+      var data = rows3D();
+      function horseIndexOf(userId) {
+        if (!userId) return -1;
+        if (String(userId) === String(uid())) return 0;
+        for (var k = 0; k < data.others.length; k++) {
+          var r = data.others[k];
+          if (String(r.user_id || r.id || r.seat_no) === String(userId)) return k + 1;
+        }
+        return -1;
+      }
+      function horseIndexOfBot(botNo, botId) {
+        for (var k = 0; k < data.others.length; k++) {
+          var r = data.others[k];
+          if (!r || !r.bot) continue;
+          if (botNo != null && Number(r.bot_no) === Number(botNo)) return k + 1;
+          if (botId && String(r.bot_id) === String(botId)) return k + 1;
+          if (botNo != null && Number(r.seat_no) === 6 + Number(botNo)) return k + 1;
+        }
+        return -1;
+      }
+      var fromIdx = horseIndexOf(payload.attacker);
+      var toIdx = payload.target_kind === 'bot'
+        ? horseIndexOfBot(payload.target_bot_no, payload.target_bot_id)
+        : horseIndexOf(payload.target);
+      if (toIdx >= 0 && fromIdx >= 0 && fromIdx !== toIdx) {
+        if (isSelfAttacker) lastSelfStandFxAt = Date.now();
+        PBR3D.standBurst(fromIdx, toIdx);
+      }
+      if (toIdx > 0 && window.PBR3D && PBR3D.hitShake) PBR3D.hitShake(toIdx, 2500);
+    }
+    if (!skipSelfFx && typeof playSfx === 'function') playSfx('stand_attack', 0.55);
+    if (iAmTarget) {
+      standSlowUntil = Date.now() + 2500;
+      if (window.PBR3D && PBR3D.hitShake) PBR3D.hitShake(0, 2500);
+      note('pbr-stand-note', '受替身攻擊 — 減速中！');
+      if (typeof showRaceVerdictToast === 'function') {
+        showRaceVerdictToast('受替身攻擊 — 減速！', false, 'pbr-arena');
+      }
+      setTimeout(function () { note('pbr-stand-note', ''); }, 2500);
+    } else {
+      note('pbr-stand-note', '場上有人發動替身攻擊');
+      setTimeout(function () { note('pbr-stand-note', ''); }, 1800);
+    }
+  }
+
+  function subscribeWorker(roomId) {
+    if (!roomId) return;
+    if (workerWs && workerWs._roomId === roomId && workerWs.readyState <= 1) return;
+    if (workerWs) {
+      try { workerWs._manualClose = true; workerWs.close(); } catch (e) {}
+      workerWs = null;
+    }
+    getFreshToken().then(function (tok) {
+      if (!tok || !state || !state.room || state.room.id !== roomId) return;
+      var wsUrl = workerUrl.replace(/^http/, 'ws') + '/pbr/room/' + roomId + '/ws?token=' + encodeURIComponent(tok);
+      var ws = new WebSocket(wsUrl);
+      ws._roomId = roomId;
+      workerWs = ws;
+      ws.onopen = function () {
+        if (workerPingTimer) clearInterval(workerPingTimer);
+        workerPingTimer = setInterval(function () {
+          if (ws.readyState === 1) ws.send('{"type":"ping"}');
+        }, 25000);
+      };
+      ws.onmessage = function (ev) {
+        var msg;
+        try { msg = JSON.parse(ev.data); } catch (e) { return; }
+        if (!msg) return;
+        if (msg.type === 'state' && msg.data) {
+          remember(msg.data);
+          if (view !== 'pbr-mode') render();
+        } else if (msg.type === 'stand') {
+          handleStandPayload(msg.payload);
+        }
+      };
+      ws.onclose = function () {
+        if (workerPingTimer) { clearInterval(workerPingTimer); workerPingTimer = null; }
+        if (workerWs === ws) workerWs = null;
+        if (!ws._manualClose && state && state.room && state.room.id === roomId && !workerReconnTimer) {
+          workerReconnTimer = setTimeout(function () {
+            workerReconnTimer = null;
+            if (state && state.room && state.room.id === roomId) subscribeWorker(roomId);
+          }, 2000);
+        }
+      };
+    });
+  }
+
   function subscribe(roomId) {
+    if (workerUrl) { subscribeWorker(roomId); return; }
     var client = sb();
     if (!client || !roomId || (channel && channel.topic === 'realtime:pbr:' + roomId)) return;
     if (channel) client.removeChannel(channel);
     channel = client.channel('pbr:' + roomId, { config: { private: true, presence: { key: uid() || roomId } } });
     channel.on('broadcast', { event: 'stand' }, function (msg) {
-      var payload = (msg && msg.payload) || {};
-      var iAmTarget = String(payload.target || '') === String(uid());
-      var isSelfAttacker = String(payload.attacker || '') === String(uid());
-      var skipSelfFx = isSelfAttacker && (Date.now() - lastSelfStandFxAt) < 1200;
-      if (!skipSelfFx && window.PBR3D && PBR3D.standBurst) {
-        /* v7.12.0: resolve BOTH ends on every client. Without the attacker id
-           an older client cannot draw a truthful beam, so it shows no beam. */
-        var data = rows3D();
-        function horseIndexOf(userId) {
-          if (!userId) return -1;
-          if (String(userId) === String(uid())) return 0;
-          for (var k = 0; k < data.others.length; k++) {
-            var r = data.others[k];
-            if (String(r.user_id || r.id || r.seat_no) === String(userId)) return k + 1;
-          }
-          return -1;
-        }
-        function horseIndexOfBot(botNo, botId) {
-          var k, r;
-          for (k = 0; k < data.others.length; k++) {
-            r = data.others[k];
-            if (!r || !r.bot) continue;
-            if (botNo != null && Number(r.bot_no) === Number(botNo)) return k + 1;
-            if (botId && String(r.bot_id) === String(botId)) return k + 1;
-            if (botNo != null && Number(r.seat_no) === 6 + Number(botNo)) return k + 1;
-          }
-          return -1;
-        }
-        var fromIdx = horseIndexOf(payload.attacker);
-        var toIdx = payload.target_kind === 'bot'
-          ? horseIndexOfBot(payload.target_bot_no, payload.target_bot_id)
-          : horseIndexOf(payload.target);
-        /* v7.17.0: allow toIdx === 0 so the local rider still sees the beam when hit. */
-        if (toIdx >= 0 && fromIdx >= 0 && fromIdx !== toIdx) {
-          if (isSelfAttacker) lastSelfStandFxAt = Date.now();
-          PBR3D.standBurst(fromIdx, toIdx);
-        }
-        if (toIdx > 0 && window.PBR3D && PBR3D.hitShake) PBR3D.hitShake(toIdx, 2500);
-      }
-      if (!skipSelfFx && typeof playSfx === 'function') playSfx('stand_attack', 0.55);
-      if (iAmTarget) {
-        standSlowUntil = Date.now() + 2500;
-        /* In-place hit feel for the full 2.5s slow window (no distance snap). */
-        if (window.PBR3D && PBR3D.hitShake) PBR3D.hitShake(0, 2500);
-        note('pbr-stand-note', '受替身攻擊 — 減速中！');
-        if (typeof showRaceVerdictToast === 'function') {
-          showRaceVerdictToast('受替身攻擊 — 減速！', false, 'pbr-arena');
-        }
-        setTimeout(function () { note('pbr-stand-note', ''); }, 2500);
-      } else {
-        note('pbr-stand-note', '場上有人發動替身攻擊');
-        setTimeout(function () { note('pbr-stand-note', ''); }, 1800);
-      }
+      handleStandPayload((msg && msg.payload) || {});
     });
     channel.on('broadcast', { event: 'state' }, function (msg) {
       var payload = msg && (msg.payload || msg);
@@ -770,7 +909,9 @@
       var code;
       if (lg !== leaveGen) return null;
       code = errCode(err);
-      if (code === 'not_in_room') { state = null; show('mode'); go('pbr'); return; }
+      if (code === 'not_in_room' || code === 'unauthorized' || code === 'forbidden') {
+        stopLoops(); setWorkerRoom(''); state = null; show('mode'); go('pbr'); return;
+      }
       racing = !!(state && state.room
         && (state.room.status === 'racing' || state.room.status === 'countdown'));
       /* Background sync / heartbeat: quiet retry — never toast 請稍候再試。 */
@@ -2288,10 +2429,12 @@
       var startBtn = $('pbr-start');
       if (startBtn) startBtn.disabled = true;
       note('pbr-lobby-note', '正在啟動比賽…');
-      var prep = (me && !me.ready) ? rpc('pba_pbr_ready', { p_ready: true }).then(after) : Promise.resolve();
-      prep.then(function () { return uploadBank(); })
-        .then(function () { return rpc('pba_pbr_start'); })
-        .then(after)
+      var goStart = workerUrl
+        ? rpc('pba_pbr_start')
+        : ((me && !me.ready) ? rpc('pba_pbr_ready', { p_ready: true }).then(after) : Promise.resolve())
+            .then(function () { return uploadBank(); })
+            .then(function () { return rpc('pba_pbr_start'); });
+      goStart.then(after)
         .catch(function (err) {
           if (startBtn) startBtn.disabled = false;
           fail(err);
@@ -2471,7 +2614,7 @@
     rpc('pba_pbr_join', { p_code: code }).then(function (next) {
       busy = false;
       after(next);
-      return uploadBank();
+      return workerUrl ? null : uploadBank();
     }).catch(function (err) {
       busy = false;
       if (errCode(err) === 'already_in_room' && !retried) {
@@ -2504,7 +2647,7 @@
     rpc('pba_pbr_create_topic_room', { p_route: zone, p_sids: sids, p_topics: topicIds }).then(function (next) {
       busy = false;
       after(next);
-      return uploadBank();
+      return workerUrl ? null : uploadBank();
     }).catch(function (err) {
       var code;
       busy = false;

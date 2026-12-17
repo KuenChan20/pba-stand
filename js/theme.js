@@ -18,7 +18,8 @@ window.PBA_THEME = {
     "anonKey": "sb_publishable_tCcDx4x2Dhl98GXb_o4iZg_LyvHi8Es",
     "allowedDomain": "@lstyoungkhl.edu.hk",
     "teachers": ["tkchan@lstyoungkhl.edu.hk"],
-    "ballRunOnline": true
+    "ballRunOnline": true,
+    "pbrWorkerUrl": "https://pba-room.kuenchanphy.workers.dev"
   },
   "sheets": {
     "sheetId": "1xAeTNrN10WW8yKIIcy-Lv7PEHvBwYRyQtD75jaRtw2w",

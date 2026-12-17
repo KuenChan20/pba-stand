@@ -37,5 +37,6 @@ README.md
 .pages_staging/
 .wrangler/
 .deploy/
+worker/
 .git/
 .github/
