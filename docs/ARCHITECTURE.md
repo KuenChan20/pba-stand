@@ -67,9 +67,11 @@
 │       ▼                                                │
 │  UI update: auth button shows nickname               │
 │  Pre‑load nickname from user_profiles                 │
-│  If logged in with a myProgress summary → home /     │
-│  Records bannerModel follows that account (display   │
-│  only; local save untouched). Logged out → local.    │
+│  syncAccountSave(uid): per-account browser keys +   │
+│  merge user_profiles.save_data & results backfill   │
+│  → unified save; home / map / dex / Records all     │
+│  read save. persist() uploads save_data (debounced).│
+│  Logout → guest keys (pba_save_v2).                 │
 └───────────────────────────────────────────────────────┘
 
 ┌─ BATTLE 戰鬥 ─────────────────────────────────────────┐
@@ -89,7 +91,7 @@
 │       │                                                │
 │       ▼                                                │
 │  VICTORY 勝利:                                         │
-│    ├─ Save progress to browser localStorage           │
+│    ├─ persist() → browser save (+ save_data if login)│
 │    ├─ Upload score to Supabase results table          │
 │    │   (if SupabaseAuth.user exists)                  │
 │    └─ Upload score to GAS Sheet (if GAS token exists) │
@@ -163,6 +165,7 @@
 │  │ results    │  │ questions  │  │ localStorage  │  │
 │  │ user_      │  │ (gviz API) │  │ sessionStorage│  │
 │  │  profiles  │  │            │  │ (game save)   │  │
+│  │  save_data │  │            │  │ per-account   │  │
 │  │            │  │            │  │               │  │
 │  │PostgreSQL  │  │ Public Web │  │ Web Storage   │  │
 │  │ + RLS      │  │ Endpoint   │  │ API           │  │
@@ -241,7 +244,7 @@ Production URLs:
 Content that NEVER touches the static hosts 不經過靜態寄存的內容:
   • Student scores (Supabase → results table)
   • Student nicknames (Supabase → user_profiles table)
-  • Game progress saves (Browser localStorage/sessionStorage)
+  • Game progress saves (browser localStorage/sessionStorage; logged-in mirror → user_profiles.save_data)
   • Question bank editing (Google Sheet, teacher directly edits)
 
 Content that NEVER touches Vercel / GitHub（仍上 Pages）:
@@ -261,9 +264,9 @@ Content that NEVER touches Vercel / GitHub（仍上 Pages）:
 Physics Bizarre Adventure (PBA) is a single‑page physics quiz game deployed as static HTML/CSS/JS to **Cloudflare Pages (primary) + Vercel (mirror)**.
 Authentication, score persistence, and nickname management are handled by **Supabase**.
 The question bank is sourced from a publicly‑readable **Google Sheet**.
-All game‑progress save data lives exclusively in the browser (localStorage + sessionStorage).
+Game progress is stored in the browser (localStorage + sessionStorage). Logged-in students also mirror progress to Supabase `user_profiles.save_data`, merged with `results` backfill on login (§12).
 
-PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）上的靜態單頁物理問答遊戲。認證、成績存儲與暱稱管理由 **Supabase** 處理，試題庫來自公開可讀的 **Google Sheet**。所有遊戲進度存檔只存在瀏覽器中（localStorage + sessionStorage）。
+PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）上的靜態單頁物理問答遊戲。認證、成績存儲與暱稱管理由 **Supabase** 處理，試題庫來自公開可讀的 **Google Sheet**。遊戲進度以瀏覽器為主（localStorage + sessionStorage）；登入後另寫入 `user_profiles.save_data`，登入時與 `results` 一併合併回填（§12）。
 
 ---
 
@@ -489,7 +492,7 @@ else                        → GasSync.leaderboard(50)
 
 **Pre‑load 預載** (`initSupabaseAuth()` onAuthChange):
 - On login → call `getNickname()` → update auth‑button display
-- On login → `refreshCloudBanner()`；登出 → 清雲端橫幅，改回本機存檔（見 §12）
+- On login → `syncAccountSave(user.id)`（合併雲端存檔與 `results`、重繪進度介面，見 §12）；登出 → `activeSaveUid` 清空，改讀訪客 `pba_save_v2`
 
 **UI 介面** (Records page `#nick-editor`):
 - `#nick-input` prefilled with cached nickname
@@ -570,22 +573,24 @@ Engine files contain **zero hardcoded subject content**.
 ### 12. Save / Persist 遊戲存檔
 
 **Storage 存儲位置**:
-- `localStorage['pba_save_v2']` — primary（遊戲存檔；雲端橫幅**不會**寫入這支 key）
-- `sessionStorage['pba_save_sess_v2']` — secondary (survives tab crashes but not browser restart)
-- `localStorage['pba_cloud_banner_v1']` — 顯示快取（`{userId, summary}`），登入後用來先畫該帳號的橫幅，登出即刪
+- **未登入**：`localStorage['pba_save_v2']` + `sessionStorage['pba_save_sess_v2']`
+- **已登入**：`localStorage['pba_save_u_<uid>']` + `sessionStorage['pba_save_sess_u_<uid>']`（課室共用裝置分帳號，避免進度互相覆蓋）
+- **雲端鏡像**（已登入）：`user_profiles.save_data` + `save_updated_at`（`SupabaseAPI.loadCloudSave` / `saveCloudSave`；上傳時 `_cleanSaveObj` 略過暫存 `runState`）
 
-**Load 讀取** (`loadSave()`, `app.js`):
-- Reads both save stores, picks the one with higher `battles` count (more recent progress)
+**Load 讀取** (`loadSave(uid)`, `app.js`):
+- Reads both stores for the active uid (or guest keys), picks the one with higher `battles` count (more recent progress)
+- In-memory `save` is the single source for UI; `activeSaveUid` selects which key pair `persist()` writes
 
 **Write 寫入** (`persist()`, `app.js`):
-- Writes the game save to both stores
-- `lastPersistFailed = true` only if BOTH stores fail (triggers unsaved‑progress warning on Records page)
+- Writes `save` to the active uid's local + session stores
+- Logged in: debounced 800ms `SupabaseAPI.saveCloudSave(save)`; `pagehide` / tab hidden → `flushCloudSave` (keepalive when needed)
+- `lastPersistFailed = true` only if BOTH browser stores fail (triggers unsaved‑progress warning on Records page)
 
-**Contents 內容**: level, xp, wins, battles, defeated[], achievements[], bestCombo, totalCorrect, totalWrong, run stats, etc.
+**Contents 內容**: level, xp, wins, battles, defeated[], achievements[], bestCombo, totalCorrect, totalWrong, run stats, hamon stats, etc.
 
-**Cloud banner 雲端橫幅** (v6.22): 登入（`SupabaseAuth.onAuthChange`）後，`SupabaseAPI.myProgress()` 讀取該 `user_id` 的 `results`（最多 5000 列）。只要這次查詢有摘要（含「沒有戰績」的空摘要），`bannerModel()` 的首頁玩家橫幅與 Records 統計條就用雲端數字，**即使本機 `pba_save_v2` 已有進度**。同一條件（`showingCloudBanner()`：已登入、`cloudView` 已套用、本分頁未跳過雲端）下，首頁成就計數（`#dash-records-num`、`#menu-records-desc`）與 Records 成就格改走 `achievementsFromCloud(cloudView)`，**不讀** `save.achv`，也**不把雲端成就寫回**本機存檔。空摘要 → 成就全鎖。查詢失敗（回傳 `null`）才沿用快取，沒有快取才退回本機（成就亦然）。未登入只用本機 `save.achv`。登出清掉橫幅。重置存檔且仍登入時，這個分頁仍暫停雲端橫幅（`pba_skip_cloud_hydrate`），直到登出再登入。對戰中的 `unlockAchv` 仍只寫本機並彈 toast。
+**帳戶同步（現行，2026-12-17+）**：`SupabaseAuth.onAuthChange` 登入後呼叫 `syncAccountSave(uid)`：先 `loadSave(uid)` 並 `paintProgressSurfaces()`，再並行讀 `loadCloudSave()` 與 `myProgress()`（`results` 最多 5000 列）。`mergeSaveData()` 合併本機與雲端 `save_data`；`backfillSaveFromResults()` 用 `scientistResults` 等欄位補課題進度、統計與成就（`achievementsFromCloud`），寫回同一個 `save` 後 `persist({ skipCloud: true })`，必要時立刻上傳合併結果。首頁橫幅（`bannerModel()`）、領域課題地圖、圖鑑、血量／等級、Records 統計與成就格（`displayedAchvIds()` → `save.achv`）**全部讀這份 `save`**，沒有「僅顯示雲端、不寫本機」的分流。分頁重新可見且距上次同步 ≥30s、且不在對戰／競速／波紋場內時，會 `syncAccountSave(uid, { silent: true })` 再拉一次雲端。登出清空 `activeSaveUid` 並載入訪客存檔。對戰中 `unlockAchv` 仍經 `persist()` 寫入本機並上傳雲端（已登入時）。
 
-可還原的欄位：`level` = 最高 `level`；經驗條用原本的 XP 介面、數值為 0（雲端沒有 XP，不捏造，畫面上也不加說明）；玩家橫幅「擊破」與 Records 圖鑑 = 曾出現的非 RUN `scientist_id` 人數；S 評價 = `rank === 'S'` 的列數；最高連打 = 非 RUN 的最大 `max_combo`；稱號用這些科學家 id 估計（`titleSave.achv` 與成就格同一份雲端清單）。Records 勝場／總戰鬥 = 非 RUN 列數；命中率 ≈ `sum(score)/sum(total)`；競速 = `scientist_id === 'RUN'`（奪冠 `rank === '1'`，最佳名次取最小正整數）。成就對照（只在 `theme.achievements` 有該 id 時點亮）：
+**`results` 回填可推斷的成就**（登入合併時併入 `save.achv`；只靠 `results`、沒有 `save_data` 時的上限。只在 `theme.achievements` 有該 id 時點亮）：
 
 | id | 雲端條件 |
 |---|---|
@@ -601,17 +606,16 @@ Engine files contain **zero hardcoded subject content**.
 | `run_podium` | `runBestRank != null && runBestRank <= 3` |
 | `run_combo10` | `runBestCombo >= 10` |
 | `run_clear` | `runRaces >= 1`（`results` 沒有衝線旗標；時間到的賽事也算） |
-| `run_spin` / `run_perfect` | **不能**從現有列推出（沒有黃金回旋次數、沒有零失誤旗標）。雲端檢視維持鎖定。本機對戰仍可 `unlockAchv`。 |
+| `run_spin` / `run_perfect` | **不能**從現有列推出（沒有黃金回旋次數、沒有零失誤旗標）。僅靠 `results` 回填時不會解鎖；本機對戰仍可 `unlockAchv`。 |
 
-`clear_adv` 本機 `checkMilestones` 沒有解鎖點（領域迴圈只會解 `clear_<zoneId>`，而進階領域 id 是 `E1`…不是 `adv`）。雲端格在進階領域科學家都出現在 `scientistIds` 時仍會顯示已解鎖。介面文案與版面與本機存檔相同，不標「雲端」、不加還原說明。課題地圖、圖鑑頁、血量與升級曲線仍只用本機存檔。首頁領域卡的擊破進度條與下一目標也仍讀本機 `defeated`。
+`clear_adv` 本機 `checkMilestones` 沒有解鎖點（領域迴圈只會解 `clear_<zoneId>`，而進階領域 id 是 `E1`…不是 `adv`）。`backfillSaveFromResults` 在進階領域科學家都出現在 `scientistIds` 時仍會補上 `clear_adv`。
 
-**Important**: 完整遊戲存檔仍只在瀏覽器（未登入時）。
+**未登入**：進度只存在瀏覽器，沒有 `save_data` 上傳。
 
-**2026-12-17 帳號雲端存檔同步（現行）**：
-- **資料表欄位**：`public.user_profiles` 新增 `save_data`（`jsonb`）及 `save_updated_at`（`timestamptz`），沿用現有 `(SELECT auth.uid()) = user_id` RLS 保護。
-- **分帳號本機存檔**：登入後 `app.js` 改用 `pba_save_u_<uid>` / `pba_save_sess_u_<uid>` 儲存，避免課室共用裝置（如 iPad）不同學生進度互相覆蓋；未登入仍用 `pba_save_v2`。
-- **合併與歷史回補**：登入時 `syncAccountSave(uid)` 會同時讀取 `SupabaseAPI.loadCloudSave()` 與 `SupabaseAPI.myProgress()`（含 `scientistResults` 每位科學家的通關次數、最高評級、連擊與分數），透過 `mergeSaveData()` 與 `backfillSaveFromResults()` 自動合併並回補領域、課題進度、圖鑑、等級與成就，並即時重繪首頁、領域、圖鑑與戰績頁。
-- **自動儲存與重置**：遊戲進度寫入時 `persist()` 會以 800ms 防抖自動調用 `SupabaseAPI.saveCloudSave(save)`（略過暫存 `runState`）；按「重置全部本機存檔」時若已登入，亦同步清除雲端 `save_data = null`。
+**2026-12-17 帳號雲端存檔同步（摘要）**：
+- **資料表欄位**：`public.user_profiles` 的 `save_data`（`jsonb`）及 `save_updated_at`（`timestamptz`），沿用現有 `(SELECT auth.uid()) = user_id` RLS。
+- **API**：`js/supabase.js` — `loadCloudSave`, `saveCloudSave`, `saveCloudSaveKeepalive`, `myProgress`（含 `scientistResults`）。
+- **自動上傳**：每次 `persist()`（略過 `opts.skipCloud`）對已登入使用者防抖寫入雲端；細節見上文 **帳戶同步**。
 
 ---
 
@@ -789,7 +793,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 **勝負與復活：** 打滿 180 秒限時擊倒積分制。角色倒下後相手陣營 KO +1 分，5 秒後自動於安全出生點滿血復活並獲 3 秒保護護盾；倒下期間短暫觀戰隊友。時間到以 KO 比分決勝，同分則比雙方當下剩餘生命總和，再相同為平手。
 
-**紀錄：** 完場只寫本機 `pba_save_v2`：`hamonMatches`、`hamonWins`、`hamonBestStreak`、`hamonTotalCorrect`、`hamonTotalQuestions`（首頁卡顯示對戰／勝場／連對），並加 EXP：勝 90／其他 35，另每題答對 +6、最高連啱每題 +5。**唔寫 Supabase**（冇 results、冇 question_attempts、冇排行榜）。
+**紀錄：** 完場只經 `persist()` 寫入當前 `save`（訪客或 `pba_save_u_<uid>`）：`hamonMatches`、`hamonWins`、`hamonBestStreak`、`hamonTotalCorrect`、`hamonTotalQuestions`（首頁卡顯示對戰／勝場／連對），並加 EXP：勝 90／其他 35，另每題答對 +6、最高連啱每題 +5。已登入時會一併鏡像到 `save_data`。**唔寫** `results`、唔寫排行榜。
 
 **檔案**
 | 檔案 | 角色 |
@@ -875,8 +879,8 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | 成就 Achievements | 遊戲檔案（前端） | ❌ No — 需改程式碼 |
 | 修練筆記 Notes | 遊戲檔案（前端） | ❌ No — 需改程式碼 |
 | 圖片 / 音效 | 遊戲檔案（前端） | ❌ No — 需替換檔案 |
-| 遊戲進度（課題、圖鑑、EXP、成就） | 學生自己的瀏覽器 | ❌ No — 換裝置後地圖與 EXP 歸零 |
-| 首頁橫幅摘要（等級、擊破、S、連打、競速） | 本機存檔；若本機是空的且已登入，則由 Supabase `results` 彙總 | ❌ 自動 — 不覆蓋已有本機存檔 |
+| 遊戲進度（課題、圖鑑、EXP、成就） | 瀏覽器（分帳號 key）+ 已登入時 `user_profiles.save_data`；登入合併 `results` 回填 | ❌ No — 老師勿手改 `save_data` |
+| 首頁橫幅／戰績統計條 | 與遊戲進度同一 in-memory `save`（`bannerModel()`） | ❌ 自動 |
 
 ---
 
@@ -889,7 +893,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 4. 成績自動記錄到 Supabase 雲端
 5. Records 頁面看全班排行榜
 6. 可自訂暱稱（如「陳大明」），取代學號顯示
-7. 下次登入 → 暱稱保留、排行榜即時更新。這台裝置若沒有本機進度，首頁與戰績殿堂仍顯示已上傳的成績數字
+7. 下次登入 → 暱稱保留、排行榜即時更新；換裝置或本機進度較舊時，`syncAccountSave` 會合併雲端 `save_data` 與已上傳 `results`，還原課題地圖、圖鑑、等級與成就（§12）
 ```
 
 ---
@@ -904,7 +908,6 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 | 教師後台 Teacher admin | 用老師帳號登入 → 遊戲內 Records 頁頂 TEACHER ADMIN（錯題榜/活躍/進度） | 即時（錯題榜由 v6.3 對戰開始累） |
 | 更新遊戲功能 Update game features | 改程式碼 → `git push` + `./tools/deploy_pages.sh` | 幾分鐘 |
 | 換 BGM Replace BGM | 改本機 `audio/bgm/` → **只** `./tools/deploy_pages.sh`（不要 `git add`） | Pages 部署完成即兩站生效 |
-| 重置存檔 Reset save | 遊戲內 Records → 重置存檔按鈕 | 即時 |
 
 ---
 
@@ -943,6 +946,6 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 ### 一句話總結 One‑sentence summary
 
-> 學生打開網頁 → Google 登入 → 答物理題 → 成績自動記錄到雲端 → 全班排行榜即時顯示。題目你在 Google Sheet 隨時改。換裝置登入後，首頁與戰績殿堂會沿用已上傳的成績，畫面不另外說明。
+> 學生打開網頁 → Google 登入 → 答物理題 → 成績自動記錄到雲端 → 全班排行榜即時顯示。題目你在 Google Sheet 隨時改。登入後遊戲進度會同步到 `save_data` 並在換裝置時與 `results` 合併回填。
 >
-> Students open a webpage → Google login → answer physics questions → scores auto‑saved to cloud → real‑time class leaderboard. You edit questions anytime in Google Sheet. Game progress stays in each student's browser.
+> Students open a webpage → Google login → answer physics questions → scores auto‑saved to cloud → real‑time class leaderboard. You edit questions anytime in Google Sheet. Logged-in progress mirrors to `user_profiles.save_data` and merges with uploaded results on login.
