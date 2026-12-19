@@ -183,7 +183,7 @@
 | Math rendering | **KaTeX** (CDN) | Physics formula display |
 | Styling | **Vanilla CSS** (~174 KB `css/style.css`, plus `css/hamon.css`) | Responsive, dark JoJo theme |
 | Fonts | **Noto Serif TC** (local woff2) | Chinese/English typography |
-| Images | **WebP** (42 files, ~11 MB) | Scientist portraits (30), backgrounds (5), skill icons (7). Subdirs: scientists/ backgrounds/ skills/; `scientists/thumb/` = 960px thumbnails (v6.10, `tools/make_thumbs.sh`); `skills/thumb/` = 480px (v6.11, same script); `backgrounds/element/` = skill-select bg (v6.11); `backgrounds/small/` (640px) + `backgrounds/large/` (1280px) (v6.10, `tools/make_bg_small.sh`) |
+| Images | **WebP** (42 files, ~11 MB) | Scientist portraits (30), backgrounds (5), skill icons (7). Subdirs: scientists/ backgrounds/ skills/; `scientists/thumb/` = 960px thumbnails (v6.10, `tools/make_thumbs.sh`); `skills/thumb/` = 480px (v6.11, same script); `backgrounds/element/` = skill-select bg (v6.11); `backgrounds/small/` (640px) + `backgrounds/large/` (1280px) (v6.10, `tools/make_bg_small.sh`) 新圖另有 `img/scientists/card-h/` 橫向科學家卡（縮圖在 `card-h/thumb/`）、`img/scientists/battle-v/` 戰鬥用 9:16 直圖，以及 `img/groups/` 領域群像。舊科學家圖仍在 `img/scientists/`。 |
 | Audio | **MP3** (25 files, ~35 MB) | SFX stay in both deploys (~1.2 MB). BGM (6 tracks, plus `bgm_hamon.mp3` for 波紋對決, ~37 MB) lives only on Cloudflare Pages; both sites play `https://pba-stand.pages.dev/audio/bgm/…`. |
 
 ### Theme‑Driven Architecture 主題驅動架構 (v3)
@@ -819,6 +819,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 **冒險對戰（領域戰鬥）**
 - **領域選擇**（`#screen-adv`，ADV 分頁／首頁冒險卡）：橫向／iPad 為左側領域列表、右側該領域 `img/groups/` 群像大圖；直向手機為上方群像（略為加寬加高）、下方列表。區塊標題為「基礎領域」「進階領域」。列表列顯示「英文 Cinzel 金名 + 中文金名（無括號）」；若同一行放不下則整段中文改為下一行（唔拆開半句）。右欄（手機為上方區）群像圖卡**之上**固定「進入此領域」主按鈕，首屏唔使捲動即可見。右側為每位科學家一顆進度燈（對齊科學家選擇頁 `.zp-pip` 概念）：擊破則亮燈（`zonePickerAccent`／領域主色，天文 E1 略提亮），未擊破灰色；**點列只預覽**（更新選中列與右／上大圖），預設選中第一個基礎領域（熱和氣體）。**進入科學家選擇**須按「進入此領域」。未選中列為深色中性邊框；僅選中列與群像外框使用各領域 `theme.zones[].color`（天文略提亮）。退役 `#modal-domain` 仍保留舊圖卡網格、點擊即入領域。
+- **科學家圖卡（2026-12-19）**：科學家選擇卡、科學家資料彈窗（包括未解鎖剪影），以及 Ball Run／波紋對決揀課題卡，用新橫向圖 `img/scientists/card-h/`。戰鬥畫面只要科學家圖在左邊，就用 9:16 直圖 `img/scientists/battle-v/`，闊但唔夠高的瀏覽器也一樣。手機直向同橫向時，科學家圖在頂部橫帶，用新橫向圖 `img/scientists/card-h/`。圖鑑格仔仍用舊圖 `img/scientists/`。
 - 每題限時 30 秒（`QUESTION_TIME`）。10 秒內答對（`SPEED_BONUS_TIME`）傷害 15，其餘答對傷害 10；連擊 2 次 ×1.2、3 次起 ×1.6；King Crimson ×1.5（該題）；Made in Heaven ×1.5（整場）。倍率可疊加。
 - 答錯扣我方 20 HP，同一場累計第 2 次答錯起 ×1.2；Made in Heaven 期間再 ×1.5。超時扣我方 15 HP、連擊歸零。
 - 敵方 HP 按該科學家課題數：1 課題 120／2 課題 100／3 課題 80。我方 HP 上限 = 100 +（等級 − 1）× 5。敵方 HP 歸零勝，我方 HP 歸零敗。
