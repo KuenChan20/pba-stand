@@ -17,8 +17,12 @@ const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const THUMB_W = 960, THUMB_H = 536;
 function thumbOf(file){
   /* scientists/ → 960px 縮圖;skills/ → 480px 縮圖(v6.11,技能選擇卡/戰鬥技能鈕)。全螢幕技能特效仍用原圖 */
-  const m = /^(.*\/(?:scientists|skills)\/)([^\/]+\.webp)$/.exec(String(file || ''));
-  return m ? m[1] + 'thumb/' + m[2] : (file || '');
+  const f = String(file || '');
+  /* 新橫向科學家卡(card-h/)與領域群像(img/groups/)的縮圖放在各自的 thumb/ 子資料夾 */
+  const sub = /^(.*\/(?:scientists\/card-h|groups)\/)([^\/]+\.webp)$/.exec(f);
+  if (sub) return sub[1] + 'thumb/' + sub[2];
+  const m = /^(.*\/(?:scientists|skills)\/)([^\/]+\.webp)$/.exec(f);
+  return m ? m[1] + 'thumb/' + m[2] : f;
 }
 /* 卡圖 <img> 共用屬性:縮圖 src + 原圖 data-full + 尺寸 + 非同步解碼;eager=首行(高優先),其餘 lazy */
 function cardImgAttrs(file, eager){
@@ -33,6 +37,42 @@ document.addEventListener('error', function(e){
   img.dataset.fellBack = '1';
   img.src = img.dataset.full;
 }, true);
+/* ── 新圖卡(本機預覽 2026-12-19):
+   領域選擇卡 → img/groups/ 群像圖;選擇科學家卡 → img/scientists/card-h/ 新橫向圖;
+   戰鬥圖 → iPad／電腦左側用 img/scientists/battle-v/ 新直向圖,
+   手機(科學家圖在頂部橫帶)改用 card-h/ 新橫向圖。
+   圖鑑、科學家資料彈窗、Ball Run／Hamon 課題細圖仍用 s.file 舊圖。 ── */
+const GROUP_CARD_BY_ZONE = {
+  '1':'img/groups/01_heat_group_v1.webp',
+  '2':'img/groups/02_force_group_v1.webp',
+  '3':'img/groups/03_wave_group_v1.webp',
+  '4':'img/groups/04_electricity_group_v3.webp',
+  '5':'img/groups/05_radioactivity_group_v1.webp',
+  'E1':'img/groups/E1_astronomy_group_v1.webp',
+  'E2':'img/groups/E2_atomic_group_v1.webp',
+  'E3':'img/groups/E3_energy_group_v1.webp',
+  'E4':'img/groups/E4_medical_group_v1.webp'
+};
+function groupCardFile(z, fallback){
+  return (z && GROUP_CARD_BY_ZONE[String(z.id)]) || fallback;
+}
+function newArtFile(s, dir){
+  if (!s || !s.file) return (s && s.file) || '';
+  const m = /^(.*\/scientists\/)([^\/]+\.webp)$/.exec(s.file);
+  return m ? m[1] + dir + '/' + m[2] : s.file;
+}
+function selectCardFile(s){ return newArtFile(s, 'card-h'); }
+/* 與 css/style.css 一致:只有 (min-width:700px) and (min-height:650px) 時戰鬥圖在左側直欄,其餘為頂部橫帶 */
+const BATTLE_SIDE_MQ = window.matchMedia('(min-width:700px) and (min-height:650px)');
+function battleArtFile(s){ return newArtFile(s, BATTLE_SIDE_MQ.matches ? 'battle-v' : 'card-h'); }
+function syncBattleArt(){
+  const img = $('#bt-enemy-img');
+  if (!img || !BT || !BT.s || currentScreen !== 'battle') return;
+  const want = battleArtFile(BT.s);
+  if (img.getAttribute('src') !== want) img.src = want;
+}
+if (BATTLE_SIDE_MQ.addEventListener) BATTLE_SIDE_MQ.addEventListener('change', syncBattleArt);
+else if (BATTLE_SIDE_MQ.addListener) BATTLE_SIDE_MQ.addListener(syncBattleArt);
 /* 靜默預載原圖(進入戰鬥前),同一檔案只預載一次 */
 const _fullPreloaded = {};
 function preloadFull(file){
@@ -1560,6 +1600,66 @@ function renderHome(){
 }
 
 /* ============================== MAP ============================== */
+/* 領域選擇列／框線用色；天文學主色較深，略提亮以便深色底辨識 */
+function zonePickerAccent(z){
+  if (!z) return '#e74c3c';
+  if (z.id === 'E1') return '#6a6ab5';
+  return z.color;
+}
+let advSelectedZone = '1';
+function zoneProgressOf(zid){
+  const list = scientistsInZone(zid);
+  const done = list.filter(s => isDefeated(s.id)).length;
+  return { list, done, total: list.length, cleared: list.length && done === list.length };
+}
+function advDomainPipsHTML(list){
+  return list.map(s => {
+    const won = isDefeated(s.id);
+    const label = esc(s.chineseName) + (won ? '：已擊破' : '：未擊破');
+    return '<span class="adv-domain-pip'+(won ? ' lit' : '')+'" role="img" title="'+label+'" aria-label="'+label+'"></span>';
+  }).join('');
+}
+function advDomainRowHTML(z, selected){
+  const p = zoneProgressOf(z.id);
+  const ac = zonePickerAccent(z);
+  const progLabel = '已擊破 '+p.done+'／'+p.total+' 位科學家替身';
+  return '<button type="button" class="adv-domain-row'+(selected?' selected':'')+'" style="--zc:'+ac+'" data-zone="'+z.id+'" role="option" aria-selected="'+(selected?'true':'false')+'" aria-label="'+esc(z.en)+' '+esc(z.zh)+'，'+progLabel+'">'+
+    '<span class="adv-domain-label"><span class="adv-domain-en">'+esc(z.en)+'</span><span class="adv-domain-zh">'+esc(z.zh)+'</span></span>'+
+    '<span class="adv-domain-pips" role="group" aria-label="'+progLabel+'">'+advDomainPipsHTML(p.list)+'</span></button>';
+}
+function paintAdvDomainPreview(zid){
+  const z = zoneOf(zid);
+  if (!z) return;
+  const ac = zonePickerAccent(z);
+  const p = zoneProgressOf(zid);
+  const cardImg = groupCardFile(z, z.topic);
+  const frame = $('#adv-hero-frame');
+  if (frame) frame.style.setProperty('--adv-zc', ac);
+  const img = $('#adv-hero-img');
+  if (img){
+    const thumb = thumbOf(cardImg);
+    if (img.getAttribute('src') !== thumb){ img.src = thumb; img.dataset.full = cardImg; delete img.dataset.fellBack; }
+    img.alt = z.en + ' ' + z.zh;
+  }
+  const cap = $('#adv-hero-caption');
+  if (cap) cap.innerHTML = '<span class="adv-domain-en">'+esc(z.en)+'</span><span class="adv-domain-zh">'+esc(z.zh)+'</span>';
+  const stats = $('#adv-hero-stats');
+  if (stats) stats.textContent = '已擊破 '+p.done+' / '+p.total+' 位科學家替身' + (p.cleared ? ' — 領域征服！' : '');
+  const enter = $('#btn-adv-enter');
+  if (enter) enter.setAttribute('aria-label', '進入 '+z.en+' '+z.zh);
+}
+function selectAdvDomain(zid, opts){
+  if (!zoneOf(zid)) return;
+  advSelectedZone = zid;
+  const silent = opts && opts.silent;
+  $$('#screen-adv .adv-domain-row').forEach(row => {
+    const on = row.dataset.zone === zid;
+    row.classList.toggle('selected', on);
+    row.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  paintAdvDomainPreview(zid);
+  if (!silent) playSound('click');
+}
 function zoneNodeHTML(z, idx, eagerN){
   const list = scientistsInZone(z.id);
   const done = list.filter(s => isDefeated(s.id)).length;
@@ -1567,7 +1667,7 @@ function zoneNodeHTML(z, idx, eagerN){
   const pct = Math.round(done/list.length*100);
   /* 領域圖卡改用該領域第一位科學家的卡圖 */
   const firstSci = list[0];
-  const cardImg = (firstSci && firstSci.file) ? firstSci.file : z.topic;
+  const cardImg = groupCardFile(z, (firstSci && firstSci.file) ? firstSci.file : z.topic);
   let inner =
     '<div class="zn-img"><img '+cardImgAttrs(cardImg, idx < (eagerN || 0))+' alt="'+esc(z.en)+'"><div class="zn-shade"></div></div>'+
     '<div class="zn-body"><div class="zn-name">'+esc(z.en)+'</div><div class="zn-en">'+esc(z.zh)+'</div>'+
@@ -1575,15 +1675,21 @@ function zoneNodeHTML(z, idx, eagerN){
   if (cleared) inner += '<div class="zn-stamp">CLEARED</div>';
   return '<div class="zone-node" style="--zc:'+z.color+'" data-zone="'+z.id+'" role="button" tabindex="0" aria-label="'+esc(z.en)+' '+esc(z.zh)+'">'+inner+'</div>';
 }
+function renderAdvDomainList(){
+  const pick = advSelectedZone && zoneOf(advSelectedZone) ? advSelectedZone : '1';
+  advSelectedZone = pick;
+  const basicZ = ZONES.filter(z => !z.id.startsWith('E'));
+  const advZ = ZONES.filter(z => z.id.startsWith('E'));
+  const ab = $('#adv-basic'), aa = $('#adv-adv');
+  if (ab) ab.innerHTML = basicZ.map(z => advDomainRowHTML(z, z.id === pick)).join('');
+  if (aa) aa.innerHTML = advZ.map(z => advDomainRowHTML(z, z.id === pick)).join('');
+  paintAdvDomainPreview(pick);
+}
 function renderDomainGrid(){
-  /* 只有基礎領域第一行(桌面 3 欄)eager + 高優先,其餘 lazy */
+  /* 獨立頁 #screen-adv：列表預覽 + 進入鈕；舊 modal 仍用 zone-node 圖卡網格 */
+  renderAdvDomainList();
   const basic = ZONES.filter(z=>!z.id.startsWith('E')).map((z,i) => zoneNodeHTML(z, i, 3)).join('');
   const adv = ZONES.filter(z=> z.id.startsWith('E')).map((z,i) => zoneNodeHTML(z, i, 0)).join('');
-  // new independent screens
-  const ab = $('#adv-basic'), aa = $('#adv-adv');
-  if (ab) ab.innerHTML = basic;
-  if (aa) aa.innerHTML = adv;
-  // legacy modal (keep for fallback)
   const mb = $('#domain-basic'), ma = $('#domain-adv');
   if (mb) mb.innerHTML = basic;
   if (ma) ma.innerHTML = adv;
@@ -1595,7 +1701,6 @@ function renderDomainGrid(){
       node.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' '){ e.preventDefault(); playSound('open'); closeDomainSelect(); openZone(zid); }});
     });
   };
-  bindZones('#screen-adv .zone-node');
   bindZones('#modal-domain .zone-node');
 }
 function renderAdvScreen(){ renderDomainGrid(); }
@@ -1658,7 +1763,7 @@ function openZone(zid){
       : cleared ? 'DEFEATED · 已擊破'
       : '課題 '+doneN+'/'+topics.length+' · 待挑戰';
     return '<div class="opp-card'+((cleared)?' defeated':'')+'" data-sid="'+s.id+'" role="button" tabindex="0" aria-label="'+esc(s.englishName)+' '+esc(s.chineseName)+' — '+esc(s.standNameEn)+'">'+
-      '<div class="oc-img"><img '+cardImgAttrs(s.file, si < 3)+' alt="'+esc(s.englishName)+' '+esc(s.chineseName)+'"><div class="oc-shade"></div>'+
+      '<div class="oc-img"><img '+cardImgAttrs(selectCardFile(s), si < 3)+' alt="'+esc(s.englishName)+' '+esc(s.chineseName)+'"><div class="oc-shade"></div>'+
       rankBadge+sBadge+
       '<div class="sci-id"><div class="sci-id-name">'+esc(s.englishName)+' '+esc(s.chineseName)+'</div>'+
       '<div class="sci-id-stand" style="--sc:'+z.color+'">『'+esc(s.standNameEn)+'』'+esc(s.standNameZh)+'</div>'+
@@ -1746,7 +1851,7 @@ function openCardModal(sid, mode){
   }
   $('#card-modal-body').innerHTML = html;
   /* 已可挑戰 → 靜默預載戰鬥用原圖 + 預熱戰鬥音效 */
-  if (!locked){ preloadFull(s.file); warmSfx(BATTLE_SFX); preloadSkillSelect(); }
+  if (!locked){ preloadFull(battleArtFile(s)); warmSfx(BATTLE_SFX); preloadSkillSelect(); }
   renderFormulas($('#card-modal-body'));
   /* 介紹/概念/歷史內文中的 \(...\) 公式以 KaTeX 渲染 */
   if (typeof renderMathInElement === 'function'){
@@ -2144,7 +2249,7 @@ function startBattle(sid, skills, topicId){
   $('#bt-enemy-stand').style.setProperty('--sc', z.color);
   const bTopic = topicOf(s, tid);
   if (bTopic) $('#bt-topic').textContent = 'TOPIC — ' + (bTopic.en || bTopic.zh);
-  $('#bt-enemy-img').src = s.file; /* 戰鬥面板保留原圖(全高顯示) */
+  $('#bt-enemy-img').src = battleArtFile(s); /* 戰鬥面板保留原圖(全高顯示) */
   /* 無字卡身份覆層:中文金名 + 領域色替身 + 公式 */
   $('#bt-id-zh').textContent = s.englishName + ' ' + s.chineseName;
   $('#bt-id-stand').textContent = '『'+s.standNameEn+'』 '+s.standNameZh;
@@ -5199,6 +5304,30 @@ function bindGlobal(){
   });
   $('#btn-notes-back').onclick = () => { playSound('click'); renderNotesList(); };
   $('#btn-zone-back').onclick = () => { playSound('click'); openDomainSelect(); };
+  const advPicker = $('#adv-picker');
+  if (advPicker){
+    advPicker.addEventListener('click', e => {
+      const row = e.target.closest('.adv-domain-row');
+      if (!row || !row.dataset.zone) return;
+      selectAdvDomain(row.dataset.zone);
+    });
+    advPicker.addEventListener('keydown', e => {
+      const row = e.target.closest('.adv-domain-row');
+      if (!row || !row.dataset.zone) return;
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); selectAdvDomain(row.dataset.zone); }
+    });
+    advPicker.addEventListener('mouseover', e => {
+      const row = e.target.closest('.adv-domain-row');
+      if (!row || row.contains(e.relatedTarget)) return;
+      playSound('hover');
+    });
+  }
+  const advEnter = $('#btn-adv-enter');
+  if (advEnter) advEnter.onclick = () => {
+    if (!advSelectedZone || !zoneOf(advSelectedZone)) return;
+    playSound('open');
+    openZone(advSelectedZone);
+  };
   $('#btn-domain-close').onclick = () => { playSound('click'); closeDomainSelect(); };
   $('#modal-domain').addEventListener('click', e => { if (e.target.id === 'modal-domain') closeDomainSelect(); });
   $('#btn-card-close').onclick = closeCardModal;

@@ -51,6 +51,7 @@ Open only the files in the row. `js/theme.js` is very large (content + config) �
 | Want to change | Look first | Also |
 |---|---|---|
 | Adventure battle, skills, screens, save, leaderboard UI | `js/app.js` | `css/style.css`; content in `js/theme.js` |
+| 領域選擇頁（列表預覽 + 群像 + 進度燈 + 圖卡上「進入此領域」） | `index.html` `#screen-adv`（`.adv-picker-hero` 內 `.adv-enter-wrap`）, `js/app.js` (`advDomainRowHTML`, `renderAdvDomainList`, `selectAdvDomain`, `zonePickerAccent`), `css/style.css` `.adv-picker` / `.adv-domain-pip` / `.adv-domain-label` | `img/groups/`；`theme.zones` 主色 |
 | Styles, layout, responsive | `css/style.css` | `index.html` |
 | Game content / settings / titles | `js/theme.js` | `docs/ARCHITECTURE.md` §11 |
 | Login, Supabase auth, results, leaderboard RPC | `js/supabase.js` | `docs/ARCHITECTURE.md` §5–§9 |

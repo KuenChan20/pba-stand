@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=141">
+<link rel="stylesheet" href="css/style.css?v=143">
 <link rel="stylesheet" href="css/hamon.css?v=14">
 </head>
 <body class="high-contrast">
@@ -191,10 +191,27 @@
   <div class="wrap wide">
     <h2 class="screen-title">ADVENTURE<span class="screen-title-zh">領域選擇</span></h2>
     <p class="screen-sub">擊破科學家替身，解鎖核心概念與圖鑑資料 — 選擇下一個物理領域</p>
-    <div class="path-label">基礎領域：建立必備物理觀念</div>
-    <div class="map-path" id="adv-basic"></div>
-    <div class="path-label adv">進階領域：挑戰更深入的物理應用</div>
-    <div class="map-path" id="adv-adv"></div>
+    <div class="adv-picker" id="adv-picker">
+      <div class="adv-picker-list">
+        <div class="path-label adv-path-basic">基礎領域</div>
+        <div class="adv-domain-list" id="adv-basic" role="listbox" aria-label="基礎領域"></div>
+        <div class="path-label adv adv-path-adv">進階領域</div>
+        <div class="adv-domain-list" id="adv-adv" role="listbox" aria-label="進階領域"></div>
+      </div>
+      <div class="adv-picker-hero">
+        <div class="adv-enter-wrap">
+          <button class="big-cta adv-enter-btn" id="btn-adv-enter" type="button">進入此領域</button>
+        </div>
+        <div class="adv-hero-frame" id="adv-hero-frame">
+          <img id="adv-hero-img" class="adv-hero-img" src="" alt="" width="960" height="536" decoding="async" loading="eager" fetchpriority="high">
+          <div class="adv-hero-shade" aria-hidden="true"></div>
+          <p class="adv-hero-caption" id="adv-hero-caption"></p>
+        </div>
+        <p class="adv-hero-stats" id="adv-hero-stats" aria-live="polite"></p>
+        <p class="adv-hero-hint adv-hero-hint--desk">左邊揀選領域，右邊顯示該領域群像。</p>
+        <p class="adv-hero-hint adv-hero-hint--mob">點選下方領域，上方顯示該領域群像。</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1206,7 +1223,7 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=20"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/app.js?v=150"></script>
+<script src="js/app.js?v=151"></script>
 <script src="js/pbr-logic.js?v=10"></script>
 <script src="js/pbr-online.js?v=57"></script>
 <script type="importmap">
