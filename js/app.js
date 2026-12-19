@@ -62,17 +62,23 @@ function newArtFile(s, dir){
   return m ? m[1] + dir + '/' + m[2] : s.file;
 }
 function selectCardFile(s){ return newArtFile(s, 'card-h'); }
-/* 與 css/style.css 一致:只有 (min-width:700px) and (min-height:650px) 時戰鬥圖在左側直欄,其餘為頂部橫帶 */
-const BATTLE_SIDE_MQ = window.matchMedia('(min-width:700px) and (min-height:650px)');
-function battleArtFile(s){ return newArtFile(s, BATTLE_SIDE_MQ.matches ? 'battle-v' : 'card-h'); }
+/* 與 css/style.css 一致:左側直欄 = 預設 row(width>860) 或 (min-width:700px) and (min-height:650px) 覆寫 max-width:860 堆疊 */
+const BATTLE_SIDE_WIDE_MQ = window.matchMedia('(min-width:861px)');
+const BATTLE_SIDE_TALL_MQ = window.matchMedia('(min-width:700px) and (min-height:650px)');
+function battleLayoutSideBySide(){ return BATTLE_SIDE_WIDE_MQ.matches || BATTLE_SIDE_TALL_MQ.matches; }
+function battleArtFile(s){ return newArtFile(s, battleLayoutSideBySide() ? 'battle-v' : 'card-h'); }
 function syncBattleArt(){
   const img = $('#bt-enemy-img');
   if (!img || !BT || !BT.s || currentScreen !== 'battle') return;
   const want = battleArtFile(BT.s);
   if (img.getAttribute('src') !== want) img.src = want;
 }
-if (BATTLE_SIDE_MQ.addEventListener) BATTLE_SIDE_MQ.addEventListener('change', syncBattleArt);
-else if (BATTLE_SIDE_MQ.addListener) BATTLE_SIDE_MQ.addListener(syncBattleArt);
+function bindBattleLayoutMq(mq){
+  if (mq.addEventListener) mq.addEventListener('change', syncBattleArt);
+  else if (mq.addListener) mq.addListener(syncBattleArt);
+}
+bindBattleLayoutMq(BATTLE_SIDE_WIDE_MQ);
+bindBattleLayoutMq(BATTLE_SIDE_TALL_MQ);
 /* 靜默預載原圖(進入戰鬥前),同一檔案只預載一次 */
 const _fullPreloaded = {};
 function preloadFull(file){
@@ -1797,14 +1803,14 @@ function openCardModal(sid, mode){
   let html = '';
   if (locked){
     html = '<div style="text-align:center;padding:2.5rem 1rem">'+
-      '<div style="width:180px;margin:0 auto 1.2rem;border-radius:12px;overflow:hidden;filter:brightness(.08)"><img '+cardImgAttrs(s.file, true)+' style="width:100%;height:auto"></div>'+
+      '<div style="width:180px;margin:0 auto 1.2rem;border-radius:12px;overflow:hidden;filter:brightness(.08)"><img '+cardImgAttrs(selectCardFile(s), true)+' style="width:100%;height:auto"></div>'+
       '<div style="font-family:\'Cinzel\',\'Noto Serif TC\',serif;font-size:1.4rem;letter-spacing:4px;color:var(--text-dim)">? ? ?</div>'+
       '<p style="color:var(--text-dim);margin-top:.6rem">未知的替身使者…<br>前往 '+esc(z.en)+' '+z.zh+' 將其擊破以解鎖圖鑑。</p></div>';
   } else {
     html =
     /* 首行:左圖卡,右訊息 */
     '<div class="card-top">'+
-      '<img class="ct-img" '+cardImgAttrs(s.file, true)+' alt="'+esc(s.englishName)+'">'+
+      '<img class="ct-img" '+cardImgAttrs(selectCardFile(s), true)+' alt="'+esc(s.englishName)+'">'+
       '<div class="ct-info">'+
         '<div class="ct-name-en">'+esc(s.englishName)+'</div>'+
         '<div class="ct-name-zh">'+esc(s.chineseName)+' · '+esc(s.life)+'</div>'+
@@ -4264,7 +4270,7 @@ function runTopicCardHTML(item, picked){
   const en = t.en || t.zh || item.tid;
   const sciEn = sc.englishName || sc.id;
   const sciZh = sc.chineseName || '';
-  const bg = sc.file ? thumbOf(sc.file) : '';
+  const bg = sc.file ? thumbOf(selectCardFile(sc)) : '';
   return '<div class="sci-card topic-card' + (picked ? ' picked' : '') + '" role="button" tabindex="0" data-topic="' + esc(item.tid) + '" data-sid="' + esc(sc.id) + '" aria-pressed="' + (picked ? 'true' : 'false') + '" aria-label="' + esc(en + ' — ' + sciEn + ' — ' + item.tid) + '">' +
     (bg ? '<img class="topic-bg" src="' + esc(bg) + '" alt="" width="960" height="540" loading="lazy" decoding="async" aria-hidden="true">' : '') +
     '<div class="topic-shade" aria-hidden="true"></div>' +
