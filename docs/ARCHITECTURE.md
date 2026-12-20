@@ -944,6 +944,30 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 ---
 
+### §23 七大核心領域、全平台底部導航與獨立科學家專頁（2026-12-19）
+
+- **7+2 領域架構**：
+  - 主線七大核心領域（32 位科學家：必修 26 位＝原 18＋新增 8，另加 `E2` Atomic World 3 位、`E3` Energy and Use of Energy 3 位；作為 100% 主線進度、圖鑑基準與「物理帝王」稱號／`full_dex` 成就判定基準）。
+  - 額外 Bonus 領域（6 位科學家）：`E1` Astronomy and Space Science、`E4` Medical Physics（`BONUS_ZONE_IDS`），於 `#screen-adv` 預設摺合於 `#btn-adv-bonus-toggle`／`#adv-bonus-wrap` 內，並於 `#screen-routes`（Ball Run／波紋自選課題）收於 `<details class="bonus-topic-drawer">` 內。`clear_adv` 成就改判 `E2` + `E3`。
+  - 科學家顯示次序嚴格依照 `js/theme.js` 內 `characters` 陣列（跟足 `01_allocation_table.md`：1E 在 1A 後、2E/2F/2G 在 2B 後、3D/3E 在 3C 後、4E 在 4A 後、4F 在 4D 後），總數 **38 位**。
+- **直入領域頁與全平台底部導航**：
+  - 登入後直接進入 `#screen-adv`（`showScreen('home')` 與 `goHome()` 導向 `'adv'`），頂部設有精簡版 `.adv-player-bar`（等級環、稱號、EXP 條、主線擊破數／S 評價／最高連打及 Bonus 徽章）。
+  - `#bottom-tab` 於手機、iPad 與電腦版（`min-width: 1024px` 置中排佈）全面顯示，統一 6 格：`DOMAINS 領域`、`RUN 競速`、`HAMON 波紋`、`DEX 圖鑑`、`NOTES 筆記`、`RANK 排行`（鍵盤快捷鍵 `1–6`）。
+- **獨立科學家專頁（`#screen-scientist`）**：
+  - 由領域頁（`openZone`）與圖鑑頁（`renderDex`）統一進入 `openScientistPage(sid, fromScreen)`；返回鍵與戰鬥結算／撤退自動返回原來源（`zone` 或 `dex`）。
+  - 預留多題型關卡分類（`STAGE_TYPE_ORDER = ['concept', 'calc', 'interactive']`、`STAGE_TYPE_META`）。`topicsOf(s)` 會自動過濾 `enabled === false`／`comingSoon === true` 關卡，確保未上架題型唔會顯示。
+  - 擊破判定維持完成該科學家**所有已上架課題／題型**先算 `cleared: true`（舊存檔向下兼容）。
+- **計算機戰鬥引擎（`js/calc-engine.js` → `window.PBACalc`）**：
+  - 無 `eval()`／`new Function()` 遞迴下降算式解析器（支援四則運算、次方、括號、科學記號、三角函數以度計算、`sqrt`/`cbrt`/`log`/`ln`/`abs`/`exp`/`pi`）。
+  - 內建 SI 單位家族換算與 ±2% 容差批改；計算關卡限時 60 秒（快答 25 秒），支援觸控／鍵盤計算機、`The Hand` 顯示核心公式提示、`D4C` 換題、答錯顯示分步 KaTeX 解題並手動按「下一題」。
+  - 題庫註冊介面：`PBACalc.register(sid, topicId, list)`。
+  - **七大核心領域全面完成（`mode: 'check'` + `type: 'boss'`）**：全部 **88 條獨立公式 × 4 變式檢核 = 352 題**（`Z1` 12、`Z2` 22、`Z3` 13、`Z4` 22、`Z5` 4、`E2` 7、`E3` 8；`5A` 居禮專考 Concept），全部 **32 位核心科學家** 各附最終 **綜合替身對決（`BOSS`）**（交錯概念 MC＋計算題、保留雙血條與替身技能；計算提交後自動收起鍵盤）。`E1`/`E4` Bonus 暫緩。
+- **精簡英文概念檢核關（`js/concept-bank.js` → `window.PBAConcept`，2026-12-20）**：
+  - 採**方案 A**：保留原有 `js/theme.js` 題庫、`docs/questions_v2.csv` 與 Google Sheet 雲端題庫（繼續供應 `BOSS` 綜合對決、Ball Run、波紋對決）。
+  - 獨立模組 `js/concept/{heat,force,wave,em,nuclear_electives}.js` 提供 **85 個精簡英文 Concept Checkpoint（299 條精華 MC 題：3Q／5Q）**，以 `mode: 'check'` 無血條檢核運作（答對推進掌握進度、答錯排至隊尾重做直至全部通過）；於 `#screen-scientist` 顯示精簡英文標題與 `.tb-count-pill`（`3Q`／`5Q`）。`runTopicGroups()` 僅列出 `concept` 關卡供競速／波紋選擇。`E1`/`E4` Bonus 維持不變。
+
+---
+
 ### 一句話總結 One‑sentence summary
 
 > 學生打開網頁 → Google 登入 → 答物理題 → 成績自動記錄到雲端 → 全班排行榜即時顯示。題目你在 Google Sheet 隨時改。登入後遊戲進度會同步到 `save_data` 並在換裝置時與 `results` 合併回填。

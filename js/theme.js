@@ -1568,6 +1568,622 @@ window.PBA_THEME = {
       ]
     },
     {
+      "id": "1E",
+      "file": "img/scientists/1E_black.webp",
+      "zone": "1",
+      "chineseName": "布萊克",
+      "englishName": "Joseph Black",
+      "standNameZh": "物態變化",
+      "standNameEn": "Change of States",
+      "formula": "Q = ml",
+      "life": "1728 – 1799",
+      "stats": {
+        "power": 62,
+        "speed": 45,
+        "range": 40,
+        "intel": 88
+      },
+      "bio": {
+        "zh": "『物態變化』—— 布萊克發現物質熔解或沸騰時溫度維持不變，但仍會吸收大量潛熱。他的替身能鎖定相變溫度，將能量隱藏於分子排列之中。",
+        "en": "『Change of States』— Black discovered latent heat: temperature stays constant during melting or boiling while energy is absorbed. His Stand locks phase-change temperatures."
+      },
+      "concepts": [
+        {
+          "name": {
+            "zh": "比潛熱",
+            "en": "Specific Latent Heat"
+          },
+          "formula": "Q = ml",
+          "desc": {
+            "zh": "單位質量物質在固定溫度下改變物態所需吸收或釋放的能量。",
+            "en": "Energy absorbed or released per unit mass during a change of state at constant temperature."
+          }
+        },
+        {
+          "name": {
+            "zh": "熔解與汽化",
+            "en": "Fusion and Vaporization"
+          },
+          "desc": {
+            "zh": "熔解吸熱打斷固體鍵結；汽化吸熱克服液體分子間引力。",
+            "en": "Melting breaks solid bonds; vaporization separates liquid molecules against intermolecular forces."
+          }
+        },
+        {
+          "name": {
+            "zh": "蒸發與沸騰",
+            "en": "Evaporation and Boiling"
+          },
+          "desc": {
+            "zh": "蒸發在任何溫度於液面發生；沸騰只在沸點於液體內部發生。",
+            "en": "Evaporation occurs at any temperature at the surface; boiling occurs throughout the liquid at the boiling point."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "title": "",
+          "q": {
+            "en": "During boiling at constant pressure the temperature of the liquid",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "decreases steadily",
+              "zh": ""
+            },
+            {
+              "en": "remains constant",
+              "zh": ""
+            },
+            {
+              "en": "fluctuates randomly",
+              "zh": ""
+            },
+            {
+              "en": "increases steadily",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1E-1",
+          "qid": "1E-q1"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Latent heat is energy transferred",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "only during chemical reactions, not melting or boiling",
+              "zh": ""
+            },
+            {
+              "en": "when a gas expands while its temperature stays constant",
+              "zh": ""
+            },
+            {
+              "en": "at constant temperature during a change of state",
+              "zh": ""
+            },
+            {
+              "en": "only when the temperature of a body changes",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1E-1",
+          "qid": "1E-q2"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "During melting at a constant temperature the latent heat is used to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "expand the substance against atmospheric pressure",
+              "zh": ""
+            },
+            {
+              "en": "break covalent bonds within molecules",
+              "zh": ""
+            },
+            {
+              "en": "overcome intermolecular forces",
+              "zh": ""
+            },
+            {
+              "en": "increase the molecular speeds",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1E-1",
+          "qid": "1E-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which process absorbs energy from the surroundings?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "solidification",
+              "zh": ""
+            },
+            {
+              "en": "evaporation",
+              "zh": ""
+            },
+            {
+              "en": "freezing",
+              "zh": ""
+            },
+            {
+              "en": "condensation",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1E-1",
+          "qid": "1E-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Ice and water are both at 0 °C. Water has more internal energy because",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "its molecules have more potential energy after melting.",
+              "zh": ""
+            },
+            {
+              "en": "its molecules move faster on average.",
+              "zh": ""
+            },
+            {
+              "en": "water is always hotter than ice.",
+              "zh": ""
+            },
+            {
+              "en": "ice molecules have stopped moving completely.",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1E-1",
+          "qid": "1E-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Evaporation differs from boiling because evaporation",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "occurs only at one fixed temperature",
+              "zh": ""
+            },
+            {
+              "en": "occurs at any temperature, from the surface",
+              "zh": ""
+            },
+            {
+              "en": "needs no energy below the boiling point",
+              "zh": ""
+            },
+            {
+              "en": "increases the liquid's temperature as molecules leave",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1E-1",
+          "qid": "1E-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "When pure water freezes at 0 °C,",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "it absorbs latent heat and its temperature falls",
+              "zh": ""
+            },
+            {
+              "en": "it releases latent heat and its temperature rises",
+              "zh": ""
+            },
+            {
+              "en": "it releases latent heat while its temperature stays constant",
+              "zh": ""
+            },
+            {
+              "en": "no energy is transferred, as the temperature is constant",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1E-1",
+          "qid": "1E-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Why is water's specific latent heat of vaporisation far larger than that of fusion?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "Boiling at higher temperatures needs more kinetic energy.",
+              "zh": ""
+            },
+            {
+              "en": "Vapour molecules have zero potential energy, unlike liquid ones.",
+              "zh": ""
+            },
+            {
+              "en": "Melting creates more molecules, reducing energy needed.",
+              "zh": ""
+            },
+            {
+              "en": "Vaporisation separates molecules against attractions far more.",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1E-1",
+          "qid": "1E-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "When a liquid evaporates, the remaining liquid becomes cooler because",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "faster molecules escape, lowering average kinetic energy",
+              "zh": ""
+            },
+            {
+              "en": "slower molecules escape, lowering average kinetic energy",
+              "zh": ""
+            },
+            {
+              "en": "evaporation adds energy to the liquid",
+              "zh": ""
+            },
+            {
+              "en": "air always blows heat into the liquid",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1E-1",
+          "qid": "1E-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Why does food cook faster in a pressure cooker?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "Higher pressure lowers water's boiling point, so it boils sooner.",
+              "zh": ""
+            },
+            {
+              "en": "Higher pressure raises water's boiling point, so food gets hotter.",
+              "zh": ""
+            },
+            {
+              "en": "Pressure supplies latent heat directly to food.",
+              "zh": ""
+            },
+            {
+              "en": "Water cannot boil, so food steams dry.",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1E-1",
+          "qid": "1E-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Condensation of steam on a cold surface releases energy. This energy comes from",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "an increase in molecular kinetic energy as liquid forms",
+              "zh": ""
+            },
+            {
+              "en": "The cold surface creates the energy released when steam condenses.",
+              "zh": ""
+            },
+            {
+              "en": "a decrease in molecular potential energy as molecules draw closer",
+              "zh": ""
+            },
+            {
+              "en": "chemical reactions inside the steam",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1E-1",
+          "qid": "1E-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If the humidity of the air around a puddle rises, the rate of evaporation",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "decreases",
+              "zh": ""
+            },
+            {
+              "en": "stays the same",
+              "zh": ""
+            },
+            {
+              "en": "increases",
+              "zh": ""
+            },
+            {
+              "en": "stops completely",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1E-1",
+          "qid": "1E-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Steam at 100 °C causes a worse burn than water at 100 °C because steam",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "releases latent heat when it condenses on skin",
+              "zh": ""
+            },
+            {
+              "en": "moves much faster than water molecules",
+              "zh": ""
+            },
+            {
+              "en": "is actually at a higher temperature",
+              "zh": ""
+            },
+            {
+              "en": "has a much higher specific heat capacity",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "1E-1",
+          "qid": "1E-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Rubbing alcohol feels cool on the skin because it",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "destroys the temperature-sensing nerves in the skin",
+              "zh": ""
+            },
+            {
+              "en": "absorbs latent heat from the skin as it evaporates",
+              "zh": ""
+            },
+            {
+              "en": "condenses on the skin and releases latent heat",
+              "zh": ""
+            },
+            {
+              "en": "is stored at a temperature below that of the skin",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "1E-1",
+          "qid": "1E-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which factor does NOT increase the rate of evaporation?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a higher liquid temperature",
+              "zh": ""
+            },
+            {
+              "en": "a larger exposed surface area",
+              "zh": ""
+            },
+            {
+              "en": "a greater depth of liquid",
+              "zh": ""
+            },
+            {
+              "en": "airflow across the surface",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1E-1",
+          "qid": "1E-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The specific latent heat of fusion of ice is the energy needed to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "raise 1 kg of ice by 1 °C",
+              "zh": ""
+            },
+            {
+              "en": "boil 1 kg of water at 100 °C",
+              "zh": ""
+            },
+            {
+              "en": "freeze 1 kg of water at 0 °C",
+              "zh": ""
+            },
+            {
+              "en": "melt 1 kg of ice at 0 °C",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1E-1",
+          "qid": "1E-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The specific latent heat of vaporisation of water is the energy needed to",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "raise 1 kg of water by 1 °C",
+              "zh": ""
+            },
+            {
+              "en": "condense 1 kg of steam at 100 °C",
+              "zh": ""
+            },
+            {
+              "en": "melt 1 kg of ice at 0 °C",
+              "zh": ""
+            },
+            {
+              "en": "vaporise 1 kg of water at 100 °C",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1E-1",
+          "qid": "1E-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "During condensation, a substance",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "does not exchange energy",
+              "zh": ""
+            },
+            {
+              "en": "absorbs energy",
+              "zh": ""
+            },
+            {
+              "en": "releases energy",
+              "zh": ""
+            },
+            {
+              "en": "increases in temperature",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1E-1",
+          "qid": "1E-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Dry ice (solid carbon dioxide) cools its surroundings as it turns directly into gas, because",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "it releases latent heat to the surroundings",
+              "zh": ""
+            },
+            {
+              "en": "it is a good conductor of heat",
+              "zh": ""
+            },
+            {
+              "en": "its temperature rises above room temperature",
+              "zh": ""
+            },
+            {
+              "en": "it absorbs latent heat from the surroundings",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "1E-1",
+          "qid": "1E-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Why does a pure substance's temperature stay constant during state change?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "Supplied energy raises molecules' average kinetic energy.",
+              "zh": ""
+            },
+            {
+              "en": "Supplied energy raises temperature despite constant thermometer reading.",
+              "zh": ""
+            },
+            {
+              "en": "Supplied energy changes molecules' potential energy during rearrangement.",
+              "zh": ""
+            },
+            {
+              "en": "Supplied energy reduces substance mass during state change.",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "1E-1",
+          "qid": "1E-q20"
+        }
+      ]
+    },
+    {
       "id": "1B",
       "file": "img/scientists/1B_joule.webp",
       "zone": "1",
@@ -2179,566 +2795,6 @@ window.PBA_THEME = {
           "answer": 0,
           "topic": "1B-1",
           "qid": "1B-q20"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "During boiling at constant pressure the temperature of the liquid",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "decreases steadily",
-              "zh": ""
-            },
-            {
-              "en": "remains constant",
-              "zh": ""
-            },
-            {
-              "en": "fluctuates randomly",
-              "zh": ""
-            },
-            {
-              "en": "increases steadily",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1B-2",
-          "qid": "1B-q21"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Latent heat is energy transferred",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "only during chemical reactions, not melting or boiling",
-              "zh": ""
-            },
-            {
-              "en": "when a gas expands while its temperature stays constant",
-              "zh": ""
-            },
-            {
-              "en": "at constant temperature during a change of state",
-              "zh": ""
-            },
-            {
-              "en": "only when the temperature of a body changes",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1B-2",
-          "qid": "1B-q22"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "During melting at a constant temperature the latent heat is used to",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "expand the substance against atmospheric pressure",
-              "zh": ""
-            },
-            {
-              "en": "break covalent bonds within molecules",
-              "zh": ""
-            },
-            {
-              "en": "overcome intermolecular forces",
-              "zh": ""
-            },
-            {
-              "en": "increase the molecular speeds",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1B-2",
-          "qid": "1B-q23"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which process absorbs energy from the surroundings?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "solidification",
-              "zh": ""
-            },
-            {
-              "en": "evaporation",
-              "zh": ""
-            },
-            {
-              "en": "freezing",
-              "zh": ""
-            },
-            {
-              "en": "condensation",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1B-2",
-          "qid": "1B-q24"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Ice and water are both at 0 °C. Water has more internal energy because",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "its molecules have more potential energy after melting.",
-              "zh": ""
-            },
-            {
-              "en": "its molecules move faster on average.",
-              "zh": ""
-            },
-            {
-              "en": "water is always hotter than ice.",
-              "zh": ""
-            },
-            {
-              "en": "ice molecules have stopped moving completely.",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "1B-2",
-          "qid": "1B-q25"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Evaporation differs from boiling because evaporation",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "occurs only at one fixed temperature",
-              "zh": ""
-            },
-            {
-              "en": "occurs at any temperature, from the surface",
-              "zh": ""
-            },
-            {
-              "en": "needs no energy below the boiling point",
-              "zh": ""
-            },
-            {
-              "en": "increases the liquid's temperature as molecules leave",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1B-2",
-          "qid": "1B-q26"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When pure water freezes at 0 °C,",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "it absorbs latent heat and its temperature falls",
-              "zh": ""
-            },
-            {
-              "en": "it releases latent heat and its temperature rises",
-              "zh": ""
-            },
-            {
-              "en": "it releases latent heat while its temperature stays constant",
-              "zh": ""
-            },
-            {
-              "en": "no energy is transferred, as the temperature is constant",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1B-2",
-          "qid": "1B-q27"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why is water's specific latent heat of vaporisation far larger than that of fusion?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Boiling at higher temperatures needs more kinetic energy.",
-              "zh": ""
-            },
-            {
-              "en": "Vapour molecules have zero potential energy, unlike liquid ones.",
-              "zh": ""
-            },
-            {
-              "en": "Melting creates more molecules, reducing energy needed.",
-              "zh": ""
-            },
-            {
-              "en": "Vaporisation separates molecules against attractions far more.",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1B-2",
-          "qid": "1B-q28"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "When a liquid evaporates, the remaining liquid becomes cooler because",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "faster molecules escape, lowering average kinetic energy",
-              "zh": ""
-            },
-            {
-              "en": "slower molecules escape, lowering average kinetic energy",
-              "zh": ""
-            },
-            {
-              "en": "evaporation adds energy to the liquid",
-              "zh": ""
-            },
-            {
-              "en": "air always blows heat into the liquid",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "1B-2",
-          "qid": "1B-q29"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why does food cook faster in a pressure cooker?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Higher pressure lowers water's boiling point, so it boils sooner.",
-              "zh": ""
-            },
-            {
-              "en": "Higher pressure raises water's boiling point, so food gets hotter.",
-              "zh": ""
-            },
-            {
-              "en": "Pressure supplies latent heat directly to food.",
-              "zh": ""
-            },
-            {
-              "en": "Water cannot boil, so food steams dry.",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1B-2",
-          "qid": "1B-q30"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Condensation of steam on a cold surface releases energy. This energy comes from",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "an increase in molecular kinetic energy as liquid forms",
-              "zh": ""
-            },
-            {
-              "en": "The cold surface creates the energy released when steam condenses.",
-              "zh": ""
-            },
-            {
-              "en": "a decrease in molecular potential energy as molecules draw closer",
-              "zh": ""
-            },
-            {
-              "en": "chemical reactions inside the steam",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1B-2",
-          "qid": "1B-q31"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "If the humidity of the air around a puddle rises, the rate of evaporation",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "decreases",
-              "zh": ""
-            },
-            {
-              "en": "stays the same",
-              "zh": ""
-            },
-            {
-              "en": "increases",
-              "zh": ""
-            },
-            {
-              "en": "stops completely",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "1B-2",
-          "qid": "1B-q32"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Steam at 100 °C causes a worse burn than water at 100 °C because steam",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "releases latent heat when it condenses on skin",
-              "zh": ""
-            },
-            {
-              "en": "moves much faster than water molecules",
-              "zh": ""
-            },
-            {
-              "en": "is actually at a higher temperature",
-              "zh": ""
-            },
-            {
-              "en": "has a much higher specific heat capacity",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "1B-2",
-          "qid": "1B-q33"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Rubbing alcohol feels cool on the skin because it",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "destroys the temperature-sensing nerves in the skin",
-              "zh": ""
-            },
-            {
-              "en": "absorbs latent heat from the skin as it evaporates",
-              "zh": ""
-            },
-            {
-              "en": "condenses on the skin and releases latent heat",
-              "zh": ""
-            },
-            {
-              "en": "is stored at a temperature below that of the skin",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "1B-2",
-          "qid": "1B-q34"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Which factor does NOT increase the rate of evaporation?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "a higher liquid temperature",
-              "zh": ""
-            },
-            {
-              "en": "a larger exposed surface area",
-              "zh": ""
-            },
-            {
-              "en": "a greater depth of liquid",
-              "zh": ""
-            },
-            {
-              "en": "airflow across the surface",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1B-2",
-          "qid": "1B-q35"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The specific latent heat of fusion of ice is the energy needed to",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "raise 1 kg of ice by 1 °C",
-              "zh": ""
-            },
-            {
-              "en": "boil 1 kg of water at 100 °C",
-              "zh": ""
-            },
-            {
-              "en": "freeze 1 kg of water at 0 °C",
-              "zh": ""
-            },
-            {
-              "en": "melt 1 kg of ice at 0 °C",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1B-2",
-          "qid": "1B-q36"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The specific latent heat of vaporisation of water is the energy needed to",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "raise 1 kg of water by 1 °C",
-              "zh": ""
-            },
-            {
-              "en": "condense 1 kg of steam at 100 °C",
-              "zh": ""
-            },
-            {
-              "en": "melt 1 kg of ice at 0 °C",
-              "zh": ""
-            },
-            {
-              "en": "vaporise 1 kg of water at 100 °C",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1B-2",
-          "qid": "1B-q37"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "During condensation, a substance",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "does not exchange energy",
-              "zh": ""
-            },
-            {
-              "en": "absorbs energy",
-              "zh": ""
-            },
-            {
-              "en": "releases energy",
-              "zh": ""
-            },
-            {
-              "en": "increases in temperature",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1B-2",
-          "qid": "1B-q38"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Dry ice (solid carbon dioxide) cools its surroundings as it turns directly into gas, because",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "it releases latent heat to the surroundings",
-              "zh": ""
-            },
-            {
-              "en": "it is a good conductor of heat",
-              "zh": ""
-            },
-            {
-              "en": "its temperature rises above room temperature",
-              "zh": ""
-            },
-            {
-              "en": "it absorbs latent heat from the surroundings",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "1B-2",
-          "qid": "1B-q39"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why does a pure substance's temperature stay constant during state change?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Supplied energy raises molecules' average kinetic energy.",
-              "zh": ""
-            },
-            {
-              "en": "Supplied energy raises temperature despite constant thermometer reading.",
-              "zh": ""
-            },
-            {
-              "en": "Supplied energy changes molecules' potential energy during rearrangement.",
-              "zh": ""
-            },
-            {
-              "en": "Supplied energy reduces substance mass during state change.",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "1B-2",
-          "qid": "1B-q40"
         }
       ]
     },
@@ -5199,7 +5255,63 @@ window.PBA_THEME = {
           "answer": 2,
           "topic": "2B-1",
           "qid": "2B-q20"
+        }
+      ]
+    },
+    {
+      "id": "2E",
+      "file": "img/scientists/2E_archimedes.webp",
+      "zone": "2",
+      "chineseName": "阿基米德",
+      "englishName": "Archimedes",
+      "standNameZh": "槓桿定律",
+      "standNameEn": "Lever Principle",
+      "formula": "\\tau = Fd\\sin\\theta",
+      "life": "287 – 212 BC",
+      "stats": {
+        "power": 72,
+        "speed": 42,
+        "range": 55,
+        "intel": 95
+      },
+      "bio": {
+        "zh": "『槓桿定律』——「給我一個支點，我能撬動整個地球。」阿基米德揭示力矩與轉動平衡的法則，他的替身能以極小施力扭轉巨大物體的命運。",
+        "en": "『Lever Principle』—\"Give me a place to stand, and I shall move the Earth.\" Archimedes mastered torque and rotational equilibrium."
+      },
+      "concepts": [
+        {
+          "name": {
+            "zh": "力矩",
+            "en": "Moment of a Force"
+          },
+          "formula": "\\tau = F d_{\\perp}",
+          "desc": {
+            "zh": "力對支點產生的轉動效應，等於力乘以力臂（垂直距離）。",
+            "en": "Turning effect of a force equal to force times perpendicular distance from the pivot."
+          }
         },
+        {
+          "name": {
+            "zh": "力矩原理",
+            "en": "Principle of Moments"
+          },
+          "desc": {
+            "zh": "系統平衡時，順時針總力矩等於逆時針總力矩。",
+            "en": "In equilibrium, total clockwise moment equals total anticlockwise moment."
+          }
+        },
+        {
+          "name": {
+            "zh": "重心與穩定度",
+            "en": "Centre of Gravity"
+          },
+          "desc": {
+            "zh": "重心越低、支撐面越寬，物體越穩定。",
+            "en": "A lower centre of gravity and wider base increase stability."
+          }
+        }
+      ],
+      "questions": [
         {
           "title": "",
           "q": {
@@ -5225,8 +5337,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "2B-2",
-          "qid": "2B-q21"
+          "topic": "2E-1",
+          "qid": "2E-q1"
         },
         {
           "title": "",
@@ -5253,8 +5365,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 0,
-          "topic": "2B-2",
-          "qid": "2B-q22"
+          "topic": "2E-1",
+          "qid": "2E-q2"
         },
         {
           "title": "",
@@ -5281,8 +5393,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "2B-2",
-          "qid": "2B-q23"
+          "topic": "2E-1",
+          "qid": "2E-q3"
         },
         {
           "title": "",
@@ -5309,8 +5421,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 0,
-          "topic": "2B-2",
-          "qid": "2B-q24"
+          "topic": "2E-1",
+          "qid": "2E-q4"
         },
         {
           "title": "",
@@ -5337,8 +5449,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "2B-2",
-          "qid": "2B-q25"
+          "topic": "2E-1",
+          "qid": "2E-q5"
         },
         {
           "title": "",
@@ -5365,8 +5477,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "2B-2",
-          "qid": "2B-q26"
+          "topic": "2E-1",
+          "qid": "2E-q6"
         },
         {
           "title": "",
@@ -5393,8 +5505,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "2B-2",
-          "qid": "2B-q27"
+          "topic": "2E-1",
+          "qid": "2E-q7"
         },
         {
           "title": "",
@@ -5421,8 +5533,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "2B-2",
-          "qid": "2B-q28"
+          "topic": "2E-1",
+          "qid": "2E-q8"
         },
         {
           "title": "",
@@ -5449,8 +5561,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "2B-2",
-          "qid": "2B-q29"
+          "topic": "2E-1",
+          "qid": "2E-q9"
         },
         {
           "title": "",
@@ -5477,8 +5589,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 0,
-          "topic": "2B-2",
-          "qid": "2B-q30"
+          "topic": "2E-1",
+          "qid": "2E-q10"
         },
         {
           "title": "",
@@ -5505,8 +5617,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "2B-2",
-          "qid": "2B-q31"
+          "topic": "2E-1",
+          "qid": "2E-q11"
         },
         {
           "title": "",
@@ -5533,8 +5645,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "2B-2",
-          "qid": "2B-q32"
+          "topic": "2E-1",
+          "qid": "2E-q12"
         },
         {
           "title": "",
@@ -5561,8 +5673,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "2B-2",
-          "qid": "2B-q33"
+          "topic": "2E-1",
+          "qid": "2E-q13"
         },
         {
           "title": "",
@@ -5589,8 +5701,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "2B-2",
-          "qid": "2B-q34"
+          "topic": "2E-1",
+          "qid": "2E-q14"
         },
         {
           "title": "",
@@ -5617,8 +5729,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 0,
-          "topic": "2B-2",
-          "qid": "2B-q35"
+          "topic": "2E-1",
+          "qid": "2E-q15"
         },
         {
           "title": "",
@@ -5645,8 +5757,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "2B-2",
-          "qid": "2B-q36"
+          "topic": "2E-1",
+          "qid": "2E-q16"
         },
         {
           "title": "",
@@ -5673,8 +5785,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 0,
-          "topic": "2B-2",
-          "qid": "2B-q37"
+          "topic": "2E-1",
+          "qid": "2E-q17"
         },
         {
           "title": "",
@@ -5701,8 +5813,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "2B-2",
-          "qid": "2B-q38"
+          "topic": "2E-1",
+          "qid": "2E-q18"
         },
         {
           "title": "",
@@ -5729,8 +5841,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "2B-2",
-          "qid": "2B-q39"
+          "topic": "2E-1",
+          "qid": "2E-q19"
         },
         {
           "title": "",
@@ -5757,8 +5869,1244 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "2B-2",
-          "qid": "2B-q40"
+          "topic": "2E-1",
+          "qid": "2E-q20"
+        }
+      ]
+    },
+    {
+      "id": "2F",
+      "file": "img/scientists/2F_watt.webp",
+      "zone": "2",
+      "chineseName": "瓦特",
+      "englishName": "James Watt",
+      "standNameZh": "蒸氣動力",
+      "standNameEn": "Steam Power",
+      "formula": "P = \\frac{W}{t} = Fv",
+      "life": "1736 – 1819",
+      "stats": {
+        "power": 82,
+        "speed": 64,
+        "range": 50,
+        "intel": 86
+      },
+      "bio": {
+        "zh": "『蒸氣動力』—— 瓦特改良蒸汽機並引入「功率」概念，推動工業革命。他的替身能以驚人速率將能量轉化為機械功。",
+        "en": "『Steam Power』— Watt revolutionized the steam engine and defined mechanical power. His Stand converts energy into work at immense rate."
+      },
+      "concepts": [
+        {
+          "name": {
+            "zh": "功",
+            "en": "Work Done"
+          },
+          "formula": "W = Fs\\cos\\theta",
+          "desc": {
+            "zh": "力在位移方向上的分量乘以位移大小，代表能量的轉移。",
+            "en": "Product of force component along displacement and displacement distance."
+          }
+        },
+        {
+          "name": {
+            "zh": "機械能",
+            "en": "Mechanical Energy"
+          },
+          "formula": "E = \\frac{1}{2}mv^2 + mgh",
+          "desc": {
+            "zh": "無非保守力（如摩擦力）作功時，動能與勢能總和保持守恆。",
+            "en": "Sum of kinetic and gravitational potential energy is conserved without friction."
+          }
+        },
+        {
+          "name": {
+            "zh": "功率",
+            "en": "Power"
+          },
+          "formula": "P = \\frac{W}{t} = Fv",
+          "desc": {
+            "zh": "單位時間內所作的功或轉移的能量，單位為瓦特 (W)。",
+            "en": "Rate of doing work or transferring energy, measured in watts (W)."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "title": "",
+          "q": {
+            "en": "Work done is defined as the product of force and",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the acceleration produced in the object by the force",
+              "zh": ""
+            },
+            {
+              "en": "The distance moved along the force",
+              "zh": ""
+            },
+            {
+              "en": "the velocity gained by the object during the push",
+              "zh": ""
+            },
+            {
+              "en": "the time for which the force acts on the object",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2F-1",
+          "qid": "2F-q1"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "You carry a heavy bag horizontally at constant speed. The work done by your upward force is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "zero, because the force is perpendicular to the displacement",
+              "zh": ""
+            },
+            {
+              "en": "large, simply because the bag is heavy",
+              "zh": ""
+            },
+            {
+              "en": "the bag's weight multiplied by the horizontal distance",
+              "zh": ""
+            },
+            {
+              "en": "equal to the bag's kinetic energy while walking",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2F-1",
+          "qid": "2F-q2"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ball falls towards the ground, neglecting air resistance. Its gravitational potential energy is converted mainly into",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "heat energy",
+              "zh": ""
+            },
+            {
+              "en": "kinetic energy",
+              "zh": ""
+            },
+            {
+              "en": "chemical energy",
+              "zh": ""
+            },
+            {
+              "en": "elastic potential energy",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2F-1",
+          "qid": "2F-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Power is defined as",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the rate of change of momentum",
+              "zh": ""
+            },
+            {
+              "en": "energy stored in a body",
+              "zh": ""
+            },
+            {
+              "en": "work done per unit time",
+              "zh": ""
+            },
+            {
+              "en": "force multiplied by distance",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2F-1",
+          "qid": "2F-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Sliding down a rough incline, a block gains kinetic energy below mgh. Where is the missing energy?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "It has been destroyed during the slide.",
+              "zh": ""
+            },
+            {
+              "en": "It remains stored as gravitational potential energy.",
+              "zh": ""
+            },
+            {
+              "en": "Friction work mainly converts it to internal energy.",
+              "zh": ""
+            },
+            {
+              "en": "It appears as sound energy alone.",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2F-1",
+          "qid": "2F-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A machine's power tells us the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "total energy it can store",
+              "zh": ""
+            },
+            {
+              "en": "force it can exert",
+              "zh": ""
+            },
+            {
+              "en": "distance it can move a load",
+              "zh": ""
+            },
+            {
+              "en": "energy transferred per unit time",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2F-1",
+          "qid": "2F-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Near Earth, gravitational potential energy is mgh. Height h is measured",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "from any chosen reference level.",
+              "zh": ""
+            },
+            {
+              "en": "from Earth's centre for mgh to work.",
+              "zh": ""
+            },
+            {
+              "en": "in kilometres whenever mgh is used.",
+              "zh": ""
+            },
+            {
+              "en": "only while the object moves.",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2F-1",
+          "qid": "2F-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "What total work does gravity do when a ball thrown upward returns to launch height, neglecting air resistance?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "Positive, because gravity speeds it while falling.",
+              "zh": ""
+            },
+            {
+              "en": "Zero, because upward and downward work cancel.",
+              "zh": ""
+            },
+            {
+              "en": "Negative, because gravity removes energy throughout.",
+              "zh": ""
+            },
+            {
+              "en": "Equal to its initial kinetic energy value.",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2F-1",
+          "qid": "2F-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two motors lift the same load through the same height. The one with greater power",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "does more total work",
+              "zh": ""
+            },
+            {
+              "en": "does less work but takes longer",
+              "zh": ""
+            },
+            {
+              "en": "does the same work but in less time",
+              "zh": ""
+            },
+            {
+              "en": "must use a smaller force",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2F-1",
+          "qid": "2F-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Kinetic energy is a scalar. A car turns a corner at constant speed. Its kinetic energy",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "increases because its direction changes.",
+              "zh": ""
+            },
+            {
+              "en": "becomes negative during the turn.",
+              "zh": ""
+            },
+            {
+              "en": "is destroyed by the sideways force.",
+              "zh": ""
+            },
+            {
+              "en": "stays unchanged because speed is constant.",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2F-1",
+          "qid": "2F-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The net work done on a particle equals its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "change in kinetic energy.",
+              "zh": ""
+            },
+            {
+              "en": "potential energy only.",
+              "zh": ""
+            },
+            {
+              "en": "mass multiplied by velocity.",
+              "zh": ""
+            },
+            {
+              "en": "power divided by time.",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2F-1",
+          "qid": "2F-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If a body's speed doubles at constant mass, its kinetic energy",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "becomes four times as large as before.",
+              "zh": ""
+            },
+            {
+              "en": "stays exactly the same as before.",
+              "zh": ""
+            },
+            {
+              "en": "becomes only twice as large as before.",
+              "zh": ""
+            },
+            {
+              "en": "falls to half of its previous value.",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2F-1",
+          "qid": "2F-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ball is thrown upward. During its rise, gravity does work that is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "positive, because its height increases.",
+              "zh": ""
+            },
+            {
+              "en": "negative, because gravity opposes its displacement.",
+              "zh": ""
+            },
+            {
+              "en": "zero, because gravity is conservative.",
+              "zh": ""
+            },
+            {
+              "en": "equal to its kinetic energy at the top.",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2F-1",
+          "qid": "2F-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A machine lifts a load at a constant speed. Its useful power depends on the weight of the load and its",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "height above the ground",
+              "zh": ""
+            },
+            {
+              "en": "mass",
+              "zh": ""
+            },
+            {
+              "en": "acceleration",
+              "zh": ""
+            },
+            {
+              "en": "speed",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2F-1",
+          "qid": "2F-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "As a ball falls freely, energy is converted from",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "potential to kinetic",
+              "zh": ""
+            },
+            {
+              "en": "kinetic to chemical",
+              "zh": ""
+            },
+            {
+              "en": "kinetic to potential",
+              "zh": ""
+            },
+            {
+              "en": "chemical to kinetic",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2F-1",
+          "qid": "2F-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Why is the useful energy output of a machine less than its energy input?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "Energy is destroyed during operation.",
+              "zh": ""
+            },
+            {
+              "en": "Useful output exceeds total input.",
+              "zh": ""
+            },
+            {
+              "en": "Some input energy becomes heat through friction.",
+              "zh": ""
+            },
+            {
+              "en": "Power cannot be defined for machines.",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2F-1",
+          "qid": "2F-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Power is the rate of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "doing work",
+              "zh": ""
+            },
+            {
+              "en": "change of momentum",
+              "zh": ""
+            },
+            {
+              "en": "change of velocity",
+              "zh": ""
+            },
+            {
+              "en": "change of force",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2F-1",
+          "qid": "2F-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Why does a stretched spring store more elastic potential energy at greater extension?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "Spring mass increases as extension increases.",
+              "zh": ""
+            },
+            {
+              "en": "Gravity does more positive work during stretching.",
+              "zh": ""
+            },
+            {
+              "en": "Spring kinetic energy peaks at maximum extension.",
+              "zh": ""
+            },
+            {
+              "en": "More work must be done to stretch it further.",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2F-1",
+          "qid": "2F-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In \\(W=Fs\\), when work is done by a force, \\(s\\) must be the displacement",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "in any direction",
+              "zh": ""
+            },
+            {
+              "en": "perpendicular to the force",
+              "zh": ""
+            },
+            {
+              "en": "in the direction of the force",
+              "zh": ""
+            },
+            {
+              "en": "opposite to the force",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2F-1",
+          "qid": "2F-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "As a body falls freely, its potential energy",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "decreases and its kinetic energy increases",
+              "zh": ""
+            },
+            {
+              "en": "increases and its kinetic energy decreases",
+              "zh": ""
+            },
+            {
+              "en": "and kinetic energy both increase",
+              "zh": ""
+            },
+            {
+              "en": "and kinetic energy both stay constant",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2F-1",
+          "qid": "2F-q20"
+        }
+      ]
+    },
+    {
+      "id": "2G",
+      "file": "img/scientists/2G_huygens_momentum.webp",
+      "zone": "2",
+      "chineseName": "惠更斯（力學版）",
+      "englishName": "Christiaan Huygens",
+      "standNameZh": "動量守恆",
+      "standNameEn": "Momentum Conservation",
+      "formula": "p = mv",
+      "life": "1629 – 1695",
+      "stats": {
+        "power": 76,
+        "speed": 78,
+        "range": 52,
+        "intel": 90
+      },
+      "bio": {
+        "zh": "『動量守恆』—— 惠更斯深入研究彈性碰撞，率先闡明碰撞前後系統總動量保持不變。他的替身能精準傳遞並守恆每一次衝擊的動量。",
+        "en": "『Momentum Conservation』— Huygens studied elastic collisions and established that total momentum is conserved in isolated interactions."
+      },
+      "concepts": [
+        {
+          "name": {
+            "zh": "線動量",
+            "en": "Linear Momentum"
+          },
+          "formula": "p = mv",
+          "desc": {
+            "zh": "質量與速度的乘積，屬向量，方向與速度相同。",
+            "en": "Vector product of mass and velocity, pointing in the direction of motion."
+          }
+        },
+        {
+          "name": {
+            "zh": "動量守恆定律",
+            "en": "Conservation of Momentum"
+          },
+          "formula": "m_1u_1 + m_2u_2 = m_1v_1 + m_2v_2",
+          "desc": {
+            "zh": "孤立系統不受外力作用時，碰撞前後總動量保持不變。",
+            "en": "Total momentum of a closed system remains constant when net external force is zero."
+          }
+        },
+        {
+          "name": {
+            "zh": "衝量與衝力",
+            "en": "Impulse and Impact Force"
+          },
+          "formula": "Ft = mv - mu",
+          "desc": {
+            "zh": "延長碰撞時間可有效減小平均衝力（如安全氣囊）。",
+            "en": "Increasing impact time reduces average force on a colliding object."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "title": "",
+          "q": {
+            "en": "Momentum is defined as the product of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "mass and velocity",
+              "zh": ""
+            },
+            {
+              "en": "mass and acceleration",
+              "zh": ""
+            },
+            {
+              "en": "force and time",
+              "zh": ""
+            },
+            {
+              "en": "force and distance",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2G-1",
+          "qid": "2G-q1"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In an elastic collision between two bodies,",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "both momentum and kinetic energy are conserved",
+              "zh": ""
+            },
+            {
+              "en": "momentum is conserved but kinetic energy is not",
+              "zh": ""
+            },
+            {
+              "en": "kinetic energy is conserved but momentum is not",
+              "zh": ""
+            },
+            {
+              "en": "neither momentum nor kinetic energy is conserved",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2G-1",
+          "qid": "2G-q2"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The area under a force–time graph equals the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "work done on the body",
+              "zh": ""
+            },
+            {
+              "en": "change in momentum",
+              "zh": ""
+            },
+            {
+              "en": "power delivered to the body",
+              "zh": ""
+            },
+            {
+              "en": "change in kinetic energy",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2G-1",
+          "qid": "2G-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Momentum is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "a scalar quantity",
+              "zh": ""
+            },
+            {
+              "en": "a vector quantity",
+              "zh": ""
+            },
+            {
+              "en": "the same as kinetic energy",
+              "zh": ""
+            },
+            {
+              "en": "measured in newtons",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2G-1",
+          "qid": "2G-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a closed system with no external resultant force, the total momentum",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "always increases",
+              "zh": ""
+            },
+            {
+              "en": "always decreases",
+              "zh": ""
+            },
+            {
+              "en": "is conserved",
+              "zh": ""
+            },
+            {
+              "en": "becomes zero",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2G-1",
+          "qid": "2G-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In an inelastic collision, the bodies stick together. Total kinetic energy",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "is conserved, like total momentum",
+              "zh": ""
+            },
+            {
+              "en": "decreases, becoming heat, sound or deformation",
+              "zh": ""
+            },
+            {
+              "en": "increases, as sticking creates energy",
+              "zh": ""
+            },
+            {
+              "en": "becomes zero in every such collision",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2G-1",
+          "qid": "2G-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "How does a car airbag mainly reduce crash injury?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "It increases force acting on the passenger.",
+              "zh": ""
+            },
+            {
+              "en": "It makes the passenger's momentum change much larger.",
+              "zh": ""
+            },
+            {
+              "en": "It lengthens momentum-change time, reducing average force.",
+              "zh": ""
+            },
+            {
+              "en": "It removes need for crash impulse.",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2G-1",
+          "qid": "2G-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ball reverses its velocity from \\(+v\\) to \\(-v\\) without changing speed. Compared with \\(mv\\), the magnitude of its change in momentum is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "\\(mv\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(2mv\\)",
+              "zh": ""
+            },
+            {
+              "en": "\\(4mv\\)",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2G-1",
+          "qid": "2G-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A firework explodes into fragments, with negligible external force. Which statement is correct?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "Total momentum increases as chemical energy becomes momentum.",
+              "zh": ""
+            },
+            {
+              "en": "Total kinetic energy decreases because explosions waste energy.",
+              "zh": ""
+            },
+            {
+              "en": "Momentum is no longer a vector after explosion.",
+              "zh": ""
+            },
+            {
+              "en": "Total momentum stays constant, but kinetic energy increases.",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2G-1",
+          "qid": "2G-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Newton's second law can be stated as: the resultant force on a body equals",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "the rate of change of its momentum",
+              "zh": ""
+            },
+            {
+              "en": "its momentum divided by its mass",
+              "zh": ""
+            },
+            {
+              "en": "its change in kinetic energy",
+              "zh": ""
+            },
+            {
+              "en": "its mass multiplied by its velocity",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2G-1",
+          "qid": "2G-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Why is kinetic energy not always conserved in collisions even when momentum is?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "Momentum conservation always requires kinetic energy conservation",
+              "zh": ""
+            },
+            {
+              "en": "Some KE becomes heat, sound or deformation",
+              "zh": ""
+            },
+            {
+              "en": "Mechanical energy is never conserved in any collision",
+              "zh": ""
+            },
+            {
+              "en": "Momentum is a scalar quantity",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2G-1",
+          "qid": "2G-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In an elastic collision, which quantities are conserved?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "Total momentum only",
+              "zh": ""
+            },
+            {
+              "en": "Total kinetic energy only",
+              "zh": ""
+            },
+            {
+              "en": "Both total momentum and total kinetic energy",
+              "zh": ""
+            },
+            {
+              "en": "Neither total momentum nor total kinetic energy",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2G-1",
+          "qid": "2G-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "During a collision the total momentum is conserved provided there is no external",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "energy loss",
+              "zh": ""
+            },
+            {
+              "en": "heat produced",
+              "zh": ""
+            },
+            {
+              "en": "friction only",
+              "zh": ""
+            },
+            {
+              "en": "resultant force",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2G-1",
+          "qid": "2G-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A rocket in space fires exhaust gas backwards and speeds up forwards. This happens because",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "The exhaust pushes against the air behind the rocket",
+              "zh": ""
+            },
+            {
+              "en": "Total momentum of rocket plus exhaust increases as engines fire.",
+              "zh": ""
+            },
+            {
+              "en": "The rocket loses mass as fuel burns",
+              "zh": ""
+            },
+            {
+              "en": "The exhaust gas pushes the rocket forwards.",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2G-1",
+          "qid": "2G-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Two skaters at rest on frictionless ice push apart. What happens?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "They move oppositely; the lighter skater is faster.",
+              "zh": ""
+            },
+            {
+              "en": "They move together, both at the same speed.",
+              "zh": ""
+            },
+            {
+              "en": "The lighter moves; the heavier remains at rest.",
+              "zh": ""
+            },
+            {
+              "en": "They move oppositely; the heavier skater is faster.",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2G-1",
+          "qid": "2G-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "For the same change in momentum, increasing the collision time",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "increases the average force",
+              "zh": ""
+            },
+            {
+              "en": "decreases the average force",
+              "zh": ""
+            },
+            {
+              "en": "increases the change in momentum",
+              "zh": ""
+            },
+            {
+              "en": "decreases the change in momentum",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2G-1",
+          "qid": "2G-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a collision between two bodies in an isolated system, the total momentum",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "increases",
+              "zh": ""
+            },
+            {
+              "en": "is conserved",
+              "zh": ""
+            },
+            {
+              "en": "decreases",
+              "zh": ""
+            },
+            {
+              "en": "becomes zero",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "2G-1",
+          "qid": "2G-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Why is a fired bullet much faster than the recoiling rifle?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "The rifle has greater momentum than the bullet.",
+              "zh": ""
+            },
+            {
+              "en": "Energy conservation forbids any rifle motion.",
+              "zh": ""
+            },
+            {
+              "en": "Momenta are equal and opposite; heavier rifle moves slower.",
+              "zh": ""
+            },
+            {
+              "en": "The bullet is heavier than the rifle.",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "2G-1",
+          "qid": "2G-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "A ball hits a wall and rebounds with a smaller speed in the opposite direction. The magnitude of its change in momentum is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "m(u−v) only, ignoring direction",
+              "zh": ""
+            },
+            {
+              "en": "mu only",
+              "zh": ""
+            },
+            {
+              "en": "mv only",
+              "zh": ""
+            },
+            {
+              "en": "m(u+v)",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "2G-1",
+          "qid": "2G-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Change in momentum is a",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "vector equal to final momentum minus initial momentum",
+              "zh": ""
+            },
+            {
+              "en": "scalar equal to mass times speed, with no direction",
+              "zh": ""
+            },
+            {
+              "en": "scalar equal to the change in kinetic energy",
+              "zh": ""
+            },
+            {
+              "en": "force divided by time only when speed is constant",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "2G-1",
+          "qid": "2G-q20"
         }
       ]
     },
@@ -5768,9 +7116,9 @@ window.PBA_THEME = {
       "zone": "2",
       "chineseName": "笛卡兒",
       "englishName": "René Descartes",
-      "standNameZh": "動量守恆",
-      "standNameEn": "Momentum Conservation",
-      "formula": "p = mv",
+      "standNameZh": "拋體運動",
+      "standNameEn": "Projectile Motion",
+      "formula": "s_x = (u\\cos\\theta)t",
       "life": "1596 – 1650",
       "stats": {
         "power": 40,
@@ -5779,8 +7127,8 @@ window.PBA_THEME = {
         "intel": 85
       },
       "bio": {
-        "zh": "『動量守恆』—— 笛卡兒以坐標系定義了空間中的運動量。他的替身p=mv能計算並維持系統的總動量，在碰撞與爆炸中守恆不變，無外力能撼動。",
-        "en": "『Momentum Conservation』— Descartes gave space its axes and motion its measure. His Stand p=mv conserves all momentum, unshaken by collision or explosion."
+        "zh": "『拋體運動』—— 笛卡兒以坐標系將斜拋軌跡拆解為水平勻速與垂直勻加速運動。他的替身能精準鎖定每一條拋物彈道與落點。",
+        "en": "『Projectile Motion』— Descartes decomposed curved trajectories into independent horizontal and vertical motions using his coordinate system."
       },
       "concepts": [
         {
@@ -5815,1126 +7163,6 @@ window.PBA_THEME = {
         }
       ],
       "questions": [
-        {
-          "title": "",
-          "q": {
-            "en": "Work done is defined as the product of force and",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "the acceleration produced in the object by the force",
-              "zh": ""
-            },
-            {
-              "en": "The distance moved along the force",
-              "zh": ""
-            },
-            {
-              "en": "the velocity gained by the object during the push",
-              "zh": ""
-            },
-            {
-              "en": "the time for which the force acts on the object",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-1",
-          "qid": "2C-q1"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "You carry a heavy bag horizontally at constant speed. The work done by your upward force is",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "zero, because the force is perpendicular to the displacement",
-              "zh": ""
-            },
-            {
-              "en": "large, simply because the bag is heavy",
-              "zh": ""
-            },
-            {
-              "en": "the bag's weight multiplied by the horizontal distance",
-              "zh": ""
-            },
-            {
-              "en": "equal to the bag's kinetic energy while walking",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-1",
-          "qid": "2C-q2"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A ball falls towards the ground, neglecting air resistance. Its gravitational potential energy is converted mainly into",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "heat energy",
-              "zh": ""
-            },
-            {
-              "en": "kinetic energy",
-              "zh": ""
-            },
-            {
-              "en": "chemical energy",
-              "zh": ""
-            },
-            {
-              "en": "elastic potential energy",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-1",
-          "qid": "2C-q3"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Power is defined as",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "the rate of change of momentum",
-              "zh": ""
-            },
-            {
-              "en": "energy stored in a body",
-              "zh": ""
-            },
-            {
-              "en": "work done per unit time",
-              "zh": ""
-            },
-            {
-              "en": "force multiplied by distance",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2C-1",
-          "qid": "2C-q4"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Sliding down a rough incline, a block gains kinetic energy below mgh. Where is the missing energy?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "It has been destroyed during the slide.",
-              "zh": ""
-            },
-            {
-              "en": "It remains stored as gravitational potential energy.",
-              "zh": ""
-            },
-            {
-              "en": "Friction work mainly converts it to internal energy.",
-              "zh": ""
-            },
-            {
-              "en": "It appears as sound energy alone.",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2C-1",
-          "qid": "2C-q5"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A machine's power tells us the",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "total energy it can store",
-              "zh": ""
-            },
-            {
-              "en": "force it can exert",
-              "zh": ""
-            },
-            {
-              "en": "distance it can move a load",
-              "zh": ""
-            },
-            {
-              "en": "energy transferred per unit time",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-1",
-          "qid": "2C-q6"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Near Earth, gravitational potential energy is mgh. Height h is measured",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "from any chosen reference level.",
-              "zh": ""
-            },
-            {
-              "en": "from Earth's centre for mgh to work.",
-              "zh": ""
-            },
-            {
-              "en": "in kilometres whenever mgh is used.",
-              "zh": ""
-            },
-            {
-              "en": "only while the object moves.",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-1",
-          "qid": "2C-q7"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "What total work does gravity do when a ball thrown upward returns to launch height, neglecting air resistance?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Positive, because gravity speeds it while falling.",
-              "zh": ""
-            },
-            {
-              "en": "Zero, because upward and downward work cancel.",
-              "zh": ""
-            },
-            {
-              "en": "Negative, because gravity removes energy throughout.",
-              "zh": ""
-            },
-            {
-              "en": "Equal to its initial kinetic energy value.",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-1",
-          "qid": "2C-q8"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Two motors lift the same load through the same height. The one with greater power",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "does more total work",
-              "zh": ""
-            },
-            {
-              "en": "does less work but takes longer",
-              "zh": ""
-            },
-            {
-              "en": "does the same work but in less time",
-              "zh": ""
-            },
-            {
-              "en": "must use a smaller force",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2C-1",
-          "qid": "2C-q9"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Kinetic energy is a scalar. A car turns a corner at constant speed. Its kinetic energy",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "increases because its direction changes.",
-              "zh": ""
-            },
-            {
-              "en": "becomes negative during the turn.",
-              "zh": ""
-            },
-            {
-              "en": "is destroyed by the sideways force.",
-              "zh": ""
-            },
-            {
-              "en": "stays unchanged because speed is constant.",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-1",
-          "qid": "2C-q10"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The net work done on a particle equals its",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "change in kinetic energy.",
-              "zh": ""
-            },
-            {
-              "en": "potential energy only.",
-              "zh": ""
-            },
-            {
-              "en": "mass multiplied by velocity.",
-              "zh": ""
-            },
-            {
-              "en": "power divided by time.",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-1",
-          "qid": "2C-q11"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "If a body's speed doubles at constant mass, its kinetic energy",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "becomes four times as large as before.",
-              "zh": ""
-            },
-            {
-              "en": "stays exactly the same as before.",
-              "zh": ""
-            },
-            {
-              "en": "becomes only twice as large as before.",
-              "zh": ""
-            },
-            {
-              "en": "falls to half of its previous value.",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-1",
-          "qid": "2C-q12"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A ball is thrown upward. During its rise, gravity does work that is",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "positive, because its height increases.",
-              "zh": ""
-            },
-            {
-              "en": "negative, because gravity opposes its displacement.",
-              "zh": ""
-            },
-            {
-              "en": "zero, because gravity is conservative.",
-              "zh": ""
-            },
-            {
-              "en": "equal to its kinetic energy at the top.",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-1",
-          "qid": "2C-q13"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A machine lifts a load at a constant speed. Its useful power depends on the weight of the load and its",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "height above the ground",
-              "zh": ""
-            },
-            {
-              "en": "mass",
-              "zh": ""
-            },
-            {
-              "en": "acceleration",
-              "zh": ""
-            },
-            {
-              "en": "speed",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-1",
-          "qid": "2C-q14"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "As a ball falls freely, energy is converted from",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "potential to kinetic",
-              "zh": ""
-            },
-            {
-              "en": "kinetic to chemical",
-              "zh": ""
-            },
-            {
-              "en": "kinetic to potential",
-              "zh": ""
-            },
-            {
-              "en": "chemical to kinetic",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-1",
-          "qid": "2C-q15"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why is the useful energy output of a machine less than its energy input?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Energy is destroyed during operation.",
-              "zh": ""
-            },
-            {
-              "en": "Useful output exceeds total input.",
-              "zh": ""
-            },
-            {
-              "en": "Some input energy becomes heat through friction.",
-              "zh": ""
-            },
-            {
-              "en": "Power cannot be defined for machines.",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2C-1",
-          "qid": "2C-q16"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Power is the rate of",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "doing work",
-              "zh": ""
-            },
-            {
-              "en": "change of momentum",
-              "zh": ""
-            },
-            {
-              "en": "change of velocity",
-              "zh": ""
-            },
-            {
-              "en": "change of force",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-1",
-          "qid": "2C-q17"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why does a stretched spring store more elastic potential energy at greater extension?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Spring mass increases as extension increases.",
-              "zh": ""
-            },
-            {
-              "en": "Gravity does more positive work during stretching.",
-              "zh": ""
-            },
-            {
-              "en": "Spring kinetic energy peaks at maximum extension.",
-              "zh": ""
-            },
-            {
-              "en": "More work must be done to stretch it further.",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-1",
-          "qid": "2C-q18"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In \\(W=Fs\\), when work is done by a force, \\(s\\) must be the displacement",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "in any direction",
-              "zh": ""
-            },
-            {
-              "en": "perpendicular to the force",
-              "zh": ""
-            },
-            {
-              "en": "in the direction of the force",
-              "zh": ""
-            },
-            {
-              "en": "opposite to the force",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2C-1",
-          "qid": "2C-q19"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "As a body falls freely, its potential energy",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "decreases and its kinetic energy increases",
-              "zh": ""
-            },
-            {
-              "en": "increases and its kinetic energy decreases",
-              "zh": ""
-            },
-            {
-              "en": "and kinetic energy both increase",
-              "zh": ""
-            },
-            {
-              "en": "and kinetic energy both stay constant",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-1",
-          "qid": "2C-q20"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Momentum is defined as the product of",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "mass and velocity",
-              "zh": ""
-            },
-            {
-              "en": "mass and acceleration",
-              "zh": ""
-            },
-            {
-              "en": "force and time",
-              "zh": ""
-            },
-            {
-              "en": "force and distance",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-2",
-          "qid": "2C-q21"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In an elastic collision between two bodies,",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "both momentum and kinetic energy are conserved",
-              "zh": ""
-            },
-            {
-              "en": "momentum is conserved but kinetic energy is not",
-              "zh": ""
-            },
-            {
-              "en": "kinetic energy is conserved but momentum is not",
-              "zh": ""
-            },
-            {
-              "en": "neither momentum nor kinetic energy is conserved",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-2",
-          "qid": "2C-q22"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "The area under a force–time graph equals the",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "work done on the body",
-              "zh": ""
-            },
-            {
-              "en": "change in momentum",
-              "zh": ""
-            },
-            {
-              "en": "power delivered to the body",
-              "zh": ""
-            },
-            {
-              "en": "change in kinetic energy",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-2",
-          "qid": "2C-q23"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Momentum is",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "a scalar quantity",
-              "zh": ""
-            },
-            {
-              "en": "a vector quantity",
-              "zh": ""
-            },
-            {
-              "en": "the same as kinetic energy",
-              "zh": ""
-            },
-            {
-              "en": "measured in newtons",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-2",
-          "qid": "2C-q24"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In a closed system with no external resultant force, the total momentum",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "always increases",
-              "zh": ""
-            },
-            {
-              "en": "always decreases",
-              "zh": ""
-            },
-            {
-              "en": "is conserved",
-              "zh": ""
-            },
-            {
-              "en": "becomes zero",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2C-2",
-          "qid": "2C-q25"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In an inelastic collision, the bodies stick together. Total kinetic energy",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "is conserved, like total momentum",
-              "zh": ""
-            },
-            {
-              "en": "decreases, becoming heat, sound or deformation",
-              "zh": ""
-            },
-            {
-              "en": "increases, as sticking creates energy",
-              "zh": ""
-            },
-            {
-              "en": "becomes zero in every such collision",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-2",
-          "qid": "2C-q26"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "How does a car airbag mainly reduce crash injury?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "It increases force acting on the passenger.",
-              "zh": ""
-            },
-            {
-              "en": "It makes the passenger's momentum change much larger.",
-              "zh": ""
-            },
-            {
-              "en": "It lengthens momentum-change time, reducing average force.",
-              "zh": ""
-            },
-            {
-              "en": "It removes need for crash impulse.",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2C-2",
-          "qid": "2C-q27"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A ball reverses its velocity from \\(+v\\) to \\(-v\\) without changing speed. Compared with \\(mv\\), the magnitude of its change in momentum is",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "zero",
-              "zh": ""
-            },
-            {
-              "en": "\\(mv\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(2mv\\)",
-              "zh": ""
-            },
-            {
-              "en": "\\(4mv\\)",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2C-2",
-          "qid": "2C-q28"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A firework explodes into fragments, with negligible external force. Which statement is correct?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Total momentum increases as chemical energy becomes momentum.",
-              "zh": ""
-            },
-            {
-              "en": "Total kinetic energy decreases because explosions waste energy.",
-              "zh": ""
-            },
-            {
-              "en": "Momentum is no longer a vector after explosion.",
-              "zh": ""
-            },
-            {
-              "en": "Total momentum stays constant, but kinetic energy increases.",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-2",
-          "qid": "2C-q29"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Newton's second law can be stated as: the resultant force on a body equals",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "the rate of change of its momentum",
-              "zh": ""
-            },
-            {
-              "en": "its momentum divided by its mass",
-              "zh": ""
-            },
-            {
-              "en": "its change in kinetic energy",
-              "zh": ""
-            },
-            {
-              "en": "its mass multiplied by its velocity",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-2",
-          "qid": "2C-q30"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why is kinetic energy not always conserved in collisions even when momentum is?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Momentum conservation always requires kinetic energy conservation",
-              "zh": ""
-            },
-            {
-              "en": "Some KE becomes heat, sound or deformation",
-              "zh": ""
-            },
-            {
-              "en": "Mechanical energy is never conserved in any collision",
-              "zh": ""
-            },
-            {
-              "en": "Momentum is a scalar quantity",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-2",
-          "qid": "2C-q31"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In an elastic collision, which quantities are conserved?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "Total momentum only",
-              "zh": ""
-            },
-            {
-              "en": "Total kinetic energy only",
-              "zh": ""
-            },
-            {
-              "en": "Both total momentum and total kinetic energy",
-              "zh": ""
-            },
-            {
-              "en": "Neither total momentum nor total kinetic energy",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2C-2",
-          "qid": "2C-q32"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "During a collision the total momentum is conserved provided there is no external",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "energy loss",
-              "zh": ""
-            },
-            {
-              "en": "heat produced",
-              "zh": ""
-            },
-            {
-              "en": "friction only",
-              "zh": ""
-            },
-            {
-              "en": "resultant force",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-2",
-          "qid": "2C-q33"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A rocket in space fires exhaust gas backwards and speeds up forwards. This happens because",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The exhaust pushes against the air behind the rocket",
-              "zh": ""
-            },
-            {
-              "en": "Total momentum of rocket plus exhaust increases as engines fire.",
-              "zh": ""
-            },
-            {
-              "en": "The rocket loses mass as fuel burns",
-              "zh": ""
-            },
-            {
-              "en": "The exhaust gas pushes the rocket forwards.",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-2",
-          "qid": "2C-q34"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Two skaters at rest on frictionless ice push apart. What happens?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "They move oppositely; the lighter skater is faster.",
-              "zh": ""
-            },
-            {
-              "en": "They move together, both at the same speed.",
-              "zh": ""
-            },
-            {
-              "en": "The lighter moves; the heavier remains at rest.",
-              "zh": ""
-            },
-            {
-              "en": "They move oppositely; the heavier skater is faster.",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-2",
-          "qid": "2C-q35"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "For the same change in momentum, increasing the collision time",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "increases the average force",
-              "zh": ""
-            },
-            {
-              "en": "decreases the average force",
-              "zh": ""
-            },
-            {
-              "en": "increases the change in momentum",
-              "zh": ""
-            },
-            {
-              "en": "decreases the change in momentum",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-2",
-          "qid": "2C-q36"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "In a collision between two bodies in an isolated system, the total momentum",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "increases",
-              "zh": ""
-            },
-            {
-              "en": "is conserved",
-              "zh": ""
-            },
-            {
-              "en": "decreases",
-              "zh": ""
-            },
-            {
-              "en": "becomes zero",
-              "zh": ""
-            }
-          ],
-          "answer": 1,
-          "topic": "2C-2",
-          "qid": "2C-q37"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Why is a fired bullet much faster than the recoiling rifle?",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "The rifle has greater momentum than the bullet.",
-              "zh": ""
-            },
-            {
-              "en": "Energy conservation forbids any rifle motion.",
-              "zh": ""
-            },
-            {
-              "en": "Momenta are equal and opposite; heavier rifle moves slower.",
-              "zh": ""
-            },
-            {
-              "en": "The bullet is heavier than the rifle.",
-              "zh": ""
-            }
-          ],
-          "answer": 2,
-          "topic": "2C-2",
-          "qid": "2C-q38"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "A ball hits a wall and rebounds with a smaller speed in the opposite direction. The magnitude of its change in momentum is",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "m(u−v) only, ignoring direction",
-              "zh": ""
-            },
-            {
-              "en": "mu only",
-              "zh": ""
-            },
-            {
-              "en": "mv only",
-              "zh": ""
-            },
-            {
-              "en": "m(u+v)",
-              "zh": ""
-            }
-          ],
-          "answer": 3,
-          "topic": "2C-2",
-          "qid": "2C-q39"
-        },
-        {
-          "title": "",
-          "q": {
-            "en": "Change in momentum is a",
-            "zh": ""
-          },
-          "options": [
-            {
-              "en": "vector equal to final momentum minus initial momentum",
-              "zh": ""
-            },
-            {
-              "en": "scalar equal to mass times speed, with no direction",
-              "zh": ""
-            },
-            {
-              "en": "scalar equal to the change in kinetic energy",
-              "zh": ""
-            },
-            {
-              "en": "force divided by time only when speed is constant",
-              "zh": ""
-            }
-          ],
-          "answer": 0,
-          "topic": "2C-2",
-          "qid": "2C-q40"
-        },
         {
           "title": "",
           "q": {
@@ -12138,7 +12366,63 @@ window.PBA_THEME = {
           "answer": 0,
           "topic": "3C-1",
           "qid": "3C-q20"
+        }
+      ]
+    },
+    {
+      "id": "3D",
+      "file": "img/scientists/3D_rayleigh.webp",
+      "zone": "3",
+      "chineseName": "瑞利",
+      "englishName": "Lord Rayleigh",
+      "standNameZh": "聲波共鳴",
+      "standNameEn": "Sound Resonance",
+      "formula": "d = \\frac{vt}{2}",
+      "life": "1842 – 1919",
+      "stats": {
+        "power": 58,
+        "speed": 68,
+        "range": 76,
+        "intel": 92
+      },
+      "bio": {
+        "zh": "『聲波共鳴』—— 瑞利撰寫《聲學理論》奠定現代聲學基礎。他的替身能駕馭縱波振動與回聲共振，精準操控聲速與音調。",
+        "en": "『Sound Resonance』— Author of The Theory of Sound, Rayleigh commands longitudinal vibrations, echoes, and acoustic resonance."
+      },
+      "concepts": [
+        {
+          "name": {
+            "zh": "聲波本質",
+            "en": "Nature of Sound"
+          },
+          "desc": {
+            "zh": "聲波是必須透過介質傳播的縱波，在真空中無法傳播。",
+            "en": "Sound is a longitudinal wave requiring a medium; it cannot travel through a vacuum."
+          }
         },
+        {
+          "name": {
+            "zh": "響度與音調",
+            "en": "Loudness and Pitch"
+          },
+          "desc": {
+            "zh": "響度由振幅決定，音調由頻率決定，音色由波形決定。",
+            "en": "Loudness depends on amplitude, pitch on frequency, and quality on waveform."
+          }
+        },
+        {
+          "name": {
+            "zh": "回聲與超聲波",
+            "en": "Echo and Ultrasound"
+          },
+          "formula": "d = \\frac{vt}{2}",
+          "desc": {
+            "zh": "超聲波頻率高於 20 kHz，常用於聲納測距與醫學成像。",
+            "en": "Ultrasound (>20 kHz) is used in sonar ranging and medical imaging."
+          }
+        }
+      ],
+      "questions": [
         {
           "title": "",
           "q": {
@@ -12164,8 +12448,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "3C-2",
-          "qid": "3C-q21"
+          "topic": "3D-1",
+          "qid": "3D-q1"
         },
         {
           "title": "",
@@ -12192,8 +12476,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "3C-2",
-          "qid": "3C-q22"
+          "topic": "3D-1",
+          "qid": "3D-q2"
         },
         {
           "title": "",
@@ -12220,8 +12504,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "3C-2",
-          "qid": "3C-q23"
+          "topic": "3D-1",
+          "qid": "3D-q3"
         },
         {
           "title": "",
@@ -12248,8 +12532,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "3C-2",
-          "qid": "3C-q24"
+          "topic": "3D-1",
+          "qid": "3D-q4"
         },
         {
           "title": "",
@@ -12276,8 +12560,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "3C-2",
-          "qid": "3C-q25"
+          "topic": "3D-1",
+          "qid": "3D-q5"
         },
         {
           "title": "",
@@ -12304,8 +12588,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 0,
-          "topic": "3C-2",
-          "qid": "3C-q26"
+          "topic": "3D-1",
+          "qid": "3D-q6"
         },
         {
           "title": "",
@@ -12332,8 +12616,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "3C-2",
-          "qid": "3C-q27"
+          "topic": "3D-1",
+          "qid": "3D-q7"
         },
         {
           "title": "",
@@ -12360,8 +12644,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "3C-2",
-          "qid": "3C-q28"
+          "topic": "3D-1",
+          "qid": "3D-q8"
         },
         {
           "title": "",
@@ -12388,8 +12672,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "3C-2",
-          "qid": "3C-q29"
+          "topic": "3D-1",
+          "qid": "3D-q9"
         },
         {
           "title": "",
@@ -12416,8 +12700,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "3C-2",
-          "qid": "3C-q30"
+          "topic": "3D-1",
+          "qid": "3D-q10"
         },
         {
           "title": "",
@@ -12444,8 +12728,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 0,
-          "topic": "3C-2",
-          "qid": "3C-q31"
+          "topic": "3D-1",
+          "qid": "3D-q11"
         },
         {
           "title": "",
@@ -12472,8 +12756,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 0,
-          "topic": "3C-2",
-          "qid": "3C-q32"
+          "topic": "3D-1",
+          "qid": "3D-q12"
         },
         {
           "title": "",
@@ -12500,8 +12784,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "3C-2",
-          "qid": "3C-q33"
+          "topic": "3D-1",
+          "qid": "3D-q13"
         },
         {
           "title": "",
@@ -12528,8 +12812,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "3C-2",
-          "qid": "3C-q34"
+          "topic": "3D-1",
+          "qid": "3D-q14"
         },
         {
           "title": "",
@@ -12556,8 +12840,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 0,
-          "topic": "3C-2",
-          "qid": "3C-q35"
+          "topic": "3D-1",
+          "qid": "3D-q15"
         },
         {
           "title": "",
@@ -12584,8 +12868,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "3C-2",
-          "qid": "3C-q36"
+          "topic": "3D-1",
+          "qid": "3D-q16"
         },
         {
           "title": "",
@@ -12612,8 +12896,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "3C-2",
-          "qid": "3C-q37"
+          "topic": "3D-1",
+          "qid": "3D-q17"
         },
         {
           "title": "",
@@ -12640,8 +12924,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "3C-2",
-          "qid": "3C-q38"
+          "topic": "3D-1",
+          "qid": "3D-q18"
         },
         {
           "title": "",
@@ -12668,8 +12952,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "3C-2",
-          "qid": "3C-q39"
+          "topic": "3D-1",
+          "qid": "3D-q19"
         },
         {
           "title": "",
@@ -12696,8 +12980,624 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "3C-2",
-          "qid": "3C-q40"
+          "topic": "3D-1",
+          "qid": "3D-q20"
+        }
+      ]
+    },
+    {
+      "id": "3E",
+      "file": "img/scientists/3E_hertz.webp",
+      "zone": "3",
+      "chineseName": "赫茲",
+      "englishName": "Heinrich Hertz",
+      "standNameZh": "電磁波譜",
+      "standNameEn": "Electromagnetic Spectrum",
+      "formula": "c = f\\lambda",
+      "life": "1857 – 1894",
+      "stats": {
+        "power": 68,
+        "speed": 95,
+        "range": 92,
+        "intel": 89
+      },
+      "bio": {
+        "zh": "『電磁波譜』—— 赫茲首次在實驗室產生並探測無線電波，證明電磁波以光速傳播。他的替身能橫跨無線電波至伽馬射線的整個光譜。",
+        "en": "『Electromagnetic Spectrum』— Hertz first generated and detected radio waves, proving EM waves travel at the speed of light."
+      },
+      "concepts": [
+        {
+          "name": {
+            "zh": "電磁波性質",
+            "en": "EM Wave Properties"
+          },
+          "formula": "c = f\\lambda",
+          "desc": {
+            "zh": "所有電磁波皆為橫波，在真空中以相同光速 c 傳播。",
+            "en": "All EM waves are transverse and travel at speed c in a vacuum."
+          }
+        },
+        {
+          "name": {
+            "zh": "波譜排列",
+            "en": "Spectrum Order"
+          },
+          "desc": {
+            "zh": "波長由長至短：無線電波、微波、紅外線、可見光、紫外線、X射線、伽馬射線。",
+            "en": "Decreasing wavelength: radio, microwave, IR, visible, UV, X-ray, gamma ray."
+          }
+        },
+        {
+          "name": {
+            "zh": "頻率單位赫茲",
+            "en": "Hertz (Hz)"
+          },
+          "desc": {
+            "zh": "頻率代表每秒完成的振動次數，國際單位以赫茲命名。",
+            "en": "Frequency measures cycles per second, named in honour of Heinrich Hertz."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "title": "",
+          "q": {
+            "en": "All electromagnetic waves in a vacuum share the same",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "speed",
+              "zh": ""
+            },
+            {
+              "en": "wavelength",
+              "zh": ""
+            },
+            {
+              "en": "frequency",
+              "zh": ""
+            },
+            {
+              "en": "energy",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3E-1",
+          "qid": "3E-q1"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which type of wave are all electromagnetic waves?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "longitudinal",
+              "zh": ""
+            },
+            {
+              "en": "transverse",
+              "zh": ""
+            },
+            {
+              "en": "mechanical",
+              "zh": ""
+            },
+            {
+              "en": "standing",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3E-1",
+          "qid": "3E-q2"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which EM wave has the longest wavelength?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "gamma rays",
+              "zh": ""
+            },
+            {
+              "en": "X-rays",
+              "zh": ""
+            },
+            {
+              "en": "radio waves",
+              "zh": ""
+            },
+            {
+              "en": "ultraviolet",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3E-1",
+          "qid": "3E-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which EM wave has the highest frequency?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "radio waves",
+              "zh": ""
+            },
+            {
+              "en": "microwaves",
+              "zh": ""
+            },
+            {
+              "en": "infrared",
+              "zh": ""
+            },
+            {
+              "en": "gamma rays",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3E-1",
+          "qid": "3E-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which EM wave needs NO medium to travel?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "all EM waves",
+              "zh": ""
+            },
+            {
+              "en": "sound waves",
+              "zh": ""
+            },
+            {
+              "en": "water waves",
+              "zh": ""
+            },
+            {
+              "en": "ultrasound",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3E-1",
+          "qid": "3E-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In order of decreasing wavelength, which follows visible light?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "infrared",
+              "zh": ""
+            },
+            {
+              "en": "ultraviolet",
+              "zh": ""
+            },
+            {
+              "en": "microwaves",
+              "zh": ""
+            },
+            {
+              "en": "radio waves",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3E-1",
+          "qid": "3E-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Thermal imaging cameras mainly detect",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "ultraviolet",
+              "zh": ""
+            },
+            {
+              "en": "X-rays",
+              "zh": ""
+            },
+            {
+              "en": "infrared",
+              "zh": ""
+            },
+            {
+              "en": "microwaves",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3E-1",
+          "qid": "3E-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which EM wave is used in TV remote controls?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "gamma rays",
+              "zh": ""
+            },
+            {
+              "en": "ultraviolet",
+              "zh": ""
+            },
+            {
+              "en": "X-rays",
+              "zh": ""
+            },
+            {
+              "en": "infrared",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3E-1",
+          "qid": "3E-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Satellite communication mainly uses",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "microwaves",
+              "zh": ""
+            },
+            {
+              "en": "gamma rays",
+              "zh": ""
+            },
+            {
+              "en": "ultraviolet",
+              "zh": ""
+            },
+            {
+              "en": "X-rays",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3E-1",
+          "qid": "3E-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which EM wave causes water molecules in food to heat up?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "X-rays",
+              "zh": ""
+            },
+            {
+              "en": "microwaves",
+              "zh": ""
+            },
+            {
+              "en": "gamma rays",
+              "zh": ""
+            },
+            {
+              "en": "ultraviolet",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3E-1",
+          "qid": "3E-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Excessive exposure to which EM wave causes sunburn?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "radio waves",
+              "zh": ""
+            },
+            {
+              "en": "infrared",
+              "zh": ""
+            },
+            {
+              "en": "ultraviolet",
+              "zh": ""
+            },
+            {
+              "en": "microwaves",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3E-1",
+          "qid": "3E-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which EM wave is used to detect broken bones?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "radio waves",
+              "zh": ""
+            },
+            {
+              "en": "microwaves",
+              "zh": ""
+            },
+            {
+              "en": "infrared",
+              "zh": ""
+            },
+            {
+              "en": "X-rays",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3E-1",
+          "qid": "3E-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which EM wave is used in radiotherapy to kill cancer cells?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "gamma rays",
+              "zh": ""
+            },
+            {
+              "en": "radio waves",
+              "zh": ""
+            },
+            {
+              "en": "microwaves",
+              "zh": ""
+            },
+            {
+              "en": "visible light",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3E-1",
+          "qid": "3E-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Within visible light, which colour has the longest wavelength?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "violet",
+              "zh": ""
+            },
+            {
+              "en": "red",
+              "zh": ""
+            },
+            {
+              "en": "blue",
+              "zh": ""
+            },
+            {
+              "en": "green",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3E-1",
+          "qid": "3E-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Within visible light, which colour has the highest frequency?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "red",
+              "zh": ""
+            },
+            {
+              "en": "orange",
+              "zh": ""
+            },
+            {
+              "en": "violet",
+              "zh": ""
+            },
+            {
+              "en": "yellow",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3E-1",
+          "qid": "3E-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "When frequency of an EM wave doubles in vacuum, its wavelength",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "doubles",
+              "zh": ""
+            },
+            {
+              "en": "stays same",
+              "zh": ""
+            },
+            {
+              "en": "quadruples",
+              "zh": ""
+            },
+            {
+              "en": "halves",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3E-1",
+          "qid": "3E-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which EM wave is used to check counterfeit banknotes?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "ultraviolet",
+              "zh": ""
+            },
+            {
+              "en": "infrared",
+              "zh": ""
+            },
+            {
+              "en": "radio waves",
+              "zh": ""
+            },
+            {
+              "en": "microwaves",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "3E-1",
+          "qid": "3E-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Compared with X-rays, infrared radiation has",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "higher frequency",
+              "zh": ""
+            },
+            {
+              "en": "longer wavelength",
+              "zh": ""
+            },
+            {
+              "en": "higher speed in vacuum",
+              "zh": ""
+            },
+            {
+              "en": "greater penetrating power",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "3E-1",
+          "qid": "3E-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which property changes when light enters glass from air?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "frequency only",
+              "zh": ""
+            },
+            {
+              "en": "period only",
+              "zh": ""
+            },
+            {
+              "en": "speed and wavelength",
+              "zh": ""
+            },
+            {
+              "en": "colour and frequency",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "3E-1",
+          "qid": "3E-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Airport luggage scanners use",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "radio waves",
+              "zh": ""
+            },
+            {
+              "en": "microwaves",
+              "zh": ""
+            },
+            {
+              "en": "infrared",
+              "zh": ""
+            },
+            {
+              "en": "X-rays",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "3E-1",
+          "qid": "3E-q20"
         }
       ]
     },
@@ -13313,6 +14213,623 @@ window.PBA_THEME = {
           "answer": 3,
           "topic": "4A-1",
           "qid": "4A-q20"
+        }
+      ]
+    },
+    {
+      "id": "4E",
+      "file": "img/scientists/4E_volta.webp",
+      "zone": "4",
+      "chineseName": "伏特",
+      "englishName": "Alessandro Volta",
+      "standNameZh": "伏打電池",
+      "standNameEn": "Voltaic Pile",
+      "formula": "V = \\frac{E}{Q}",
+      "life": "1745 – 1827",
+      "stats": {
+        "power": 66,
+        "speed": 70,
+        "range": 58,
+        "intel": 87
+      },
+      "bio": {
+        "zh": "『伏打電池』—— 伏特發明人類首個化學電池（伏打電堆），首次提供穩定持續的電流。他的替身能以電勢差驅動電荷奔流。",
+        "en": "『Voltaic Pile』— Volta invented the first electric battery, delivering steady continuous current driven by potential difference."
+      },
+      "concepts": [
+        {
+          "name": {
+            "zh": "電流",
+            "en": "Electric Current"
+          },
+          "formula": "I = \\frac{Q}{t}",
+          "desc": {
+            "zh": "單位時間內通過導體橫截面的電荷量；傳統電流方向由正極流向負極。",
+            "en": "Rate of charge flow; conventional current runs from positive to negative."
+          }
+        },
+        {
+          "name": {
+            "zh": "電勢差與電動勢",
+            "en": "Voltage and E.M.F."
+          },
+          "formula": "V = \\frac{E}{Q}",
+          "desc": {
+            "zh": "電動勢是電源給予每庫倫電荷的總能量；電勢差是電荷通過元件時轉換的能量。",
+            "en": "E.m.f. is energy supplied per coulomb by a source; p.d. is energy transferred per coulomb across a component."
+          }
+        },
+        {
+          "name": {
+            "zh": "基礎測量",
+            "en": "Ammeter and Voltmeter"
+          },
+          "desc": {
+            "zh": "電流表串聯接入（理想電阻為零）；電壓表並聯接入（理想電阻為無限大）。",
+            "en": "Ammeters connect in series (zero ideal resistance); voltmeters connect in parallel (infinite ideal resistance)."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "title": "",
+          "q": {
+            "en": "Electric current is defined as the rate of flow of",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "electric charge",
+              "zh": ""
+            },
+            {
+              "en": "electric potential",
+              "zh": ""
+            },
+            {
+              "en": "thermal energy",
+              "zh": ""
+            },
+            {
+              "en": "magnetic flux",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4E-1",
+          "qid": "4E-q1"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a metal wire, electric current consists mainly of moving",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "protons",
+              "zh": ""
+            },
+            {
+              "en": "free electrons",
+              "zh": ""
+            },
+            {
+              "en": "positive ions",
+              "zh": ""
+            },
+            {
+              "en": "neutrons",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4E-1",
+          "qid": "4E-q2"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Conventional current flows from",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "negative to positive",
+              "zh": ""
+            },
+            {
+              "en": "low to high potential",
+              "zh": ""
+            },
+            {
+              "en": "positive to negative",
+              "zh": ""
+            },
+            {
+              "en": "earth to battery",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4E-1",
+          "qid": "4E-q3"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The SI unit of electric charge is the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "ampere",
+              "zh": ""
+            },
+            {
+              "en": "volt",
+              "zh": ""
+            },
+            {
+              "en": "ohm",
+              "zh": ""
+            },
+            {
+              "en": "coulomb",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4E-1",
+          "qid": "4E-q4"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "One volt is equal to one",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "joule per coulomb",
+              "zh": ""
+            },
+            {
+              "en": "coulomb per second",
+              "zh": ""
+            },
+            {
+              "en": "joule per second",
+              "zh": ""
+            },
+            {
+              "en": "ohm per ampere",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4E-1",
+          "qid": "4E-q5"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "One ampere is equal to one",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "joule per coulomb",
+              "zh": ""
+            },
+            {
+              "en": "coulomb per second",
+              "zh": ""
+            },
+            {
+              "en": "volt per coulomb",
+              "zh": ""
+            },
+            {
+              "en": "watt per ohm",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4E-1",
+          "qid": "4E-q6"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "How should an ammeter be connected to measure current in a lamp?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "in parallel with lamp",
+              "zh": ""
+            },
+            {
+              "en": "across the battery",
+              "zh": ""
+            },
+            {
+              "en": "in series with lamp",
+              "zh": ""
+            },
+            {
+              "en": "without a power supply",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4E-1",
+          "qid": "4E-q7"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "How should a voltmeter be connected to measure voltage across a resistor?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "in series with resistor",
+              "zh": ""
+            },
+            {
+              "en": "in place of the switch",
+              "zh": ""
+            },
+            {
+              "en": "in series with battery",
+              "zh": ""
+            },
+            {
+              "en": "in parallel with resistor",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4E-1",
+          "qid": "4E-q8"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An ideal ammeter has",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "zero resistance",
+              "zh": ""
+            },
+            {
+              "en": "infinite resistance",
+              "zh": ""
+            },
+            {
+              "en": "high internal voltage",
+              "zh": ""
+            },
+            {
+              "en": "zero current rating",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4E-1",
+          "qid": "4E-q9"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "An ideal voltmeter has",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "zero resistance",
+              "zh": ""
+            },
+            {
+              "en": "infinite resistance",
+              "zh": ""
+            },
+            {
+              "en": "zero voltage",
+              "zh": ""
+            },
+            {
+              "en": "high current flow",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4E-1",
+          "qid": "4E-q10"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "The e.m.f. of a cell measures the energy",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "lost as heat per second",
+              "zh": ""
+            },
+            {
+              "en": "stored in a capacitor",
+              "zh": ""
+            },
+            {
+              "en": "supplied per unit charge",
+              "zh": ""
+            },
+            {
+              "en": "used by one electron",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4E-1",
+          "qid": "4E-q11"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In an open circuit containing a single cell, the current is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "maximum",
+              "zh": ""
+            },
+            {
+              "en": "equal to e.m.f.",
+              "zh": ""
+            },
+            {
+              "en": "constant and positive",
+              "zh": ""
+            },
+            {
+              "en": "zero",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4E-1",
+          "qid": "4E-q12"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which component opposes the flow of electric current?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "resistor",
+              "zh": ""
+            },
+            {
+              "en": "ammeter",
+              "zh": ""
+            },
+            {
+              "en": "copper wire",
+              "zh": ""
+            },
+            {
+              "en": "closed switch",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4E-1",
+          "qid": "4E-q13"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a series circuit, the current through each component is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "different",
+              "zh": ""
+            },
+            {
+              "en": "the same",
+              "zh": ""
+            },
+            {
+              "en": "zero at the end",
+              "zh": ""
+            },
+            {
+              "en": "halved each time",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4E-1",
+          "qid": "4E-q14"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a parallel circuit, the potential difference across each branch is",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "zero",
+              "zh": ""
+            },
+            {
+              "en": "added together",
+              "zh": ""
+            },
+            {
+              "en": "the same",
+              "zh": ""
+            },
+            {
+              "en": "always halved",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4E-1",
+          "qid": "4E-q15"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which graph shows an ohmic conductor at constant temperature?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "curved upward graph",
+              "zh": ""
+            },
+            {
+              "en": "horizontal line",
+              "zh": ""
+            },
+            {
+              "en": "vertical line",
+              "zh": ""
+            },
+            {
+              "en": "straight line through origin",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4E-1",
+          "qid": "4E-q16"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "If a filament lamp gets hotter, its resistance",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "increases",
+              "zh": ""
+            },
+            {
+              "en": "decreases",
+              "zh": ""
+            },
+            {
+              "en": "becomes zero",
+              "zh": ""
+            },
+            {
+              "en": "stays constant",
+              "zh": ""
+            }
+          ],
+          "answer": 0,
+          "topic": "4E-1",
+          "qid": "4E-q17"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "Which material is a good electrical insulator?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "copper",
+              "zh": ""
+            },
+            {
+              "en": "rubber",
+              "zh": ""
+            },
+            {
+              "en": "graphite",
+              "zh": ""
+            },
+            {
+              "en": "salt water",
+              "zh": ""
+            }
+          ],
+          "answer": 1,
+          "topic": "4E-1",
+          "qid": "4E-q18"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "What happens when a switch is closed in a complete circuit?",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "resistance becomes infinite",
+              "zh": ""
+            },
+            {
+              "en": "electrons stop moving",
+              "zh": ""
+            },
+            {
+              "en": "a continuous path forms",
+              "zh": ""
+            },
+            {
+              "en": "voltage drops to zero",
+              "zh": ""
+            }
+          ],
+          "answer": 2,
+          "topic": "4E-1",
+          "qid": "4E-q19"
+        },
+        {
+          "title": "",
+          "q": {
+            "en": "In a parallel circuit, the main current equals the",
+            "zh": ""
+          },
+          "options": [
+            {
+              "en": "smallest branch current",
+              "zh": ""
+            },
+            {
+              "en": "largest branch current",
+              "zh": ""
+            },
+            {
+              "en": "average branch current",
+              "zh": ""
+            },
+            {
+              "en": "sum of branch currents",
+              "zh": ""
+            }
+          ],
+          "answer": 3,
+          "topic": "4E-1",
+          "qid": "4E-q20"
         }
       ]
     },
@@ -16278,7 +17795,65 @@ window.PBA_THEME = {
           "answer": 2,
           "topic": "4D-1",
           "qid": "4D-q20"
+        }
+      ]
+    },
+    {
+      "id": "4F",
+      "file": "img/scientists/4F_tesla.webp",
+      "zone": "4",
+      "chineseName": "Tesla",
+      "englishName": "Nikola Tesla",
+      "standNameZh": "交流電",
+      "standNameEn": "Alternating Current",
+      "formula": "\\frac{V_s}{V_p} = \\frac{N_s}{N_p}",
+      "life": "1856 – 1943",
+      "stats": {
+        "power": 84,
+        "speed": 88,
+        "range": 94,
+        "intel": 94
+      },
+      "bio": {
+        "zh": "『交流電』—— 特斯拉推動高壓交流輸電與變壓器系統，讓電力跨越城市遠距傳輸。他的替身能以極低損耗駕馭萬伏高壓雷電。",
+        "en": "『Alternating Current』— Tesla championed AC power transmission and transformers, sending electricity across continents with minimal loss."
+      },
+      "concepts": [
+        {
+          "name": {
+            "zh": "變壓器",
+            "en": "Transformer"
+          },
+          "formula": "\\frac{V_s}{V_p} \\approx \\frac{N_s}{N_p}",
+          "desc": {
+            "zh": "利用互感現象升壓或降壓，只適用於交流電 (a.c.)。",
+            "en": "Steps voltage up or down via mutual induction; works only with alternating current."
+          }
         },
+        {
+          "name": {
+            "zh": "高壓輸電",
+            "en": "High-Voltage Transmission"
+          },
+          "formula": "P_{\\text{loss}} = I^2 R",
+          "desc": {
+            "zh": "升壓可降低輸電電流，令電纜熱損耗大幅下降。",
+            "en": "Stepping up voltage reduces current and sharply cuts resistive power loss in cables."
+          }
+        },
+        {
+          "name": {
+            "zh": "交流電有效值",
+            "en": "R.M.S. Value"
+          },
+          "formula": "V_{\\text{rms}} = \\frac{V_0}{\\sqrt{2}}",
+          "desc": {
+            "zh": "交流電有效值等於產生相同平均功率的直流電數值。",
+            "en": "The r.m.s. value equals the d.c. value delivering the same average power."
+          }
+        }
+      ],
+      "questions": [
         {
           "title": "",
           "q": {
@@ -16304,8 +17879,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "4D-2",
-          "qid": "4D-q21"
+          "topic": "4F-1",
+          "qid": "4F-q1"
         },
         {
           "title": "",
@@ -16332,8 +17907,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "4D-2",
-          "qid": "4D-q22"
+          "topic": "4F-1",
+          "qid": "4F-q2"
         },
         {
           "title": "",
@@ -16360,8 +17935,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "4D-2",
-          "qid": "4D-q23"
+          "topic": "4F-1",
+          "qid": "4F-q3"
         },
         {
           "title": "",
@@ -16388,8 +17963,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "4D-2",
-          "qid": "4D-q24"
+          "topic": "4F-1",
+          "qid": "4F-q4"
         },
         {
           "title": "",
@@ -16416,8 +17991,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "4D-2",
-          "qid": "4D-q25"
+          "topic": "4F-1",
+          "qid": "4F-q5"
         },
         {
           "title": "",
@@ -16444,8 +18019,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 0,
-          "topic": "4D-2",
-          "qid": "4D-q26"
+          "topic": "4F-1",
+          "qid": "4F-q6"
         },
         {
           "title": "",
@@ -16472,8 +18047,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "4D-2",
-          "qid": "4D-q27"
+          "topic": "4F-1",
+          "qid": "4F-q7"
         },
         {
           "title": "",
@@ -16500,8 +18075,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "4D-2",
-          "qid": "4D-q28"
+          "topic": "4F-1",
+          "qid": "4F-q8"
         },
         {
           "title": "",
@@ -16528,8 +18103,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "4D-2",
-          "qid": "4D-q29"
+          "topic": "4F-1",
+          "qid": "4F-q9"
         },
         {
           "title": "",
@@ -16556,8 +18131,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "4D-2",
-          "qid": "4D-q30"
+          "topic": "4F-1",
+          "qid": "4F-q10"
         },
         {
           "title": "",
@@ -16584,8 +18159,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "4D-2",
-          "qid": "4D-q31"
+          "topic": "4F-1",
+          "qid": "4F-q11"
         },
         {
           "title": "",
@@ -16612,8 +18187,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "4D-2",
-          "qid": "4D-q32"
+          "topic": "4F-1",
+          "qid": "4F-q12"
         },
         {
           "title": "",
@@ -16640,8 +18215,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "4D-2",
-          "qid": "4D-q33"
+          "topic": "4F-1",
+          "qid": "4F-q13"
         },
         {
           "title": "",
@@ -16668,8 +18243,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "4D-2",
-          "qid": "4D-q34"
+          "topic": "4F-1",
+          "qid": "4F-q14"
         },
         {
           "title": "",
@@ -16696,8 +18271,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 0,
-          "topic": "4D-2",
-          "qid": "4D-q35"
+          "topic": "4F-1",
+          "qid": "4F-q15"
         },
         {
           "title": "",
@@ -16724,8 +18299,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "4D-2",
-          "qid": "4D-q36"
+          "topic": "4F-1",
+          "qid": "4F-q16"
         },
         {
           "title": "",
@@ -16752,8 +18327,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "4D-2",
-          "qid": "4D-q37"
+          "topic": "4F-1",
+          "qid": "4F-q17"
         },
         {
           "title": "",
@@ -16780,8 +18355,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 3,
-          "topic": "4D-2",
-          "qid": "4D-q38"
+          "topic": "4F-1",
+          "qid": "4F-q18"
         },
         {
           "title": "",
@@ -16808,8 +18383,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 2,
-          "topic": "4D-2",
-          "qid": "4D-q39"
+          "topic": "4F-1",
+          "qid": "4F-q19"
         },
         {
           "title": "",
@@ -16836,8 +18411,8 @@ window.PBA_THEME = {
             }
           ],
           "answer": 1,
-          "topic": "4D-2",
-          "qid": "4D-q40"
+          "topic": "4F-1",
+          "qid": "4F-q20"
         }
       ]
     },
@@ -25992,193 +27567,934 @@ window.PBA_THEME = {
   "topics": {
     "1A": [
       {
-        "id": "1A-1",
-        "zh": "溫度、熱",
-        "en": "Temperature, Heat"
+        "id": "1A-cp-1",
+        "en": "Temperature & Scales",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
       },
       {
-        "id": "1A-2",
-        "zh": "傳熱過程",
-        "en": "Transfer Processes"
+        "id": "1A-cp-2",
+        "en": "Conduction, Convection & Radiation",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "1A-cp-3",
+        "en": "Insulation & Greenhouse Effect",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "1A-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "",
+        "zh": "",
+        "formula": "T(\\text{K}) = T(^\\circ\\text{C}) + 273"
+      },
+      {
+        "id": "1A-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Fixed Points",
+        "zh": "溫標定點",
+        "formula": "\\frac{x-x_L}{x_U-x_L} = \\frac{T-T_L}{T_U-T_L}"
+      },
+      {
+        "id": "1A-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "1B": [
       {
-        "id": "1B-1",
-        "zh": "內能",
-        "en": "Internal Energy"
+        "id": "1B-cp-1",
+        "en": "Internal Energy, Heat & Work",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
       },
       {
-        "id": "1B-2",
-        "zh": "物態變化",
-        "en": "Change of State"
+        "id": "1B-cp-2",
+        "en": "Specific Heat Capacity",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "1B-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Power",
+        "zh": "功率",
+        "formula": "P = \\frac{E}{t}"
+      },
+      {
+        "id": "1B-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Heat Capacity",
+        "zh": "熱容量",
+        "formula": "Q = C\\Delta T"
+      },
+      {
+        "id": "1B-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Specific Heat Capacity",
+        "zh": "比熱容",
+        "formula": "Q = mc\\Delta T"
+      },
+      {
+        "id": "1B-calc-4",
+        "type": "calc",
+        "mode": "check",
+        "en": "Thermal Equilibrium",
+        "zh": "熱平衡混合",
+        "formula": "m_1c_1\\Delta T_1 = m_2c_2\\Delta T_2"
+      },
+      {
+        "id": "1B-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "1C": [
       {
-        "id": "1C-1",
+        "id": "1C-cp-1",
+        "en": "Gas Laws & Graphs",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "1C-cp-2",
+        "en": "Ideal Gas Behaviour",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "1C-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "General Gas Law",
         "zh": "氣體定律",
-        "en": "Gas Laws"
+        "formula": "\\frac{p_1V_1}{T_1} = \\frac{p_2V_2}{T_2}"
+      },
+      {
+        "id": "1C-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Ideal Gas Law",
+        "zh": "理想氣體方程",
+        "formula": "pV = nRT"
+      },
+      {
+        "id": "1C-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "1D": [
       {
-        "id": "1D-1",
-        "zh": "分子運動論",
-        "en": "Kinetic Theory"
+        "id": "1D-cp-1",
+        "en": "Kinetic Theory & Brownian Motion",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "1D-cp-2",
+        "en": "Microscopic View of Gas Laws",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "1D-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Gas Pressure",
+        "zh": "氣體壓強",
+        "formula": "p = \\frac{1}{3}\\rho\\overline{c^2}"
+      },
+      {
+        "id": "1D-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Molecular KE",
+        "zh": "分子動能",
+        "formula": "E_K = \\frac{3}{2}kT"
+      },
+      {
+        "id": "1D-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "r.m.s. Speed",
+        "zh": "方均根速率",
+        "formula": "c_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}}"
+      },
+      {
+        "id": "1D-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "2A": [
       {
-        "id": "2A-1",
-        "zh": "位置與運動",
-        "en": "Position & Movement"
+        "id": "2A-cp-1",
+        "en": "Scalars, Vectors & Motion",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "2A-cp-2",
+        "en": "Motion Graphs (s-t, v-t, a-t)",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "2A-cp-3",
+        "en": "Free Fall & Terminal Velocity",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "2A-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "",
+        "zh": "",
+        "formula": "v = u + at"
+      },
+      {
+        "id": "2A-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "",
+        "zh": "",
+        "formula": "s = ut + \\frac{1}{2}at^2"
+      },
+      {
+        "id": "2A-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "",
+        "zh": "",
+        "formula": "v^2 = u^2 + 2as"
+      },
+      {
+        "id": "2A-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "2B": [
       {
-        "id": "2B-1",
-        "zh": "牛頓定律",
-        "en": "Newton's Laws"
+        "id": "2B-cp-1",
+        "en": "Newton's 1st Law & Inertia",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
       },
       {
-        "id": "2B-2",
-        "zh": "力矩",
-        "en": "Moment of Force"
+        "id": "2B-cp-2",
+        "en": "Newton's 2nd Law & Net Force",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "2B-cp-3",
+        "en": "Friction, Inclines & Apparent Weight",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "2B-cp-4",
+        "en": "Newton's 3rd Law (Action–Reaction)",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "2B-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Newton's 2nd Law",
+        "zh": "牛頓第二定律",
+        "formula": "F_{\\text{net}} = ma"
+      },
+      {
+        "id": "2B-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Weight",
+        "zh": "重量",
+        "formula": "W = mg"
+      },
+      {
+        "id": "2B-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "2C": [
       {
-        "id": "2C-1",
-        "zh": "功、能量與功率",
-        "en": "Work, Energy & Power"
+        "id": "2C-cp-1",
+        "en": "Independent Horizontal & Vertical Motion",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
       },
       {
-        "id": "2C-2",
-        "zh": "動量",
-        "en": "Momentum"
+        "id": "2C-cp-2",
+        "en": "Projectile Trajectory & Air Resistance",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
       },
       {
-        "id": "2C-3",
-        "zh": "拋體運動",
-        "en": "Projectile Motion"
+        "id": "2C-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Horizontal Launch",
+        "zh": "水平拋體",
+        "formula": "s_x = u_xt,\\ s_y = \\frac{1}{2}gt^2"
+      },
+      {
+        "id": "2C-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Angled Launch",
+        "zh": "斜拋運動",
+        "formula": "u_x = u\\cos\\theta,\\ u_y = u\\sin\\theta"
+      },
+      {
+        "id": "2C-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "2D": [
       {
-        "id": "2D-1",
-        "zh": "圓周運動",
-        "en": "Circular Motion"
+        "id": "2D-cp-1",
+        "en": "Centripetal Force & Acceleration",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
       },
       {
-        "id": "2D-2",
+        "id": "2D-cp-2",
+        "en": "Banked Turns, Loops & Conical Pendulum",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "2D-cp-3",
+        "en": "Universal Gravitation & Field Strength",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "2D-cp-4",
+        "en": "Satellites & Apparent Weightlessness",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "2D-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Angular Speed",
+        "zh": "角速度與線速率",
+        "formula": "\\omega = \\frac{2\\pi}{T},\\ v = r\\omega"
+      },
+      {
+        "id": "2D-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Centripetal Accel.",
+        "zh": "向心加速度",
+        "formula": "a_c = \\frac{v^2}{r}"
+      },
+      {
+        "id": "2D-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Centripetal Force",
+        "zh": "向心力",
+        "formula": "F_c = \\frac{mv^2}{r}"
+      },
+      {
+        "id": "2D-calc-4",
+        "type": "calc",
+        "mode": "check",
+        "en": "Gravitation",
         "zh": "萬有引力",
-        "en": "Gravitation"
+        "formula": "F_G = \\frac{Gm_1m_2}{r^2}"
+      },
+      {
+        "id": "2D-calc-5",
+        "type": "calc",
+        "mode": "check",
+        "en": "Gravity Field",
+        "zh": "引力場強度",
+        "formula": "g = \\frac{GM}{r^2}"
+      },
+      {
+        "id": "2D-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "3A": [
       {
-        "id": "3A-1",
-        "zh": "光的反射",
-        "en": "Reflection of Light"
+        "id": "3A-cp-1",
+        "en": "Reflection & Plane Mirrors",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
       },
       {
-        "id": "3A-2",
-        "zh": "光的折射",
-        "en": "Refraction of Light"
+        "id": "3A-cp-2",
+        "en": "Refraction & Dispersion",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
       },
       {
-        "id": "3A-3",
-        "zh": "透鏡",
-        "en": "Lenses"
+        "id": "3A-cp-3",
+        "en": "Total Internal Reflection",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "3A-cp-4",
+        "en": "Convex Lenses & Real/Virtual Images",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "3A-cp-5",
+        "en": "Concave Lenses & Optical Instruments",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "3A-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Refractive Index",
+        "zh": "折射率",
+        "formula": "n = \\frac{c}{v}"
+      },
+      {
+        "id": "3A-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Snell's Law",
+        "zh": "斯涅耳定律",
+        "formula": "n_1\\sin\\theta_1 = n_2\\sin\\theta_2"
+      },
+      {
+        "id": "3A-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Critical Angle",
+        "zh": "臨界角",
+        "formula": "n_1\\sin C = n_2"
+      },
+      {
+        "id": "3A-calc-4",
+        "type": "calc",
+        "mode": "check",
+        "en": "Lens Formula",
+        "zh": "透鏡公式",
+        "formula": "\\frac{1}{u}+\\frac{1}{v}=\\frac{1}{f}"
+      },
+      {
+        "id": "3A-calc-5",
+        "type": "calc",
+        "mode": "check",
+        "en": "Magnification",
+        "zh": "放大率",
+        "formula": "m = \\frac{v}{u}"
+      },
+      {
+        "id": "3A-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "3B": [
       {
-        "id": "3B-1",
-        "zh": "波動的性質",
-        "en": "Nature of Waves"
+        "id": "3B-cp-1",
+        "en": "Transverse & Longitudinal Waves",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
       },
       {
-        "id": "3B-2",
-        "zh": "波動現象",
-        "en": "Wave Phenomena"
+        "id": "3B-cp-2",
+        "en": "Wave Graphs (s-d vs s-t) & Phase",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "3B-cp-3",
+        "en": "Reflection, Refraction & Diffraction",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "3B-cp-4",
+        "en": "Superposition, Interference & Stationary Waves",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "3B-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Frequency & Period",
+        "zh": "頻率與週期",
+        "formula": "f = \\frac{1}{T}"
+      },
+      {
+        "id": "3B-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Wave Equation",
+        "zh": "波動方程",
+        "formula": "v = f\\lambda"
+      },
+      {
+        "id": "3B-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Water Wave Refraction",
+        "zh": "水波折射",
+        "formula": "\\frac{v_1}{v_2}=\\frac{\\lambda_1}{\\lambda_2}"
+      },
+      {
+        "id": "3B-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "3C": [
       {
-        "id": "3C-1",
-        "zh": "光波",
-        "en": "Light Waves"
+        "id": "3C-cp-1",
+        "en": "Double-Slit Interference",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
       },
       {
-        "id": "3C-2",
-        "zh": "聲波",
-        "en": "Sound Waves"
+        "id": "3C-cp-2",
+        "en": "Diffraction Grating & Spectra",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "3C-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Double-Slit",
+        "zh": "雙狹縫干涉",
+        "formula": "\\Delta y = \\frac{\\lambda D}{a}"
+      },
+      {
+        "id": "3C-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Diffraction Grating",
+        "zh": "繞射光柵",
+        "formula": "d\\sin\\theta = n\\lambda"
+      },
+      {
+        "id": "3C-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "4A": [
       {
-        "id": "4A-1",
-        "zh": "靜電學",
-        "en": "Electrostatics"
+        "id": "4A-cp-1",
+        "en": "Charging by Friction & Induction",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "4A-cp-2",
+        "en": "Electric Field Lines & Shielding",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "4A-cp-3",
+        "en": "Charges in Electric Fields",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "4A-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Coulomb's Law",
+        "zh": "庫倫定律",
+        "formula": "F_E = \\frac{Q_1Q_2}{4\\pi\\varepsilon_0 r^2}"
+      },
+      {
+        "id": "4A-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Point Charge Field",
+        "zh": "點電荷電場",
+        "formula": "E = \\frac{Q}{4\\pi\\varepsilon_0 r^2}"
+      },
+      {
+        "id": "4A-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Uniform Field",
+        "zh": "勻強電場",
+        "formula": "E = \\frac{V}{d}"
+      },
+      {
+        "id": "4A-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "4B": [
       {
-        "id": "4B-1",
-        "zh": "電路",
-        "en": "Electric Circuits"
+        "id": "4B-cp-1",
+        "en": "Ohm's Law & I-V Characteristics",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
       },
       {
-        "id": "4B-2",
-        "zh": "家居用電",
-        "en": "Domestic Electricity"
+        "id": "4B-cp-2",
+        "en": "Factors Affecting Resistance",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "4B-cp-3",
+        "en": "Potential Dividers & Internal Resistance",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "4B-cp-4",
+        "en": "Domestic Electricity & Safety",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "4B-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Resistivity",
+        "zh": "電阻率",
+        "formula": "R = \\frac{\\rho l}{A}"
+      },
+      {
+        "id": "4B-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Series Resistors",
+        "zh": "串聯電阻",
+        "formula": "R_{eq} = R_1 + R_2"
+      },
+      {
+        "id": "4B-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Parallel Resistors",
+        "zh": "並聯電阻",
+        "formula": "\\frac{1}{R_{eq}}=\\frac{1}{R_1}+\\frac{1}{R_2}"
+      },
+      {
+        "id": "4B-calc-4",
+        "type": "calc",
+        "mode": "check",
+        "en": "E.M.F. & Internal R",
+        "zh": "電動勢與內阻",
+        "formula": "\\varepsilon = V + Ir"
+      },
+      {
+        "id": "4B-calc-5",
+        "type": "calc",
+        "mode": "check",
+        "en": "Electrical Power",
+        "zh": "電功率",
+        "formula": "P = VI = I^2R = \\frac{V^2}{R}"
+      },
+      {
+        "id": "4B-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "4C": [
       {
-        "id": "4C-1",
-        "zh": "磁場",
-        "en": "Magnetic Fields"
+        "id": "4C-cp-1",
+        "en": "Magnetic Fields of Currents",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
       },
       {
-        "id": "4C-2",
-        "zh": "磁力",
-        "en": "Magnetic Force"
+        "id": "4C-cp-2",
+        "en": "Magnetic Force on Wires & Charges",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "4C-cp-3",
+        "en": "DC Motors & Commutators",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "4C-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Straight Wire B",
+        "zh": "直導線磁場",
+        "formula": "B = \\frac{\\mu_0 I}{2\\pi r}"
+      },
+      {
+        "id": "4C-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Solenoid B",
+        "zh": "螺線管磁場",
+        "formula": "B = \\frac{\\mu_0 NI}{l}"
+      },
+      {
+        "id": "4C-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Wire Force",
+        "zh": "載流導線磁力",
+        "formula": "F_B = BIl\\sin\\theta"
+      },
+      {
+        "id": "4C-calc-4",
+        "type": "calc",
+        "mode": "check",
+        "en": "Parallel Wires",
+        "zh": "平行導線力",
+        "formula": "F_B = \\frac{\\mu_0 I_1I_2 l}{2\\pi r}"
+      },
+      {
+        "id": "4C-calc-5",
+        "type": "calc",
+        "mode": "check",
+        "en": "Moving Charge",
+        "zh": "帶電粒子磁力",
+        "formula": "F_B = BQv\\sin\\theta"
+      },
+      {
+        "id": "4C-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "4D": [
       {
-        "id": "4D-1",
-        "zh": "電磁感應",
-        "en": "Electromagnetic Induction"
+        "id": "4D-cp-1",
+        "en": "Magnetic Flux & Faraday's Law",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
       },
       {
-        "id": "4D-2",
-        "zh": "輸電",
-        "en": "Power Transmission"
+        "id": "4D-cp-2",
+        "en": "Lenz's Law & Induced Direction",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "4D-cp-3",
+        "en": "AC/DC Generators & Eddy Currents",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "4D-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Magnetic Flux",
+        "zh": "磁通量",
+        "formula": "\\Phi = BA\\cos\\theta"
+      },
+      {
+        "id": "4D-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Faraday's Law",
+        "zh": "法拉第定律",
+        "formula": "\\varepsilon = N\\frac{\\Delta\\Phi}{\\Delta t}"
+      },
+      {
+        "id": "4D-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Motional E.M.F.",
+        "zh": "動生電動勢",
+        "formula": "\\varepsilon = Blv"
+      },
+      {
+        "id": "4D-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "5A": [
       {
-        "id": "5A-1",
-        "zh": "輻射",
-        "en": "Radiation"
+        "id": "5A-cp-1",
+        "en": "Alpha, Beta & Gamma Properties",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "5A-cp-2",
+        "en": "Detection & Radiation Safety",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "5A-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "5B": [
       {
-        "id": "5B-1",
-        "zh": "放射現象",
-        "en": "Radioactivity"
+        "id": "5B-cp-1",
+        "en": "Radioactive Decay & Equations",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "5B-cp-2",
+        "en": "Half-Life & Applications",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "5B-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Activity",
+        "zh": "放射活度",
+        "formula": "A = kN"
+      },
+      {
+        "id": "5B-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Decay Law",
+        "zh": "指數衰變",
+        "formula": "N = N_0e^{-kt}"
+      },
+      {
+        "id": "5B-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Half-life",
+        "zh": "半衰期",
+        "formula": "t_{1/2}=\\frac{\\ln 2}{k}"
+      },
+      {
+        "id": "5B-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "5C": [
       {
-        "id": "5C-1",
-        "zh": "核能",
-        "en": "Nuclear Energy"
+        "id": "5C-cp-1",
+        "en": "Nuclear Fission & Chain Reaction",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "5C-cp-2",
+        "en": "Nuclear Fusion & Mass–Energy",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "5C-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Mass-Energy",
+        "zh": "質能等價",
+        "formula": "\\Delta E = \\Delta mc^2"
+      },
+      {
+        "id": "5C-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "E1A": [
@@ -26204,44 +28520,254 @@ window.PBA_THEME = {
     ],
     "E2A": [
       {
-        "id": "E2A-1",
-        "zh": "光電效應",
-        "en": "Photoelectric Effect"
+        "id": "E2A-cp-1",
+        "en": "Photoelectric Effect & Wave Failure",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "E2A-cp-2",
+        "en": "Stopping Potential & Photocurrent",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "E2A-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Photon Energy",
+        "zh": "光子能量",
+        "formula": "E = hf = \\frac{hc}{\\lambda}"
+      },
+      {
+        "id": "E2A-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Photoelectric Eq.",
+        "zh": "光電方程",
+        "formula": "KE_{\\max} = hf - \\phi"
+      },
+      {
+        "id": "E2A-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Stopping Potential",
+        "zh": "遏止電壓",
+        "formula": "KE_{\\max} = eV_s"
+      },
+      {
+        "id": "E2A-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "E2B": [
       {
-        "id": "E2B-1",
-        "zh": "原子模型與光譜",
-        "en": "Atomic Model & Spectra"
+        "id": "E2B-cp-1",
+        "en": "Rutherford Scattering & Nucleus",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "E2B-cp-2",
+        "en": "Bohr Energy Levels & Line Spectra",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "E2B-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Bohr Radius",
+        "zh": "波耳半徑",
+        "formula": "r_n = n^2r_1"
+      },
+      {
+        "id": "E2B-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Energy Levels",
+        "zh": "氫原子能級",
+        "formula": "E_n = -\\frac{13.6}{n^2}\\ \\text{eV}"
+      },
+      {
+        "id": "E2B-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "E2C": [
       {
-        "id": "E2C-1",
-        "zh": "物質波與納米科技",
-        "en": "Matter Waves & Nano Technology"
+        "id": "E2C-cp-1",
+        "en": "Matter Waves & Electron Microscope",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "E2C-cp-2",
+        "en": "Nanotechnology & Size Effects",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "E2C-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "de Broglie Wave",
+        "zh": "物質波波長",
+        "formula": "\\lambda = \\frac{h}{mv}"
+      },
+      {
+        "id": "E2C-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Rayleigh Criterion",
+        "zh": "瑞利判據",
+        "formula": "\\theta_{\\min} = \\frac{1.22\\lambda}{d}"
+      },
+      {
+        "id": "E2C-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "E3A": [
       {
-        "id": "E3A-1",
-        "zh": "照明與無火煮食",
-        "en": "Lighting and Cooking without fire"
+        "id": "E3A-cp-1",
+        "en": "Lighting Efficacy & Illuminance",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "E3A-cp-2",
+        "en": "Induction Cooking & Heat Pumps",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "E3A-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Illuminance",
+        "zh": "照度",
+        "formula": "E = \\frac{\\Phi}{A}"
+      },
+      {
+        "id": "E3A-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Luminous Efficacy",
+        "zh": "發光效能",
+        "formula": "\\text{efficacy} = \\frac{\\Phi}{P}"
+      },
+      {
+        "id": "E3A-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "E3B": [
       {
-        "id": "E3B-1",
-        "zh": "建築物與交通工具的熱傳遞",
-        "en": "Thermal Transfer of Buildings & Transportation"
+        "id": "E3B-cp-1",
+        "en": "Building Insulation & OTTV",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "E3B-cp-2",
+        "en": "Electric & Hybrid Vehicles",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "E3B-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Heat Conduction",
+        "zh": "熱傳導率",
+        "formula": "\\frac{Q}{t} = \\frac{\\kappa A\\Delta T}{d}"
+      },
+      {
+        "id": "E3B-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "U-Value",
+        "zh": "U 值",
+        "formula": "U = \\frac{\\kappa}{d}"
+      },
+      {
+        "id": "E3B-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Cooling & COP",
+        "zh": "製冷與 COP",
+        "formula": "\\text{COP} = \\frac{Q_c}{W}"
+      },
+      {
+        "id": "E3B-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "E3C": [
       {
-        "id": "E3C-1",
-        "zh": "能源",
-        "en": "Energy Sources"
+        "id": "E3C-cp-1",
+        "en": "Renewable Energy Sources",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "E3C-cp-2",
+        "en": "Nuclear Power & Sustainability",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "E3C-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Wind Power",
+        "zh": "風力發電",
+        "formula": "P = \\frac{1}{2}\\eta\\rho Av^3"
+      },
+      {
+        "id": "E3C-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Hydro Power",
+        "zh": "水力發電",
+        "formula": "P = \\eta\\frac{mgh}{t}"
+      },
+      {
+        "id": "E3C-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Solar Power",
+        "zh": "太陽能發電",
+        "formula": "P = \\eta IA"
+      },
+      {
+        "id": "E3C-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ],
     "E4A": [
@@ -26263,6 +28789,377 @@ window.PBA_THEME = {
         "id": "E4C-1",
         "zh": "醫學成像",
         "en": "Medical Imaging"
+      }
+    ],
+    "1E": [
+      {
+        "id": "1E-cp-1",
+        "en": "Melting, Freezing & Latent Heat",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "1E-cp-2",
+        "en": "Boiling vs Evaporation",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "1E-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Latent Heat",
+        "zh": "比潛熱",
+        "formula": "Q = ml"
+      },
+      {
+        "id": "1E-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
+      }
+    ],
+    "2E": [
+      {
+        "id": "2E-cp-1",
+        "en": "Moment of Force & Levers",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "2E-cp-2",
+        "en": "Equilibrium & Centre of Gravity",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "2E-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Moment",
+        "zh": "力矩",
+        "formula": "\\tau = Fd\\sin\\theta"
+      },
+      {
+        "id": "2E-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Equilibrium",
+        "zh": "力矩平衡",
+        "formula": "\\Sigma\\tau_{\\text{cw}} = \\Sigma\\tau_{\\text{ccw}}"
+      },
+      {
+        "id": "2E-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
+      }
+    ],
+    "2F": [
+      {
+        "id": "2F-cp-1",
+        "en": "Work Done & Mechanical Power",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "2F-cp-2",
+        "en": "KE, PE & Energy Conservation",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "2F-cp-3",
+        "en": "Work–Energy & Efficiency",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "2F-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Work Done",
+        "zh": "功",
+        "formula": "W = Fs\\cos\\theta"
+      },
+      {
+        "id": "2F-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Gravitational PE",
+        "zh": "重力勢能",
+        "formula": "PE = mgh"
+      },
+      {
+        "id": "2F-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Kinetic Energy",
+        "zh": "動能",
+        "formula": "KE = \\frac{1}{2}mv^2"
+      },
+      {
+        "id": "2F-calc-4",
+        "type": "calc",
+        "mode": "check",
+        "en": "Energy Conservation",
+        "zh": "機械能守恆",
+        "formula": "mgh = \\frac{1}{2}mv^2"
+      },
+      {
+        "id": "2F-calc-5",
+        "type": "calc",
+        "mode": "check",
+        "en": "Mechanical Power",
+        "zh": "機械功率",
+        "formula": "P = \\frac{W}{t} = Fv"
+      },
+      {
+        "id": "2F-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
+      }
+    ],
+    "2G": [
+      {
+        "id": "2G-cp-1",
+        "en": "Impulse & Impact Cushioning",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "2G-cp-2",
+        "en": "Conservation of Momentum",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "2G-cp-3",
+        "en": "Elastic vs Inelastic Collisions",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "2G-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Momentum",
+        "zh": "動量",
+        "formula": "p = mv"
+      },
+      {
+        "id": "2G-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Conservation",
+        "zh": "動量守恆",
+        "formula": "m_1u_1 + m_2u_2 = m_1v_1 + m_2v_2"
+      },
+      {
+        "id": "2G-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Impulse & Force",
+        "zh": "衝量與衝力",
+        "formula": "F_{\\text{net}} = \\frac{mv-mu}{t}"
+      },
+      {
+        "id": "2G-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
+      }
+    ],
+    "3D": [
+      {
+        "id": "3D-cp-1",
+        "en": "Sound Propagation & Media",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "3D-cp-2",
+        "en": "Echoes & Ultrasound",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "3D-cp-3",
+        "en": "Pitch, Loudness, Quality & Noise",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "3D-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Echo Ranging",
+        "zh": "回聲測距",
+        "formula": "d = \\frac{vt}{2}"
+      },
+      {
+        "id": "3D-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Sound Speed",
+        "zh": "聲速與波長",
+        "formula": "v = f\\lambda"
+      },
+      {
+        "id": "3D-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
+      }
+    ],
+    "3E": [
+      {
+        "id": "3E-cp-1",
+        "en": "EM Spectrum Order & Properties",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "3E-cp-2",
+        "en": "EM Wave Applications & Hazards",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "3E-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "EM Waves",
+        "zh": "電磁波換算",
+        "formula": "c = f\\lambda"
+      },
+      {
+        "id": "3E-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
+      }
+    ],
+    "4E": [
+      {
+        "id": "4E-cp-1",
+        "en": "Current, Voltage & E.M.F.",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "4E-cp-2",
+        "en": "Series & Parallel Circuits",
+        "type": "concept",
+        "mode": "check",
+        "count": 5
+      },
+      {
+        "id": "4E-cp-3",
+        "en": "Short Circuits, Open Circuits & Meters",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "4E-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Current",
+        "zh": "電流",
+        "formula": "I = \\frac{Q}{t}"
+      },
+      {
+        "id": "4E-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "Voltage",
+        "zh": "電壓",
+        "formula": "V = \\frac{E}{Q}"
+      },
+      {
+        "id": "4E-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Ohm's Law",
+        "zh": "歐姆定律",
+        "formula": "V = IR"
+      },
+      {
+        "id": "4E-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
+      }
+    ],
+    "4F": [
+      {
+        "id": "4F-cp-1",
+        "en": "Alternating Current & r.m.s.",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "4F-cp-2",
+        "en": "Transformers & Core Losses",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "4F-cp-3",
+        "en": "High-Voltage Power Transmission",
+        "type": "concept",
+        "mode": "check",
+        "count": 3
+      },
+      {
+        "id": "4F-calc-1",
+        "type": "calc",
+        "mode": "check",
+        "en": "Transformer",
+        "zh": "變壓器",
+        "formula": "\\frac{V_s}{V_p}=\\frac{N_s}{N_p}"
+      },
+      {
+        "id": "4F-calc-2",
+        "type": "calc",
+        "mode": "check",
+        "en": "R.M.S. Voltage",
+        "zh": "交流電有效值",
+        "formula": "V_{\\text{rms}}=\\frac{V_0}{\\sqrt{2}}"
+      },
+      {
+        "id": "4F-calc-3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Power Loss",
+        "zh": "輸電損耗",
+        "formula": "P_{\\text{loss}}=I^2R"
+      },
+      {
+        "id": "4F-boss",
+        "type": "boss",
+        "en": "Comprehensive Stand Battle",
+        "zh": "綜合替身對決"
       }
     ]
   },
@@ -26652,6 +29549,38 @@ window.PBA_THEME = {
     "E4C": {
       "zh": "威廉·倫琴（1845–1923），德國物理學家，X 射線的發現者。1895 年 11 月 8 日，他在進行陰極射線管實驗時意外發現了一種能穿透黑紙、引起螢光屏發光的未知射線——他命名為「X 射線」。他發現 X 射線能穿透人體組織但被骨骼阻擋，拍攝了著名的「倫琴夫人手骨照片」——醫學影像的開端。1901 年他獲得了史上第一屆諾貝爾物理學獎。",
       "en": "Wilhelm Röntgen (1845-1923), German physicist, discovered X-rays. On 8 November 1895, while experimenting with cathode ray tubes, he accidentally discovered an unknown type of radiation that could penetrate black paper and cause a fluorescent screen to glow — he named them \"X-rays\". He found that X-rays pass through human tissue but are blocked by bones, and took the famous X-ray photograph of his wife's hand — the birth of medical imaging. In 1901 he was awarded the very first Nobel Prize in Physics."
+    },
+    "1E": {
+      "zh": "約瑟夫·布萊克（1728–1799），蘇格蘭物理學家及化學家。他首次區分溫度與熱量，提出「熱容量」與「潛熱」概念，並啟發瓦特改良蒸汽機。",
+      "en": "Joseph Black (1728–1799) was a Scottish physicist and chemist who distinguished temperature from heat, introduced heat capacity and latent heat, and inspired James Watt."
+    },
+    "2E": {
+      "zh": "阿基米德（公元前 287–212 年），古希臘數學家、物理學家及工程師。他奠定靜力學與槓桿原理的基礎，並發現浮力定律。",
+      "en": "Archimedes (287–212 BC) was a Greek mathematician, physicist, and engineer who founded statics, the principle of the lever, and buoyancy."
+    },
+    "2F": {
+      "zh": "詹姆斯·瓦特（1736–1819），蘇格蘭發明家及工程師。他發明分離式冷凝器大幅提升蒸汽機效率，國際單位制功率單位「瓦特」(W) 以他命名。",
+      "en": "James Watt (1736–1819) was a Scottish inventor whose separate condenser transformed steam engines. The SI unit of power, the watt (W), bears his name."
+    },
+    "2G": {
+      "zh": "克里斯蒂安·惠更斯（1629–1695），荷蘭物理學家、數學家及天文學家。除波動理論外，他亦在彈性碰撞與動量守恆定律作出開創性貢獻。",
+      "en": "Christiaan Huygens (1629–1695), a Dutch physicist and mathematician, pioneered both wave optics and the conservation laws for elastic collisions."
+    },
+    "3D": {
+      "zh": "約翰·斯特拉特（瑞利男爵，1842–1919），英國物理學家，1904 年諾貝爾物理學獎得主。他在聲學、光散射與波動理論作出深遠貢獻。",
+      "en": "Lord Rayleigh (1842–1919), 1904 Nobel Laureate in Physics, made foundational contributions to acoustics, wave theory, and Rayleigh scattering."
+    },
+    "3E": {
+      "zh": "海因里希·赫茲（1857–1894），德國物理學家。他以火花隙實驗驗證麥克斯韋的電磁波預言，國際單位制頻率單位「赫茲」(Hz) 以他命名。",
+      "en": "Heinrich Hertz (1857–1894) experimentally confirmed Maxwell’s electromagnetic waves. The SI unit of frequency, the hertz (Hz), is named after him."
+    },
+    "4E": {
+      "zh": "亞歷山德羅·伏特（1745–1827），意大利物理學家。他於 1800 年發明伏打電堆，開啟電學實驗新紀元；電壓單位「伏特」(V) 以他命名。",
+      "en": "Alessandro Volta (1745–1827) invented the voltaic pile in 1800, providing the first steady electric current. The volt (V) is named after him."
+    },
+    "4F": {
+      "zh": "尼古拉·特斯拉（1856–1943），塞爾維亞裔美國發明家及電機工程師。他開創多相交流電系統與感應馬達；磁感應強度單位「特斯拉」(T) 以他命名。",
+      "en": "Nikola Tesla (1856–1943) pioneered polyphase AC systems and induction motors. The SI unit of magnetic flux density, the tesla (T), is named after him."
     }
   }
 };
