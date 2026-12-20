@@ -234,6 +234,7 @@ function loadSave(uid){
   return best ? Object.assign(defaultSave(), best) : defaultSave();
 }
 let save = loadSave('');
+migrateAdventureStageSave();
 let lastPersistFailed = false;
 function scheduleCloudSave(){
   if (!activeSaveUid || !(window.SupabaseAPI && SupabaseAPI.saveCloudSave)) return;
@@ -488,8 +489,43 @@ const topicResultsOf = sid => { const d = save.defeated[sid]; return (d && d.top
 const topicDoneCount = (s, d) => {
   const res = d && d.topics;
   if (!res) return (d ? topicsOf(s).length : 0); /* 舊格式視為全清 */
+  if (d && d.cleared === true) return topicsOf(s).length;
   return topicsOf(s).filter(t => res[t.id]).length;
 };
+const prereqStagesOf = s => topicsOf(s).filter(t => {
+  const ty = stageTypeOf(t);
+  return ty === 'concept' || ty === 'calc';
+});
+const bossUnlocked = s => {
+  if (!s || isBonusZone(s.zone)) return true;
+  const d = save.defeated[s.id];
+  if (d && (d.cleared === true || !d.topics)) return true;
+  const res = topicResultsOf(s.id);
+  if (res && res[s.id + '-boss']) return true;
+  return prereqStagesOf(s).every(t => res && res[t.id]);
+};
+function migrateAdventureStageSave(){
+  if (!save || !save.defeated) return;
+  let changed = false;
+  for (const sid of Object.keys(save.defeated)){
+    const d = save.defeated[sid];
+    const s = scientists.find(x => x.id === sid);
+    if (!d || !s || isBonusZone(s.zone)) continue;
+    if (!d.topics) continue;
+    if (d.cleared === true){
+      const topics = topicsOf(s);
+      let filled = false;
+      for (const t of topics){
+        if (!d.topics[t.id]){
+          d.topics[t.id] = { rank: d.rank || 'C', wrong: d.wrong || 0, maxCombo: d.maxCombo || 0, score: d.score || 0, total: d.total || 0 };
+          filled = true;
+        }
+      }
+      if (filled) changed = true;
+    }
+  }
+  if (changed) persist({ skipCloud: true });
+}
 const pendingTopicId = s => {
   const res = topicResultsOf(s.id);
   const t = topicsOf(s).find(t => !res || !res[t.id]);
@@ -1911,7 +1947,8 @@ function buildScientistStagesHTML(s, d){
         const shortEn = String(t.en || '').replace(/\s*Calculation$/i, '').trim();
         const shortZh = String(t.zh || '').replace(/\s*計算$/i, '').trim();
         const label = shortEn && shortZh ? esc(shortEn) + ' · ' + esc(shortZh) : esc(shortEn || shortZh);
-        innerName = '<span class="tb-formula-main katex-formula">' + esc(t.formula) + '</span>' +
+        const fmlCls = /\\/.test(String(t.formula || '')) ? 'tb-formula-main katex-formula' : 'tb-formula-main';
+        innerName = '<span class="' + fmlCls + '">' + esc(t.formula) + '</span>' +
           (label ? '<span class="tb-zh">' + label + '</span>' : '');
       } else if (type === 'boss'){
         innerName = '<span class="tb-en">' + esc(t.en || 'Comprehensive Stand Battle') + '</span>' +
@@ -1926,9 +1963,13 @@ function buildScientistStagesHTML(s, d){
         const fml = t.formula ? '<span class="tb-formula katex-formula">' + esc(t.formula) + '</span>' : '';
         innerName = '<span class="tb-en">' + title + '</span>' + subZh + fml;
       }
-      return '<button type="button" class="topic-battle-btn stage-btn stage-type-' + type + (r ? ' cleared' : '') + '" data-topic="' + esc(t.id) + '" data-stage-type="' + type + '">' +
+      const lockedBoss = type === 'boss' && !bossUnlocked(s);
+      const status = lockedBoss
+        ? '未解鎖 LOCKED'
+        : (r ? '✓ CLEARED · RANK ' + r.rank : '待挑戰 CHALLENGE');
+      return '<button type="button" class="topic-battle-btn stage-btn stage-type-' + type + (r ? ' cleared' : '') + (lockedBoss ? ' locked' : '') + '" data-topic="' + esc(t.id) + '" data-stage-type="' + type + '"' + (lockedBoss ? ' disabled aria-disabled="true"' : '') + '>' +
         '<span class="tb-name">' + innerName + '</span>' +
-        '<span class="tb-status' + (r ? ' rank-' + r.rank : '') + '">' + (r ? '✓ CLEARED · RANK ' + r.rank : '待挑戰 CHALLENGE') + '</span></button>';
+        '<span class="tb-status' + (r && !lockedBoss ? ' rank-' + r.rank : '') + '">' + status + '</span></button>';
     }).join('');
     return '<div class="stage-type-group stage-group-' + type + '">' +
       '<div class="stage-type-header"><span class="stage-badge stage-badge-' + type + '">' + meta.badge + '</span>' +
@@ -2007,6 +2048,7 @@ function openScientistPage(sid, fromScreen){
     b.onclick = () => {
       const tid = b.dataset.topic;
       const meta = topicOf(s, tid);
+      if (meta && stageTypeOf(meta) === 'boss' && !bossUnlocked(s)) return;
       if (meta && meta.mode === 'check'){ startBattle(sid, [], tid); return; }
       maybeTutorial(() => openSkillSelect(sid, tid));
     };
@@ -2346,12 +2388,12 @@ function battleQuestions(s, topicId){
   }
   if (tMeta && stageTypeOf(tMeta) === 'calc' && window.PBACalc){
     const calcPool = PBACalc.getQuestions(s.id, topicId);
-    if (tMeta.mode === 'check') return calcPool; /* 變式按 1/4 → 4/4 順序檢核 */
+    if (tMeta.mode === 'check') return calcPool.slice(); /* 依 CSV 變式順序檢核 */
     return shuffle(calcPool);
   }
   if (tMeta && stageTypeOf(tMeta) === 'concept' && tMeta.mode === 'check' && window.PBAConcept){
     const cpPool = PBAConcept.getQuestions(s.id, topicId);
-    if (cpPool.length) return cpPool;
+    if (cpPool.length) return (window.PBAConcept && PBAConcept.shuffleCopy) ? PBAConcept.shuffleCopy(cpPool) : shuffle(cpPool);
   }
   const cloud = QUESTION_BANK[s.id];
   const raw = (cloud && cloud.length) ? cloud : (s.questions || []);
@@ -2403,6 +2445,8 @@ function startBattle(sid, skills, topicId){
   const s = scientists.find(x => x.id === sid); if (!s) return;
   const tid = topicId || topicsOf(s)[0].id;
   const qs = battleQuestions(s, tid); if (!qs.length) return;
+  const startMeta = topicOf(s, tid);
+  if (startMeta && stageTypeOf(startMeta) === 'boss' && !bossUnlocked(s)) return;
   BT.s = s; BT.questions = qs; BT.q = 0; BT.combo = 0; BT.maxCombo = 0; BT.wrong = 0;
   BT.results = []; BT.answered = false; BT.over = false;
   BT.answeredCount = 0; BT.correctCount = 0;
@@ -2413,7 +2457,11 @@ function startBattle(sid, skills, topicId){
   BT.mastered = 0;
   BT.checkTotal = qs.length;
   /* 敵方血量依課題數縮放:1 課題 120 / 2 課題 100 / 3 課題 80 */
-  BT.enemyMax = ({1:120, 2:100, 3:80})[Math.min(3, topicsOf(s).length)] || 120;
+  if (BT.topicType === 'boss'){
+    BT.enemyMax = 100;
+  } else {
+    BT.enemyMax = ({1:120, 2:100, 3:80})[Math.min(3, topicsOf(s).length)] || 120;
+  }
   BT.enemyHP = BT.enemyMax;
   BT.playerMax = playerMaxHP();
   BT.playerHP = BT.playerMax;
@@ -2578,11 +2626,18 @@ function onTimeout(){
   const s = BT.s, q = BT.questions[BT.q];
   const opts = $$('#bt-options .quiz-option');
   opts.forEach(b => b.disabled = true);
-  if (opts[q.answer]) opts[q.answer].classList.add('reveal-correct');
+  if (!BT.isCheckMode && opts[q.answer]) opts[q.answer].classList.add('reveal-correct');
   BT.combo = 0;
   BT.results[BT.answeredCount] = false;
   BT.answeredCount++;
-  $('#bt-verdict').textContent = BT.isCheckMode ? 'TIME UP — 已放回隊尾，稍後再檢核!' : 'TIME UP — 時間到! 扣 15 HP';
+  if (BT.isCheckMode){
+    if (window.SupabaseAPI && SupabaseAPI.recordAttempt){
+      try { SupabaseAPI.recordAttempt(s.id, q.qid || '', false, questionTimeLimit()); } catch (e) {}
+    }
+    failCheckStage('timeout');
+    return;
+  }
+  $('#bt-verdict').textContent = 'TIME UP — 時間到! 扣 15 HP';
   $('#bt-verdict').classList.add('bad');
     playSfx('single_ora', .4);
   if (window.SupabaseAPI && SupabaseAPI.recordAttempt){
@@ -2614,7 +2669,12 @@ function renderQuestion(){
   ensureQuestion();
   /* 清除上一題按鈕的殘留 focus/hover,避免觸控裝置誤以為仍在該位置 */
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  const s = BT.s, q = BT.questions[BT.q];
+  const s = BT.s;
+  let q = BT.questions[BT.q];
+  if (BT.isCheckMode && BT.topicType === 'concept' && q && q.options && window.PBAConcept && PBAConcept.withShuffledOptions){
+    q = PBAConcept.withShuffledOptions(q);
+    BT.questions[BT.q] = q;
+  }
   /* 動態進度:顯示已作答結果(綠=對,紅=錯)+ 當前題 */
   const prog = BT.isCheckMode
     ? Array.from({ length: BT.checkTotal }, (_, idx) => '<div class="dot ' + (idx < BT.mastered ? 'done' : idx === BT.mastered ? 'current' : '') + '"></div>').join('')
@@ -2703,8 +2763,8 @@ function submitCalcAnswer(res){
   } else {
     BT.combo = 0; BT.wrong++; save.totalWrong++;
     if (BT.isCheckMode){
-      BT.questions.push(q);
-      $('#bt-verdict').textContent = '未掌握 — 已放回隊尾，睇完步驟再挑戰!';
+      failCheckStage('wrong');
+      return;
     } else {
       let dmg = BT.wrong >= 2 ? Math.round(20 * 1.2) : 20;
       if (BT.mihActive) dmg = Math.round(dmg * 1.5);
@@ -2796,12 +2856,12 @@ function answer(i){
     playSfx(lastSfxKey, .38 + hitIdx * .05);
   } else {
     opts[i].classList.add('wrong');
-    opts[q.answer].classList.add('reveal-correct');
+    if (!BT.isCheckMode) opts[q.answer].classList.add('reveal-correct');
     BT.combo = 0; BT.wrong++;
     save.totalWrong++;
     if (BT.isCheckMode){
-      BT.questions.push(q);
-      $('#bt-verdict').textContent = '未掌握 — 已放回隊尾，稍後再檢核!';
+      failCheckStage('wrong');
+      return;
     } else {
       /* 答錯扣 20, 連錯 ×1.2, Made in Heaven 強力反擊 */
       let dmg = 20;
@@ -3004,6 +3064,20 @@ function playThud(volume){
 }
 
 /* ----- battle end ----- */
+function failCheckStage(kind){
+  BT.over = true;
+  stopTimer();
+  clearInterval(menaceTimer);
+  persist({ immediate: true });
+  playSfx('lose', .4);
+  const title = $('#defeat-title');
+  if (title) title.innerHTML = 'CHECK FAILED<span>檢核未通過</span>';
+  $('#defeat-hint').textContent = kind === 'timeout'
+    ? '時間到，本關須重新開始。正確答案不會顯示。'
+    : '答錯了，本關須重新開始。正確答案不會顯示。';
+  openOverlay('overlay-defeat', '#btn-retry');
+}
+
 function endBattle(win, reason){
   BT.over = true;
   stopTimer();
@@ -3024,6 +3098,8 @@ function endBattle(win, reason){
       dg.onerror = () => dg.remove();
       dp.insertBefore(dg, dp.firstChild);
     }
+    const title = $('#defeat-title');
+    if (title) title.innerHTML = 'YOU DIED<span>全滅…</span>';
     $('#defeat-hint').textContent = '你的 HP 已歸零… 提升等級或研讀筆記後再捲土重來!';
     openOverlay('overlay-defeat', '#btn-retry');
     return;
@@ -5209,11 +5285,17 @@ function _adminSciName(sid){
   return s ? (s.englishName + ' ' + s.chineseName) : sid;
 }
 function _adminQText(sid, qid){
-  const pool = QUESTION_BANK[sid] || [];
-  for (const q of pool){
-    if (q.qid === qid){
-      const t = (q.q && (q.q.en || q.q)) || '';
-      return t.length > 60 ? t.slice(0, 60) + '…' : t;
+  const pools = [];
+  if (QUESTION_BANK[sid]) pools.push(QUESTION_BANK[sid]);
+  if (window.PBAConcept) pools.push(PBAConcept.getQuestions(sid));
+  if (window.PBACalc) pools.push(PBACalc.getQuestions(sid));
+  for (const pool of pools){
+    for (const q of pool){
+      if (q && q.qid === qid){
+        const raw = (q.q && (q.q.en || q.q)) || q.q || '';
+        const t = String(raw);
+        return t.length > 60 ? t.slice(0, 60) + '…' : t;
+      }
     }
   }
   return '';

@@ -1,189 +1,137 @@
 'use strict';
 (function () {
   if (typeof PBAConcept === 'undefined') return;
-  const c = (q, options, answer) => ({ q, options, answer });
 
-  /* 4A — Charles-Augustin de Coulomb (3 checkpoints, 9 qs) */
-  PBAConcept.register('4A', '4A-cp-1', [
-    c('When a plastic rod is rubbed with a wool cloth and becomes negatively charged, it has:',
-      ['gained protons', 'lost protons', 'gained electrons', 'lost neutrons'], 2),
-    c('To charge an insulated metal sphere positively by induction using a negatively charged rod, you:',
-      ['earth it briefly while the rod is near, then remove earth before the rod', 'remove the rod first, then earth it', 'touch the sphere directly with the rod', 'wrap it in plastic'], 0),
-    c('Why does a charged balloon attract tiny neutral pieces of paper?',
-      ['Paper is magnetic', 'The balloon induces opposite charges on the nearer side of the paper', 'Air pressure pushes them together', 'Gravity acts sideways'], 1),
+  /* 4A */
+  PBAConcept.register("4A", "4A-c1", [
+    { qid: "electricity-coulomb-c1-01", q: "A plastic rod rubbed with a dry cloth becomes negatively charged because", options: ["electrons move from the cloth onto the rod surface","electrons are created inside the plastic rod material","positive charges leave the rod and enter the cloth","protons move from the cloth onto the rod surface"], answer: 0 },
+    { qid: "electricity-coulomb-c1-02", q: "A positively charged rod is held near an insulated metal sphere. The nearest side of the sphere becomes", options: ["negatively charged, because protons in the metal move towards the rod","negatively charged, as electrons move towards the rod","positively charged, because positive charges are attracted there","uncharged, because induction needs direct contact to work"], answer: 1 },
+    { qid: "electricity-coulomb-c1-03", q: "A negatively charged rod is held near a metal sphere, earthed, disconnected from earth, then rod removed. The sphere ends up", options: ["negatively charged, because electrons flowed in from earth","uncharged, because earthing always removes all charge","positively charged, as electrons were repelled to earth","positively charged, because protons flowed in from earth"], answer: 2 },
+    { qid: "electricity-coulomb-c1-04", q: "A positively charged metal sphere is connected to earth by a wire. While being earthed,", options: ["electrons flow from the sphere down the wire to earth","no charge flows, because earth only accepts negative charge","protons flow from the sphere down the wire to earth","electrons flow from earth up the wire onto the sphere"], answer: 3 },
+    { qid: "electricity-coulomb-c1-05", q: "Two charged spheres repel each other. If each charge is doubled at the same separation, the force becomes", options: ["four times as large, since both charges doubled","the same, because separation has not changed","twice as large as the original repulsive force","half as large as the original repulsive force"], answer: 0 },
   ]);
-  PBAConcept.register('4A', '4A-cp-2', [
-    c('Electric field lines are drawn pointing in the direction of force on a:',
-      ['negative test charge', 'positive test charge', 'neutral atom', 'compass needle'], 1),
-    c('Where electric field lines are drawn closer together, the electric field is:',
-      ['weaker', 'stronger', 'zero', 'reversed'], 1),
-    c('Inside a hollow conducting metal shell in electrostatic equilibrium, the electric field is:',
-      ['uniform and strong', 'pointing radially inward', 'zero (electrostatic shielding)', 'infinite'], 2),
+  PBAConcept.register("4A", "4A-c2", [
+    { qid: "electricity-coulomb-c2-01", q: "The direction of the electric field at a point is defined as the direction of the force acting on", options: ["a small negative test charge placed at that point","a small positive test charge placed at that point","any charged particle moving through that point","the charge that produces the electric field there"], answer: 1 },
+    { qid: "electricity-coulomb-c2-02", q: "A negative charge is placed in an electric field pointing right. The force on it acts", options: ["upwards, perpendicular to the direction of the field","nowhere, because negative charges feel no electric force","to the left, opposite to the direction of the field","to the right, along the direction of the field"], answer: 2 },
+    { qid: "electricity-coulomb-c2-03", q: "Electric field lines around an isolated positive point charge are drawn so that they", options: ["start at the charge and end on nearby neutral objects","point inwards towards the charge from all directions","form closed circles around the charge like magnetic lines","point outwards away from the charge in all directions"], answer: 3 },
+    { qid: "electricity-coulomb-c2-04", q: "In a diagram of electric field lines, the lines are drawn closer together in a region where", options: ["the electric field strength is larger","the electric field strength is smaller","there are more charges placed","the potential is zero"], answer: 0 },
   ]);
-  PBAConcept.register('4A', '4A-cp-3', [
-    c('Between two large parallel plates with opposite charges, the electric field is:',
-      ['strongest in the middle only', 'zero everywhere', 'uniform (constant magnitude and direction)', 'circular'], 2),
-    c('An electron enters a uniform electric field pointing upwards. The electric force on the electron points:',
-      ['upwards', 'downwards', 'horizontally right', 'zero'], 1),
-    c('If the separation between two point charges doubles, the Coulomb force between them becomes:',
-      ['half as large', 'one-quarter as large', 'twice as large', 'four times as large'], 1),
+  PBAConcept.register("4A", "4A-c3", [
+    { qid: "electricity-coulomb-c3-01", q: "Two large parallel metal plates carry opposite charges. In the central region between the plates, the electric field is", options: ["zero, because the two plates cancel each other out","uniform in strength and direction throughout","directed parallel to the plates from left to right","strongest near the positive plate and weaker elsewhere"], answer: 1 },
+    { qid: "electricity-coulomb-c3-02", q: "An electron is released from rest between two charged parallel plates. It will accelerate towards the", options: ["midpoint, where the field between the plates is weakest","negative plate, because electrons are attracted to negative charge","positive plate, because electrons are attracted to positive charge","nearest plate, whichever sign that plate happens to carry"], answer: 2 },
+    { qid: "electricity-coulomb-c3-03", q: "Two parallel plates' separation is doubled at fixed potential difference. The field strength between them becomes", options: ["twice as large as the original field strength","four times as large as the original field strength","unchanged, because the potential difference is fixed","half as large as the original field strength"], answer: 3 },
+    { qid: "electricity-coulomb-c3-04", q: "Field lines between two oppositely charged parallel plates, away from the edges, are best described as", options: ["straight parallel lines, positive to negative plate","circles centred midway between the two metal plates","straight lines pointing from negative to positive plate","curved lines bulging outwards from the positive plate"], answer: 0 },
   ]);
 
-  /* 4E — Alessandro Volta (3 checkpoints, 11 qs) */
-  PBAConcept.register('4E', '4E-cp-1', [
-    c('In a metal wire carrying electric current, conventional current flows in the direction of:',
-      ['electron drift', 'opposite to electron flow', 'proton flow', 'neutron drift'], 1),
-    c('The electromotive force (e.m.f.) of a cell is defined as the:',
-      ['force pushing charges inside the wire', 'electrical energy supplied per unit charge passing through the cell', 'current per unit resistance', 'rate of energy dissipation'], 1),
-    c('How must an ammeter and a voltmeter be connected to measure current through and p.d. across a bulb?',
-      ['Ammeter parallel, voltmeter series', 'Ammeter series, voltmeter parallel', 'Both in series', 'Both in parallel'], 1),
+  /* 4B */
+  PBAConcept.register("4B", "4B-c1", [
+    { qid: "electricity-ohm-c1-01", q: "For a metal resistor kept at constant temperature, the current through it is directly proportional to", options: ["the charge stored inside the resistor material","the potential difference across the resistor","the resistance of the resistor at that temperature","the power dissipated in the resistor as heat"], answer: 1 },
+    { qid: "electricity-ohm-c1-02", q: "On an I–V graph (current vertical, voltage horizontal), a filament lamp curve becomes less steep at higher currents because", options: ["the filament resistance falls as it gets hotter","the battery e.m.f. falls as current increases","the filament resistance rises as it gets hotter","the current stops increasing beyond a fixed value"], answer: 2 },
+    { qid: "electricity-ohm-c1-03", q: "On an I–V graph with current on the vertical axis, a steeper straight line through the origin represents a component with", options: ["resistance that increases with the applied voltage","resistance that decreases with the applied voltage","larger resistance, because more voltage is needed per ampere","smaller resistance, because more current flows per volt"], answer: 3 },
+    { qid: "electricity-ohm-c1-04", q: "A resistor obeys Ohm's law at constant temperature. If the voltage across it doubles, the current will", options: ["double, as current is proportional to applied voltage","halve, because resistance increases with applied voltage","stay the same, because resistance fixes the current","increase four times, because power depends on voltage squared"], answer: 0 },
+    { qid: "electricity-ohm-c1-05", q: "Which component would NOT give a straight-line I–V graph through the origin under normal working conditions?", options: ["A metal resistor held at a constant temperature","A filament lamp that heats up as current flows","A length of resistance wire kept in a water bath","A carbon resistor used well within its rating"], answer: 1 },
   ]);
-  PBAConcept.register('4E', '4E-cp-2', [
-    c('In a series circuit with unequal resistors, which quantity is the SAME for all resistors?',
-      ['Potential difference', 'Current', 'Power dissipated', 'Resistance'], 1),
-    c('In a parallel circuit, adding another resistor branch causes the total equivalent resistance to:',
-      ['increase', 'decrease', 'stay unchanged', 'become infinite'], 1),
-    c('Household lamps are wired in parallel mainly so that:',
-      ['they share the same small voltage', 'each lamp gets full mains voltage and works independently', 'total current is minimized', 'no fuse is needed'], 1),
-    c('In a series circuit, the largest resistor receives the:',
-      ['smallest share of voltage', 'largest share of voltage', 'same voltage as smaller resistors', 'smallest current'], 1),
-    c('In a parallel circuit, which branch draws the LARGEST current?',
-      ['Highest-resistance branch', 'Lowest-resistance branch', 'Longest wire branch', 'All draw equal current'], 1),
+  PBAConcept.register("4B", "4B-c2", [
+    { qid: "electricity-ohm-c2-01", q: "Two resistors are connected in series across a battery. Compared with each other, the two resistors must have", options: ["the same power dissipated in each of them","the same resistance value as each other always","the same current flowing through each of them","the same potential difference across each of them"], answer: 2 },
+    { qid: "electricity-ohm-c2-02", q: "Two resistors are connected in parallel across a battery. Compared with each other, the two resistors must have", options: ["the same resistance value as each other always","the same current flowing through each branch","the same power dissipated in each branch","the same potential difference across each of them"], answer: 3 },
+    { qid: "electricity-ohm-c2-03", q: "Two unequal resistors are connected in parallel across a battery. The smaller resistor carries", options: ["a larger current, because both have the same p.d.","a smaller current, because both have the same p.d.","the same current, because parallel currents are always equal","no current, because current takes only the easiest path"], answer: 0 },
+    { qid: "electricity-ohm-c2-04", q: "In a series circuit, the potential difference across each resistor is shared in proportion to", options: ["its physical size, with larger resistors taking larger share","its resistance, with larger resistance taking larger share","nothing, because series resistors share voltage equally","the current through it, which differs between resistors"], answer: 1 },
+    { qid: "electricity-ohm-c2-05", q: "Adding another resistor in parallel with an existing resistor across a fixed-voltage supply will make the total current from the supply", options: ["become zero, because current prefers the new branch","decrease, because there is more resistance in total","increase, as equivalent resistance becomes smaller","stay the same, because the supply voltage is fixed"], answer: 2 },
   ]);
-  PBAConcept.register('4E', '4E-cp-3', [
-    c('What happens when a bulb is short-circuited by a thick copper wire connected across it?',
-      ['The bulb shines much brighter', 'Nearly all current bypasses the bulb, so it goes out', 'Total circuit resistance rises', 'Current drops to zero'], 1),
-    c('An ideal voltmeter has very high resistance so that it:',
-      ['draws maximum current', 'draws negligible current and does not disturb the circuit', 'shorts the battery', 'acts as a fuse'], 1),
-    c('If one bulb breaks in a series string of decorative lights, the other bulbs:',
-      ['shine brighter', 'stay the same', 'all go out (open circuit)', 'double in voltage'], 2),
+  PBAConcept.register("4B", "4B-c3", [
+    { qid: "electricity-ohm-c3-01", q: "A 6 V battery supplies a lamp; terminal voltage is 5.4 V. The missing 0.6 V is due to", options: ["the lamp using up voltage before returning it","the voltmeter drawing current from the circuit","the battery e.m.f. falling whenever used","heat lost in the battery's internal resistance"], answer: 3 },
+    { qid: "electricity-ohm-c3-02", q: "When no current is drawn from a battery, the terminal voltage measured across it is", options: ["equal to the e.m.f. of the battery","greater than the e.m.f. of the battery","half the e.m.f. of the battery","zero, because no charge is flowing"], answer: 0 },
+    { qid: "electricity-ohm-c3-03", q: "As the current drawn from a real battery increases, its terminal voltage", options: ["becomes negative once the current exceeds one ampere","decreases, due to internal-resistance voltage drop","increases, because more energy is delivered per second","stays equal to the e.m.f. at all currents"], answer: 1 },
+    { qid: "electricity-ohm-c3-04", q: "A practical circuit has a variable resistor in series with a lamp. Increasing the variable resistance will make the lamp", options: ["brighter, because more voltage appears across the lamp","unchanged, because series current is always constant","dimmer, because the current through the lamp decreases","brighter, because total resistance of the circuit falls"], answer: 2 },
   ]);
-
-  /* 4B — Georg Ohm (4 checkpoints, 14 qs) */
-  PBAConcept.register('4B', '4B-cp-1', [
-    c('Ohm’s law holds strictly for a conductor only when its ______ remains constant.',
-      ['current', 'voltage', 'temperature', 'length'], 2),
-    c('On an \\(I\\)–\\(V\\) graph for a fixed ohmic resistor, the graph is a:',
-      ['curve bending upward', 'curve bending downward', 'straight line through the origin', 'horizontal line'], 2),
-    c('As current increases in a filament lamp, its resistance increases because:',
-      ['the filament gets cooler', 'the filament heats up, increasing lattice vibrations', 'electrons disappear', 'voltage drops to zero'], 1),
-    c('A semiconductor diode conducts significant current only when it is:',
-      ['reverse-biased', 'forward-biased', 'unconnected', 'heated strongly'], 1),
-    c('On a \\(V\\)–\\(I\\) graph, a steeper slope indicates:',
-      ['smaller resistance', 'larger resistance', 'zero power', 'higher e.m.f.'], 1),
-  ]);
-  PBAConcept.register('4B', '4B-cp-2', [
-    c('If a uniform metal wire is doubled in length (same material and area), its resistance:',
-      ['halves', 'doubles', 'quadruples', 'stays constant'], 1),
-    c('Replacing a thin wire with a thicker wire of the same length and material makes resistance:',
-      ['larger', 'smaller', 'unchanged', 'infinite'], 1),
-    c('Copper is chosen for household wiring instead of nichrome mainly because copper has:',
-      ['higher resistivity', 'much lower resistivity', 'higher melting resistance', 'more magnetic pull'], 1),
-  ]);
-  PBAConcept.register('4B', '4B-cp-3', [
-    c('A real battery with internal resistance \\(r\\) shows a terminal voltage lower than its e.m.f. when:',
-      ['no current flows', 'a current is drawn from it', 'a voltmeter is removed', 'its temperature is 0 °C'], 1),
-    c('In a light-dependent resistor (LDR) potential divider, when light shines brighter on the LDR, its resistance:',
-      ['increases', 'decreases', 'stays fixed', 'becomes infinite'], 1),
-    c('As temperature rises, the resistance of an NTC thermistor:',
-      ['increases', 'decreases', 'stays constant', 'doubles'], 1),
-  ]);
-  PBAConcept.register('4B', '4B-cp-4', [
-    c('In a 3-pin mains plug, the fuse and power switch must always be connected to the:',
-      ['neutral wire', 'earth wire', 'live wire', 'outer casing'], 2),
-    c('The purpose of the earth wire attached to a metal kettle casing is to:',
-      ['carry normal operating current', 'provide a safe low-resistance path to blow the fuse if live wire touches the casing', 'increase mains voltage', 'reduce electricity cost'], 1),
-    c('In a ring main circuit, why are sockets connected in a closed loop?',
-      ['Current can flow along two paths, reducing wire thickness and overheating risk', 'To increase voltage to 440 V', 'So switches stop working', 'To remove the need for fuses'], 0),
+  PBAConcept.register("4B", "4B-c4", [
+    { qid: "electricity-ohm-c4-01", q: "In a household plug, the fuse and switch should both be connected in the", options: ["earth wire, so fault currents are cut off quickly","live wire for the fuse but neutral wire for the switch","neutral wire, so the appliance is isolated from earth","live wire, so switching off isolates appliance from live"], answer: 3 },
+    { qid: "electricity-ohm-c4-02", q: "The main purpose of the earth wire connected to the metal case of an appliance is to", options: ["give a low-resistance fault path to blow the fuse","reduce the voltage supplied to the appliance motor","carry the normal working current back to the supply","keep the case at a high potential during normal use"], answer: 0 },
+    { qid: "electricity-ohm-c4-03", q: "A circuit breaker in a household circuit protects the wiring mainly by", options: ["melting and needing replacement after every fault current","opening the circuit when current exceeds its rated value","reducing the mains voltage supplied to each household appliance","carrying fault current safely from appliance case to earth"], answer: 1 },
+    { qid: "electricity-ohm-c4-04", q: "In a ring circuit in a house, sockets are connected in parallel so that each appliance", options: ["carries the same current as every other appliance","stops working if any other appliance is switched off","receives the full mains voltage when it is switched on","shares the mains voltage equally with other appliances"], answer: 2 },
+    { qid: "electricity-ohm-c4-05", q: "A person standing on the ground touches the live wire. The danger is that", options: ["earth wire current heats the body like a heating element","the neutral wire becomes disconnected from the supply","the earth wire carries current safely through the body","current flows through the body to earth at mains voltage"], answer: 3 },
   ]);
 
-  /* 4C — André-Marie Ampère (3 checkpoints, 13 qs) */
-  PBAConcept.register('4C', '4C-cp-1', [
-    c('The magnetic field lines around a long straight current-carrying wire form:',
-      ['straight radial lines', 'concentric circles centred on the wire', 'parallel uniform lines', 'parabolas'], 1),
-    c('Which rule finds the direction of the magnetic field around a straight wire?',
-      ['Fleming’s left-hand rule', 'Right-hand grip rule', 'Fleming’s right-hand rule', 'Snell’s law'], 1),
-    c('The magnetic field inside a long current-carrying solenoid is:',
-      ['zero', 'strong and nearly uniform', 'circular around the axis', 'strongest only outside'], 1),
-    c('Which change does NOT strengthen an electromagnet (solenoid with core)?',
-      ['Inserting a soft iron core', 'Increasing the current', 'Adding more turns per unit length', 'Using a plastic core'], 3),
-    c('Two parallel wires carrying currents in the SAME direction will:',
-      ['repel each other', 'attract each other', 'exert zero force', 'spin endlessly'], 1),
+  /* 4C */
+  PBAConcept.register("4C", "4C-c1", [
+    { qid: "electricity-ampere-c1-01", q: "The magnetic field pattern around a long straight wire carrying a steady current consists of", options: ["concentric circles centred on the current-carrying wire","straight lines pointing away from the wire radially","lines running parallel to the wire on both sides","closed loops passing through the centre of the wire"], answer: 0 },
+    { qid: "electricity-ampere-c1-02", q: "Looking at one end of a solenoid, the current flows anticlockwise round that end. That end is", options: ["a south pole, because anticlockwise current always gives south","a north pole, by the right-hand grip rule","neither pole, because solenoids have no poles at their ends","a north pole only while the current is increasing"], answer: 1 },
+    { qid: "electricity-ampere-c1-03", q: "Increasing the current through a solenoid, while keeping its turns unchanged, will make its magnetic field", options: ["reverse direction, because current direction has changed","weaker, because more energy is lost as heat","stronger, because field strength increases with current","unchanged, because only the number of turns matters"], answer: 2 },
+    { qid: "electricity-ampere-c1-04", q: "Using the right-hand grip rule for a straight wire, the thumb points in the direction of", options: ["the magnetic field lines around the wire","the force on a nearby compass needle north pole","the electron flow inside the metal wire","the conventional current flowing in the wire"], answer: 3 },
   ]);
-  PBAConcept.register('4C', '4C-cp-2', [
-    c('The direction of the magnetic force on a current-carrying wire is given by:',
-      ['Right-hand grip rule', 'Fleming’s left-hand rule', 'Ohm’s law', 'Coulomb’s law'], 1),
-    c('A straight wire carrying current strictly PARALLEL to magnetic field lines experiences:',
-      ['maximum force', 'zero magnetic force', 'a sideways torque', 'upward levitation'], 1),
-    c('A charged particle moving perpendicular to a uniform magnetic field follows a:',
-      ['straight line', 'parabolic path', 'circular path', 'zig-zag path'], 2),
-    c('A magnetic field cannot change a moving charged particle’s:',
-      ['direction', 'velocity', 'speed (or kinetic energy)', 'momentum direction'], 2),
-    c('If the current direction in a wire inside a magnetic field is reversed, the force:',
-      ['stays the same', 'becomes zero', 'reverses direction', 'doubles'], 2),
+  PBAConcept.register("4C", "4C-c2", [
+    { qid: "electricity-ampere-c2-01", q: "A current-carrying wire placed parallel to a magnetic field experiences a magnetic force that is", options: ["zero, as the current is parallel to the field lines","directed along the wire towards the positive terminal","directed opposite to the magnetic field direction","maximum, because the wire cuts the most field lines"], answer: 0 },
+    { qid: "electricity-ampere-c2-02", q: "The magnetic force on a current-carrying wire perpendicular to a magnetic field acts in a direction that is", options: ["opposite to the current in the wire","perpendicular to both current and field","parallel to both the current and the magnetic field","along the magnetic field towards the north pole"], answer: 1 },
+    { qid: "electricity-ampere-c2-03", q: "A proton and electron move at the same speed and direction, perpendicular to a magnetic field. The forces on them are", options: ["the same direction, as both are moving","both zero, as fields only act on wires","opposite, as their charges have opposite signs","the same direction, but larger on the electron"], answer: 2 },
+    { qid: "electricity-ampere-c2-04", q: "A charged particle moves in a circle inside a uniform magnetic field. The magnetic force on the particle always acts", options: ["away from the centre, pushing it out of the circle","opposite to its velocity, slowing the particle down","along its velocity, speeding the particle up","towards the centre, perpendicular to its velocity"], answer: 3 },
+    { qid: "electricity-ampere-c2-05", q: "The current in a wire in a fixed magnetic field is reversed. The magnetic force on the wire will", options: ["reverse direction, with the same magnitude as before","rotate to point along the magnetic field direction","stay in the same direction but become twice as large","become zero, because the field cancels the current"], answer: 0 },
   ]);
-  PBAConcept.register('4C', '4C-cp-3', [
-    c('What is the function of the split-ring commutator in a simple DC motor?',
-      ['To boost the battery voltage', 'To reverse the coil current every half-turn so it keeps spinning one way', 'To reduce friction to zero', 'To generate AC'], 1),
-    c('The turning force on a DC motor coil is greatest when the coil plane is:',
-      ['perpendicular to the magnetic field', 'parallel to the magnetic field', 'outside the magnets', 'disconnected'], 1),
-    c('Which change will make a DC motor spin faster?',
-      ['Using weaker magnets', 'Reducing coil turns', 'Increasing the current through the coil', 'Adding a plastic core'], 2),
+  PBAConcept.register("4C", "4C-c3", [
+    { qid: "electricity-ampere-c3-01", q: "In a simple d.c. motor, the split-ring commutator is needed to", options: ["convert alternating current into direct current for the coil","reverse the coil current every half turn of rotation","increase the magnetic field strength of the permanent magnets","reduce friction between the coil and the motor brushes"], answer: 1 },
+    { qid: "electricity-ampere-c3-02", q: "A motor coil turns because its two sides carry currents in", options: ["no direction, because the coil is an open circuit","the direction of the field, so no force acts","opposite directions, so forces push the sides opposite ways","the same direction, so both sides are pushed the same way"], answer: 2 },
+    { qid: "electricity-ampere-c3-03", q: "To make a simple d.c. motor spin faster, a student could increase the current through the coil or", options: ["use a coil with far fewer turns of wire","use weaker permanent magnets around the rotating coil","remove the split-ring commutator from the motor","increase number of turns on the rotating coil"], answer: 3 },
+    { qid: "electricity-ampere-c3-04", q: "If the battery connections to a simple d.c. motor are reversed, the coil will", options: ["spin in the opposite direction to before the reversal","spin faster in the same direction as before","stop spinning and act as a generator instead","spin at the same speed in the same direction"], answer: 0 },
   ]);
 
-  /* 4D — Michael Faraday (3 checkpoints, 11 qs) */
-  PBAConcept.register('4D', '4D-cp-1', [
-    c('An e.m.f. is induced in a coil whenever there is a change in the ______ through it.',
-      ['resistance', 'magnetic flux linkage', 'charge density', 'temperature'], 1),
-    c('A strong magnet held completely stationary inside a coil induces:',
-      ['a steady large current', 'a pulsing AC current', 'zero current', 'a magnetic repulsion'], 2),
-    c('By Faraday’s law, moving a magnet into a coil faster makes the induced e.m.f.:',
-      ['smaller', 'larger', 'unchanged', 'zero'], 1),
+  /* 4D */
+  PBAConcept.register("4D", "4D-c1", [
+    { qid: "electricity-faraday-c1-01", q: "A bar magnet is held stationary inside a coil connected to a voltmeter. The induced e.m.f. is", options: ["steady, because the magnet supplies magnetic energy","zero, as flux through the coil is unchanged","alternating, because the coil cuts the stationary field lines","maximum, because the magnetic flux through the coil is largest"], answer: 1 },
+    { qid: "electricity-faraday-c1-02", q: "A magnet is pushed into a coil, then pulled out at the same speed. Compared with pushing in, pulling out induces e.m.f.", options: ["twice as large, as flux is being removed","in the same direction and of the same magnitude","in opposite direction, with similar magnitude","zero, because the magnet is leaving the coil"], answer: 2 },
+    { qid: "electricity-faraday-c1-03", q: "A coil connected to a voltmeter is open-circuit while a magnet moves towards it. There is", options: ["an induced current but no induced e.m.f. in the coil","neither induced e.m.f. nor induced current","both induced e.m.f. and a large induced current","an induced e.m.f. but no induced current in the coil"], answer: 3 },
+    { qid: "electricity-faraday-c1-04", q: "A metal rod moves in a magnetic field. Induced e.m.f. across it is greatest when it moves", options: ["across field lines, cutting them fastest","along field lines, without cutting them","parallel to field, but very fast indeed","slowly across field lines, cutting them slowly"], answer: 0 },
   ]);
-  PBAConcept.register('4D', '4D-cp-2', [
-    c('Lenz’s law states that the direction of an induced current always:',
-      ['boosts the magnet’s motion', 'opposes the change in magnetic flux that produced it', 'points north', 'follows Ohm’s law only'], 1),
-    c('When the North pole of a magnet is pushed into a coil, the facing end of the coil becomes a:',
-      ['South pole to attract it', 'North pole to repel it', 'neutral point', 'positive charge'], 1),
-    c('Lenz’s law is a direct consequence of the law of conservation of:',
-      ['charge', 'mass', 'energy', 'angular momentum'], 2),
-    c('When a conducting ring falls past a strong magnet, it falls more slowly because:',
-      ['gravity weakens', 'induced currents create an opposing upward magnetic force', 'air cools down', 'the ring becomes non-metallic'], 1),
-    c('Which rule is commonly used to find the direction of induced current in a straight moving wire?',
-      ['Right-hand grip rule', 'Fleming’s right-hand rule', 'Fleming’s left-hand rule', 'Boyle’s law'], 1),
+  PBAConcept.register("4D", "4D-c2", [
+    { qid: "electricity-faraday-c2-01", q: "Lenz's law states that an induced current flows in a direction such that it", options: ["always flows from the north pole to the south pole","opposes the change in magnetic flux causing it","strengthens the change in magnetic flux causing it","always opposes the original magnetic field"], answer: 1 },
+    { qid: "electricity-faraday-c2-02", q: "A north pole of a magnet is pushed towards a coil. The end of the coil facing the magnet becomes a", options: ["south pole, attracting the magnet into the coil","neutral end, because induced poles need a battery","north pole, repelling the approaching magnet away","north pole only after the magnet stops moving"], answer: 2 },
+    { qid: "electricity-faraday-c2-03", q: "A magnet is pulled from a coil, decreasing the flux. The induced current's field", options: ["is zero, because flux is decreasing not increasing","alternates direction many times each second","points opposite to the magnet's field through the coil","points in the same direction as the magnet's field"], answer: 3 },
+    { qid: "electricity-faraday-c2-04", q: "Pushing a magnet into a coil requires extra work against magnetic repulsion. This extra work is converted into", options: ["electrical energy carried by the induced current","magnetic potential energy stored in the coil","kinetic energy of the magnet as it speeds up","gravitational potential energy of the coil"], answer: 0 },
   ]);
-  PBAConcept.register('4D', '4D-cp-3', [
-    c('A simple AC generator uses ______ to connect the rotating coil to the external circuit.',
-      ['a split-ring commutator', 'two continuous slip rings', 'a diode bridge', 'a fuse'], 1),
-    c('In an AC generator, induced e.m.f. is MAXIMUM when the coil plane is:',
-      ['perpendicular to magnetic field lines', 'parallel to magnetic field lines (cutting flux fastest)', 'stationary', 'outside the field'], 1),
-    c('Why are transformer iron cores laminated into thin insulated sheets?',
-      ['To make them heavier', 'To reduce eddy currents and heat loss', 'To double the voltage', 'To act as a capacitor'], 1),
+  PBAConcept.register("4D", "4D-c3", [
+    { qid: "electricity-faraday-c3-01", q: "In an a.c. generator, the coil is connected to the external circuit through slip rings so that the output is", options: ["direct current that never changes direction","alternating current that reverses direction periodically","pulsating direct current that falls to zero repeatedly","steady current with a constant non-zero value"], answer: 1 },
+    { qid: "electricity-faraday-c3-02", q: "Replacing the slip rings of a generator with a split-ring commutator changes the output to", options: ["steady direct current like a battery output","no output, because the circuit is broken","pulsating d.c., never reversing direction","alternating current with a higher peak voltage"], answer: 2 },
+    { qid: "electricity-faraday-c3-03", q: "In a simple generator, the induced e.m.f. is zero at the instant when the coil plane is", options: ["at 45 degrees to the magnetic field lines","parallel to the magnetic field lines between poles","moving fastest through the magnetic field region","perpendicular to the magnetic field lines"], answer: 3 },
+    { qid: "electricity-faraday-c3-04", q: "Rotating the coil of a generator faster will increase both the peak induced e.m.f. and the", options: ["frequency of the alternating output voltage produced","resistance of the coil wire in the generator","number of turns wound on the generator coil","strength of the permanent magnets in the generator"], answer: 0 },
+    { qid: "electricity-faraday-c3-05", q: "A bicycle dynamo's lamp brightens as the wheel turns faster because the dynamo produces", options: ["direct current instead of alternating current output","a larger e.m.f. as flux changes faster","a stronger permanent magnet field around the coil","a smaller resistance as the coil warms up inside"], answer: 1 },
   ]);
 
-  /* 4F — Nikola Tesla (3 checkpoints, 9 qs) */
-  PBAConcept.register('4F', '4F-cp-1', [
-    c('The r.m.s. value of an AC current is equivalent to the DC current that produces the same:',
-      ['peak magnetic field', 'average heating power in a resistor', 'maximum voltage', 'frequency'], 1),
-    c('For a sinusoidal AC supply, the peak voltage is related to r.m.s. voltage by:',
-      ['\\(V_0 = V_{\\text{rms}} / \\sqrt{2}\\)', '\\(V_0 = \\sqrt{2}\\,V_{\\text{rms}}\\)', '\\(V_0 = 2V_{\\text{rms}}\\)', '\\(V_0 = V_{\\text{rms}}\\)'], 1),
-    c('What is the standard mains AC frequency in Hong Kong?',
-      ['25 Hz', '50 Hz', '60 Hz', '100 Hz'], 1),
+  /* 4E */
+  PBAConcept.register("4E", "4E-c1", [
+    { qid: "electricity-volta-c1-01", q: "In a metal wire, conventional current direction is the direction in which", options: ["the wire heats up most strongly along its whole length","positive charge would flow round the external circuit","electrons drift through the wire towards the positive terminal","energy is transferred from the components back to the battery"], answer: 1 },
+    { qid: "electricity-volta-c1-02", q: "A lamp, ammeter and battery are in series. Compared with current entering the lamp, current leaving it is", options: ["smaller, as some current is used up","larger, as the lamp adds energy to charges","the same, as charge is not used up","zero, as charge stops inside the filament"], answer: 2 },
+    { qid: "electricity-volta-c1-03", q: "Two identical lamps are in series with a battery. The current through the second lamp, compared with the first, is", options: ["twice as large, being closer to the battery","zero until the first lamp warms up","half as large, as current is shared","the same, as series current is identical everywhere"], answer: 3 },
+    { qid: "electricity-volta-c1-04", q: "A current of 2 A flows in a wire. This means the charge passing a point each second is", options: ["2 coulombs of charge passing that point each second","2 volts of potential passing that point each second","2 joules of energy passing that point each second","2 electrons passing that point in each second"], answer: 0 },
   ]);
-  PBAConcept.register('4F', '4F-cp-2', [
-    c('Why does a transformer NOT work with a steady DC input?',
-      ['DC melts the iron core', 'Steady DC creates no changing magnetic flux in the core', 'DC has too high frequency', 'DC reverses direction too fast'], 1),
-    c('A step-up transformer has:',
-      ['more turns on the secondary coil than on the primary', 'fewer turns on the secondary coil', 'equal turns on both coils', 'no iron core'], 0),
-    c('Which is NOT a main cause of power loss in a real transformer?',
-      ['Resistance (copper loss) in the coils', 'Eddy currents in the core', 'Magnetic flux leakage', 'Electrostatic shielding'], 3),
+  PBAConcept.register("4E", "4E-c2", [
+    { qid: "electricity-volta-c2-01", q: "The e.m.f. of a battery is best described as the energy supplied by the battery to", options: ["each ampere of current flowing through the battery","each coulomb of charge passing through the battery","each ohm of resistance connected across the battery","each second of time while the battery is in use"], answer: 1 },
+    { qid: "electricity-volta-c2-02", q: "A lamp has 6 V across it. Each coulomb of charge passing through the lamp", options: ["carries 6 amperes of current through the lamp","experiences a force of 6 newtons in the lamp","transfers 6 joules of energy in the lamp filament","gains 6 joules of energy from the lamp filament"], answer: 2 },
+    { qid: "electricity-volta-c2-03", q: "Which statement correctly distinguishes e.m.f. from p.d. across a lamp?", options: ["E.m.f. is measured in amperes, while p.d. is measured in volts","E.m.f. is a force, while p.d. is a form of energy","Terminal p.d. always equals e.m.f., even when current flows","Energy supplied per coulomb vs energy transferred per coulomb"], answer: 3 },
+    { qid: "electricity-volta-c2-04", q: "Two identical cells in series oppose each other in a circuit. Their combined e.m.f. is", options: ["zero, because their e.m.f.s oppose and cancel","doubled, because series e.m.f.s always add regardless of direction","equal to one cell, as the second is inactive","halved, because cells share the total e.m.f."], answer: 0 },
   ]);
-  PBAConcept.register('4F', '4F-cp-3', [
-    c('Electrical power is transmitted across long distances at very HIGH voltage mainly to:',
-      ['increase the current in cables', 'reduce current and thus lower \\(I^2 R\\) heating loss', 'make cables glow brightly', 'increase cable resistance'], 1),
-    c('In long-distance transmission, doubling the transmission voltage (same power) reduces cable power loss to:',
-      ['one-half', 'one-quarter', 'one-eighth', 'unchanged'], 1),
-    c('Why must a step-down transformer be used before electricity enters homes?',
-      ['To raise voltage to 400 kV', 'To lower voltage to a safe level (220 V) for appliances', 'To convert AC to DC', 'To boost power above input'], 1),
+  PBAConcept.register("4E", "4E-c3", [
+    { qid: "electricity-volta-c3-01", q: "To measure the current through a lamp in a simple circuit, an ammeter must be connected", options: ["in series with the lamp, with very high resistance","in series with the lamp, with very low resistance","in parallel across the lamp, with very low resistance","in parallel across the lamp, with very high resistance"], answer: 1 },
+    { qid: "electricity-volta-c3-02", q: "To measure the potential difference across a resistor, a voltmeter must be connected", options: ["in series with the resistor, with very high resistance","in series with the resistor, with very low resistance","in parallel across the resistor, with very high resistance","in parallel across the resistor, with very low resistance"], answer: 2 },
+    { qid: "electricity-volta-c3-03", q: "An ideal ammeter is designed to have almost zero resistance so that it", options: ["draws most of the current away from the lamp","can be connected safely across the battery terminals","measures potential difference as well as the current","does not reduce the current it is trying to measure"], answer: 3 },
+    { qid: "electricity-volta-c3-04", q: "A student connects a voltmeter in series with a lamp and a battery. The lamp will most likely", options: ["not light, as voltmeter resistance is very high","glow normally because meters do not affect circuits","blow immediately because the current becomes very large","glow brighter than usual because voltage is added"], answer: 0 },
   ]);
+
+  /* 4F */
+  PBAConcept.register("4F", "4F-c1", [
+    { qid: "electricity-tesla-c1-01", q: "A transformer works only with alternating current because it depends on", options: ["the iron core becoming magnetised by current","a steady magnetic flux linking the two coils","a continually changing magnetic flux in the core","electrons flowing directly from primary to secondary coil"], answer: 2 },
+    { qid: "electricity-tesla-c1-02", q: "In an ideal step-up transformer, compared with the primary, the secondary has", options: ["higher voltage and larger current, delivering more power","lower voltage but larger current, delivering same power","same voltage and same current as the primary","higher voltage and smaller current, delivering same power"], answer: 3 },
+    { qid: "electricity-tesla-c1-03", q: "The soft iron core of a transformer is used to", options: ["guide flux to link both coils efficiently","convert alternating current into steady direct current output","increase the resistance of the secondary coil winding","store electrical energy between the two transformer coils"], answer: 0 },
+    { qid: "electricity-tesla-c1-04", q: "Steady direct current is connected to a transformer's primary. After the initial moment, secondary voltage is", options: ["equal to the primary voltage multiplied by the turns ratio","zero, because the magnetic flux is no longer changing","steady and higher than the primary supply voltage","alternating, because the core magnetisation keeps reversing"], answer: 1 },
+  ]);
+  PBAConcept.register("4F", "4F-c2", [
+    { qid: "electricity-tesla-c2-01", q: "Electrical power is transmitted over long distances at very high voltage in order to", options: ["make the current larger so energy arrives faster","increase the resistance of the transmission cables themselves","reduce the current and hence cable heating losses","avoid using transformers at either end of the line"], answer: 2 },
+    { qid: "electricity-tesla-c2-02", q: "For fixed transmitted power, doubling transmission voltage makes cable current", options: ["stay the same, because power is fixed by the supply","halve, and the heating loss becomes half as large","double, and the heating loss becomes four times larger","halve, so heating loss falls to one quarter"], answer: 3 },
+    { qid: "electricity-tesla-c2-03", q: "At a power station, a step-up transformer raises the voltage before transmission. Near homes, the voltage is then", options: ["lowered by step-down transformers to mains voltage","kept at transmission voltage inside household wiring","raised again so appliances receive very high voltage","converted to direct current for household appliances"], answer: 0 },
+    { qid: "electricity-tesla-c2-04", q: "A real transformer is less than 100% efficient mainly because energy is lost as", options: ["sound from the alternating current in the secondary coil","heat in the coils and in the iron core","light emitted by the iron core during normal operation","kinetic energy of electrons moving between the two coils"], answer: 1 },
+  ]);
+  PBAConcept.register("4F", "4F-c3", [
+    { qid: "electricity-tesla-c3-01", q: "Hong Kong mains is 220 V a.c. This 220 V is the", options: ["average voltage measured over one complete cycle","voltage at the instant the supply is switched on","r.m.s. voltage, giving the same heating as 220 V d.c.","peak voltage reached in each cycle of the supply"], answer: 2 },
+    { qid: "electricity-tesla-c3-02", q: "For a sinusoidal alternating voltage, the peak value is always", options: ["exactly twice the r.m.s. value of the same supply","smaller than the r.m.s. value of the same supply","equal to the r.m.s. value of the same supply","larger than the r.m.s. value of the same supply"], answer: 3 },
+    { qid: "electricity-tesla-c3-03", q: "An alternating current reverses its direction periodically. In one complete cycle, the current direction reverses", options: ["twice in each complete cycle","once, at the end of the complete cycle","never, because only its magnitude changes","continuously, at every instant of the cycle"], answer: 0 },
+    { qid: "electricity-tesla-c3-04", q: "Hong Kong mains alternating current has a frequency of 50 Hz. This means the current", options: ["completes 100 full cycles in each second","completes 50 full cycles in each second","reverses direction only 50 times in each second","stays at peak voltage for 50 seconds each cycle"], answer: 1 },
+  ]);
+
 })();

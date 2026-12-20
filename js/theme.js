@@ -27567,41 +27567,40 @@ window.PBA_THEME = {
   "topics": {
     "1A": [
       {
-        "id": "1A-cp-1",
-        "en": "Temperature & Scales",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "1A-cp-2",
-        "en": "Conduction, Convection & Radiation",
+        "id": "1A-c1",
+        "en": "Temperature and thermometer",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "1A-cp-3",
-        "en": "Insulation & Greenhouse Effect",
+        "id": "1A-c2",
+        "en": "Heat transfer — conduction",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "1A-calc-1",
-        "type": "calc",
+        "id": "1A-c3",
+        "en": "Heat transfer — convection",
+        "type": "concept",
         "mode": "check",
-        "en": "",
-        "zh": "",
-        "formula": "T(\\text{K}) = T(^\\circ\\text{C}) + 273"
+        "count": 4
       },
       {
-        "id": "1A-calc-2",
+        "id": "1A-c4",
+        "en": "Heat transfer — radiation",
+        "type": "concept",
+        "mode": "check",
+        "count": 4
+      },
+      {
+        "id": "1A-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Fixed Points",
-        "zh": "溫標定點",
-        "formula": "\\frac{x-x_L}{x_U-x_L} = \\frac{T-T_L}{T_U-T_L}"
+        "en": "Calibration of thermometer — θ = (L − L₀)/(L₁₀₀ − L₀) × 100 °C / θ = (R − R₀)/(R₁₀₀ − R₀) × 100 °C",
+        "formula": "Calibration of thermometer — θ = (L − L₀)/(L₁₀₀ − L₀) × 100 °C / θ = (R − R₀)/(R₁₀₀ − R₀) × 100 °C",
+        "count": 4
       },
       {
         "id": "1A-boss",
@@ -27612,50 +27611,50 @@ window.PBA_THEME = {
     ],
     "1B": [
       {
-        "id": "1B-cp-1",
-        "en": "Internal Energy, Heat & Work",
+        "id": "1B-c1",
+        "en": "Heat capacity and specific heat capacity",
         "type": "concept",
         "mode": "check",
-        "count": 5
+        "count": 4
       },
       {
-        "id": "1B-cp-2",
-        "en": "Specific Heat Capacity",
+        "id": "1B-c2",
+        "en": "Experimental questions on measuring heat capacity / specific heat capacity",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "1B-calc-1",
+        "id": "1B-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Power",
-        "zh": "功率",
-        "formula": "P = \\frac{E}{t}"
+        "en": "Q = mcΔT",
+        "formula": "Q = mcΔT",
+        "count": 4
       },
       {
-        "id": "1B-calc-2",
+        "id": "1B-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Heat Capacity",
-        "zh": "熱容量",
-        "formula": "Q = C\\Delta T"
+        "en": "Q = CΔT",
+        "formula": "Q = CΔT",
+        "count": 4
       },
       {
-        "id": "1B-calc-3",
+        "id": "1B-f3",
         "type": "calc",
         "mode": "check",
-        "en": "Specific Heat Capacity",
-        "zh": "比熱容",
-        "formula": "Q = mc\\Delta T"
+        "en": "P = Q/t",
+        "formula": "P = Q/t",
+        "count": 4
       },
       {
-        "id": "1B-calc-4",
+        "id": "1B-f4",
         "type": "calc",
         "mode": "check",
-        "en": "Thermal Equilibrium",
-        "zh": "熱平衡混合",
-        "formula": "m_1c_1\\Delta T_1 = m_2c_2\\Delta T_2"
+        "en": "Mixture — m_hot c_hot (T_hot − T_f) = m_cold c_cold (T_f − T_cold)",
+        "formula": "Mixture — m_hot c_hot (T_hot − T_f) = m_cold c_cold (T_f − T_cold)",
+        "count": 4
       },
       {
         "id": "1B-boss",
@@ -27666,34 +27665,43 @@ window.PBA_THEME = {
     ],
     "1C": [
       {
-        "id": "1C-cp-1",
-        "en": "Gas Laws & Graphs",
+        "id": "1C-c1",
+        "en": "p–T, p–V and V–T relations",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "1C-cp-2",
-        "en": "Ideal Gas Behaviour",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "1C-calc-1",
+        "id": "1C-f1",
         "type": "calc",
         "mode": "check",
-        "en": "General Gas Law",
-        "zh": "氣體定律",
-        "formula": "\\frac{p_1V_1}{T_1} = \\frac{p_2V_2}{T_2}"
+        "en": "p₁V₁ = p₂V₂ (Boyle's law, T constant)",
+        "formula": "p₁V₁ = p₂V₂ (Boyle's law, T constant)",
+        "count": 4
       },
       {
-        "id": "1C-calc-2",
+        "id": "1C-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Ideal Gas Law",
-        "zh": "理想氣體方程",
-        "formula": "pV = nRT"
+        "en": "V₁/T₁ = V₂/T₂ (Charles's law, p constant)",
+        "formula": "V₁/T₁ = V₂/T₂ (Charles's law, p constant)",
+        "count": 4
+      },
+      {
+        "id": "1C-f3",
+        "type": "calc",
+        "mode": "check",
+        "en": "p₁/T₁ = p₂/T₂ (pressure law, V constant)",
+        "formula": "p₁/T₁ = p₂/T₂ (pressure law, V constant)",
+        "count": 4
+      },
+      {
+        "id": "1C-f4",
+        "type": "calc",
+        "mode": "check",
+        "en": "pV = nRT",
+        "formula": "pV = nRT",
+        "count": 4
       },
       {
         "id": "1C-boss",
@@ -27704,42 +27712,35 @@ window.PBA_THEME = {
     ],
     "1D": [
       {
-        "id": "1D-cp-1",
-        "en": "Kinetic Theory & Brownian Motion",
+        "id": "1D-c1",
+        "en": "Kinetic theory assumptions and related concepts",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "1D-cp-2",
-        "en": "Microscopic View of Gas Laws",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "1D-calc-1",
+        "id": "1D-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Gas Pressure",
-        "zh": "氣體壓強",
-        "formula": "p = \\frac{1}{3}\\rho\\overline{c^2}"
+        "en": "pV = ⅓Nm(c_rms)²",
+        "formula": "pV = ⅓Nm(c_rms)²",
+        "count": 4
       },
       {
-        "id": "1D-calc-2",
+        "id": "1D-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Molecular KE",
-        "zh": "分子動能",
-        "formula": "E_K = \\frac{3}{2}kT"
+        "en": "average KE = ½m(c_rms)² = 3RT/(2N_A) = 3kT/2",
+        "formula": "average KE = ½m(c_rms)² = 3RT/(2N_A) = 3kT/2",
+        "count": 4
       },
       {
-        "id": "1D-calc-3",
+        "id": "1D-f3",
         "type": "calc",
         "mode": "check",
-        "en": "r.m.s. Speed",
-        "zh": "方均根速率",
-        "formula": "c_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}}"
+        "en": "c_rms = √(3RT/M)",
+        "formula": "c_rms = √(3RT/M)",
+        "count": 4
       },
       {
         "id": "1D-boss",
@@ -27750,49 +27751,57 @@ window.PBA_THEME = {
     ],
     "2A": [
       {
-        "id": "2A-cp-1",
-        "en": "Scalars, Vectors & Motion",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "2A-cp-2",
-        "en": "Motion Graphs (s-t, v-t, a-t)",
+        "id": "2A-c1",
+        "en": "Position and movement",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "2A-cp-3",
-        "en": "Free Fall & Terminal Velocity",
+        "id": "2A-c2",
+        "en": "Motion graph",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "2A-calc-1",
-        "type": "calc",
+        "id": "2A-c3",
+        "en": "Free fall motion",
+        "type": "concept",
         "mode": "check",
-        "en": "",
-        "zh": "",
-        "formula": "v = u + at"
+        "count": 5
       },
       {
-        "id": "2A-calc-2",
+        "id": "2A-f1",
         "type": "calc",
         "mode": "check",
-        "en": "",
-        "zh": "",
-        "formula": "s = ut + \\frac{1}{2}at^2"
+        "en": "v = u + at",
+        "formula": "v = u + at",
+        "count": 4
       },
       {
-        "id": "2A-calc-3",
+        "id": "2A-f2",
         "type": "calc",
         "mode": "check",
-        "en": "",
-        "zh": "",
-        "formula": "v^2 = u^2 + 2as"
+        "en": "s = ut + ½at²",
+        "formula": "s = ut + ½at²",
+        "count": 4
+      },
+      {
+        "id": "2A-f3",
+        "type": "calc",
+        "mode": "check",
+        "en": "v² = u² + 2as",
+        "formula": "v² = u² + 2as",
+        "count": 4
+      },
+      {
+        "id": "2A-f4",
+        "type": "calc",
+        "mode": "check",
+        "en": "s = ½(u + v)t",
+        "formula": "s = ½(u + v)t",
+        "count": 4
       },
       {
         "id": "2A-boss",
@@ -27803,48 +27812,40 @@ window.PBA_THEME = {
     ],
     "2B": [
       {
-        "id": "2B-cp-1",
-        "en": "Newton's 1st Law & Inertia",
+        "id": "2B-c1",
+        "en": "Newton's first law",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "2B-cp-2",
-        "en": "Newton's 2nd Law & Net Force",
+        "id": "2B-c2",
+        "en": "Newton's second law",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "2B-cp-3",
-        "en": "Friction, Inclines & Apparent Weight",
+        "id": "2B-c3",
+        "en": "Newton's third law",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "2B-cp-4",
-        "en": "Newton's 3rd Law (Action–Reaction)",
+        "id": "2B-c4",
+        "en": "Advanced scenarios",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "2B-calc-1",
+        "id": "2B-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Newton's 2nd Law",
-        "zh": "牛頓第二定律",
-        "formula": "F_{\\text{net}} = ma"
-      },
-      {
-        "id": "2B-calc-2",
-        "type": "calc",
-        "mode": "check",
-        "en": "Weight",
-        "zh": "重量",
-        "formula": "W = mg"
+        "en": "F_net = ma",
+        "formula": "F_net = ma",
+        "count": 4
       },
       {
         "id": "2B-boss",
@@ -27855,34 +27856,59 @@ window.PBA_THEME = {
     ],
     "2C": [
       {
-        "id": "2C-cp-1",
-        "en": "Independent Horizontal & Vertical Motion",
+        "id": "2C-c1",
+        "en": "Resolving motion into components",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "2C-cp-2",
-        "en": "Projectile Trajectory & Air Resistance",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "2C-calc-1",
+        "id": "2C-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Horizontal Launch",
-        "zh": "水平拋體",
-        "formula": "s_x = u_xt,\\ s_y = \\frac{1}{2}gt^2"
+        "en": "u_x = u cosθ",
+        "formula": "u_x = u cosθ",
+        "count": 4
       },
       {
-        "id": "2C-calc-2",
+        "id": "2C-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Angled Launch",
-        "zh": "斜拋運動",
-        "formula": "u_x = u\\cos\\theta,\\ u_y = u\\sin\\theta"
+        "en": "u_y = u sinθ",
+        "formula": "u_y = u sinθ",
+        "count": 4
+      },
+      {
+        "id": "2C-f3",
+        "type": "calc",
+        "mode": "check",
+        "en": "t_top = u sinθ / g",
+        "formula": "t_top = u sinθ / g",
+        "count": 4
+      },
+      {
+        "id": "2C-f4",
+        "type": "calc",
+        "mode": "check",
+        "en": "R = u² sin2θ / g",
+        "formula": "R = u² sin2θ / g",
+        "count": 4
+      },
+      {
+        "id": "2C-f5",
+        "type": "calc",
+        "mode": "check",
+        "en": "t = √(2h/g)",
+        "formula": "t = √(2h/g)",
+        "count": 4
+      },
+      {
+        "id": "2C-f6",
+        "type": "calc",
+        "mode": "check",
+        "en": "R = u√(2h/g)",
+        "formula": "R = u√(2h/g)",
+        "count": 4
       },
       {
         "id": "2C-boss",
@@ -27893,72 +27919,112 @@ window.PBA_THEME = {
     ],
     "2D": [
       {
-        "id": "2D-cp-1",
-        "en": "Centripetal Force & Acceleration",
+        "id": "2D-c1",
+        "en": "Centripetal motion",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "2D-cp-2",
-        "en": "Banked Turns, Loops & Conical Pendulum",
+        "id": "2D-c2",
+        "en": "Centripetal force scenarios",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "2D-cp-3",
-        "en": "Universal Gravitation & Field Strength",
+        "id": "2D-c3",
+        "en": "Definition of gravitation",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "2D-cp-4",
-        "en": "Satellites & Apparent Weightlessness",
+        "id": "2D-c4",
+        "en": "Gravitational force application scenarios",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "2D-calc-1",
+        "id": "2D-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Angular Speed",
-        "zh": "角速度與線速率",
-        "formula": "\\omega = \\frac{2\\pi}{T},\\ v = r\\omega"
+        "en": "v = rω",
+        "formula": "v = rω",
+        "count": 4
       },
       {
-        "id": "2D-calc-2",
+        "id": "2D-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Centripetal Accel.",
-        "zh": "向心加速度",
-        "formula": "a_c = \\frac{v^2}{r}"
+        "en": "T = 2π/ω = 2πr/v",
+        "formula": "T = 2π/ω = 2πr/v",
+        "count": 4
       },
       {
-        "id": "2D-calc-3",
+        "id": "2D-f3",
         "type": "calc",
         "mode": "check",
-        "en": "Centripetal Force",
-        "zh": "向心力",
-        "formula": "F_c = \\frac{mv^2}{r}"
+        "en": "a_c = v²/r = rω²",
+        "formula": "a_c = v²/r = rω²",
+        "count": 4
       },
       {
-        "id": "2D-calc-4",
+        "id": "2D-f4",
         "type": "calc",
         "mode": "check",
-        "en": "Gravitation",
-        "zh": "萬有引力",
-        "formula": "F_G = \\frac{Gm_1m_2}{r^2}"
+        "en": "F_c = mv²/r",
+        "formula": "F_c = mv²/r",
+        "count": 4
       },
       {
-        "id": "2D-calc-5",
+        "id": "2D-f5",
         "type": "calc",
         "mode": "check",
-        "en": "Gravity Field",
-        "zh": "引力場強度",
-        "formula": "g = \\frac{GM}{r^2}"
+        "en": "F_c = mrω²",
+        "formula": "F_c = mrω²",
+        "count": 4
+      },
+      {
+        "id": "2D-f6",
+        "type": "calc",
+        "mode": "check",
+        "en": "F = GMm/r²",
+        "formula": "F = GMm/r²",
+        "count": 4
+      },
+      {
+        "id": "2D-f7",
+        "type": "calc",
+        "mode": "check",
+        "en": "g = GM/r²",
+        "formula": "g = GM/r²",
+        "count": 4
+      },
+      {
+        "id": "2D-f8",
+        "type": "calc",
+        "mode": "check",
+        "en": "v = √(GM/r)",
+        "formula": "v = √(GM/r)",
+        "count": 4
+      },
+      {
+        "id": "2D-f9",
+        "type": "calc",
+        "mode": "check",
+        "en": "T = 2π√(r³/GM)",
+        "formula": "T = 2π√(r³/GM)",
+        "count": 4
+      },
+      {
+        "id": "2D-f10",
+        "type": "calc",
+        "mode": "check",
+        "en": "ω = √(GM/r³)",
+        "formula": "ω = √(GM/r³)",
+        "count": 4
       },
       {
         "id": "2D-boss",
@@ -27969,79 +28035,64 @@ window.PBA_THEME = {
     ],
     "3A": [
       {
-        "id": "3A-cp-1",
-        "en": "Reflection & Plane Mirrors",
+        "id": "3A-c1",
+        "en": "Reflection of light",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "3A-cp-2",
-        "en": "Refraction & Dispersion",
+        "id": "3A-c2",
+        "en": "Refraction of light",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "3A-cp-3",
-        "en": "Total Internal Reflection",
+        "id": "3A-c3",
+        "en": "Total internal reflection",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "3A-cp-4",
-        "en": "Convex Lenses & Real/Virtual Images",
+        "id": "3A-c4",
+        "en": "Lenses",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "3A-cp-5",
-        "en": "Concave Lenses & Optical Instruments",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "3A-calc-1",
+        "id": "3A-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Refractive Index",
-        "zh": "折射率",
-        "formula": "n = \\frac{c}{v}"
+        "en": "n = sinθ₁/sinθ₂ (refractive index)",
+        "formula": "n = sinθ₁/sinθ₂ (refractive index)",
+        "count": 4
       },
       {
-        "id": "3A-calc-2",
+        "id": "3A-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Snell's Law",
-        "zh": "斯涅耳定律",
-        "formula": "n_1\\sin\\theta_1 = n_2\\sin\\theta_2"
+        "en": "sinθc = 1/n (critical angle)",
+        "formula": "sinθc = 1/n (critical angle)",
+        "count": 4
       },
       {
-        "id": "3A-calc-3",
+        "id": "3A-f3",
         "type": "calc",
         "mode": "check",
-        "en": "Critical Angle",
-        "zh": "臨界角",
-        "formula": "n_1\\sin C = n_2"
+        "en": "1/f = 1/v + 1/u (lens formula)",
+        "formula": "1/f = 1/v + 1/u (lens formula)",
+        "count": 4
       },
       {
-        "id": "3A-calc-4",
+        "id": "3A-f4",
         "type": "calc",
         "mode": "check",
-        "en": "Lens Formula",
-        "zh": "透鏡公式",
-        "formula": "\\frac{1}{u}+\\frac{1}{v}=\\frac{1}{f}"
-      },
-      {
-        "id": "3A-calc-5",
-        "type": "calc",
-        "mode": "check",
-        "en": "Magnification",
-        "zh": "放大率",
-        "formula": "m = \\frac{v}{u}"
+        "en": "m = v/u (linear magnification)",
+        "formula": "m = v/u (linear magnification)",
+        "count": 4
       },
       {
         "id": "3A-boss",
@@ -28052,56 +28103,64 @@ window.PBA_THEME = {
     ],
     "3B": [
       {
-        "id": "3B-cp-1",
-        "en": "Transverse & Longitudinal Waves",
+        "id": "3B-c1",
+        "en": "Wave basics",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "3B-cp-2",
-        "en": "Wave Graphs (s-d vs s-t) & Phase",
+        "id": "3B-c2",
+        "en": "Wave graphs",
+        "type": "concept",
+        "mode": "check",
+        "count": 4
+      },
+      {
+        "id": "3B-c3",
+        "en": "Wave phenomena",
+        "type": "concept",
+        "mode": "check",
+        "count": 4
+      },
+      {
+        "id": "3B-c4",
+        "en": "Interference and stationary waves",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "3B-cp-3",
-        "en": "Reflection, Refraction & Diffraction",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "3B-cp-4",
-        "en": "Superposition, Interference & Stationary Waves",
-        "type": "concept",
-        "mode": "check",
-        "count": 5
-      },
-      {
-        "id": "3B-calc-1",
+        "id": "3B-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Frequency & Period",
-        "zh": "頻率與週期",
-        "formula": "f = \\frac{1}{T}"
+        "en": "v = fλ",
+        "formula": "v = fλ",
+        "count": 4
       },
       {
-        "id": "3B-calc-2",
+        "id": "3B-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Wave Equation",
-        "zh": "波動方程",
-        "formula": "v = f\\lambda"
+        "en": "v = λ/T",
+        "formula": "v = λ/T",
+        "count": 4
       },
       {
-        "id": "3B-calc-3",
+        "id": "3B-f3",
         "type": "calc",
         "mode": "check",
-        "en": "Water Wave Refraction",
-        "zh": "水波折射",
-        "formula": "\\frac{v_1}{v_2}=\\frac{\\lambda_1}{\\lambda_2}"
+        "en": "sinθ₁/sinθ₂ = v₁/v₂ = λ₁/λ₂ (wave refraction)",
+        "formula": "sinθ₁/sinθ₂ = v₁/v₂ = λ₁/λ₂ (wave refraction)",
+        "count": 4
+      },
+      {
+        "id": "3B-f4",
+        "type": "calc",
+        "mode": "check",
+        "en": "Path difference Δ = nλ / (n − ½)λ (interference)",
+        "formula": "Path difference Δ = nλ / (n − ½)λ (interference)",
+        "count": 4
       },
       {
         "id": "3B-boss",
@@ -28112,34 +28171,42 @@ window.PBA_THEME = {
     ],
     "3C": [
       {
-        "id": "3C-cp-1",
-        "en": "Double-Slit Interference",
+        "id": "3C-c1",
+        "en": "Double-slit interference",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "3C-cp-2",
-        "en": "Diffraction Grating & Spectra",
+        "id": "3C-c2",
+        "en": "Diffraction grating",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "3C-calc-1",
+        "id": "3C-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Double-Slit",
-        "zh": "雙狹縫干涉",
-        "formula": "\\Delta y = \\frac{\\lambda D}{a}"
+        "en": "Δy = λD/a (double-slit fringe spacing)",
+        "formula": "Δy = λD/a (double-slit fringe spacing)",
+        "count": 4
       },
       {
-        "id": "3C-calc-2",
+        "id": "3C-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Diffraction Grating",
-        "zh": "繞射光柵",
-        "formula": "d\\sin\\theta = n\\lambda"
+        "en": "d sinθ = nλ (diffraction grating)",
+        "formula": "d sinθ = nλ (diffraction grating)",
+        "count": 4
+      },
+      {
+        "id": "3C-f3",
+        "type": "calc",
+        "mode": "check",
+        "en": "n_max = largest integer ≤ d/λ (maximum order)",
+        "formula": "n_max = largest integer ≤ d/λ (maximum order)",
+        "count": 4
       },
       {
         "id": "3C-boss",
@@ -28150,49 +28217,57 @@ window.PBA_THEME = {
     ],
     "4A": [
       {
-        "id": "4A-cp-1",
-        "en": "Charging by Friction & Induction",
+        "id": "4A-c1",
+        "en": "Electrostatics basics",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "4A-cp-2",
-        "en": "Electric Field Lines & Shielding",
+        "id": "4A-c2",
+        "en": "Electric field definition and point charge",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "4A-cp-3",
-        "en": "Charges in Electric Fields",
+        "id": "4A-c3",
+        "en": "Parallel plates",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "4A-calc-1",
+        "id": "4A-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Coulomb's Law",
-        "zh": "庫倫定律",
-        "formula": "F_E = \\frac{Q_1Q_2}{4\\pi\\varepsilon_0 r^2}"
+        "en": "F = Q₁Q₂/(4πε₀r²) (Coulomb's law)",
+        "formula": "F = Q₁Q₂/(4πε₀r²) (Coulomb's law)",
+        "count": 4
       },
       {
-        "id": "4A-calc-2",
+        "id": "4A-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Point Charge Field",
-        "zh": "點電荷電場",
-        "formula": "E = \\frac{Q}{4\\pi\\varepsilon_0 r^2}"
+        "en": "E = F/q (electric field strength)",
+        "formula": "E = F/q (electric field strength)",
+        "count": 4
       },
       {
-        "id": "4A-calc-3",
+        "id": "4A-f3",
         "type": "calc",
         "mode": "check",
-        "en": "Uniform Field",
-        "zh": "勻強電場",
-        "formula": "E = \\frac{V}{d}"
+        "en": "E = Q/(4πε₀r²) (point charge field)",
+        "formula": "E = Q/(4πε₀r²) (point charge field)",
+        "count": 4
+      },
+      {
+        "id": "4A-f4",
+        "type": "calc",
+        "mode": "check",
+        "en": "E = V/d (parallel plates)",
+        "formula": "E = V/d (parallel plates)",
+        "count": 4
       },
       {
         "id": "4A-boss",
@@ -28203,72 +28278,96 @@ window.PBA_THEME = {
     ],
     "4B": [
       {
-        "id": "4B-cp-1",
-        "en": "Ohm's Law & I-V Characteristics",
+        "id": "4B-c1",
+        "en": "Ohm's law, resistance and I-V graphs",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "4B-cp-2",
-        "en": "Factors Affecting Resistance",
+        "id": "4B-c2",
+        "en": "Series and parallel resistance",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "4B-cp-3",
-        "en": "Potential Dividers & Internal Resistance",
+        "id": "4B-c3",
+        "en": "Internal resistance and practical circuits",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "4B-cp-4",
-        "en": "Domestic Electricity & Safety",
+        "id": "4B-c4",
+        "en": "Domestic electricity",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "4B-calc-1",
+        "id": "4B-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Resistivity",
-        "zh": "電阻率",
-        "formula": "R = \\frac{\\rho l}{A}"
+        "en": "V = IR (Ohm's law)",
+        "formula": "V = IR (Ohm's law)",
+        "count": 4
       },
       {
-        "id": "4B-calc-2",
+        "id": "4B-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Series Resistors",
-        "zh": "串聯電阻",
-        "formula": "R_{eq} = R_1 + R_2"
+        "en": "R = ρL/A (resistivity)",
+        "formula": "R = ρL/A (resistivity)",
+        "count": 4
       },
       {
-        "id": "4B-calc-3",
+        "id": "4B-f3",
         "type": "calc",
         "mode": "check",
-        "en": "Parallel Resistors",
-        "zh": "並聯電阻",
-        "formula": "\\frac{1}{R_{eq}}=\\frac{1}{R_1}+\\frac{1}{R_2}"
+        "en": "R_series = R₁ + R₂ + … (series resistance)",
+        "formula": "R_series = R₁ + R₂ + … (series resistance)",
+        "count": 4
       },
       {
-        "id": "4B-calc-4",
+        "id": "4B-f4",
         "type": "calc",
         "mode": "check",
-        "en": "E.M.F. & Internal R",
-        "zh": "電動勢與內阻",
-        "formula": "\\varepsilon = V + Ir"
+        "en": "1/R_parallel = 1/R₁ + 1/R₂ + … (parallel resistance)",
+        "formula": "1/R_parallel = 1/R₁ + 1/R₂ + … (parallel resistance)",
+        "count": 4
       },
       {
-        "id": "4B-calc-5",
+        "id": "4B-f5",
         "type": "calc",
         "mode": "check",
-        "en": "Electrical Power",
-        "zh": "電功率",
-        "formula": "P = VI = I^2R = \\frac{V^2}{R}"
+        "en": "V = ε − Ir (internal resistance)",
+        "formula": "V = ε − Ir (internal resistance)",
+        "count": 4
+      },
+      {
+        "id": "4B-f6",
+        "type": "calc",
+        "mode": "check",
+        "en": "P = VI (electrical power)",
+        "formula": "P = VI (electrical power)",
+        "count": 4
+      },
+      {
+        "id": "4B-f7",
+        "type": "calc",
+        "mode": "check",
+        "en": "P = I²R (electrical power)",
+        "formula": "P = I²R (electrical power)",
+        "count": 4
+      },
+      {
+        "id": "4B-f8",
+        "type": "calc",
+        "mode": "check",
+        "en": "P = V²/R (electrical power)",
+        "formula": "P = V²/R (electrical power)",
+        "count": 4
       },
       {
         "id": "4B-boss",
@@ -28279,65 +28378,49 @@ window.PBA_THEME = {
     ],
     "4C": [
       {
-        "id": "4C-cp-1",
-        "en": "Magnetic Fields of Currents",
+        "id": "4C-c1",
+        "en": "Magnetic effect of current",
+        "type": "concept",
+        "mode": "check",
+        "count": 4
+      },
+      {
+        "id": "4C-c2",
+        "en": "Magnetic force",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "4C-cp-2",
-        "en": "Magnetic Force on Wires & Charges",
+        "id": "4C-c3",
+        "en": "Motor",
         "type": "concept",
         "mode": "check",
-        "count": 5
+        "count": 4
       },
       {
-        "id": "4C-cp-3",
-        "en": "DC Motors & Commutators",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "4C-calc-1",
+        "id": "4C-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Straight Wire B",
-        "zh": "直導線磁場",
-        "formula": "B = \\frac{\\mu_0 I}{2\\pi r}"
+        "en": "F = BIl (force on a wire)",
+        "formula": "F = BIl (force on a wire)",
+        "count": 4
       },
       {
-        "id": "4C-calc-2",
+        "id": "4C-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Solenoid B",
-        "zh": "螺線管磁場",
-        "formula": "B = \\frac{\\mu_0 NI}{l}"
+        "en": "F = Bqv (force on a moving charge)",
+        "formula": "F = Bqv (force on a moving charge)",
+        "count": 4
       },
       {
-        "id": "4C-calc-3",
+        "id": "4C-f3",
         "type": "calc",
         "mode": "check",
-        "en": "Wire Force",
-        "zh": "載流導線磁力",
-        "formula": "F_B = BIl\\sin\\theta"
-      },
-      {
-        "id": "4C-calc-4",
-        "type": "calc",
-        "mode": "check",
-        "en": "Parallel Wires",
-        "zh": "平行導線力",
-        "formula": "F_B = \\frac{\\mu_0 I_1I_2 l}{2\\pi r}"
-      },
-      {
-        "id": "4C-calc-5",
-        "type": "calc",
-        "mode": "check",
-        "en": "Moving Charge",
-        "zh": "帶電粒子磁力",
-        "formula": "F_B = BQv\\sin\\theta"
+        "en": "r = mv/(Bq) (circular motion in a field)",
+        "formula": "r = mv/(Bq) (circular motion in a field)",
+        "count": 4
       },
       {
         "id": "4C-boss",
@@ -28348,49 +28431,49 @@ window.PBA_THEME = {
     ],
     "4D": [
       {
-        "id": "4D-cp-1",
-        "en": "Magnetic Flux & Faraday's Law",
+        "id": "4D-c1",
+        "en": "Conditions for induced e.m.f.",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "4D-cp-2",
-        "en": "Lenz's Law & Induced Direction",
+        "id": "4D-c2",
+        "en": "Lenz's law",
+        "type": "concept",
+        "mode": "check",
+        "count": 4
+      },
+      {
+        "id": "4D-c3",
+        "en": "Generator",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "4D-cp-3",
-        "en": "AC/DC Generators & Eddy Currents",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "4D-calc-1",
+        "id": "4D-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Magnetic Flux",
-        "zh": "磁通量",
-        "formula": "\\Phi = BA\\cos\\theta"
+        "en": "Φ = BAcosθ (magnetic flux)",
+        "formula": "Φ = BAcosθ (magnetic flux)",
+        "count": 4
       },
       {
-        "id": "4D-calc-2",
+        "id": "4D-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Faraday's Law",
-        "zh": "法拉第定律",
-        "formula": "\\varepsilon = N\\frac{\\Delta\\Phi}{\\Delta t}"
+        "en": "ε = NΔΦ/Δt (induced e.m.f.)",
+        "formula": "ε = NΔΦ/Δt (induced e.m.f.)",
+        "count": 4
       },
       {
-        "id": "4D-calc-3",
+        "id": "4D-f3",
         "type": "calc",
         "mode": "check",
-        "en": "Motional E.M.F.",
-        "zh": "動生電動勢",
-        "formula": "\\varepsilon = Blv"
+        "en": "ε = BLv (cutting field lines)",
+        "formula": "ε = BLv (cutting field lines)",
+        "count": 4
       },
       {
         "id": "4D-boss",
@@ -28401,15 +28484,15 @@ window.PBA_THEME = {
     ],
     "5A": [
       {
-        "id": "5A-cp-1",
-        "en": "Alpha, Beta & Gamma Properties",
+        "id": "5A-c1",
+        "en": "Properties of radiation",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "5A-cp-2",
-        "en": "Detection & Radiation Safety",
+        "id": "5A-c2",
+        "en": "Applications, safety and detection",
         "type": "concept",
         "mode": "check",
         "count": 5
@@ -28423,42 +28506,57 @@ window.PBA_THEME = {
     ],
     "5B": [
       {
-        "id": "5B-cp-1",
-        "en": "Radioactive Decay & Equations",
+        "id": "5B-c1",
+        "en": "Nucleon number and isotopes",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "5B-cp-2",
-        "en": "Half-Life & Applications",
+        "id": "5B-c2",
+        "en": "Decay equations",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "5B-calc-1",
-        "type": "calc",
+        "id": "5B-c3",
+        "en": "Half-life and background radiation",
+        "type": "concept",
         "mode": "check",
-        "en": "Activity",
-        "zh": "放射活度",
-        "formula": "A = kN"
+        "count": 4
       },
       {
-        "id": "5B-calc-2",
+        "id": "5B-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Decay Law",
-        "zh": "指數衰變",
-        "formula": "N = N_0e^{-kt}"
+        "en": "N = N₀(1/2)^(t/T½)",
+        "formula": "N = N₀(1/2)^(t/T½)",
+        "count": 4
       },
       {
-        "id": "5B-calc-3",
+        "id": "5B-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Half-life",
-        "zh": "半衰期",
-        "formula": "t_{1/2}=\\frac{\\ln 2}{k}"
+        "en": "A = A₀(1/2)^(t/T½)",
+        "formula": "A = A₀(1/2)^(t/T½)",
+        "count": 4
+      },
+      {
+        "id": "5B-f3",
+        "type": "calc",
+        "mode": "check",
+        "en": "A = kN",
+        "formula": "A = kN",
+        "count": 4
+      },
+      {
+        "id": "5B-f4",
+        "type": "calc",
+        "mode": "check",
+        "en": "R_net = R_measured − R_background",
+        "formula": "R_net = R_measured − R_background",
+        "count": 4
       },
       {
         "id": "5B-boss",
@@ -28469,26 +28567,19 @@ window.PBA_THEME = {
     ],
     "5C": [
       {
-        "id": "5C-cp-1",
-        "en": "Nuclear Fission & Chain Reaction",
+        "id": "5C-c1",
+        "en": "Fission, fusion and nuclear energy",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "5C-cp-2",
-        "en": "Nuclear Fusion & Mass–Energy",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "5C-calc-1",
+        "id": "5C-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Mass-Energy",
-        "zh": "質能等價",
-        "formula": "\\Delta E = \\Delta mc^2"
+        "en": "E = Δmc²",
+        "formula": "E = Δmc²",
+        "count": 4
       },
       {
         "id": "5C-boss",
@@ -28520,42 +28611,42 @@ window.PBA_THEME = {
     ],
     "E2A": [
       {
-        "id": "E2A-cp-1",
-        "en": "Photoelectric Effect & Wave Failure",
+        "id": "E2A-c1",
+        "en": "Photoelectric effect and photon model",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "E2A-cp-2",
-        "en": "Stopping Potential & Photocurrent",
+        "id": "E2A-c2",
+        "en": "Photoelectric experiment, work function and stopping potential",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "E2A-calc-1",
+        "id": "E2A-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Photon Energy",
-        "zh": "光子能量",
-        "formula": "E = hf = \\frac{hc}{\\lambda}"
+        "en": "E = hf",
+        "formula": "E = hf",
+        "count": 4
       },
       {
-        "id": "E2A-calc-2",
+        "id": "E2A-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Photoelectric Eq.",
-        "zh": "光電方程",
-        "formula": "KE_{\\max} = hf - \\phi"
+        "en": "KE_max = hf − Φ",
+        "formula": "KE_max = hf − Φ",
+        "count": 4
       },
       {
-        "id": "E2A-calc-3",
+        "id": "E2A-f3",
         "type": "calc",
         "mode": "check",
-        "en": "Stopping Potential",
-        "zh": "遏止電壓",
-        "formula": "KE_{\\max} = eV_s"
+        "en": "eV_s = KE_max",
+        "formula": "eV_s = KE_max",
+        "count": 4
       },
       {
         "id": "E2A-boss",
@@ -28566,34 +28657,41 @@ window.PBA_THEME = {
     ],
     "E2B": [
       {
-        "id": "E2B-cp-1",
-        "en": "Rutherford Scattering & Nucleus",
+        "id": "E2B-c1",
+        "en": "Rutherford scattering experiment",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "E2B-cp-2",
-        "en": "Bohr Energy Levels & Line Spectra",
+        "id": "E2B-c2",
+        "en": "Bohr model and quantum postulates",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "E2B-calc-1",
-        "type": "calc",
+        "id": "E2B-c3",
+        "en": "Energy levels, spectra, excitation and ionisation",
+        "type": "concept",
         "mode": "check",
-        "en": "Bohr Radius",
-        "zh": "波耳半徑",
-        "formula": "r_n = n^2r_1"
+        "count": 5
       },
       {
-        "id": "E2B-calc-2",
+        "id": "E2B-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Energy Levels",
-        "zh": "氫原子能級",
-        "formula": "E_n = -\\frac{13.6}{n^2}\\ \\text{eV}"
+        "en": "E_n = −13.6/n² eV",
+        "formula": "E_n = −13.6/n² eV",
+        "count": 4
+      },
+      {
+        "id": "E2B-f2",
+        "type": "calc",
+        "mode": "check",
+        "en": "ΔE = hf = hc/λ",
+        "formula": "ΔE = hf = hc/λ",
+        "count": 4
       },
       {
         "id": "E2B-boss",
@@ -28604,34 +28702,27 @@ window.PBA_THEME = {
     ],
     "E2C": [
       {
-        "id": "E2C-cp-1",
-        "en": "Matter Waves & Electron Microscope",
+        "id": "E2C-c1",
+        "en": "Matter waves, nano effects and microscopy",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "E2C-cp-2",
-        "en": "Nanotechnology & Size Effects",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "E2C-calc-1",
+        "id": "E2C-f1",
         "type": "calc",
         "mode": "check",
-        "en": "de Broglie Wave",
-        "zh": "物質波波長",
-        "formula": "\\lambda = \\frac{h}{mv}"
+        "en": "λ = h/p = h/(mv)",
+        "formula": "λ = h/p = h/(mv)",
+        "count": 4
       },
       {
-        "id": "E2C-calc-2",
+        "id": "E2C-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Rayleigh Criterion",
-        "zh": "瑞利判據",
-        "formula": "\\theta_{\\min} = \\frac{1.22\\lambda}{d}"
+        "en": "λ = h/√(2meV)",
+        "formula": "λ = h/√(2meV)",
+        "count": 4
       },
       {
         "id": "E2C-boss",
@@ -28642,34 +28733,27 @@ window.PBA_THEME = {
     ],
     "E3A": [
       {
-        "id": "E3A-cp-1",
-        "en": "Lighting Efficacy & Illuminance",
+        "id": "E3A-c1",
+        "en": "Lighting and home cooking",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "E3A-cp-2",
-        "en": "Induction Cooking & Heat Pumps",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "E3A-calc-1",
+        "id": "E3A-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Illuminance",
-        "zh": "照度",
-        "formula": "E = \\frac{\\Phi}{A}"
+        "en": "E = Φ/A (illuminance)",
+        "formula": "E = Φ/A (illuminance)",
+        "count": 4
       },
       {
-        "id": "E3A-calc-2",
+        "id": "E3A-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Luminous Efficacy",
-        "zh": "發光效能",
-        "formula": "\\text{efficacy} = \\frac{\\Phi}{P}"
+        "en": "E = Φcosθ/(4πr²) (point source)",
+        "formula": "E = Φcosθ/(4πr²) (point source)",
+        "count": 4
       },
       {
         "id": "E3A-boss",
@@ -28680,42 +28764,65 @@ window.PBA_THEME = {
     ],
     "E3B": [
       {
-        "id": "E3B-cp-1",
-        "en": "Building Insulation & OTTV",
+        "id": "E3B-c1",
+        "en": "Air-conditioning and heat pumps",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "E3B-cp-2",
-        "en": "Electric & Hybrid Vehicles",
+        "id": "E3B-c2",
+        "en": "Buildings: U-value and OTTV",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "E3B-calc-1",
-        "type": "calc",
+        "id": "E3B-c3",
+        "en": "Transport energy efficiency",
+        "type": "concept",
         "mode": "check",
-        "en": "Heat Conduction",
-        "zh": "熱傳導率",
-        "formula": "\\frac{Q}{t} = \\frac{\\kappa A\\Delta T}{d}"
+        "count": 4
       },
       {
-        "id": "E3B-calc-2",
+        "id": "E3B-f1",
         "type": "calc",
         "mode": "check",
-        "en": "U-Value",
-        "zh": "U 值",
-        "formula": "U = \\frac{\\kappa}{d}"
+        "en": "Cooling capacity = Q_C/t",
+        "formula": "Cooling capacity = Q_C/t",
+        "count": 4
       },
       {
-        "id": "E3B-calc-3",
+        "id": "E3B-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Cooling & COP",
-        "zh": "製冷與 COP",
-        "formula": "\\text{COP} = \\frac{Q_c}{W}"
+        "en": "COP = cooling capacity/power input",
+        "formula": "COP = cooling capacity/power input",
+        "count": 4
+      },
+      {
+        "id": "E3B-f3",
+        "type": "calc",
+        "mode": "check",
+        "en": "Q/t = UAΔT (heat conduction through wall)",
+        "formula": "Q/t = UAΔT (heat conduction through wall)",
+        "count": 4
+      },
+      {
+        "id": "E3B-f4",
+        "type": "calc",
+        "mode": "check",
+        "en": "U = κ/d",
+        "formula": "U = κ/d",
+        "count": 4
+      },
+      {
+        "id": "E3B-f5",
+        "type": "calc",
+        "mode": "check",
+        "en": "1/U = 1/U₁ + 1/U₂ (composite wall)",
+        "formula": "1/U = 1/U₁ + 1/U₂ (composite wall)",
+        "count": 4
       },
       {
         "id": "E3B-boss",
@@ -28726,42 +28833,65 @@ window.PBA_THEME = {
     ],
     "E3C": [
       {
-        "id": "E3C-cp-1",
-        "en": "Renewable Energy Sources",
+        "id": "E3C-c1",
+        "en": "Energy sources and efficiency",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "E3C-cp-2",
-        "en": "Nuclear Power & Sustainability",
+        "id": "E3C-c2",
+        "en": "Nuclear energy and binding energy",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "E3C-calc-1",
-        "type": "calc",
+        "id": "E3C-c3",
+        "en": "Wind, hydro and solar power",
+        "type": "concept",
         "mode": "check",
-        "en": "Wind Power",
-        "zh": "風力發電",
-        "formula": "P = \\frac{1}{2}\\eta\\rho Av^3"
+        "count": 4
       },
       {
-        "id": "E3C-calc-2",
+        "id": "E3C-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Hydro Power",
-        "zh": "水力發電",
-        "formula": "P = \\eta\\frac{mgh}{t}"
+        "en": "E_b = Δmc² (binding energy)",
+        "formula": "E_b = Δmc² (binding energy)",
+        "count": 4
       },
       {
-        "id": "E3C-calc-3",
+        "id": "E3C-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Solar Power",
-        "zh": "太陽能發電",
-        "formula": "P = \\eta IA"
+        "en": "E_b/A (binding energy per nucleon)",
+        "formula": "E_b/A (binding energy per nucleon)",
+        "count": 4
+      },
+      {
+        "id": "E3C-f3",
+        "type": "calc",
+        "mode": "check",
+        "en": "P = ½ηρAv³ (wind power)",
+        "formula": "P = ½ηρAv³ (wind power)",
+        "count": 4
+      },
+      {
+        "id": "E3C-f4",
+        "type": "calc",
+        "mode": "check",
+        "en": "P = ηmgh/t (hydroelectric power)",
+        "formula": "P = ηmgh/t (hydroelectric power)",
+        "count": 4
+      },
+      {
+        "id": "E3C-f5",
+        "type": "calc",
+        "mode": "check",
+        "en": "P = solar constant × area × efficiency",
+        "formula": "P = solar constant × area × efficiency",
+        "count": 4
       },
       {
         "id": "E3C-boss",
@@ -28793,26 +28923,33 @@ window.PBA_THEME = {
     ],
     "1E": [
       {
-        "id": "1E-cp-1",
-        "en": "Melting, Freezing & Latent Heat",
+        "id": "1E-c1",
+        "en": "Change of state",
         "type": "concept",
         "mode": "check",
-        "count": 5
+        "count": 4
       },
       {
-        "id": "1E-cp-2",
-        "en": "Boiling vs Evaporation",
+        "id": "1E-c2",
+        "en": "Evaporation",
+        "type": "concept",
+        "mode": "check",
+        "count": 4
+      },
+      {
+        "id": "1E-c3",
+        "en": "Experimental questions on change of state",
         "type": "concept",
         "mode": "check",
         "count": 3
       },
       {
-        "id": "1E-calc-1",
+        "id": "1E-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Latent Heat",
-        "zh": "比潛熱",
-        "formula": "Q = ml"
+        "en": "Q = m l_f and Q = m l_v (latent heat, 5 questions)",
+        "formula": "Q = m l_f and Q = m l_v (latent heat, 5 questions)",
+        "count": 5
       },
       {
         "id": "1E-boss",
@@ -28823,34 +28960,34 @@ window.PBA_THEME = {
     ],
     "2E": [
       {
-        "id": "2E-cp-1",
-        "en": "Moment of Force & Levers",
+        "id": "2E-c1",
+        "en": "Definition of moment",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "2E-cp-2",
-        "en": "Equilibrium & Centre of Gravity",
+        "id": "2E-c2",
+        "en": "Equilibrium of rigid body and centre of gravity",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "2E-calc-1",
+        "id": "2E-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Moment",
-        "zh": "力矩",
-        "formula": "\\tau = Fd\\sin\\theta"
+        "en": "moment = Fd",
+        "formula": "moment = Fd",
+        "count": 4
       },
       {
-        "id": "2E-calc-2",
+        "id": "2E-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Equilibrium",
-        "zh": "力矩平衡",
-        "formula": "\\Sigma\\tau_{\\text{cw}} = \\Sigma\\tau_{\\text{ccw}}"
+        "en": "F1d1 = F2d2",
+        "formula": "F1d1 = F2d2",
+        "count": 4
       },
       {
         "id": "2E-boss",
@@ -28861,65 +28998,66 @@ window.PBA_THEME = {
     ],
     "2F": [
       {
-        "id": "2F-cp-1",
-        "en": "Work Done & Mechanical Power",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "2F-cp-2",
-        "en": "KE, PE & Energy Conservation",
+        "id": "2F-c1",
+        "en": "Definition of work done, KE and PE",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "2F-cp-3",
-        "en": "Work–Energy & Efficiency",
+        "id": "2F-c2",
+        "en": "Conservation of energy and power",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "2F-calc-1",
+        "id": "2F-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Work Done",
-        "zh": "功",
-        "formula": "W = Fs\\cos\\theta"
+        "en": "W = Fs cosθ",
+        "formula": "W = Fs cosθ",
+        "count": 4
       },
       {
-        "id": "2F-calc-2",
+        "id": "2F-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Gravitational PE",
-        "zh": "重力勢能",
-        "formula": "PE = mgh"
+        "en": "KE = ½mv²",
+        "formula": "KE = ½mv²",
+        "count": 4
       },
       {
-        "id": "2F-calc-3",
+        "id": "2F-f3",
         "type": "calc",
         "mode": "check",
-        "en": "Kinetic Energy",
-        "zh": "動能",
-        "formula": "KE = \\frac{1}{2}mv^2"
+        "en": "GPE = mgh",
+        "formula": "GPE = mgh",
+        "count": 4
       },
       {
-        "id": "2F-calc-4",
+        "id": "2F-f4",
         "type": "calc",
         "mode": "check",
-        "en": "Energy Conservation",
-        "zh": "機械能守恆",
-        "formula": "mgh = \\frac{1}{2}mv^2"
+        "en": "KE_i + GPE_i = KE_f + GPE_f",
+        "formula": "KE_i + GPE_i = KE_f + GPE_f",
+        "count": 4
       },
       {
-        "id": "2F-calc-5",
+        "id": "2F-f5",
         "type": "calc",
         "mode": "check",
-        "en": "Mechanical Power",
-        "zh": "機械功率",
-        "formula": "P = \\frac{W}{t} = Fv"
+        "en": "P = W/t",
+        "formula": "P = W/t",
+        "count": 4
+      },
+      {
+        "id": "2F-f6",
+        "type": "calc",
+        "mode": "check",
+        "en": "P = Fv",
+        "formula": "P = Fv",
+        "count": 4
       },
       {
         "id": "2F-boss",
@@ -28930,49 +29068,42 @@ window.PBA_THEME = {
     ],
     "2G": [
       {
-        "id": "2G-cp-1",
-        "en": "Impulse & Impact Cushioning",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "2G-cp-2",
-        "en": "Conservation of Momentum",
+        "id": "2G-c1",
+        "en": "Definition of momentum and conservation of momentum",
         "type": "concept",
         "mode": "check",
         "count": 5
       },
       {
-        "id": "2G-cp-3",
-        "en": "Elastic vs Inelastic Collisions",
+        "id": "2G-c2",
+        "en": "Change in momentum",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "2G-calc-1",
+        "id": "2G-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Momentum",
-        "zh": "動量",
-        "formula": "p = mv"
+        "en": "p = mv",
+        "formula": "p = mv",
+        "count": 4
       },
       {
-        "id": "2G-calc-2",
+        "id": "2G-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Conservation",
-        "zh": "動量守恆",
-        "formula": "m_1u_1 + m_2u_2 = m_1v_1 + m_2v_2"
+        "en": "m1u1 + m2u2 = m1v1 + m2v2",
+        "formula": "m1u1 + m2u2 = m1v1 + m2v2",
+        "count": 4
       },
       {
-        "id": "2G-calc-3",
+        "id": "2G-f3",
         "type": "calc",
         "mode": "check",
-        "en": "Impulse & Force",
-        "zh": "衝量與衝力",
-        "formula": "F_{\\text{net}} = \\frac{mv-mu}{t}"
+        "en": "F_net = Δp/Δt",
+        "formula": "F_net = Δp/Δt",
+        "count": 4
       },
       {
         "id": "2G-boss",
@@ -28983,41 +29114,34 @@ window.PBA_THEME = {
     ],
     "3D": [
       {
-        "id": "3D-cp-1",
-        "en": "Sound Propagation & Media",
+        "id": "3D-c1",
+        "en": "Sound waves",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "3D-cp-2",
-        "en": "Echoes & Ultrasound",
+        "id": "3D-c2",
+        "en": "Pitch, loudness, timbre and ultrasound",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "3D-cp-3",
-        "en": "Pitch, Loudness, Quality & Noise",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "3D-calc-1",
+        "id": "3D-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Echo Ranging",
-        "zh": "回聲測距",
-        "formula": "d = \\frac{vt}{2}"
+        "en": "v = fλ (sound)",
+        "formula": "v = fλ (sound)",
+        "count": 4
       },
       {
-        "id": "3D-calc-2",
+        "id": "3D-f2",
         "type": "calc",
         "mode": "check",
-        "en": "Sound Speed",
-        "zh": "聲速與波長",
-        "formula": "v = f\\lambda"
+        "en": "d = vt/2 (echo)",
+        "formula": "d = vt/2 (echo)",
+        "count": 4
       },
       {
         "id": "3D-boss",
@@ -29028,26 +29152,19 @@ window.PBA_THEME = {
     ],
     "3E": [
       {
-        "id": "3E-cp-1",
-        "en": "EM Spectrum Order & Properties",
+        "id": "3E-c1",
+        "en": "Electromagnetic spectrum",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 5
       },
       {
-        "id": "3E-cp-2",
-        "en": "EM Wave Applications & Hazards",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "3E-calc-1",
+        "id": "3E-f1",
         "type": "calc",
         "mode": "check",
-        "en": "EM Waves",
-        "zh": "電磁波換算",
-        "formula": "c = f\\lambda"
+        "en": "c = fλ (electromagnetic waves)",
+        "formula": "c = fλ (electromagnetic waves)",
+        "count": 4
       },
       {
         "id": "3E-boss",
@@ -29058,49 +29175,49 @@ window.PBA_THEME = {
     ],
     "4E": [
       {
-        "id": "4E-cp-1",
-        "en": "Current, Voltage & E.M.F.",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "4E-cp-2",
-        "en": "Series & Parallel Circuits",
-        "type": "concept",
-        "mode": "check",
-        "count": 5
-      },
-      {
-        "id": "4E-cp-3",
-        "en": "Short Circuits, Open Circuits & Meters",
-        "type": "concept",
-        "mode": "check",
-        "count": 3
-      },
-      {
-        "id": "4E-calc-1",
-        "type": "calc",
-        "mode": "check",
+        "id": "4E-c1",
         "en": "Current",
-        "zh": "電流",
-        "formula": "I = \\frac{Q}{t}"
+        "type": "concept",
+        "mode": "check",
+        "count": 4
       },
       {
-        "id": "4E-calc-2",
-        "type": "calc",
+        "id": "4E-c2",
+        "en": "Voltage and e.m.f.",
+        "type": "concept",
         "mode": "check",
-        "en": "Voltage",
-        "zh": "電壓",
-        "formula": "V = \\frac{E}{Q}"
+        "count": 4
       },
       {
-        "id": "4E-calc-3",
+        "id": "4E-c3",
+        "en": "Basic meter connections and basic circuits",
+        "type": "concept",
+        "mode": "check",
+        "count": 4
+      },
+      {
+        "id": "4E-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Ohm's Law",
-        "zh": "歐姆定律",
-        "formula": "V = IR"
+        "en": "I = Q/t (current)",
+        "formula": "I = Q/t (current)",
+        "count": 4
+      },
+      {
+        "id": "4E-f2",
+        "type": "calc",
+        "mode": "check",
+        "en": "V = E/Q (potential difference)",
+        "formula": "V = E/Q (potential difference)",
+        "count": 4
+      },
+      {
+        "id": "4E-f3",
+        "type": "calc",
+        "mode": "check",
+        "en": "ε = E/Q (e.m.f.)",
+        "formula": "ε = E/Q (e.m.f.)",
+        "count": 4
       },
       {
         "id": "4E-boss",
@@ -29111,49 +29228,73 @@ window.PBA_THEME = {
     ],
     "4F": [
       {
-        "id": "4F-cp-1",
-        "en": "Alternating Current & r.m.s.",
+        "id": "4F-c1",
+        "en": "Principle of transformer",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "4F-cp-2",
-        "en": "Transformers & Core Losses",
+        "id": "4F-c2",
+        "en": "Power transmission process",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "4F-cp-3",
-        "en": "High-Voltage Power Transmission",
+        "id": "4F-c3",
+        "en": "Alternating current",
         "type": "concept",
         "mode": "check",
-        "count": 3
+        "count": 4
       },
       {
-        "id": "4F-calc-1",
+        "id": "4F-f1",
         "type": "calc",
         "mode": "check",
-        "en": "Transformer",
-        "zh": "變壓器",
-        "formula": "\\frac{V_s}{V_p}=\\frac{N_s}{N_p}"
+        "en": "Vp/Vs = Np/Ns (transformer voltage)",
+        "formula": "Vp/Vs = Np/Ns (transformer voltage)",
+        "count": 4
       },
       {
-        "id": "4F-calc-2",
+        "id": "4F-f2",
         "type": "calc",
         "mode": "check",
-        "en": "R.M.S. Voltage",
-        "zh": "交流電有效值",
-        "formula": "V_{\\text{rms}}=\\frac{V_0}{\\sqrt{2}}"
+        "en": "Is/Ip = Np/Ns (transformer current)",
+        "formula": "Is/Ip = Np/Ns (transformer current)",
+        "count": 4
       },
       {
-        "id": "4F-calc-3",
+        "id": "4F-f3",
         "type": "calc",
         "mode": "check",
-        "en": "Power Loss",
-        "zh": "輸電損耗",
-        "formula": "P_{\\text{loss}}=I^2R"
+        "en": "P_loss = I²R (transmission loss)",
+        "formula": "P_loss = I²R (transmission loss)",
+        "count": 4
+      },
+      {
+        "id": "4F-f4",
+        "type": "calc",
+        "mode": "check",
+        "en": "η = P_out/P_in (efficiency)",
+        "formula": "η = P_out/P_in (efficiency)",
+        "count": 4
+      },
+      {
+        "id": "4F-f5",
+        "type": "calc",
+        "mode": "check",
+        "en": "V_rms = V₀/√2 (r.m.s. voltage)",
+        "formula": "V_rms = V₀/√2 (r.m.s. voltage)",
+        "count": 4
+      },
+      {
+        "id": "4F-f6",
+        "type": "calc",
+        "mode": "check",
+        "en": "I_rms = I₀/√2 (r.m.s. current)",
+        "formula": "I_rms = I₀/√2 (r.m.s. current)",
+        "count": 4
       },
       {
         "id": "4F-boss",

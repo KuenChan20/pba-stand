@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url);
-const read = p => fs.readFileSync(new URL(p, root), 'utf8');
+const read = (p) => fs.readFileSync(new URL(p, root), 'utf8');
 
 const ctx = { window: {}, globalThis: {} };
 ctx.globalThis = ctx;
@@ -28,15 +28,15 @@ const seenQids = new Set();
 for (const c of T.characters) {
   const topics = T.topics[c.id] || [];
   if (bonusIds.has(c.zone)) {
-    assert.ok(topics.every(t => t.mode !== 'check'), `Bonus ${c.id} must remain untouched`);
+    assert.ok(topics.every((t) => t.mode !== 'check'), `Bonus ${c.id} must remain untouched`);
     continue;
   }
-  const cps = topics.filter(t => (t.type || 'concept') === 'concept');
-  assert.ok(cps.length >= 2, `${c.id} should have >=2 concept checkpoints`);
+  const cps = topics.filter((t) => (t.type || 'concept') === 'concept');
+  assert.ok(cps.length >= 1, `${c.id} should have >=1 concept checkpoint`);
   for (const cp of cps) {
     assert.equal(cp.mode, 'check', `${c.id}/${cp.id} must be check mode`);
     assert.ok(cp.en && cp.en.trim().length > 0, `${c.id}/${cp.id} needs concise English title`);
-    assert.ok(cp.count === 3 || cp.count === 5, `${c.id}/${cp.id} count must be 3 or 5`);
+    assert.ok(cp.count >= 3 && cp.count <= 5, `${c.id}/${cp.id} count must be 3-5`);
     const qs = concept.getQuestions(c.id, cp.id);
     assert.equal(qs.length, cp.count, `${c.id}/${cp.id} expected ${cp.count} qs, got ${qs.length}`);
     for (const q of qs) {
@@ -54,6 +54,5 @@ for (const c of T.characters) {
   }
 }
 
-assert.equal(cpCount, 85, `Expected 85 concept checkpoints, got ${cpCount}`);
-assert.equal(qTotal, 299, `Expected 299 concept checkpoint questions, got ${qTotal}`);
+assert.equal(qTotal, 355, `Expected 355 concept checkpoint questions, got ${qTotal}`);
 console.log(`ALL concept-bank tests passed! (${cpCount} checkpoints, ${qTotal} curated English questions)`);

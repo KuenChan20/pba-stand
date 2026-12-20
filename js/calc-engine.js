@@ -31,7 +31,12 @@
     sqrt: Math.sqrt, cbrt: Math.cbrt, log: Math.log10, ln: Math.log, abs: Math.abs, exp: Math.exp,
   };
   const familyOf = u => FAMILIES.find(f => Object.prototype.hasOwnProperty.call(f, u)) || null;
-  const unitOptionsOf = u => { const f = familyOf(u); return f ? Object.keys(f) : (u ? [u] : []); };
+  const isDashUnit = u => {
+    const s = String(u == null ? '' : u).trim();
+    return s === '—' || s === '–' || s === '-' || s === '−';
+  };
+  const displayUnit = u => (isDashUnit(u) ? '' : (u || ''));
+  const unitOptionsOf = u => { const unit = displayUnit(u); const f = familyOf(unit); return f ? Object.keys(f) : (unit ? [unit] : []); };
 
   function normalizeExpr(raw) {
     let s = String(raw == null ? '' : raw).trim();
@@ -124,7 +129,7 @@
     let val;
     try { val = evalExpr(rawInput); }
     catch (e) { return { ok: false, error: e.message || '算式無效', expectedDisplay: q.answer_display || String(q.answer) }; }
-    const targetUnit = q.unit || '';
+    const targetUnit = displayUnit(q.unit || '');
     const unit = chosenUnit || targetUnit;
     const converted = convertUnit(val, unit, targetUnit);
     if (converted === null) {
@@ -225,10 +230,11 @@
   function mount(container, q, opts) {
     _container = container;
     const onSubmit = (opts && opts.onSubmit) || (() => {});
-    const units = unitOptionsOf(q.unit || '');
+    const shownUnit = displayUnit(q.unit || '');
+    const units = unitOptionsOf(shownUnit);
     const unitHtml = units.length > 1
-      ? '<select id="calc-unit" class="calc-unit-select" aria-label="選擇單位">' + units.map(u => '<option value="' + escHtml(u) + '"' + (u === q.unit ? ' selected' : '') + '>' + escHtml(u) + '</option>').join('') + '</select>'
-      : (q.unit ? '<span class="calc-unit-badge">' + escHtml(q.unit) + '</span>' : '');
+      ? '<select id="calc-unit" class="calc-unit-select" aria-label="選擇單位">' + units.map(u => '<option value="' + escHtml(u) + '"' + (u === shownUnit ? ' selected' : '') + '>' + escHtml(u) + '</option>').join('') + '</select>'
+      : (shownUnit ? '<span class="calc-unit-badge">' + escHtml(shownUnit) + '</span>' : '');
     const keysHtml = KEYS.map(([label, val]) => {
       const cls = (val === 'BS' || val === 'CLR') ? 'fn' : (/^[0-9.]$/.test(val) ? 'num' : 'op');
       return '<button type="button" class="calc-key ' + cls + '" data-val="' + escHtml(val) + '">' + escHtml(label) + '</button>';
@@ -255,7 +261,7 @@
       catch (e) { prev.textContent = ''; prev.classList.add('err'); }
     };
     const submit = () => {
-      const u = unitSel ? unitSel.value : (q.unit || '');
+      const u = unitSel ? unitSel.value : displayUnit(q.unit || '');
       const res = markAnswer(inp.value, q, u);
       onSubmit(res);
     };
@@ -278,7 +284,7 @@
     setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
   }
 
-  const api = { FAMILIES, evalExpr, convertUnit, markAnswer, register, getQuestions, mount, revealHint, showFeedback, fmtNum };
+  const api = { FAMILIES, evalExpr, convertUnit, markAnswer, register, getQuestions, mount, revealHint, showFeedback, fmtNum, displayUnit };
   if (typeof globalThis !== 'undefined') globalThis.PBACalc = api;
   if (typeof window !== 'undefined') window.PBACalc = api;
 

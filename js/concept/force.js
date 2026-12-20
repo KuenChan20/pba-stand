@@ -1,203 +1,140 @@
 'use strict';
 (function () {
   if (typeof PBAConcept === 'undefined') return;
-  const c = (q, options, answer) => ({ q, options, answer });
 
-  /* 2A — Galileo Galilei (3 checkpoints, 11 qs) */
-  PBAConcept.register('2A', '2A-cp-1', [
-    c('Which quantity is a vector?',
-      ['Distance', 'Speed', 'Displacement', 'Mass'], 2),
-    c('A runner finishes one full lap on a 400 m track. Her displacement is:',
-      ['400 m', '200 m', '0 m', '800 m'], 2),
-    c('An object slows down while moving to the right. Its acceleration points:',
-      ['to the right', 'to the left', 'vertically upwards', 'nowhere (zero)'], 1),
+  /* 2A */
+  PBAConcept.register("2A", "2A-c1", [
+    { qid: "mechanics-galileo-c1-01", q: "A runner completes one full 400 m lap and returns to her starting point. What is her displacement?", options: ["400 m","0 m","200 m","800 m"], answer: 1 },
+    { qid: "mechanics-galileo-c1-02", q: "A car travels east at 20 m s⁻¹, then turns and travels west at 20 m s⁻¹. Which statement is correct?", options: ["Its speed stays unchanged but velocity changes","Its speed changes but velocity stays unchanged","Its speed and velocity both stay unchanged","Its speed and velocity both change in magnitude"], answer: 0 },
+    { qid: "mechanics-galileo-c1-03", q: "A student walks 3 m east and then 4 m north from the starting point. What is the magnitude of displacement?", options: ["5 m","7 m","1 m","12 m"], answer: 0 },
+    { qid: "mechanics-galileo-c1-04", q: "A cyclist travels 120 m east in 20 s, then 60 m west in 10 s. What is her average velocity eastward?", options: ["6 m s⁻¹","3 m s⁻¹","9 m s⁻¹","2 m s⁻¹"], answer: 3 },
+    { qid: "mechanics-galileo-c1-05", q: "Taking east as positive, a bus moving east slows down steadily before stopping at a station. What is the sign of its acceleration?", options: ["Positive, because its velocity is still eastward","Zero, because the bus is slowing down","Negative, because velocity decreases eastward","Positive, because speed is still non-zero"], answer: 2 },
   ]);
-  PBAConcept.register('2A', '2A-cp-2', [
-    c('The slope of a displacement–time (\\(s\\)–\\(t\\)) graph gives the:',
-      ['acceleration', 'velocity', 'distance travelled', 'net force'], 1),
-    c('The area under a velocity–time (\\(v\\)–\\(t\\)) graph represents:',
-      ['acceleration', 'change in velocity', 'displacement', 'speed'], 2),
-    c('A horizontal line above the time axis on a \\(v\\)–\\(t\\) graph shows:',
-      ['an object at rest', 'uniform velocity', 'uniform acceleration', 'free fall'], 1),
-    c('When a \\(v\\)–\\(t\\) graph crosses the time axis from positive to negative, the object:',
-      ['has zero acceleration', 'stops forever', 'reverses direction', 'moves at constant speed'], 2),
-    c('The area under an acceleration–time (\\(a\\)–\\(t\\)) graph gives the:',
-      ['total distance', 'change in velocity', 'final displacement', 'impulse'], 1),
+  PBAConcept.register("2A", "2A-c2", [
+    { qid: "mechanics-galileo-c2-01", q: "On a displacement–time graph, a straight line rises steadily from the origin for a moving trolley. What does the slope represent?", options: ["Velocity of the trolley","Acceleration of the trolley","Displacement at the start","Total distance travelled overall"], answer: 0 },
+    { qid: "mechanics-galileo-c2-02", q: "On a velocity–time graph, the line slopes downward steadily while remaining above the time axis. What does this show about the object?", options: ["It moves backwards with increasing speed","It moves forwards with decreasing speed","It stays at rest at a fixed position","It moves forwards with increasing speed"], answer: 1 },
+    { qid: "mechanics-galileo-c2-03", q: "For a cart moving along a straight track, the signed area under a velocity–time graph between two times is calculated. What quantity does it give?", options: ["Total distance travelled, regardless of direction","Change in velocity of the cart","Average speed of the cart over the interval","Displacement of the cart during that interval"], answer: 3 },
+    { qid: "mechanics-galileo-c2-04", q: "A displacement–time graph curves upward increasingly steeply for a ball rolling along a straight horizontal track. What is the ball's actual path?", options: ["A curved path rising into the air","A straight path along the track","A circular path around the track","A steep slope climbing ever upward"], answer: 1 },
+    { qid: "mechanics-galileo-c2-05", q: "A displacement–time graph shows a horizontal line at 30 m for several seconds after an object has moved from the origin. What is happening?", options: ["It moves at constant velocity of 30 m s⁻¹","It accelerates steadily away from origin","It remains stationary at 30 m","It returns steadily toward the origin"], answer: 2 },
   ]);
-  PBAConcept.register('2A', '2A-cp-3', [
-    c('In a vacuum, a feather and a hammer dropped together from rest will:',
-      ['hit the ground at the same time', 'the hammer lands first', 'the feather floats', 'fall at constant speed'], 0),
-    c('At the highest point of a ball thrown straight up (no air resistance), its velocity and acceleration are:',
-      ['\\(v = 0, a = 0\\)', '\\(v = 0, a = g\\) downwards', '\\(v = g, a = 0\\)', '\\(v = 0, a = g\\) upwards'], 1),
-    c('A skydiver reaches terminal velocity when:',
-      ['gravity drops to zero', 'air resistance equals weight', 'acceleration equals \\(g\\)', 'the parachute fully stops her'], 1),
+  PBAConcept.register("2A", "2A-c3", [
+    { qid: "mechanics-galileo-c3-01", q: "A ball is thrown vertically upward and reaches its highest point before falling back down. What are its velocity and acceleration there?", options: ["Velocity zero; acceleration zero","Velocity upward; acceleration zero","Velocity downward; acceleration zero","Velocity zero; acceleration downward"], answer: 3 },
+    { qid: "mechanics-galileo-c3-02", q: "Two dense balls of different masses are dropped together from the same height, with air resistance negligible. How do their accelerations compare?", options: ["Heavier ball has greater downward acceleration","Lighter ball has greater downward acceleration","Both have same downward acceleration","Both have zero acceleration while falling"], answer: 2 },
+    { qid: "mechanics-galileo-c3-03", q: "A stone is thrown upward, rises, then falls, with air resistance negligible throughout its flight. Which statement about its acceleration is correct?", options: ["It is upward while rising, downward while falling","It is zero at the highest point only","It increases steadily as speed increases","It is downward throughout whole flight"], answer: 3 },
+    { qid: "mechanics-galileo-c3-04", q: "A ball falls freely from rest near Earth, with air resistance negligible; take g = 10 m s⁻². By how much does its speed increase each second?", options: ["20 m s⁻¹","10 m s⁻¹","5 m s⁻¹","100 m s⁻¹"], answer: 1 },
+    { qid: "mechanics-galileo-c3-05", q: "One ball is dropped and another identical ball is thrown downward from the same height, with air resistance negligible. How do their accelerations compare?", options: ["Thrown ball has greater downward acceleration","Dropped ball has greater downward acceleration","Both have the same downward acceleration","Both accelerations increase as they fall"], answer: 2 },
   ]);
 
-  /* 2B — Isaac Newton (4 checkpoints, 14 qs) */
-  PBAConcept.register('2B', '2B-cp-1', [
-    c('If the net force on a moving object is zero, it will:',
-      ['slow down and stop', 'move at constant velocity', 'accelerate slowly', 'move in a circle'], 1),
-    c('Passengers lurch forward when a bus brakes suddenly because of:',
-      ['a forward force pushing them', 'inertia keeping them moving forward', 'gravity pulling forward', 'air resistance inside the bus'], 1),
-    c('Inertia depends only on an object’s:',
-      ['speed', 'weight', 'mass', 'volume'], 2),
+  /* 2B */
+  PBAConcept.register("2B", "2B-c1", [
+    { qid: "mechanics-newton1-c1-01", q: "A book rests on a table, with gravity acting downward and a normal force upward on it. Why does it remain at rest?", options: ["No forces act on the book at all","The two forces balance, giving zero net force","Gravity stops acting whenever the book is stationary","Normal force is greater than its weight"], answer: 1 },
+    { qid: "mechanics-newton1-c1-02", q: "The same net force is applied separately to an empty trolley and to a heavily loaded trolley on a surface. Which accelerates less, and why?", options: ["Empty trolley, because it has much less inertia","Loaded trolley, because it has less inertia","Both equally, because force is the same","Loaded trolley, because it has greater inertia"], answer: 3 },
+    { qid: "mechanics-newton1-c1-03", q: "A puck slides on perfectly smooth ice with no net force acting on it after being pushed. What happens to its motion?", options: ["It continues at constant velocity in straight line","It gradually slows down and eventually comes to rest","It speeds up because push keeps acting","It stops immediately when push ends"], answer: 0 },
+    { qid: "mechanics-newton1-c1-04", q: "A bus travelling forward brakes suddenly, and an unrestrained passenger lurches forward. Which explanation best accounts for this?", options: ["A forward force throws the passenger toward the front","The bus pushes the passenger forward as it slows down","The passenger's inertia keeps them moving forward","The braking force acts forward on the passenger"], answer: 2 },
   ]);
-  PBAConcept.register('2B', '2B-cp-2', [
-    c('According to Newton’s 2nd law, acceleration is always in the same direction as the:',
-      ['velocity', 'net force', 'displacement', 'friction'], 1),
-    c('Two forces of 8 N right and 3 N left act on a box. The net force is:',
-      ['11 N right', '5 N left', '5 N right', '24 N right'], 2),
-    c('If the same net force acts on a lighter trolley, its acceleration will be:',
-      ['smaller', 'larger', 'unchanged', 'zero'], 1),
-    c('A ball rests on a table. The normal reaction equals its weight because:',
-      ['they are an action–reaction pair', 'net force on the ball is zero', 'the table pushes down', 'inertia cancels gravity'], 1),
-    c('An object with constant speed around a circle has a non-zero net force because its:',
-      ['mass changes', 'direction of velocity keeps changing', 'speed increases', 'inertia disappears'], 1),
+  PBAConcept.register("2B", "2B-c2", [
+    { qid: "mechanics-newton1-c2-01", q: "A net force acts to the left on a cart that is initially moving to the right on a smooth track. What is the direction of its acceleration?", options: ["To the right, following its velocity","To the left, following net force","Zero, until cart stops moving right","Upward, perpendicular to its motion"], answer: 1 },
+    { qid: "mechanics-newton1-c2-02", q: "The net force on a trolley is doubled while its mass remains unchanged on a smooth horizontal surface. What happens to its acceleration?", options: ["It becomes half as large as before","It stays exactly the same as before","It becomes four times as large","It becomes twice as large as before"], answer: 3 },
+    { qid: "mechanics-newton1-c2-03", q: "The same net force acts on two trolleys, where one trolley has twice the mass of the other trolley. How do their accelerations compare?", options: ["Heavier trolley has half the acceleration","Heavier trolley has twice the acceleration","Both trolleys have exactly same acceleration","Heavier trolley has four times acceleration"], answer: 0 },
+    { qid: "mechanics-newton1-c2-04", q: "A box is pushed east with 50 N while friction acts west with 20 N on the box. What is the magnitude and direction of net force?", options: ["70 N east","50 N east","30 N east","30 N west"], answer: 2 },
+    { qid: "mechanics-newton1-c2-05", q: "A car travels east at a constant 15 m s⁻¹ along a straight road for several seconds. What can be concluded about net force on the car?", options: ["Net force is eastward and increasing","Net force is zero despite motion","Net force equals driving force alone","Net force is westward, opposing motion"], answer: 1 },
   ]);
-  PBAConcept.register('2B', '2B-cp-3', [
-    c('A person stands on a scale in a lift accelerating upwards. The scale reading is:',
-      ['less than true weight', 'equal to true weight', 'greater than true weight', 'zero'], 2),
-    c('Which statement about static friction on a resting box is correct?',
-      ['It always equals the maximum limiting friction', 'It matches the applied push until slipping begins', 'It acts in the same direction as the push', 'It depends strongly on contact area'], 1),
-    c('A block slides down a smooth frictionless slope. The normal reaction from the slope is:',
-      ['equal to \\(mg\\)', 'less than \\(mg\\)', 'greater than \\(mg\\)', 'zero'], 1),
+  PBAConcept.register("2B", "2B-c3", [
+    { qid: "mechanics-newton1-c3-01", q: "A horse pulls a cart forward, and the cart pulls the horse backward with an equal force. Why can they accelerate forward together?", options: ["Horse's pull is actually larger than cart's pull","The pair cancels, so ground friction is irrelevant","Both forces act on the horse and cancel","Different objects; ground friction exceeds backward pull"], answer: 3 },
+    { qid: "mechanics-newton1-c3-02", q: "Earth pulls a falling ball downward with gravitational force. Which force forms the Newton's third law pair with this force?", options: ["Ball pulling Earth upward gravitationally","Air resistance pushing upward on the falling ball","Normal force from ground on the ball","Ball's weight acting downward on Earth"], answer: 0 },
+    { qid: "mechanics-newton1-c3-03", q: "A swimmer pushes water backward with her hands and feet while swimming forward through a pool. Why does she move forward?", options: ["Her push creates a forward force on herself","Water resistance disappears when she pushes backward","Water pushes her forward with equal force","Her body moves forward without any external force"], answer: 2 },
+    { qid: "mechanics-newton1-c3-04", q: "A heavy truck collides head-on with a light car, and both vehicles exert forces on each other during impact. How do these forces compare?", options: ["Truck exerts larger force on car","Car exerts larger force on truck","Forces are equal only if their speeds are equal","Forces are equal in magnitude, opposite direction"], answer: 3 },
   ]);
-  PBAConcept.register('2B', '2B-cp-4', [
-    c('Action and reaction forces in Newton’s 3rd law always:',
-      ['act on the same object', 'act on two different objects', 'cancel each other out', 'have different magnitudes'], 1),
-    c('A book lies on Earth’s surface. What is the reaction force to the book’s weight?',
-      ['Normal force from the table on the book', 'Friction on the book', 'Gravitational pull of the book on Earth', 'Air pressure pushing up'], 2),
-    c('A small car hits a heavy truck head-on. Compare the collision forces on each:',
-      ['Car feels a larger force', 'Truck feels a larger force', 'Both feel forces of equal magnitude', 'Forces are zero after impact'], 2),
+  PBAConcept.register("2B", "2B-c4", [
+    { qid: "mechanics-newton1-c4-01", q: "A person stands on a scale in a lift accelerating upward from rest. How does the scale reading compare with person's actual weight?", options: ["Greater, because normal force exceeds weight","Smaller, because normal force is greatly reduced","Equal, because mass remains unchanged","Zero, because lift is accelerating upward"], answer: 0 },
+    { qid: "mechanics-newton1-c4-02", q: "A skydiver falling through air reaches terminal velocity and then continues falling at constant speed. What is true about forces on the skydiver?", options: ["Gravity is greater than air resistance","Air resistance is greater than gravity","Gravity and air resistance balance exactly","No forces act on the falling skydiver at all"], answer: 2 },
+    { qid: "mechanics-newton1-c4-03", q: "Two blocks joined by a taut string on a smooth surface are pulled together by a horizontal force. How do accelerations of the blocks compare?", options: ["Front block accelerates faster than rear","Both blocks have the same acceleration","Rear block accelerates faster than front","Rear block has zero acceleration"], answer: 1 },
+    { qid: "mechanics-newton1-c4-04", q: "A block slides down a smooth slope under gravity alone, without any push along the slope. Which component of weight causes acceleration down the slope?", options: ["Component perpendicular to slope surface","Normal force from slope surface","Whole weight acting vertically downward","Component parallel to slope surface"], answer: 3 },
+    { qid: "mechanics-newton1-c4-05", q: "A person stands on a scale in a lift moving upward at constant velocity between floors. How does the scale reading compare with actual weight?", options: ["Equal, because acceleration is zero","Greater, because lift is moving upward","Smaller, because lift is moving upward","Zero, because velocity is constant"], answer: 0 },
   ]);
 
-  /* 2E — Archimedes (2 checkpoints, 6 qs) */
-  PBAConcept.register('2E', '2E-cp-1', [
-    c('The moment of a force increases when you push:',
-      ['closer to the pivot', 'parallel to the lever arm', 'perpendicularly farther from the pivot', 'with a shorter spanner'], 2),
-    c('If a force’s line of action passes right through the pivot, its moment about that pivot is:',
-      ['maximum', 'zero', 'negative infinity', 'equal to the force'], 1),
-    c('Using a longer crowbar helps lift a heavy rock because it:',
-      ['creates energy', 'gives a larger moment for the same effort force', 'reduces the rock’s weight', 'removes friction'], 1),
-  ]);
-  PBAConcept.register('2E', '2E-cp-2', [
-    c('A rigid body is in complete equilibrium when both:',
-      ['velocity = 0 and mass = 0', 'net force = 0 and net moment = 0', 'action = reaction and speed = constant', 'PE = KE and weight = 0'], 1),
-    c('A traffic cone is made with a wide heavy base mainly to:',
-      ['raise its centre of gravity', 'lower its centre of gravity and increase stability', 'reduce its mass', 'increase air drag'], 1),
-    c('An object topples over when the vertical line from its centre of gravity:',
-      ['passes through the pivot', 'falls outside its base area', 'points straight up', 'crosses the centre of mass'], 1),
+  /* 2C */
+  PBAConcept.register("2C", "2C-c1", [
+    { qid: "mechanics-descartes-c1-01", q: "A ball is projected horizontally from a cliff. Ignoring air resistance, which statement correctly describes its horizontal and vertical motions during flight?", options: ["Gravity increases both horizontal and vertical speeds equally","Horizontal speed constant; vertical speed increases downward","Horizontal speed decreases while vertical speed stays constant","Both speeds remain constant throughout the whole flight"], answer: 1 },
+    { qid: "mechanics-descartes-c1-02", q: "A projectile is launched at an angle to the horizontal. At the highest point, ignoring air resistance, which statement is correct?", options: ["v_y=0, v_x≠0, a=g downward","v_y=0, v_x=0, a=0","v_y maximum, v_x=0, a=g downward","v_y=0, v_x≠0, a=0 exactly"], answer: 0 },
+    { qid: "mechanics-descartes-c1-03", q: "Two projectiles are launched with same speed, one at 30° and one at 60° above horizontal. Which comparison of components is correct?", options: ["60° launch has larger u_x and smaller u_y","Both launches have equal u_x and equal u_y","60° launch has smaller u_x and larger u_y","30° launch has smaller u_x and larger u_y"], answer: 2 },
+    { qid: "mechanics-descartes-c1-04", q: "A stone is thrown horizontally and another is dropped from the same height simultaneously. Ignoring air resistance, what happens?", options: ["Thrown stone lands later because it travels farther","Dropped stone lands later because it starts slower","Thrown stone lands first because horizontal speed helps","Both stones land together after equal falling times"], answer: 3 },
+    { qid: "mechanics-descartes-c1-05", q: "For a projectile launched at an angle, ignoring air resistance, what mainly determines how long it stays in the air before landing?", options: ["Its horizontal component of velocity alone","Its vertical motion and launch height","Its total path length along trajectory","Its mass and horizontal travelling distance"], answer: 1 },
   ]);
 
-  /* 2F — James Watt (3 checkpoints, 11 qs) */
-  PBAConcept.register('2F', '2F-cp-1', [
-    c('You hold a heavy suitcase completely still at waist height. The work done on the suitcase is:',
-      ['positive', 'negative', 'zero', 'equal to its weight'], 2),
-    c('When a force acts perpendicular to an object’s motion (like gravity on a horizontal floor), work done by it is:',
-      ['maximum', 'zero', 'negative', 'always increasing'], 1),
-    c('Two students climb the same stairs; Student A finishes in half the time. Compare their work and power:',
-      ['Same work, A has twice the power', 'A does twice the work, same power', 'Same work and same power', 'A does half the work'], 0),
+  /* 2D */
+  PBAConcept.register("2D", "2D-c1", [
+    { qid: "mechanics-newton2-c1-01", q: "An object moves in a circle at constant speed. Which statement correctly describes its velocity and acceleration during this uniform circular motion?", options: ["Velocity is constant and acceleration is zero","Speed changes but velocity direction stays fixed","Direction changes; acceleration points to centre","Acceleration points outward along the radius direction"], answer: 2 },
+    { qid: "mechanics-newton2-c1-02", q: "At a particular instant, an object in uniform circular motion has velocity directed north. If the centre lies to its west, what is acceleration direction?", options: ["North, along the instantaneous velocity direction","South, opposite to the instantaneous velocity","East, away from the circle centre","West, towards the circle centre"], answer: 3 },
+    { qid: "mechanics-newton2-c1-03", q: "A particle moves around a circular track at steady speed. Which quantity remains constant while the particle continues moving around the complete circle?", options: ["Its velocity vector at every instant","Its speed, but not velocity direction","Its acceleration vector at every instant","Its displacement from the starting point"], answer: 1 },
+    { qid: "mechanics-newton2-c1-04", q: "Which statement explains why uniform circular motion requires a net force even though the moving object's speed does not increase or decrease?", options: ["Direction changes, so acceleration is non-zero","Speed is constant, so acceleration must be zero","Force is needed to maintain constant speed","An outward force balances the inward net force"], answer: 0 },
   ]);
-  PBAConcept.register('2F', '2F-cp-2', [
-    c('A pendulum swings freely in a vacuum. At the lowest point, its:',
-      ['PE is maximum', 'KE is maximum', 'total energy is zero', 'KE equals PE always'], 1),
-    c('If the speed of a car triples, its kinetic energy becomes:',
-      ['3 times larger', '6 times larger', '9 times larger', 'unchanged'], 2),
-    c('A ball rolls down a rough ramp. Its total mechanical energy (KE + PE):',
-      ['increases', 'stays strictly constant', 'decreases as some becomes internal energy', 'drops to zero immediately'], 2),
-    c('When a stretched spring launches a trolley on a smooth track, energy converts from:',
-      ['KE to gravitational PE', 'elastic PE to KE', 'chemical energy to heat', 'nuclear energy to KE'], 1),
-    c('Two identical balls are rolled down two different frictionless paths from the same height. Their speeds at the bottom are:',
-      ['faster for the steeper path', 'faster for the longer path', 'equal', 'dependent on mass'], 2),
+  PBAConcept.register("2D", "2D-c2", [
+    { qid: "mechanics-newton2-c2-01", q: "A car turns along a flat circular bend at constant speed. Which force mainly provides the centripetal force keeping the car on the bend?", options: ["Engine thrust acting forwards along road","Friction between tyres and road surface","Weight acting vertically downwards on car","An extra outward force from turning"], answer: 1 },
+    { qid: "mechanics-newton2-c2-02", q: "A satellite moves in a circular orbit around Earth at constant speed. Which force provides the centripetal force required for its circular motion?", options: ["Earth's gravitational pull on satellite","Engine thrust continuously pushing satellite forwards","Air resistance acting opposite satellite motion","An additional force besides gravity itself"], answer: 0 },
+    { qid: "mechanics-newton2-c2-03", q: "A ball tied to a string moves in a horizontal circle on a smooth table. Which force provides the centripetal force on the ball?", options: ["Weight of the ball acting downwards","Normal reaction from table surface","Tension from string towards centre","An extra force separate from tension"], answer: 2 },
+    { qid: "mechanics-newton2-c2-04", q: "A roller-coaster car passes the top of a vertical circular loop while still in contact with the track. Which forces act towards the centre?", options: ["Weight only, because normal reaction vanishes","Normal reaction only, because weight acts outwards","Friction only, acting along the track","Weight and normal reaction both downwards"], answer: 3 },
+    { qid: "mechanics-newton2-c2-05", q: "A conical pendulum bob moves in a horizontal circle. In its free-body diagram, how should centripetal force be represented correctly for the bob?", options: ["As an extra arrow besides tension, weight","As vertical component of string tension","As horizontal component of string tension","As separate outward force balancing tension"], answer: 2 },
   ]);
-  PBAConcept.register('2F', '2F-cp-3', [
-    c('By the work–energy theorem, the work done by the net force on an object equals its change in:',
-      ['gravitational PE', 'kinetic energy', 'temperature', 'momentum'], 1),
-    c('A motor has an efficiency of 40%. What happens to the other 60% of input energy?',
-      ['It is destroyed', 'It is dissipated mainly as heat and sound', 'It is stored as potential energy', 'It returns to the battery'], 1),
-    c('Why can no real machine have an efficiency greater than 100%?',
-      ['Because friction is always zero', 'Energy cannot be created out of nothing', 'Output power is always bigger', 'Mass decreases with use'], 1),
+  PBAConcept.register("2D", "2D-c3", [
+    { qid: "mechanics-newton2-c3-01", q: "Which statement best defines gravitational force between two separated masses in Newton's law of universal gravitation?", options: ["Attraction proportional to masses' product, inversely to separation squared","Repulsive force proportional to product of the masses involved","Attraction proportional to separation, independent of both masses involved","Attraction acting only when objects touch each other"], answer: 0 },
+    { qid: "mechanics-newton2-c3-02", q: "Two masses attract each other gravitationally. If their separation is doubled while masses stay unchanged, how does gravitational force between them change?", options: ["It becomes one half as large","It becomes one quarter as large","It becomes four times as large","It remains exactly the same size"], answer: 1 },
+    { qid: "mechanics-newton2-c3-03", q: "Earth attracts the Moon gravitationally, and the Moon also attracts Earth. How do these two gravitational forces compare in magnitude and direction?", options: ["Earth's pull is much larger than Moon's","Moon's pull is much larger than Earth's","Equal magnitude but opposite in direction","Equal magnitude and same in direction"], answer: 2 },
+    { qid: "mechanics-newton2-c3-04", q: "What does gravitational field strength g at a point near a planet represent for a small test mass placed at that point?", options: ["Total gravitational force on planet itself","Mass of planet divided by distance","Speed needed to orbit planet circularly","Gravitational force per unit test mass"], answer: 3 },
+  ]);
+  PBAConcept.register("2D", "2D-c4", [
+    { qid: "mechanics-newton2-c4-01", q: "A satellite orbits at height h above Earth's surface, where Earth radius is R. What distance should be used as r in gravitation formulae?", options: ["h, measured from Earth's surface upwards","R + h, measured from Earth's centre","R, measured from Earth's centre only","R − h, measured from Earth's centre"], answer: 1 },
+    { qid: "mechanics-newton2-c4-02", q: "Two satellites of different masses move in the same circular orbit around Earth. Ignoring other forces, how do their orbital speeds compare?", options: ["Heavier satellite must orbit much faster","Lighter satellite must orbit much faster","Speeds depend strongly on satellite masses","Both satellites have the same speed"], answer: 3 },
+    { qid: "mechanics-newton2-c4-03", q: "A satellite is moved to a higher circular orbit around Earth. Compared with its original orbit, how do orbital speed and period change?", options: ["Speed decreases and period becomes longer","Speed increases and period becomes shorter","Speed increases and period becomes longer","Speed decreases and period becomes shorter"], answer: 0 },
+    { qid: "mechanics-newton2-c4-04", q: "An astronaut travels to a planet where gravitational field strength is one quarter of Earth's. How does astronaut's weight there compare with Earth?", options: ["One quarter as large, mass unchanged","Same weight, because mass is unchanged","Four times larger, mass also increases","Zero weight, because gravity is weaker"], answer: 0 },
+    { qid: "mechanics-newton2-c4-05", q: "A geostationary satellite appears fixed above one point on Earth's equator. Which orbital period and direction must this satellite have around Earth?", options: ["12 hours, opposite Earth's rotation direction","24 hours, opposite Earth's rotation direction","12 hours, same direction as Earth rotation","24 hours, same direction as Earth rotation"], answer: 3 },
   ]);
 
-  /* 2G — Christiaan Huygens (Mechanics) (3 checkpoints, 11 qs) */
-  PBAConcept.register('2G', '2G-cp-1', [
-    c('The area under a force–time (\\(F\\)–\\(t\\)) graph represents:',
-      ['work done', 'power', 'impulse (change in momentum)', 'acceleration'], 2),
-    c('Airbags and crumple zones protect passengers mainly by:',
-      ['reducing the change in momentum', 'increasing the time of impact to lower average force', 'making the car stop instantaneously', 'absorbing all mass'], 1),
-    c('A tennis ball bounces back off a wall at the same speed. Compared to sticking to the wall, the impulse is:',
-      ['zero', 'half as large', 'the same', 'twice as large'], 3),
+  /* 2E */
+  PBAConcept.register("2E", "2E-c1", [
+    { qid: "mechanics-archimedes-c1-01", q: "Which distance is used to calculate the moment of a force about a pivot?", options: ["Distance travelled by the point during the turning motion","Perpendicular distance from pivot to line of action","Distance between pivot and centre of the object","Distance moved by force along its own direction"], answer: 1 },
+    { qid: "mechanics-archimedes-c1-02", q: "A force acts directly through the pivot of a lever. What is its moment about that pivot?", options: ["Maximum, because the force passes through the pivot point","Equal to force multiplied by length of the lever arm","Dependent only on the mass of the lever itself","Zero, because perpendicular distance from pivot is zero"], answer: 3 },
+    { qid: "mechanics-archimedes-c1-03", q: "Which change will increase the moment of a force about a pivot, keeping other factors unchanged?", options: ["Applying force farther from pivot, perpendicular to lever","Applying force closer to pivot, perpendicular to lever","Directing force exactly through the pivot point itself","Reducing force while keeping its position completely unchanged"], answer: 0 },
+    { qid: "mechanics-archimedes-c1-04", q: "A perpendicular force acts at a fixed distance from a pivot. If the force doubles while the distance stays unchanged, what happens to the moment?", options: ["It becomes four times as large as before","It becomes half as large as before","It becomes twice as large as before","It remains exactly the same as before"], answer: 2 },
   ]);
-  PBAConcept.register('2G', '2G-cp-2', [
-    c('Total linear momentum of a system is conserved when:',
-      ['kinetic energy is conserved', 'no external net force acts on the system', 'the objects stick together', 'friction is very large'], 1),
-    c('Momentum is a vector quantity, which means during a head-on collision you must:',
-      ['always add speeds ignoring direction', 'assign positive and negative signs to opposite directions', 'ignore the lighter object', 'use kinetic energy only'], 1),
-    c('A cannon recoils backwards when firing a shell because:',
-      ['gravity pushes it back', 'total momentum stays zero (equal and opposite momenta)', 'air resistance stops the shell', 'the shell pulls the cannon back'], 1),
-    c('A rocket accelerates in empty space by:',
-      ['pushing against air behind it', 'ejecting exhaust gas backwards, conserving momentum', 'repelling Earth’s magnetic field', 'increasing its total mass'], 1),
-    c('A ball falls onto Earth. If you define the system as “ball + Earth”, its total momentum is:',
-      ['zero always', 'conserved (ignoring external celestial pulls)', 'increasing downwards', 'lost to air drag'], 1),
-  ]);
-  PBAConcept.register('2G', '2G-cp-3', [
-    c('In a perfectly elastic collision, which quantities are conserved?',
-      ['Momentum only', 'Kinetic energy only', 'Both momentum and total kinetic energy', 'Neither'], 2),
-    c('In an inelastic collision where two trolleys stick together, total KE after collision is:',
-      ['equal to before', 'greater than before', 'less than before', 'always zero'], 2),
-    c('A clay ball hits a stationary trolley and sticks to it. Some KE is converted mainly into:',
-      ['gravitational PE', 'internal energy (heat) and sound', 'nuclear energy', 'light only'], 1),
+  PBAConcept.register("2E", "2E-c2", [
+    { qid: "mechanics-archimedes-c2-01", q: "A rigid body is in equilibrium under several forces. Which conditions must both be satisfied simultaneously?", options: ["Net force zero, but net moment may be non-zero","Net moment zero, but net force may be non-zero","Net force zero and net moment zero together","Each individual force and moment must be zero"], answer: 2 },
+    { qid: "mechanics-archimedes-c2-02", q: "What does the centre of gravity of an object represent in mechanics problems?", options: ["Point where total weight may be considered to act","Point where total mass is physically concentrated inside object","Geometric centre of the object's outer surface area","Point where all applied forces must always act"], answer: 0 },
+    { qid: "mechanics-archimedes-c2-03", q: "Two children balance on a seesaw. The heavier child sits closer to pivot because", options: ["heavier child always produces a smaller moment automatically","distance from pivot does not affect turning effect","pivot removes effect of weight on both sides","smaller distance compensates larger weight, equalising opposite moments"], answer: 3 },
+    { qid: "mechanics-archimedes-c2-04", q: "Which change makes a standing object more stable against toppling over sideways?", options: ["Raising centre of gravity and narrowing its base","Lowering centre of gravity and widening its base","Raising centre of gravity while keeping base unchanged","Moving centre of gravity outside its supporting base"], answer: 1 },
+    { qid: "mechanics-archimedes-c2-05", q: "An object begins to topple when the vertical line through its centre of gravity", options: ["falls outside the base of support of object","passes exactly through centre of its base","remains well inside the base of support","becomes much shorter because the object is tilted slightly"], answer: 0 },
   ]);
 
-  /* 2C — René Descartes (2 checkpoints, 6 qs) */
-  PBAConcept.register('2C', '2C-cp-1', [
-    c('Ignoring air resistance, a bullet fired horizontally and one dropped from the same height:',
-      ['hit the ground at the same time', 'dropped one lands first', 'fired one lands first', 'depends on bullet mass'], 0),
-    c('In the “monkey and hunter” demo, the hunter should aim directly at the monkey because:',
-      ['the dart travels in a straight line', 'both fall vertically with the same acceleration \\(g\\)', 'air pushes the dart upward', 'gravity cancels horizontal motion'], 1),
-    c('Ignoring air resistance, the horizontal velocity component of a projectile:',
-      ['increases steadily', 'decreases to zero at the top', 'remains constant throughout flight', 'reverses after the peak'], 2),
+  /* 2F */
+  PBAConcept.register("2F", "2F-c1", [
+    { qid: "mechanics-watt-c1-01", q: "A student carries a bag horizontally at constant height. How much work does gravity do on bag?", options: ["Positive work, because bag moves forward with student","Negative work, because gravity acts downwards on bag","Work equal to weight multiplied by horizontal distance","Zero work, because displacement is perpendicular to gravity"], answer: 3 },
+    { qid: "mechanics-watt-c1-02", q: "When a constant force acts at an angle to displacement, work done depends on", options: ["full force multiplied by displacement, ignoring angle completely","component of force along displacement multiplied by displacement","component of force perpendicular to displacement multiplied by displacement","force divided by displacement and multiplied by angle"], answer: 1 },
+    { qid: "mechanics-watt-c1-03", q: "Two identical cars move, one twice as fast as other. How do their kinetic energies compare?", options: ["Faster car has twice kinetic energy of slower","Both cars have equal kinetic energy while moving","Faster car has four times kinetic energy","Faster car has half kinetic energy of slower"], answer: 2 },
+    { qid: "mechanics-watt-c1-04", q: "Gravitational potential energy of an object depends on height measured relative to", options: ["a chosen reference level, often the ground","the highest point reached during its motion","centre of Earth in every school problem","its starting speed and mass combined together"], answer: 0 },
+    { qid: "mechanics-watt-c1-05", q: "Which statement correctly distinguishes kinetic energy from gravitational potential energy of an object?", options: ["Kinetic depends on height; potential depends on speed","Both depend only on mass, not motion or height","Kinetic is stored; potential is energy of motion","Kinetic depends on motion; potential depends on height"], answer: 3 },
   ]);
-  PBAConcept.register('2C', '2C-cp-2', [
-    c('At the highest point of a projectile launched at an angle (no air drag), its speed is:',
-      ['zero', 'equal to its horizontal velocity component', 'maximum', 'equal to its launch speed'], 1),
-    c('At what launch angle (no air resistance) does a projectile reach maximum horizontal range on level ground?',
-      ['30°', '45°', '60°', '90°'], 1),
-    c('When air resistance is present, compared to a vacuum trajectory, a projectile has:',
-      ['longer range and symmetric path', 'shorter range and steeper descent', 'higher peak height', 'constant horizontal speed'], 1),
+  PBAConcept.register("2F", "2F-c2", [
+    { qid: "mechanics-watt-c2-01", q: "A ball falls freely without air resistance. Which energy change occurs as it speeds up?", options: ["Kinetic energy converts into gravitational potential energy gradually","Gravitational potential energy converts into kinetic energy gradually","Total mechanical energy increases because speed is increasing","Both kinetic and potential energies increase together continuously"], answer: 1 },
+    { qid: "mechanics-watt-c2-02", q: "A sliding block slows down because of friction on horizontal surface. Its lost kinetic energy mainly becomes", options: ["internal energy of block and surface, warming them","gravitational potential energy as block moves horizontally forward","extra kinetic energy stored inside the sliding block","power supplied back to the person pushing it"], answer: 0 },
+    { qid: "mechanics-watt-c2-03", q: "Two machines do same work, but one finishes sooner. Which statement about power is correct?", options: ["Both have same power because work is equal","Slower machine has greater power because time longer","Faster machine has greater power, transferring energy quicker","Power depends only on total work, not time"], answer: 2 },
+    { qid: "mechanics-watt-c2-04", q: "In a pendulum swing with friction and air resistance, total mechanical energy gradually decreases because", options: ["energy is destroyed whenever pendulum changes its direction of motion","gravitational potential energy cannot convert back into kinetic energy","kinetic energy exists only at the lowest point reached","some mechanical energy transfers into internal energy of surroundings"], answer: 3 },
+    { qid: "mechanics-watt-c2-05", q: "Which unit pair correctly matches energy transferred and power respectively in SI units?", options: ["Watt for energy, joule for power respectively","Joule for energy, watt for power respectively","Newton for energy, joule for power respectively","Joule for energy, newton for power respectively"], answer: 1 },
   ]);
 
-  /* 2D — Isaac Newton (Gravitation) (4 checkpoints, 12 qs) */
-  PBAConcept.register('2D', '2D-cp-1', [
-    c('For uniform circular motion, both centripetal force and acceleration point:',
-      ['tangentially forward', 'radially outwards', 'towards the centre of the circle', 'vertically upwards'], 2),
-    c('If the string breaks on a ball whirled horizontally in a circle, the ball flies off:',
-      ['straight outwards along the radius', 'straight along the tangent', 'spiralling inwards', 'vertically up'], 1),
-    c('Is “centripetal force” a separate new type of fundamental force?',
-      ['Yes, created by rotation', 'No, it is the net force pointing toward the centre', 'Yes, equal to centrifugal force', 'Only in outer space'], 1),
+  /* 2G */
+  PBAConcept.register("2G", "2G-c1", [
+    { qid: "mechanics-huygens-momentum-c1-01", q: "Which statement correctly describes momentum of a moving object in physics?", options: ["Scalar quantity equal to mass divided by velocity","Vector quantity equal to force multiplied by time","Vector quantity equal to mass multiplied by velocity","Scalar quantity equal to mass multiplied by speed"], answer: 2 },
+    { qid: "mechanics-huygens-momentum-c1-02", q: "Two identical balls move towards each other at equal speeds. Their total momentum is", options: ["zero, because opposite momenta cancel each other out","double momentum of one ball, ignoring direction","equal to momentum of faster ball only","impossible to determine without knowing both their masses exactly"], answer: 0 },
+    { qid: "mechanics-huygens-momentum-c1-03", q: "Total momentum of a system is conserved during collision when", options: ["kinetic energy is also conserved in every collision","objects stick together after colliding with each other","each object keeps its own momentum unchanged throughout","net external force on system is negligible"], answer: 3 },
+    { qid: "mechanics-huygens-momentum-c1-04", q: "A stationary cannon fires a shell forwards and recoils backwards, with negligible external impulse during firing, because", options: ["shell pushes air, which then pushes cannon backwards","total momentum remains zero, so momenta are opposite","cannon gains kinetic energy without gaining any momentum","recoil speed must equal shell speed after firing"], answer: 1 },
+    { qid: "mechanics-huygens-momentum-c1-05", q: "Two trolleys collide and stick together on frictionless track. Which quantity is definitely conserved?", options: ["Total kinetic energy of both trolleys after collision","Speed of each trolley individually after the collision","Total momentum of both trolleys after collision","Velocity of heavier trolley before the collision"], answer: 2 },
   ]);
-  PBAConcept.register('2D', '2D-cp-2', [
-    c('Banking a highway curve helps cars turn safely because:',
-      ['friction disappears', 'a component of normal reaction provides centripetal force', 'weight decreases on slopes', 'gravity pulls horizontally'], 1),
-    c('At the top of a vertical loop-the-loop, a coaster stays on track if its minimum speed lets:',
-      ['weight alone supply the required centripetal force', 'normal reaction equal zero and weight point up', 'friction cancel gravity', 'acceleration equal zero'], 0),
-    c('In a conical pendulum swinging steadily, the horizontal component of tension provides the:',
-      ['weight balance', 'centripetal force', 'frictional drag', 'gravitational pull'], 1),
+  PBAConcept.register("2G", "2G-c2", [
+    { qid: "mechanics-huygens-momentum-c2-01", q: "Newton's second law can be expressed by saying net force equals", options: ["rate of change of momentum of object","momentum multiplied by time taken to change","change in velocity divided by mass alone","mass multiplied by displacement during the motion"], answer: 0 },
+    { qid: "mechanics-huygens-momentum-c2-02", q: "On a force-time graph for a collision, area under curve represents", options: ["distance travelled by object during the collision","kinetic energy gained by object during collision","average speed of object during the collision","change in momentum of object during collision"], answer: 3 },
+    { qid: "mechanics-huygens-momentum-c2-03", q: "Airbags reduce injury in car crashes mainly because they", options: ["reduce change in momentum needed to stop passenger","extend stopping time, reducing average force on passenger","remove momentum instantly without exerting any force","increase passenger mass during the sudden stopping process"], answer: 1 },
+    { qid: "mechanics-huygens-momentum-c2-04", q: "A ball rebounds from a wall after hitting it at the same speed as a ball that stops. Compared with stopping, its momentum change is", options: ["smaller, because rebound speed is usually lower","zero, because speed magnitude may remain similar","larger, because velocity direction reverses during rebound","unchanged, because mass of the ball remains constant"], answer: 2 },
+    { qid: "mechanics-huygens-momentum-c2-05", q: "Catching a fast ball with hands moving backwards reduces the average force because", options: ["the ball's momentum change becomes zero during catching","longer contact time increases the average force instead","moving hands reduce the ball's initial momentum before contact","same momentum change occurs over a longer time interval"], answer: 3 },
   ]);
-  PBAConcept.register('2D', '2D-cp-3', [
-    c('If the distance between two masses doubles, their gravitational attraction becomes:',
-      ['half as large', 'one-quarter as large', 'twice as large', 'four times as large'], 1),
-    c('Gravitational field strength \\(g\\) at a point depends on:',
-      ['the test mass placed there', 'the planet’s mass and distance from its centre', 'the planet’s temperature', 'air pressure'], 1),
-    c('Why does Earth stay in orbit instead of falling straight into the Sun?',
-      ['There is no gravity in space', 'Its sideways orbital velocity keeps it continuously falling around the Sun', 'Solar light pushes Earth back', 'Magnetic repulsion balances gravity'], 1),
-  ]);
-  PBAConcept.register('2D', '2D-cp-4', [
-    c('Astronauts feel “weightless” inside an orbiting space station because:',
-      ['gravity is zero at that altitude', 'both they and the station are in free fall together', 'air pressure cancels gravity', 'their mass becomes zero'], 1),
-    c('A geostationary satellite must orbit above the:',
-      ['North Pole', 'South Pole', 'equator, with a period of 24 hours', 'tropics, with a period of 12 hours'], 2),
-    c('Compared to a low-Earth orbit satellite, a higher-orbit satellite moves:',
-      ['faster with shorter period', 'slower with longer period', 'at the exact same speed', 'without centripetal force'], 1),
-  ]);
+
 })();
