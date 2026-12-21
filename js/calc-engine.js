@@ -158,6 +158,9 @@
       }));
     });
   }
+  function reset() {
+    for (const sid of Object.keys(BANK)) delete BANK[sid];
+  }
   function getQuestions(sid, topicId) {
     const arr = BANK[sid] || [];
     if (!topicId) return arr.slice();
@@ -284,7 +287,7 @@
     setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
   }
 
-  const api = { FAMILIES, evalExpr, convertUnit, markAnswer, register, getQuestions, mount, revealHint, showFeedback, fmtNum, displayUnit };
+  const api = { FAMILIES, evalExpr, convertUnit, markAnswer, register, getQuestions, mount, revealHint, showFeedback, fmtNum, displayUnit, reset };
   if (typeof globalThis !== 'undefined') globalThis.PBACalc = api;
   if (typeof window !== 'undefined') window.PBACalc = api;
 

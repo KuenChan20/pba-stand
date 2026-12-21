@@ -58,7 +58,11 @@
     });
   }
 
-  const api = { register, getQuestions, listTopicIds, shuffleCopy, withShuffledOptions };
+  function reset() {
+    for (const sid of Object.keys(_store)) delete _store[sid];
+  }
+
+  const api = { register, getQuestions, listTopicIds, shuffleCopy, withShuffledOptions, reset };
   root.PBAConcept = api;
   if (typeof window !== 'undefined') window.PBAConcept = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

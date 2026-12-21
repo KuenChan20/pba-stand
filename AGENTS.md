@@ -53,12 +53,12 @@ Open only the files in the row. `js/theme.js` is very large (content + config) �
 | Adventure battle, skills, screens, save, leaderboard UI | `js/app.js` | `css/style.css`; content in `js/theme.js` |
 | 領域選擇頁（列表預覽 + 群像 + 進度燈 + 圖卡上「進入此領域」） | `index.html` `#screen-adv`（`.adv-picker-hero` 內 `.adv-enter-wrap`）, `js/app.js` (`advDomainRowHTML`, `renderAdvDomainList`, `selectAdvDomain`, `zonePickerAccent`), `css/style.css` `.adv-picker` / `.adv-domain-pip` / `.adv-domain-label` | `img/groups/`；`theme.zones` 主色 |
 | 獨立科學家專頁（7+2 領域、多題型關卡分類） | `index.html` `#screen-scientist`, `js/app.js` (`openScientistPage`, `buildScientistStagesHTML`, `topicsOf`, `backFromScientist`), `css/style.css` `#screen-scientist` / `.stage-type-*` | `docs/ARCHITECTURE.md` §23 |
-| Adventure Concept 檢核（`mode: 'check'`，新 355 題） | `js/concept-bank.js`, `js/concept/{heat,force,wave,em,nuclear_electives}.js` | `js/theme.js` `topics`, `tests/concept-bank.test.mjs`, `tests/adventure-bank.test.mjs`, `docs/ARCHITECTURE.md` §23 |
-| Adventure Calc 特訓（`mode: 'check'`，新 441 題）＋計算機引擎＋`BOSS` 綜合對決 | `js/calc-engine.js`, `js/calc/{heat,force,wave,em,nuclear_electives}.js`, `js/app.js` (`submitCalcAnswer`, `isCalcBattle`) | `js/theme.js` `topics`, `tests/calc-engine.test.mjs`, `tests/calc-bank.test.mjs`, `tests/adventure-bank.test.mjs`, `docs/ARCHITECTURE.md` §23 |
+| Adventure Concept 檢核（`mode: 'check'`，新 355 題） | `js/concept-bank.js`, `js/concept/{heat,force,wave,em,nuclear_electives}.js`, `js/gas-sync.js` | `js/theme.js` `topics`, `tests/concept-bank.test.mjs`, `tests/adventure-bank.test.mjs`, `tests/cloud-adventure-bank.test.mjs`, `docs/ARCHITECTURE.md` §23 |
+| Adventure Calc 特訓（`mode: 'check'`，新 441 題）＋計算機引擎＋`BOSS` 綜合對決 | `js/calc-engine.js`, `js/calc/{heat,force,wave,em,nuclear_electives}.js`, `js/gas-sync.js`, `js/app.js` (`submitCalcAnswer`, `isCalcBattle`) | `js/theme.js` `topics`, `tests/calc-engine.test.mjs`, `tests/calc-bank.test.mjs`, `tests/adventure-bank.test.mjs`, `tests/cloud-adventure-bank.test.mjs`, `docs/ARCHITECTURE.md` §23 |
 | Styles, layout, responsive | `css/style.css` | `index.html` |
 | Game content / settings / titles | `js/theme.js` | `docs/ARCHITECTURE.md` §11 |
 | Login, Supabase auth, results, leaderboard RPC | `js/supabase.js` | `docs/ARCHITECTURE.md` §5–§9 |
-| Cloud question bank (Google Sheet) | `js/gas-sync.js` | `docs/questions_v2.csv`; `docs/DEPLOY.md` 雲端題庫 |
+| Cloud question bank (Google Sheet) | `js/gas-sync.js` | `docs/questions_v2.csv`; `docs/DEPLOY.md` 雲端題庫；Adventure Concept／Calc 讀 `concept`／`calc` 分頁，失敗回內建 `js/concept`／`js/calc`；Boss／Ball Run／波紋仍讀 `questions` 分頁 |
 | Solo Ball Run gameplay (time, distance, skills, scoring) | `js/app.js` (`raceTick()`, `RUN_*` constants) | `docs/ARCHITECTURE.md` §20, §22 |
 | Ball Run 3D scene, horse, track, camera, effects | `js/pbr-3d.js`, `js/race3d/*` | `docs/ARCHITECTURE.md` §20 (`js/race3d/shade.js` is shared with Hamon) |
 | Ball Run online (rooms, sync, heartbeat) | `js/pbr-online.js`, `worker/src/*` (`room.js`, `registry.js`, `physics.js`, `auth.js`, `index.js`) | `js/pbr-logic.js`（180 秒／130 KM／巡航 0.56，唔喺 `app.js` 的 `RUN_*`）；`docs/ARCHITECTURE.md` §19; `sql/README.md` |

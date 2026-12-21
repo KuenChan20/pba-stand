@@ -2361,6 +2361,20 @@ function loadQuestionBank(force){
       }
     });
   }
+  if (window.GasSync && GasSync.isConfigured && GasSync.fetchAdventureBanks){
+    GasSync.fetchAdventureBanks(force).then(banks => {
+      if (banks && banks.concept && GasSync.applyConceptBank) GasSync.applyConceptBank(banks.concept);
+      if (banks && banks.calc && GasSync.applyCalcBank) GasSync.applyCalcBank(banks.calc);
+      if ((!banks || !banks.concept || !banks.calc) && !force) {
+        setTimeout(() => {
+          GasSync.fetchAdventureBanks(true).then(retry => {
+            if (retry && retry.concept && GasSync.applyConceptBank) GasSync.applyConceptBank(retry.concept);
+            if (retry && retry.calc && GasSync.applyCalcBank) GasSync.applyCalcBank(retry.calc);
+          });
+        }, 3000);
+      }
+    });
+  }
 }
 /* SSO 登入成功後重取雲端題庫 */
 /* 每場戰鬥使用該課題的題池(雲端優先,本地備用),循環出題直至擊倒對手 */
