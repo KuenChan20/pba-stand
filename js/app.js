@@ -2654,9 +2654,9 @@ function onTimeout(){
   if (BT.isCheckMode){
     BT.wrong++;
     save.totalWrong++;
-    const canRetry = recordCheckWrong(q);
-    $('#bt-verdict').textContent = canRetry ? 'TIME UP — 多一次機會回答' : 'TIME UP — 未掌握此題';
-    hurtFX(0, { label: canRetry ? '多一次機會回答' : '未掌握' });
+    recordCheckWrong(q);
+    $('#bt-verdict').textContent = 'TIME UP';
+    hurtFX(0, { label: null });
     const failKey = BT.wrong >= 2 ? 'fail2' : 'fail1';
     playSfx(failKey, .4);
   } else {
@@ -2761,7 +2761,7 @@ function submitCalcAnswer(res){
     const dmg = calcAttackDamage(isSpeedBonus);
     if (BT.isCheckMode){
       BT.mastered++;
-      $('#bt-verdict').textContent = isSpeedBonus ? 'SPEED BONUS! +1 已掌握!' : '✓ +1 已掌握!';
+      $('#bt-verdict').textContent = isSpeedBonus ? 'SPEED BONUS!' : '';
     } else {
       BT.enemyHP = Math.max(0, BT.enemyHP - dmg);
       $('#bt-verdict').textContent = isSpeedBonus ? 'SPEED BONUS! オラオラオラ!' : 'CALCULATION HIT! オラオラ!';
@@ -2773,9 +2773,9 @@ function submitCalcAnswer(res){
   } else {
     BT.combo = 0; BT.wrong++; save.totalWrong++;
     if (BT.isCheckMode){
-      const canRetry = recordCheckWrong(q);
-      $('#bt-verdict').textContent = canRetry ? '多一次機會回答' : '未掌握此題';
-      hurtFX(0, { label: canRetry ? '多一次機會回答' : '未掌握' });
+      recordCheckWrong(q);
+      $('#bt-verdict').textContent = '';
+      hurtFX(0, { label: null });
     } else {
       let dmg = BT.wrong >= 2 ? Math.round(20 * 1.2) : 20;
       if (BT.mihActive) dmg = Math.round(dmg * 1.5);
@@ -2834,7 +2834,7 @@ function answer(i){
     const dmg = calcAttackDamage(isSpeedBonus);
     if (BT.isCheckMode){
       BT.mastered++;
-      $('#bt-verdict').textContent = isSpeedBonus ? 'SPEED BONUS! +1 已掌握!' : '✓ +1 已掌握!';
+      $('#bt-verdict').textContent = isSpeedBonus ? 'SPEED BONUS!' : '';
     } else {
       BT.enemyHP = Math.max(0, BT.enemyHP - dmg);
       $('#bt-verdict').textContent =
@@ -2855,9 +2855,9 @@ function answer(i){
     BT.combo = 0; BT.wrong++;
     save.totalWrong++;
     if (BT.isCheckMode){
-      const canRetry = recordCheckWrong(q);
-      $('#bt-verdict').textContent = canRetry ? '多一次機會回答' : '未掌握此題';
-      hurtFX(0, { label: canRetry ? '多一次機會回答' : '未掌握' });
+      recordCheckWrong(q);
+      $('#bt-verdict').textContent = '';
+      hurtFX(0, { label: null });
     } else {
       /* 答錯扣 20, 連錯 ×1.2, Made in Heaven 強力反擊 */
       let dmg = 20;
@@ -2931,11 +2931,13 @@ function attackFX(dmg, opts){
   }
   const bar = fxAnchorRect($('.enemy-hp-bar'));
   const hitKey = BT.combo >= 3 ? 'hit3' : (BT.combo === 2 ? 'hit2' : 'hit1');
-  const label = opts.label != null ? opts.label : (BT.isCheckMode ? '+1 已掌握' : ('-' + dmg));
-  const x = BT.isCheckMode
-    ? Math.min(bar.left + bar.width * 0.5, Math.max(16, (window.innerWidth || 390) - 150))
-    : Math.min(bar.right + 12, Math.max(16, (window.innerWidth || 390) - 90));
-  dmgNumber(x, bar.top + bar.height/2 - 10, label, false, sfxMs(hitKey));
+  const label = 'label' in opts ? opts.label : (BT.isCheckMode ? '' : ('-' + dmg));
+  if (label){
+    const x = BT.isCheckMode
+      ? Math.min(bar.left + bar.width * 0.5, Math.max(16, (window.innerWidth || 390) - 150))
+      : Math.min(bar.right + 12, Math.max(16, (window.innerWidth || 390) - 90));
+    dmgNumber(x, bar.top + bar.height/2 - 10, label, false, sfxMs(hitKey));
+  }
 }
 function hurtFX(dmg, opts){
   opts = opts || {};
@@ -2960,7 +2962,7 @@ function hurtFX(dmg, opts){
     setTimeout(() => el.remove(), 2000);
   }
   const failKey = BT.wrong >= 2 ? 'fail2' : 'fail1';
-  const label = opts.label != null ? opts.label : ('-' + dmg);
+  const label = 'label' in opts ? opts.label : ('-' + dmg);
   const numLeft = Math.min(anchor.left + anchor.width / 2, Math.max(16, (window.innerWidth || 390) - 180));
   const numTop = BT.isCheckMode ? Math.max(48, anchor.top + anchor.height * 0.15) : (anchor.top - 10);
   if (label) dmgNumber(numLeft, numTop, label, true, sfxMs(failKey));
