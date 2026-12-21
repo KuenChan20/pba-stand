@@ -200,16 +200,13 @@
     if (inp) inp.classList.add(res.ok ? 'is-ok' : 'is-bad');
     const fb = _container.querySelector('#calc-feedback');
     if (!fb) return;
-    const stepsHtml = (Array.isArray(q.steps) && q.steps.length)
-      ? '<div class="calc-steps">' + q.steps.map(st => '<div class="calc-step">' + escHtml(st) + '</div>').join('') + '</div>'
-      : '';
+    /* 計算題不顯示解題步驟與參考答案 */
     const head = res.ok
-      ? '<div class="calc-fb-head ok">答案正確 ✓ ' + escHtml(res.expectedDisplay || '') + '</div>'
-      : '<div class="calc-fb-head bad">' + (res.timeout ? '時間到！' : (res.error ? escHtml(res.error) + ' · ' : '答案未符 · ')) + '參考答案：' + escHtml(res.expectedDisplay || String(q.answer)) + '</div>';
+      ? '<div class="calc-fb-head ok">答案正確 ✓</div>'
+      : '<div class="calc-fb-head bad">' + (res.timeout ? '時間到！' : (res.error ? escHtml(res.error) : '答案未符')) + '</div>';
     const nextHtml = onNext ? '<button type="button" class="calc-next-btn big-cta" id="calc-next-btn">下一題 NEXT →</button>' : '';
-    fb.innerHTML = head + stepsHtml + nextHtml;
+    fb.innerHTML = head + nextHtml;
     fb.hidden = false;
-    renderMath(fb);
     const nb = fb.querySelector('#calc-next-btn');
     if (nb && onNext) nb.onclick = onNext;
   }

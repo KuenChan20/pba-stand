@@ -676,9 +676,19 @@ function duckBgmForSfx(key){
     flushPendingBgm();
   }, ms);
 }
+const VERDICT_SFX_KEYS = new Set(['hit1','hit2','hit3','fail1','fail2','fail3','single_ora']);
+function stopVerdictSfx(exceptKey){
+  for (const k of VERDICT_SFX_KEYS){
+    if (exceptKey && k === exceptKey) continue;
+    const a = SFX_POOL[k];
+    if (!a) continue;
+    try{ a.pause(); a.currentTime = 0; }catch(e){}
+  }
+}
 function playSfx(key, vol, rate){
   try{
     const orig = SFX_POOL[key]; if (!orig) return;
+    if (VERDICT_SFX_KEYS.has(key)) stopVerdictSfx(key);
     const a = orig;
     a.currentTime = 0;
     a.volume = Math.min(1, vol || 0.5);
@@ -812,8 +822,17 @@ const SFX_DUR = {
   adventure: 2.25, start: 2.32,
 };
 function sfxMs(key, buf){ return ((SFX_DUR[key] || 0) * 1000) + (buf === undefined ? 400 : buf); }
+let _activeGifEl = null;
+let _activeGifTimer = null;
+function clearGifFX(){
+  if (_activeGifTimer){ clearTimeout(_activeGifTimer); _activeGifTimer = null; }
+  if (_activeGifEl){ _activeGifEl.remove(); _activeGifEl = null; }
+  const layer = $('#fx-layer');
+  if (layer) layer.querySelectorAll('.gif-fx-overlay').forEach(el => el.remove());
+}
 function gifFX(entry, side, box){
   if (!entry || reducedMotion) return false;
+  clearGifFX();
   const el = document.createElement('div');
   el.className = 'gif-fx-overlay ' + (side || 'right');
   const img = document.createElement('img');
@@ -825,10 +844,15 @@ function gifFX(entry, side, box){
   }
   img.src = 'img/gif/' + entry.src + '.gif';
   img.alt = '';
-  img.onerror = () => el.remove(); /* 載入失敗退回純文字特效 */
+  img.onerror = () => { if (_activeGifEl === el) _activeGifEl = null; el.remove(); }; /* 載入失敗退回純文字特效 */
   el.appendChild(img);
   $('#fx-layer').appendChild(el);
-  setTimeout(() => el.remove(), entry.dur || 3400);
+  _activeGifEl = el;
+  _activeGifTimer = setTimeout(() => {
+    if (_activeGifEl === el) _activeGifEl = null;
+    _activeGifTimer = null;
+    el.remove();
+  }, entry.dur || 3400);
   return true;
 }
 
@@ -2393,16 +2417,52 @@ const BT = {
   q:0, combo:0, maxCombo:0, wrong:0, answered:false, results:[], over:false,
   qStart:0, twPauseUntil:0, twPauseDur:0, twCompensated:true, timerInterval:null, answeredCount:0, correctCount:0,
   topicId:null, topicType:'concept', isCheckMode:false, mastered:0, checkTotal:0,
+  checkAttempts:null, checkFailed:0,
 };
 const isCalcBattle = () => BT.topicType === 'calc' || !!(BT.questions && BT.questions[BT.q] && BT.questions[BT.q].type === 'calc');
 const questionTimeLimit = () => isCalcBattle() ? 60 : QUESTION_TIME;
 const speedBonusLimit = () => isCalcBattle() ? 25 : SPEED_BONUS_TIME;
+function calcAttackDamage(isSpeedBonus){
+  const base = BT.topicType === 'boss' ? 20 : 10;
+  let dmg = isSpeedBonus ? Math.round(base * 1.5) : base;
+  if (BT.combo >= 3) dmg = Math.round(dmg * 1.6);
+  else if (BT.combo >= 2) dmg = Math.round(dmg * 1.2);
+  if (BT.kcActive) dmg = Math.round(dmg * 1.5);
+  if (BT.mihActive) dmg = Math.round(dmg * 1.5);
+  return dmg;
+}
+function recordCheckWrong(q){
+  if (!BT.checkAttempts) BT.checkAttempts = new Map();
+  const tries = (BT.checkAttempts.get(q) || 0) + 1;
+  BT.checkAttempts.set(q, tries);
+  if (tries < 2){
+    BT.questions.push(q);
+    return true;
+  }
+  BT.checkFailed++;
+  return false;
+}
+function advanceBattleQuestion(){
+  clearTimeout(BT.nextTimer);
+  if (BT.over) return;
+  if (BT.isCheckMode){
+    if (BT.mastered >= BT.checkTotal) return endBattle(true);
+    if (BT.q + 1 >= BT.questions.length) return endBattle(false, 'check');
+    BT.snapshot = null; BT.q++; renderQuestion(); return;
+  }
+  if (BT.enemyHP <= 0) return endBattle(true);
+  if (BT.playerHP <= 0) return endBattle(false, 'hp');
+  BT.snapshot = null; /* 進入下一題後 Bite the Dust 不可跨題回滾 */
+  BT.q++;
+  renderQuestion();
+}
 function zoneIdx(zid){ return PATH.indexOf(zid); }
 
 function startBattle(sid, skills, topicId){
   const s = scientists.find(x => x.id === sid); if (!s) return;
   const tid = topicId || topicsOf(s)[0].id;
   const qs = battleQuestions(s, tid); if (!qs.length) return;
+  clearGifFX();
   BT.s = s; BT.questions = qs; BT.q = 0; BT.combo = 0; BT.maxCombo = 0; BT.wrong = 0;
   BT.results = []; BT.answered = false; BT.over = false;
   BT.answeredCount = 0; BT.correctCount = 0;
@@ -2412,8 +2472,12 @@ function startBattle(sid, skills, topicId){
   BT.isCheckMode = !!(_btMeta && _btMeta.mode === 'check');
   BT.mastered = 0;
   BT.checkTotal = qs.length;
-  /* 敵方血量依課題數縮放:1 課題 120 / 2 課題 100 / 3 課題 80 */
-  BT.enemyMax = ({1:120, 2:100, 3:80})[Math.min(3, topicsOf(s).length)] || 120;
+  BT.checkAttempts = new Map();
+  BT.checkFailed = 0;
+  /* BOSS 固定 100 血；一般冒險敵方血量依課題數縮放:1 課題 120 / 2 課題 100 / 3 課題 80 */
+  BT.enemyMax = BT.topicType === 'boss'
+    ? 100
+    : (({1:120, 2:100, 3:80})[Math.min(3, topicsOf(s).length)] || 120);
   BT.enemyHP = BT.enemyMax;
   BT.playerMax = playerMaxHP();
   BT.playerHP = BT.playerMax;
@@ -2468,6 +2532,12 @@ function battleMenaceLoop(){
 }
 
 function updateHPBars(){
+  const cm = $('#combo-meter');
+  if (cm){
+    cm.style.opacity = BT.combo >= 2 ? 1 : 0;
+    cm.classList.toggle('hot', BT.combo >= 3);
+    $('#combo-num').textContent = BT.combo;
+  }
   if (BT.isCheckMode){
     const pct = BT.checkTotal ? clamp(BT.mastered / BT.checkTotal * 100, 0, 100) : 0;
     $('#bt-enemy-hp').style.width = pct + '%';
@@ -2484,10 +2554,6 @@ function updateHPBars(){
   pf.className = 'hp-fill player' + (pPct <= 25 ? ' low' : pPct <= 55 ? ' mid' : '');
   $('#bt-player-hp-text').textContent = Math.max(0,BT.playerHP) + ' / ' + BT.playerMax;
   $('#bt-player-name').textContent = 'YOU · LV.' + save.level;
-  const cm = $('#combo-meter');
-  cm.style.opacity = BT.combo >= 2 ? 1 : 0;
-  cm.classList.toggle('hot', BT.combo >= 3);
-  $('#combo-num').textContent = BT.combo;
   /* 低血量警告 */
   $('#battle-arena').classList.toggle('low-hp', BT.playerHP > 0 && pPct <= 30);
 }
@@ -2578,36 +2644,39 @@ function onTimeout(){
   const s = BT.s, q = BT.questions[BT.q];
   const opts = $$('#bt-options .quiz-option');
   opts.forEach(b => b.disabled = true);
-  if (opts[q.answer]) opts[q.answer].classList.add('reveal-correct');
+  if (!BT.isCheckMode && opts[q.answer]) opts[q.answer].classList.add('reveal-correct');
   BT.combo = 0;
   BT.results[BT.answeredCount] = false;
   BT.answeredCount++;
-  $('#bt-verdict').textContent = BT.isCheckMode ? 'TIME UP — 已放回隊尾，稍後再檢核!' : 'TIME UP — 時間到! 扣 15 HP';
-  $('#bt-verdict').classList.add('bad');
-    playSfx('single_ora', .4);
   if (window.SupabaseAPI && SupabaseAPI.recordAttempt){
     try { SupabaseAPI.recordAttempt(s.id, q.qid || '', false, questionTimeLimit()); } catch (e) {}
   }
-  if (BT.isCheckMode) BT.questions.push(q);
-  else BT.playerHP = Math.max(0, BT.playerHP - 15);
+  if (BT.isCheckMode){
+    BT.wrong++;
+    save.totalWrong++;
+    const canRetry = recordCheckWrong(q);
+    $('#bt-verdict').textContent = canRetry ? 'TIME UP — 多一次機會回答' : 'TIME UP — 未掌握此題';
+    hurtFX(0, { label: canRetry ? '多一次機會回答' : '未掌握' });
+    const failKey = BT.wrong >= 2 ? 'fail2' : 'fail1';
+    playSfx(failKey, .4);
+  } else {
+    BT.playerHP = Math.max(0, BT.playerHP - 15);
+    $('#bt-verdict').textContent = 'TIME UP — 時間到! 扣 15 HP';
+    playSfx('single_ora', .4);
+    flashScreen('#e74c3c');
+  }
+  $('#bt-verdict').classList.add('bad');
   updateHPBars();
-  flashScreen('#e74c3c');
   BT.kcActive = false;
   BT.twPauseUntil = 0; BT.twPauseDur = 0; BT.twCompensated = true;
   $('#bt-question').classList.remove('tw-protected','kc-active');
   if (!BT.mihActive) clearSkillBadge();
   persist();
   clearTimeout(BT.nextTimer);
-  const advanceAfter = () => {
-    clearTimeout(BT.nextTimer);
-    if (BT.playerHP <= 0) return endBattle(false, 'hp');
-    BT.snapshot = null; BT.q++; renderQuestion();
-  };
   if (q.type === 'calc' && window.PBACalc){
-    PBACalc.showFeedback({ ok: false, timeout: true, expectedDisplay: q.answer_display }, q, advanceAfter);
-    return;
+    PBACalc.showFeedback({ ok: false, timeout: true }, q);
   }
-  BT.nextTimer = setTimeout(advanceAfter, 2000);
+  BT.nextTimer = setTimeout(advanceBattleQuestion, 2000);
 }
 
 function renderQuestion(){
@@ -2617,7 +2686,12 @@ function renderQuestion(){
   const s = BT.s, q = BT.questions[BT.q];
   /* 動態進度:顯示已作答結果(綠=對,紅=錯)+ 當前題 */
   const prog = BT.isCheckMode
-    ? Array.from({ length: BT.checkTotal }, (_, idx) => '<div class="dot ' + (idx < BT.mastered ? 'done' : idx === BT.mastered ? 'current' : '') + '"></div>').join('')
+    ? Array.from({ length: BT.checkTotal }, (_, idx) => {
+        const cls = idx < BT.mastered ? 'done'
+          : idx < BT.mastered + BT.checkFailed ? 'wrong'
+          : idx === BT.mastered + BT.checkFailed ? 'current' : '';
+        return '<div class="dot ' + cls + '"></div>';
+      }).join('')
     : (BT.results.map((r, idx) => '<div class="dot '+(r ? 'done' : 'wrong')+'" role="img" aria-label="第 '+(idx+1)+' 題：'+(r ? '答對' : '答錯')+'"></div>').join('') +
       '<div class="dot current" role="img" aria-label="第 '+(BT.results.length+1)+' 題：作答中"></div>');
   $('#bt-progress').innerHTML = prog;
@@ -2684,27 +2758,24 @@ function submitCalcAnswer(res){
     BT.correctCount++; BT.combo++; BT.maxCombo = Math.max(BT.maxCombo, BT.combo);
     save.totalCorrect++;
     const isSpeedBonus = elapsed < speedBonusLimit();
-    let dmg = isSpeedBonus ? 15 : 10;
-    if (BT.combo >= 3) dmg = Math.round(dmg * 1.6);
-    else if (BT.combo >= 2) dmg = Math.round(dmg * 1.2);
-    if (BT.kcActive) dmg = Math.round(dmg * 1.5);
-    if (BT.mihActive) dmg = Math.round(dmg * 1.5);
+    const dmg = calcAttackDamage(isSpeedBonus);
     if (BT.isCheckMode){
       BT.mastered++;
-      $('#bt-verdict').textContent = '✓ 已掌握此變式! (' + BT.mastered + '/' + BT.checkTotal + ')';
+      $('#bt-verdict').textContent = isSpeedBonus ? 'SPEED BONUS! +1 已掌握!' : '✓ +1 已掌握!';
     } else {
       BT.enemyHP = Math.max(0, BT.enemyHP - dmg);
       $('#bt-verdict').textContent = isSpeedBonus ? 'SPEED BONUS! オラオラオラ!' : 'CALCULATION HIT! オラオラ!';
     }
     $('#bt-verdict').classList.add('good');
-    attackFX(dmg); flashScreen(isSpeedBonus ? '#ffd700' : '#2ecc40');
+    attackFX(dmg, { speedBonus: isSpeedBonus }); flashScreen(isSpeedBonus ? '#ffd700' : '#2ecc40');
     const hitIdx = ((BT.combo - 1) % 3) + 1;
     lastSfxKey = 'hit' + hitIdx; playSfx(lastSfxKey, .38 + hitIdx * .05);
   } else {
     BT.combo = 0; BT.wrong++; save.totalWrong++;
     if (BT.isCheckMode){
-      BT.questions.push(q);
-      $('#bt-verdict').textContent = '未掌握 — 已放回隊尾，睇完步驟再挑戰!';
+      const canRetry = recordCheckWrong(q);
+      $('#bt-verdict').textContent = canRetry ? '多一次機會回答' : '未掌握此題';
+      hurtFX(0, { label: canRetry ? '多一次機會回答' : '未掌握' });
     } else {
       let dmg = BT.wrong >= 2 ? Math.round(20 * 1.2) : 20;
       if (BT.mihActive) dmg = Math.round(dmg * 1.5);
@@ -2714,25 +2785,17 @@ function submitCalcAnswer(res){
       hurtFX(dmg);
     }
     $('#bt-verdict').classList.add('bad');
-    flashScreen('#e74c3c');
     lastSfxKey = BT.wrong >= 2 ? 'fail2' : 'fail1'; playSfx(lastSfxKey, .4);
   }
   persist(); updateHPBars();
   BT.kcActive = false; $('#bt-question').classList.remove('tw-protected','kc-active');
   if (!BT.mihActive) clearSkillBadge();
-  const advance = () => {
-    clearTimeout(BT.nextTimer);
-    if (BT.isCheckMode){
-      if (BT.mastered >= BT.checkTotal) return endBattle(true);
-      BT.snapshot = null; BT.q++; renderQuestion(); return;
-    }
-    if (BT.enemyHP <= 0) return endBattle(true);
-    if (BT.playerHP <= 0) return endBattle(false, 'hp');
-    BT.snapshot = null; BT.q++; renderQuestion();
-  };
-  if (window.PBACalc) PBACalc.showFeedback(res || { ok: correct }, q, advance);
+  if (window.PBACalc) PBACalc.showFeedback(res || { ok: correct }, q);
   clearTimeout(BT.nextTimer);
-  if (correct) BT.nextTimer = setTimeout(advance, Math.max(1500, Math.min(sfxMs(lastSfxKey), 2000)));
+  let nextDelay = correct ? 1500 : 1650;
+  if (!correct && !BT.isCheckMode && BT.skills.includes('btd') && !BT.skillUsed.btd) nextDelay = Math.max(nextDelay, 3500);
+  nextDelay = Math.max(nextDelay, Math.min(sfxMs(lastSfxKey), 2000));
+  BT.nextTimer = setTimeout(advanceBattleQuestion, nextDelay);
 }
 
 function answer(i){
@@ -2765,17 +2828,13 @@ function answer(i){
     opts[i].classList.add('correct');
     BT.combo++; BT.maxCombo = Math.max(BT.maxCombo, BT.combo);
     save.totalCorrect++;
-    /* 傷害公式: 基攻 10, 快答 15, 連擊 ×1.2, 三連擊 ×1.6 */
+    /* 傷害公式: 冒險基攻 10 (BOSS 基攻 20), 快答 ×1.5, 連擊 ×1.2, 三連擊 ×1.6 */
     const elapsed = elapsedTime();
     const isSpeedBonus = elapsed < SPEED_BONUS_TIME;
-    let dmg = isSpeedBonus ? 15 : 10;
-    if (BT.combo >= 3) dmg = Math.round(dmg * 1.6);
-    else if (BT.combo >= 2) dmg = Math.round(dmg * 1.2);
-    if (BT.kcActive) dmg = Math.round(dmg * 1.5);
-    if (BT.mihActive) dmg = Math.round(dmg * 1.5);
+    const dmg = calcAttackDamage(isSpeedBonus);
     if (BT.isCheckMode){
       BT.mastered++;
-      $('#bt-verdict').textContent = '✓ CHECK PASSED (' + BT.mastered + '/' + BT.checkTotal + ')';
+      $('#bt-verdict').textContent = isSpeedBonus ? 'SPEED BONUS! +1 已掌握!' : '✓ +1 已掌握!';
     } else {
       BT.enemyHP = Math.max(0, BT.enemyHP - dmg);
       $('#bt-verdict').textContent =
@@ -2784,24 +2843,21 @@ function answer(i){
         isSpeedBonus ? 'SPEED BONUS! オラオラオラ!' : 'STAND STRIKE HITS! オラオラ!';
     }
     $('#bt-verdict').classList.add('good');
-    attackFX(dmg);
+    attackFX(dmg, { speedBonus: isSpeedBonus });
     flashScreen(isSpeedBonus ? '#ffd700' : '#2ecc40');  /* 快答金光, 正常綠光 */
-    if (isSpeedBonus && !reducedMotion){
-      for (let k = 0; k < 6; k++)
-        setTimeout(() => spawnMenace(Math.random()*60+20, Math.random()*40+20, 2.2), k*80);
-    }
     /* 連擊音效循環: hit1 → hit2 → hit3 → hit1 … */
     const hitIdx = ((BT.combo - 1) % 3) + 1;
     lastSfxKey = 'hit' + hitIdx;
     playSfx(lastSfxKey, .38 + hitIdx * .05);
   } else {
     opts[i].classList.add('wrong');
-    opts[q.answer].classList.add('reveal-correct');
+    if (!BT.isCheckMode && opts[q.answer]) opts[q.answer].classList.add('reveal-correct');
     BT.combo = 0; BT.wrong++;
     save.totalWrong++;
     if (BT.isCheckMode){
-      BT.questions.push(q);
-      $('#bt-verdict').textContent = '未掌握 — 已放回隊尾，稍後再檢核!';
+      const canRetry = recordCheckWrong(q);
+      $('#bt-verdict').textContent = canRetry ? '多一次機會回答' : '未掌握此題';
+      hurtFX(0, { label: canRetry ? '多一次機會回答' : '未掌握' });
     } else {
       /* 答錯扣 20, 連錯 ×1.2, Made in Heaven 強力反擊 */
       let dmg = 20;
@@ -2815,7 +2871,6 @@ function answer(i){
       hurtFX(dmg);
     }
     $('#bt-verdict').classList.add('bad');
-    flashScreen('#e74c3c');
     lastSfxKey = BT.wrong >= 2 ? 'fail2' : 'fail1';
     playSfx(lastSfxKey, .4);
   }
@@ -2828,27 +2883,29 @@ function answer(i){
 
   clearTimeout(BT.nextTimer);
   let nextDelay = correct ? 1250 : 1650;
-  if (!correct && BT.skills.includes('btd') && !BT.skillUsed.btd) nextDelay = Math.max(nextDelay, 3500);
+  if (!correct && !BT.isCheckMode && BT.skills.includes('btd') && !BT.skillUsed.btd) nextDelay = Math.max(nextDelay, 3500);
   nextDelay = Math.max(nextDelay, Math.min(sfxMs(lastSfxKey), 2000));
-  BT.nextTimer = setTimeout(() => {
-    if (BT.isCheckMode){
-      if (BT.mastered >= BT.checkTotal) return endBattle(true);
-      BT.snapshot = null; BT.q++; renderQuestion(); return;
-    }
-    if (BT.enemyHP <= 0) return endBattle(true);
-    if (BT.playerHP <= 0) return endBattle(false, 'hp');
-    BT.snapshot = null; /* 進入下一題後 Bite the Dust 不可跨題回滾 */
-    BT.q++;
-    renderQuestion();
-  }, nextDelay);
+  BT.nextTimer = setTimeout(advanceBattleQuestion, nextDelay);
 }
 
-function attackFX(dmg){
+function fxAnchorRect(preferredEl){
+  const candidates = [preferredEl, $('#bt-question'), $('#battle-console'), $('#battle-arena')];
+  for (const el of candidates){
+    if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width > 10 && r.height > 10) return r;
+  }
+  const w = window.innerWidth || 390, h = window.innerHeight || 700;
+  return { left: w * 0.25, top: h * 0.45, width: w * 0.5, height: 80, right: w * 0.75, bottom: h * 0.45 + 80 };
+}
+
+function attackFX(dmg, opts){
+  opts = opts || {};
   const img = $('#bt-enemy-img');
   img.classList.remove('hit','shiver'); void img.offsetWidth;
   img.classList.add('hit','shiver');
   flashScreen(zoneOf(BT.s.zone).color);
-  const rect = img.getBoundingClientRect();
+  const rect = fxAnchorRect(img);
   /* 攻擊 GIF 按音效對應:hit2 → yes yes,hit3+ → ora ora(單發 ora 無 GIF) */
   const hitGif = BT.combo >= 3 ? SFX_GIF.hit3 : (BT.combo === 2 ? SFX_GIF.hit2 : null);
   if (hitGif) gifFX(hitGif, window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right'));
@@ -2867,31 +2924,46 @@ function attackFX(dmg){
         setTimeout(() => el.remove(), 2000);
       }, k*90);
     }
+    if (opts.speedBonus){
+      for (let k = 0; k < 6; k++)
+        setTimeout(() => spawnMenace(Math.random()*60+20, Math.random()*40+20, 2.2), k*80);
+    }
   }
-  const bar = $('.enemy-hp-bar').getBoundingClientRect();
+  const bar = fxAnchorRect($('.enemy-hp-bar'));
   const hitKey = BT.combo >= 3 ? 'hit3' : (BT.combo === 2 ? 'hit2' : 'hit1');
-  dmgNumber(bar.right + 12, bar.top + bar.height/2 - 10, '-'+dmg, false, sfxMs(hitKey));
+  const label = opts.label != null ? opts.label : (BT.isCheckMode ? '+1 已掌握' : ('-' + dmg));
+  const x = BT.isCheckMode
+    ? Math.min(bar.left + bar.width * 0.5, Math.max(16, (window.innerWidth || 390) - 150))
+    : Math.min(bar.right + 12, Math.max(16, (window.innerWidth || 390) - 90));
+  dmgNumber(x, bar.top + bar.height/2 - 10, label, false, sfxMs(hitKey));
 }
-function hurtFX(dmg){
-  document.body.classList.remove('shake'); void document.body.offsetWidth;
-  document.body.classList.add('shake');
+function hurtFX(dmg, opts){
+  opts = opts || {};
+  if (!reducedMotion){
+    document.body.classList.remove('shake'); void document.body.offsetWidth;
+    document.body.classList.add('shake');
+  }
   flashScreen('#e74c3c');
   /* 答錯 GIF 按音效對應:fail1 → muda muda,fail2+ → no no */
   gifFX(BT.wrong >= 2 ? SFX_GIF.fail2 : SFX_GIF.fail1, window.innerWidth > 860 ? 'right' : (Math.random() < 0.5 ? 'left' : 'right'));
-  const hud = $('.player-hud').getBoundingClientRect();
+  const anchor = fxAnchorRect(BT.isCheckMode ? $('#bt-question') : $('.player-hud'));
+  const burstTop = BT.isCheckMode ? Math.max(56, anchor.top + anchor.height * 0.25) : (anchor.top - 60);
   if (!reducedMotion){
     const el = document.createElement('div');
     el.className = 'ora-burst muda';
     el.textContent = '無駄ッ!';
-    el.style.left = (hud.left + hud.width*(0.3+Math.random()*0.4)) + 'px';
-    el.style.top = (hud.top - 60) + 'px';
+    el.style.left = (anchor.left + anchor.width*(0.3+Math.random()*0.4)) + 'px';
+    el.style.top = burstTop + 'px';
     el.style.fontSize = (1.8+Math.random()*1.2)+'rem';
     el.style.setProperty('--rot', (Math.random()*24-12)+'deg');
     $('#fx-layer').appendChild(el);
     setTimeout(() => el.remove(), 2000);
   }
   const failKey = BT.wrong >= 2 ? 'fail2' : 'fail1';
-  dmgNumber(hud.left + hud.width/2, hud.top - 10, '-'+dmg, true, sfxMs(failKey));
+  const label = opts.label != null ? opts.label : ('-' + dmg);
+  const numLeft = Math.min(anchor.left + anchor.width / 2, Math.max(16, (window.innerWidth || 390) - 180));
+  const numTop = BT.isCheckMode ? Math.max(48, anchor.top + anchor.height * 0.15) : (anchor.top - 10);
+  if (label) dmgNumber(numLeft, numTop, label, true, sfxMs(failKey));
 }
 function dmgNumber(x, y, text, player, dur){
   const el = document.createElement('div');
@@ -3024,7 +3096,9 @@ function endBattle(win, reason){
       dg.onerror = () => dg.remove();
       dp.insertBefore(dg, dp.firstChild);
     }
-    $('#defeat-hint').textContent = '你的 HP 已歸零… 提升等級或研讀筆記後再捲土重來!';
+    $('#defeat-hint').textContent = reason === 'check'
+      ? ('尚有 ' + (BT.checkTotal - BT.mastered) + ' 題未掌握（已掌握 ' + BT.mastered + ' / ' + BT.checkTotal + '），再挑戰一次！')
+      : '你的 HP 已歸零… 提升等級或研讀筆記後再捲土重來!';
     openOverlay('overlay-defeat', '#btn-retry');
     return;
   }
