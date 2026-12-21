@@ -1,0 +1,49 @@
+qid,zone,scientist,formula,question,answer_value,answer_unit,tolerance_percent,solution_steps
+e3-lambert-f1-01,e3,Lambert,E = Φ/A (illuminance),A lamp provides luminous flux 1200 lm spread evenly over a desk area of 4 m². Find the illuminance.,300,lx,2,E = Φ/A = 1200/4 = 300 lx.
+e3-lambert-f1-02,e3,Lambert,E = Φ/A (illuminance),A reading area of 6 m² needs illuminance 500 lx. Find the luminous flux required.,3000,lm,2,Φ = EA = 500 × 6 = 3000 lm.
+e3-lambert-f1-03,e3,Lambert,E = Φ/A (illuminance),Luminous flux 1800 lm gives illuminance 300 lx on a surface. Find the illuminated area.,6,m²,2,A = Φ/E = 1800/300 = 6 m².
+e3-lambert-f1-04,e3,Lambert,E = Φ/A (illuminance),Flux 800 lm falls on an area of 20000 cm². Find the illuminance.,400,lx,2,A = 20000 cm² = 2 m². E = 800/2 = 400 lx.
+e3-lambert-f2-01,e3,Lambert,E = Φcosθ/(4πr²) (point source),"A point source emits 1256 lm. Find illuminance 1 m away, facing the source. Take π = 3.14.",100,lx,2,E = Φ/(4πr²) = 1256/(4 × 3.14 × 1²) = 100 lx.
+e3-lambert-f2-02,e3,Lambert,E = Φcosθ/(4πr²) (point source),"A point source emits 1256 lm. Find illuminance 2 m away, facing the source. Take π = 3.14.",25,lx,2,E = 1256/(4 × 3.14 × 2²) = 1256/50.24 = 25 lx.
+e3-lambert-f2-03,e3,Lambert,E = Φcosθ/(4πr²) (point source),A point source emits 2512 lm. A surface 1 m away has its normal at θ = 60° to the incoming light. Find illuminance. Take π = 3.14.,100,lx,2,E = Φcosθ/(4πr²) = 2512 × 0.5/(4 × 3.14 × 1²) = 100 lx.
+e3-lambert-f2-04,e3,Lambert,E = Φcosθ/(4πr²) (point source),A point source emits 1256 lm and gives illuminance 25 lx facing it. Find the distance. Take π = 3.14.,2,m,2,"r² = Φ/(4πE) = 1256/(4 × 3.14 × 25) = 4, so r = 2 m."
+e3-fourier-f1-01,e3,Fourier,Cooling capacity = Q_C/t,An air conditioner removes 7.2 MJ of heat from a room in 3600 s. Find its cooling capacity.,2000,W,2,Cooling capacity = Q_C/t = 7.2×10⁶/3600 = 2000 W.
+e3-fourier-f1-02,e3,Fourier,Cooling capacity = Q_C/t,An air conditioner removes 3.6 MJ of heat in 30 minutes. Find its cooling capacity.,2000,W,2,t = 1800 s. Cooling capacity = 3.6×10⁶/1800 = 2000 W.
+e3-fourier-f1-03,e3,Fourier,Cooling capacity = Q_C/t,Cooling capacity is 3000 W. How many minutes are needed to remove 10.8 MJ of heat?,60,min,2,t = Q_C/cooling capacity = 10.8×10⁶/3000 = 3600 s = 60 min.
+e3-fourier-f1-04,e3,Fourier,Cooling capacity = Q_C/t,An air conditioner removes 18 MJ of heat in 2 hours. Find cooling capacity in kW.,2.5,kW,2,Cooling capacity = 18×10⁶/7200 = 2500 W = 2.5 kW.
+e3-fourier-f2-01,e3,Fourier,COP = cooling capacity/power input,Cooling capacity is 3500 W and power input is 1000 W. Find the COP.,3.5,—,2,COP = 3500/1000 = 3.5.
+e3-fourier-f2-02,e3,Fourier,COP = cooling capacity/power input,An air conditioner has COP 3.5 and cooling capacity 2800 W. Find power input.,800,W,2,Power input = 2800/3.5 = 800 W.
+e3-fourier-f2-03,e3,Fourier,COP = cooling capacity/power input,An air conditioner has COP 4 and power input 900 W. Find cooling capacity.,3600,W,2,Cooling capacity = COP × power input = 4 × 900 = 3600 W.
+e3-fourier-f2-04,e3,Fourier,COP = cooling capacity/power input,"COP is 3.2 and cooling capacity is 3200 W. Find electrical energy used in 5 hours, in kWh.",5,kWh,2,Power input = 3200/3.2 = 1000 W = 1 kW. Energy = 1 × 5 = 5 kWh.
+e3-fourier-f3-01,e3,Fourier,Q/t = UAΔT (heat conduction through wall),"A wall has U = 2 W m⁻² K⁻¹, area 10 m² and temperature difference 5 K. Find heat transfer rate.",100,W,2,Q/t = UAΔT = 2 × 10 × 5 = 100 W.
+e3-fourier-f3-02,e3,Fourier,Q/t = UAΔT (heat conduction through wall),"A wall has U = 0.5 W m⁻² K⁻¹, area 20 m² and temperature difference 10 K. Find heat transfer rate.",100,W,2,Q/t = 0.5 × 20 × 10 = 100 W.
+e3-fourier-f3-03,e3,Fourier,Q/t = UAΔT (heat conduction through wall),Heat transfer rate is 240 W through area 12 m² with temperature difference 10 K. Find U.,2,W m⁻² K⁻¹,2,U = (Q/t)/(AΔT) = 240/(12 × 10) = 2 W m⁻² K⁻¹.
+e3-fourier-f3-04,e3,Fourier,Q/t = UAΔT (heat conduction through wall),"Heat transfer rate is 300 W, U = 1.5 W m⁻² K⁻¹ and area is 10 m². Find temperature difference.",20,K,2,ΔT = (Q/t)/(UA) = 300/(1.5 × 10) = 20 K.
+e3-fourier-f4-01,e3,Fourier,U = κ/d,A material has thermal conductivity 0.8 W m⁻¹ K⁻¹ and thickness 0.2 m. Find its U-value.,4,W m⁻² K⁻¹,2,U = κ/d = 0.8/0.2 = 4 W m⁻² K⁻¹.
+e3-fourier-f4-02,e3,Fourier,U = κ/d,Insulation has thermal conductivity 0.04 W m⁻¹ K⁻¹ and thickness 0.05 m. Find its U-value.,0.8,W m⁻² K⁻¹,2,U = 0.04/0.05 = 0.8 W m⁻² K⁻¹.
+e3-fourier-f4-03,e3,Fourier,U = κ/d,A material has κ = 0.6 W m⁻¹ K⁻¹. What thickness in cm gives U = 3 W m⁻² K⁻¹?,20,cm,2,d = κ/U = 0.6/3 = 0.2 m = 20 cm.
+e3-fourier-f4-04,e3,Fourier,U = κ/d,A layer 0.15 m thick has U-value 2 W m⁻² K⁻¹. Find its thermal conductivity.,0.3,W m⁻¹ K⁻¹,2,κ = Ud = 2 × 0.15 = 0.3 W m⁻¹ K⁻¹.
+e3-fourier-f5-01,e3,Fourier,1/U = 1/U₁ + 1/U₂ (composite wall),Two wall layers have U-values 2 and 2 W m⁻² K⁻¹. Find the overall U-value.,1,W m⁻² K⁻¹,2,"1/U = 1/2 + 1/2 = 1, so U = 1 W m⁻² K⁻¹."
+e3-fourier-f5-02,e3,Fourier,1/U = 1/U₁ + 1/U₂ (composite wall),Two wall layers have U-values 1 and 3 W m⁻² K⁻¹. Find the overall U-value.,0.75,W m⁻² K⁻¹,2,"1/U = 1/1 + 1/3 = 4/3, so U = 0.75 W m⁻² K⁻¹."
+e3-fourier-f5-03,e3,Fourier,1/U = 1/U₁ + 1/U₂ (composite wall),"A composite wall has overall U = 1 W m⁻² K⁻¹, area 10 m², temperature difference 8 K. Find heat transfer rate.",80,W,2,Q/t = UAΔT = 1 × 10 × 8 = 80 W.
+e3-fourier-f5-04,e3,Fourier,1/U = 1/U₁ + 1/U₂ (composite wall),Overall U is 1 W m⁻² K⁻¹ and one layer has U₁ = 2 W m⁻² K⁻¹. Find U₂ of the other layer.,2,W m⁻² K⁻¹,2,"1/U₂ = 1/U − 1/U₁ = 1 − 1/2 = 1/2, so U₂ = 2 W m⁻² K⁻¹."
+e3-betz-f1-01,e3,Betz,E_b = Δmc² (binding energy),"Mass defect is 2×10⁻²⁷ kg. Taking c = 3×10⁸ m s⁻¹, find binding energy.",1.8e-10,J,2,E_b = Δmc² = 2×10⁻²⁷ × (3×10⁸)² = 1.8×10⁻¹⁰ J.
+e3-betz-f1-02,e3,Betz,E_b = Δmc² (binding energy),"Mass defect is 5×10⁻²⁸ kg. Taking c = 3×10⁸ m s⁻¹, find binding energy.",4.5e-11,J,2,E_b = 5×10⁻²⁸ × 9×10¹⁶ = 4.5×10⁻¹¹ J.
+e3-betz-f1-03,e3,Betz,E_b = Δmc² (binding energy),"Binding energy is 9×10⁻¹¹ J. Taking c = 3×10⁸ m s⁻¹, find mass defect.",1e-27,kg,2,Δm = E_b/c² = 9×10⁻¹¹/(9×10¹⁶) = 1×10⁻²⁷ kg.
+e3-betz-f1-04,e3,Betz,E_b = Δmc² (binding energy),"Mass defect is 0.02 u. Taking 1 u equivalent to 931 MeV, find binding energy in MeV.",18.62,MeV,2,E_b = 0.02 × 931 = 18.62 MeV.
+e3-betz-f2-01,e3,Betz,E_b/A (binding energy per nucleon),A nucleus with 56 nucleons has total binding energy 492.8 MeV. Find binding energy per nucleon.,8.8,MeV,2,E_b/A = 492.8/56 = 8.8 MeV per nucleon.
+e3-betz-f2-02,e3,Betz,E_b/A (binding energy per nucleon),Helium-4 has total binding energy 28.4 MeV. Find binding energy per nucleon.,7.1,MeV,2,E_b/A = 28.4/4 = 7.1 MeV per nucleon.
+e3-betz-f2-03,e3,Betz,E_b/A (binding energy per nucleon),"In a reaction, total binding energy rises from 170 MeV to 180 MeV. Find energy released.",10,MeV,2,Energy released = 180 − 170 = 10 MeV.
+e3-betz-f2-04,e3,Betz,E_b/A (binding energy per nucleon),A nucleus with 16 nucleons has binding energy per nucleon 7.5 MeV. Find total binding energy.,120,MeV,2,E_b = 16 × 7.5 = 120 MeV.
+e3-betz-f3-01,e3,Betz,P = ½ηρAv³ (wind power),"Wind turbine: η = 0.4, air density 1.25 kg m⁻³, swept area 100 m², wind speed 10 m s⁻¹. Find output power in kW.",25,kW,2,P = ½ × 0.4 × 1.25 × 100 × 10³ = 25000 W = 25 kW.
+e3-betz-f3-02,e3,Betz,P = ½ηρAv³ (wind power),"A wind turbine below rated power outputs 5 kW at a certain wind speed. Wind speed doubles, other factors unchanged. Find new output.",40,kW,2,"P ∝ v³, so output × 2³ = 8. New output = 5 × 8 = 40 kW."
+e3-betz-f3-03,e3,Betz,P = ½ηρAv³ (wind power),"Wind turbine output is 30000 W with η = 0.5, air density 1.2 kg m⁻³, wind speed 10 m s⁻¹. Find swept area.",100,m²,2,"P = ½ × 0.5 × 1.2 × A × 1000 = 300A, so A = 30000/300 = 100 m²."
+e3-betz-f3-04,e3,Betz,P = ½ηρAv³ (wind power),"Wind turbine output is 1250 W with η = 0.4, air density 1.25 kg m⁻³, swept area 40 m². Find wind speed.",5,m s⁻¹,2,"1250 = ½ × 0.4 × 1.25 × 40 × v³ = 10v³, so v³ = 125 and v = 5 m s⁻¹."
+e3-betz-f4-01,e3,Betz,P = ηmgh/t (hydroelectric power),5000 kg of water falls 20 m in 10 s. Efficiency is 0.8 and g = 10 m s⁻². Find output power in kW.,80,kW,2,P = ηmgh/t = 0.8 × 5000 × 10 × 20/10 = 80000 W = 80 kW.
+e3-betz-f4-02,e3,Betz,P = ηmgh/t (hydroelectric power),"100 m³ of water (mass 100000 kg) falls 30 m in 60 s. Efficiency 0.75, g = 10 m s⁻². Find output in kW.",375,kW,2,P = 0.75 × 100000 × 10 × 30/60 = 375000 W = 375 kW.
+e3-betz-f4-03,e3,Betz,P = ηmgh/t (hydroelectric power),"Output power is 40000 W, efficiency 0.8, water mass 2000 kg falls in 10 s, g = 10 m s⁻². Find height fallen.",25,m,2,h = Pt/(ηmg) = 40000 × 10/(0.8 × 2000 × 10) = 25 m.
+e3-betz-f4-04,e3,Betz,P = ηmgh/t (hydroelectric power),"Output power is 60000 W, efficiency 0.75, height 20 m, time 10 s, g = 10 m s⁻². Find water mass needed.",4000,kg,2,m = Pt/(ηgh) = 60000 × 10/(0.75 × 10 × 20) = 4000 kg.
+e3-betz-f5-01,e3,Betz,P = solar constant × area × efficiency,Solar constant is 1400 W m⁻². A panel of area 10 m² has efficiency 0.2. Find output power.,2800,W,2,P = 1400 × 10 × 0.2 = 2800 W.
+e3-betz-f5-02,e3,Betz,P = solar constant × area × efficiency,Solar constant is 1400 W m⁻² and panel efficiency is 0.25. Find area needed for output 3500 W.,10,m²,2,Area = P/(solar constant × efficiency) = 3500/(1400 × 0.25) = 10 m².
+e3-betz-f5-03,e3,Betz,P = solar constant × area × efficiency,"Solar constant is 1400 W m⁻², panel area 5 m², output power 1400 W. Find efficiency as a decimal fraction.",0.2,—,2,Efficiency = P/(solar constant × area) = 1400/(1400 × 5) = 0.2.
+e3-betz-f5-04,e3,Betz,P = solar constant × area × efficiency,"Solar constant 1400 W m⁻², area 5 m², efficiency 0.5 heats 25 kg water, c = 4200 J kg⁻¹ °C⁻¹, by 10 °C. Find time in s.",300,s,2,P = 1400 × 5 × 0.5 = 3500 W. Q = 25 × 4200 × 10 = 1.05×10⁶ J. t = Q/P = 300 s.

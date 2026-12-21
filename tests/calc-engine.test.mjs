@@ -57,6 +57,10 @@ const qZero = { answer: 0, unit: 'N' };
 assert.equal(calc.markAnswer('0', qZero, 'N').ok, true);
 assert.equal(calc.markAnswer('0.1', qZero, 'N').ok, false);
 
+const qDash = { answer: 1.5, unit: '—', tol: 0.02 };
+assert.equal(calc.displayUnit('—'), '');
+assert.equal(calc.markAnswer('1.5', qDash, '').ok, true);
+
 // Bank registration
 calc.register('1B', '1B-calc-1', [{ q: 'Test?', answer: 100, unit: 'J', steps: ['\\(E = 100\\)'] }]);
 assert.equal(calc.getQuestions('1B', '1B-calc-1').length, 1);

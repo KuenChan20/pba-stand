@@ -1,187 +1,147 @@
 'use strict';
 (function () {
   if (typeof PBAConcept === 'undefined') return;
-  const c = (q, options, answer) => ({ q, options, answer });
 
-  /* 5A — Marie Curie (2 checkpoints, 10 qs) */
-  PBAConcept.register('5A', '5A-cp-1', [
-    c('Which type of nuclear radiation has the STRONGEST ionizing power in air?',
-      ['Alpha (\\(\\alpha\\))', 'Beta (\\(\\beta\\))', 'Gamma (\\(\\gamma\\))', 'All are equal'], 0),
-    c('Which material is just enough to stop beta (\\(\\beta\\)) particles?',
-      ['A thin sheet of paper', 'A few millimetres of aluminium', '10 cm of lead only', 'Nothing can stop them'], 1),
-    c('Which nuclear radiation passes straight through electric and magnetic fields undeflected?',
-      ['Alpha particles', 'Beta particles', 'Gamma rays', 'Protons'], 2),
-    c('In a uniform magnetic field, alpha and beta particles deflect:',
-      ['in the same direction equally', 'in opposite directions, with beta curving much more tightly', 'straight along the field lines', 'alpha curves more tightly than beta'], 1),
-    c('What is a beta-minus (\\(\\beta^-\\)) particle?',
-      ['A helium nucleus', 'A high-speed electron emitted from the nucleus', 'An electromagnetic wave', 'A slow neutron'], 1),
+  /* 5A */
+  PBAConcept.register("5A", "5A-c1", [
+    { qid: "radioactivity-curie-c1-01", q: "Which statement correctly describes an alpha particle?", options: ["Helium nucleus, charge +2e, nucleon number 4","Fast electron, charge -e, very small mass","Electromagnetic wave, no charge or rest mass","Neutron from the nucleus, with no charge"], answer: 0 },
+    { qid: "radioactivity-curie-c1-02", q: "Alpha radiation is strongly ionising but weakly penetrating. From a typical school source, it is especially hazardous when", options: ["held outside the body, behind a paper screen","inhaled or swallowed into the body's tissues","kept sealed inside a lead storage container","used at a distance with tongs and shielding"], answer: 1 },
+    { qid: "radioactivity-curie-c1-03", q: "Typical alpha and beta radiations pass through electric and magnetic fields. Which statement is correct?", options: ["Gamma radiation would be deflected most in both fields","Beta deflects the same way as alpha in both fields","Alpha deflects most because its charge is doubled","Beta deflects most, opposite to alpha, in both fields"], answer: 3 },
+    { qid: "radioactivity-curie-c1-04", q: "For typical sources, using paper, millimetres of aluminium or thick lead, which matching is correct?", options: ["Paper stops all gamma rays, aluminium alpha, lead beta","Lead stops all alpha, paper beta, aluminium gamma","Paper stops alpha, aluminium beta, lead reduces gamma","Aluminium stops all gamma, lead alpha, paper beta"], answer: 2 },
+    { qid: "radioactivity-curie-c1-05", q: "How are X-rays produced, unlike gamma radiation from a radioactive source?", options: ["By nuclei decaying, while gamma rays come from electron impacts","By fast electrons hitting a metal target, not nuclei","By alpha particles slowed down inside a metal target","By unstable nuclei, in exactly the same way as gamma rays"], answer: 1 },
   ]);
-  PBAConcept.register('5A', '5A-cp-2', [
-    c('Why does a Geiger–Müller (GM) tube still record occasional counts with no source nearby?',
-      ['Tube is broken', 'Background radiation from rocks, cosmic rays and radon', 'Room light enters the tube', 'Mains electricity sparks inside'], 1),
-    c('In a diffusion cloud chamber, thick, straight, short tracks are produced by:',
-      ['alpha particles', 'beta particles', 'gamma rays', 'photons'], 0),
-    c('Which safety practice minimizes radiation exposure when handling a radioactive source?',
-      ['Holding it bare-handed close to the chest', 'Using long forceps and keeping exposure time short', 'Storing it in a paper envelope', 'Pointing it toward classmates'], 1),
-    c('Why must a strongly radioactive source be stored inside a thick lead-lined box?',
-      ['To keep it warm', 'To absorb penetrating gamma rays and reduce escaping radiation', 'To stop decay from happening', 'To make it lighter'], 1),
-    c('Which radiation poses the GREATEST internal hazard if inhaled or swallowed?',
-      ['Alpha', 'Beta', 'Gamma', 'Visible light'], 0),
+  PBAConcept.register("5A", "5A-c2", [
+    { qid: "radioactivity-curie-c2-01", q: "Why is an alpha source suitable for a household smoke detector?", options: ["It ionises air strongly over a very short range","It penetrates walls and monitors every room","It is only weakly ionising, so smoke absorbs it","Its long range lets it detect distant smoke"], answer: 0 },
+    { qid: "radioactivity-curie-c2-02", q: "Why is beta radiation used to monitor aluminium sheet thickness?", options: ["It is completely stopped by even the thinnest sheet","It passes through aluminium sheets without any absorption","Partly absorbed, so count rate varies with thickness","It is stopped by paper before reaching the sheet"], answer: 2 },
+    { qid: "radioactivity-curie-c2-03", q: "A tracer is injected for medical imaging. Why choose a gamma emitter?", options: ["Gamma rays are stopped inside the body, forming an image","Gamma rays can escape the body and reach external detectors","Gamma rays ionise tissue most strongly, sharpening images","Gamma rays are charged, so they can be steered magnetically"], answer: 1 },
+    { qid: "radioactivity-curie-c2-04", q: "In a cloud chamber, which track is most likely made by an alpha particle?", options: ["A short, thick and fairly straight track","A long, thin, wandering track with branches","No visible track, only a diffuse glow","A long, thick track curving sharply sideways"], answer: 0 },
+    { qid: "radioactivity-curie-c2-05", q: "Which precautions correctly reduce exposure when handling a radioactive source?", options: ["Use tongs and distance, but store it unshielded on the bench","Work quickly behind shielding, but hold it close to the body","Use tongs, keep distance, minimise time, store in a lead box","Maximise distance and shielding, but take as long as possible"], answer: 2 },
   ]);
 
-  /* 5B — Henri Becquerel (2 checkpoints, 6 qs) */
-  PBAConcept.register('5B', '5B-cp-1', [
-    c('Radioactive decay is described as random and spontaneous because it:',
-      ['speeds up when heated strongly', 'cannot be predicted for a single nucleus or changed by external conditions', 'stops in strong magnetic fields', 'depends on chemical bonding'], 1),
-    c('When a nucleus emits an alpha particle, its mass number \\(A\\) and atomic number \\(Z\\) change by:',
-      ['\\(A-2,\\ Z-4\\)', '\\(A-4,\\ Z-2\\)', '\\(A,\\ Z+1\\)', '\\(A,\\ Z\\)'], 1),
-    c('When a nucleus undergoes beta-minus decay, its atomic number \\(Z\\):',
-      ['decreases by 2', 'decreases by 1', 'increases by 1 while \\(A\\) stays unchanged', 'stays completely unchanged'], 2),
+  /* 5B */
+  PBAConcept.register("5B", "5B-c1", [
+    { qid: "radioactivity-becquerel-c1-01", q: "Two nuclei are isotopes of the same element. What must be true?", options: ["Same nucleon number, different proton numbers","Same proton number, different nucleon numbers","Same neutron number, different proton numbers","Identical protons, neutrons and electrons throughout"], answer: 1 },
+    { qid: "radioactivity-becquerel-c1-02", q: "Carbon-14 has proton number 6. How many neutrons does it contain?", options: ["6 neutrons, equal to its proton number","14 neutrons, equal to its nucleon number","20 neutrons, from adding 14 and 6","8 neutrons, from subtracting 6 from 14"], answer: 3 },
+    { qid: "radioactivity-becquerel-c1-03", q: "Isotopes share chemical properties but may differ in radioactivity. Why?", options: ["Chemistry is set by electrons; radioactivity by the nucleus","Chemistry depends on neutrons; radioactivity depends on electrons","Both depend only on the neutron number of the nucleus","Both depend only on the nucleon number of the nucleus"], answer: 0 },
+    { qid: "radioactivity-becquerel-c1-04", q: "The nucleon number A is the total number of", options: ["protons and electrons in the whole atom","neutrons only, since protons have negligible mass","protons and neutrons together in the nucleus","electrons orbiting outside the atomic nucleus"], answer: 2 },
   ]);
-  PBAConcept.register('5B', '5B-cp-2', [
-    c('The half-life of a radioactive isotope is the time taken for:',
-      ['all nuclei to decay', 'half of the undecayed nuclei to decay', 'half the mass of the rock to vanish', 'the source to cool to half temperature'], 1),
-    c('Why is a gamma emitter with a SHORT half-life (a few hours) chosen as a medical tracer?',
-      ['It stays inside the body for decades', 'It escapes the body for detection and decays quickly to limit harm', 'It is blocked completely by skin', 'It has huge ionizing damage'], 1),
-    c('Carbon-14 dating is mainly used to estimate the age of:',
-      ['ancient metal swords', 'once-living organic remains (wood, bone)', 'volcanic glass from last week', 'modern plastics'], 1),
+  PBAConcept.register("5B", "5B-c2", [
+    { qid: "radioactivity-becquerel-c2-01", q: "Complete the balanced decay equation: ²²⁶₈₈Ra → ²²²₈₆Rn + ?", options: ["⁴₂He, so A and Z both balance","⁰₋₁e, so A and Z both balance","⁴₂He, but Z does not balance","¹₀n, so A and Z both balance"], answer: 0 },
+    { qid: "radioactivity-becquerel-c2-02", q: "In beta-minus decay, what change occurs inside the nucleus?", options: ["A proton becomes a neutron, emitting an electron","An electron stored inside is released unchanged","A neutron becomes a proton by absorbing an electron","A neutron becomes a proton, emitting an electron"], answer: 3 },
+    { qid: "radioactivity-becquerel-c2-03", q: "A nucleus emits gamma radiation after alpha decay. Its A and Z", options: ["both decrease, gamma carrying away nucleons","A decreases, while Z stays the same","Z decreases, while A stays the same","both stay unchanged; only energy is emitted"], answer: 3 },
+    { qid: "radioactivity-becquerel-c2-04", q: "A decay series changes A: 238 to 206, Z: 92 to 82. Numbers of alpha and beta-minus decays?", options: ["4 alpha and 8 beta-minus decays","8 alpha and 6 beta-minus decays","8 alpha and 4 beta-minus decays","16 alpha and 6 beta-minus decays"], answer: 1 },
   ]);
-
-  /* 5C — Albert Einstein (Nuclear Energy) (2 checkpoints, 6 qs) */
-  PBAConcept.register('5C', '5C-cp-1', [
-    c('In a nuclear fission reactor, a moderator (such as water or graphite) is used to:',
-      ['absorb all neutrons and shut down the reactor', 'slow down fast neutrons so they can induce further fission', 'cool the outer walls', 'split uranium by heat'], 1),
-    c('Control rods (made of boron or cadmium) regulate the chain reaction by:',
-      ['emitting extra neutrons', 'absorbing excess neutrons', 'reflecting gamma rays', 'heating the steam turbine'], 1),
-    c('Nuclear fission splits a heavy nucleus (like U-235) into lighter nuclei and releases:',
-      ['only chemical energy', 'neutrons and huge binding energy from mass defect', 'electrons only', 'helium fuel'], 1),
-  ]);
-  PBAConcept.register('5C', '5C-cp-2', [
-    c('Nuclear fusion requires extremely high temperature and pressure mainly to:',
-      ['freeze the hydrogen fuel', 'overcome electrostatic repulsion between positively charged nuclei', 'break apart uranium atoms', 'stop gamma radiation'], 1),
-    c('The energy released in nuclear fission and fusion comes from:',
-      ['creation of new protons', 'a small decrease in total mass converted via \\(\\Delta E = \\Delta m c^2\\)', 'combustion of oxygen', 'frictional heating'], 1),
-    c('Compared to fission, a key advantage of nuclear fusion is that it:',
-      ['runs easily at room temperature', 'produces far less long-lived radioactive waste and uses abundant light fuel', 'needs uranium-235 ore', 'releases less energy per kg'], 1),
+  PBAConcept.register("5B", "5B-c3", [
+    { qid: "radioactivity-becquerel-c3-01", q: "Radioactive decay is random. For a large sample, this means", options: ["each individual nucleus decays after exactly the same time interval","heating the sample makes every nucleus decay much faster","one nucleus is unpredictable, but many together are predictable","nuclei decay only after colliding with neighbouring nuclei in sample"], answer: 2 },
+    { qid: "radioactivity-becquerel-c3-02", q: "Half-life is 5 days. If the initial amount doubles, the half-life", options: ["doubles, because there is twice as much to decay","halves, because more nuclei decay each second","becomes four times longer than it was before","stays at 5 days, whatever the initial amount"], answer: 3 },
+    { qid: "radioactivity-becquerel-c3-03", q: "What fraction of undecayed nuclei remains after two half-lives?", options: ["One half, half decaying each half-life","One quarter, half of remaining half decaying","None, two halves making whole sample decay","Three quarters, only one quarter having decayed"], answer: 1 },
+    { qid: "radioactivity-becquerel-c3-04", q: "Background radiation from cosmic rays and rocks gives counts with no source present. With a source present, you should", options: ["subtract the background rate from the measured rate","add the background rate to the measured rate","subtract the measured rate from the background rate","divide the measured rate by the background rate"], answer: 0 },
   ]);
 
-  /* E2A — Albert Einstein (Photoelectric Effect) (2 checkpoints, 8 qs) */
-  PBAConcept.register('E2A', 'E2A-cp-1', [
-    c('In the photoelectric effect, photoelectrons are emitted ONLY if the incident light frequency is:',
-      ['below the threshold frequency', 'at or above the threshold frequency \\(f_0\\)', 'extremely bright regardless of colour', 'infrared'], 1),
-    c('Which observation of the photoelectric effect CANNOT be explained by classical wave theory?',
-      ['Light carries energy', 'Instantaneous emission even at very dim intensity when \\(f > f_0\\)', 'Metals conduct electricity', 'Light reflects off metal'], 1),
-    c('According to Einstein’s photon model, the energy of one photon equals:',
-      ['\\(hc\\)', '\\(hf\\)', '\\(h/f\\)', '\\(mv^2\\)'], 1),
-    c('Increasing the intensity of light (keeping frequency \\(f > f_0\\) fixed) increases the:',
-      ['maximum KE of emitted electrons', 'work function of the metal', 'rate of electron emission (photocurrent)', 'threshold frequency'], 2),
-    c('The work function \\(\\phi\\) of a metal is the:',
-      ['minimum energy needed to eject an electron from the metal surface', 'maximum energy of a photon', 'kinetic energy of a resting electron', 'stopping voltage times mass'], 0),
-  ]);
-  PBAConcept.register('E2A', 'E2A-cp-2', [
-    c('The stopping potential \\(V_s\\) depends on the incident light’s:',
-      ['intensity only', 'frequency and the metal’s work function', 'beam width', 'exposure time'], 1),
-    c('On a graph of maximum KE (\\(K_{\\max}\\)) against frequency \\(f\\), the slope of the straight line equals:',
-      ['the work function \\(\\phi\\)', 'Planck’s constant \\(h\\)', 'the threshold frequency \\(f_0\\)', 'the speed of light \\(c\\)'], 1),
-    c('Making the incident light brighter (same frequency) changes the stopping potential \\(V_s\\) by:',
-      ['doubling it', 'halving it', 'leaving it unchanged', 'making it zero'], 2),
+  /* 5C */
+  PBAConcept.register("5C", "5C-c1", [
+    { qid: "radioactivity-einstein-nuclear-c1-01", q: "In a nuclear reactor, control rods", options: ["slow fast neutrons down, making further fission likelier","absorb neutrons and control the overall reaction rate","supply extra neutrons to start each fission reaction","convert fission heat directly into electrical energy"], answer: 1 },
+    { qid: "radioactivity-einstein-nuclear-c1-02", q: "A fission chain reaction becomes self-sustaining at the critical mass because", options: ["every neutron produced goes on to cause another fission","the fuel mass is large enough to stop all neutrons escaping","each fission triggers at least one more fission, on average","control rods supply the extra neutrons needed for fission"], answer: 2 },
+    { qid: "radioactivity-einstein-nuclear-c1-03", q: "Why does fusion in stars need extremely high temperatures?", options: ["Fast nuclei must overcome their mutual electrostatic repulsion","High temperature increases the mass defect of each reaction","Heat supplies the mass that is converted into energy","High temperature makes nuclei attract each other electrostatically"], answer: 0 },
+    { qid: "radioactivity-einstein-nuclear-c1-04", q: "Products of fission and fusion have less total mass than the reactants. The missing mass", options: ["disappears completely, so total energy is not conserved","becomes extra neutrons that remain among the products","is stored as chemical energy inside the product nuclei","is converted into released energy, following E = Δmc²"], answer: 3 },
+    { qid: "radioactivity-einstein-nuclear-c1-05", q: "Fusion releases more energy per nucleon than fission. This means", options: ["one fusion reaction always releases more total energy","fusion fuel contains more nucleons in each reaction","per unit mass of fuel, fusion releases more","per unit mass, fission releases more energy"], answer: 2 },
   ]);
 
-  /* E2B — Niels Bohr (2 checkpoints, 8 qs) */
-  PBAConcept.register('E2B', 'E2B-cp-1', [
-    c('In Rutherford’s gold foil experiment, most alpha particles passed straight through because:',
-      ['alpha particles are neutral', 'atoms are mostly empty space', 'gold foil is magnetic', 'electrons stop alpha particles'], 1),
-    c('A tiny fraction of alpha particles deflected through large angles (> 90°), showing that the atom has a:',
-      ['uniform positive pudding', 'tiny, dense, positively charged nucleus', 'hollow core', 'large negative nucleus'], 1),
-    c('What keeps the nucleus from flying apart despite proton–proton repulsion?',
-      ['Gravitational attraction', 'Strong nuclear force at very short range', 'Electrostatic attraction from electrons', 'Magnetic force'], 1),
+  /* E2A */
+  PBAConcept.register("E2A", "E2A-c1", [
+    { qid: "e2-einstein-photoelectric-c1-01", q: "Light of fixed frequency above threshold shines on a metal. If its intensity is doubled, what happens?", options: ["Maximum kinetic energy of emitted electrons doubles","Work function of the metal is halved","Threshold frequency of the metal becomes lower","Saturation current approximately doubles in size"], answer: 3 },
+    { qid: "e2-einstein-photoelectric-c1-02", q: "Very intense light below the threshold frequency shines on a clean metal surface for a long time. What is observed?", options: ["Electrons are emitted after energy accumulates","Electrons are emitted with very small energies","Electrons are emitted only from surface atoms","No electrons are emitted from the surface"], answer: 3 },
+    { qid: "e2-einstein-photoelectric-c1-03", q: "In Einstein's photon model of the photoelectric effect, each emitted electron obtains its energy by", options: ["absorbing the whole energy of one photon","collecting small amounts from many photons","sharing one photon equally with other electrons","absorbing energy continuously from the wavefront"], answer: 0 },
+    { qid: "e2-einstein-photoelectric-c1-04", q: "The frequency of light incident on a metal is increased, while emission still occurs. The maximum kinetic energy of emitted electrons", options: ["decreases because photons arrive less often","stays equal to the metal work function","depends only on the light intensity used","increases because each photon carries more energy"], answer: 3 },
+    { qid: "e2-einstein-photoelectric-c1-05", q: "Which observation cannot be explained by a classical wave model, however bright the light is?", options: ["Brighter light produces a larger saturation current","Emission rate increases when the light is made brighter","Electrons leave the metal with various speeds","A minimum frequency is needed for any emission"], answer: 3 },
   ]);
-  PBAConcept.register('E2B', 'E2B-cp-2', [
-    c('According to Bohr’s atomic model, electrons in stable orbits:',
-      ['radiate energy continuously and spiral in', 'have discrete quantized energy levels without radiating', 'sit inside the nucleus', 'can hold any continuous energy'], 1),
-    c('An emission line spectrum is produced when excited electrons:',
-      ['jump UP to higher energy levels', 'drop DOWN to lower energy levels, emitting specific photons', 'leave the atom completely', 'collide elastically'], 1),
-    c('Why do atomic spectra show sharp lines instead of a continuous rainbow?',
-      ['Glass prisms filter colours out', 'Energy transitions occur only between discrete energy levels', 'Atoms only absorb red light', 'Temperature is constant'], 1),
-    c('The ionization energy of a hydrogen atom in its ground state (\\(-13.6\\ \\text{eV}\\)) is:',
-      ['\\(-13.6\\ \\text{eV}\\)', '\\(10.2\\ \\text{eV}\\)', '\\(13.6\\ \\text{eV}\\)', '\\(0\\ \\text{eV}\\)'], 2),
-    c('An absorption spectrum appears as:',
-      ['bright coloured lines on a dark background', 'dark lines on a continuous bright spectrum', 'pure white light', 'one red line only'], 1),
+  PBAConcept.register("E2A", "E2A-c2", [
+    { qid: "e2-einstein-photoelectric-c2-01", q: "The threshold frequency of a metal is defined as the minimum frequency of incident light that", options: ["produces the largest saturation current possible","can just eject electrons from the metal surface","gives electrons the greatest possible kinetic energy","can be lowered by using much brighter incident light"], answer: 1 },
+    { qid: "e2-einstein-photoelectric-c2-02", q: "In a photoelectric experiment, the stopping potential is the retarding potential that", options: ["just prevents the fastest electrons reaching the anode","accelerates electrons to their maximum possible speed","equals the work function expressed in electronvolts","produces the saturation current in the circuit"], answer: 0 },
+    { qid: "e2-einstein-photoelectric-c2-03", q: "Graphs of stopping potential against frequency are plotted for two different metals. The two straight lines have", options: ["different slopes but the same frequency intercept","the same slope but different frequency intercepts","slopes proportional to their work function values","y-intercepts equal to their threshold frequency values"], answer: 1 },
+    { qid: "e2-einstein-photoelectric-c2-04", q: "A metal has work function Φ and threshold frequency f₀. Which statement correctly relates these two quantities?", options: ["Φ is the energy left after electron emission","f₀ increases when the light intensity increases","Φ equals h divided by the threshold frequency","Φ equals h multiplied by the threshold frequency"], answer: 3 },
+    { qid: "e2-einstein-photoelectric-c2-05", q: "Electrons emitted from a metal have kinetic energies up to a maximum, rather than all having that maximum, mainly because", options: ["some lose energy escaping from below the surface","incident photons arrive with widely different energies","work function of the metal changes rapidly during illumination","light intensity fluctuates as electrons are emitted"], answer: 0 },
   ]);
 
-  /* E2C — Louis de Broglie (2 checkpoints, 6 qs) */
-  PBAConcept.register('E2C', 'E2C-cp-1', [
-    c('Electron diffraction through a thin graphite sheet provides direct evidence that electrons exhibit:',
-      ['pure particle behaviour only', 'wave-like properties (matter waves)', 'magnetic monopole behaviour', 'zero momentum'], 1),
-    c('A transmission electron microscope (TEM) achieves far higher resolution than a light microscope because high-speed electrons have:',
-      ['longer wavelength than visible light', 'much shorter de Broglie wavelength, reducing diffraction blur', 'brighter colour', 'zero charge'], 1),
-    c('According to \\(\\lambda = h/p\\), increasing a particle’s momentum makes its de Broglie wavelength:',
-      ['longer', 'shorter', 'unchanged', 'infinite'], 1),
+  /* E2B */
+  PBAConcept.register("E2B", "E2B-c1", [
+    { qid: "e2-bohr-c1-01", q: "In Rutherford's experiment, most alpha particles passed straight through thin gold foil. This showed that atoms are", options: ["mostly empty space with tiny dense nuclei","solid spheres of uniformly distributed matter","filled mainly by electrons of large mass","hollow shells with mass spread over surfaces"], answer: 0 },
+    { qid: "e2-bohr-c1-02", q: "A very small number of alpha particles were deflected through large angles. This suggested that the atom contains", options: ["electrons concentrated in a small central region","positive charge spread throughout the whole atom","a tiny nucleus with concentrated charge and mass","electrons moving in fixed circular shells"], answer: 2 },
+    { qid: "e2-bohr-c1-03", q: "Why could electrons in the atom not cause the large-angle deflections of alpha particles?", options: ["Electrons repel alpha particles because both are positive","Electrons are far less massive than alpha particles","Electrons move too slowly to interact strongly","Electrons are located inside the atomic nucleus"], answer: 1 },
+    { qid: "e2-bohr-c1-04", q: "Which result would the plum-pudding model have predicted for alpha particles hitting gold foil?", options: ["Many particles rebounding directly back from nuclei","No deflection because atoms are mostly empty","Only small deflections from diffuse positive charge","Deflections only when hitting atomic electrons"], answer: 2 },
   ]);
-  PBAConcept.register('E2C', 'E2C-cp-2', [
-    c('One nanometre (1 nm) is equal to:',
-      ['\\(10^{-3}\\ \\text{m}\\)', '\\(10^{-6}\\ \\text{m}\\)', '\\(10^{-9}\\ \\text{m}\\)', '\\(10^{-12}\\ \\text{m}\\)'], 2),
-    c('A key reason nanoparticles behave differently from bulk materials is their extremely large:',
-      ['mass per atom', 'surface-area-to-volume ratio', 'gravitational pull', 'melting point always'], 1),
-    c('Which property of a metal wire becomes notably different when scaled down to nanometres?',
-      ['Its atomic number', 'Its colour/optical and chemical reactivity properties', 'Its gravitational constant', 'Its electron charge'], 1),
+  PBAConcept.register("E2B", "E2B-c2", [
+    { qid: "e2-bohr-c2-01", q: "According to Bohr's model, an electron in a permitted stationary orbit", options: ["radiates energy continuously as it accelerates","can have any energy between permitted levels","gradually spirals into the atomic nucleus","does not radiate energy while remaining there"], answer: 3 },
+    { qid: "e2-bohr-c2-02", q: "An electron in a hydrogen atom jumps from a higher energy level to a lower one. What happens?", options: ["A photon is absorbed by the atom","The atom becomes ionised immediately","A photon is emitted by the atom","The electron loses kinetic energy as well"], answer: 2 },
+    { qid: "e2-bohr-c2-03", q: "For an electron to jump from a lower level to a higher level, the atom must", options: ["emit a photon equal to the energy difference","gain energy equal to the level difference","lose energy equal to the level difference","first emit a photon, then absorb energy"], answer: 1 },
+    { qid: "e2-bohr-c2-04", q: "Bohr's model differs from classical physics mainly because it states that atomic electrons", options: ["move in circles around a positive nucleus","attract the nucleus by electrostatic forces","occupy only certain allowed energy levels","have kinetic energy in their orbits"], answer: 2 },
+    { qid: "e2-bohr-c2-05", q: "In Bohr's model, the allowed orbits are restricted because the electron's angular momentum is", options: ["the same for every possible orbit","quantised in whole-number multiples","always zero in stationary states","proportional only to the electron speed"], answer: 1 },
   ]);
-
-  /* E3A — Johann Heinrich Lambert (2 checkpoints, 8 qs) */
-  PBAConcept.register('E3A', 'E3A-cp-1', [
-    c('Luminous efficacy of a lamp is measured in:',
-      ['watts (W)', 'lumens per watt (lm W⁻¹)', 'lux (lx)', 'joules (J)'], 1),
-    c('If the distance from a small point lamp to a desk doubles, the illuminance on the desk becomes:',
-      ['half as large', 'one-quarter as large', 'twice as large', 'unchanged'], 1),
-    c('Which lamp typically has the HIGHEST luminous efficacy and lowest heat waste?',
-      ['Filament incandescent bulb', 'Halogen bulb', 'LED lamp', 'Oil lantern'], 2),
-    c('Illuminance is maximized when light rays strike a surface:',
-      ['parallel to the surface (90° from normal)', 'perpendicular to the surface (0° from normal)', 'at 45° from normal', 'from behind the surface'], 1),
-    c('The lumen (lm) measures a lamp’s:',
-      ['electrical power input', 'total visible light output (luminous flux)', 'surface temperature', 'wire resistance'], 1),
-  ]);
-  PBAConcept.register('E3A', 'E3A-cp-2', [
-    c('An induction cooker heats a steel pan directly by generating ______ in the pan base.',
-      ['microwave resonance', 'eddy currents from a changing magnetic field', 'infrared flames', 'conduction from a hot glass top'], 1),
-    c('Why will a glass pot NOT heat up on an induction cooker?',
-      ['Glass reflects heat', 'Glass is an electrical insulator, so no eddy currents form', 'Glass melts instantly', 'Glass is magnetic'], 1),
-    c('The coefficient of performance (COP) of a heat pump or air conditioner can exceed 1 because it:',
-      ['creates energy from nothing', 'transfers existing thermal energy using electrical work', 'violates energy conservation', 'has zero friction'], 1),
+  PBAConcept.register("E2B", "E2B-c3", [
+    { qid: "e2-bohr-c3-01", q: "The emission spectrum of hydrogen consists of separate bright lines because electrons", options: ["emit photons of all possible energies continuously","escape from atoms at many different speeds","radiate while staying in stationary orbits","jump between discrete levels with definite differences"], answer: 3 },
+    { qid: "e2-bohr-c3-02", q: "Dark lines in an absorption spectrum occur at the same frequencies as emission lines because atoms", options: ["absorb photons matching their level differences","block all light below a threshold frequency","emit photons that cancel the incoming light","scatter photons of every frequency equally"], answer: 0 },
+    { qid: "e2-bohr-c3-03", q: "A ground-state hydrogen atom is excited to a higher bound level by absorbing one photon. The photon energy must be", options: ["at least equal to the ionisation energy","greater than every possible level difference","exactly equal to the level difference","equal to the ground-state energy magnitude"], answer: 2 },
+    { qid: "e2-bohr-c3-04", q: "A free electron collides with a ground-state atom and excites it to a higher level. The electron's initial kinetic energy must be", options: ["exactly equal to the level difference","at least equal to the level difference","less than the level difference involved","equal to the atom's ionisation energy"], answer: 1 },
+    { qid: "e2-bohr-c3-05", q: "Ionisation of a hydrogen atom from its ground state means the electron", options: ["jumps to the first excited energy level","falls to a level of more negative energy","is removed completely from the atom","emits a photon and remains bound"], answer: 2 },
   ]);
 
-  /* E3B — Jean-Baptiste Joseph Fourier (2 checkpoints, 6 qs) */
-  PBAConcept.register('E3B', 'E3B-cp-1', [
-    c('A building wall with a LOWER thermal transmittance (\\(U\\)-value) provides:',
-      ['faster heat transfer', 'better thermal insulation', 'higher electricity bill', 'more radiation gain'], 1),
-    c('Overall Thermal Transfer Value (OTTV) of a building envelope measures the average rate of:',
-      ['airflow through corridors', 'heat gain into a building per unit envelope area', 'rainwater absorption', 'daylight reflection'], 1),
-    c('Double-glazed windows reduce heat gain/loss mainly by trapping a layer of:',
-      ['solid metal', 'still air (or argon) between panes to reduce conduction', 'liquid water', 'black paint'], 1),
-  ]);
-  PBAConcept.register('E3B', 'E3B-cp-2', [
-    c('Compared to a petrol engine car, an electric vehicle (EV) converts a much higher fraction of energy to motion because:',
-      ['electric motors waste far less heat than internal combustion engines', 'batteries weigh zero', 'EVs have no air drag', 'electricity has zero cost'], 0),
-    c('Regenerative braking in an EV or hybrid car works by:',
-      ['running the electric motor as a generator to recharge the battery', 'heating up brake pads with friction', 'locking the wheels suddenly', 'injecting extra fuel'], 0),
-    c('In a hybrid car, the petrol engine works most efficiently by:',
-      ['idling at red lights constantly', 'operating near its optimal speed while the motor assists during starts', 'replacing the battery entirely', 'running backwards downhill'], 1),
+  /* E2C */
+  PBAConcept.register("E2C", "E2C-c1", [
+    { qid: "e2-de-broglie-c1-01", q: "Electron diffraction by a crystal provides evidence that electrons", options: ["have wave properties with a definite wavelength","always travel in straight lines through matter","lose all momentum when passing through crystals","behave only as charged particles in fields"], answer: 0 },
+    { qid: "e2-de-broglie-c1-02", q: "If the momentum of an electron is increased while it remains non-relativistic, its de Broglie wavelength", options: ["increases in proportion to the momentum","stays fixed because mass is unchanged","decreases in inverse proportion to momentum","faster electrons always diffract through larger angles"], answer: 2 },
+    { qid: "e2-de-broglie-c1-03", q: "Nanoparticles, typically 1–100 nm in size, often show much greater chemical reactivity than bulk material mainly because they have", options: ["a much larger surface area per unit volume","atoms with completely different chemical properties","surface atoms that are chemically inactive","a much smaller surface area per unit volume"], answer: 0 },
+    { qid: "e2-de-broglie-c1-04", q: "A transmission electron microscope can resolve much finer detail than an optical microscope mainly because accelerated electrons have", options: ["much greater charge than photons of visible light","a much shorter wavelength than visible light waves","much larger mass than atoms in the sample","much higher magnification from eyepiece lenses alone"], answer: 1 },
+    { qid: "e2-de-broglie-c1-05", q: "In a scanning tunnelling microscope, a sharp tip scans close to a conducting surface. The image is formed mainly because", options: ["electrons are transmitted through the whole sample","visible light reflects from surface atoms directly","tunnelling current changes strongly with tip separation","magnetic field from the tip maps surface height"], answer: 2 },
   ]);
 
-  /* E3C — Albert Betz (2 checkpoints, 6 qs) */
-  PBAConcept.register('E3C', 'E3C-cp-1', [
-    c('Why is a real wind turbine unable to extract 100% of the kinetic energy from the wind?',
-      ['Air must still leave behind the blades; otherwise airflow stops', 'Wind carries no energy', 'Friction creates extra wind', 'Blades are too light'], 0),
-    c('A major practical limitation of solar panels and wind turbines is that they:',
-      ['emit large amounts of CO₂ while running', 'are intermittent and depend on weather/daylight', 'use uranium fuel', 'have infinite efficiency'], 1),
-    c('In a hydroelectric dam, the primary energy transformation is:',
-      ['chemical → thermal → electrical', 'gravitational PE → KE → electrical', 'nuclear → light → electrical', 'elastic PE → sound'], 1),
+  /* E3A */
+  PBAConcept.register("E3A", "E3A-c1", [
+    { qid: "e3-lambert-c1-01", q: "Which pairing correctly matches each lamp with how it produces light?", options: ["Incandescent: heated filament; fluorescent: phosphor coating; LED: semiconductor junction","Incandescent: phosphor coating; fluorescent: heated filament; LED: semiconductor junction","Incandescent: heated filament; fluorescent: semiconductor junction; LED: phosphor coating","Incandescent: semiconductor junction; fluorescent: phosphor coating; LED: heated filament"], answer: 0 },
+    { qid: "e3-lambert-c1-02", q: "A lamp emits a luminous flux of 1200 lm. The unit lumen measures", options: ["illuminance on each square metre of desk surface","total visible light output emitted by the lamp","electrical power consumed from the mains supply","brightness of the brightest spot below the lamp"], answer: 1 },
+    { qid: "e3-lambert-c1-03", q: "Two desks receive the same luminous flux. Desk X has a smaller lit area than desk Y. Which is correct?", options: ["Both have the same illuminance, as flux is equal","Desk Y is brighter, flux spread over larger area","Desk X has more flux per unit area","Illuminance depends only on lamp power rating"], answer: 2 },
+    { qid: "e3-lambert-c1-04", q: "An induction cooker heats food efficiently only when the pan is", options: ["made of glass so that microwaves can pass through it easily","placed on a glowing electric element that conducts heat upwards","made of non-magnetic copper so eddy currents couple strongly","made of magnetic material so eddy currents heat the pan"], answer: 3 },
+    { qid: "e3-lambert-c1-05", q: "Which statement correctly compares a microwave oven with an electric hotplate?", options: ["Microwaves heat water molecules in food; a hotplate heats by conduction","Microwaves heat the pan first; a hotplate heats food molecules directly","Both cookers transfer heat to food mainly by thermal radiation","A hotplate works only with magnetic pans, unlike a microwave oven"], answer: 0 },
   ]);
-  PBAConcept.register('E3C', 'E3C-cp-2', [
-    c('Which statement accurately compares nuclear power with coal-fired power?',
-      ['Nuclear releases far more CO₂ during operation', 'Nuclear produces very low CO₂ in operation but generates long-lived radioactive waste', 'Coal produces no greenhouse gases', 'Nuclear requires burning oxygen'], 1),
-    c('The main environmental problem with burning fossil fuels for electricity is:',
-      ['radioactive fallout', 'greenhouse gas (CO₂) emissions driving climate change', 'depletion of nitrogen in air', 'excessive noise only'], 1),
-    c('Which strategy improves sustainability of a city’s energy supply?',
-      ['Relying solely on coal plants', 'Combining renewable energy, energy efficiency and storage', 'Using incandescent lamps everywhere', 'Removing building insulation'], 1),
+
+  /* E3B */
+  PBAConcept.register("E3B", "E3B-c1", [
+    { qid: "e3-fourier-c1-01", q: "An air conditioner (COP 3.5) removes 3500 J of heat per second. This is possible because", options: ["it creates extra energy inside the compressor","it moves heat outdoors using electrical work","refrigerant generates coldness cancelling room heat","heat removed equals electrical energy supplied to the compressor"], answer: 1 },
+    { qid: "e3-fourier-c1-02", q: "In a split-type air conditioner, the indoor unit contains the", options: ["compressor, which squeezes refrigerant vapour to high pressure","condenser coils, which release heat to the outdoor air","evaporator coils, where refrigerant absorbs heat from room air","fan only, while refrigerant remains in the outdoor unit"], answer: 2 },
+    { qid: "e3-fourier-c1-03", q: "The cooling capacity printed on an air-conditioner label tells us", options: ["the electrical power drawn from the mains when running","the total amount of heat it can remove before switching off","the lowest temperature the room air can possibly reach","the rate at which it removes heat from the room"], answer: 3 },
+    { qid: "e3-fourier-c1-04", q: "After passing through the expansion valve, the refrigerant entering the indoor coils is", options: ["a cold low-pressure mixture ready to absorb heat indoors","a hot high-pressure vapour ready to release heat indoors","a warm liquid that has already absorbed all room heat","a cold gas that cools the room by expanding into it"], answer: 0 },
   ]);
+  PBAConcept.register("E3B", "E3B-c2", [
+    { qid: "e3-fourier-c2-01", q: "Wall A: U = 0.5; wall B: U = 2.0 W m⁻² K⁻¹. Equal area and temperature difference, so", options: ["wall A passes heat four times faster","wall B passes heat four times faster","both walls pass heat at the same rate","wall B insulates better because its U-value is higher"], answer: 1 },
+    { qid: "e3-fourier-c2-02", q: "OTTV is used to assess a building because it measures", options: ["the U-value of the single thickest wall material only","the electrical efficiency of the air-conditioning system installed","average heat gain per unit envelope area, including solar gain","the total floor area that receives direct sunlight each day"], answer: 2 },
+    { qid: "e3-fourier-c2-03", q: "Which change reduces heat gain through a sunlit window most directly?", options: ["Painting the indoor walls a darker colour to absorb sunlight","Installing thick indoor curtains to absorb sunlight after entry","Replacing double glazing with thinner single glass panes","External shading blocking sunlight before it reaches glass"], answer: 3 },
+    { qid: "e3-fourier-c2-04", q: "Adding insulation inside a wall reduces conduction mainly because the insulation", options: ["has low thermal conductivity, slowing conduction through the wall","acts as a shiny surface reflecting radiation back outdoors","stores heat during the day and releases it at night","absorbs heat and converts it into other energy forms"], answer: 0 },
+  ]);
+  PBAConcept.register("E3B", "E3B-c3", [
+    { qid: "e3-fourier-c3-01", q: "An electric car battery stores 60 kWh; motor system efficiency is 80%. Useful energy at wheels is", options: ["60 kWh, transferred without any loss","48 kWh, after motor system losses","75 kWh, efficiency increases stored energy","12 kWh, the energy lost as heat"], answer: 1 },
+    { qid: "e3-fourier-c3-02", q: "Regenerative braking in an electric vehicle improves efficiency by", options: ["using friction brakes that convert kinetic energy into electricity during braking","recovering energy lost to air resistance during steady cruising","converting kinetic energy back into electrical energy stored in the battery","converting kinetic energy into heat stored in the battery"], answer: 2 },
+    { qid: "e3-fourier-c3-03", q: "Comparing transport modes fairly, energy use should be measured", options: ["per vehicle journey over the same route and distance","per litre of fuel consumed over the same route","per kilogram of vehicle mass over the same route","per passenger-kilometre, accounting for how many people are carried"], answer: 3 },
+    { qid: "e3-fourier-c3-04", q: "A petrol car wastes most fuel energy mainly because", options: ["its engine rejects much energy as heat in exhaust and cooling","petrol contains much less chemical energy than an equivalent electric battery","much fuel remains unburnt and leaves through the exhaust","most fuel energy overcomes rolling resistance at the wheels"], answer: 0 },
+  ]);
+
+  /* E3C */
+  PBAConcept.register("E3C", "E3C-c1", [
+    { qid: "e3-betz-c1-01", q: "Which statement about renewable energy sources is correct?", options: ["Renewable wind and solar sources provide steady output whenever demand peaks","Solar power is plentiful during night-time peak demand periods","Wind and solar output vary with weather and time of day","Geothermal output depends on daily weather like solar power"], answer: 2 },
+    { qid: "e3-betz-c1-02", q: "A power station converts 40% of fuel energy into electricity. The remaining 60% is mainly", options: ["destroyed, so total energy of the universe decreases","transferred to surroundings as waste heat and other losses","stored inside the generator for later electricity production","transferred to the grid directly as low-voltage electrical energy"], answer: 1 },
+    { qid: "e3-betz-c1-03", q: "Which pairing of an energy source with a major drawback is correct?", options: ["Hydroelectric: output stops whenever the sun sets each evening","Nuclear: large amounts of carbon dioxide released during generation","Wind: turbines need a continuous supply of fossil fuel","Fossil fuels: carbon dioxide emissions contribute to climate change"], answer: 3 },
+    { qid: "e3-betz-c1-04", q: "Hydroelectric power is generally more reliable than wind power because", options: ["water stored in a reservoir can be released when needed","river flow speed increases automatically whenever electricity demand rises sharply","rainfall refills reservoirs at a steady rate every day","dams store electrical energy directly behind the dam wall"], answer: 0 },
+  ]);
+  PBAConcept.register("E3C", "E3C-c2", [
+    { qid: "e3-betz-c2-01", q: "The binding energy of a nucleus is the energy", options: ["possessed by the nucleus because its nucleons are moving fast","needed to separate the nucleus completely into individual nucleons","released when electrons fall into lower atomic energy levels","stored in chemical bonds between atoms of the same element"], answer: 1 },
+    { qid: "e3-betz-c2-02", q: "Iron-56 is very stable mainly because it has", options: ["the largest total binding energy of all known nuclei","equal numbers of protons and electrons in each atom","a high binding energy per nucleon compared with other nuclei","more protons than neutrons, so repulsion inside nucleus is reduced"], answer: 2 },
+    { qid: "e3-betz-c2-03", q: "Nuclear fission releases energy because the product nuclei", options: ["have greater total mass than the original heavy nucleus","contain more nucleons than the original heavy nucleus","are formed by joining light nuclei at high temperature","have greater total binding energy than the original nucleus"], answer: 3 },
+    { qid: "e3-betz-c2-04", q: "In a nuclear reactor, control rods regulate the chain reaction by", options: ["absorbing neutrons so fewer fissions are triggered","cooling the fuel so neutrons move too slowly for fission","supplying extra neutrons to start more fissions","converting fission heat directly into electricity"], answer: 0 },
+    { qid: "e3-betz-c2-05", q: "Nuclear fusion in the Sun requires very high temperatures mainly because", options: ["heavy nuclei must split apart before light nuclei form","positively charged nuclei must overcome electrostatic repulsion to fuse","electrons in atoms must gain enough energy to fuse","binding energy is created only at extremely high temperatures"], answer: 1 },
+  ]);
+  PBAConcept.register("E3C", "E3C-c3", [
+    { qid: "e3-betz-c3-01", q: "Below rated power, if wind speed doubles with other factors unchanged, turbine output becomes", options: ["twice as large, because power is proportional to wind speed","four times as large, because power depends on speed squared","eight times as large, because power depends on speed cubed","unchanged, because turbine size limits the maximum output"], answer: 2 },
+    { qid: "e3-betz-c3-02", q: "The solar constant describes solar power per unit area", options: ["received at ground level on a clear day at noon","absorbed by a solar panel after efficiency losses","reflected from the ground surface onto a tilted panel","arriving above the atmosphere, facing the Sun directly"], answer: 3 },
+    { qid: "e3-betz-c3-03", q: "A solar panel gives less output in early morning than at noon mainly because", options: ["sunlight strikes obliquely, less power per unit area","the solar constant falls to zero at low Sun","panel efficiency becomes zero at low Sun angles","Earth is much farther from Sun in morning"], answer: 0 },
+    { qid: "e3-betz-c3-04", q: "In calculating output power of wind, hydro or solar systems, efficiency must be included because", options: ["efficiency increases the energy available from the source","only part of the input energy becomes electrical output","efficiency determines input power available from the source","efficiency is added to input power to obtain output"], answer: 1 },
+  ]);
+
 })();

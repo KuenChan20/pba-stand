@@ -916,6 +916,8 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
 .topic-battle-btn .tb-status.rank-B{color:#4a90d9;border-color:#4a90d9}
 .topic-battle-btn .tb-status.rank-C{color:var(--text-dim);border-color:var(--text-dim)}
 .topic-battle-btn.cleared{border-color:rgba(46,204,64,.35);background:rgba(46,204,64,.05)}
+.topic-battle-btn.locked{opacity:.55;cursor:not-allowed;filter:saturate(.7)}
+.topic-battle-btn.locked:hover{transform:none;box-shadow:none;border-color:rgba(201,168,76,.35);background:rgba(240,208,96,.07)}
 .topic-battle-btn.cleared .tb-en{color:var(--text)}
 .card-actions .topic-battle-btn{width:auto;justify-content:center;text-align:center;font-family:'Cinzel',serif;
   font-size:.8rem;font-weight:700;letter-spacing:2px;padding:.75rem 1.6rem;text-transform:uppercase}

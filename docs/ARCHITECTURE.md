@@ -536,6 +536,8 @@ Internal:  {scientist_id: [{q: {en,zh}, options: [{en,zh}], answer: 0-3}]}
 
 **Teacher workflow 老師操作**: Edit Google Sheet `questions` tab → students refresh page → new questions load immediately (gviz has `_r=<timestamp>` cache‑buster). v7.15.1 corrected two option texts in the Sheet (D119 `1D-q18`, C263 `2D-q22`) and mirrored them into the offline `js/theme.js` copy — keep both in sync after any bank edit.
 
+**Adventure Concept／Calc 雲端題庫（2026-12-21）**：同一試算表另有公開分頁 `concept`（355 題）與 `calc`（441 題）。`js/gas-sync.js` 以 gviz 讀取這兩頁，表頭必須完全吻合，否則當作讀取失敗。不存在的分頁名稱會回 HTTP 200 和 `questions` 分頁，所以不能只看狀態碼。成功後覆寫執行中的 `PBAConcept`／`PBACalc`；失敗、空白或表頭不符則繼續用內建 `js/concept/*`、`js/calc/*`。科學家名稱（如 `Celsius`、`Huygens (Mechanics)`）對應網站 id 的規則與匯入程式相同；關卡由 qid 編碼（如 `heat-celsius-c1-01`、`heat-joule-f2-03`）。Boss 的 Calc 題與 Adventure Calc 共用同一雲端 Calc 來源；Boss／Ball Run／波紋的舊 MC 仍只讀 `questions` 分頁。快取同樣是 `sessionStorage` 10 分鐘（`pba_gas_concept_v1`、`pba_gas_calc_v1`）。關卡按鈕仍由 `js/theme.js` `topics` 定義，雲端增刪整關不會自動改按鈕。
+
 **Guard 守衛**: `GasSync.isConfigured()` 只睇 `theme.sheets.storeUrl`。`index.html` 沒有 `PBA_GAS_CONFIG`。gviz 公開端點不需要 GAS 登入。
 
 **Note 注意**: `gas/Code1_Auth.gs` 同 `Code2_Store.gs` 留在資料夾，頁面不載入。成績同暱稱走 Supabase。
@@ -959,12 +961,14 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
   - 擊破判定維持完成該科學家**所有已上架課題／題型**先算 `cleared: true`（舊存檔向下兼容）。
 - **計算機戰鬥引擎（`js/calc-engine.js` → `window.PBACalc`）**：
   - 無 `eval()`／`new Function()` 遞迴下降算式解析器（支援四則運算、次方、括號、科學記號、三角函數以度計算、`sqrt`/`cbrt`/`log`/`ln`/`abs`/`exp`/`pi`）。
-  - 內建 SI 單位家族換算與 ±2% 容差批改；計算關卡限時 60 秒（快答 25 秒），支援觸控／鍵盤計算機、`The Hand` 顯示核心公式提示、`D4C` 換題、答錯顯示分步 KaTeX 解題並手動按「下一題」。
+  - 內建 SI 單位家族換算與 ±2% 容差批改；答案為 0 時改用絕對容差 `1e-6`。單位為 `—` 時不顯示單位徽章。計算關卡限時 60 秒（快答 25 秒），支援觸控／鍵盤計算機。
   - 題庫註冊介面：`PBACalc.register(sid, topicId, list)`。
-  - **七大核心領域全面完成（`mode: 'check'` + `type: 'boss'`）**：全部 **88 條獨立公式 × 4 變式檢核 = 352 題**（`Z1` 12、`Z2` 22、`Z3` 13、`Z4` 22、`Z5` 4、`E2` 7、`E3` 8；`5A` 居禮專考 Concept），全部 **32 位核心科學家** 各附最終 **綜合替身對決（`BOSS`）**（交錯概念 MC＋計算題、保留雙血條與替身技能；計算提交後自動收起鍵盤）。`E1`/`E4` Bonus 暫緩。
-- **精簡英文概念檢核關（`js/concept-bank.js` → `window.PBAConcept`，2026-12-20）**：
-  - 採**方案 A**：保留原有 `js/theme.js` 題庫、`docs/questions_v2.csv` 與 Google Sheet 雲端題庫（繼續供應 `BOSS` 綜合對決、Ball Run、波紋對決）。
-  - 獨立模組 `js/concept/{heat,force,wave,em,nuclear_electives}.js` 提供 **85 個精簡英文 Concept Checkpoint（299 條精華 MC 題：3Q／5Q）**，以 `mode: 'check'` 無血條檢核運作（答對推進掌握進度、答錯排至隊尾重做直至全部通過）；於 `#screen-scientist` 顯示精簡英文標題與 `.tb-count-pill`（`3Q`／`5Q`）。`runTopicGroups()` 僅列出 `concept` 關卡供競速／波紋選擇。`E1`/`E4` Bonus 維持不變。
+  - **Adventure Calc（`mode: 'check'`）**：核心 32 位科學家共 **441 題**（多數公式關 4 題；布萊克潛熱關 5 題；居禮無 Calc）。答錯或逾時立即離開本關，不顯示參考答案或解題步驟；再進入同一關會整關重來。全部答對才過關。
+  - **BOSS 綜合對決**：須先過晒該科學家全部 Concept 與 Calc 才解鎖（居禮只需全部 Concept）。科學家仍不必按次序挑戰。Boss 血量固定 **100**。題池維持舊 MC（`theme.js`／Google Sheet／`docs/questions_v2.csv`）加該科學家全部 Calc；打輸可重試，無錯題重溫。`E1`/`E4` Bonus 維持舊 MC。
+- **Adventure Concept 檢核關（`js/concept-bank.js` → `window.PBAConcept`，2026-12-21）**：
+  - 舊 Adventure Concept／Calc 題庫已由新題取代。原有 `js/theme.js` 題庫、`docs/questions_v2.csv` 與 Google Sheet `questions` 分頁繼續供應 `BOSS` 綜合對決、Ball Run、波紋對決。Adventure Concept／Calc 以雲端 `concept`／`calc` 分頁為準，內建檔作後備。
+  - 獨立模組 `js/concept/{heat,force,wave,em,nuclear_electives}.js` 提供 **355 條英文 Concept 題**（每關 3–5 題）。每次開局打散題目次序；每題出示時打散選項並保持正確答案跟著原選項。答錯或逾時立即離開本關，不顯示正確答案或題解，亦無提示。再進入同一關會整關重來。全部答對才過關。`#screen-scientist` 顯示英文關卡名與題數。`runTopicGroups()` 仍只列出 `concept` 關卡供競速／波紋選擇；Ball Run／波紋題源不變。`E1`/`E4` Bonus 維持不變。
+  - 題庫由 `tests/banks/` CSV 經 `tests/import-adventure-banks.mjs` 匯入；驗證見 `tests/adventure-bank.test.mjs`。
 
 ---
 

@@ -36,7 +36,33 @@
     return _store[sid] ? Object.keys(_store[sid]) : [];
   }
 
-  const api = { register, getQuestions, listTopicIds };
+  function shuffleCopy(arr) {
+    const out = (arr || []).slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    return out;
+  }
+
+  function withShuffledOptions(q) {
+    if (!q || !Array.isArray(q.options) || q.options.length < 2) return q;
+    const order = q.options.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+    }
+    return Object.assign({}, q, {
+      options: order.map(i => q.options[i]),
+      answer: order.indexOf(q.answer),
+    });
+  }
+
+  function reset() {
+    for (const sid of Object.keys(_store)) delete _store[sid];
+  }
+
+  const api = { register, getQuestions, listTopicIds, shuffleCopy, withShuffledOptions, reset };
   root.PBAConcept = api;
   if (typeof window !== 'undefined') window.PBAConcept = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
