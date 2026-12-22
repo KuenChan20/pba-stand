@@ -33,11 +33,15 @@
     return out;
   }
 
+  function reset() {
+    for (const k of Object.keys(_store)) delete _store[k];
+  }
+
   function listTopicIds(sid) {
     return _store[sid] ? Object.keys(_store[sid]) : [];
   }
 
-  const api = { register, getQuestions, listTopicIds };
+  const api = { register, reset, getQuestions, listTopicIds };
   root.PBAConcept = api;
   if (typeof window !== 'undefined') window.PBAConcept = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

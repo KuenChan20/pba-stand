@@ -2874,6 +2874,20 @@ function loadQuestionBank(force){
         }); }, 3000);
       }
     });
+    if (GasSync.fetchAdventureBanks){
+      GasSync.fetchAdventureBanks(force).then(res => {
+        const gotConcept = !!(res && res.concept && GasSync.applyConceptBank && GasSync.applyConceptBank(res.concept));
+        const gotCalc = !!(res && res.calc && GasSync.applyCalcBank && GasSync.applyCalcBank(res.calc));
+        if (!force && (!gotConcept || !gotCalc)){
+          setTimeout(() => {
+            GasSync.fetchAdventureBanks(true).then(retry => {
+              if (!gotConcept && retry && retry.concept && GasSync.applyConceptBank) GasSync.applyConceptBank(retry.concept);
+              if (!gotCalc && retry && retry.calc && GasSync.applyCalcBank) GasSync.applyCalcBank(retry.calc);
+            });
+          }, 3000);
+        }
+      });
+    }
   }
 }
 /* SSO 登入成功後重取雲端題庫 */

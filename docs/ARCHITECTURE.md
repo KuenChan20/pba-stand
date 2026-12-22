@@ -502,7 +502,7 @@ else                        → GasSync.leaderboard(50)
 
 ### 10. Question Bank 試題庫
 
-**Source 來源**: Google Sheet `1xAeTNrN10WW8yKIIcy-Lv7PEHvBwYRyQtD75jaRtw2w`, tab `questions`
+**Source 來源**: Google Sheet `1xAeTNrN10WW8yKIIcy-Lv7PEHvBwYRyQtD75jaRtw2w` — 分頁 `questions`（舊 MC、Ball Run、波紋、E1/E4 Bonus 與後備）＋ 分頁 `concept`（362 題）／`calc`（431 題）（Adventure 793 定版雲端同步，見 §12）
 **Content 內容 (2026-12-12)**: **855 questions** across 43 topics — most topics have 20; 1A-1 has 18, 1A-2 has 19, 3A-3 has 18. On 2026-12-12 the cloud bank and the built-in bank were rewritten toward conceptual questions for Heat, Force and Motion, Wave Motion, Electricity and Magnetism, Radioactivity and Nuclear Energy, Atomic World, and Energy and Use of Energy. Astronomy and Space Science and Medical Physics were not rewritten. Master copy to import: `docs/questions_v2.csv`, which matches the cloud bank. The offline fallback in `js/theme.js` matches it except the 17 Astronomy and Medical Physics questions listed above.
 **Question types 題型 (2026-12-12)**: rewritten topics mainly test physics laws and related concepts. Distractors are related misconceptions. Questions that only ask which formula symbol represents a quantity, and straightforward plug-in calculations, were removed. Pure 1:1 proportion items were removed. Definition questions stay. Applicability questions stay, such as the conditions under which a gas law applies. Each lesson keeps at most one or two deeper proportion questions. Astronomy and Space Science and Medical Physics were not rewritten, so older items there can remain. There are deliberately **no numeric-answer calculation MCQs** (game pace). LaTeX is rendered by KaTeX at battle time (`renderMathInElement` on `#bt-question` / `#bt-options`).
 **Distractor design rules (2026-12-12)**: distractors are related misconceptions. The older calculation-item rules below apply only where a calculation-style item is still present, mainly in Astronomy and Medical Physics, which were not rewritten: for those calculation items, distractors stay within the same operation family — reciprocal, wrong numerator/denominator, missing/extra square, or a **unit-conversion trap** (cm↔m, cm²↔m², g↔kg, min↔s, mA↔A, nm↔m, °C↔K, eV↔J). **Absurd fillers are banned** — in particular do not drop an unrelated `9.81` into a non-gravity calculation (v7.22.2 removed 6 such items). `+`/`−` may only appear where it encodes a **genuine misconception** (e.g. `frequency + wavelength`, `h f + φ`, `6 + 3` for parallel resistors, total distance before dividing by time, Δp/ΔT/ΔE, `F(d₁+d₂)`, `T = θ + 273`); it must not be used as a lazy filler in place of ×/÷ (v7.22.2 removed 12 such items). Concept items use genuine misconceptions only (no `colour…`-style fillers). Answer positions are balanced **A–D as evenly as the topic size allows** (20-question topics: 5 each; 18-question topics: 5/4/5/4 or 5/4/4/5) and option lengths are kept comparable. After the 2026-12-12 length rebalance, the correct option is the unique longest in 285 of 855 cloud questions (33.3%), down from 492 of 855 (57.5%) after the concept rewrite. After the 2026-12-15 option shortening (345 questions, 812 options; lengths judged by word count), the correct option is the unique longest by character count in 158 of 855 cloud questions (18.5%).
@@ -514,7 +514,8 @@ else                        → GasSync.leaderboard(50)
 loadQuestionBank() in js/app.js
     │
     └─ GasSync.fetchBank(force)
-            └─ fetchBankPublic() (gviz)
+            ├─ fetchBankPublic() (gviz: `questions` 分頁)
+            └─ fetchAdventureBanks() → fetchConceptBank() / fetchCalcBank() (gviz: `concept`、`calc` 分頁；嚴格表頭檢查，失敗保留內建 793 題庫)
 ```
 
 **Format transformation 格式轉換** (`normalizeCloudBank()` in `js/app.js`):
@@ -870,7 +871,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 | 內容 Content | 存在哪裡 Where it lives | 你能否修改 Can you edit? |
 |-------------|----------------------|:--:|
-| 題目 Questions (855題) | Google Sheet `questions` 分頁 | ✅ Yes 是 — 直接編輯即時生效 |
+| 題目 Questions（舊 MC 855 題＋Adventure 793 題） | Google Sheet `questions`／`concept`／`calc` 分頁 | ✅ Yes 是 — 直接編輯即時生效（讀不到時自動回退內建題庫） |
 | 學生成績 Scores | Supabase `results` 表 | ✅ Yes — Supabase 後台可查看 / 修改 |
 | 學生暱稱 Nicknames | Supabase `user_profiles` 表 | ✅ Yes — 學生自行輸入 |
 | 排行榜 Leaderboard | Supabase 自動計算 | ❌ No — 全自動 |
@@ -902,7 +903,7 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 | 你想做什麼 | 去哪裡操作 | 多久生效 |
 |-----------|-----------|:--:|
-| 改題目 Edit questions | Google Sheet `questions` 分頁 | 學生重整頁面即生效 |
+| 改題目 Edit questions | Google Sheet `questions`／`concept`／`calc` 分頁 | 學生重整頁面即生效（10 分鐘 sessionStorage 快取） |
 | 看成績 View scores | Supabase 後台 → Table Editor → `results` | 即時 |
 | 看排行榜 View leaderboard | 遊戲內 Records 頁面（或 Supabase 後台） | 每 30 秒自動刷新 |
 | 教師後台 Teacher admin | 用老師帳號登入 → 遊戲內 Records 頁頂 TEACHER ADMIN（錯題榜/活躍/進度） | 即時（錯題榜由 v6.3 對戰開始累） |
@@ -961,10 +962,10 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
   - 無 `eval()`／`new Function()` 遞迴下降算式解析器（支援四則運算、次方、括號、科學記號、三角函數以度計算、`sqrt`/`cbrt`/`log`/`ln`/`abs`/`exp`/`pi`）。
   - 內建 SI 單位家族換算與 ±2% 容差批改；計算關卡限時 60 秒（快答 25 秒），支援觸控／鍵盤計算機、`The Hand` 顯示核心公式提示、`D4C` 換題；**不顯示解題步驟亦不顯示參考答案**，答對答錯均自動進下一題（延遲封頂約 2 秒）。
   - 題庫註冊介面：`PBACalc.register(sid, topicId, list)`。
-  - **七大核心領域全面完成（`mode: 'check'` + `type: 'boss'`）**：全部 **110 條公式線檢核 = 441 題**（每線 4 變式、Black 潛熱 5 題；`5A` 居禮專考 Concept）。2026-12-21 新題庫 796 題（Concept 355＋Calc 441）取代舊 299＋352：關卡 Concept 80＋Calc 110，題序/選項每次打散；Calc 單位空白起步自選、選項跟課題與數量級合理性（40 J 不給 kJ、30000 J/30 kJ 皆可），數字＋單位一齊判，空白/格式錯誤不計次，零答案絕對容差 ±0.01，全部 **32 位核心科學家** 各附最終 **綜合替身對決（`BOSS`）**（交錯概念 MC＋計算題、保留雙血條與替身技能、**敵血固定 100／基礎每題傷害 20** 並套用冒險模式快答 ×1.5 與連擊 ×1.2／×1.6 倍率；計算提交後自動收起鍵盤）。`E1`/`E4` Bonus 暫緩。
+  - **七大核心領域全面完成（`mode: 'check'` + `type: 'boss'`）**：定版題庫共 **793 題**（**Concept 362＋Calc 431**），劃分為 **142 個關卡（78 Concept＋64 Calc）**，每關 `pool <= 6`、每次入關隨機抽 **4 題**，其餘 surplus 題（`*-boss-surplus`）專留予該科學家 **BOSS 綜合替身對決**（`5A` 居禮專考 Concept、無 Calc 關）。題序／選項每次打散；Calc 單位空白起步自選、選項跟課題與數量級合理性（40 J 不給 kJ、30000 J/30 kJ 皆可），數字＋單位一齊判，空白/格式錯誤不計次，零答案絕對容差 ±0.01；全部 **32 位核心科學家** 各附最終 **綜合替身對決（`BOSS`）**（交錯概念 MC＋計算題、保留雙血條與替身技能、**敵血固定 100／基礎每題傷害 20** 並套用冒險模式快答 ×1.5 與連擊 ×1.2／×1.6 倍率；計算提交後自動收起鍵盤）。`E1`/`E4` Bonus 暫緩。
 - **精簡英文概念檢核關（`js/concept-bank.js` → `window.PBAConcept`，2026-12-20；2026-12-21 特效與兩次機會規則定案）**：
   - 採**方案 A**：保留原有 `js/theme.js` 題庫、`docs/questions_v2.csv` 與 Google Sheet 雲端題庫（繼續供應 `BOSS` 綜合對決、Ball Run、波紋對決）。
-  - 獨立模組 `js/concept/{heat,force,wave,em,nuclear_electives}.js` 提供 **80 個精簡英文 Concept Checkpoint（355 條 MC 題，每關 3–5 題）**，以 `mode: 'check'` 無血條檢核運作（共用冒險模式 `attackFX`/`hurtFX` 特效與音效，無浮字；Concept／Calc／超時答錯均不顯示正確答案，每題最多答兩次——第一次答錯排回隊尾再問，第二次再錯則不再排隊、該題未掌握且該關不算過關）。Boss 須完成該科學家全部 Concept＋Calc 先解鎖（已擊敗不重新鎖），題池為新 Concept＋新 Calc 交錯；快答/連擊只影響 Boss，學習關 rank/EXP 不受速度影響；存檔 `saveVersion: 2` 遷移保留帳戶/圖鑑/已擊敗/等級 EXP、學習進度重置（遷移前備份、只行一次）；中途離開暫存該關進度；於 `#screen-scientist` 顯示精簡英文標題與 `.tb-count-pill`（`3Q`／`5Q`）。`runTopicGroups()` 僅列出 `concept` 關卡供競速／波紋選擇。`E1`/`E4` Bonus 維持不變。
+  - 獨立模組 `js/concept/{heat,force,wave,em,nuclear_electives}.js` 提供 **78 個精簡英文 Concept Checkpoint（連 4 個 `*-boss-surplus` 共 362 條 MC 題，每關抽 4 題）**；配合 `js/calc/*.js`（64 個 Calc Checkpoint＋36 個 `*-boss-surplus`，共 431 題）合共 **793 題／142 關**。開頁時 `js/gas-sync.js` 自動由 Google Sheet `concept`／`calc` 分頁（公開 gviz API，嚴格表頭驗證、10 分鐘 `sessionStorage` 快取）覆蓋內建題庫，雲端讀不到或表頭不符時自動回退內建 793 題（舊 `questions` 分頁維持供應舊 MC／Ball Run／波紋／E1／E4）。關卡以 `mode: 'check'` 無血條檢核運作（共用冒險模式 `attackFX`/`hurtFX` 特效與音效，無浮字；Concept／Calc／超時答錯均不顯示正確答案，每題最多答兩次——第一次答錯排回隊尾再問，第二次再錯則不再排隊、該題未掌握且該關不算過關）。Boss 須完成該科學家全部 Concept＋Calc 先解鎖（已擊敗不重新鎖），題池為新 Concept＋新 Calc 交錯；快答/連擊只影響 Boss，學習關 rank/EXP 不受速度影響；存檔 `saveVersion: 2` 遷移保留帳戶/圖鑑/已擊敗/等級 EXP、學習進度重置（遷移前備份、只行一次）；中途離開暫存該關進度；於 `#screen-scientist` 顯示精簡英文標題與 `.tb-count-pill`（`3Q`／`5Q`）。`runTopicGroups()` 僅列出 `concept` 關卡供競速／波紋選擇。`E1`/`E4` Bonus 維持不變。
 
 ---
 
