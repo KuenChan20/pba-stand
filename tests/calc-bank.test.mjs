@@ -46,7 +46,7 @@ for (const c of T.characters) {
     assert.equal(ct.mode, 'check', `${c.id}/${ct.id} must be check mode`);
     formulaStages++;
     const qs = calc.getQuestions(c.id, ct.id);
-    assert.equal(qs.length, 4, `${c.id}/${ct.id} should have 4 ordered variations, got ${qs.length}`);
+    assert.ok(qs.length >= 2 && qs.length <= 6, `${c.id}/${ct.id} pool 2-6, got ${qs.length}`);
     for (const q of qs) {
       assert.equal(Number.isFinite(Number(q.answer)), true, `${q.qid} finite answer`);
       assert.ok(q.formula && q.formula.length > 0, `${q.qid} has formula`);
@@ -59,7 +59,7 @@ for (const c of T.characters) {
 }
 
 assert.equal(calcScientists, 31, 'Expected 31 calc scientists');
-assert.equal(formulaStages, 88, 'Expected 88 formula stages across 7 core domains');
+assert.equal(formulaStages, 64, 'Expected 64 formula stages across 7 core domains');
 assert.equal(bossCount, 32, 'Expected 32 core bosses');
-assert.equal(total, 352, 'Expected 352 calc questions (88 × 4 variations)');
+assert.equal(total, 321, 'Expected 321 calc pool questions');
 console.log(`ALL calc-bank tests passed! (${calcScientists} calc scientists, ${formulaStages} formula stages, ${total} questions, ${bossCount} bosses)`);

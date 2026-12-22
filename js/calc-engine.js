@@ -5,7 +5,7 @@
    ========================================================================== */
 (function () {
   const FAMILIES = [
-    { J: 1, kJ: 1000, MJ: 1e6 },
+    { J: 1, kJ: 1000, MJ: 1e6, kWh: 3.6e6 },
     { W: 1, kW: 1000, MW: 1e6 },
     { '°C': 1 },
     { K: 1 },
@@ -14,7 +14,7 @@
     { Pa: 1, kPa: 1000, MPa: 1e6 },
     { m: 1, cm: 0.01, mm: 0.001, 'μm': 1e-6, nm: 1e-9 },
     { 'm³': 1, 'cm³': 1e-6 },
-    { s: 1, min: 60, h: 3600, day: 86400 },
+    { s: 1, min: 60, minutes: 60, h: 3600, day: 86400, days: 86400, years: 365.25 * 86400 },
     { eV: 1, MeV: 1e6 },
     { kg: 1, g: 0.001 },
     { A: 1, mA: 0.001 },
@@ -23,7 +23,80 @@
     { T: 1, mT: 0.001, 'μT': 1e-6 },
     { Hz: 1, kHz: 1000, MHz: 1e6, GHz: 1e9 },
     { 'm s⁻¹': 1, 'km h⁻¹': 1 / 3.6 },
+    { 'N C⁻¹': 1, 'V m⁻¹': 1 },
   ];
+  const DIMENSIONLESS_UNITS = new Set([
+    '', '—', '%', 'turns', 'times', 'nuclei', 'molecules', 'electrons per photon',
+  ]);
+  const isDimensionless = u => !u || DIMENSIONLESS_UNITS.has(String(u).trim());
+
+  const UNIT_SPECS = {
+    /* Heat & Gases */
+    '°C': { same: [], conf: ['K', 'J', 'cm', 'W'] },
+    K: { same: [], conf: ['°C', 'Pa', 'mol', 'J'] },
+    J: { same: ['kJ', 'MJ'], conf: ['W', '°C', 'N', 'V'] },
+    kJ: { same: ['J', 'MJ'], conf: ['kW', 'W', '°C', 'J kg⁻¹'] },
+    'J kg⁻¹': { same: ['kJ kg⁻¹'], conf: ['J kg⁻¹ °C⁻¹', 'J °C⁻¹', 'J', 'kg'] },
+    'J kg⁻¹ °C⁻¹': { same: ['kJ kg⁻¹ °C⁻¹'], conf: ['J °C⁻¹', 'J kg⁻¹', 'J', '°C'] },
+    'J °C⁻¹': { same: [], conf: ['J kg⁻¹ °C⁻¹', 'J kg⁻¹', 'J', '°C'] },
+    Pa: { same: ['kPa', 'MPa'], conf: ['N', 'm³', 'K', 'J'] },
+    kPa: { same: ['Pa', 'MPa'], conf: ['cm³', 'm³', 'K', 'mol'] },
+    'm³': { same: ['cm³'], conf: ['m²', 'kPa', 'mol', 'K'] },
+    'cm³': { same: ['m³'], conf: ['cm', 'kPa', 'K', 'm²'] },
+    mol: { same: [], conf: ['kg', 'kg mol⁻¹', 'K', 'kPa'] },
+    'kg mol⁻¹': { same: [], conf: ['kg', 'mol', 'J', 'm s⁻¹'] },
+    /* Force & Motion */
+    m: { same: ['cm', 'mm', 'μm', 'nm'], conf: ['m s⁻¹', 's', 'm²', 'N'] },
+    cm: { same: ['m', 'mm', 'μm'], conf: ['m²', '°', 's', 'm s⁻¹'] },
+    mm: { same: ['m', 'cm', 'μm', 'nm'], conf: ['Hz', '°', 'm²', 'm s⁻¹'] },
+    'μm': { same: ['mm', 'nm', 'cm', 'm'], conf: ['Hz', '°', 'm s⁻¹', 's'] },
+    nm: { same: ['μm', 'mm', 'm'], conf: ['Hz', 'eV', 'm s⁻¹', 's'] },
+    'm s⁻¹': { same: ['km h⁻¹'], conf: ['m', 's', 'm s⁻²', 'N'] },
+    'm s⁻²': { same: [], conf: ['m s⁻¹', 'N', 'm', 's'] },
+    N: { same: [], conf: ['kg', 'm s⁻²', 'J', 'N m'] },
+    kg: { same: ['g'], conf: ['N', 'J', 'm s⁻²', 'kg m s⁻¹'] },
+    'N m': { same: [], conf: ['N', 'J', 'm', 'kg m s⁻¹'] },
+    'kg m s⁻¹': { same: [], conf: ['N', 'J', 'm s⁻¹', 'kg'] },
+    '°': { same: [], conf: ['rad s⁻¹', 'm', 'cm', 'm s⁻¹'] },
+    'rad s⁻¹': { same: [], conf: ['m s⁻¹', 'Hz', 's', '°'] },
+    'm³ s⁻²': { same: [], conf: ['m s⁻²', 'm s⁻¹', 'rad s⁻¹', 'm³'] },
+    s: { same: ['min', 'h'], conf: ['Hz', 'm s⁻¹', 'm', 'rad s⁻¹'] },
+    min: { same: ['s', 'h', 'days'], conf: ['Hz', 'Bq', 's⁻¹', 'W'] },
+    minutes: { same: ['s', 'h'], conf: ['Hz', 'W', 'J', '°C'] },
+    h: { same: ['min', 's', 'days'], conf: ['Hz', 'rad s⁻¹', 'Bq', 'm s⁻¹'] },
+    days: { same: ['h', 'years'], conf: ['Bq', 's⁻¹', 'counts/min', 'Hz'] },
+    years: { same: ['days', 'h'], conf: ['Bq', 's⁻¹', 'counts/min', 'Hz'] },
+    /* Wave Motion */
+    Hz: { same: ['kHz', 'MHz', 'GHz'], conf: ['s', 'm', 'm s⁻¹', 'eV'] },
+    GHz: { same: ['MHz', 'kHz', 'Hz'], conf: ['s', 'm', 'cm', 'm s⁻¹'] },
+    '×10¹⁴ Hz': { same: [], conf: ['Hz', 'GHz', 'nm', 'm s⁻¹'] },
+    /* Electricity & Magnetism */
+    W: { same: ['kW', 'MW'], conf: ['J', 'V', 'A', 'Ω'] },
+    kW: { same: ['W', 'MW'], conf: ['kWh', 'kJ', 'J', 'V'] },
+    V: { same: [], conf: ['A', 'Ω', 'W', 'C'] },
+    A: { same: ['mA'], conf: ['V', 'Ω', 'W', 'C'] },
+    'Ω': { same: ['kΩ', 'MΩ'], conf: ['V', 'A', 'W', 'Ω m'] },
+    'Ω m': { same: [], conf: ['Ω', 'm', 'm²', 'V'] },
+    C: { same: ['mC', 'μC', 'nC'], conf: ['A', 'V', 'N C⁻¹', 'J'] },
+    'N C⁻¹': { same: ['V m⁻¹'], conf: ['N', 'C', 'V', 'J'] },
+    'V m⁻¹': { same: ['N C⁻¹'], conf: ['V', 'm', 'N', 'C'] },
+    T: { same: ['mT', 'μT'], conf: ['Wb', 'N', 'A', 'V'] },
+    Wb: { same: [], conf: ['T', 'V', 'm²', 'A'] },
+    /* Radioactivity & Nuclear */
+    Bq: { same: [], conf: ['s⁻¹', 'counts/min', 's', 'MeV'] },
+    'counts/min': { same: [], conf: ['Bq', 's⁻¹', 'min', 's'] },
+    's⁻¹': { same: [], conf: ['Bq', 's', 'min', 'counts/min'] },
+    MeV: { same: ['eV'], conf: ['J', 'kg', 'Hz', 'Bq'] },
+    /* Electives: Atomic World & Energy */
+    eV: { same: ['MeV'], conf: ['J', 'Hz', 'V', 'nm'] },
+    lx: { same: [], conf: ['lm', 'W m⁻²', 'm²', 'W'] },
+    lm: { same: [], conf: ['lx', 'W', 'm²', 'W m⁻²'] },
+    'm²': { same: [], conf: ['m', 'm³', 'W', 'lx'] },
+    kWh: { same: ['MJ', 'kJ', 'J'], conf: ['kW', 'W', 'h', 'V'] },
+    'W m⁻² K⁻¹': { same: [], conf: ['W m⁻¹ K⁻¹', 'W', 'W m⁻²', 'J °C⁻¹'] },
+    'W m⁻¹ K⁻¹': { same: [], conf: ['W m⁻² K⁻¹', 'W', 'm', 'K'] },
+  };
+
   const DEG = Math.PI / 180;
   const FUNCS = {
     sin: x => Math.sin(x * DEG), cos: x => Math.cos(x * DEG), tan: x => Math.tan(x * DEG),
@@ -31,14 +104,85 @@
     sqrt: Math.sqrt, cbrt: Math.cbrt, log: Math.log10, ln: Math.log, abs: Math.abs, exp: Math.exp,
   };
   const familyOf = u => FAMILIES.find(f => Object.prototype.hasOwnProperty.call(f, u)) || null;
-  const unitOptionsOf = u => { const f = familyOf(u); return f ? Object.keys(f) : (u ? [u] : []); };
+
+  function isMagnitudeReasonable(expected, fromUnit, toUnit) {
+    if (fromUnit === toUnit) return true;
+    if (!Number.isFinite(expected) || expected === 0) return false;
+    const inTarget = convertUnit(expected, fromUnit, toUnit);
+    if (inTarget === null || !Number.isFinite(inTarget)) return false;
+    const abs = Math.abs(inTarget);
+    return abs >= 0.1 * (1 - 1e-12) && abs < 100000 * (1 - 1e-12);
+  }
+
+  function specForUnit(u) {
+    if (Object.prototype.hasOwnProperty.call(UNIT_SPECS, u)) return UNIT_SPECS[u];
+    const fam = familyOf(u);
+    if (fam) {
+      const keys = Object.keys(fam);
+      const base = keys.find(k => Object.prototype.hasOwnProperty.call(UNIT_SPECS, k));
+      if (base) {
+        return {
+          same: keys.filter(k => k !== u && k !== 'minutes' && k !== 'day'),
+          conf: UNIT_SPECS[base].conf,
+        };
+      }
+    }
+    return null;
+  }
+
+  function deterministicShuffle(arr, seedStr) {
+    const out = arr.slice();
+    let h = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    for (let i = out.length - 1; i > 0; i--) {
+      h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+      const j = h % (i + 1);
+      const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    return out;
+  }
+
+  function unitOptionsFor(q) {
+    if (!q) return [];
+    const targetUnit = q.unit == null ? '' : String(q.unit).trim();
+    if (isDimensionless(targetUnit)) return [];
+    const spec = specForUnit(targetUnit);
+    if (!spec) return [targetUnit];
+    const expected = Number(q.answer);
+    const opts = [targetUnit];
+    const seen = new Set(opts);
+    for (const u of spec.same) {
+      if (seen.has(u) || opts.length >= 5) continue;
+      if (isMagnitudeReasonable(expected, targetUnit, u)) {
+        opts.push(u);
+        seen.add(u);
+      }
+    }
+    const targetFam = familyOf(targetUnit);
+    const needConf = Math.max(4 - opts.length, Math.min(1, 6 - opts.length));
+    let added = 0;
+    for (const c of spec.conf) {
+      if (added >= needConf || opts.length >= 6) break;
+      if (seen.has(c)) continue;
+      if (targetFam && Object.prototype.hasOwnProperty.call(targetFam, c)) continue;
+      opts.push(c);
+      seen.add(c);
+      added++;
+    }
+    const seed = (q.qid || '') + '|' + String(q.answer) + '|' + targetUnit;
+    return deterministicShuffle(opts, seed);
+  }
 
   function normalizeExpr(raw) {
     let s = String(raw == null ? '' : raw).trim();
     s = s.replace(/×|·/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/π/g, 'pi').replace(/√\s*\(/g, 'sqrt(');
     s = s.replace(/,/g, '');
-    /* 隱式乘法: 2pi -> 2*pi, 2(3) -> 2*(3), )( -> )*(, )2 -> )*2 */
+    /* 隱式乘法: 2pi -> 2*pi, pi(3) -> pi*(3), 2(3) -> 2*(3), )( -> )*(, )2 -> )*2 */
     s = s.replace(/(\d)(pi|[a-zA-Z(])/g, (m, a, b) => (b === 'e' || b === 'E') ? m : a + '*' + b);
+    s = s.replace(/\bpi\s*(?=\(|\d)/gi, 'pi*');
     s = s.replace(/\)\s*(\d|\(|pi|[a-zA-Z])/g, ')*$1');
     return s;
   }
@@ -121,22 +265,44 @@
   }
 
   function markAnswer(rawInput, q, chosenUnit) {
+    const targetUnit = (q && q.unit != null) ? String(q.unit).trim() : '';
+    const expected = Number(q && q.answer);
+    const expectedDisplay = (q && q.answer_display) || (String(expected) + (targetUnit ? ' ' + targetUnit : ''));
+    if (rawInput == null || String(rawInput).trim() === '') {
+      return { ok: false, invalid: true, error: '請先輸入數值', expectedDisplay };
+    }
     let val;
     try { val = evalExpr(rawInput); }
-    catch (e) { return { ok: false, error: e.message || '算式無效', expectedDisplay: q.answer_display || String(q.answer) }; }
-    const targetUnit = q.unit || '';
-    const unit = chosenUnit || targetUnit;
+    catch (e) { return { ok: false, invalid: true, error: '數值格式不正確', expectedDisplay }; }
+    const unitRequired = !isDimensionless(targetUnit);
+    const rawUnit = chosenUnit == null ? '' : String(chosenUnit).trim();
+    if (unitRequired && !rawUnit) {
+      return { ok: false, invalid: true, value: val, error: '請選擇單位', expectedDisplay };
+    }
+    const tol = (q && typeof q.tol === 'number' && q.tol > 0) ? q.tol : 0.02;
+    if (!unitRequired) {
+      if (rawUnit && rawUnit !== targetUnit && !isDimensionless(rawUnit)) {
+        return { ok: false, unitWrong: true, value: val, chosenUnit: rawUnit, error: '單位不符', expectedDisplay };
+      }
+      const diff = Math.abs(val - expected);
+      const ok = expected === 0 ? diff <= 0.01 : diff <= Math.abs(expected) * tol;
+      return { ok, value: val, converted: val, chosenUnit: rawUnit || targetUnit, expectedDisplay };
+    }
+    const unit = rawUnit;
     const converted = convertUnit(val, unit, targetUnit);
     if (converted === null) {
-      return { ok: false, value: val, chosenUnit: unit, error: '單位不符', expectedDisplay: q.answer_display || String(q.answer) };
+      return { ok: false, unitWrong: true, value: val, chosenUnit: unit, error: '單位不符', expectedDisplay };
     }
-    const tol = (typeof q.tol === 'number' && q.tol > 0) ? q.tol : 0.02;
-    const expected = Number(q.answer);
+    if (unit !== targetUnit) {
+      const offered = unitOptionsFor(q);
+      if (!isMagnitudeReasonable(expected, targetUnit, unit) || !offered.includes(unit)) {
+        return { ok: false, unitWrong: true, value: val, converted, chosenUnit: unit, error: '單位不符', expectedDisplay };
+      }
+    }
     const diff = Math.abs(converted - expected);
-    const ok = expected === 0 ? diff <= 1e-6 : diff <= Math.abs(expected) * tol;
+    const ok = expected === 0 ? diff <= 0.01 : diff <= Math.abs(expected) * tol;
     return {
-      ok, value: val, converted, chosenUnit: unit,
-      expectedDisplay: q.answer_display || (String(expected) + (targetUnit ? ' ' + targetUnit : ''))
+      ok, value: val, converted, chosenUnit: unit, expectedDisplay
     };
   }
 
@@ -186,7 +352,7 @@
     if (!box) return;
     const f = q && q.formula ? '\\(' + q.formula + '\\)' : (q && q.hint ? q.hint : '');
     if (!f) { box.textContent = '提示：檢查單位換算與已知數值'; box.hidden = false; return; }
-    box.innerHTML = '<span class="calc-hint-label">核心公式 HINT</span> ' + escHtml(f);
+    box.innerHTML = '<span class="calc-hint-label">核心公式 HINT</span> ' + (typeof richPhysicsHtml === 'function' ? richPhysicsHtml(f) : escHtml(f)); if (typeof renderFormulas === 'function') renderFormulas(box);
     box.hidden = false;
     renderMath(box);
   }
@@ -198,6 +364,8 @@
     _container.querySelectorAll('button.calc-key, #calc-input, #calc-unit').forEach(el => { el.disabled = true; });
     const inp = _container.querySelector('#calc-input');
     if (inp) inp.classList.add(res.ok ? 'is-ok' : 'is-bad');
+    const unitSel = _container.querySelector('#calc-unit');
+    if (unitSel && (res.ok || res.unitWrong)) unitSel.classList.add(res.ok ? 'is-ok' : 'is-bad');
     const fb = _container.querySelector('#calc-feedback');
     if (!fb) return;
     /* 計算題不顯示解題步驟與參考答案 */
@@ -216,33 +384,49 @@
     ['4','4'],['5','5'],['6','6'],['×','×'],['C','CLR'],
     ['1','1'],['2','2'],['3','3'],['−','-'],['(','('],
     ['0','0'],['.','.'],['×10^','×10^'],['+','+'],[')',')'],
-    ['sin','sin('],['cos','cos('],['tan','tan('],['√','sqrt('],['^','^'],
+    ['sin','sin('],['cos','cos('],['tan','tan('],['√','sqrt('],['xʸ','^'],
+    ['sin⁻¹','asin('],['cos⁻¹','acos('],['tan⁻¹','atan('],['ln','ln('],['π','π'],
+    ['log','log('],['10ˣ','10^('],['x²','^2'],['eˣ','exp('],['±','-'],
   ];
+
+  function isTouchDevice() {
+    if (typeof window === 'undefined') return false;
+    try {
+      if (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) return true;
+    } catch (e) {}
+    return ('ontouchstart' in window) || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
+  }
 
   function mount(container, q, opts) {
     _container = container;
     const onSubmit = (opts && opts.onSubmit) || (() => {});
-    const units = unitOptionsOf(q.unit || '');
-    const unitHtml = units.length > 1
-      ? '<select id="calc-unit" class="calc-unit-select" aria-label="選擇單位">' + units.map(u => '<option value="' + escHtml(u) + '"' + (u === q.unit ? ' selected' : '') + '>' + escHtml(u) + '</option>').join('') + '</select>'
-      : (q.unit ? '<span class="calc-unit-badge">' + escHtml(q.unit) + '</span>' : '');
+    const units = unitOptionsFor(q);
+    const unitHtml = units.length
+      ? '<select id="calc-unit" class="calc-unit-select" aria-label="選擇單位">' +
+          '<option value="" selected>單位</option>' +
+          units.map(u => '<option value="' + escHtml(u) + '">' + escHtml(u) + '</option>').join('') +
+        '</select>'
+      : '';
     const keysHtml = KEYS.map(([label, val]) => {
       const cls = (val === 'BS' || val === 'CLR') ? 'fn' : (/^[0-9.]$/.test(val) ? 'num' : 'op');
       return '<button type="button" class="calc-key ' + cls + '" data-val="' + escHtml(val) + '">' + escHtml(label) + '</button>';
     }).join('');
+    const touch = isTouchDevice();
+    const inputModeAttr = touch ? ' readonly inputmode="none"' : ' inputmode="decimal"';
     container.innerHTML =
       '<div class="calc-wrap">' +
         '<div id="calc-hint-box" class="calc-hint-box" hidden></div>' +
         '<div class="calc-input-row">' +
-          '<input id="calc-input" class="calc-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="輸入數字或算式（如 2*9.8*5）" aria-label="輸入計算答案">' +
+          '<input id="calc-input" class="calc-input" type="text"' + inputModeAttr + ' autocomplete="off" spellcheck="false" placeholder="輸入數值" aria-label="輸入計算答案">' +
           unitHtml +
         '</div>' +
         '<div id="calc-preview" class="calc-preview" aria-live="polite"></div>' +
         '<div class="calc-keypad">' + keysHtml + '</div>' +
-        '<button type="button" class="calc-key submit" id="calc-submit-btn">提交答案 SUBMIT</button>' +
+        '<button type="button" class="calc-key submit" id="calc-submit-btn">提交答案</button>' +
         '<div id="calc-feedback" class="calc-feedback" hidden></div>' +
       '</div>';
     const inp = container.querySelector('#calc-input');
+    if (inp && touch) inp.readOnly = true;
     const prev = container.querySelector('#calc-preview');
     const unitSel = container.querySelector('#calc-unit');
     const updatePreview = () => {
@@ -252,30 +436,47 @@
       catch (e) { prev.textContent = ''; prev.classList.add('err'); }
     };
     const submit = () => {
-      const u = unitSel ? unitSel.value : (q.unit || '');
+      const u = unitSel ? unitSel.value : '';
       const res = markAnswer(inp.value, q, u);
+      if (res.invalid) {
+        prev.textContent = res.error || '請檢查輸入';
+        prev.classList.add('err');
+        if (unitSel && !unitSel.value && inp.value.trim()) {
+          unitSel.classList.add('is-bad');
+          try { unitSel.focus(); } catch (e) {}
+        } else {
+          inp.classList.add('is-bad');
+          if (!touch) { try { inp.focus(); } catch (e) {} }
+        }
+        return;
+      }
+      inp.classList.remove('is-bad');
+      if (unitSel) unitSel.classList.remove('is-bad');
       onSubmit(res);
     };
-    inp.addEventListener('input', updatePreview);
+    inp.addEventListener('input', () => { inp.classList.remove('is-bad'); updatePreview(); });
     inp.addEventListener('keydown', e => {
       if (e.key === 'Enter') { e.preventDefault(); submit(); }
     });
+    if (unitSel) {
+      unitSel.addEventListener('change', () => { unitSel.classList.remove('is-bad'); updatePreview(); });
+    }
     container.querySelectorAll('.calc-key[data-val]').forEach(btn => {
       btn.onclick = () => {
         const val = btn.dataset.val;
         if (val === 'BS') inp.value = inp.value.slice(0, -1);
         else if (val === 'CLR') inp.value = '';
         else inp.value += val;
+        inp.classList.remove('is-bad');
         updatePreview();
-        inp.focus();
+        if (!touch) { try { inp.focus(); } catch (e) {} }
       };
     });
     const subBtn = container.querySelector('#calc-submit-btn');
     if (subBtn) subBtn.onclick = submit;
-    setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
   }
 
-  const api = { FAMILIES, evalExpr, convertUnit, markAnswer, register, getQuestions, mount, revealHint, showFeedback, fmtNum };
+  const api = { FAMILIES, evalExpr, convertUnit, unitOptionsFor, markAnswer, register, getQuestions, mount, revealHint, showFeedback, fmtNum };
   if (typeof globalThis !== 'undefined') globalThis.PBACalc = api;
   if (typeof window !== 'undefined') window.PBACalc = api;
 

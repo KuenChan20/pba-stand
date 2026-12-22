@@ -361,14 +361,24 @@
       });
     },
 
-    recordAttempt: function (scientistId, questionId, correct, elapsedSec) {
+    recordAttempt: function (scientistId, questionId, correct, elapsedSec, meta) {
       var u = _user;
       if (!u) return;
+      var qidStr = String(questionId || '');
+      if (meta && typeof meta === 'object' && qidStr) {
+        var m = meta.mode ? String(meta.mode).replace(/[^a-z0-9_-]/gi, '') : '';
+        var att = Number(meta.attempt);
+        if (m && Number.isFinite(att) && att >= 1) {
+          qidStr = qidStr + '#' + m + ':' + Math.floor(att);
+        } else if (m) {
+          qidStr = qidStr + '#' + m;
+        }
+      }
       sb.from('question_attempts').insert({
         user_id: u.id,
         email: u.email || '',
         scientist_id: String(scientistId || ''),
-        question_id: String(questionId || ''),
+        question_id: qidStr,
         correct: !!correct,
         elapsed: Math.round(Number(elapsedSec) || 0),
       }).then(function (res) {

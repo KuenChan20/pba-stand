@@ -12,6 +12,7 @@
       const ans = Number(item.answer);
       return {
         qid: item.qid || `${topicId}-q${idx + 1}`,
+        group: item.group || '',
         type: 'concept',
         topic: topicId,
         q: { en },

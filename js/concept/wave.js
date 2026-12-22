@@ -1,159 +1,100 @@
 'use strict';
+/* 793 merged set (2026-12-22) — generated, pool<=6 draw4, surplus Boss only. */
 (function () {
   if (typeof PBAConcept === 'undefined') return;
-  const c = (q, options, answer) => ({ q, options, answer });
-
-  /* 3A — Willebrord Snellius (5 checkpoints, 17 qs) */
-  PBAConcept.register('3A', '3A-cp-1', [
-    c('In reflection from a plane mirror, the angle of incidence is measured between the incident ray and the:',
-      ['mirror surface', 'reflected ray', 'normal', 'horizon'], 2),
-    c('The image formed by a plane mirror is always:',
-      ['real, inverted and magnified', 'virtual, erect and same size', 'real, erect and diminished', 'virtual, inverted and same size'], 1),
-    c('If you step 1 m closer to a plane mirror, the distance between you and your image decreases by:',
-      ['0.5 m', '1 m', '2 m', '4 m'], 2),
+  /* 3A — Reflection (pool 4, surplus 0) */
+  PBAConcept.register("3A", "3A-cp-1", [
+    {"qid": "waves-snell-c1-01", "type": "concept", "topic": "3A-cp-1", "q": "A ray strikes a plane mirror making 30° with the mirror surface. The angle of reflection, measured from the normal, is", "options": ["60°", "120°", "90°", "30°"], "answer": 0, "group": "waves-snell"},
+    {"qid": "waves-snell-c1-02", "type": "concept", "topic": "3A-cp-1", "q": "A student stands 1.5 m in front of a plane mirror. The image formed by the mirror is", "options": ["real, same size, 1.5 m behind the mirror", "real, inverted, 1.5 m in front of the mirror", "virtual, same size, 1.5 m behind the mirror", "virtual, smaller, 3.0 m behind the mirror"], "answer": 2, "group": "waves-snell"},
+    {"qid": "waves-snell-c1-03", "type": "concept", "topic": "3A-cp-1", "q": "Light falls on a rough, unpolished surface and is reflected in many directions. This diffuse reflection happens because", "options": ["the reflection law stops applying on a rough surface", "reflected rays remain parallel but travel more slowly afterwards", "light is absorbed and re-emitted in all directions", "each part obeys the law, but normals point differently"], "answer": 3, "group": "waves-snell"},
+    {"qid": "waves-snell-c1-04", "type": "concept", "topic": "3A-cp-1", "q": "An object moves closer to a plane mirror while staying upright. Compared with before, its image", "options": ["moves closer to the mirror and becomes larger", "stays at the same place but becomes larger", "moves away from the mirror and stays the same size", "moves closer to the mirror but stays the same size"], "answer": 3, "group": "waves-snell"},
   ]);
-  PBAConcept.register('3A', '3A-cp-2', [
-    c('When light travels from air into glass obliquely, it bends:',
-      ['away from the normal and speeds up', 'towards the normal and slows down', 'straight through unchanged', 'away from the normal and slows down'], 1),
-    c('When light enters water from air, which property remains constant?',
-      ['Speed', 'Wavelength', 'Frequency', 'Direction'], 2),
-    c('A glass prism splits white light into a spectrum mainly because:',
-      ['violet light slows down and bends more than red light', 'red light has higher frequency', 'all colours have the same refractive index', 'light reflects differently off air'], 0),
+  /* 3A — Refraction (pool 4, surplus 0) */
+  PBAConcept.register("3A", "3A-cp-2", [
+    {"qid": "waves-snell-c2-01", "type": "concept", "topic": "3A-cp-2", "q": "A ray of light passes from air into glass, bending towards the normal. Inside the glass, the light", "options": ["travels more slowly, with unchanged frequency and shorter wavelength", "travels more slowly, with higher frequency and shorter wavelength", "travels faster, with unchanged frequency and longer wavelength", "travels more slowly, with lower frequency and unchanged wavelength"], "answer": 0, "group": "waves-snell"},
+    {"qid": "waves-snell-c2-02", "type": "concept", "topic": "3A-cp-2", "q": "A pool looks shallower than it really is from above. This is because rays", "options": ["bend towards the normal as they leave the water", "reflect totally at the surface towards the eye", "bend away from the normal on leaving the water", "slow down as they travel from water into air"], "answer": 2, "group": "waves-snell"},
+    {"qid": "waves-snell-c2-03", "type": "concept", "topic": "3A-cp-2", "q": "Diamond has a refractive index of about 2.42 and glass about 1.50. This tells us that light", "options": ["travels faster in diamond than in glass", "has a longer wavelength in diamond than in glass", "travels more slowly in diamond than in glass", "has a higher frequency in diamond than in glass"], "answer": 2, "group": "waves-snell"},
+    {"qid": "waves-snell-c2-04", "type": "concept", "topic": "3A-cp-2", "q": "A coin hidden by a cup rim becomes visible when water is poured in, because light from it", "options": ["bends away from the normal at the surface", "is reflected totally at the water surface", "bends towards the normal at the water surface", "travels faster in water than in air"], "answer": 0, "group": "waves-snell"},
   ]);
-  PBAConcept.register('3A', '3A-cp-3', [
-    c('Total internal reflection (TIR) can only occur when light travels from:',
-      ['air to glass', 'optically denser to less dense medium at \\(\\theta_i > c\\)', 'less dense to denser medium at \\(\\theta_i < c\\)', 'any medium at 0°'], 1),
-    c('Optical fibres carry light pulses long distances with minimal loss using:',
-      ['diffraction', 'polarization', 'total internal reflection', 'dispersion'], 2),
-    c('A material with a higher refractive index has a:',
-      ['larger critical angle', 'smaller critical angle', 'critical angle of 90°', 'zero critical angle'], 1),
+  /* 3A — Total internal reflection (pool 4, surplus 0) */
+  PBAConcept.register("3A", "3A-cp-3", [
+    {"qid": "waves-snell-c3-01", "type": "concept", "topic": "3A-cp-3", "q": "Total internal reflection can occur only when light travels", "options": ["from denser to less dense medium, incidence angle below critical angle", "from denser to less dense medium, incidence angle above critical angle", "from less dense to denser medium, incidence angle above critical angle", "from less dense to denser medium, incidence angle below critical angle"], "answer": 1, "group": "waves-snell"},
+    {"qid": "waves-snell-c3-02", "type": "concept", "topic": "3A-cp-3", "q": "Light stays in an optical fibre core by total internal reflection because the core", "options": ["has a lower refractive index than the surrounding cladding", "absorbs light and guides it by repeated refraction", "has a higher refractive index than the surrounding cladding", "is coated with shiny metal on the outside"], "answer": 2, "group": "waves-snell"},
+    {"qid": "waves-snell-c3-03", "type": "concept", "topic": "3A-cp-3", "q": "Light in glass meets the glass-air boundary below the critical angle. The light", "options": ["partly refracts out towards the normal, and partly reflects", "is totally reflected back with no refraction", "passes straight out without bending or reflection", "partly refracts away from the normal, and partly reflects"], "answer": 3, "group": "waves-snell"},
+    {"qid": "waves-snell-c3-04", "type": "concept", "topic": "3A-cp-3", "q": "A material with larger refractive index has a smaller critical angle for light entering air. Total internal reflection in it therefore", "options": ["can also happen when light enters from air", "needs the incidence angle to be exactly 90°", "occurs over a wider range of incidence angles", "occurs over a narrower range of incidence angles"], "answer": 2, "group": "waves-snell"},
   ]);
-  PBAConcept.register('3A', '3A-cp-4', [
-    c('Which statement correctly contrasts a real image and a virtual image?',
-      ['A real image cannot be captured on a screen', 'A virtual image is formed by actual intersection of rays', 'A real image can be projected onto a screen', 'Virtual images are always inverted'], 2),
-    c('To use a convex lens as a magnifying glass, the object must be placed:',
-      ['beyond \\(2F\\)', 'at \\(2F\\)', 'between \\(F\\) and \\(2F\\)', 'inside the focal length (\\(u < f\\))'], 3),
-    c('An object placed at \\(2F\\) in front of a convex lens forms an image that is:',
-      ['real, inverted and same size', 'real, inverted and magnified', 'virtual, erect and magnified', 'at infinity'], 0),
-    c('If the lower half of a convex lens is covered with black paper, the real image on the screen:',
-      ['loses its bottom half', 'loses its top half', 'remains complete but becomes dimmer', 'disappears completely'], 2),
-    c('A convex lens forms a real image of a distant tree at:',
-      ['the optical centre', 'its focal plane', '\\(2F\\)', 'infinity'], 1),
+  /* 3A — Lenses (pool 5, surplus 0) */
+  PBAConcept.register("3A", "3A-cp-4", [
+    {"qid": "waves-snell-c4-01", "type": "concept", "topic": "3A-cp-4", "q": "An object is placed beyond twice the focal length of a convex lens. The image formed is", "options": ["real, inverted and magnified, beyond 2F", "virtual, upright and magnified, on the object side", "real, upright and diminished, between F and 2F", "real, inverted and diminished, between F and 2F"], "answer": 3, "group": "waves-snell"},
+    {"qid": "waves-snell-c4-02", "type": "concept", "topic": "3A-cp-4", "q": "A convex lens is used as a magnifying glass with the object inside its focal length. The image is", "options": ["real, upright and diminished, on the opposite side", "real, inverted and magnified, on the opposite side", "virtual, inverted and magnified, on the same side", "virtual, upright, magnified, on the object side"], "answer": 3, "group": "waves-snell"},
+    {"qid": "waves-snell-c4-03", "type": "concept", "topic": "3A-cp-4", "q": "An object is placed in front of a concave lens at any distance. The image formed is always", "options": ["real, inverted and diminished, on the opposite side", "virtual, upright and diminished, on the object side", "virtual, upright and magnified, on the object side", "virtual, inverted and diminished, on the object side"], "answer": 1, "group": "waves-snell"},
+    {"qid": "waves-snell-c4-04", "type": "concept", "topic": "3A-cp-4", "q": "Using the real-is-positive sign convention for lenses, a virtual image and a concave lens have", "options": ["image distance v negative and focal length f negative", "image distance v positive and focal length f negative", "image distance v negative and focal length f positive", "image distance v positive and focal length f positive"], "answer": 0, "group": "waves-snell"},
+    {"qid": "waves-snell-c4-05", "type": "concept", "topic": "3A-cp-4", "q": "An object is placed exactly at the focal point of a convex lens. The rays leaving the lens are", "options": ["diverging from a virtual image at F", "converging to a point at 2F", "crossing at the centre to form an inverted image", "parallel, so no image is formed on a screen"], "answer": 3, "group": "waves-snell"},
   ]);
-  PBAConcept.register('3A', '3A-cp-5', [
-    c('A concave (diverging) lens always produces an image that is:',
-      ['real, inverted and diminished', 'virtual, erect and diminished', 'virtual, erect and magnified', 'real, erect and same size'], 1),
-    c('Which lens is used in spectacles to correct short-sightedness (myopia)?',
-      ['Convex lens', 'Concave lens', 'Plane glass', 'Cylindrical mirror'], 1),
-    c('In a film projector, the slide is placed just beyond \\(F\\) of a convex lens to form a:',
-      ['virtual, erect, magnified image', 'real, inverted, magnified image', 'real, inverted, diminished image', 'virtual, diminished image'], 1),
+  /* 3B — Wave basics (pool 4, surplus 0) */
+  PBAConcept.register("3B", "3B-cp-1", [
+    {"qid": "waves-huygens-wave-c1-01", "type": "concept", "topic": "3B-cp-1", "q": "In a transverse wave travelling along a rope, each particle of the rope vibrates", "options": ["parallel to the direction in which the wave travels", "in circles around the direction of wave travel", "forwards together with the crest of the wave", "at right angles to the direction of travel"], "answer": 3, "group": "waves-huygens-wave"},
+    {"qid": "waves-huygens-wave-c1-02", "type": "concept", "topic": "3B-cp-1", "q": "The amplitude of a wave in a medium is increased while its frequency stays the same. The wave then", "options": ["carries more energy, but its speed stays the same", "carries the same energy but travels faster", "has a longer wavelength but the same energy", "carries more energy and travels faster through the medium"], "answer": 0, "group": "waves-huygens-wave"},
+    {"qid": "waves-huygens-wave-c1-03", "type": "concept", "topic": "3B-cp-1", "q": "The wavelength of a wave is the distance between", "options": ["the source and the first crest it produces", "two adjacent points vibrating in phase", "a crest and the nearest trough beside it", "two points separated by half a period in time"], "answer": 1, "group": "waves-huygens-wave"},
+    {"qid": "waves-huygens-wave-c1-04", "type": "concept", "topic": "3B-cp-1", "q": "A cork floats on water as ripples pass by. The cork mainly bobs up and down, showing that waves transfer", "options": ["energy without transferring the medium itself", "neither energy nor matter, only shape", "matter without transferring any energy", "both energy and matter in the direction of travel"], "answer": 0, "group": "waves-huygens-wave"},
   ]);
-
-  /* 3B — Christiaan Huygens (Waves) (4 checkpoints, 16 qs) */
-  PBAConcept.register('3B', '3B-cp-1', [
-    c('In a transverse wave, particles of the medium vibrate:',
-      ['parallel to wave travel', 'perpendicular to wave travel', 'in circles only', 'along with the energy indefinitely'], 1),
-    c('Which wave is longitudinal?',
-      ['Light wave', 'Water ripple', 'Sound wave in air', 'Radio wave'], 2),
-    c('As a wave travels across a pond, what is transported by the wave?',
-      ['Water molecules from bank to bank', 'Energy without net transfer of matter', 'Air pressure only', 'Mass continuously'], 1),
+  /* 3B — Wave graphs (pool 4, surplus 0) */
+  PBAConcept.register("3B", "3B-cp-2", [
+    {"qid": "waves-huygens-wave-c2-01", "type": "concept", "topic": "3B-cp-2", "q": "A displacement-time graph of one particle repeats every 0.40 s. This 0.40 s is the", "options": ["period of the wave, so the frequency is 2.5 Hz", "period of the wave, so the frequency is 0.40 Hz", "wavelength of the wave, so the frequency is 2.5 Hz", "time for a particle to travel one wavelength"], "answer": 0, "group": "waves-huygens-wave"},
+    {"qid": "waves-huygens-wave-c2-02", "type": "concept", "topic": "3B-cp-2", "q": "On a displacement-distance graph of a wave at one instant, the distance between two neighbouring crests gives the", "options": ["speed of the wave at that instant", "amplitude of the wave at that instant", "wavelength of the wave in the graph", "period of the wave at that instant"], "answer": 2, "group": "waves-huygens-wave"},
+    {"qid": "waves-huygens-wave-c2-03", "type": "concept", "topic": "3B-cp-2", "q": "Displacement-time and displacement-distance graphs of a wave can look similar. They differ because only the displacement-time graph", "options": ["has displacement measured from the equilibrium position", "shows one particle moving with time", "can be used to read off the wavelength directly", "shows the shape of the whole wave at one instant"], "answer": 1, "group": "waves-huygens-wave"},
+    {"qid": "waves-huygens-wave-c2-04", "type": "concept", "topic": "3B-cp-2", "q": "Two points on a wave are separated by half a wavelength along the direction of travel. These two points vibrate", "options": ["in phase, with a phase difference of 360° exactly", "in antiphase, with a phase difference of 90°", "in antiphase, with a phase difference of 180°", "in phase, with a phase difference of 0°"], "answer": 2, "group": "waves-huygens-wave"},
   ]);
-  PBAConcept.register('3B', '3B-cp-2', [
-    c('From a displacement–distance (\\(s\\)–\\(d\\)) graph of a wave, you can read directly:',
-      ['period and amplitude', 'wavelength and amplitude', 'frequency and speed', 'wave energy only'], 1),
-    c('From a displacement–time (\\(s\\)–\\(t\\)) graph of one particle, you can read directly:',
-      ['wavelength', 'period and amplitude', 'wave speed', 'distance to source'], 1),
-    c('Two particles separated by one full wavelength along a progressive wave are:',
-      ['in antiphase (180° out of phase)', 'in phase (0° phase difference)', '90° out of phase', 'at zero amplitude always'], 1),
-    c('For a wave travelling right, a particle just to the right of a crest is moving:',
-      ['downwards', 'upwards', 'to the right', 'remaining stationary'], 1),
-    c('In a longitudinal wave, a compression is a region of:',
-      ['minimum pressure and lowest density', 'maximum pressure and highest density', 'zero displacement always', 'no energy'], 1),
+  /* 3B — Wave phenomena (pool 4, surplus 0) */
+  PBAConcept.register("3B", "3B-cp-3", [
+    {"qid": "waves-huygens-wave-c3-01", "type": "concept", "topic": "3B-cp-3", "q": "A water wave reflects from a barrier in the same depth. After reflection it has", "options": ["a higher speed and longer wavelength, with unchanged frequency", "a lower speed and shorter wavelength, with unchanged frequency", "unchanged speed, but a lower frequency and longer wavelength", "unchanged speed, frequency and wavelength, but a new direction"], "answer": 3, "group": "waves-huygens-wave"},
+    {"qid": "waves-huygens-wave-c3-02", "type": "concept", "topic": "3B-cp-3", "q": "Water waves enter shallow water and bend towards the normal. There, the waves", "options": ["travel faster, longer wavelength, same frequency", "travel slower, lower frequency, same wavelength", "travel slower, shorter wavelength, same frequency", "travel slower, shorter wavelength, lower frequency"], "answer": 2, "group": "waves-huygens-wave"},
+    {"qid": "waves-huygens-wave-c3-03", "type": "concept", "topic": "3B-cp-3", "q": "Waves spread out noticeably by diffraction through a gap when the gap width is", "options": ["smaller than the amplitude but much larger than the wavelength", "about the same size as the amplitude of the waves", "comparable to or smaller than the wavelength of the waves", "much larger than the wavelength of the waves"], "answer": 2, "group": "waves-huygens-wave"},
+    {"qid": "waves-huygens-wave-c3-04", "type": "concept", "topic": "3B-cp-3", "q": "When a wave refracts into a different medium, its frequency stays the same mainly because the frequency is", "options": ["determined by the amplitude of the incoming wave itself", "fixed by the wavelength in the second medium", "fixed by the source that produces the wave", "fixed by the speed of the second medium"], "answer": 2, "group": "waves-huygens-wave"},
   ]);
-  PBAConcept.register('3B', '3B-cp-3', [
-    c('When water waves enter shallower water, their speed and wavelength:',
-      ['both increase', 'both decrease while frequency stays constant', 'frequency decreases while speed stays constant', 'remain completely unchanged'], 1),
-    c('Significant diffraction of a wave through a gap occurs when the gap width is:',
-      ['much larger than the wavelength', 'comparable to or smaller than the wavelength', 'zero', 'independent of wavelength'], 1),
-    c('After a wave reflects from a straight barrier, its wavelength and speed:',
-      ['double', 'halve', 'remain unchanged', 'drop to zero'], 2),
+  /* 3B — Interference and stationary waves (pool 5, surplus 0) */
+  PBAConcept.register("3B", "3B-cp-4", [
+    {"qid": "waves-huygens-wave-c4-01", "type": "concept", "topic": "3B-cp-4", "q": "Two coherent waves in phase meet at a point where their path difference is exactly two wavelengths. At that point the waves", "options": ["interfere constructively, arriving in antiphase with each other", "interfere constructively, arriving in phase with each other", "interfere destructively, arriving in antiphase with each other", "cancel partly because the phase difference is 90°"], "answer": 1, "group": "waves-huygens-wave"},
+    {"qid": "waves-huygens-wave-c4-02", "type": "concept", "topic": "3B-cp-4", "q": "At a point of destructive interference between two coherent waves in phase, the path difference is", "options": ["an odd number of half-wavelengths, giving 90° phase difference", "an odd number of half-wavelengths, giving 180° phase difference", "a whole number of wavelengths, giving 360° phase difference", "a whole number of wavelengths, giving 180° phase difference"], "answer": 1, "group": "waves-huygens-wave"},
+    {"qid": "waves-huygens-wave-c4-03", "type": "concept", "topic": "3B-cp-4", "q": "In a stationary wave, the distance between two neighbouring nodes is 3.0 cm. The wavelength of the wave is", "options": ["1.5 cm, because node spacing equals two wavelengths", "6.0 cm, because node spacing equals half a wavelength", "12 cm, because node spacing equals a quarter wavelength", "3.0 cm, because node spacing equals one wavelength"], "answer": 1, "group": "waves-huygens-wave"},
+    {"qid": "waves-huygens-wave-c4-04", "type": "concept", "topic": "3B-cp-4", "q": "In a stationary wave formed on a stretched string, the particles at the nodes", "options": ["stay at rest, while antinode particles vibrate with maximum amplitude", "vibrate in phase with the neighbouring antinode particles", "move steadily along the string towards the antinodes", "vibrate with maximum amplitude, while the antinodes stay completely at rest"], "answer": 0, "group": "waves-huygens-wave"},
+    {"qid": "waves-huygens-wave-c4-05", "type": "concept", "topic": "3B-cp-4", "q": "Two points on a wave have a path difference of a quarter of a wavelength. Their phase difference is", "options": ["270°, three quarters of a complete cycle", "90°, a quarter of a complete cycle of 360°", "180°, half of a complete cycle of 360°", "45°, an eighth of a complete cycle of 360°"], "answer": 1, "group": "waves-huygens-wave"},
   ]);
-  PBAConcept.register('3B', '3B-cp-4', [
-    c('By the principle of superposition, when two pulses overlap, the resultant displacement equals the:',
-      ['product of displacements', 'vector sum of individual displacements', 'larger displacement only', 'average speed'], 1),
-    c('Destructive interference occurs where two coherent waves in phase arrive with a path difference of:',
-      ['\\(0\\)', '\\(\\lambda\\)', '\\(\\frac{1}{2}\\lambda\\)', '\\(2\\lambda\\)'], 2),
-    c('Two sources are coherent if they have the same frequency and:',
-      ['equal amplitude only', 'a constant phase difference', 'travel in opposite directions', 'different wavelengths'], 1),
-    c('In a stationary wave, points that always stay at zero displacement are called:',
-      ['antinodes', 'nodes', 'crests', 'compressions'], 1),
-    c('The distance between two adjacent nodes in a stationary wave is:',
-      ['\\(\\lambda/4\\)', '\\(\\lambda/2\\)', '\\(\\lambda\\)', '\\(2\\lambda\\)'], 1),
+  /* 3C — Double-slit interference (pool 5, surplus 0) */
+  PBAConcept.register("3C", "3C-cp-1", [
+    {"qid": "waves-young-c1-01", "type": "concept", "topic": "3C-cp-1", "q": "Stable interference fringes in a double-slit experiment require the two light sources to be coherent, meaning they have", "options": ["the same frequency but a randomly changing phase", "the same frequency and a constant phase difference", "different frequencies but the same wavelength in air", "the same amplitude and a constant phase difference"], "answer": 1, "group": "waves-young"},
+    {"qid": "waves-young-c1-02", "type": "concept", "topic": "3C-cp-1", "q": "The double-slit fringe pattern with monochromatic light consists of", "options": ["one bright band fading at both edges", "equally spaced fringes, dark fringe at the centre", "fringes getting wider away from the centre", "equally spaced fringes, bright at the centre"], "answer": 3, "group": "waves-young"},
+    {"qid": "waves-young-c1-03", "type": "concept", "topic": "3C-cp-1", "q": "In a double-slit experiment, the separation between the two slits is increased while everything else stays fixed. The fringe spacing", "options": ["stays the same, but the fringes become brighter", "decreases, but the central fringe shifts sideways", "decreases, so the bright fringes move closer together", "increases, so the bright fringes move further apart"], "answer": 2, "group": "waves-young"},
+    {"qid": "waves-young-c1-04", "type": "concept", "topic": "3C-cp-1", "q": "Red and blue light are used in the same double-slit set-up. Red light gives", "options": ["wider fringes, as red light travels faster", "wider fringes, as red light has longer wavelength", "narrower fringes, as red light has longer wavelength", "the same fringe spacing but a brighter centre"], "answer": 1, "group": "waves-young"},
+    {"qid": "waves-young-c1-05", "type": "concept", "topic": "3C-cp-1", "q": "To measure fringe spacing accurately in a double-slit experiment, a student should measure the distance across", "options": ["one fringe only, using the most sensitive ruler available", "many fringes and multiply by the number of spacings", "many fringes and divide by the number of fringe spacings", "the central fringe only, since it is the brightest one"], "answer": 2, "group": "waves-young"},
   ]);
-
-  /* 3C — Thomas Young (2 checkpoints, 8 qs) */
-  PBAConcept.register('3C', '3C-cp-1', [
-    c('Why does Young’s double-slit experiment pass light through a single slit before the double slit?',
-      ['To absorb ultraviolet light', 'To produce coherent light at the two slits', 'To double the light frequency', 'To polarize the light vertically'], 1),
-    c('In Young’s double-slit setup, replacing red light with blue light makes the fringes:',
-      ['wider apart', 'closer together', 'disappear completely', 'same spacing'], 1),
-    c('Increasing the distance \\(D\\) from the double slit to the screen makes the fringe separation:',
-      ['smaller', 'larger', 'unchanged', 'zero'], 1),
-    c('Decreasing the slit separation \\(a\\) causes the interference fringes to become:',
-      ['narrower', 'wider apart', 'completely dark', 'redder'], 1),
-    c('When white light illuminates a double slit, the central fringe is:',
-      ['black', 'white', 'pure blue', 'pure red'], 1),
+  /* 3C — Diffraction grating (pool 4, surplus 0) */
+  PBAConcept.register("3C", "3C-cp-2", [
+    {"qid": "waves-young-c2-01", "type": "concept", "topic": "3C-cp-2", "q": "A diffraction grating is replaced by one with more lines per millimetre. For the same order of spectrum, the diffraction angle", "options": ["increases, because the slit separation d becomes larger", "increases, because the slit separation d becomes smaller", "stays the same, but the lines become much brighter", "decreases, because the slit separation d becomes smaller"], "answer": 1, "group": "waves-young"},
+    {"qid": "waves-young-c2-02", "type": "concept", "topic": "3C-cp-2", "q": "White light passes through a grating. In the first-order spectrum, the colour nearest the centre is", "options": ["red, with the longest wavelength and smallest angle", "violet, with the shortest wavelength and smallest angle", "red, because red light is diffracted the most", "violet, with the longest wavelength and largest angle"], "answer": 1, "group": "waves-young"},
+    {"qid": "waves-young-c2-03", "type": "concept", "topic": "3C-cp-2", "q": "Compared with a double slit, a diffraction grating with many slits produces bright maxima that are", "options": ["sharper and brighter, at angles given by d sinθ = nλ", "broader and dimmer, at angles given by d sinθ = nλ", "sharper and brighter, but at completely different angles", "equally spaced on the screen like double-slit fringes"], "answer": 0, "group": "waves-young"},
+    {"qid": "waves-young-c2-04", "type": "concept", "topic": "3C-cp-2", "q": "For a grating, higher orders of spectrum appear at larger angles, and the highest order possible is limited because", "options": ["the slit separation grows as the angle increases", "sinθ cannot exceed 1, so n cannot exceed d/λ", "the wavelength increases with the order of spectrum", "light of higher orders is absorbed by the grating"], "answer": 1, "group": "waves-young"},
   ]);
-  PBAConcept.register('3C', '3C-cp-2', [
-    c('Compared to a double slit, a diffraction grating produces bright maxima that are:',
-      ['dimmer and blurrier', 'much sharper and brighter', 'equally faint', 'missing the central fringe'], 1),
-    c('When white light passes through a diffraction grating, in the 1st-order spectrum which colour bends MOST?',
-      ['Violet', 'Blue', 'Green', 'Red'], 3),
-    c('Using a grating with more lines per millimetre causes the diffraction angles of maxima to:',
-      ['decrease', 'increase', 'stay identical', 'become zero'], 1),
+  /* 3E — Electromagnetic spectrum (pool 5, surplus 0) */
+  PBAConcept.register("3E", "3E-cp-1", [
+    {"qid": "waves-hertz-c1-01", "type": "concept", "topic": "3E-cp-1", "q": "Which sequence lists electromagnetic waves in order of decreasing wavelength?", "options": ["radio waves, microwaves, infrared, visible light, ultraviolet, X-rays, gamma rays", "radio waves, infrared, microwaves, visible light, X-rays, ultraviolet, gamma rays", "gamma rays, X-rays, ultraviolet, visible light, infrared, microwaves, radio waves", "microwaves, radio waves, visible light, infrared, ultraviolet, gamma rays, X-rays"], "answer": 0, "group": "waves-hertz"},
+    {"qid": "waves-hertz-c1-02", "type": "concept", "topic": "3E-cp-1", "q": "All electromagnetic waves travel at the same speed in vacuum. A longer-wavelength wave therefore has", "options": ["higher frequency, since speed = frequency × wavelength", "same frequency, but more energy per photon", "lower frequency, since speed = frequency × wavelength", "a lower frequency and lower speed in a vacuum"], "answer": 2, "group": "waves-hertz"},
+    {"qid": "waves-hertz-c1-03", "type": "concept", "topic": "3E-cp-1", "q": "Which pairing of electromagnetic wave and its common application is correct?", "options": ["infrared for remote controls and thermal imaging cameras", "ultraviolet for cooking food in a microwave oven", "radio waves for sterilising surgical instruments", "gamma rays for broadcasting television programmes"], "answer": 0, "group": "waves-hertz"},
+    {"qid": "waves-hertz-c1-04", "type": "concept", "topic": "3E-cp-1", "q": "X-rays and gamma rays can ionise atoms and damage cells, unlike radio waves. This is because they", "options": ["travel much faster than other electromagnetic waves in a vacuum", "are reflected by skin instead of being absorbed", "have long wavelengths penetrating deep into the body", "have high-frequency photons with enough energy to ionise atoms"], "answer": 3, "group": "waves-hertz"},
+    {"qid": "waves-hertz-c1-05", "type": "concept", "topic": "3E-cp-1", "q": "Within the visible spectrum, red light differs from violet light in that red light has", "options": ["a shorter wavelength and a higher frequency than violet light", "a longer wavelength and travels faster in a vacuum", "a lower frequency and travels slower in a vacuum", "a longer wavelength and a lower frequency than violet light"], "answer": 3, "group": "waves-hertz"},
   ]);
-
-  /* 3D — Lord Rayleigh (3 checkpoints, 9 qs) */
-  PBAConcept.register('3D', '3D-cp-1', [
-    c('Why can sound waves NOT travel through outer space?',
-      ['Space is too cold', 'Sound needs a material medium to propagate', 'Gravity blocks sound', 'Sound has no frequency in space'], 1),
-    c('Sound generally travels fastest in:',
-      ['gases (like air)', 'liquids (like water)', 'solids (like steel)', 'a vacuum'], 2),
-    c('What is the approximate audible frequency range for a healthy human ear?',
-      ['2 Hz – 200 Hz', '20 Hz – 20 kHz', '200 Hz – 200 kHz', '2 kHz – 2 MHz'], 1),
+  /* 3D — Sound waves (pool 4, surplus 0) */
+  PBAConcept.register("3D", "3D-cp-1", [
+    {"qid": "waves-rayleigh-c1-01", "type": "concept", "topic": "3D-cp-1", "q": "Sound travels through air as a longitudinal wave. This means the air particles vibrate", "options": ["parallel to the direction of travel, forming compressions and rarefactions", "in circles, carrying the sound energy forwards with them", "only at compressions, and stay still at rarefactions", "at right angles to the direction of travel, forming crests and troughs"], "answer": 0, "group": "waves-rayleigh"},
+    {"qid": "waves-rayleigh-c1-02", "type": "concept", "topic": "3D-cp-1", "q": "A bell in a jar fades as air is pumped out. This shows sound", "options": ["needs a material medium to travel through", "travels faster with less air in the way", "can only travel through air, not through solids", "is absorbed completely by the jar glass"], "answer": 0, "group": "waves-rayleigh"},
+    {"qid": "waves-rayleigh-c1-03", "type": "concept", "topic": "3D-cp-1", "q": "Sound travels fastest in solids, slowest in gases, mainly because solid particles are", "options": ["free to move, carrying the sound along with them", "further apart, leaving room for waves", "heavier, so vibrations carry more energy", "closely packed and strongly linked to each other"], "answer": 3, "group": "waves-rayleigh"},
+    {"qid": "waves-rayleigh-c1-04", "type": "concept", "topic": "3D-cp-1", "q": "A higher-pitched note is played at the same temperature. Compared with the lower note, it", "options": ["has higher frequency, shorter wavelength and unchanged speed", "has a shorter wavelength because its speed decreased", "has a higher frequency and travels faster through the same air", "has the same frequency but larger amplitude and speed"], "answer": 0, "group": "waves-rayleigh"},
   ]);
-  PBAConcept.register('3D', '3D-cp-2', [
-    c('An echo is produced by the ______ of sound waves off a hard surface.',
-      ['refraction', 'diffraction', 'reflection', 'interference'], 2),
-    c('Ultrasound (above 20 kHz) is useful for foetal scanning because it:',
-      ['is ionizing radiation', 'reflects safely off soft-tissue boundaries with good resolution', 'travels faster than light', 'heats bones rapidly'], 1),
-    c('Why is a concert hall lined with soft curtains and carpets?',
-      ['To increase echoes', 'To absorb sound and reduce reverberation', 'To raise the pitch of music', 'To speed up sound waves'], 1),
-  ]);
-  PBAConcept.register('3D', '3D-cp-3', [
-    c('The pitch of a musical note is determined by the sound wave’s:',
-      ['amplitude', 'frequency', 'speed', 'intensity'], 1),
-    c('Increasing the amplitude of a sound wave while keeping frequency fixed makes the sound:',
-      ['higher pitched', 'louder', 'lower pitched', 'travel faster'], 1),
-    c('A violin and a flute playing the same note at the same volume sound different because they differ in:',
-      ['pitch', 'loudness', 'quality (waveform / harmonics)', 'speed'], 2),
-  ]);
-
-  /* 3E — Heinrich Hertz (2 checkpoints, 6 qs) */
-  PBAConcept.register('3E', '3E-cp-1', [
-    c('In a vacuum, all electromagnetic waves share the exact same:',
-      ['wavelength', 'frequency', 'speed (\\(3\\times 10^8\\ \\text{m s}^{-1}\\))', 'photon energy'], 2),
-    c('Which EM spectrum order goes from LOWEST frequency to HIGHEST frequency?',
-      ['Gamma, X-ray, UV, Visible, IR, Microwave, Radio', 'Radio, Microwave, IR, Visible, UV, X-ray, Gamma', 'Visible, IR, Radio, UV, Gamma', 'Microwave, Radio, IR, Visible, UV, X-ray, Gamma'], 1),
-    c('Unlike sound waves, all electromagnetic waves are:',
-      ['longitudinal waves', 'transverse waves that can travel through vacuum', 'mechanical waves', 'unable to diffract'], 1),
-  ]);
-  PBAConcept.register('3E', '3E-cp-2', [
-    c('Which EM wave is used in TV remote controls and thermal imaging cameras?',
-      ['Ultraviolet', 'Infrared', 'X-ray', 'Gamma ray'], 1),
-    c('Which EM wave can penetrate soft tissue to image bones, while being absorbed by denser bone?',
-      ['Microwave', 'Infrared', 'X-ray', 'Radio wave'], 2),
-    c('Excessive exposure to which EM wave is a primary cause of skin cancer and sunburn?',
-      ['Radio wave', 'Microwave', 'Infrared', 'Ultraviolet'], 3),
+  /* 3D — Musical Notes and Noise (pool 4, surplus 0) */
+  PBAConcept.register("3D", "3D-cp-2", [
+    {"qid": "waves-rayleigh-c2-01", "type": "concept", "topic": "3D-cp-2", "q": "A note sounds higher in pitch and louder than another note. The higher pitch and greater loudness are due to its", "options": ["larger amplitude and longer wavelength respectively", "larger amplitude and higher frequency respectively", "higher frequency and shorter wavelength respectively", "higher frequency and larger amplitude respectively"], "answer": 3, "group": "waves-rayleigh"},
+    {"qid": "waves-rayleigh-c2-02", "type": "concept", "topic": "3D-cp-2", "q": "Piano and violin play the same note, same loudness, yet sound different. Timbre differs due to", "options": ["different amplitudes of the main note", "different sound speeds from the two instruments used", "different waveforms with different harmonics present", "different frequencies of the main note"], "answer": 2, "group": "waves-rayleigh"},
+    {"qid": "waves-rayleigh-c2-03", "type": "concept", "topic": "3D-cp-2", "q": "Ultrasound (above 20 kHz) is preferred to X-rays for scanning an unborn baby because it", "options": ["produces sharper images than X-ray machines", "is non-ionising and far less damaging to cells", "passes through bone without any reflection", "travels through the body much faster than X-rays do"], "answer": 1, "group": "waves-rayleigh"},
+    {"qid": "waves-rayleigh-c2-04", "type": "concept", "topic": "3D-cp-2", "q": "Bats and sonar use ultrasound echoes for distance. Ultrasound suits this because it", "options": ["can travel through a vacuum, unlike ordinary audible sound", "is not reflected by obstacles, keeping echoes clear", "travels much faster than audible sound in air", "short wavelength gives directional beams and clear resolution"], "answer": 3, "group": "waves-rayleigh"},
   ]);
 })();

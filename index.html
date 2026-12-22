@@ -14,9 +14,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="img/icon/apple-touch-icon-180.png">
 <meta name="apple-mobile-web-app-title" content="PBA 物理冒險">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" defer></script>
+<link rel="stylesheet" href="css/vendor/katex.min.css">
+<script src="js/vendor/katex/katex.min.js" defer></script>
+<script src="js/vendor/katex/auto-render.min.js" defer></script>
 <link rel="preload" href="fonts/NotoSerifTC-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://pba-stand.pages.dev/">
 <meta property="og:type" content="website">
@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=150">
+<link rel="stylesheet" href="css/style.css?v=166">
 <link rel="stylesheet" href="css/hamon.css?v=14">
 </head>
 <body class="high-contrast">
@@ -998,7 +998,7 @@
       <h4 class="admin-sub">錯題榜 WRONG QUESTIONS</h4>
       <div class="lb-table-wrap">
         <table class="lb-table">
-          <thead><tr><th>題號 QID</th><th>科學家 SCIENTIST</th><th>作答</th><th>答錯</th><th>錯率</th></tr></thead>
+          <thead><tr><th>題號 QID</th><th>科學家 SCIENTIST</th><th>作答</th><th>首答錯率</th><th>終未掌握</th></tr></thead>
           <tbody id="admin-wrong-tbody"></tbody>
         </table>
       </div>
@@ -1237,7 +1237,7 @@
 <!-- ======================= SSO NOTICE ======================= -->
 <div id="sso-notice" style="display:none" role="alert"></div>
 
-<script src="js/theme.js?v=42"></script>
+<script src="js/theme.js?v=44"></script>
 <script>
 /* 從 theme.js 注入動態 UI 文字 */
 (function(){
@@ -1260,21 +1260,21 @@
 </script>
 <!-- Supabase 主力認證 + 成績儲存 + 排行榜 (本地 vendored) -->
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
-<script src="js/supabase.js?v=20"></script>
+<script src="js/supabase.js?v=21"></script>
 <script src="js/gas-sync.js?v=9"></script>
-<script src="js/calc-engine.js?v=3"></script>
-<script src="js/calc/heat.js?v=2"></script>
-<script src="js/calc/force.js?v=2"></script>
-<script src="js/calc/wave.js?v=2"></script>
-<script src="js/calc/em.js?v=2"></script>
-<script src="js/calc/nuclear_electives.js?v=3"></script>
+<script src="js/calc-engine.js?v=6"></script>
+<script src="js/calc/heat.js?v=3"></script>
+<script src="js/calc/force.js?v=3"></script>
+<script src="js/calc/wave.js?v=3"></script>
+<script src="js/calc/em.js?v=3"></script>
+<script src="js/calc/nuclear_electives.js?v=4"></script>
 <script src="js/concept-bank.js?v=1"></script>
-<script src="js/concept/heat.js?v=1"></script>
-<script src="js/concept/force.js?v=1"></script>
-<script src="js/concept/wave.js?v=1"></script>
-<script src="js/concept/em.js?v=1"></script>
-<script src="js/concept/nuclear_electives.js?v=1"></script>
-<script src="js/app.js?v=161"></script>
+<script src="js/concept/heat.js?v=2"></script>
+<script src="js/concept/force.js?v=2"></script>
+<script src="js/concept/wave.js?v=2"></script>
+<script src="js/concept/em.js?v=2"></script>
+<script src="js/concept/nuclear_electives.js?v=2"></script>
+<script src="js/app.js?v=166"></script>
 <script src="js/pbr-logic.js?v=10"></script>
 <script src="js/pbr-online.js?v=57"></script>
 <script type="importmap">

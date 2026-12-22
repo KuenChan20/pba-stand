@@ -961,10 +961,10 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
   - 無 `eval()`／`new Function()` 遞迴下降算式解析器（支援四則運算、次方、括號、科學記號、三角函數以度計算、`sqrt`/`cbrt`/`log`/`ln`/`abs`/`exp`/`pi`）。
   - 內建 SI 單位家族換算與 ±2% 容差批改；計算關卡限時 60 秒（快答 25 秒），支援觸控／鍵盤計算機、`The Hand` 顯示核心公式提示、`D4C` 換題；**不顯示解題步驟亦不顯示參考答案**，答對答錯均自動進下一題（延遲封頂約 2 秒）。
   - 題庫註冊介面：`PBACalc.register(sid, topicId, list)`。
-  - **七大核心領域全面完成（`mode: 'check'` + `type: 'boss'`）**：全部 **88 條獨立公式 × 4 變式檢核 = 352 題**（`Z1` 12、`Z2` 22、`Z3` 13、`Z4` 22、`Z5` 4、`E2` 7、`E3` 8；`5A` 居禮專考 Concept），全部 **32 位核心科學家** 各附最終 **綜合替身對決（`BOSS`）**（交錯概念 MC＋計算題、保留雙血條與替身技能、**敵血固定 100／基礎每題傷害 20** 並套用冒險模式快答 ×1.5 與連擊 ×1.2／×1.6 倍率；計算提交後自動收起鍵盤）。`E1`/`E4` Bonus 暫緩。
+  - **七大核心領域全面完成（`mode: 'check'` + `type: 'boss'`）**：全部 **110 條公式線檢核 = 441 題**（每線 4 變式、Black 潛熱 5 題；`5A` 居禮專考 Concept）。2026-12-21 新題庫 796 題（Concept 355＋Calc 441）取代舊 299＋352：關卡 Concept 80＋Calc 110，題序/選項每次打散；Calc 單位空白起步自選、選項跟課題與數量級合理性（40 J 不給 kJ、30000 J/30 kJ 皆可），數字＋單位一齊判，空白/格式錯誤不計次，零答案絕對容差 ±0.01，全部 **32 位核心科學家** 各附最終 **綜合替身對決（`BOSS`）**（交錯概念 MC＋計算題、保留雙血條與替身技能、**敵血固定 100／基礎每題傷害 20** 並套用冒險模式快答 ×1.5 與連擊 ×1.2／×1.6 倍率；計算提交後自動收起鍵盤）。`E1`/`E4` Bonus 暫緩。
 - **精簡英文概念檢核關（`js/concept-bank.js` → `window.PBAConcept`，2026-12-20；2026-12-21 特效與兩次機會規則定案）**：
   - 採**方案 A**：保留原有 `js/theme.js` 題庫、`docs/questions_v2.csv` 與 Google Sheet 雲端題庫（繼續供應 `BOSS` 綜合對決、Ball Run、波紋對決）。
-  - 獨立模組 `js/concept/{heat,force,wave,em,nuclear_electives}.js` 提供 **85 個精簡英文 Concept Checkpoint（299 條精華 MC 題：3Q／5Q）**，以 `mode: 'check'` 無血條檢核運作（共用冒險模式 `attackFX`/`hurtFX` 特效並顯示連擊計；答對顯示「`+1 已掌握`」；Concept／Calc／超時答錯均不顯示正確答案，每題最多答兩次——第一次答錯顯示「多一次機會回答」並排回隊尾再問，第二次再錯則不再排隊、該題未掌握且該關不算過關）；於 `#screen-scientist` 顯示精簡英文標題與 `.tb-count-pill`（`3Q`／`5Q`）。`runTopicGroups()` 僅列出 `concept` 關卡供競速／波紋選擇。`E1`/`E4` Bonus 維持不變。
+  - 獨立模組 `js/concept/{heat,force,wave,em,nuclear_electives}.js` 提供 **80 個精簡英文 Concept Checkpoint（355 條 MC 題，每關 3–5 題）**，以 `mode: 'check'` 無血條檢核運作（共用冒險模式 `attackFX`/`hurtFX` 特效與音效，無浮字；Concept／Calc／超時答錯均不顯示正確答案，每題最多答兩次——第一次答錯排回隊尾再問，第二次再錯則不再排隊、該題未掌握且該關不算過關）。Boss 須完成該科學家全部 Concept＋Calc 先解鎖（已擊敗不重新鎖），題池為新 Concept＋新 Calc 交錯；快答/連擊只影響 Boss，學習關 rank/EXP 不受速度影響；存檔 `saveVersion: 2` 遷移保留帳戶/圖鑑/已擊敗/等級 EXP、學習進度重置（遷移前備份、只行一次）；中途離開暫存該關進度；於 `#screen-scientist` 顯示精簡英文標題與 `.tb-count-pill`（`3Q`／`5Q`）。`runTopicGroups()` 僅列出 `concept` 關卡供競速／波紋選擇。`E1`/`E4` Bonus 維持不變。
 
 ---
 

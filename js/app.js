@@ -194,22 +194,73 @@ const isBonusZone = zid => BONUS_ZONE_IDS.indexOf(zid) >= 0;
 const zoneOf = id => ZONES.find(z => z.id === id);
 const mainZones = () => MAIN_ZONE_IDS.map(id => zoneOf(id)).filter(Boolean);
 const bonusZones = () => BONUS_ZONE_IDS.map(id => zoneOf(id)).filter(Boolean);
-const scientistsInZone = zid => scientists.filter(s => s.zone === zid);
+const WAVE_ORDER = ['3A','3B','3C','3E','3D'];
+const scientistsInZone = zid => scientists.filter(s => s.zone === zid).sort((a,b)=> zid==='3' ? WAVE_ORDER.indexOf(a.id)-WAVE_ORDER.indexOf(b.id) : 0);
 const mainScientists = () => scientists.filter(s => !isBonusZone(s.zone));
 const bonusScientists = () => scientists.filter(s => isBonusZone(s.zone));
 
 /* Deterministic stand stats (fills missing ones) */
 
+/* ============================== STAGE HELPERS ============================== */
+/* 課題／關卡分拆：支援多題型（concept / calc / interactive / boss）；未啟用關卡自動隱藏 */
+const STAGE_TYPE_ORDER = ['concept', 'calc', 'interactive', 'boss'];
+const STAGE_TYPE_META = {
+  concept:     { badge: 'CONCEPT',     zh: '概念對決' },
+  calc:        { badge: 'CALC',        zh: '計算特訓' },
+  interactive: { badge: 'INTERACTIVE', zh: '互動挑戰' },
+  boss:        { badge: 'BOSS',        zh: '綜合替身對決' },
+};
+const stageTypeOf = t => (t && STAGE_TYPE_META[t.type]) ? t.type : 'concept';
+const topicsOf = s => {
+  const raw = (T.topics && T.topics[s.id] && T.topics[s.id].length)
+    ? T.topics[s.id]
+    : [{ id: s.id + '-1', zh: '', en: '', type: 'concept' }];
+  const active = raw.filter(t => t && t.enabled !== false && t.comingSoon !== true)
+    .map(t => Object.assign({}, t, { type: stageTypeOf(t) }));
+  return active.length ? active : [{ id: s.id + '-1', zh: '', en: '', type: 'concept' }];
+};
+const topicOf = (s, tid) => topicsOf(s).find(t => t.id === tid) || null;
+/* Calc 關卡標籤：絕大部分寫式（LaTeX 渲染）；冗長/多條式/文字式先淨寫名 */
+const CALC_LABEL_OVERRIDES = {
+  '1A-calc-1': { title: 'Calibration Formula' },
+  '1E-calc-1': { title: 'Q = ml_f, Q = ml_v' },
+  '1B-calc-4': { title: 'Mixture Formula' },
+  '1D-calc-2': { title: 'Average Kinetic Energy' },
+  '3B-calc-4': { title: 'Interference Path Difference' },
+  '3C-calc-3': { title: 'Maximum Order' },
+  '5B-calc-4': { title: 'Background Correction' },
+  'E3B-calc-1': { title: 'Cooling Capacity' },
+  'E3B-calc-2': { title: 'Coefficient of Performance (COP)' },
+  'E3C-calc-5': { title: 'Solar Power' },
+};
+function calcStageLabel(t){
+  if (!t) return { title: '', formula: '' };
+  const ov = CALC_LABEL_OVERRIDES[t.id];
+  if (ov) return { title: ov.title, formula: ov.formula || '' };
+  let raw = String(t.formula || t.en || '').trim();
+  /* 尾括號只當名稱剝走：內容係英文詞（可含空格/句點）先算名；
+     √(GM/r) 呢類公式括號唔可以剝，否則根號內容會俾人當名食咗 */
+  const m = raw.match(/^(.*?)\s*\(([A-Za-z][A-Za-z .,'-]{3,})\)\s*$/);
+  if (m) raw = m[1].trim();
+  return { title: raw, formula: '' };
+}
+
+const checkpointTopicsOf = s => topicsOf(s).filter(t => {
+  const tp = stageTypeOf(t);
+  return tp === 'concept' || tp === 'calc';
+});
+
 /* ============================== SAVE ============================== */
 const SAVE_KEY = 'pba_save_v2';
 const SESSION_KEY = 'pba_save_sess_v2';
+const SAVE_VERSION = 3;
 let activeSaveUid = '';
 let cloudSaveTimer = null;
 let cloudSaveDirty = false;
 let lastCloudSyncAt = 0;
 const defaultSave = () => ({
-  v:1, level:1, xp:0,
-  defeated:{},            // sid -> {rank, wrong, maxCombo, score, total}
+  v:1, saveVersion: SAVE_VERSION, level:1, xp:0,
+  defeated:{},            // sid -> {topics:{...}, cleared:bool}
   battles:0, wins:0, totalCorrect:0, totalWrong:0, bestCombo:0,
   achv:[], tutorialSeen:false,
   runRaces:0, runWins:0, runBestRank:null, runBestCombo:0,
@@ -224,14 +275,85 @@ function saveKeysFor(uid){
 function _readStore(key){
   try{ const r = localStorage.getItem(key); return r ? JSON.parse(r) : null; }catch(e){ return null; }
 }
+function _readSessStore(key){
+  try{ const r = sessionStorage.getItem(key); return r ? JSON.parse(r) : null; }catch(e){ return null; }
+}
+function _backupV1Once(backupKey, rawObj){
+  if (!backupKey || !rawObj || typeof rawObj !== 'object') return;
+  try {
+    if (localStorage.getItem(backupKey) === null) {
+      localStorage.setItem(backupKey, JSON.stringify(rawObj));
+    }
+  } catch (e) {}
+}
+function migrateSaveToV2(raw, backupKey){
+  if (!raw || typeof raw !== 'object') return defaultSave();
+  const curVer = Number(raw.saveVersion) || 0;
+  if (curVer >= SAVE_VERSION) {
+    return Object.assign(defaultSave(), raw, { saveVersion: SAVE_VERSION });
+  }
+  _backupV1Once(backupKey, raw);
+  const out = Object.assign(defaultSave(), raw, { saveVersion: SAVE_VERSION, defeated: {} });
+  const rawDef = (raw.defeated && typeof raw.defeated === 'object') ? raw.defeated : {};
+  for (const sid of Object.keys(rawDef)) {
+    const rawEntry = rawDef[sid];
+    if (!rawEntry || typeof rawEntry !== 'object') continue;
+    const s = scientists.find(x => x.id === sid);
+    const bossTopics = s ? topicsOf(s).filter(t => stageTypeOf(t) === 'boss') : [];
+    const bossIds = new Set(bossTopics.map(t => t.id));
+    if (rawEntry.topics && typeof rawEntry.topics === 'object') {
+      const keptTopics = {};
+      for (const tid of Object.keys(rawEntry.topics)) {
+        if (rawEntry.topics[tid] && (bossIds.has(tid) || /-boss$/.test(tid))) {
+          keptTopics[tid] = Object.assign({}, rawEntry.topics[tid]);
+        }
+      }
+      const hadBoss = Object.keys(keptTopics).length > 0;
+      const wasCleared = rawEntry.cleared === true || hadBoss;
+      if (wasCleared || hadBoss) {
+        out.defeated[sid] = { topics: keptTopics, cleared: wasCleared };
+      }
+    } else {
+      /* 舊平面存檔:保留圖鑑與 boss 結果 + cleared 標記,清除 concept/calc */
+      const keptTopics = {};
+      if (bossTopics[0]) {
+        keptTopics[bossTopics[0].id] = {
+          rank: rawEntry.rank || 'C',
+          wrong: rawEntry.wrong || 0,
+          maxCombo: rawEntry.maxCombo || 0,
+          score: rawEntry.score || 0,
+          total: rawEntry.total || 0,
+        };
+      }
+      out.defeated[sid] = { topics: keptTopics, cleared: true };
+    }
+  }
+  return out;
+}
 function loadSave(uid){
-  /* 雙存儲:取 localStorage / sessionStorage 中 battles 較高者(較新進度) */
+  /* 雙存儲:優先取 saveVersion >= 3 者,同版本取 battles 較高者;舊版 (<3) 一次性遷移並備份 */
   const keys = saveKeysFor(uid);
   const local = _readStore(keys.local);
-  const sess  = _readStore(keys.sess);
-  const best = (local && sess) ? ( (local.battles||0) >= (sess.battles||0) ? local : sess )
-             : local || sess;
-  return best ? Object.assign(defaultSave(), best) : defaultSave();
+  const sess  = _readSessStore(keys.sess) || _readStore(keys.sess);
+  let best = null;
+  if (local && sess) {
+    const lv = Number(local.saveVersion) || 0;
+    const sv = Number(sess.saveVersion) || 0;
+    if (lv >= SAVE_VERSION && sv < SAVE_VERSION) best = local;
+    else if (sv >= SAVE_VERSION && lv < SAVE_VERSION) best = sess;
+    else best = (local.battles || 0) >= (sess.battles || 0) ? local : sess;
+  } else {
+    best = local || sess;
+  }
+  if (!best) return defaultSave();
+  if ((Number(best.saveVersion) || 0) < SAVE_VERSION) {
+    const migrated = migrateSaveToV2(best, keys.local + '_backup_v2');
+    const data = JSON.stringify(migrated);
+    try { localStorage.setItem(keys.local, data); } catch (e) {}
+    try { sessionStorage.setItem(keys.sess, data); } catch (e) {}
+    return migrated;
+  }
+  return Object.assign(defaultSave(), best, { saveVersion: SAVE_VERSION });
 }
 let save = loadSave('');
 let lastPersistFailed = false;
@@ -305,21 +427,29 @@ function normalizeDefeatedEntry(s, raw){
     for (const k of Object.keys(raw.topics)) {
       if (raw.topics[k]) out.topics[k] = Object.assign({}, raw.topics[k]);
     }
+    out.cleared = (raw.cleared === true) || (topics.length > 0 && topics.every(t => !!out.topics[t.id]));
   } else {
-    for (const t of topics) {
-      out.topics[t.id] = {
+    /* 舊格式:保留 boss 成績與 cleared,不展開至 concept/calc */
+    const bossT = topics.find(t => stageTypeOf(t) === 'boss');
+    if (bossT) {
+      out.topics[bossT.id] = {
         rank: raw.rank || 'C', wrong: raw.wrong || 0, maxCombo: raw.maxCombo || 0,
         score: raw.score || 0, total: raw.total || 0,
       };
     }
+    out.cleared = true;
   }
-  out.cleared = topics.length > 0 && topics.every(t => !!out.topics[t.id]);
   return out;
 }
 function mergeSaveData(a, b){
-  const sa = Object.assign(defaultSave(), a || {});
-  const sb = Object.assign(defaultSave(), b || {});
+  const sa = (a && (Number(a.saveVersion) || 0) < SAVE_VERSION)
+    ? migrateSaveToV2(a, null)
+    : Object.assign(defaultSave(), a || {}, { saveVersion: SAVE_VERSION });
+  const sb = (b && (Number(b.saveVersion) || 0) < SAVE_VERSION)
+    ? migrateSaveToV2(b, null)
+    : Object.assign(defaultSave(), b || {}, { saveVersion: SAVE_VERSION });
   const out = defaultSave();
+  out.saveVersion = SAVE_VERSION;
   const la = Math.max(1, Math.floor(Number(sa.level) || 1));
   const lb = Math.max(1, Math.floor(Number(sb.level) || 1));
   out.level = Math.max(la, lb);
@@ -359,7 +489,8 @@ function mergeSaveData(a, b){
         merged.topics[tid] = Object.assign({}, ta || tb);
       }
     }
-    merged.cleared = topicsOf(s).every(t => !!merged.topics[t.id]);
+    const topics = topicsOf(s);
+    merged.cleared = !!(ea && ea.cleared) || !!(eb && eb.cleared) || (topics.length > 0 && topics.every(t => !!merged.topics[t.id]));
     out.defeated[sid] = merged;
   }
   return out;
@@ -367,12 +498,32 @@ function mergeSaveData(a, b){
 function backfillSaveFromResults(target, summary){
   if (!summary || !summary.hasData) return false;
   let changed = false;
+  const isV2 = (Number(target.saveVersion) || 0) >= SAVE_VERSION;
   const sciRes = summary.scientistResults || {};
   for (const sid of Object.keys(sciRes)) {
     const s = scientists.find(x => x.id === sid);
     if (!s) continue;
     const topics = topicsOf(s);
     const info = sciRes[sid];
+    if (isV2) {
+      /* v2 存檔不可從舊 results 回填 concept/calc 進度,僅在完全無紀錄時保留 boss/cleared 圖鑑狀態 */
+      if (!target.defeated[sid]) {
+        const bossT = topics.find(t => stageTypeOf(t) === 'boss');
+        const entry = { topics: {}, cleared: true };
+        if (bossT) {
+          entry.topics[bossT.id] = {
+            rank: info.bestRank || 'C',
+            wrong: info.bestRank === 'S' ? 0 : 1,
+            maxCombo: info.maxCombo || 0,
+            score: info.bestScore || 0,
+            total: info.bestTotal || 0,
+          };
+        }
+        target.defeated[sid] = entry;
+        changed = true;
+      }
+      continue;
+    }
     const norm = normalizeDefeatedEntry(s, target.defeated[sid]) || { topics: {}, cleared: false };
     let done = topics.filter(t => !!norm.topics[t.id]).length;
     const need = Math.min(Math.max(1, info.count || 1), topics.length);
@@ -392,7 +543,7 @@ function backfillSaveFromResults(target, summary){
         }
       }
     }
-    norm.cleared = topics.length > 0 && topics.every(t => !!norm.topics[t.id]);
+    norm.cleared = norm.cleared || (topics.length > 0 && topics.every(t => !!norm.topics[t.id]));
     target.defeated[sid] = norm;
   }
   const bumps = [
@@ -437,12 +588,16 @@ function syncAccountSave(uid, opts){
     if (!(SupabaseAuth.user && SupabaseAuth.user.id === uid)) return;
     lastCloudSyncAt = Date.now();
     const prevStr = JSON.stringify(save);
+    const cloudNeedsUpgrade = !!(cloudSave && (Number(cloudSave.saveVersion) || 0) < SAVE_VERSION);
+    if (cloudNeedsUpgrade) {
+      _backupV1Once(saveKeysFor(uid).local + '_backup_v2', cloudSave);
+    }
     const merged = cloudSave ? mergeSaveData(save, cloudSave) : mergeSaveData(defaultSave(), save);
     const backfilled = backfillSaveFromResults(merged, summary);
     save = merged;
     persist({ skipCloud: true });
     const hasProgress = backfilled || save.battles > 0 || save.runRaces > 0 || Object.keys(save.defeated).length > 0;
-    if ((!cloudSave && hasProgress) || (cloudSave && JSON.stringify(merged) !== JSON.stringify(mergeSaveData(defaultSave(), cloudSave)))) {
+    if (cloudNeedsUpgrade || (!cloudSave && hasProgress) || (cloudSave && JSON.stringify(merged) !== JSON.stringify(mergeSaveData(defaultSave(), cloudSave)))) {
       cloudSaveDirty = false;
       if (SupabaseAPI.saveCloudSave) SupabaseAPI.saveCloudSave(save);
     }
@@ -466,34 +621,40 @@ function gainXP(amount){
 }
 
 /* ============================== PROGRESS ============================== */
-/* 課題／關卡分拆：支援多題型（concept / calc / interactive）；未啟用關卡自動隱藏 */
-const STAGE_TYPE_ORDER = ['concept', 'calc', 'interactive', 'boss'];
-const STAGE_TYPE_META = {
-  concept:     { badge: 'CONCEPT',     zh: '概念對決' },
-  calc:        { badge: 'CALC',        zh: '計算特訓' },
-  interactive: { badge: 'INTERACTIVE', zh: '互動挑戰' },
-  boss:        { badge: 'BOSS',        zh: '綜合替身對決' },
-};
-const stageTypeOf = t => (t && STAGE_TYPE_META[t.type]) ? t.type : 'concept';
-const topicsOf = s => {
-  const raw = (T.topics && T.topics[s.id] && T.topics[s.id].length)
-    ? T.topics[s.id]
-    : [{ id: s.id + '-1', zh: '', en: '', type: 'concept' }];
-  const active = raw.filter(t => t && t.enabled !== false && t.comingSoon !== true)
-    .map(t => Object.assign({}, t, { type: stageTypeOf(t) }));
-  return active.length ? active : [{ id: s.id + '-1', zh: '', en: '', type: 'concept' }];
-};
-const topicOf = (s, tid) => topicsOf(s).find(t => t.id === tid) || null;
 const topicResultsOf = sid => { const d = save.defeated[sid]; return (d && d.topics) ? d.topics : null; };
 const topicDoneCount = (s, d) => {
   const res = d && d.topics;
   if (!res) return (d ? topicsOf(s).length : 0); /* 舊格式視為全清 */
   return topicsOf(s).filter(t => res[t.id]).length;
 };
+function hasDefeatedBoss(s, d){
+  const entry = d !== undefined ? d : save.defeated[s.id];
+  if (!entry) return false;
+  if (!entry.topics) return true;
+  if (entry.cleared === true) return true;
+  return topicsOf(s).some(t => stageTypeOf(t) === 'boss' && !!entry.topics[t.id]);
+}
+function allCheckpointsCleared(s, d){
+  const entry = d !== undefined ? d : save.defeated[s.id];
+  const cps = checkpointTopicsOf(s);
+  if (!cps.length) return true;
+  if (!entry) return false;
+  if (!entry.topics) return true;
+  return cps.every(t => !!entry.topics[t.id]);
+}
+function isBossUnlocked(s, d){
+  if (hasDefeatedBoss(s, d)) return true;
+  return allCheckpointsCleared(s, d);
+}
 const pendingTopicId = s => {
   const res = topicResultsOf(s.id);
-  const t = topicsOf(s).find(t => !res || !res[t.id]);
-  return t ? t.id : topicsOf(s)[0].id;
+  const cps = checkpointTopicsOf(s);
+  const nextCp = cps.find(t => !res || !res[t.id]);
+  if (nextCp) return nextCp.id;
+  const bossT = topicsOf(s).find(t => stageTypeOf(t) === 'boss');
+  if (bossT && isBossUnlocked(s) && (!res || !res[bossT.id])) return bossT.id;
+  const anyPending = topicsOf(s).find(t => (!res || !res[t.id]) && (stageTypeOf(t) !== 'boss' || isBossUnlocked(s)));
+  return anyPending ? anyPending.id : topicsOf(s)[0].id;
 };
 function isDefeated(sid){
   const d = save.defeated[sid];
@@ -956,7 +1117,11 @@ const skillById = id => SKILLS.find(function(s){ return s.id === id; });
 let skillSelectSid = null, selectedSkills = [], skillSelectTopicId = null;
 let _skillOpenSeq = 0;
 function openSkillSelect(sid, topicId){
-  skillSelectSid = sid; skillSelectTopicId = topicId || null; selectedSkills = [];
+  const s = scientists.find(x => x.id === sid);
+  const tid = topicId || (s ? topicsOf(s)[0].id : null);
+  const tMeta = (s && tid) ? topicOf(s, tid) : null;
+  if (s && tMeta && stageTypeOf(tMeta) === 'boss' && !isBossUnlocked(s)) return;
+  skillSelectSid = sid; skillSelectTopicId = tid || null; selectedSkills = [];
   const seq = ++_skillOpenSeq;
   renderSkillSelect();
   playSound('open');
@@ -1143,13 +1308,16 @@ function skillD4C(){
   const s = BT.s;
   const current = BT.questions[BT.q];
   const useCalcPool = window.PBACalc && ((BT.topicType === 'boss' && current && current.type === 'calc') || isCalcBattle());
+  const bossConceptPool = (BT.topicType === 'boss' && window.PBAConcept) ? PBAConcept.getQuestions(s.id) : [];
   const pool = useCalcPool
     ? PBACalc.getQuestions(s.id, BT.topicType === 'boss' ? null : BT.topicId)
-    : ((QUESTION_BANK[s.id] && QUESTION_BANK[s.id].length) ? QUESTION_BANK[s.id] : (s.questions || []));
+    : (bossConceptPool.length ? bossConceptPool
+      : ((QUESTION_BANK[s.id] && QUESTION_BANK[s.id].length) ? QUESTION_BANK[s.id] : (s.questions || [])));
   /* 無限出題模式下題庫已在牌組中,只排除當前這一題即可 */
   const avail = pool.filter(q => (q.q && q.q.en) !== (current.q && current.q.en));
   if (!avail.length) return false;
-  BT.questions[BT.q] = avail[Math.floor(Math.random() * avail.length)];
+  const picked = avail[Math.floor(Math.random() * avail.length)];
+  BT.questions[BT.q] = picked.type === 'calc' ? Object.assign({}, picked) : shuffleQuestionOptions(picked);
   renderQuestion();
   return true;
 }
@@ -1497,6 +1665,13 @@ function showScreen(name){
     restoreNormalBGM();
   }
   if (prevScreen === 'battle' && name !== 'battle'){
+    if (!BT.over){
+      if (BT.isCheckMode) saveCheckProgress();
+      stopTimer();
+      clearTimeout(BT.nextTimer);
+      clearInterval(menaceTimer);
+      BT.over = true;
+    }
     hideOverlay('overlay-victory');
     hideOverlay('overlay-defeat');
     hideOverlay('overlay-zone-clear');
@@ -1920,9 +2095,11 @@ function buildScientistStagesHTML(s, d){
   const res = topicResultsOf(s.id);
   const doneN = topicDoneCount(s, d);
   const legacyCleared = d && !d.topics;
+  const bossUnlocked = isBossUnlocked(s, d);
   let ribbon = '';
   if (legacyCleared) ribbon = '<span class="defeated-ribbon">DEFEATED · RANK ' + d.rank + '</span>';
   else if (doneN > 0 && doneN >= topics.length) ribbon = '<span class="defeated-ribbon">DEFEATED · 已完全征服</span>';
+  else if (d && d.cleared) ribbon = '<span class="defeated-ribbon">DEFEATED · 關卡 ' + doneN + '/' + topics.length + '</span>';
   else if (doneN > 0) ribbon = '<span class="defeated-ribbon progress">關卡 ' + doneN + '/' + topics.length + ' CLEARED</span>';
   const groups = STAGE_TYPE_ORDER.map(type => {
     const items = topics.filter(t => stageTypeOf(t) === type);
@@ -1930,29 +2107,42 @@ function buildScientistStagesHTML(s, d){
     const meta = STAGE_TYPE_META[type];
     const btns = items.map(t => {
       const r = res && res[t.id];
+      const bossLocked = (type === 'boss') && !bossUnlocked;
+      const inProg = (!r && !bossLocked && t.mode === 'check') ? loadCheckProgress(s.id, t.id) : null;
+      const hasInProg = !!(inProg && ((inProg.masteredQids && inProg.masteredQids.length > 0) || inProg.answeredCount > 0));
       let innerName = '';
       if (type === 'calc' && t.formula){
-        const shortEn = String(t.en || '').replace(/\s*Calculation$/i, '').trim();
-        const shortZh = String(t.zh || '').replace(/\s*計算$/i, '').trim();
-        const label = shortEn && shortZh ? esc(shortEn) + ' · ' + esc(shortZh) : esc(shortEn || shortZh);
-        innerName = '<span class="tb-formula-main katex-formula">' + esc(t.formula) + '</span>' +
-          (label ? '<span class="tb-zh">' + label + '</span>' : '');
+        const lab = calcStageLabel(t);
+        innerName = '<span class="tb-en' + (lab.title.includes('=') ? ' tb-formula-title' : '') + '">' + (lab.title.includes('=') ? '<span class="katex-formula">' + esc(lab.title) + '</span>' : esc(lab.title)) + '</span>' +
+          (lab.formula ? '<span class="tb-zh tb-formula-line"><span class="katex-formula">' + esc(lab.formula) + '</span></span>' : '');
       } else if (type === 'boss'){
         innerName = '<span class="tb-en">' + esc(t.en || 'Comprehensive Stand Battle') + '</span>' +
           '<span class="tb-zh">' + esc(t.zh || '綜合替身對決') + ' · 混合概念與計算 · 計血量＋替身技能</span>';
       } else if (type === 'concept' && t.mode === 'check'){
         const title = esc(t.en || t.zh || t.id);
-        const pill = t.count ? ' <span class="tb-count-pill">' + t.count + 'Q</span>' : '';
-        innerName = '<span class="tb-en">' + title + pill + '</span>';
+        innerName = '<span class="tb-en">' + title + '</span>';
       } else {
         const title = esc(t.en || t.zh || t.id);
         const subZh = (t.en && t.zh && t.zh !== t.en) ? '<span class="tb-zh">' + esc(t.zh) + '</span>' : '';
-        const fml = t.formula ? '<span class="tb-formula katex-formula">' + esc(t.formula) + '</span>' : '';
+        const fmlCls = 'tb-formula katex-formula';
+        const fml = t.formula ? '<span class="' + fmlCls + '">' + esc(t.formula) + '</span>' : '';
         innerName = '<span class="tb-en">' + title + '</span>' + subZh + fml;
       }
-      return '<button type="button" class="topic-battle-btn stage-btn stage-type-' + type + (r ? ' cleared' : '') + '" data-topic="' + esc(t.id) + '" data-stage-type="' + type + '">' +
+      let statusHtml = '';
+      if (bossLocked){
+        statusHtml = '<span class="tb-status tb-locked-status">' + I.lock + '完成全部 Concept + Calc 後開啟 BOSS</span>';
+      } else if (r){
+        statusHtml = '<span class="tb-status rank-' + r.rank + '">✓ CLEARED · RANK ' + r.rank + '</span>';
+      } else if (hasInProg){
+        statusHtml = '<span class="tb-status in-progress">進行中 ' + inProg.masteredQids.length + '/' + (inProg.checkTotal || t.count || '?') + '</span>';
+      } else {
+        statusHtml = '<span class="tb-status">待挑戰 CHALLENGE</span>';
+      }
+      return '<button type="button" class="topic-battle-btn stage-btn stage-type-' + type + (r ? ' cleared' : '') + (bossLocked ? ' locked' : '') + '"' +
+        (bossLocked ? ' disabled aria-disabled="true"' : '') +
+        ' data-topic="' + esc(t.id) + '" data-stage-type="' + type + '">' +
         '<span class="tb-name">' + innerName + '</span>' +
-        '<span class="tb-status' + (r ? ' rank-' + r.rank : '') + '">' + (r ? '✓ CLEARED · RANK ' + r.rank : '待挑戰 CHALLENGE') + '</span></button>';
+        statusHtml + '</button>';
     }).join('');
     return '<div class="stage-type-group stage-group-' + type + '">' +
       '<div class="stage-type-header"><span class="stage-badge stage-badge-' + type + '">' + meta.badge + '</span>' +
@@ -2031,6 +2221,7 @@ function openScientistPage(sid, fromScreen){
     b.onclick = () => {
       const tid = b.dataset.topic;
       const meta = topicOf(s, tid);
+      if (meta && stageTypeOf(meta) === 'boss' && !isBossUnlocked(s)) return;
       if (meta && meta.mode === 'check'){ startBattle(sid, [], tid); return; }
       maybeTutorial(() => openSkillSelect(sid, tid));
     };
@@ -2040,10 +2231,246 @@ function openScientistPage(sid, fromScreen){
 
 /* ============================== CARD MODAL (ALIAS -> SCIENTIST PAGE) ============================== */
 let cardModalMode = 'intel', cardModalSid = null;
+const _LATEX_SUB_DIGITS = { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉' };
+const _LATEX_SUP_MAP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':'⁺' };
+const _LATEX_SYMS = {
+  Delta:'Δ', Phi:'Φ', Omega:'Ω', Gamma:'Γ', Lambda:'Λ', Sigma:'Σ', Theta:'Θ', Pi:'Π',
+  alpha:'α', beta:'β', gamma:'γ', delta:'δ', epsilon:'ε', varepsilon:'ε', eta:'η',
+  theta:'θ', vartheta:'θ', kappa:'κ', lambda:'λ', mu:'μ', nu:'ν', xi:'ξ', pi:'π',
+  rho:'ρ', sigma:'σ', tau:'τ', phi:'φ', varphi:'φ', chi:'χ', psi:'ψ', omega:'ω',
+  perp:'⊥', propto:'∝', approx:'≈', rightarrow:'→', to:'→', leftarrow:'←', leftrightarrow:'↔',
+  times:'×', cdot:'·', div:'÷', pm:'±', mp:'∓', leq:'≤', le:'≤', geq:'≥', ge:'≥', neq:'≠', ne:'≠',
+  infty:'∞', circ:'°', degree:'°',
+  sin:'sin', cos:'cos', tan:'tan', log:'log', ln:'ln', max:'max', min:'min', exp:'exp',
+};
+function _readLatexGroup(s, pos){
+  while (pos < s.length && s[pos] === ' ') pos++;
+  if (pos >= s.length) return { content: '', end: pos };
+  if (s[pos] !== '{') {
+    if (s[pos] === '\\') {
+      const m = s.slice(pos).match(/^\\[a-zA-Z]+/);
+      if (m) return { content: m[0], end: pos + m[0].length };
+    }
+    return { content: s[pos], end: pos + 1 };
+  }
+  let depth = 0, i = pos;
+  for (; i < s.length; i++) {
+    if (s[i] === '{') depth++;
+    else if (s[i] === '}') {
+      depth--;
+      if (depth === 0) return { content: s.slice(pos + 1, i), end: i + 1 };
+    }
+  }
+  return { content: s.slice(pos + 1), end: s.length };
+}
+function _replaceLatexCmd1(s, cmd, fn){
+  const token = '\\' + cmd;
+  let out = '', i = 0;
+  while (i < s.length) {
+    const idx = s.indexOf(token, i);
+    if (idx < 0) { out += s.slice(i); break; }
+    const after = idx + token.length;
+    if (after < s.length && /[a-zA-Z]/.test(s[after])) {
+      out += s.slice(i, after);
+      i = after;
+      continue;
+    }
+    out += s.slice(i, idx);
+    const g = _readLatexGroup(s, after);
+    out += fn(g.content);
+    i = g.end;
+  }
+  return out;
+}
+function _replaceLatexFrac(s){
+  const token = '\\frac';
+  let out = '', i = 0;
+  while (i < s.length) {
+    const idx = s.indexOf(token, i);
+    if (idx < 0) { out += s.slice(i); break; }
+    const after = idx + token.length;
+    if (after < s.length && /[a-zA-Z]/.test(s[after])) {
+      out += s.slice(i, after);
+      i = after;
+      continue;
+    }
+    out += s.slice(i, idx);
+    const num = _readLatexGroup(s, after);
+    const den = _readLatexGroup(s, num.end);
+    const a = latexToPlainText(num.content);
+    const b = latexToPlainText(den.content);
+    const wrapA = /[+\-]/.test(a.slice(1)) ? '(' + a + ')' : a;
+    const wrapB = /[+\-\s]/.test(b) ? '(' + b + ')' : b;
+    out += wrapA + '/' + wrapB;
+    i = den.end;
+  }
+  return out;
+}
+function latexToPlainText(tex){
+  let s = String(tex == null ? '' : tex);
+  if (!s) return '';
+  /* Strip \left / \right and \text{...} / \mathrm{...} */
+  s = s.replace(/\\(?:left|right)\b/g, '');
+  for (let pass = 0; pass < 4; pass++) {
+    const next = _replaceLatexCmd1(_replaceLatexCmd1(s, 'text', c => c), 'mathrm', c => c);
+    if (next === s) break;
+    s = next;
+  }
+  /* Degree symbol ^\circ / ^{\circ} */
+  s = s.replace(/\^\s*\{\s*\\circ\s*\}/g, '°').replace(/\^\s*\\circ\b/g, '°');
+  /* Fractions \frac{a}{b} -> a/b */
+  for (let pass = 0; pass < 4 && s.indexOf('\\frac') >= 0; pass++) {
+    s = _replaceLatexFrac(s);
+  }
+  /* Square root \sqrt{x} -> √x or √(x) */
+  for (let pass = 0; pass < 4 && s.indexOf('\\sqrt') >= 0; pass++) {
+    s = _replaceLatexCmd1(s, 'sqrt', c => {
+      const inner = latexToPlainText(c);
+      return inner.length <= 2 && !/[\s+\-*/]/.test(inner) ? '√' + inner : '√(' + inner + ')';
+    });
+  }
+  /* Greek & math symbols */
+  s = s.replace(/\\([a-zA-Z]+)/g, (_, name) => Object.prototype.hasOwnProperty.call(_LATEX_SYMS, name) ? _LATEX_SYMS[name] : name);
+  /* Subscripts: _{...} or _x -> plain (digits to Unicode subscripts, letters plain) */
+  const fmtSub = raw => {
+    const clean = raw.replace(/[{}]/g, '').trim();
+    if (/^[0-9]+$/.test(clean)) return clean.split('').map(ch => _LATEX_SUB_DIGITS[ch] || ch).join('');
+    return clean;
+  };
+  s = s.replace(/_\{([^{}]+)\}/g, (_, g) => fmtSub(g));
+  s = s.replace(/_([A-Za-z0-9⊥])/g, (_, ch) => fmtSub(ch));
+  /* Superscripts: ^{...} or ^x */
+  const fmtSup = raw => {
+    const clean = raw.replace(/[{}]/g, '').trim();
+    if (/^[0-9+\-]+$/.test(clean)) return clean.split('').map(ch => _LATEX_SUP_MAP[ch] || ch).join('');
+    return clean.length === 1 ? '^' + clean : '^(' + clean + ')';
+  };
+  s = s.replace(/\^\{([^{}]+)\}/g, (_, g) => fmtSup(g));
+  s = s.replace(/\^([A-Za-z0-9])/g, (_, ch) => fmtSup(ch));
+  /* Remove any leftover backslashes & grouping braces */
+  s = s.replace(/\\/g, '').replace(/[{}]/g, '');
+  s = s.replace(/\s+/g, ' ').replace(/°\s+([CFK])\b/g, '°$1').replace(/Δ\s+([A-Za-zΦλ])/g, 'Δ$1').trim();
+  return s;
+}
+function plainFormulaToLatex(raw){
+  let s = String(raw || '').trim();
+  if (!s || s.includes('\\')) return s;
+  const subs = {'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','₋':'-','½':'1/2'};
+  const sups = {'²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁰':'0','⁻¹':'-1','⁻²':'-2'};
+  s = s.replace(/([A-Za-zα-ωΑ-Ω])\s*([₀₁₂₃₄₅₆₇₈₉]+|½)/g, (m,v,sub)=> v + '_{' + [...sub].map(c=>subs[c]||c).join('') + '}');
+  s = s.replace(/([A-Za-z0-9\)Ωωθλφρσ])\s*(⁻[¹²³⁴⁵⁶⁷⁸⁹⁰]+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (m,v,sup)=> v + '^{' + [...sup].map(c=>({'⁻':'-','⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'}[c]||c)).join('') + '}');
+  s = s.replace(/\(1\/2\)\^\(t\/T_\{1\/2\}\)/g, '(1/2)^{t/T_{1/2}}');
+  s = s.replace(/\b([VIN])([ps])\b/g, '$1_{$2}');
+  s = s.replace(/([A-Za-z])(\d)(?=[A-Za-z\s=+\/,)]|$)/g, '$1_{$2}').replace(/([A-Za-z])(\d)(?=[A-Za-z\s=+\/,)]|$)/g, '$1_{$2}');
+  s = s.replace(/θ([a-z])\b/g, 'θ_{$1}');
+  s = s.replace(/_∞/g, '_{\\infty}');
+  s = s.replace(/_([A-Za-z0-9]+)/g, '_{$1}');
+  s = s.replace(/√\s*\(([^()\/]+)\/([^()]+)\)/g, '\\sqrt{\\frac{$1}{$2}}');
+  s = s.replace(/√\s*\(([^()]+)\)/g, '\\sqrt{$1}');
+  s = s.replace(/(sin|cos|tan)(?=θ)/g, '\\$1').replace(/\b(sin|cos|tan|log|ln)(?=[\s(0-9]|$)/g, '\\$1');
+  s = s.replace(/°\s*C/g,'^\\circ\\mathrm{C}').replace(/°\s*F/g,'^\\circ\\mathrm{F}').replace(/(\d)°/g,'$1^\\circ');
+  s = s.replace(/^([⁰¹²³⁴⁵⁶⁷⁸⁹]+)([₀₁₂₃₄₅₆₇₈₉]+)([A-Z][a-z]?)$/, (m,a,z,el)=>{
+    const sup={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
+    const sub={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9'};
+    return '{}^{' + [...a].map(c=>sup[c]).join('') + '}_{' + [...z].map(c=>sub[c]).join('') + '}\\mathrm{' + el + '}';});
+  s = s.replace(/θ/g,'\\theta ').replace(/Δ/g,'\\Delta ').replace(/Φ/g,'\\Phi ').replace(/φ/g,'\\phi ')
+       .replace(/λ/g,'\\lambda ').replace(/μ/g,'\\mu ').replace(/Ω/g,'\\Omega ').replace(/π/g,'\\pi ')
+       .replace(/ε/g,'\\varepsilon ').replace(/ω/g,'\\omega ').replace(/ρ/g,'\\rho ').replace(/σ/g,'\\sigma ')
+       .replace(/×/g,'\\times ').replace(/−/g,'-').replace(/·/g,'\\cdot ').replace(/…/g,'\\cdots ')
+       .replace(/½/g,'\\frac{1}{2}').replace(/⅓/g,'\\frac{1}{3}').replace(/η/g,'\\eta ').replace(/κ/g,'\\kappa ').replace(/∝/g,'\\propto ').replace(/≤/g,'\\le ').replace(/≥/g,'\\ge ').replace(/≈/g,'\\approx ').replace(/≠/g,'\\ne ').replace(/→/g,'\\to ').replace(/∞/g,'\\infty ').replace(/√\s*([A-Za-z0-9]+)/g,'\\sqrt{$1}');
+  s = s.replace(/\s\/\s(?=\\theta)/g,' @@SEP@@ ');
+  s = s.replace(/(?<![A-Za-z\\])([A-Za-z0-9]+(?:_\{[^}]+\})?(?:[A-Za-z0-9]+(?:_\{[^}]+\})?)*)\s*\/\s*\(([^()]+)\)/g,'\\frac{$1}{$2}');
+  s = s.replace(/\(([^()]*)\)\s*\/\s*\(([^()]*)\)/g,'\\frac{$1}{$2}');
+  s = s.replace(/(?<![A-Za-z\\])((?:\\[a-zA-Z]+|\d+(?:\.\d+)?|[A-Za-z]))\s*\/\s*\(([^()]+)\)/g,'\\frac{$1}{$2}');
+  s = s.replace(/((?:[A-Za-z]+|\\[a-zA-Z]+)\s*\\(?:sin|cos|tan)\s*\\theta)\s*\/\s*\(([^()]+)\)/g,'\\frac{$1}{$2}');
+  s = s.replace(/(\\[a-zA-Z]+)\s*(_\{[^}]+\})\s*\/\s*(\\[a-zA-Z]+)\s*(_\{[^}]+\})/g,'\\frac{$1$2}{$3$4}');
+  s = s.replace(/\\Delta\s*([A-Za-z]|\\Phi)\s*\/\s*\\Delta\s*([A-Za-z])/g,'\\frac{\\Delta $1}{\\Delta $2}');
+  s = s.replace(/(\\sin|\\cos|\\tan)\s*([0-9]*\\theta\s*(?:_\{[^}]+\})?)\s*\/\s*((?:\\sin|\\cos|\\tan)\s*[0-9]*\\theta\s*(?:_\{[^}]+\})?|[A-Za-z0-9]+(?:_\{[^}]+\})?)/g,'\\frac{$1 $2}{$3}');
+  s = s.replace(/(?<![A-Za-z\\{])((?:\d+(?:\.\d+)?|\\[a-zA-Z]+|[A-Za-z])(?:_\{[^}]+\})?(?:\^\{[^}]+\})?(?:\s*(?:\\[a-zA-Z]+|[A-Za-z]+)(?:_\{[^}]+\})?(?:\^\{[^}]+\})?)+)\s*\/\s*((?:\\[a-zA-Z]+|[A-Za-z0-9]+)(?:_\{[^}]+\})?(?:\^\{[^}]+\})?)/g,'\\frac{$1}{$2}');
+  s = s.replace(/(?<![A-Za-z\\{])((?:\\[a-zA-Z]+(?:\{[^}]+\})?(?:_\{[^}]+\})?|(?:\d+\.\d+|[A-Za-z0-9]+)(?:_\{[^}]+\})?(?:\^\{[^}]+\})?))\s*\/\s*((?:\\[a-zA-Z]+(?:\{[^}]+\})?(?:_\{[^}]+\})?|(?:\d+\.\d+|[A-Za-z0-9]+)(?:_\{[^}]+\})?(?:\^\{[^}]+\})?))/g,'\\frac{$1}{$2}');
+  s = s.replace(/@@SEP@@/g,'\\quad\\text{/}\\quad');
+  s = s.replace(/(\d(?:\.\d+)?(?:\^\{-?\d+\})?)((?:\s+(?:rad|km|cm|mm|nm|kg|kJ|MJ|kW|MW|kV|mV|mA|Hz|kHz|MHz|Pa|kPa|mol|eV|keV|MeV|GeV|Ω|W|J|V|A|N|C|F|H|T|K|m|s|g|h)(?:\^\{-?\d+\})?)+)(?![A-Za-z])/g,
+    (m,num,units)=> num + units.trim().split(/\s+/).map(u=>{const mm=u.match(/^([^\^]+)(\^\{[^}]+\})?$/);return '\\,\\mathrm{' + mm[1] + '}' + (mm[2]||'');}).join(''));
+  s = s.replace(/\beV\b/g,'\\mathrm{eV}');
+  s = s.replace(/\b(moment|cooling capacity|power input|parallel resistance|composite wall|lens formula|electric field strength|point charge field|parallel plates|point source|illuminance|binding energy per nucleon|binding energy|electrical power|transformer current|r\.m\.s\. current|force on a wire|force on a moving charge|Coulomb's law|current)\b/g,'\\text{$1}');
+  s = s.replace(/\^\\circ\\mathrm\{([CF])\}/g, '{}^{\\circ}\\mathrm{$1}');
+  return s;
+}
+function fitFormulaLine(el){
+  const host = el.closest('.tb-formula-line,.tb-formula,.cc-formula,.ct-formula,.sci-id-formula,.bt-topic') || el.parentElement;
+  if (!host) return;
+  el.style.fontSize = '';
+  const avail = host.clientWidth;
+  const need = Math.max(el.scrollWidth, host.scrollWidth);
+  if (avail > 0 && need > avail){
+    const base = parseFloat(getComputedStyle(el).fontSize) || 14;
+    el.style.fontSize = Math.max(8, base * avail / need) + 'px';
+  }
+}
+
+/* 題幹/選項物理符號 → KaTeX:只包公式片段/符號/數值單位,英文詞不動 */
+function richPhysicsHtml(raw){
+  const text = String(raw == null ? '' : raw);
+  const G = '[αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΞΠΣΦΨΩ]';
+  const SUB = '(?:_[A-Za-z0-9]+|[₀-₉₋]+)?';
+  const SUP = '(?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+|⁻[¹²³⁴⁵⁶⁷⁸⁹⁰]+)?';
+  const VAR = '[A-Za-z]' + SUB + SUP;
+  const SYM = '(?:' + G + SUB + SUP + '|' + VAR + ')';
+  const NUM = '\\d+(?:\\.\\d+)?';
+  const UNIT = '(?:rad|km|cm|mm|nm|μm|kg|mg|kJ|MJ|mJ|kW|MW|kV|mV|mA|μC|nC|pF|μF|Hz|kHz|MHz|Pa|kPa|atm|mol|eV|keV|MeV|GeV|°C|°F|Ω|W|J|V|A|N|C|F|H|T|K|m|s|g|h|min)' + SUP;
+  const ATOM = '(?:√\\s*\\([^()]*\\)|√\\s*(?:' + SYM + '|' + NUM + ')|(?:sin|cos|tan|log|ln)\\s*' + SYM + '|½\\s*[A-Za-z]{1,3}' + SUP + '|⅓\\s*[A-Za-z]{1,3}' + SUP + '|[ΔΦ]\\s*[A-Za-z]{1,3}' + SUP + '|[A-Za-z]{2,3}' + SUP + '|' + SYM + '(?:[A-Za-z]' + SUB + SUP + ')?(?:' + G + SUP + ')?(?:\\s+(?:sin|cos|tan)\\s*' + G + ')?|' + NUM + SUP + '(?:\\s*×\\s*10' + SUP + ')?(?:\\s+' + UNIT + '(?:\\s+' + UNIT + ')*)?|\\([^()]*[0-9A-Za-zα-ωΑ-Ω][^()]*\\)' + SUP + ')';
+  const FRAC = '(?:' + ATOM + '\\s*/\\s*' + ATOM + ')';
+  const EQ = '(?:' + FRAC + '|' + ATOM + ')(?:\\s*(?:=|∝|≤|≥|≈|≠|→)\\s*(?:' + FRAC + '|' + ATOM + ')(?:\\s*[+\\-−×·]\\s*(?:' + FRAC + '|' + ATOM + '))?)+';
+  const patterns = [
+    '(?<![A-Za-z])' + EQ,
+    '(?<![A-Za-z])' + FRAC,
+    '(?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+[₀-₉₋]+[A-Za-z])',
+    NUM + '\\s*×\\s*10' + SUP + '(?:\\s+' + UNIT + '(?:\\s+' + UNIT + ')*)?',
+    NUM + '√' + NUM + '(?:\\s+' + UNIT + ')?',
+    NUM + '\\s*°[CF]?',
+    NUM + '\\s+' + UNIT + '(?:\\s+' + UNIT + ')*',
+    '√\\s*\\([^()]*\\)',
+    '(?:sin|cos|tan)\\s*' + G,
+    '½\\s*[A-Za-z]{1,3}' + SUP,
+    G + SUB + SUP,
+    '[A-Za-z](?:_[A-Za-z0-9]+|[₀-₉₋]+)' + SUP,
+    '[A-Za-z](?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+|⁻[¹²³⁴⁵⁶⁷⁸⁹⁰]+)',
+    '(?<![A-Za-z\'\\-])[b-df-hj-zB-HJ-Z](?![A-Za-z\'\\-])',
+  ];
+  const re = new RegExp(patterns.map(p => '(?:' + p + ')').join('|'), 'g');
+  let out = '', last = 0, m;
+  while ((m = re.exec(text)) !== null){
+    if (!m[0]){ re.lastIndex++; continue; }
+    out += esc(text.slice(last, m.index));
+    out += '<span class="katex-formula q-math">' + esc(m[0].trim()) + '</span>';
+    last = m.index + m[0].length;
+  }
+  out += esc(text.slice(last));
+  return out;
+}
+function renderRichPhysics(container){
+  if (!container) return;
+  renderFormulas(container);
+}
 function renderFormulas(container){
-  if (typeof katex === 'undefined') return;
+  if (!container) return;
   container.querySelectorAll('.katex-formula').forEach(el => {
-    try{ katex.render(el.textContent, el, {throwOnError:false, displayMode:false}); }catch(e){}
+    const raw = el.dataset.tex != null ? el.dataset.tex : el.textContent;
+    el.dataset.tex = raw;
+    if (typeof katex !== 'undefined'){
+      try{
+        katex.render(plainFormulaToLatex(raw), el, {throwOnError:false, displayMode:false});
+        if (!el.classList.contains('q-math')){ requestAnimationFrame(() => requestAnimationFrame(() => fitFormulaLine(el))); setTimeout(() => fitFormulaLine(el), 350); }
+        return;
+      }catch(e){}
+    }
+    el.textContent = latexToPlainText(raw);
+    requestAnimationFrame(() => requestAnimationFrame(() => fitFormulaLine(el))); setTimeout(() => fitFormulaLine(el), 350);
+  });
+}
+if (typeof window !== 'undefined'){
+  window.addEventListener('load', () => {
+    if (typeof katex !== 'undefined') renderFormulas(document);
   });
 }
 function openCardModal(sid, mode){
@@ -2346,20 +2773,87 @@ function loadQuestionBank(force){
 }
 /* SSO 登入成功後重取雲端題庫 */
 /* 每場戰鬥使用該課題的題池(雲端優先,本地備用),循環出題直至擊倒對手 */
-function battleQuestions(s, topicId){
-  const shuffle = arr => {
-    const out = arr.slice();
-    for (let i = out.length - 1; i > 0; i--){
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
-    }
-    return out;
+function shuffleArray(arr){
+  const out = arr.slice();
+  for (let i = out.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+  }
+  return out;
+}
+function shuffleQuestionOptions(q){
+  if (!q || q.type === 'calc' || !Array.isArray(q.options) || q.options.length < 2) {
+    return q ? Object.assign({}, q) : q;
+  }
+  const idx = shuffleArray(q.options.map((_, i) => i));
+  const options = idx.map(i => q.options[i]);
+  const answer = idx.indexOf(q.answer);
+  return Object.assign({}, q, { options, answer: answer >= 0 ? answer : 0 });
+}
+function qKey(q){
+  return (q && (q.qid || (q.q && (q.q.en || q.q)))) || '';
+}
+function checkProgressKey(sid, tid){
+  const scope = activeSaveUid ? ('u_' + activeSaveUid) : 'guest';
+  return 'pba_check_prog_' + scope + '_' + sid + '_' + tid;
+}
+function loadCheckProgress(sid, tid){
+  if (!sid || !tid) return null;
+  try {
+    const raw = localStorage.getItem(checkProgressKey(sid, tid));
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (!obj || typeof obj !== 'object' || obj.sid !== sid || obj.tid !== tid) return null;
+    if (!Array.isArray(obj.queueQids) || !obj.queueQids.length) return null;
+    return obj;
+  } catch (e) { return null; }
+}
+function saveCheckProgress(){
+  if (!BT.isCheckMode || !BT.s || !BT.topicId || BT.over) return;
+  const startIdx = BT.answered ? BT.q + 1 : BT.q;
+  const queueQids = BT.questions.slice(startIdx).map(qKey).filter(Boolean);
+  if (!queueQids.length) return;
+  const attempts = {};
+  if (BT.checkAttempts) {
+    BT.checkAttempts.forEach((v, k) => { if (k && v > 0) attempts[k] = v; });
+  }
+  const payload = {
+    v: 1,
+    sid: BT.s.id,
+    tid: BT.topicId,
+    checkTotal: BT.checkTotal,
+    masteredQids: Array.from(BT.masteredQids || []),
+    attempts,
+    queueQids,
+    wrong: BT.wrong,
+    checkFailed: BT.checkFailed,
+    answeredCount: BT.answeredCount,
+    correctCount: BT.correctCount,
+    results: BT.results.slice(),
+    updatedAt: Date.now(),
   };
+  try { localStorage.setItem(checkProgressKey(BT.s.id, BT.topicId), JSON.stringify(payload)); } catch (e) {}
+}
+function clearCheckProgress(sid, tid){
+  if (!sid || !tid) return;
+  try { localStorage.removeItem(checkProgressKey(sid, tid)); } catch (e) {}
+}
+
+function stratifiedDraw(pool, n){
+  if (!n || pool.length <= n) return shuffleArray(pool);
+  const groups = new Map();
+  for (const q of shuffleArray(pool)) { const g = q.group || q.qid; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(q); }
+  const lists = shuffleArray([...groups.values()]); const out = [];
+  while (out.length < n && lists.some(l => l.length)) for (const l of lists) { if (l.length && out.length < n) out.push(l.shift()); }
+  return shuffleArray(out);
+}
+function battleQuestions(s, topicId){
   const tMeta = topicId ? topicOf(s, topicId) : null;
   if (tMeta && stageTypeOf(tMeta) === 'boss'){
-    const cloud = QUESTION_BANK[s.id];
-    const mc = shuffle((cloud && cloud.length) ? cloud : (s.questions || []));
-    const calc = window.PBACalc ? shuffle(PBACalc.getQuestions(s.id)) : [];
+    const cpRaw = window.PBAConcept ? PBAConcept.getQuestions(s.id) : [];
+    const fallbackRaw = (QUESTION_BANK[s.id] && QUESTION_BANK[s.id].length) ? QUESTION_BANK[s.id] : (s.questions || []);
+    const mc = shuffleArray(cpRaw.length ? cpRaw : fallbackRaw).map(shuffleQuestionOptions);
+    const calc = window.PBACalc ? shuffleArray(PBACalc.getQuestions(s.id)).map(q => Object.assign({}, q)) : [];
     const mixed = [];
     const maxLen = Math.max(mc.length, calc.length);
     for (let i = 0; i < maxLen; i++){
@@ -2370,12 +2864,11 @@ function battleQuestions(s, topicId){
   }
   if (tMeta && stageTypeOf(tMeta) === 'calc' && window.PBACalc){
     const calcPool = PBACalc.getQuestions(s.id, topicId);
-    if (tMeta.mode === 'check') return calcPool; /* 變式按 1/4 → 4/4 順序檢核 */
-    return shuffle(calcPool);
+    return stratifiedDraw(calcPool, tMeta.draw || 4).map(q => Object.assign({}, q));
   }
   if (tMeta && stageTypeOf(tMeta) === 'concept' && tMeta.mode === 'check' && window.PBAConcept){
     const cpPool = PBAConcept.getQuestions(s.id, topicId);
-    if (cpPool.length) return cpPool;
+    if (cpPool.length) return stratifiedDraw(cpPool, tMeta.draw || 4).map(shuffleQuestionOptions);
   }
   const cloud = QUESTION_BANK[s.id];
   const raw = (cloud && cloud.length) ? cloud : (s.questions || []);
@@ -2386,11 +2879,7 @@ function battleQuestions(s, topicId){
     pool = raw.filter(q => q.topic === topicId);
     if (!pool.length) pool = raw; /* 該課題暫時無題:回退全池,避免卡死 */
   }
-  const arr = pool.slice();
-  for (let i = arr.length - 1; i > 0; i--){           /* Fisher–Yates */
-    const j = Math.floor(Math.random() * (i + 1));
-    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
-  }
+  const arr = shuffleArray(pool).map(shuffleQuestionOptions);
   /* 內建題無 qid:補後備 key,教師後台仍可聚合 */
   for (const q of arr){
     if (q && !q.qid) q.qid = _qidFallback(s.id, q.q && (q.q.en || q.q));
@@ -2400,11 +2889,7 @@ function battleQuestions(s, topicId){
 /* 牌庫耗盡時重洗,實現無限出題 */
 function ensureQuestion(){
   if (BT.q >= BT.questions.length){
-    const arr = BT.questions;
-    for (let i = arr.length - 1; i > 0; i--){
-      const j = Math.floor(Math.random() * (i + 1));
-      const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
-    }
+    BT.questions = shuffleArray(BT.questions).map(q => (q && q.type === 'calc') ? Object.assign({}, q) : shuffleQuestionOptions(q));
     BT.q = 0;
   }
 }
@@ -2417,7 +2902,7 @@ const BT = {
   q:0, combo:0, maxCombo:0, wrong:0, answered:false, results:[], over:false,
   qStart:0, twPauseUntil:0, twPauseDur:0, twCompensated:true, timerInterval:null, answeredCount:0, correctCount:0,
   topicId:null, topicType:'concept', isCheckMode:false, mastered:0, checkTotal:0,
-  checkAttempts:null, checkFailed:0,
+  masteredQids:null, checkAttempts:null, checkFailed:0,
 };
 const isCalcBattle = () => BT.topicType === 'calc' || !!(BT.questions && BT.questions[BT.q] && BT.questions[BT.q].type === 'calc');
 const questionTimeLimit = () => isCalcBattle() ? 60 : QUESTION_TIME;
@@ -2433,10 +2918,11 @@ function calcAttackDamage(isSpeedBonus){
 }
 function recordCheckWrong(q){
   if (!BT.checkAttempts) BT.checkAttempts = new Map();
-  const tries = (BT.checkAttempts.get(q) || 0) + 1;
-  BT.checkAttempts.set(q, tries);
+  const key = qKey(q);
+  const tries = (BT.checkAttempts.get(key) || 0) + 1;
+  BT.checkAttempts.set(key, tries);
   if (tries < 2){
-    BT.questions.push(q);
+    BT.questions.push(q.type === 'calc' ? Object.assign({}, q) : shuffleQuestionOptions(q));
     return true;
   }
   BT.checkFailed++;
@@ -2461,19 +2947,53 @@ function zoneIdx(zid){ return PATH.indexOf(zid); }
 function startBattle(sid, skills, topicId){
   const s = scientists.find(x => x.id === sid); if (!s) return;
   const tid = topicId || topicsOf(s)[0].id;
+  const _btMeta = topicOf(s, tid);
+  if (_btMeta && stageTypeOf(_btMeta) === 'boss' && !isBossUnlocked(s)) return;
   const qs = battleQuestions(s, tid); if (!qs.length) return;
   clearGifFX();
   BT.s = s; BT.questions = qs; BT.q = 0; BT.combo = 0; BT.maxCombo = 0; BT.wrong = 0;
   BT.results = []; BT.answered = false; BT.over = false;
   BT.answeredCount = 0; BT.correctCount = 0;
   BT.topicId = tid;
-  const _btMeta = topicOf(s, tid);
   BT.topicType = _btMeta ? stageTypeOf(_btMeta) : 'concept';
   BT.isCheckMode = !!(_btMeta && _btMeta.mode === 'check');
   BT.mastered = 0;
+  BT.masteredQids = new Set();
   BT.checkTotal = qs.length;
   BT.checkAttempts = new Map();
   BT.checkFailed = 0;
+  if (BT.isCheckMode){
+    const saved = loadCheckProgress(s.id, tid);
+    if (saved) {
+      const byQid = new Map();
+      for (const q of qs) byQid.set(qKey(q), q);
+      const restoredQueue = [];
+      let valid = true;
+      for (const qid of saved.queueQids) {
+        const base = byQid.get(qid);
+        if (!base) { valid = false; break; }
+        restoredQueue.push(base.type === 'calc' ? Object.assign({}, base) : shuffleQuestionOptions(base));
+      }
+      const restoredMastered = new Set((saved.masteredQids || []).filter(qid => byQid.has(qid)));
+      if (valid && restoredQueue.length > 0 && restoredMastered.size < qs.length) {
+        BT.questions = restoredQueue;
+        BT.masteredQids = restoredMastered;
+        BT.mastered = restoredMastered.size;
+        BT.checkAttempts = new Map();
+        const attObj = saved.attempts || {};
+        for (const k of Object.keys(attObj)) {
+          if (byQid.has(k) && Number(attObj[k]) > 0) BT.checkAttempts.set(k, Number(attObj[k]));
+        }
+        BT.checkFailed = Math.max(0, Number(saved.checkFailed) || 0);
+        BT.wrong = Math.max(0, Number(saved.wrong) || 0);
+        BT.answeredCount = Math.max(0, Number(saved.answeredCount) || 0);
+        BT.correctCount = Math.max(0, Number(saved.correctCount) || 0);
+        BT.results = Array.isArray(saved.results) ? saved.results.slice() : [];
+      } else {
+        clearCheckProgress(s.id, tid);
+      }
+    }
+  }
   /* BOSS 固定 100 血；一般冒險敵方血量依課題數縮放:1 課題 120 / 2 課題 100 / 3 課題 80 */
   BT.enemyMax = BT.topicType === 'boss'
     ? 100
@@ -2481,7 +3001,7 @@ function startBattle(sid, skills, topicId){
   BT.enemyHP = BT.enemyMax;
   BT.playerMax = playerMaxHP();
   BT.playerHP = BT.playerMax;
-  BT.skills = skills || [];
+  BT.skills = BT.isCheckMode ? [] : (skills || []);
   /* 選擇畫面改用縮圖後,全螢幕技能特效用的原圖在開戰時靜默預載(v6.11) */
   BT.skills.forEach(id => { const sk = skillById(id); if (sk) preloadFull(sk.img); });
   BT.skillUsed = {};
@@ -2500,17 +3020,29 @@ function startBattle(sid, skills, topicId){
   const arena = $('#battle-arena');
   arena.style.setProperty('--bc', z.color + '55');
   arena.classList.toggle('check-mode', !!BT.isCheckMode);
+  const retreatBtn = $('#btn-retreat');
+  if (retreatBtn) retreatBtn.textContent = BT.isCheckMode ? '暫離 LEAVE' : '撤退 RETREAT';
   $('#bt-enemy-name').textContent = s.englishName + ' ' + s.chineseName;
   $('#bt-enemy-stand').textContent = '『'+s.standNameEn+'』 ' + s.standNameZh;
   $('#bt-enemy-stand').style.setProperty('--sc', z.color);
   const bTopic = topicOf(s, tid);
-  if (bTopic) $('#bt-topic').textContent = 'TOPIC — ' + (bTopic.en || bTopic.zh);
+  if (bTopic){
+    const btEl = $('#bt-topic');
+    if (stageTypeOf(bTopic) === 'calc' && bTopic.formula){
+      const lab = calcStageLabel(bTopic);
+      btEl.innerHTML = 'TOPIC — ' + (lab.title.includes('=') ? '<span class="katex-formula">' + esc(lab.title) + '</span>' : esc(lab.title)) + (lab.formula ? ' · <span class="katex-formula">' + esc(lab.formula) + '</span>' : '');
+    } else {
+      btEl.innerHTML = 'TOPIC — ' + esc(bTopic.en || bTopic.zh);
+    }
+    renderFormulas(btEl);
+  }
   $('#bt-enemy-img').src = battleArtFile(s); /* 戰鬥面板保留原圖(全高顯示) */
   /* 無字卡身份覆層:中文金名 + 領域色替身 + 公式 */
   $('#bt-id-zh').textContent = s.englishName + ' ' + s.chineseName;
   $('#bt-id-stand').textContent = '『'+s.standNameEn+'』 '+s.standNameZh;
   $('#bt-id-stand').style.setProperty('--sc', z.color);
-  $('#bt-id-formula').textContent = s.formula;
+  const bf = $('#bt-id-formula');
+  if (bf){ delete bf.dataset.tex; bf.textContent = s.formula; }
   renderFormulas($('#bt-enemy-id'));
   hideOverlay('overlay-victory');
   hideOverlay('overlay-defeat');
@@ -2534,14 +3066,18 @@ function battleMenaceLoop(){
 function updateHPBars(){
   const cm = $('#combo-meter');
   if (cm){
-    cm.style.opacity = BT.combo >= 2 ? 1 : 0;
-    cm.classList.toggle('hot', BT.combo >= 3);
-    $('#combo-num').textContent = BT.combo;
+    if (BT.isCheckMode){
+      cm.style.opacity = 0;
+    } else {
+      cm.style.opacity = BT.combo >= 2 ? 1 : 0;
+      cm.classList.toggle('hot', BT.combo >= 3);
+      $('#combo-num').textContent = BT.combo;
+    }
   }
   if (BT.isCheckMode){
     const pct = BT.checkTotal ? clamp(BT.mastered / BT.checkTotal * 100, 0, 100) : 0;
     $('#bt-enemy-hp').style.width = pct + '%';
-    $('#bt-enemy-hp-text').textContent = '已掌握 ' + BT.mastered + ' / ' + BT.checkTotal;
+    $('#bt-enemy-hp-text').textContent = '已掌握 ' + BT.mastered + '/' + BT.checkTotal;
     $('#battle-arena').classList.remove('low-hp');
     return;
   }
@@ -2644,17 +3180,20 @@ function onTimeout(){
   const s = BT.s, q = BT.questions[BT.q];
   const opts = $$('#bt-options .quiz-option');
   opts.forEach(b => b.disabled = true);
-  if (!BT.isCheckMode && opts[q.answer]) opts[q.answer].classList.add('reveal-correct');
+  if (!BT.isCheckMode && q.type !== 'concept' && opts[q.answer]) opts[q.answer].classList.add('reveal-correct');
   BT.combo = 0;
   BT.results[BT.answeredCount] = false;
   BT.answeredCount++;
+  const _attNum = BT.isCheckMode ? (((BT.checkAttempts && BT.checkAttempts.get(qKey(q))) || 0) + 1) : 1;
+  const _mode = BT.isCheckMode ? 'check' : (BT.topicType === 'boss' ? 'boss' : 'adv');
   if (window.SupabaseAPI && SupabaseAPI.recordAttempt){
-    try { SupabaseAPI.recordAttempt(s.id, q.qid || '', false, questionTimeLimit()); } catch (e) {}
+    try { SupabaseAPI.recordAttempt(s.id, q.qid || '', false, questionTimeLimit(), { mode: _mode, attempt: _attNum }); } catch (e) {}
   }
   if (BT.isCheckMode){
     BT.wrong++;
     save.totalWrong++;
     recordCheckWrong(q);
+    saveCheckProgress();
     $('#bt-verdict').textContent = 'TIME UP';
     hurtFX(0, { label: null });
     const failKey = BT.wrong >= 2 ? 'fail2' : 'fail1';
@@ -2695,14 +3234,22 @@ function renderQuestion(){
     : (BT.results.map((r, idx) => '<div class="dot '+(r ? 'done' : 'wrong')+'" role="img" aria-label="第 '+(idx+1)+' 題：'+(r ? '答對' : '答錯')+'"></div>').join('') +
       '<div class="dot current" role="img" aria-label="第 '+(BT.results.length+1)+' 題：作答中"></div>');
   $('#bt-progress').innerHTML = prog;
-  $('#bt-round').textContent = BT.isCheckMode
-    ? ('CHECK ' + Math.min(BT.mastered + 1, BT.checkTotal) + ' / ' + BT.checkTotal)
-    : ('QUESTION ' + (BT.answeredCount + 1));
+  const roundEl = $('#bt-round');
+  if (roundEl){
+    if (BT.isCheckMode){
+      roundEl.textContent = '';
+      roundEl.style.display = 'none';
+    } else {
+      roundEl.style.display = '';
+      roundEl.textContent = 'QUESTION ' + (BT.answeredCount + 1);
+    }
+  }
   const varPill = (BT.isCheckMode && q.vLabel) ? '<div class="calc-var-pill">' + esc(q.vLabel) + '</div>' : '';
-  $('#bt-question').innerHTML = varPill + (q.title ? '<div class="q-topic">'+esc(q.title)+'</div>' : '') + esc(q.q.en);
+  $('#bt-question').innerHTML = varPill + (q.title ? '<div class="q-topic">'+esc(q.title)+'</div>' : '') + richPhysicsHtml(q.q.en);
   if (q.type === 'calc' && window.PBACalc){
     $('#bt-verdict').textContent = '';
     $('#bt-verdict').className = 'quiz-verdict';
+    renderRichPhysics($('#bt-question'));
     if (typeof renderMathInElement === 'function'){
       renderMathInElement($('#bt-question'), { delimiters:[
         {left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},
@@ -2710,15 +3257,17 @@ function renderQuestion(){
       ], throwOnError:false });
     }
     BT.answered = false;
+    if (BT.isCheckMode) saveCheckProgress();
     PBACalc.mount($('#bt-options'), q, { onSubmit: res => submitCalcAnswer(res) });
     startTimer();
     return;
   }
   $('#bt-options').innerHTML = q.options.map((o,i) =>
     '<button class="quiz-option" data-i="'+i+'"><span class="opt-key">'+(i+1)+'</span>'+
-    esc(o.en)+'</button>').join('');
+    richPhysicsHtml(o.en)+'</button>').join('');
   $('#bt-verdict').textContent = '';
   $('#bt-verdict').className = 'quiz-verdict';
+  renderRichPhysics($('#bt-question')); renderRichPhysics($('#bt-options'));
   if (typeof renderMathInElement === 'function'){
     const rOpts = { delimiters:[
       {left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},
@@ -2728,6 +3277,7 @@ function renderQuestion(){
     renderMathInElement($('#bt-options'), rOpts);
   }
   BT.answered = false;
+  if (BT.isCheckMode) saveCheckProgress();
   startTimer();
   $$('#bt-options .quiz-option').forEach(btn => {
     btn.onclick = () => answer(+btn.dataset.i);
@@ -2737,6 +3287,17 @@ function renderQuestion(){
 
 function submitCalcAnswer(res){
   if (BT.answered || BT.over) return;
+  if (res && res.invalid){
+    const prev = $('#calc-preview');
+    if (prev){
+      prev.textContent = res.error || '請檢查輸入與單位';
+      prev.classList.add('err');
+    } else {
+      const v = $('#bt-verdict');
+      if (v){ v.textContent = res.error || '請檢查輸入與單位'; v.className = 'quiz-verdict bad'; }
+    }
+    return;
+  }
   BT.answered = true;
   stopTimer();
   BT.snapshot = { q: BT.q, playerHP: BT.playerHP, enemyHP: BT.enemyHP,
@@ -2747,8 +3308,10 @@ function submitCalcAnswer(res){
   const s = BT.s, q = BT.questions[BT.q];
   const correct = !!(res && res.ok);
   const elapsed = elapsedTime();
+  const _attNum = BT.isCheckMode ? (((BT.checkAttempts && BT.checkAttempts.get(qKey(q))) || 0) + 1) : 1;
+  const _mode = BT.isCheckMode ? 'check' : (BT.topicType === 'boss' ? 'boss' : 'adv');
   if (window.SupabaseAPI && SupabaseAPI.recordAttempt){
-    try { SupabaseAPI.recordAttempt(s.id, q.qid || '', correct, elapsed); } catch (e) {}
+    try { SupabaseAPI.recordAttempt(s.id, q.qid || '', correct, elapsed, { mode: _mode, attempt: _attNum }); } catch (e) {}
   }
   BT.twActive = false; BT.twPauseUntil = 0; BT.twPauseDur = 0; BT.twCompensated = true;
   BT.results[BT.answeredCount] = correct;
@@ -2757,11 +3320,14 @@ function submitCalcAnswer(res){
   if (correct){
     BT.correctCount++; BT.combo++; BT.maxCombo = Math.max(BT.maxCombo, BT.combo);
     save.totalCorrect++;
-    const isSpeedBonus = elapsed < speedBonusLimit();
+    const isSpeedBonus = !BT.isCheckMode && (elapsed < speedBonusLimit());
     const dmg = calcAttackDamage(isSpeedBonus);
     if (BT.isCheckMode){
-      BT.mastered++;
-      $('#bt-verdict').textContent = isSpeedBonus ? 'SPEED BONUS!' : '';
+      if (!BT.masteredQids) BT.masteredQids = new Set();
+      BT.masteredQids.add(qKey(q));
+      BT.mastered = BT.masteredQids.size;
+      saveCheckProgress();
+      $('#bt-verdict').textContent = '';
     } else {
       BT.enemyHP = Math.max(0, BT.enemyHP - dmg);
       $('#bt-verdict').textContent = isSpeedBonus ? 'SPEED BONUS! オラオラオラ!' : 'CALCULATION HIT! オラオラ!';
@@ -2774,6 +3340,7 @@ function submitCalcAnswer(res){
     BT.combo = 0; BT.wrong++; save.totalWrong++;
     if (BT.isCheckMode){
       recordCheckWrong(q);
+      saveCheckProgress();
       $('#bt-verdict').textContent = '';
       hurtFX(0, { label: null });
     } else {
@@ -2810,9 +3377,12 @@ function answer(i){
                   answeredCount: BT.answeredCount, correctCount: BT.correctCount };
   const s = BT.s, q = BT.questions[BT.q];
   let correct = i === q.answer;
+  const elapsed = elapsedTime();
+  const _attNum = BT.isCheckMode ? (((BT.checkAttempts && BT.checkAttempts.get(qKey(q))) || 0) + 1) : 1;
+  const _mode = BT.isCheckMode ? 'check' : (BT.topicType === 'boss' ? 'boss' : 'adv');
   /* 教師後台逐題記錄(fire-and-forget,失敗不擋遊戲) */
   if (window.SupabaseAPI && SupabaseAPI.recordAttempt){
-    try { SupabaseAPI.recordAttempt(s.id, q.qid || '', correct, elapsedTime()); } catch (e) {}
+    try { SupabaseAPI.recordAttempt(s.id, q.qid || '', correct, elapsed, { mode: _mode, attempt: _attNum }); } catch (e) {}
   }
   /* The World — 解除計時停止,下一題計時不受影響 */
   BT.twActive = false;
@@ -2829,12 +3399,14 @@ function answer(i){
     BT.combo++; BT.maxCombo = Math.max(BT.maxCombo, BT.combo);
     save.totalCorrect++;
     /* 傷害公式: 冒險基攻 10 (BOSS 基攻 20), 快答 ×1.5, 連擊 ×1.2, 三連擊 ×1.6 */
-    const elapsed = elapsedTime();
-    const isSpeedBonus = elapsed < SPEED_BONUS_TIME;
+    const isSpeedBonus = !BT.isCheckMode && (elapsed < SPEED_BONUS_TIME);
     const dmg = calcAttackDamage(isSpeedBonus);
     if (BT.isCheckMode){
-      BT.mastered++;
-      $('#bt-verdict').textContent = isSpeedBonus ? 'SPEED BONUS!' : '';
+      if (!BT.masteredQids) BT.masteredQids = new Set();
+      BT.masteredQids.add(qKey(q));
+      BT.mastered = BT.masteredQids.size;
+      saveCheckProgress();
+      $('#bt-verdict').textContent = '';
     } else {
       BT.enemyHP = Math.max(0, BT.enemyHP - dmg);
       $('#bt-verdict').textContent =
@@ -2851,11 +3423,12 @@ function answer(i){
     playSfx(lastSfxKey, .38 + hitIdx * .05);
   } else {
     opts[i].classList.add('wrong');
-    if (!BT.isCheckMode && opts[q.answer]) opts[q.answer].classList.add('reveal-correct');
+    if (!BT.isCheckMode && q.type !== 'concept' && opts[q.answer]) opts[q.answer].classList.add('reveal-correct');
     BT.combo = 0; BT.wrong++;
     save.totalWrong++;
     if (BT.isCheckMode){
       recordCheckWrong(q);
+      saveCheckProgress();
       $('#bt-verdict').textContent = '';
       hurtFX(0, { label: null });
     } else {
@@ -3083,59 +3656,81 @@ function endBattle(win, reason){
   stopTimer();
   clearInterval(menaceTimer);
   const s = BT.s;
-  save.bestCombo = Math.max(save.bestCombo, BT.maxCombo);
+  if (BT.isCheckMode) clearCheckProgress(s.id, BT.topicId);
+  if (!BT.isCheckMode) save.bestCombo = Math.max(save.bestCombo, BT.maxCombo);
   persist({ immediate: true });
 
   if (!win){
     playSfx('lose', .4);
-    /* 戰敗 GIF:jojo-oh-no(載入失敗自動移除) */
+    const defeatOv = $('#overlay-defeat');
     const dp = $('#overlay-defeat .defeat-panel');
-    if (dp && !dp.querySelector('.defeat-gif') && !reducedMotion){
-      const dg = document.createElement('img');
-      dg.className = 'defeat-gif';
-      dg.src = 'img/gif/jojo-oh-no.gif';
-      dg.alt = '';
-      dg.onerror = () => dg.remove();
-      dp.insertBefore(dg, dp.firstChild);
+    if (BT.isCheckMode || reason === 'check'){
+      if (defeatOv) defeatOv.classList.add('check-result');
+      const oldGif = dp && dp.querySelector('.defeat-gif');
+      if (oldGif) oldGif.style.display = 'none';
+      $('#defeat-title').innerHTML = 'NOT YET MASTERED<span>未完成此關，再試一次</span>';
+      $('#defeat-hint').textContent = '尚有 ' + (BT.checkTotal - BT.mastered) + ' 題未掌握（已掌握 ' + BT.mastered + '/' + BT.checkTotal + '）';
+      $('#btn-retry').textContent = '再試一次 RETRY';
+      $('#btn-defeat-back').textContent = '返回選擇';
+    } else {
+      if (defeatOv) defeatOv.classList.remove('check-result');
+      const oldGif = dp && dp.querySelector('.defeat-gif');
+      if (oldGif) oldGif.style.display = '';
+      else if (dp && !reducedMotion){
+        const dg = document.createElement('img');
+        dg.className = 'defeat-gif';
+        dg.src = 'img/gif/jojo-oh-no.gif';
+        dg.alt = '';
+        dg.onerror = () => dg.remove();
+        dp.insertBefore(dg, dp.firstChild);
+      }
+      $('#defeat-title').innerHTML = 'YOU DIED<span>全滅…</span>';
+      $('#defeat-hint').textContent = '你的 HP 已歸零… 提升等級或研讀筆記後再捲土重來!';
+      $('#btn-retry').textContent = '再次挑戰 RETRY';
+      $('#btn-defeat-back').textContent = '返回領域 ZONE';
     }
-    $('#defeat-hint').textContent = reason === 'check'
-      ? ('尚有 ' + (BT.checkTotal - BT.mastered) + ' 題未掌握（已掌握 ' + BT.mastered + ' / ' + BT.checkTotal + '），再挑戰一次！')
-      : '你的 HP 已歸零… 提升等級或研讀筆記後再捲土重來!';
     openOverlay('overlay-defeat', '#btn-retry');
     return;
   }
 
   /* victory */
   save.wins++;
+  /* 檢核模式純按首次答對掌握度評級,不計速度;BOSS／冒險維持原評級 */
   const rank = BT.wrong === 0 ? 'S' : BT.wrong === 1 ? 'A' : BT.wrong === 2 ? 'B' : 'C';
   const topics = topicsOf(s);
   const tid = BT.topicId || topics[0].id;
   const wasCleared = isDefeated(s.id);
   const prev = save.defeated[s.id];
-  /* 課題分拆存檔:每課題獨立結果,全部完成才算擊破 */
+  const bossWasUnlocked = isBossUnlocked(s, prev);
+  /* 課題分拆存檔:每課題獨立結果,保留既有 cleared 標記不倒退 */
   const legacyPrev = !!(prev && !prev.topics); /* 舊存檔格式 */
   const entry = (prev && prev.topics)
     ? { topics: Object.assign({}, prev.topics), cleared: !!prev.cleared }
     : { topics: {}, cleared: legacyPrev };
   if (legacyPrev){
-    /* 舊存檔遷移:舊記錄視為全部課題同 rank */
-    for (const t of topics) entry.topics[t.id] = {
+    const bossT0 = topics.find(t => stageTypeOf(t) === 'boss');
+    if (bossT0) entry.topics[bossT0.id] = {
       rank: prev.rank, wrong: prev.wrong, maxCombo: prev.maxCombo,
       score: prev.score, total: prev.total,
     };
   }
   entry.topics[tid] = {
-    rank: rank, wrong: BT.wrong, maxCombo: BT.maxCombo,
+    rank: rank, wrong: BT.wrong, maxCombo: BT.isCheckMode ? 0 : BT.maxCombo,
     score: BT.correctCount, total: BT.answeredCount,
   };
-  entry.cleared = topics.every(t => entry.topics[t.id]);
+  entry.cleared = !!entry.cleared || (topics.length > 0 && topics.every(t => !!entry.topics[t.id]));
   save.defeated[s.id] = entry;
   const firstClear = entry.cleared && !wasCleared;
   const doneN = topics.filter(t => entry.topics[t.id]).length;
+  const bossTopic = topics.find(t => stageTypeOf(t) === 'boss');
+  const bossNowUnlocked = bossTopic ? isBossUnlocked(s, entry) : false;
+  const justUnlockedBoss = !!(bossTopic && !bossWasUnlocked && bossNowUnlocked);
   if (rank === 'S') unlockAchv('first_s');
-  /* XP 按課題數比例縮減 */
+  /* XP:檢核模式不計連擊與速度加成;BOSS／冒險保留連擊加成 */
   const nTopics = Math.max(1, topics.length);
-  const xpFull = 40 + BT.maxCombo*10 + ({S:40,A:25,B:15,C:5}[rank]) + (firstClear?30:0);
+  const xpFull = BT.isCheckMode
+    ? (40 + ({S:40,A:25,B:15,C:5}[rank]) + (firstClear ? 30 : 0))
+    : (40 + BT.maxCombo*10 + ({S:40,A:25,B:15,C:5}[rank]) + (firstClear ? 30 : 0));
   const xpGain = Math.ceil(xpFull / nTopics);
   const ups = gainXP(xpGain);
   if (ups.length) playSound('levelup');
@@ -3146,12 +3741,15 @@ function endBattle(win, reason){
   try{
     if (window.SupabaseAPI && SupabaseAPI.isConfigured && window.SupabaseAuth && SupabaseAuth.user){
       SupabaseAPI.recordQuizResult(s.id, s.zone, BT.correctCount, BT.answeredCount,
-        rank, BT.maxCombo, save.level);
+        rank, BT.isCheckMode ? 0 : BT.maxCombo, save.level);
     }
   }catch(e){}
 
   playSfx('win', .48);
   flashScreen('#ffd700');
+  const victoryOv = $('#overlay-victory');
+  if (victoryOv) victoryOv.classList.toggle('check-result', !!BT.isCheckMode);
+  $('#ko-text').textContent = BT.isCheckMode ? 'COMPLETE' : 'K.O.';
   $('#victory-rank').textContent = rank;
   $('#victory-rank').className = 'rank-stamp rank-'+rank;
   $('#victory-dots').innerHTML = BT.results.map((r, idx) => '<div class="dot '+(r?'done':'wrong')+'" role="img" aria-label="第 '+(idx+1)+' 題：'+(r?'答對':'答錯')+'"></div>').join('');
@@ -3159,13 +3757,23 @@ function endBattle(win, reason){
   $('#victory-xp-num').textContent = '+'+xpGain+' EXP';
   $('#victory-xp-fill').style.width = '0%';
   const notices = [];
-  const tName = (function(){ const t = topicOf(s, tid); return t ? (t.en || t.zh) : ''; })();
-  if (firstClear) notices.push('<div class="notice">新圖鑑解鎖 NEW DEX ENTRY — '+esc(s.englishName)+' · 全部課題征服!</div>');
-  else notices.push('<div class="notice">課題擊破 TOPIC CLEARED — '+esc(tName)+'（'+doneN+'/'+topics.length+'）</div>');
-  $('#victory-title').innerHTML = firstClear
-    ? 'STAND USER DEFEATED<span>替身使者 · 擊破</span>'
-    : 'TOPIC CLEARED<span>課題擊破 — '+esc(tName)+'（'+doneN+'/'+topics.length+'）</span>';
-  ups.forEach(lv => notices.push('<div class="notice lv">LEVEL UP! → LV.'+lv+' · 最大 HP 提升至 '+playerMaxHP()+'</div>'));
+  const tName = (function(){ const t = topicOf(s, tid); if (!t) return '';
+    const nm = (stageTypeOf(t) === 'calc' && t.formula) ? calcStageLabel(t).title : (t.en || t.zh || '');
+    return nm.includes('=') ? '<span class="katex-formula">' + esc(nm) + '</span>' : esc(nm); })();
+  if (BT.isCheckMode){
+    notices.push('<div class="notice">完成此關 — ' + tName + '（' + doneN + '/' + topics.length + '）</div>');
+    if (justUnlockedBoss){
+      notices.push('<div class="notice lv">BOSS 已開啟 — 可挑戰 ' + esc(s.englishName) + ' ' + esc(s.chineseName) + ' 綜合替身對決！</div>');
+    }
+    $('#victory-title').innerHTML = 'CHECKPOINT COMPLETE<span>完成此關 — ' + tName + '（' + doneN + '/' + topics.length + '）</span>';
+  } else {
+    if (firstClear) notices.push('<div class="notice">新圖鑑解鎖 NEW DEX ENTRY — '+esc(s.englishName)+' · 全部課題征服!</div>');
+    else notices.push('<div class="notice">課題擊破 TOPIC CLEARED — '+tName+'（'+doneN+'/'+topics.length+'）</div>');
+    $('#victory-title').innerHTML = firstClear
+      ? 'STAND USER DEFEATED<span>替身使者 · 擊破</span>'
+      : 'TOPIC CLEARED<span>課題擊破 — '+tName+'（'+doneN+'/'+topics.length+'）</span>';
+  }
+  ups.forEach(lv => notices.push('<div class="notice lv">LEVEL UP! → LV.'+lv+(BT.isCheckMode ? '' : (' · 最大 HP 提升至 '+playerMaxHP()))+'</div>'));
   const nzi = PATH.indexOf(s.zone);
   if (zoneCleared(s.zone) && nzi+1 < PATH.length) notices.push('<div class="notice">新領域解鎖 DOMAIN UNLOCKED — '+esc(zoneOf(PATH[nzi+1]).en)+' '+zoneOf(PATH[nzi+1]).zh+'</div>');
   if (mainDefeatedCount() === mainScientists().length) notices.push('<div class="notice lv">你已征服七大核心領域 — 物理帝王誕生!</div>');
@@ -3174,21 +3782,66 @@ function endBattle(win, reason){
     else notices.push('<div class="notice">未登入 — 登入以保存戰績並參與排行榜</div>');
   }
   $('#victory-notices').innerHTML = notices.join('');
+  renderFormulas($('#overlay-victory'));
 
   /* rematch button */
-  $('#btn-victory-rematch').onclick = () => { hideOverlay('overlay-victory'); startBattle(s.id, BT.skills, tid); };
+  const rematchBtn = $('#btn-victory-rematch');
+  rematchBtn.textContent = BT.isCheckMode ? '再練一次' : '再戰 REMATCH';
+  rematchBtn.onclick = () => { hideOverlay('overlay-victory'); startBattle(s.id, BT.isCheckMode ? [] : BT.skills, tid); };
 
   /* zone clear celebration */
   if (zoneCleared(s.zone)) setTimeout(() => showZoneClear(s.zone), 1500);
 
-  /* next opponent button */
-  const list = scientistsInZone(s.zone);
-  const next = list.find(x => !isDefeated(x.id) && x.id !== s.id);
+  /* next button */
+  const backBtn = $('#btn-victory-back');
   const nb = $('#btn-victory-next');
-  if (next){ nb.style.display = ''; nb.onclick = () => { hideOverlay('overlay-victory'); startBattle(next.id, BT.skills, pendingTopicId(next)); }; }
-  else nb.style.display = 'none';
+  let focusSel = '#btn-victory-back';
+  if (BT.isCheckMode){
+    const nextCp = checkpointTopicsOf(s).find(t => !entry.topics[t.id]);
+    const canGoBoss = !!(bossTopic && bossNowUnlocked && (!entry.topics[bossTopic.id] || justUnlockedBoss));
+    backBtn.textContent = '返回選擇';
+    if (nextCp){
+      nb.style.display = '';
+      nb.className = 'big-cta small';
+      backBtn.className = 'big-cta small alt';
+      nb.textContent = '繼續下一關';
+      nb.onclick = () => { hideOverlay('overlay-victory'); startBattle(s.id, [], nextCp.id); };
+      focusSel = '#btn-victory-next';
+    } else if (canGoBoss){
+      nb.style.display = '';
+      nb.className = 'big-cta small';
+      backBtn.className = 'big-cta small alt';
+      nb.textContent = justUnlockedBoss ? 'BOSS 已開啟 · 前往挑戰' : '繼續下一關 · 挑戰 BOSS';
+      nb.onclick = () => { hideOverlay('overlay-victory'); maybeTutorial(() => openSkillSelect(s.id, bossTopic.id)); };
+      focusSel = '#btn-victory-next';
+    } else {
+      nb.style.display = 'none';
+      nb.className = 'big-cta small alt';
+      backBtn.className = 'big-cta small';
+      focusSel = '#btn-victory-back';
+    }
+  } else {
+    backBtn.textContent = '返回領域 ZONE';
+    backBtn.className = 'big-cta small';
+    nb.className = 'big-cta small alt';
+    nb.textContent = '下一位對手 NEXT';
+    const list = scientistsInZone(s.zone);
+    const next = list.find(x => !isDefeated(x.id) && x.id !== s.id);
+    if (next){
+      nb.style.display = '';
+      nb.onclick = () => {
+        hideOverlay('overlay-victory');
+        const nextTid = pendingTopicId(next);
+        const nextMeta = topicOf(next, nextTid);
+        startBattle(next.id, (nextMeta && nextMeta.mode === 'check') ? [] : BT.skills, nextTid);
+      };
+      focusSel = '#btn-victory-next';
+    } else {
+      nb.style.display = 'none';
+    }
+  }
 
-  openOverlay('overlay-victory', next ? '#btn-victory-next' : '#btn-victory-back');
+  openOverlay('overlay-victory', focusSel);
   requestAnimationFrame(() => {
     setTimeout(() => { $('#victory-xp-fill').style.width = clamp(save.xp/need*100,0,100)+'%'; }, 350);
   });
@@ -3249,8 +3902,11 @@ function bindConfirmModal(){
 /* retreat / retry wiring */
 function bindBattleButtons(){
   $('#btn-retreat').onclick = async () => {
-    const ok = await showConfirm({ title: '撤退 RETREAT', msg: '確定要撤退嗎？本次戰鬥進度將不會保存。\nRetreat from this battle? Progress will not be saved.', okText: '撤退 RETREAT', danger: true });
+    const ok = BT.isCheckMode
+      ? await showConfirm({ title: '暫離關卡 LEAVE', msg: '確定要暫時離開嗎？目前進度會自動保存，下次進入可繼續。\nLeave for now? Your progress will be saved.', okText: '暫離 LEAVE', danger: false })
+      : await showConfirm({ title: '撤退 RETREAT', msg: '確定要撤退嗎？本次戰鬥進度將不會保存。\nRetreat from this battle? Progress will not be saved.', okText: '撤退 RETREAT', danger: true });
     if (!ok) return;
+    if (BT.isCheckMode) saveCheckProgress();
     stopTimer();
     playSfx('retreat', .5); retreatFX(); BT.over = true; clearInterval(menaceTimer); setTimeout(() => openScientistPage(BT.s.id, scientistReturnTo), 600);
   };
@@ -3801,11 +4457,12 @@ function renderRunQuestion(){
     renderRunQuestion();
     return;
   }
-  $('#run-question').innerHTML = esc(q.q);
+  $('#run-question').innerHTML = richPhysicsHtml(q.q);
   $('#run-options').innerHTML = q.options.map((o, i) =>
     '<button class="quiz-option" data-i="' + i + '"><span class="opt-key">' + (i + 1) + '</span>' + esc(o) + '</button>').join('');
   $('#run-verdict').textContent = '';
   $('#run-verdict').className = 'quiz-verdict';
+  renderRichPhysics($('#run-question')); renderRichPhysics($('#run-options'));
   if (typeof renderMathInElement === 'function'){
     const rOpts = { delimiters:[
       {left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},
@@ -5284,12 +5941,26 @@ function _adminSciName(sid){
   const s = scientists.find(x => x.id === sid);
   return s ? (s.englishName + ' ' + s.chineseName) : sid;
 }
+function _parseAdminQid(rawQid){
+  const s = String(rawQid || '?');
+  const m = /^(.*)#([a-z0-9_-]+)(?::(\d+))?$/i.exec(s);
+  if (!m) return { qid: s, mode: null, attempt: null };
+  return { qid: m[1] || s, mode: m[2] || null, attempt: m[3] ? Number(m[3]) : null };
+}
 function _adminQText(sid, qid){
-  const pool = QUESTION_BANK[sid] || [];
-  for (const q of pool){
-    if (q.qid === qid){
-      const t = (q.q && (q.q.en || q.q)) || '';
-      return t.length > 60 ? t.slice(0, 60) + '…' : t;
+  const baseQid = _parseAdminQid(qid).qid;
+  const pools = [];
+  if (window.PBAConcept && PBAConcept.getQuestions) pools.push(PBAConcept.getQuestions(sid));
+  if (window.PBACalc && PBACalc.getQuestions) pools.push(PBACalc.getQuestions(sid));
+  if (QUESTION_BANK[sid]) pools.push(QUESTION_BANK[sid]);
+  const sci = scientists.find(x => x.id === sid);
+  if (sci && Array.isArray(sci.questions)) pools.push(sci.questions);
+  for (const pool of pools){
+    for (const q of pool){
+      if (q && (q.qid === baseQid || q.qid === qid)){
+        const t = (q.q && (q.q.en || q.q)) || '';
+        return t.length > 60 ? t.slice(0, 60) + '…' : t;
+      }
     }
   }
   return '';
@@ -5417,23 +6088,50 @@ async function renderAdmin(){
       SupabaseAPI.adminPbrRaces ? SupabaseAPI.adminPbrRaces() : Promise.resolve({ ok: true, rows: [] }),
     ]);
     if (!a.ok || !r.ok) throw new Error('failed');
-    /* --- 錯題榜:按 question_id 聚合,錯率高者先 --- */
+    /* --- 錯題榜:按 question_id 聚合,區分首答錯率與終未掌握率,設最少作答次數門檻 --- */
+    const ADMIN_MIN_ATTEMPTS = 3;
     const qagg = {};
     for (const row of a.rows){
-      const key = (row.scientist_id || '?') + '|' + (row.question_id || '?');
-      const e = qagg[key] || (qagg[key] = { sid: row.scientist_id || '?', qid: row.question_id || '?', n: 0, w: 0 });
+      const parsed = _parseAdminQid(row.question_id || '?');
+      const sid = row.scientist_id || '?';
+      const key = sid + '|' + parsed.qid;
+      const e = qagg[key] || (qagg[key] = { sid, qid: parsed.qid, n: 0, w: 0, a1n: 0, a1w: 0, checkA1n: 0, checkA2n: 0, checkFail: 0 });
       e.n++;
       if (!row.correct) e.w++;
+      if (parsed.attempt === 1){
+        e.a1n++;
+        if (!row.correct) e.a1w++;
+        if (parsed.mode === 'check') e.checkA1n++;
+      } else if (parsed.mode === 'check' && parsed.attempt >= 2){
+        e.checkA2n++;
+        if (!row.correct) e.checkFail++;
+      }
     }
-    const qlist = Object.keys(qagg).map(k => qagg[k])
-      .sort((x, y) => (y.w / Math.max(1, y.n) - x.w / Math.max(1, x.n)) || (y.n - x.n))
+    const firstWrongOf = e => (e.a1n > 0 ? (e.a1w / e.a1n) : (e.w / Math.max(1, e.n)));
+    const finalFailOf = e => {
+      const denom = Math.max(e.checkA1n, e.checkA2n);
+      return denom > 0 ? Math.min(1, e.checkFail / denom) : -1;
+    };
+    const allQ = Object.keys(qagg).map(k => qagg[k]);
+    const qlist = allQ
+      .filter(e => e.n >= ADMIN_MIN_ATTEMPTS)
+      .sort((x, y) => (firstWrongOf(y) - firstWrongOf(x)) || (finalFailOf(y) - finalFailOf(x)) || (y.n - x.n))
       .slice(0, 30);
     $('#admin-wrong-tbody').innerHTML = qlist.length ? qlist.map(e => {
-      const rate = Math.round(e.w / Math.max(1, e.n) * 100);
+      const firstRate = Math.round(firstWrongOf(e) * 100);
+      const ff = finalFailOf(e);
+      const finalCell = ff >= 0 ? (Math.round(ff * 100) + '%') : '—';
       const txt = _adminQText(e.sid, e.qid);
-      return '<tr><td title="' + esc(txt) + '">' + esc(e.qid) + '</td><td>' + esc(_adminSciName(e.sid)) + '</td>' +
-        '<td>' + e.n + '</td><td>' + e.w + '</td><td class="lb-score">' + rate + '%</td></tr>';
-    }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-dim)">暫無逐題數據 — 更新上線後的新對戰才會記錄</td></tr>';
+      const countTitle = e.a1n > 0 ? ('首答 ' + e.a1n + ' 次 / 總作答 ' + e.n + ' 次') : ('總作答 ' + e.n + ' 次');
+      return '<tr><td title="' + esc(txt) + '"><div>' + esc(e.qid) + '</div>' +
+        (txt ? '<div class="admin-q-sub">' + esc(txt) + '</div>' : '') + '</td>' +
+        '<td>' + esc(_adminSciName(e.sid)) + '</td>' +
+        '<td title="' + esc(countTitle) + '">' + e.n + '</td>' +
+        '<td class="lb-score">' + firstRate + '%</td>' +
+        '<td>' + finalCell + '</td></tr>';
+    }).join('') : ('<tr><td colspan="5" style="text-align:center;color:var(--text-dim)">' +
+      (allQ.length ? ('目前尚無作答滿 ' + ADMIN_MIN_ATTEMPTS + ' 次的題目（累積達標後自動上榜）') : '暫無逐題數據 — 更新上線後的新對戰才會記錄') +
+      '</td></tr>');
     /* --- 活躍 + 進度:按 email 聚合 results --- */
     const now = Date.now(), week = 7 * 86400000;
     const pagg = {};
@@ -5887,9 +6585,13 @@ showScreen('title');
 
 /* ============================== POWER SAVE ============================== */
 /* Pause BGM, idle menace, battle menace, skill BG rotation when tab hidden; resume + cross-device sync on visible */
-window.addEventListener('pagehide', function(){ flushCloudSave(true); });
+window.addEventListener('pagehide', function(){
+  if (currentScreen === 'battle' && BT.isCheckMode && !BT.over) saveCheckProgress();
+  flushCloudSave(true);
+});
 document.addEventListener('visibilitychange', function(){
   if (document.hidden){
+    if (currentScreen === 'battle' && BT.isCheckMode && !BT.over) saveCheckProgress();
     flushCloudSave(true);
     const bgm = $('#bgm');
     if (bgm && !bgm.paused) bgm.pause();

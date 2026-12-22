@@ -362,7 +362,7 @@ img{user-select:none;-webkit-user-drag:none}
 @keyframes stampIn{0%{transform:rotate(14deg) scale(2.6);opacity:0}100%{transform:rotate(14deg) scale(1);opacity:1}}
 .rank-S{color:var(--ora)}.rank-A{color:#7dff8a}.rank-B{color:#4a90d9}.rank-C{color:var(--text-dim)}
 .result-title{font-family:'Cinzel',serif;font-weight:900;font-size:1.2rem;letter-spacing:3px;color:var(--gold-light)}
-.result-title span{display:block;font-family:'Noto Serif TC',serif;font-size:.78rem;color:var(--text-dim);letter-spacing:4px;margin-top:.2rem}
+.result-title>span{display:block;font-family:'Noto Serif TC',serif;font-size:.78rem;color:var(--text-dim);letter-spacing:4px;margin-top:.2rem}
 .result-dots{display:flex;justify-content:center;gap:.6rem;margin:1rem 0}
 .result-dots .dot{width:18px;height:18px;border-radius:50%;border:1px solid var(--gold-dark)}
 .result-dots .dot.done{background:var(--green);border-color:var(--green);box-shadow:0 0 8px var(--green)}
@@ -2553,12 +2553,12 @@ body.quiet-mode .race-vfx-layer{display:none !important}
 .calc-hint-box{padding:.5rem .8rem;border-radius:9px;border:1px solid rgba(124,199,255,.45);background:rgba(20,38,58,.7);color:#cfe8ff;font-size:.88rem}
 .calc-hint-label{display:inline-block;margin-right:.45rem;font-family:'Cinzel',serif;font-size:.62rem;font-weight:700;letter-spacing:.08em;color:#7cc7ff}
 .calc-input-row{display:flex;gap:.5rem;align-items:stretch}
-.calc-input{flex:1;min-width:0;padding:.65rem .85rem;border-radius:10px;border:1px solid rgba(201,168,76,.45);background:rgba(10,10,16,.9);color:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.05rem;outline:none;transition:border-color .18s,box-shadow .18s}
+.calc-input{flex:1;min-width:0;padding:.65rem .85rem;border-radius:10px;border:1px solid rgba(201,168,76,.45);background:rgba(10,10,16,.9);color:#fff;font-family:'Noto Serif TC',serif;font-size:1.05rem;outline:none;transition:border-color .18s,box-shadow .18s}
 .calc-input:focus{border-color:var(--gold-light);box-shadow:0 0 0 2px rgba(240,208,96,.22)}
 .calc-input.is-ok{border-color:#2ecc40;background:rgba(20,56,28,.75)}
 .calc-input.is-bad{border-color:#e74c3c;background:rgba(62,18,18,.75)}
 .calc-unit-select,.calc-unit-badge{display:flex;align-items:center;justify-content:center;padding:0 .75rem;border-radius:10px;border:1px solid rgba(201,168,76,.35);background:rgba(24,22,32,.92);color:var(--gold-light);font-family:'Cinzel','Noto Serif TC',serif;font-size:.9rem;font-weight:700;min-width:66px}
-.calc-preview{min-height:1.15rem;text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86rem;color:#9fd8ff;padding-right:.2rem}
+.calc-preview{min-height:1.15rem;text-align:right;font-family:'Noto Serif TC',serif;font-size:.86rem;color:#9fd8ff;padding-right:.2rem}
 .calc-preview:empty{display:none;min-height:0}
 .calc-wrap.is-graded .calc-keypad,
 .calc-wrap.is-graded #calc-submit-btn{display:none}
@@ -2584,8 +2584,86 @@ body.quiet-mode .race-vfx-layer{display:none !important}
 
 /* ================= MASTERY CHECK MODE ================= */
 #battle-arena.check-mode #skill-bar,
-#battle-arena.check-mode .player-hud-left{display:none!important}
+#battle-arena.check-mode .player-hud-left,
+#battle-arena.check-mode #bt-round,
+#battle-arena.check-mode #combo-meter{display:none!important}
 #battle-arena.check-mode .player-hud{justify-content:flex-end;padding-top:.45rem;padding-bottom:.8rem}
 #battle-arena.check-mode .hp-fill.enemy{background:linear-gradient(90deg,#27ae60,#f0d060)!important;box-shadow:0 0 12px rgba(240,208,96,.35)}
 .calc-var-pill{display:table;padding:.18rem .65rem;margin:0 auto .48rem;border-radius:999px;border:1px solid rgba(124,199,255,.5);background:rgba(20,42,66,.75);color:#9fd8ff;font-family:'Noto Serif TC',serif;font-size:.78rem;font-weight:700;letter-spacing:.04em}
-.tb-count-pill{display:inline-block;margin-left:.4rem;padding:.08rem .42rem;border-radius:999px;border:1px solid rgba(201,168,76,.45);background:rgba(201,168,76,.14);color:var(--gold-light);font-family:'Cinzel',serif;font-size:.66rem;font-weight:700;letter-spacing:.04em;vertical-align:middle}
+.topic-battle-btn.locked,.topic-battle-btn:disabled{opacity:.52;cursor:not-allowed;border-color:rgba(255,255,255,.14);background:rgba(16,16,22,.6);filter:grayscale(.35)}
+.topic-battle-btn.locked:hover,.topic-battle-btn:disabled:hover{transform:none;box-shadow:none;border-color:rgba(255,255,255,.14);background:rgba(16,16,22,.6)}
+.topic-battle-btn .tb-status.tb-locked-status{display:inline-flex;align-items:center;gap:.35rem;color:var(--text-dim);border-color:rgba(255,255,255,.22);letter-spacing:.06em;font-family:'Noto Serif TC',serif;font-size:.7rem}
+.topic-battle-btn .tb-status.tb-locked-status svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.topic-battle-btn .tb-status.in-progress{color:#9fd8ff;border-color:rgba(124,199,255,.55)}
+#overlay-defeat.check-result .defeat-text{color:#f0d060;text-shadow:0 0 24px rgba(240,208,96,.28);font-size:clamp(1.6rem,5vw,2.6rem);letter-spacing:.08em}
+#overlay-defeat.check-result .defeat-text span{color:var(--text)}
+#overlay-victory.check-result .ko-text{color:#7dff8a;text-shadow:0 0 28px rgba(125,255,138,.35);font-size:clamp(2.2rem,8vw,4.2rem);letter-spacing:.12em}
+.admin-q-sub{font-size:.72rem;color:var(--text-dim);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:.12rem}
+
+/* ===== 2026-12-21 layout fix: keypad fit, platform fonts, LaTeX one-line formulas ===== */
+.calc-wrap,.calc-input-row,.calc-keypad{box-sizing:border-box;max-width:100%}
+.calc-input-row{width:100%}
+.calc-input{box-sizing:border-box;font-family:'Noto Serif TC',serif;letter-spacing:.02em}
+.calc-input::placeholder{font-family:'Noto Serif TC',serif;color:rgba(232,224,208,.45)}
+.calc-unit-select,.calc-unit-badge{box-sizing:border-box;max-width:38%;font-family:'Cinzel','Noto Serif TC',serif}
+.calc-unit-select option{font-family:'Noto Serif TC',serif}
+.calc-keypad{width:100%;max-width:560px;margin-inline:auto}
+.calc-key{box-sizing:border-box;min-width:0;padding:.2rem 0;overflow:hidden;white-space:nowrap;font-family:'Noto Serif TC',serif;text-transform:none}
+.calc-key.submit{max-width:560px;margin-inline:auto}
+.tb-formula,.tb-formula-main,.cc-formula,.ct-formula,.sci-id-formula,.bt-topic,.tb-formula-line{white-space:nowrap;overflow:hidden;max-width:100%}
+.katex-formula{white-space:nowrap}
+.katex-formula .katex{white-space:nowrap}
+.stage-btn .tb-name{min-width:0;max-width:100%}
+.stage-btn .tb-en,.stage-btn .tb-zh{max-width:100%}
+.tb-formula-line{display:block;color:var(--gold-light);font-size:.86rem}
+.bt-topic{letter-spacing:1px;text-overflow:ellipsis}
+@media(min-width:700px){
+  .calc-keypad,.calc-key.submit{max-width:620px}
+  .calc-key{min-height:52px;font-size:1.05rem}
+  .calc-input{font-size:1.15rem;padding:.75rem 1rem}
+  .tb-formula-line{font-size:.95rem}
+}
+@media(max-width:480px){
+  .calc-keypad{gap:.3rem}
+  .calc-key{font-size:.82rem;min-height:40px}
+  .calc-input-row{gap:.4rem}
+}
+.battle-qa-panel,.battle-console,.quiz-options,.calc-wrap{min-width:0}
+.battle-console{max-width:94vw}
+.quiz-options>*{min-width:0}
+
+.tb-formula-title{font-family:'Noto Serif TC',serif!important;text-transform:none!important;letter-spacing:.02em}
+
+/* ===== 2026-12-21b: bottom tab fully visible in battle, question math ===== */
+body.in-battle .bottom-tab{transform:none}
+.q-math{white-space:nowrap}
+.q-math .katex{font-size:1.02em}
+#screen-battle{padding-bottom:0}
+.battle-arena{height:calc(100dvh - var(--tab-h) - env(safe-area-inset-bottom,0px));min-height:0}
+.battle-img-panel{min-height:0}
+.battle-qa-panel{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:.8rem}
+@media(max-width:860px){
+  .battle-arena.split{flex-direction:column}
+  .battle-img-panel{flex:0 0 24dvh;min-height:0}
+  .battle-qa-panel{flex:1;min-height:0;overflow-y:auto}
+  .enemy-hud{padding-top:.6rem}
+}
+@media(min-width:700px) and (min-height:650px){
+  .battle-arena{height:calc(100dvh - var(--tab-h) - env(safe-area-inset-bottom,0px))}
+  .battle-qa-panel{overflow-y:auto!important;padding-bottom:.8rem}
+}
+
+/* ===== 2026-12-21c: settlement formula not broken by title letter-spacing ===== */
+.katex-formula .katex,.katex-formula .katex *{letter-spacing:normal!important;text-transform:none!important}
+
+/* ===== 2026-12-22: iPad landscape calc fits above bottom tab ===== */
+@media(min-width:700px) and (min-height:650px) and (orientation:landscape){
+  .battle-qa-panel{padding-bottom:.4rem}
+  .battle-console{padding:.6rem 1rem .7rem;margin-top:.2rem}
+  .quiz-question{margin-bottom:.45rem;min-height:0}
+  .calc-wrap{gap:.4rem}
+  .calc-keypad{gap:.28rem}
+  .calc-key{min-height:38px;font-size:.95rem}
+  .calc-key.submit{min-height:42px}
+  .calc-input{padding:.5rem .8rem}
+}
