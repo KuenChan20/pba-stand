@@ -2003,7 +2003,7 @@ function renderDomainGrid(){
   };
   bindZones('#modal-domain .zone-node');
 }
-function renderAdvScreen(){ renderDomainGrid(); }
+function renderAdvScreen(){ renderDomainGrid(); renderWorldMap(); }
 function openDomainSelect(){
   renderDomainGrid();
   showScreen('adv');
@@ -2015,6 +2015,110 @@ function closeDomainSelect(){
   document.body.classList.remove('modal-open');
   // if on adv screen, go home; if modal was over home, stay on home
   if (currentScreen === 'adv') showScreen('home');
+}
+
+/* ============================== JOURNEY MAP ============================== */
+const MAP_ZONE_POS={'1':[12,50],'2':[30,70],'4':[46,40],'5':[67,34],'3':[87,49],'E3':[64,71],'E2':[86,73]};
+const MAP_PATHS={
+'1':[[3,76],[10,74],[16,72],[21,70],[27,69],[32,66],[36,63],[39,57],[42,52],[47,50],[54,47],[58,46],[63,50],[68,56],[73,60],[78,62],[83,60],[87,55],[90,49],[93,43],[96,38]],
+'4':[[2,60],[7,66],[12,70],[18,73],[26,76],[33,73],[40,69],[45,65],[49,61],[53,60],[57,66],[62,73],[68,79],[74,80],[80,75],[84,68],[87,61],[89,54],[91,48]],
+'E3':[[2,82],[12,80],[22,77],[32,76],[42,79],[52,82],[62,80],[72,76],[82,72],[90,68],[96,64]]};
+const MAP_DEFAULT_PATH=[[3,78],[14,72],[25,76],[36,68],[47,72],[58,64],[69,70],[80,62],[90,56],[96,48]];
+const MAP_MENACE={'1':'ゴゴゴ','2':'ドドド','3':'ザザザ','4':'バチバチ','5':'ゴゴゴ','E2':'ゴゴゴ','E3':'ドドド'};
+let mapReturnZone=null,mapCardAction=null;
+function mapAlong(pts,t){const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+ const d=Math.max(0,Math.min(1,t))*L[L.length-1];let i=1;while(i<L.length-1&&L[i]<d)i++;
+ const f=(d-L[i-1])/((L[i]-L[i-1])||1);return[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f];}
+function mapCheckpointCount(zid){return scientistsInZone(zid).reduce((a,s)=>a+checkpointTopicsOf(s).length,0);}
+let mapImagesPromise={};
+function mapBg(key){
+ if(window.MAP_IMAGES&&window.MAP_IMAGES[key])return window.MAP_IMAGES[key];
+ if(!mapImagesPromise[key]){mapImagesPromise[key]=new Promise(res=>{const sc=document.createElement('script');sc.src='js/maps/'+key+'.js?v=167';sc.onload=res;sc.onerror=res;document.head.appendChild(sc);});
+  mapImagesPromise[key].then(()=>{if(window.MAP_IMAGES){renderWorldMap();if(currentZone)renderZoneMap(currentZone);}});}
+ return 'img/maps/'+key+'.webp';
+}
+function renderWorldMap(){
+ const el=$('#map-world');if(!el)return;
+ const total=MAIN_ZONE_IDS.reduce((a,z)=>a+mapCheckpointCount(z),0);
+ el.innerHTML='<div class="map-bg" style="background-image:url('+mapBg('world')+');filter:brightness(.82)"></div><div class="map-shade"></div>'+
+  '<div class="map-menace" style="color:#9b30ff;top:8%;left:4%;font-size:42px;transform:rotate(-8deg)">ゴゴゴ</div>'+
+  '<div class="map-menace" style="color:#f0d060;bottom:7%;right:4%;font-size:38px;transform:rotate(6deg)">ドドド</div>'+
+  '<div class="map-title">PHYSICS BIZARRE ADVENTURE<small>選擇島嶼 · 開始歷程 · '+total+' CHECKPOINTS</small></div>'+
+  mainZones().map(z=>{const p=MAP_ZONE_POS[z.id]||[50,50];
+   return '<button type="button" class="map-island" data-zone="'+z.id+'" style="left:'+p[0]+'%;top:'+p[1]+'%;--c:'+zonePickerAccent(z)+'" aria-label="'+esc(z.en)+' '+esc(z.zh)+'">'+
+   '<div class="map-pin"></div><span class="map-lab">'+esc(z.zh)+'<small>'+esc(z.en)+' · '+mapCheckpointCount(z.id)+' CHECKPOINTS</small></span></button>';}).join('');
+ el.querySelectorAll('.map-island').forEach(b=>b.onclick=()=>{playSound('open');openZone(b.dataset.zone);});
+ const tb=$('#btn-map-list');
+ if(tb)tb.onclick=()=>{const l=$('#adv-list');const show=l.hidden;l.hidden=!show;tb.textContent=show?'收起列表 LIST':'列表 LIST（後備）';playSound('click');};
+}
+function mapStageTitle(t){
+ if(stageTypeOf(t)==='calc'){const lab=calcStageLabel(t);return lab.title;}
+ return t.en||t.zh||t.id;
+}
+function openMapCard(s,t){
+ const z=zoneOf(s.zone),type=stageTypeOf(t),res=topicResultsOf(s.id),done=!!(res&&res[t.id]);
+ const boss=type==='boss',unlocked=!boss||isBossUnlocked(s);
+ $('#map-card-img').src=thumbOf(selectCardFile(s));
+ $('#map-card-kicker').textContent=(boss?'BOSS':type.toUpperCase()+' CHECKPOINT')+' · '+z.en;
+ $('#map-card-title').innerHTML=esc(s.chineseName)+' '+esc(s.englishName)+' — '+(mapStageTitle(t).includes('=')?'<span class="katex-formula">'+esc(mapStageTitle(t))+'</span>':esc(mapStageTitle(t)));
+ $('#map-card-desc').textContent=boss?(unlocked?'綜合替身對決 · 混合 Concept 與 Calc · BOSS 100 HP':'完成全部 Concept + Calc 後開啟 BOSS')
+   :(z.zh+' · 答 4 題 · 全對先過關'+(done?' · ✓ 已完成':''));
+ const btn=$('#btn-map-start');
+ btn.textContent=!unlocked?'🔒 未解鎖':(done?'再練一次':'開始挑戰');btn.disabled=!unlocked;
+ mapCardAction=unlocked?()=>{mapReturnZone=s.zone;
+   if(boss)maybeTutorial(()=>openSkillSelect(s.id,t.id));
+   else if(t.mode==='check')startBattle(s.id,[],t.id);
+   else maybeTutorial(()=>openSkillSelect(s.id,t.id));}:null;
+ const m=$('#modal-map');m.style.display='flex';document.body.classList.add('modal-open');
+ renderFormulas(m);btn.focus();
+}
+function closeMapCard(){const m=$('#modal-map');if(m)m.style.display='none';document.body.classList.remove('modal-open');}
+function renderZoneMap(zid){
+ const el=$('#map-zone');if(!el)return;
+ const z=zoneOf(zid),list=scientistsInZone(zid);
+ if(!MAP_ZONE_POS[zid]){el.hidden=true;$('#zone-list').hidden=false;return;}
+ el.hidden=false;
+ const path=MAP_PATHS[zid]||MAP_DEFAULT_PATH,W=1500;
+ const entries=[];list.forEach(s=>checkpointTopicsOf(s).forEach(t=>entries.push({s,t})));
+ const total=entries.length;
+ /* 下一關 = 全區第一個未完成 checkpoint；全清就指向第一個未打 Boss */
+ let nextIdx=entries.findIndex(e=>{const r=topicResultsOf(e.s.id);return !(r&&r[e.t.id]);});
+ let nodes='',idx=0;
+ list.forEach(s=>{
+  const cps=checkpointTopicsOf(s);
+  cps.forEach(t=>{
+   const tt=total>1?0.02+0.90*(idx/(total-1)):0.5,[px,py]=mapAlong(path,tt);
+   const type=stageTypeOf(t),col=type==='concept'?'#4a90d9':'#ff9a2a';
+   const r=topicResultsOf(s.id),done=!!(r&&r[t.id]);
+   nodes+='<button type="button" class="map-node'+(done?' done':'')+(idx===nextIdx?' next':'')+'" data-sid="'+s.id+'" data-tid="'+esc(t.id)+
+    '" style="left:'+(px/100*W)+'px;top:'+py+'%;--c:'+col+'" aria-label="'+esc(s.chineseName)+' '+esc(mapStageTitle(t))+(done?' 已完成':'')+'"><i></i></button>';
+   if(idx===nextIdx)nodes+='<div class="map-avatar" style="left:'+(px/100*W)+'px;top:'+py+'%">🧍</div>';
+   idx++;
+  });
+  const bossT=topicsOf(s).find(t=>stageTypeOf(t)==='boss');
+  if(bossT){
+   const tt=total>1?Math.min(0.985,0.02+0.90*((idx-0.35)/(total-1))):0.9,[px,py]=mapAlong(path,tt);
+   const unlocked=isBossUnlocked(s),r=topicResultsOf(s.id),bdone=!!(r&&r[bossT.id]);
+   nodes+='<button type="button" class="map-boss'+(unlocked?' unlocked':'')+'" data-sid="'+s.id+'" data-tid="'+esc(bossT.id)+
+    '" style="left:'+(px/100*W)+'px;top:'+Math.max(py-14,18)+'%" aria-label="'+esc(s.chineseName)+' BOSS'+(unlocked?'':' 未解鎖')+'">'+
+    '<div class="map-boss-icon"><img src="'+esc(thumbOf(s.file))+'" alt=""></div>'+
+    '<span class="map-lab">👑 '+esc(s.chineseName)+'<br><span class="map-boss-lock">'+(bdone?'✓ BOSS 已擊破':unlocked?'BOSS 可挑戰':'🔒 BOSS')+'</span></span></button>';
+   if(nextIdx<0&&unlocked&&!bdone){nodes+='<div class="map-avatar" style="left:'+(px/100*W)+'px;top:'+Math.max(py-14,18)+'% ">🧍</div>';nextIdx=-2;}
+  }
+ });
+ el.innerHTML='<div class="map-scroll" id="map-zone-scroll"><div class="map-canvas" style="width:'+W+'px">'+
+  '<div class="map-bg" style="background-image:url('+mapBg(zid)+')"></div><div class="map-shade"></div>'+
+  '<div class="map-menace" style="color:'+zonePickerAccent(z)+';top:6%;right:5%;font-size:40px">'+(MAP_MENACE[zid]||'ゴゴゴ')+'</div>'+nodes+'</div></div>'+
+  '<div class="map-title">'+esc(z.en.toUpperCase())+'<small>'+esc(z.zh)+' · '+total+' CHECKPOINTS</small></div>'+
+  '<div class="map-legend"><b style="background:#4a90d9"></b>Concept<b style="background:#ff9a2a"></b>Calc<b style="background:#2ecc40"></b>已完成</div>';
+ el.querySelectorAll('.map-node,.map-boss').forEach(b=>b.onclick=()=>{
+  const s=scientists.find(x=>x.id===b.dataset.sid),t=s&&topicOf(s,b.dataset.tid);
+  if(s&&t){playSound('click');openMapCard(s,t);}});
+ const tb=$('#btn-zone-list');
+ if(tb)tb.onclick=()=>{const l=$('#zone-list');const show=l.hidden;l.hidden=!show;tb.textContent=show?'收起列表 LIST':'列表 LIST（後備）';playSound('click');};
+ /* 開區時捲到玩家位置附近，輕 pan 一覽 */
+ const sc=$('#map-zone-scroll'),av=el.querySelector('.map-avatar');
+ if(sc&&av)requestAnimationFrame(()=>{sc.scrollLeft=Math.max(0,av.offsetLeft-el.clientWidth*0.35);});
 }
 
 /* ============================== ZONE ============================== */
@@ -2077,6 +2181,7 @@ function openZone(zid){
     card.addEventListener('click', () => { playSound('click'); openScientistPage(sid, 'zone'); });
     card.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();playSound('click');openScientistPage(sid,'zone');} });
   });
+  renderZoneMap(zid);
   showScreen('zone');
 }
 
@@ -3671,7 +3776,7 @@ function endBattle(win, reason){
       $('#defeat-title').innerHTML = 'NOT YET MASTERED<span>未完成此關，再試一次</span>';
       $('#defeat-hint').textContent = '尚有 ' + (BT.checkTotal - BT.mastered) + ' 題未掌握（已掌握 ' + BT.mastered + '/' + BT.checkTotal + '）';
       $('#btn-retry').textContent = '再試一次 RETRY';
-      $('#btn-defeat-back').textContent = '返回選擇';
+      $('#btn-defeat-back').textContent = mapReturnZone ? '返回地圖' : '返回選擇';
     } else {
       if (defeatOv) defeatOv.classList.remove('check-result');
       const oldGif = dp && dp.querySelector('.defeat-gif');
@@ -3799,7 +3904,7 @@ function endBattle(win, reason){
   if (BT.isCheckMode){
     const nextCp = checkpointTopicsOf(s).find(t => !entry.topics[t.id]);
     const canGoBoss = !!(bossTopic && bossNowUnlocked && (!entry.topics[bossTopic.id] || justUnlockedBoss));
-    backBtn.textContent = '返回選擇';
+    backBtn.textContent = mapReturnZone ? '返回地圖' : '返回選擇';
     if (nextCp){
       nb.style.display = '';
       nb.className = 'big-cta small';
@@ -3929,8 +4034,11 @@ function bindBattleButtons(){
   $('#gallery-close').onclick = closeGallery;
   $('#img-gallery').addEventListener('click', e => { if (e.target.id === 'img-gallery' || e.target.id === 'gallery-img') closeGallery(); });
   $('#btn-retry').onclick = () => { playSound('open'); hideOverlay('overlay-defeat'); startBattle(BT.s.id, BT.skills, BT.topicId); };
-  $('#btn-defeat-back').onclick = () => { playSound('click'); hideOverlay('overlay-defeat'); openScientistPage(BT.s.id, scientistReturnTo); };
-  $('#btn-victory-back').onclick = () => { playSound('click'); hideOverlay('overlay-victory'); openScientistPage(BT.s.id, scientistReturnTo); };
+  $('#btn-defeat-back').onclick = () => { playSound('click'); hideOverlay('overlay-defeat'); if(mapReturnZone){const z=mapReturnZone;mapReturnZone=null;openZone(z);}else openScientistPage(BT.s.id, scientistReturnTo); };
+  $('#btn-victory-back').onclick = () => { playSound('click'); hideOverlay('overlay-victory'); if(mapReturnZone){const z=mapReturnZone;mapReturnZone=null;openZone(z);}else openScientistPage(BT.s.id, scientistReturnTo); };
+  const _mc=$('#btn-map-close'); if(_mc)_mc.onclick=()=>{playSound('click');closeMapCard();};
+  const _mm=$('#modal-map'); if(_mm)_mm.addEventListener('click',e=>{if(e.target===_mm)closeMapCard();});
+  const _ms=$('#btn-map-start'); if(_ms)_ms.onclick=()=>{if(mapCardAction){const f=mapCardAction;closeMapCard();playSound('open');f();}};
   $('#btn-skill-start').onclick = () => { playSound('open'); closeSkillSelect(); startBattle(skillSelectSid, selectedSkills, skillSelectTopicId); };
   $('#btn-skill-skip').onclick = () => { playSound('click'); closeSkillSelect(); startBattle(skillSelectSid, [], skillSelectTopicId); };
   $('#btn-skill-close').onclick = () => { playSound('click'); closeSkillSelect(); };

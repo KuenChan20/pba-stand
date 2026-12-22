@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=166">
+<link rel="stylesheet" href="css/style.css?v=167">
 <link rel="stylesheet" href="css/hamon.css?v=14">
 </head>
 <body class="high-contrast">
@@ -206,6 +206,9 @@
       </div>
       <div class="adv-mini-stats" id="adv-mini-stats"></div>
     </div>
+    <div class="map-stage map-world" id="map-world" aria-label="世界地圖 WORLD MAP"></div>
+    <div class="map-toolbar"><button type="button" class="back-btn" id="btn-map-list">列表 LIST（後備）</button><span class="map-hint">選擇島嶼 · 開始歷程</span></div>
+    <div id="adv-list" hidden>
     <h2 class="screen-title">ADVENTURE<span class="screen-title-zh">七大領域選擇</span></h2>
     <p class="screen-sub">擊破科學家替身，解鎖核心概念與圖鑑資料 — 選擇下一個物理領域</p>
     <div class="adv-picker" id="adv-picker">
@@ -236,6 +239,7 @@
         <p class="adv-hero-hint adv-hero-hint--desk">左邊揀選領域，右邊顯示該領域群像。</p>
         <p class="adv-hero-hint adv-hero-hint--mob">點選下方領域，上方顯示該領域群像。</p>
       </div>
+    </div>
     </div>
   </div>
 </section>
@@ -270,10 +274,14 @@
         <span id="btn-zone-notes-label">本領域修煉筆記 NOTES</span>
       </button>
     </div>
+    <div class="map-stage map-zone" id="map-zone" aria-label="區域地圖 ZONE MAP"></div>
+    <div class="map-toolbar"><button type="button" class="back-btn" id="btn-zone-list">列表 LIST（後備）</button><span class="map-hint">沿路逐關行 · 路尾挑戰 BOSS</span></div>
+    <div id="zone-list" hidden>
     <h2 class="screen-title" id="zone-title"></h2>
     <p class="screen-sub" id="zone-sub"></p>
     <div class="zone-progress-strip" id="zone-progress-strip"></div>
     <div class="opponent-grid" id="opponent-grid"></div>
+    </div>
   </div>
 </section>
 
@@ -1122,6 +1130,11 @@
 </div>
 
 <!-- ======================= ADVENTURE DOMAIN SELECT MODAL ======================= -->
+<div id="modal-map" class="modal-overlay" style="display:none" role="dialog" aria-modal="true">
+  <div class="modal-content map-card"><button class="modal-close" id="btn-map-close" aria-label="關閉">✕</button>
+  <img id="map-card-img" alt=""><div class="map-card-body"><div class="map-card-kicker" id="map-card-kicker"></div>
+  <h3 id="map-card-title"></h3><p id="map-card-desc"></p>
+  <button type="button" class="big-cta" id="btn-map-start">開始挑戰</button></div></div></div>
 <div id="modal-domain" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="domain-modal-title">
   <div class="modal-content domain-modal">
     <button class="modal-close" id="btn-domain-close" aria-label="關閉">
@@ -1274,7 +1287,7 @@
 <script src="js/concept/wave.js?v=2"></script>
 <script src="js/concept/em.js?v=2"></script>
 <script src="js/concept/nuclear_electives.js?v=2"></script>
-<script src="js/app.js?v=166"></script>
+<script src="js/app.js?v=167"></script>
 <script src="js/pbr-logic.js?v=10"></script>
 <script src="js/pbr-online.js?v=57"></script>
 <script type="importmap">
