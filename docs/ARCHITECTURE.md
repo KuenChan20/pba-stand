@@ -945,17 +945,25 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 ---
 
-### §23 七大核心領域、全平台底部導航與獨立科學家專頁（2026-12-19）
+### §23 七大核心領域、全幅 RPG 地圖、底部導航與獨立科學家專頁（2026-12-23）
 
-- **7+2 領域架構**：
+- **七大核心領域（Bonus 領域雪藏，2026-12-23）**：
   - 主線七大核心領域（32 位科學家：必修 26 位＝原 18＋新增 8，另加 `E2` Atomic World 3 位、`E3` Energy and Use of Energy 3 位；作為 100% 主線進度、圖鑑基準與「物理帝王」稱號／`full_dex` 成就判定基準）。
-  - 額外 Bonus 領域（6 位科學家）：`E1` Astronomy and Space Science、`E4` Medical Physics（`BONUS_ZONE_IDS`），於 `#screen-adv` 預設摺合於 `#btn-adv-bonus-toggle`／`#adv-bonus-wrap` 內，並於 `#screen-routes`（Ball Run／波紋自選課題）收於 `<details class="bonus-topic-drawer">` 內。`clear_adv` 成就改判 `E2` + `E3`。
-  - 科學家顯示次序嚴格依照 `js/theme.js` 內 `characters` 陣列（跟足 `01_allocation_table.md`：1E 在 1A 後、2E/2F/2G 在 2B 後、3D/3E 在 3C 後、4E 在 4A 後、4F 在 4D 後），總數 **38 位**。
-- **直入領域頁與全平台底部導航**：
-  - 登入後直接進入 `#screen-adv`（`showScreen('home')` 與 `goHome()` 導向 `'adv'`），頂部設有精簡版 `.adv-player-bar`（等級環、稱號、EXP 條、主線擊破數／S 評價／最高連打及 Bonus 徽章）。
-  - `#bottom-tab` 於手機、iPad 與電腦版（`min-width: 1024px` 置中排佈）全面顯示，統一 6 格：`DOMAINS 領域`、`RUN 競速`、`HAMON 波紋`、`DEX 圖鑑`、`NOTES 筆記`、`RANK 排行`（鍵盤快捷鍵 `1–6`）。
-- **獨立科學家專頁（`#screen-scientist`）**：
-  - 由領域頁（`openZone`）與圖鑑頁（`renderDex`）統一進入 `openScientistPage(sid, fromScreen)`；返回鍵與戰鬥結算／撤退自動返回原來源（`zone` 或 `dex`）。
+  - 額外 Bonus 領域（6 位科學家）：`E1` Astronomy and Space Science、`E4` Medical Physics（`BONUS_ZONE_IDS`）保留底層資料與題庫檔以備日後重開，但已於全站 UI 雪藏（世界地圖、領域列表、Ball Run／波紋自選課題、Stand Dex 圖鑑、筆記均隱藏），全站統一呈現 **7 大核心領域 / 32 位科學家**。
+  - 科學家顯示次序嚴格依照 `js/theme.js` 內 `characters` 陣列（跟足 `01_allocation_table.md`：1E 在 1A 後、2E/2F/2G 在 2B 後、3D/3E 在 3C 後、4E 在 4A 後、4F 在 4D 後）。
+- **直入領域地圖與全平台底部導航**：
+  - 登入後直接進入 `#screen-adv`（`showScreen('home')` 與 `goHome()` 導向 `'adv'`），頂部設有精簡浮動膠囊 `.adv-player-bar`（等級環、稱號、EXP 條、主線擊破數／S 評價／最高連打）。
+  - `#bottom-tab` 於手機、iPad 與電腦版全面顯示，高度壓縮為 `48px`（手機 `<=480px` 為 `44px`），純英文圖示＋細字 6 格：`ADVENTURE`、`RUN`、`HAMON`、`DEX`、`NOTES`、`RECORDS`（鍵盤快捷鍵 `1–6`；`<=360px` 改用 `flex: 1 0 auto` 防止 `ADVENTURE` 截字）。
+- **全幅 RPG 旅程地圖與關卡簡報彈窗（2026-12-23）**：
+  - 世界地圖（`#map-world`）與領域地圖（`#map-zone`）均採全幅無邊框 RPG 設計（`#screen-adv.map-full`／`#screen-zone.map-full` 固定貼合「頂部 → `#bottom-tab` 上方」，`body.in-map-full` 鎖死垂直捲動，`.map-scroll` 設 `touch-action: pan-x` 只允許左右拖曳）。
+  - 全地圖統一英文主導、中文輔助（例：`Heat and Gases` / `熱和氣體`、`Concept 概念`、`Formula 公式`、`Cleared 已過關`、`☰ List 列表`、`← World Map`；`<=380px` 頂部筆記掣收為純書本圖示按鈕並保留 `aria-label`）。
+  - 世界地圖島嶼牌仔頂部嵌有 7 個物理 SVG 徽章（征服後轉為 `👑` 與 `✓ Cleared · done / total`）；領域地圖使用與左下角圖例 1:1 對應的 Stand-Crest 節點（原子菱形＝`Concept`、六角形 `Σ`＝`Formula`、翠綠打勾菱形＝`Cleared`）、`CH.XX Surname` 簡潔章節牌＋垂直虛線分隔，Boss 頭像以幼金色連線連落最後一個 checkpoint（`BOSS · LOCKED / CHALLENGE / CLEARED`）。
+  - 關卡簡報彈窗（`#modal-map`）採 `min(500px, 90vw)` 緊湊版面與完整 `16:9` 科學家圖卡（零裁切、零黑邊），上方顯示彩色題型徽章（`CONCEPT` / `FORMULA CALCULATION` / `BOSS BATTLE`），主標題突出課題名、副標為科學家與領域；`Concept` 關卡隱藏公式，`Formula Calculation` 顯示對應公式／概念名；並已接駁 `ModalFocus` 焦點鎖定、`Escape` 關閉及 `overscroll-behavior: contain`。
+  - `#btn-retreat`（暫離／撤退）與戰勝／戰敗返回鍵統一跟隨 `mapReturnZone`：由地圖進入返回地圖，由列表／科學家頁進入返回科學家頁。
+- **獨立科學家專頁（`#screen-scientist`）與 Stand Dex 圖鑑（`#screen-dex`）**：
+  - `#screen-zone`（地圖與列表）及 `#screen-scientist` 隱藏左上角重複的浮動 `#home-btn`，壓縮為單一頂部列（`← {z.en}`／`← Back to DEX` ＋筆記掣）。
+  - `.sci-hero` 採緊湊 `16:9` 人物橫幅（`height: auto; aspect-ratio: 16/9`），英／中長簡介收於 `<details class="sci-bio-toggle">`（`About 科學家簡介`）摺疊區，令 iPad 橫向開頁即見全部 `CONCEPT` 與 `CALC` 關卡。
+  - Stand Dex 圖卡採零文字遮擋設計：`16:9` 圖卡僅於右上角保留細徽章（`★ S`／`✓`／`done/total`），科學家名、替身名與進度點（`.dc-pips`）移至下方 `.dc-footer`；領域與狀態篩選均統一英文（`All` / `Heat and Gases`…、`All Status` / `Unlocked` / `Locked` / `Not S`）；iPad／電腦（`>=760px`）固定一行 3 張圖卡（`540–759px` 2 張、手機 1 張）。
   - 預留多題型關卡分類（`STAGE_TYPE_ORDER = ['concept', 'calc', 'interactive']`、`STAGE_TYPE_META`）。`topicsOf(s)` 會自動過濾 `enabled === false`／`comingSoon === true` 關卡，確保未上架題型唔會顯示。
   - 擊破判定維持完成該科學家**所有已上架課題／題型**先算 `cleared: true`（舊存檔向下兼容）。
 - **計算機戰鬥引擎（`js/calc-engine.js` → `window.PBACalc`）**：

@@ -51,8 +51,8 @@ Open only the files in the row. `js/theme.js` is very large (content + config) �
 | Want to change | Look first | Also |
 |---|---|---|
 | Adventure battle, skills, screens, save, leaderboard UI | `js/app.js` | `css/style.css`; content in `js/theme.js` |
-| 領域選擇頁（列表預覽 + 群像 + 進度燈 + 圖卡上「進入此領域」） | `index.html` `#screen-adv`（`.adv-picker-hero` 內 `.adv-enter-wrap`）, `js/app.js` (`advDomainRowHTML`, `renderAdvDomainList`, `selectAdvDomain`, `zonePickerAccent`), `css/style.css` `.adv-picker` / `.adv-domain-pip` / `.adv-domain-label` | `img/groups/`；`theme.zones` 主色 |
-| 獨立科學家專頁（7+2 領域、多題型關卡分類） | `index.html` `#screen-scientist`, `js/app.js` (`openScientistPage`, `buildScientistStagesHTML`, `topicsOf`, `backFromScientist`), `css/style.css` `#screen-scientist` / `.stage-type-*` | `docs/ARCHITECTURE.md` §23 |
+| 全幅 RPG 世界／領域地圖、關卡彈窗與列表預覽 | `index.html` `#screen-adv` / `#screen-zone` / `#modal-map`, `js/app.js` (`renderWorldMap`, `renderZoneMap`, `openMapCard`, `setMapViewMode`, `advDomainRowHTML`), `css/style.css` `.map-*` / `.adv-picker` | `js/maps/*.js`；`docs/ARCHITECTURE.md` §23 |
+| 獨立科學家專頁與 Stand Dex 圖鑑（7 大核心領域、Bonus 雪藏） | `index.html` `#screen-scientist` / `#screen-dex`, `js/app.js` (`openScientistPage`, `buildScientistStagesHTML`, `renderDex`, `backFromScientist`), `css/style.css` `#screen-scientist` / `.dex-grid` / `.dc-footer` | `docs/ARCHITECTURE.md` §23 |
 | 精簡英文 Concept Checkpoints（`mode: 'check'`，方案 A） | `js/concept-bank.js`, `js/concept/{heat,force,wave,em,nuclear_electives}.js` | `js/theme.js` `topics`, `tests/concept-bank.test.mjs`, `docs/ARCHITECTURE.md` §23 |
 | 公式計算特訓（`mode: 'check'`）＋計算機引擎＋`BOSS` 綜合對決 | `js/calc-engine.js`, `js/calc/{heat,force,wave,em,nuclear_electives}.js`, `js/app.js` (`submitCalcAnswer`, `isCalcBattle`) | `js/theme.js` `topics`, `tests/calc-engine.test.mjs`, `tests/calc-bank.test.mjs`, `docs/ARCHITECTURE.md` §23 |
 | Styles, layout, responsive | `css/style.css` | `index.html` |
