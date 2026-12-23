@@ -27,8 +27,8 @@
 html{scroll-behavior:smooth}
 body{font-family:'Noto Serif TC',serif;background:var(--obsidian);color:var(--text);min-height:100vh;line-height:1.6}
 body.modal-open{overflow:hidden}
-html.hamon-battle-lock,body.hamon-battle-lock,html.race-battle-lock,body.race-battle-lock{position:fixed;inset:0;width:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:none}
-body.hamon-battle-lock #particle-canvas,body.hamon-battle-lock #bg-eq-layer,body.hamon-battle-lock .bg-motif,body.race-battle-lock #particle-canvas,body.race-battle-lock #bg-eq-layer,body.race-battle-lock .bg-motif{display:none!important}
+html.race-battle-lock,body.race-battle-lock{position:fixed;inset:0;width:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body.race-battle-lock #particle-canvas,body.race-battle-lock #bg-eq-layer,body.race-battle-lock .bg-motif{display:none!important}
 body.shake{animation:bodyShake .45s ease}
 @keyframes bodyShake{0%,100%{transform:translate(0,0)}15%{transform:translate(-8px,4px)}30%{transform:translate(7px,-5px)}45%{transform:translate(-6px,-3px)}60%{transform:translate(5px,4px)}75%{transform:translate(-3px,2px)}}
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--obsidian)}::-webkit-scrollbar-thumb{background:var(--gold-dark);border-radius:3px}
@@ -967,15 +967,13 @@ body.in-battle .bottom-tab,body.modal-open .bottom-tab,body.is-title .bottom-tab
 .dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-bottom:1.2rem}
 .dash-card{position:relative;border-radius:14px;border:1px solid rgba(201,168,76,.18);overflow:hidden;min-height:190px;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s;background:var(--obsidian2)}
 .dash-card-bg{position:absolute;inset:0;opacity:.30;background-size:cover;background-position:center;filter:saturate(.9)}
-/* 領域進度 / 競速戰績 / 波紋對決：同下面三張小卡一樣的深底同淡底圖。 */
+/* 領域進度 / 競速戰績：同下面三張小卡一樣的深底同淡底圖。 */
 .dash-adv,
-.dash-run,
-.dash-hamon{background:var(--obsidian2)}
+.dash-run{background:var(--obsidian2)}
 .dash-adv .dash-card-bg,
 .dash-run .dash-card-bg{opacity:.14}
 .dash-adv .dash-card-bg{background-image:url("../img/backgrounds/background_adventure.webp");background-position:center 35%}
 .dash-run .dash-card-bg{background-image:url("../img/backgrounds/background_ball%20run.webp");background-position:center 20%}
-.dash-hamon .dash-card-bg{background-image:url("../img/backgrounds/background_hamon.webp");background-position:72% 28%}
 .dash-card-body{position:relative;z-index:1;padding:1.2rem 1.3rem}
 .dash-kicker{font-family:'Cinzel','Noto Serif TC',serif;font-size:.62rem;letter-spacing:2px;color:var(--gold-dark);display:flex;align-items:center;gap:.4rem}
 .dash-kicker .dash-icon{width:16px;height:16px;color:var(--gold)}
@@ -1712,8 +1710,7 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
 
 /* Two mode tiles, not two stat panels. */
 .dash-adv,
-.dash-run,
-.dash-hamon{
+.dash-run{
   --mode:#f0d060;
   --mode-soft:rgba(240,208,96,.16);
   --mode-border:rgba(240,208,96,.55);
@@ -1727,14 +1724,8 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
   --mode-soft:rgba(155,48,255,.16);
   --mode-border:rgba(185,140,255,.55);
 }
-.dash-hamon{
-  --mode:#ff6b57;
-  --mode-soft:rgba(255,107,87,.18);
-  --mode-border:rgba(255,120,98,.58);
-}
 .dash-adv .dash-card-bg{opacity:.58;filter:saturate(1.06) contrast(1.04)}
-.dash-run .dash-card-bg,
-.dash-hamon .dash-card-bg{opacity:.74;filter:saturate(1.12) contrast(1.06)}
+.dash-run .dash-card-bg{opacity:.74;filter:saturate(1.12) contrast(1.06)}
 .dash-card::after{
   content:'';
   position:absolute;
@@ -1743,8 +1734,7 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
   pointer-events:none;
   background:linear-gradient(90deg,rgba(18,16,26,.92) 0%,rgba(18,16,26,.78) 42%,rgba(18,16,26,.36) 72%,rgba(18,16,26,.14) 100%);
 }
-.dash-run::after,
-.dash-hamon::after{
+.dash-run::after{
   background:linear-gradient(90deg,rgba(18,16,26,.82) 0%,rgba(18,16,26,.54) 44%,rgba(18,16,26,.22) 74%,rgba(18,16,26,.06) 100%);
 }
 .dash-card-body{z-index:1;padding:1rem 1.25rem}
@@ -1843,16 +1833,6 @@ body.race3d-on #screen-pbr-race .race-console{background:linear-gradient(135deg,
   --mode-border:rgba(240,208,96,.55);
 }
 #pbr-pick-online{
-  --mode:#b98cff;
-  --mode-soft:rgba(155,48,255,.16);
-  --mode-border:rgba(185,140,255,.55);
-}
-#hamon-btn-mode-solo{
-  --mode:#ff6b57;
-  --mode-soft:rgba(255,107,87,.18);
-  --mode-border:rgba(255,120,98,.58);
-}
-#hamon-btn-create-room{
   --mode:#b98cff;
   --mode-soft:rgba(155,48,255,.16);
   --mode-border:rgba(185,140,255,.55);
@@ -2059,7 +2039,6 @@ body.race3d-on #screen-pbr-race .run-retreat{z-index:10}
 /* ================= v7.23.3 — BALL RUN HOME DUPLICATE ================= */
 /* The fixed top-left HOME button is the single home action on the Ball Run hub. */
 #screen-pbr #pbr-mode-back,
-#screen-hamon #hamon-btn-mode-home{display:none}
 
 /* ================= v7.23.2 — P3E TITLE LIFT ================= */
 .title-bg{filter:brightness(.68) saturate(.8) blur(1.5px)}
@@ -2124,8 +2103,7 @@ body{
 
 /* P4D: a little more image presence on the existing cards. */
 .dash-adv .dash-card-bg{opacity:.58}
-.dash-run .dash-card-bg,
-.dash-hamon .dash-card-bg{opacity:.74}
+.dash-run .dash-card-bg{opacity:.74}
 /* Quieter artwork so icon + Cinzel labels stay readable. */
 .dash-mini-bg{opacity:.18}
 .pbr-mode-bg{opacity:.72}
@@ -2145,7 +2123,6 @@ body.high-contrast .panel{
 }
 body.high-contrast .dash-adv,
 body.high-contrast .dash-run,
-body.high-contrast .dash-hamon,
 body.high-contrast .dash-mini,
 body.high-contrast .topic-card,
 body.high-contrast .dex-card,
@@ -2155,19 +2132,14 @@ body.high-contrast .lb-section{
 }
 body.high-contrast .dash-adv{border-left-color:#b98cff}
 body.high-contrast .dash-run{border-left-color:#f0d060}
-body.high-contrast .dash-hamon{border-left-color:#ff6b57}
 body.high-contrast .dash-adv .dash-card-bg{opacity:.58}
-body.high-contrast .dash-run .dash-card-bg,
-body.high-contrast .dash-hamon .dash-card-bg{opacity:.74}
+body.high-contrast .dash-run .dash-card-bg{opacity:.74}
 body.high-contrast .dash-mini-bg{opacity:.34}
 body.high-contrast .pbr-mode-bg{opacity:.72}
 body.high-contrast .topic-bg{opacity:.5}
 body.high-contrast .dex-card.unknown .dc-img img{filter:brightness(.45) saturate(.6) blur(1px)}
 body.high-contrast .dash-cta{
   background:rgba(201,168,76,.28);border-color:var(--gold-light);color:#fff8e0
-}
-body.high-contrast .dash-hamon .dash-cta{
-  background:rgba(255,107,87,.24);border-color:#ff8675;color:#fff2ee
 }
 body.high-contrast .quiz-option{
   background:rgba(255,248,230,.14);border-color:rgba(240,208,96,.75)
@@ -2434,7 +2406,7 @@ body.quiet-mode .race-stage3d::before{display:none!important}
   #err-banner{bottom:calc(var(--tab-h, 68px) + env(safe-area-inset-bottom, 0px) + .75rem)}
 }
 
-/* ================= v7.35.0 — HAMON ALIGNMENT PASS ================= */
+/* ================= v7.35.0 — RACE VFX & COOLDOWN POLISH ================= */
 .race-vfx-layer{position:absolute;inset:0;z-index:6;pointer-events:none !important;overflow:hidden}
 .race-world-sfx{
   position:absolute;transform:translate(-50%,-50%);

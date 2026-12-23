@@ -7,8 +7,8 @@ window.PBA_THEME = {
     "tagline": "Defeat the Stand Users. Master the Universe.",
     "taglineEn": "Let's battle with Scientist Stand Users — Turn knowledge into your Stand.",
     "taglineZh": "以物理知識，擊破科學家替身使者。",
-    "taglineDesc": "在替身決戰、鋼鐵球競速與波紋對決中，稱霸七大核心物理領域。",
-    "evidenceLine": "7 大核心領域｜32 位科學家替身｜替身決戰、競速、波紋對決與修煉筆記",
+    "taglineDesc": "在替身決戰與鋼鐵球競速中，稱霸七大核心物理領域。",
+    "evidenceLine": "7 大核心領域｜32 位科學家替身｜替身決戰、競速與修煉筆記",
     "startBtn": "以學校 Google 帳號登入",
     "startBtnSub": "僅限學校帳號（@lstyoungkhl.edu.hk）方可進入",
     "windowTitle": "Physics Bizarre Adventure"
@@ -448,7 +448,6 @@ window.PBA_THEME = {
       "https://pba-stand.pages.dev/audio/bgm/bgm5.mp3",
       "https://pba-stand.pages.dev/audio/bgm/bgm_ball%20run.mp3"
     ],
-    "hamonBgm": "https://pba-stand.pages.dev/audio/bgm/bgm_hamon.mp3",
     "sfx": {
       "hit1": "audio/hit/hit 1_single-ora.mp3",
       "hit2": "audio/hit/hit 2_yes yes yes.mp3",

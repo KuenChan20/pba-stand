@@ -778,9 +778,9 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 ---
 
-### 21. 波紋對決 Hamon Arena（2026-12-11，2026-12-13 對齊 5v5＋聯機）
+### 21. 波紋對決 Hamon Arena（已移除，2026-12-23）
 
-**狀態：** 首頁第三張大卡「波紋對決」（`#dash-hamon`，kicker「HAMON ARENA · 2v2–5v5 即時對決」，CTA「選擇模式 →」與競速模式一致）。支援本機單人（2v2–5v5 對電腦）及聯機開房（4 位數字房號、電腦補位、Supabase `pba_hamon` + Realtime Broadcast Host-Authoritative 同步；需先在 Supabase SQL Editor 執行 `sql/hamon_online_setup.sql`）。入口要學校帳號登入（`requireSchoolLogin()`）。
+**狀態：已於 2026-12-23 全面移除**（刪除 `js/hamon/`、`css/hamon.css`、`img/backgrounds/background_hamon.webp` 及首頁／底欄／路由入口，保留 Ball Run 競速；`save.hamon*` 欄位與 `sql/hamon_online_setup.sql` 僅保留作舊存檔兼容與歷史紀錄）。以下為原設計存檔：
 
 **流程（對齊 Ball Run §19）：** `#dash-hamon` → `#screen-hamon` 模式選擇（原生背景 `.is-menu-bg` 透出粒子／公式／紋樣，不渲染背後 3D；未結束房間橫幅 `#hamon-leftover`、頂部 4 位房號直入或 `?hamon=XXXX` 邀請連結直入、對齊 Ball Run 嘅「單人模式」`small/background_hamon.webp`／「聯機模式」`large/background_front.webp` 雙圖卡、圖卡下方收合列 `.pbr-look` 設定人數 `2v2–5v5`，含載入遮罩 `#hamon-loading-overlay`）→ 單人或開房主前往共用自選課題頁 `#screen-routes`（`topicPickerMode = 'hamon-solo'` / `'hamon-host'`，最少 2、最多 10 個課題；加入者自動按 `room.topics` 同步房主題庫）→ 單人全頁選人數（2v2–5v5）、陣營與 10 款造型（原生背景）或聯機全頁大廳（複製房號／連結／投射 QR Code 共用 `#modal-pbr-qr`＋`PBRLogic.qrSvg()`、課題膠囊、換邊、選角、底部固定 dock；房主免按就緒、非房主隱藏電腦補位）→ 戰鬥（180 秒限時擊倒積分制，角色縮放 `0.7×`、場地按人數放大半徑 `74 / 88 / 104 / 120`，含圓形雷達、即時 KO 比分牌、頭頂血條、加大答題框與 Pointer Events 浮動搖桿）→ 結算（單人：再戰／換課題／回首頁；聯機：返回大廳／離開房間）。離開 `#screen-hamon` 會 `unmountHamonMode()` 銷毀場景並離開房間。完場只寫本機 EXP／存檔、唔寫 Supabase 榜單。
 
@@ -952,8 +952,8 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
   - 額外 Bonus 領域（6 位科學家）：`E1` Astronomy and Space Science、`E4` Medical Physics（`BONUS_ZONE_IDS`）保留底層資料與題庫檔以備日後重開，但已於全站 UI 雪藏（世界地圖、領域列表、Ball Run／波紋自選課題、Stand Dex 圖鑑、筆記均隱藏），全站統一呈現 **7 大核心領域 / 32 位科學家**。
   - 科學家顯示次序嚴格依照 `js/theme.js` 內 `characters` 陣列（跟足 `01_allocation_table.md`：1E 在 1A 後、2E/2F/2G 在 2B 後、3D/3E 在 3C 後、4E 在 4A 後、4F 在 4D 後）。
 - **直入領域地圖與全平台底部導航**：
-  - 登入後直接進入 `#screen-adv`（`showScreen('home')` 與 `goHome()` 導向 `'adv'`），頂部設有精簡浮動膠囊 `.adv-player-bar`（等級環、稱號、EXP 條、主線擊破數／S 評價／最高連打）。
-  - `#bottom-tab` 於手機、iPad 與電腦版全面顯示，高度壓縮為 `48px`（手機 `<=480px` 為 `44px`），純英文圖示＋細字 6 格：`ADVENTURE`、`RUN`、`HAMON`、`DEX`、`NOTES`、`RECORDS`（鍵盤快捷鍵 `1–6`；`<=360px` 改用 `flex: 1 0 auto` 防止 `ADVENTURE` 截字）。
+  - 登入後直接進入 `#screen-adv`（`showScreen('home')` 與 `goHome()` 導向 `'adv'`），頂部設有精簡浮動膠囊 `.adv-player-bar`（等級環、稱號、EXP 條、主線擊破數／S 評價／最高連打）。`renderRecords()` 圖鑑計數已統一使用 `mainDefeatedCount() / mainScientists().length`（`0/32`）。
+  - `#bottom-tab` 於手機、iPad 與電腦版全面顯示，高度壓縮為 `48px`（手機 `<=480px` 為 `44px`），純英文圖示＋細字 5 格：`ADVENTURE`、`RUN`、`DEX`、`NOTES`、`RECORDS`（鍵盤快捷鍵 `1–5`；`<=360px` 改用 `flex: 1 0 auto` 防止 `ADVENTURE` 截字；波紋對決已於 2026-12-23 移除）。
 - **全幅 RPG 旅程地圖與關卡簡報彈窗（2026-12-23）**：
   - 世界地圖（`#map-world`）與領域地圖（`#map-zone`）均採全幅無邊框 RPG 設計（`#screen-adv.map-full`／`#screen-zone.map-full` 固定貼合「頂部 → `#bottom-tab` 上方」，`body.in-map-full` 鎖死垂直捲動，`.map-scroll` 設 `touch-action: pan-x` 只允許左右拖曳）。
   - 全地圖統一英文主導、中文輔助（例：`Heat and Gases` / `熱和氣體`、`Concept 概念`、`Formula 公式`、`Cleared 已過關`、`☰ List 列表`、`← World Map`；`<=380px` 頂部筆記掣收為純書本圖示按鈕並保留 `aria-label`）。
