@@ -11,7 +11,7 @@ Daily: edit files here → `git add` → `git commit` → `git push origin main`
 - **Cloudflare Pages is still Direct Upload** (Git Provider: No). `git push` does **not** update https://pba-stand.pages.dev. Dual host, shared backend. Binaries are identical except BGM.
 - After a Vercel push: `./tools/deploy_pages.sh`. **NEVER** `wrangler pages deploy .` — it uploads the directory you give it. `.vercelignore`, `.gitignore`, and `.assetsignore` are not Pages filters (`.assetsignore` applies to Workers static assets). The script copies an allowlist into `.pages_staging/` and leaves `sql/`, `tests/`, `docs/`, `data/`, secrets, and `AGENTS.md` out.
 - **Do not connect GitHub to Cloudflare Pages** unless the build command is this staging script.
-- **BGM (v6.5):** 6 tracks live only on Pages, plus `bgm_hamon.mp3` for 波紋對決 (`theme.audio.hamonBgm`, not in the normal rotation and not the Ball Run last-track slot). `audio/bgm/` is gitignored (local copies stay). Both sites play `https://pba-stand.pages.dev/audio/bgm/…`. SFX stay in-repo (~1.2 MB). Replace a BGM file → keep local, never `git add`, run `./tools/deploy_pages.sh` (`git push` does not update BGM). Do not put BGM back in git — Vercel Hobby static upload cap is 100 MB.
+- **BGM (v6.5):** 6 tracks live only on Pages (`audio/bgm/` is gitignored; local copies stay). Both sites play `https://pba-stand.pages.dev/audio/bgm/…`. SFX stay in-repo (~1.2 MB). Replace a BGM file → keep local, never `git add`, run `./tools/deploy_pages.sh` (`git push` does not update BGM). Do not put BGM back in git — Vercel Hobby static upload cap is 100 MB.
 
 ## Commands (from this dir)
 ```bash
@@ -61,7 +61,7 @@ Open only the files in the row. `js/theme.js` is very large (content + config) �
 | Ball Run 3D scene, horse, track, camera, effects | `js/pbr-3d.js`, `js/race3d/*` | `docs/ARCHITECTURE.md` §20 |
 | Ball Run online (rooms, sync, heartbeat) | `js/pbr-online.js`, `worker/src/*` (`room.js`, `registry.js`, `physics.js`, `auth.js`, `index.js`) | `js/pbr-logic.js`（180 秒／130 KM／巡航 0.56，唔喺 `app.js` 的 `RUN_*`）；`docs/ARCHITECTURE.md` §19; `sql/README.md` |
 | Deploy (Vercel / Cloudflare Pages / Worker / BGM) | `tools/deploy_pages.sh`, `worker/wrangler.toml`, `.vercelignore`, `_headers`, `vercel.json` | `docs/ARCHITECTURE.md` §2 + Deployment Pipeline |
-| SQL records (online) | `sql/README.md`, `sql/hamon_online_setup.sql` | `docs/ARCHITECTURE.md` §19, §21 |
+| SQL records (online) | `sql/README.md` | `docs/ARCHITECTURE.md` §19（`sql/hamon_online_setup.sql` 已封存歷史） |
 
 ## Gotchas
 - **`js/theme.js` is JS, not JSON** — contains real functions (`titles[].check`), never reformat to JSON. LaTeX needs doubled backslashes (`\\(`).

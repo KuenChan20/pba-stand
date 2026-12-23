@@ -184,10 +184,10 @@
 | Frontend | **Vanilla JS** (no framework) | Zero build step, single `index.html` + `.js` files |
 | Config | **theme.js** (single file) | All subject content in one ~880 KB file — swap for new subjects |
 | Math rendering | **KaTeX** (CDN) | Physics formula display |
-| Styling | **Vanilla CSS** (~174 KB `css/style.css`, plus `css/hamon.css`) | Responsive, dark JoJo theme |
+| Styling | **Vanilla CSS** (`css/style.css`) | Responsive, dark JoJo theme |
 | Fonts | **Noto Serif TC** (local woff2) | Chinese/English typography |
 | Images | **WebP** (42 files, ~11 MB) | Scientist portraits (30), backgrounds (5), skill icons (7). Subdirs: scientists/ backgrounds/ skills/; `scientists/thumb/` = 960px thumbnails (v6.10, `tools/make_thumbs.sh`); `skills/thumb/` = 480px (v6.11, same script); `backgrounds/element/` = skill-select bg (v6.11); `backgrounds/small/` (640px) + `backgrounds/large/` (1280px) (v6.10, `tools/make_bg_small.sh`) 新圖另有 `img/scientists/card-h/` 橫向科學家卡（縮圖在 `card-h/thumb/`）、`img/scientists/battle-v/` 戰鬥用 9:16 直圖，以及 `img/groups/` 領域群像。舊科學家圖仍在 `img/scientists/`。 |
-| Audio | **MP3** (25 files, ~35 MB) | SFX stay in both deploys (~1.2 MB). BGM (6 tracks, plus `bgm_hamon.mp3` for 波紋對決, ~37 MB) lives only on Cloudflare Pages; both sites play `https://pba-stand.pages.dev/audio/bgm/…`. |
+| Audio | **MP3** (SFX + 6 BGM) | SFX stay in both deploys (~1.2 MB). BGM (6 tracks) lives only on Cloudflare Pages; both sites play `https://pba-stand.pages.dev/audio/bgm/…`. |
 
 ### Theme‑Driven Architecture 主題驅動架構 (v3)
 
@@ -248,7 +248,7 @@ Content that NEVER touches the static hosts 不經過靜態寄存的內容:
   • Question bank editing (Google Sheet, teacher directly edits)
 
 Content that NEVER touches Vercel / GitHub（仍上 Pages）:
-  • `audio/bgm/` (~37 MB, 6 tracks + `bgm_hamon.mp3`) — local files + Direct Upload only. Vercel Hobby static upload cap is 100 MB.
+  • `audio/bgm/` (6 tracks) — local files + Direct Upload only. Vercel Hobby static upload cap is 100 MB.
 ```
 
 ---
@@ -289,7 +289,7 @@ PBA 是一個部署在 Cloudflare Pages（主站）與 Vercel（備援鏡像）�
 | `/audio/*` | `max-age=3600` (1 hour) |
 | `/img/*` + `/fonts/*` | `max-age=604800` (7 days) |
 
-**上線後驗收（現行）：** 兩站（pages.dev、vercel.app）都試學校帳號登入、打一場冒險對戰並確認成績寫入、排行榜、BGM；開一場單人 Ball Run 3D（`?race3d=0` 應回到 2D）；首頁「波紋對決」打一場，**Safari 同 iPad 都要試**（模組載入曾在 Safari 失敗）。老師逐步操作見 `docs/DEPLOY.md`（參考用）。
+**上線後驗收（現行）：** 兩站（pages.dev、vercel.app）都試學校帳號登入、打一場冒險對戰並確認成績寫入、排行榜、BGM；開一場單人 Ball Run 3D（`?race3d=0` 應回到 2D）。老師逐步操作見 `docs/DEPLOY.md`（參考用）。
 
 ---
 
@@ -305,8 +305,7 @@ site-physics-bizarre-adventure/   # git root（/Users/kuenchan/Desktop/Projects/
 ├── AGENTS.md                # Agent rules + 「想改乜 → 睇邊幾個檔」
 ├── docs/                    # ARCHITECTURE (this), DEPLOY, RACE3D, GAME_DESIGN.txt, README index (tracked whitelist)
 ├── sql/                     # Ball Run online SQL records (in git, never deployed); sql/README.md = applied/do-not-rerun; sql/archive/ = moved history
-├── css/style.css            # All styles (~174 KB)
-├── css/hamon.css            # 波紋對決 Hamon Arena styles (scoped to #screen-hamon)
+├── css/style.css            # All styles
 ├── js/
 │   ├── theme.js             # ★ SINGLE CONFIG: all content + settings (~935 KB)
 │   ├── app.js               # Game engine: auth, battle, leaderboard, save, screens (~236 KB)
@@ -316,7 +315,6 @@ site-physics-bizarre-adventure/   # git root（/Users/kuenchan/Desktop/Projects/
 │   ├── pbr-online.js        # Ball Run online (同學聯機) client; server rules in pba_pbr schema
 │   ├── pbr-3d.js            # Ball Run 3D scene / camera / input (ES module; import map in index.html)
 │   ├── race3d/              # 3D track, horse, drive, course, frame, particles, shade
-│   ├── hamon/               # 波紋對決 Hamon Arena 2v2 (12 ES modules; entry main.js, lazy-loaded by app.js) — see §21
 │   └── vendor/              # supabase.min.js (SDK) + three.module.js (Three.js r170, must stay in git)
 ├── supabase/
 │   ├── migration_v2.sql     # RLS policies + user_profiles table DDL
@@ -343,7 +341,7 @@ site-physics-bizarre-adventure/   # git root（/Users/kuenchan/Desktop/Projects/
 7. js/app.js                         ← game engine (reads ALL content from window.PBA_THEME)
 8. js/pbr-logic.js                   ← Ball Run shared scoring / goal (180s, 130 KM, cruise 0.56)
 9. js/pbr-online.js                  ← Ball Run online client
-10. import map + js/pbr-3d.js        ← Ball Run 3D (module). Hamon is not in this list; `startHamonMatch()` lazy-imports `js/hamon/main.js`
+10. import map + js/pbr-3d.js        ← Ball Run 3D (module)
 ```
 
 **Key change 關鍵變更**: `data/scientists_data.js` and `data/scientists_history.js` are no longer loaded (directory removed). Their content has been merged into `js/theme.js` along with all configuration previously spread across `index.html`, `app.js`, `supabase.js`, and `gas-sync.js`. The engine files now contain zero hardcoded subject content — they read everything from `window.PBA_THEME`.
@@ -502,7 +500,7 @@ else                        → GasSync.leaderboard(50)
 
 ### 10. Question Bank 試題庫
 
-**Source 來源**: Google Sheet `1xAeTNrN10WW8yKIIcy-Lv7PEHvBwYRyQtD75jaRtw2w` — 分頁 `questions`（舊 MC、Ball Run、波紋、E1/E4 Bonus 與後備）＋ 分頁 `concept`（362 題）／`calc`（431 題）（Adventure 793 定版雲端同步，見 §12）
+**Source 來源**: Google Sheet `1xAeTNrN10WW8yKIIcy-Lv7PEHvBwYRyQtD75jaRtw2w` — 分頁 `questions`（舊 MC、Ball Run、E1/E4 Bonus 與後備）＋ 分頁 `concept`（362 題）／`calc`（431 題）（Adventure 793 定版雲端同步，見 §12）
 **Content 內容 (2026-12-12)**: **855 questions** across 43 topics — most topics have 20; 1A-1 has 18, 1A-2 has 19, 3A-3 has 18. On 2026-12-12 the cloud bank and the built-in bank were rewritten toward conceptual questions for Heat, Force and Motion, Wave Motion, Electricity and Magnetism, Radioactivity and Nuclear Energy, Atomic World, and Energy and Use of Energy. Astronomy and Space Science and Medical Physics were not rewritten. Master copy to import: `docs/questions_v2.csv`, which matches the cloud bank. The offline fallback in `js/theme.js` matches it except the 17 Astronomy and Medical Physics questions listed above.
 **Question types 題型 (2026-12-12)**: rewritten topics mainly test physics laws and related concepts. Distractors are related misconceptions. Questions that only ask which formula symbol represents a quantity, and straightforward plug-in calculations, were removed. Pure 1:1 proportion items were removed. Definition questions stay. Applicability questions stay, such as the conditions under which a gas law applies. Each lesson keeps at most one or two deeper proportion questions. Astronomy and Space Science and Medical Physics were not rewritten, so older items there can remain. There are deliberately **no numeric-answer calculation MCQs** (game pace). LaTeX is rendered by KaTeX at battle time (`renderMathInElement` on `#bt-question` / `#bt-options`).
 **Distractor design rules (2026-12-12)**: distractors are related misconceptions. The older calculation-item rules below apply only where a calculation-style item is still present, mainly in Astronomy and Medical Physics, which were not rewritten: for those calculation items, distractors stay within the same operation family — reciprocal, wrong numerator/denominator, missing/extra square, or a **unit-conversion trap** (cm↔m, cm²↔m², g↔kg, min↔s, mA↔A, nm↔m, °C↔K, eV↔J). **Absurd fillers are banned** — in particular do not drop an unrelated `9.81` into a non-gravity calculation (v7.22.2 removed 6 such items). `+`/`−` may only appear where it encodes a **genuine misconception** (e.g. `frequency + wavelength`, `h f + φ`, `6 + 3` for parallel resistors, total distance before dividing by time, Δp/ΔT/ΔE, `F(d₁+d₂)`, `T = θ + 273`); it must not be used as a lazy filler in place of ×/÷ (v7.22.2 removed 12 such items). Concept items use genuine misconceptions only (no `colour…`-style fillers). Answer positions are balanced **A–D as evenly as the topic size allows** (20-question topics: 5 each; 18-question topics: 5/4/5/4 or 5/4/4/5) and option lengths are kept comparable. After the 2026-12-12 length rebalance, the correct option is the unique longest in 285 of 855 cloud questions (33.3%), down from 492 of 855 (57.5%) after the concept rewrite. After the 2026-12-15 option shortening (345 questions, 812 options; lengths judged by word count), the correct option is the unique longest by character count in 158 of 855 cloud questions (18.5%).
@@ -563,7 +561,7 @@ Engine files contain **zero hardcoded subject content**.
 | Player titles | `theme.titles` (rule engine) | 8 |
 | Taunts | `theme.taunts` | 16 |
 | Floating equations | `theme.equations` | 29 |
-| Audio paths (SFX + BGM) | `theme.audio` | 22 SFX keys (relative) + 6 BGM (absolute `pages.dev` URLs) + `hamonBgm` (absolute Pages URL, 波紋對決 only) |
+| Audio paths (SFX + BGM) | `theme.audio` | 22 SFX keys (relative) + 6 BGM (absolute `pages.dev` URLs) |
 | Training notes | `theme.notes` (chapters + data) | 29 chapters |
 | Scientist histories | `theme.history` | 30 biographies |
 
@@ -589,7 +587,7 @@ Engine files contain **zero hardcoded subject content**.
 
 **Contents 內容**: level, xp, wins, battles, defeated[], achievements[], bestCombo, totalCorrect, totalWrong, run stats, hamon stats, etc.
 
-**帳戶同步（現行，2026-12-17+）**：`SupabaseAuth.onAuthChange` 登入後呼叫 `syncAccountSave(uid)`：先 `loadSave(uid)` 並 `paintProgressSurfaces()`，再並行讀 `loadCloudSave()` 與 `myProgress()`（`results` 最多 5000 列）。`mergeSaveData()` 合併本機與雲端 `save_data`；`backfillSaveFromResults()` 用 `scientistResults` 等欄位補課題進度、統計與成就（`achievementsFromCloud`），寫回同一個 `save` 後 `persist({ skipCloud: true })`，必要時立刻上傳合併結果。首頁橫幅（`bannerModel()`）、領域課題地圖、圖鑑、血量／等級、Records 統計與成就格（`displayedAchvIds()` → `save.achv`）**全部讀這份 `save`**，沒有「僅顯示雲端、不寫本機」的分流。分頁重新可見且距上次同步 ≥30s、且不在對戰／競速／波紋場內時，會 `syncAccountSave(uid, { silent: true })` 再拉一次雲端。登出清空 `activeSaveUid` 並載入訪客存檔。對戰中 `unlockAchv` 仍經 `persist()` 寫入本機並上傳雲端（已登入時）。
+**帳戶同步（現行，2026-12-17+）**：`SupabaseAuth.onAuthChange` 登入後呼叫 `syncAccountSave(uid)`：先 `loadSave(uid)` 並 `paintProgressSurfaces()`，再並行讀 `loadCloudSave()` 與 `myProgress()`（`results` 最多 5000 列）。`mergeSaveData()` 合併本機與雲端 `save_data`；`backfillSaveFromResults()` 用 `scientistResults` 等欄位補課題進度、統計與成就（`achievementsFromCloud`），寫回同一個 `save` 後 `persist({ skipCloud: true })`，必要時立刻上傳合併結果。首頁橫幅（`bannerModel()`）、領域課題地圖、圖鑑、血量／等級、Records 統計與成就格（`displayedAchvIds()` → `save.achv`）**全部讀這份 `save`**，沒有「僅顯示雲端、不寫本機」的分流。分頁重新可見且距上次同步 ≥30s、且不在對戰／競速場內時，會 `syncAccountSave(uid, { silent: true })` 再拉一次雲端。登出清空 `activeSaveUid` 並載入訪客存檔。對戰中 `unlockAchv` 仍經 `persist()` 寫入本機並上傳雲端（已登入時）。
 
 **`results` 回填可推斷的成就**（登入合併時併入 `save.achv`；只靠 `results`、沒有 `save_data` 時的上限。只在 `theme.achievements` 有該 id 時點亮）：
 
@@ -820,11 +818,11 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 
 > 玩法以本節為準。數字後面括號係程式位置，改玩法前以程式為準再更新本節。
 
-**模式：** 首頁三張大卡 — 冒險 Adventure、鋼鐵球競速 Ball Run（單人／聯機）、波紋對決 Hamon Arena。
+**模式：** 冒險 Adventure（全幅 RPG 地圖）與鋼鐵球競速 Ball Run（單人／聯機）。（波紋對決已於 2026-12-23 移除。）
 
 **冒險對戰（領域戰鬥）**
 - **領域選擇**（`#screen-adv`，ADV 分頁／首頁冒險卡）：橫向／iPad 為左側領域列表、右側該領域 `img/groups/` 群像大圖；直向手機為上方群像（略為加寬加高）、下方列表。區塊標題為「基礎領域」「進階領域」。列表列顯示「英文 Cinzel 金名 + 中文金名（無括號）」；若同一行放不下則整段中文改為下一行（唔拆開半句）。右欄（手機為上方區）群像圖卡**之上**固定「進入此領域」主按鈕，首屏唔使捲動即可見。右側為每位科學家一顆進度燈（對齊科學家選擇頁 `.zp-pip` 概念）：擊破則亮燈（`zonePickerAccent`／領域主色，天文 E1 略提亮），未擊破灰色；**點列只預覽**（更新選中列與右／上大圖），預設選中第一個基礎領域（熱和氣體）。**進入科學家選擇**須按「進入此領域」。未選中列為深色中性邊框；僅選中列與群像外框使用各領域 `theme.zones[].color`（天文略提亮）。退役 `#modal-domain` 仍保留舊圖卡網格、點擊即入領域。
-- **科學家圖卡（2026-12-19）**：科學家選擇卡、科學家資料彈窗（包括未解鎖剪影），以及 Ball Run／波紋對決揀課題卡，用新橫向圖 `img/scientists/card-h/`。戰鬥畫面只要科學家圖在左邊，就用 9:16 直圖 `img/scientists/battle-v/`，闊但唔夠高的瀏覽器也一樣。手機直向同橫向時，科學家圖在頂部橫帶，用新橫向圖 `img/scientists/card-h/`。圖鑑格仔仍用舊圖 `img/scientists/`。
+- **科學家圖卡（2026-12-19）**：科學家選擇卡、科學家資料彈窗（包括未解鎖剪影），以及 Ball Run 揀課題卡，用新橫向圖 `img/scientists/card-h/`。戰鬥畫面只要科學家圖在左邊，就用 9:16 直圖 `img/scientists/battle-v/`，闊但唔夠高的瀏覽器也一樣。手機直向同橫向時，科學家圖在頂部橫帶，用新橫向圖 `img/scientists/card-h/`。圖鑑格仔仍用舊圖 `img/scientists/`。
 - 每題限時 30 秒（`QUESTION_TIME`）。10 秒內答對（`SPEED_BONUS_TIME`）傷害 15，其餘答對傷害 10；連擊 2 次 ×1.2、3 次起 ×1.6；King Crimson ×1.5（該題）；Made in Heaven ×1.5（整場）。倍率可疊加。
 - 答錯扣我方 20 HP，同一場累計第 2 次答錯起 ×1.2；Made in Heaven 期間再 ×1.5。超時扣我方 15 HP、連擊歸零。
 - 敵方 HP 按該科學家課題數：1 課題 120／2 課題 100／3 課題 80。我方 HP 上限 = 100 +（等級 − 1）× 5。敵方 HP 歸零勝，我方 HP 歸零敗。
@@ -838,9 +836,6 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
 - 馬會自動向前；答題係主要推進力。答錯唔後退，但連擊歸零並短暫減速。技能只有冷卻、冇次數。
 - 聯機：規則由伺服器決定，同樣 180 秒／130 KM；真人最多 20 位（§19）。
 - 單人同聯機一律用 3D 畫面（舊版 2D 跑道已移除，§20）。
-
-**波紋對決 Hamon Arena**
-- 對齊 Ball Run 先入模式頁（原生遊戲背景＋雙圖卡＋下方 `.pbr-look` 收合人數設定）：4 位房號直入或 `?hamon=XXXX` 邀請，未結束房間可返回或離開；單人／開房主各自選 2–10 個課題（加入者自動同步房主題庫）。支援 2v2–5v5（每陣營 5 款造型、全頁聯機大廳投射 QR Code＋電腦補位；房主免就緒、非房主隱藏電腦補位）。180 秒限時擊倒積分制，5 秒復活＋3 秒復活護盾。**無普攻、開局 0 能量**，必須答對題目儲能（並獲得 1.2s 護盾）先可施放技能，完美閃避獎勵 +0.5 格。角色縮放 `0.7×`、技能範圍加大，地圖按人數擴大（半徑 `74/88/104/120`）。完場只記本機存檔 + EXP，唔寫成績入 Supabase。詳見 §21。
 
 ---
 
@@ -966,6 +961,9 @@ Supabase path has priority; GAS path only checked if Supabase not configured. Su
   - Stand Dex 圖卡採零文字遮擋設計：`16:9` 圖卡僅於右上角保留細徽章（`★ S`／`✓`／`done/total`），科學家名、替身名與進度點（`.dc-pips`）移至下方 `.dc-footer`；領域與狀態篩選均統一英文（`All` / `Heat and Gases`…、`All Status` / `Unlocked` / `Locked` / `Not S`）；iPad／電腦（`>=760px`）固定一行 3 張圖卡（`540–759px` 2 張、手機 1 張）。
   - 預留多題型關卡分類（`STAGE_TYPE_ORDER = ['concept', 'calc', 'interactive']`、`STAGE_TYPE_META`）。`topicsOf(s)` 會自動過濾 `enabled === false`／`comingSoon === true` 關卡，確保未上架題型唔會顯示。
   - 擊破判定維持完成該科學家**所有已上架課題／題型**先算 `cleared: true`（舊存檔向下兼容）。
+- **`RECORDS` 戰績殿堂與精簡 `#modal-skill`（2026-12-24）**：
+  - `#screen-records` 採 4 區塊 RPG 檔案頁：① 頂部 `.rec-hero`（紫色 `background_adventure.webp` 底圖＋等級環／稱號／EXP 條＋4 大核心數據：`STAGES X/142`、`STAND DEX X/32`、`ACCURACY %`、`S RANKS`）；② 7 張領域群像進度牆（`.rec-domains`，重用 `img/groups/thumb/*.webp`，iPad 橫向 4+3、手機 2 欄，點擊直入對應領域地圖）；③ 分頁式排行榜（`.rec-lb-tabs`：`ADVENTURE` / `BALL RUN` / 教師限定 `TEACHER ADMIN`，保留全部既有 Supabase DOM ID）；④ 可摺疊成就區（`#btn-achv-toggle`，預設顯示已解鎖＋精選目標）。
+  - `#modal-skill`（Boss 戰替身技能選擇）移除 `適合用在：`（`sk.hintZh`）、重複 `.skill-card-stand` 與底部提示句，合併 `VS 對手` 與 `已選 0 / 2` 為單一列，iPad 橫向（`1024×768`）可一屏零滾動顯示標題、全部 6 張替身卡（3×2）與開始／跳過按鈕。
 - **計算機戰鬥引擎（`js/calc-engine.js` → `window.PBACalc`）**：
   - 無 `eval()`／`new Function()` 遞迴下降算式解析器（支援四則運算、次方、括號、科學記號、三角函數以度計算、`sqrt`/`cbrt`/`log`/`ln`/`abs`/`exp`/`pi`）。
   - 內建 SI 單位家族換算與 ±2% 容差批改；計算關卡限時 60 秒（快答 25 秒），支援觸控／鍵盤計算機、`The Hand` 顯示核心公式提示、`D4C` 換題；**不顯示解題步驟亦不顯示參考答案**，答對答錯均自動進下一題（延遲封頂約 2 秒）。
