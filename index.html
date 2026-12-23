@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png">
-<link rel="stylesheet" href="css/style.css?v=178">
+<link rel="stylesheet" href="css/style.css?v=181">
 </head>
 <body class="high-contrast">
 <!-- ======================= FIXED UI ======================= -->
@@ -702,8 +702,21 @@
 <section id="screen-records" class="screen">
   <div class="wrap">
     <h2 class="screen-title">RECORDS<span class="screen-title-zh">戰績殿堂</span></h2>
-    <p class="screen-sub">你的每一場對決都會留下紀錄。先完成首戰，建立第一筆戰績。</p>
-    <div class="records-stats panel" id="records-stats"></div>
+    <p class="screen-sub">Track your mastery across all 7 physics domains.</p>
+    <div class="rec-hero panel" id="records-stats"></div>
+
+    <div class="rec-section-head">
+      <h3 class="rec-sec-title">DOMAIN MASTERY <span>領域進度</span></h3>
+      <span class="rec-sec-meta" id="rec-domains-meta"></span>
+    </div>
+    <div class="rec-domains" id="rec-domains"></div>
+
+    <div class="rec-lb-wrap">
+      <div class="rec-lb-tabs" role="tablist" aria-label="排行榜分類">
+        <button type="button" class="rec-lb-tab active" data-lb-tab="adv" role="tab" aria-selected="true">ADVENTURE <span>領域對決</span></button>
+        <button type="button" class="rec-lb-tab" data-lb-tab="run" role="tab" aria-selected="false">BALL RUN <span>鋼鐵球競速</span></button>
+        <button type="button" class="rec-lb-tab" data-lb-tab="admin" id="rec-tab-admin" role="tab" aria-selected="false" hidden>TEACHER ADMIN <span>教師後台</span></button>
+      </div>
 
     <div class="lb-section" id="lb-section" style="display:none">
       <div class="lb-header">
@@ -790,8 +803,15 @@
         </div>
       </div>
     </div>
+    </div>
 
+    <div class="rec-section-head rec-achv-head">
+      <h3 class="rec-sec-title">ACHIEVEMENTS <span>成就獎章</span></h3>
+      <span class="rec-sec-meta" id="rec-achv-meta"></span>
+    </div>
+    <div class="rec-achv-bar"><i id="rec-achv-fill"></i></div>
     <div class="achv-grid" id="achv-grid"></div>
+    <div class="rec-achv-more-wrap"><button type="button" class="back-btn rec-achv-more" id="btn-achv-toggle" hidden>Show All 展開全部</button></div>
   </div>
 </section>
 </main>
@@ -861,15 +881,16 @@
     <button class="modal-close" id="btn-skill-close" aria-label="關閉">
       <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
-    <h3 class="skill-modal-title" id="skill-modal-title">選擇你的替身能力<span>CHOOSE YOUR STANDS</span></h3>
-    <div class="skill-select-enemy" id="skill-select-enemy"></div>
-    <div class="skill-counter" id="skill-counter" aria-live="polite">已選 0 / 2</div>
+    <h3 class="skill-modal-title" id="skill-modal-title">CHOOSE YOUR STANDS<span>選擇你的替身能力</span></h3>
+    <div class="skill-meta-row">
+      <div class="skill-select-enemy" id="skill-select-enemy"></div>
+      <div class="skill-counter" id="skill-counter" aria-live="polite">已選 0 / 2</div>
+    </div>
     <div class="skill-grid" id="skill-grid"></div>
     <div class="skill-modal-actions">
       <button class="big-cta" id="btn-skill-start" disabled>選擇 2 個能力後開始</button>
       <button class="big-cta small alt" id="btn-skill-skip">直接開始，不使用技能</button>
     </div>
-    <p class="skill-hint">可選 0 或 2 個 — 選 2 個可組合戰術，不選則純實力對決</p>
   </div>
 </div>
 
@@ -1046,7 +1067,7 @@
 <script src="js/concept/wave.js?v=2"></script>
 <script src="js/concept/em.js?v=2"></script>
 <script src="js/concept/nuclear_electives.js?v=2"></script>
-<script src="js/app.js?v=179"></script>
+<script src="js/app.js?v=181"></script>
 <script src="js/pbr-logic.js?v=10"></script>
 <script src="js/pbr-online.js?v=57"></script>
 <script type="importmap">

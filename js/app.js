@@ -1178,10 +1178,8 @@ function renderSkillSelect(){
   $('#skill-grid').innerHTML = SKILLS.map(sk =>
     '<div class="skill-card' + (selectedSkills.includes(sk.id) ? ' selected' : '') + '" data-skill="' + sk.id + '" role="button" tabindex="0" style="--sk:' + sk.color + '">' +
       '<div class="skill-card-img"><img src="' + esc(thumbOf(sk.img)) + '" data-full="' + esc(sk.img) + '" width="480" height="270" decoding="async" alt="' + esc(sk.name) + '"></div>' +
-      '<div class="skill-card-stand">' + sk.stand + '</div>' +
       '<div class="skill-card-name">' + sk.name + '<span>' + sk.nameZh + '</span></div>' +
       '<div class="skill-card-desc">' + sk.desc + '</div>' +
-      (sk.hintZh ? '<div class="skill-card-hint">' + esc(sk.hintZh) + '</div>' : '') +
     '</div>').join('');
   $$('#skill-grid .skill-card').forEach(card => {
     card.addEventListener('click', () => toggleSkill(card.dataset.skill));
@@ -6248,26 +6246,86 @@ async function renderAdmin(){
 }
 
 /* ============================== RECORDS ============================== */
+let recordsLbTab = 'adv', recordsAchvExpanded = false;
+function syncRecordsLbTab(){
+  const teacher = !!(window.SupabaseAuth && SupabaseAuth.isConfigured && SupabaseAuth.user && SupabaseAuth.isTeacher());
+  const admTab = $('#rec-tab-admin');
+  if (admTab) admTab.hidden = !teacher;
+  if (!teacher && recordsLbTab === 'admin') recordsLbTab = 'adv';
+  $$('.rec-lb-tab').forEach(b => {
+    const on = b.dataset.lbTab === recordsLbTab;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const map = { adv: '#lb-section', run: '#lb-run-section', admin: '#admin-section' };
+  Object.keys(map).forEach(k => {
+    const el = $(map[k]);
+    if (!el) return;
+    el.hidden = k !== recordsLbTab;
+    if (k === recordsLbTab) el.style.display = '';
+  });
+}
 function renderRecords(){
   const m = bannerModel();
-  const winRate = m.battles ? Math.round(m.wins/m.battles*100) : 0;
+  const [tzh, ten] = playerTitle(m.titleSave);
+  const need = xpNeed(m.level), xpPct = clamp(m.xp / need * 100, 0, 100);
   const totalAns = m.totalCorrect + m.totalWrong;
   const acc = totalAns ? Math.round(m.totalCorrect/totalAns*100) : 0;
-  $('#records-stats').innerHTML = [
-    [m.level,'等級 LEVEL'], [m.battles,'總戰鬥 BATTLES'], [m.wins,'勝場 WINS'],
-    [winRate+'%','勝率 WIN RATE'], [acc+'%','答題命中率 ACCURACY'],
-    [m.bestCombo,'最高連打 COMBO'], [m.sRank,'S 評價 S RANKS'], [mainDefeatedCount()+'/'+mainScientists().length,'圖鑑 DEX'],
-    [m.runRaces,'競速 RACES'], [m.runWins,'奪冠 WINS'], [m.runBestRank?'#'+m.runBestRank:'—','最佳名次 BEST'], [m.runBestCombo,'競速連打 COMBO'],
-  ].map(x => '<div class="rs-item"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+  const progAll = MAIN_ZONE_IDS.map(zid => mapZoneProgress(zid));
+  const stagesDone = progAll.reduce((a, p) => a + p.done, 0);
+  const stagesTotal = progAll.reduce((a, p) => a + p.total, 0);
+  const dexDone = mainDefeatedCount(), dexTotal = mainScientists().length;
+  const C = 2 * Math.PI * 26, off = (C * (1 - xpPct / 100)).toFixed(2);
+  $('#records-stats').innerHTML =
+    '<div class="rec-hero-bg" aria-hidden="true"></div><div class="rec-hero-shade" aria-hidden="true"></div>'+
+    '<div class="rec-hero-profile">'+
+      '<div class="rec-lvl-ring"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="4"/><circle cx="30" cy="30" r="26" fill="none" stroke="#f0d060" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+C.toFixed(2)+'" stroke-dashoffset="'+off+'" transform="rotate(-90 30 30)"/></svg><span>'+m.level+'</span></div>'+
+      '<div class="rec-id"><div class="rec-title-zh">'+esc(tzh)+'</div><div class="rec-title-en">'+esc(ten)+' · LV.'+m.level+'</div>'+
+      '<div class="rec-xp"><i style="width:'+xpPct+'%"></i><span>'+m.xp+' / '+need+' EXP</span></div></div>'+
+    '</div>'+
+    '<div class="rec-hero-stats">'+
+      [['STAGES',stagesDone+'/'+stagesTotal],['STAND DEX',dexDone+'/'+dexTotal],['ACCURACY',acc+'%'],['S RANKS',m.sRank]]
+      .map(x => '<div class="rec-stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+
+    '</div>';
+  const domEl = $('#rec-domains'), domMeta = $('#rec-domains-meta');
+  const clearedZones = progAll.filter(p => p.cleared).length;
+  if (domMeta) domMeta.textContent = clearedZones + ' / ' + MAIN_ZONE_IDS.length + ' Cleared';
+  if (domEl){
+    domEl.innerHTML = mainZones().map(z => {
+      const pr = mapZoneProgress(z.id), pct = pr.total ? Math.round(pr.done/pr.total*100) : 0;
+      const img = thumbOf(GROUP_CARD_BY_ZONE[z.id] || '');
+      return '<button type="button" class="rec-dom-card'+(pr.cleared?' cleared':'')+'" data-zone="'+esc(z.id)+'" style="--c:'+zonePickerAccent(z)+'">'+
+        (img?'<img src="'+esc(img)+'" alt="" loading="lazy" decoding="async">':'')+
+        '<div class="rec-dom-shade" aria-hidden="true"></div>'+
+        (pr.cleared?'<span class="rec-dom-crown" aria-hidden="true">👑</span>':'')+
+        '<div class="rec-dom-info"><div class="rec-dom-name">'+esc(z.en)+'</div>'+
+        '<div class="rec-dom-meta"><span>'+esc(z.zh)+'</span><b>'+pr.done+'/'+pr.total+'</b></div>'+
+        '<div class="rec-dom-bar"><i style="width:'+pct+'%"></i></div></div></button>';
+    }).join('');
+    domEl.querySelectorAll('.rec-dom-card').forEach(b => b.onclick = () => { playSound('open'); openZone(b.dataset.zone); });
+  }
+  $$('.rec-lb-tab').forEach(b => { b.onclick = () => { playSound('click'); recordsLbTab = b.dataset.lbTab; syncRecordsLbTab(); }; });
   const achvShown = displayedAchvIds();
-  $('#achv-grid').innerHTML = (lastPersistFailed ? '<div class="lb-me off" style="margin-bottom:1rem">⚠ 本機儲存異常 — 切換頁面後戰績可能遺失。請確認瀏覽器未使用私密模式。</div>' : '') + ACHV.map(a => {
+  const achvMeta = $('#rec-achv-meta'), achvFill = $('#rec-achv-fill'), achvToggle = $('#btn-achv-toggle');
+  if (achvMeta) achvMeta.textContent = achvShown.length + ' / ' + ACHV.length;
+  if (achvFill) achvFill.style.width = (ACHV.length ? Math.round(achvShown.length/ACHV.length*100) : 0) + '%';
+  const sortedAchv = ACHV.slice().sort((a,b) => (achvShown.indexOf(b.id)>=0?1:0) - (achvShown.indexOf(a.id)>=0?1:0));
+  const limit = Math.max(6, achvShown.length + 4);
+  const shownList = recordsAchvExpanded ? sortedAchv : sortedAchv.slice(0, limit);
+  $('#achv-grid').innerHTML = (lastPersistFailed ? '<div class="lb-me off" style="margin-bottom:1rem">⚠ 本機儲存異常 — 切換頁面後戰績可能遺失。請確認瀏覽器未使用私密模式。</div>' : '') + shownList.map(a => {
     const un = achvShown.indexOf(a.id) >= 0;
     return '<div class="achv-card '+(un?'unlocked':'locked')+'"><div class="achv-icon">'+I[a.icon]+'</div>'+
       '<div><div class="achv-name">'+a.name+' ‧ '+a.zh+'</div><div class="achv-desc">'+a.desc+'</div></div></div>';
   }).join('');
+  if (achvToggle){
+    achvToggle.hidden = sortedAchv.length <= limit && !recordsAchvExpanded;
+    achvToggle.textContent = recordsAchvExpanded ? 'Show Less 收合' : ('Show All 展開全部 (' + ACHV.length + ')');
+    achvToggle.onclick = () => { playSound('click'); recordsAchvExpanded = !recordsAchvExpanded; renderRecords(); };
+  }
   renderLeaderboard();
   renderLeaderboardRun();
   renderAdmin();
+  syncRecordsLbTab();
 }
 
 /* ============================== SUPABASE AUTH (kept) ============================== */
