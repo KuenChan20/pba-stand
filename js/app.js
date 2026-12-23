@@ -1696,6 +1696,8 @@ function showScreen(name){
   document.documentElement.classList.toggle('race-battle-lock', raceLock);
   document.body.classList.toggle('race-battle-lock', raceLock);
   document.body.classList.toggle('is-title', name === 'title');
+  const zoneListEl = $('#zone-list');
+  document.body.classList.toggle('in-zone-map', name === 'zone' && !!(zoneListEl && zoneListEl.hidden));
   syncBottomTab(name);
   if (name === 'race' || name === 'pbr-race'){
     /* x2: first paint and post-layout (3D canvas / online card can shift). */
@@ -1806,11 +1808,10 @@ function renderAdvPlayerBar(){
     ring.style.strokeDashoffset = (C * (1 - pct / 100)).toFixed(2);
   }
   const md = mainDefeatedCount(), mt = mainScientists().length;
-  const bd = bonusDefeatedCount();
   const stats = $('#adv-mini-stats');
   if (stats){
     stats.innerHTML =
-      '<div><b>' + md + '/' + mt + '</b>主線擊破' + (bd > 0 ? ' <span class="adv-bonus-pill">+' + bd + ' Bonus</span>' : '') + '</div>' +
+      '<div><b>' + md + '/' + mt + '</b>主線擊破</div>' +
       '<div><b>' + m.sRank + '</b>S 評價</div>' +
       '<div><b>' + m.bestCombo + '</b>最高連打</div>';
   }
@@ -1833,13 +1834,14 @@ function renderHome(){
     '<div><b>'+m.ko+'</b>擊破 K.O.</div>'+
     '<div><b>'+m.sRank+'</b>S 評價</div>'+
     '<div><b>'+m.bestCombo+'</b>最高連打</div>';
-  const _dc = defeatedCount();
+  const _dc = mainDefeatedCount();
+  const _dt = mainScientists().length;
   const _isNew = _dc === 0;
   // legacy menu descs (if still present)
   const _ad = $('#menu-adventure-desc');
-  if (_ad) _ad.textContent = _isNew ? '選擇物理領域進行替身對決' : _dc + ' / ' + scientists.length + ' 已擊破';
+  if (_ad) _ad.textContent = _isNew ? '選擇物理領域進行替身對決' : _dc + ' / ' + _dt + ' 已擊破';
   const _md = $('#menu-dex-desc');
-  if (_md) _md.textContent = _isNew ? '擊破第一位對手，即可解鎖圖鑑' : _dc + ' / ' + scientists.length + ' COLLECTED';
+  if (_md) _md.textContent = _isNew ? '擊破第一位對手，即可解鎖圖鑑' : _dc + ' / ' + _dt + ' COLLECTED';
   const _mn = $('#menu-notes-desc');
   if (_mn) _mn.textContent = '戰前要點整理 · 隨時可讀';
   const achvShown = displayedAchvIds();
@@ -1851,11 +1853,11 @@ function renderHome(){
     runDesc.style.color = '';
   }
   // dashboard摘要（新）
-  const advPct = Math.round(_dc / scientists.length * 100);
+  const advPct = Math.round(_dc / _dt * 100);
   const advFill = $('#dash-adv-fill');
   if (advFill) advFill.style.width = advPct + '%';
   const advPctEl = $('#dash-adv-pct');
-  if (advPctEl) advPctEl.textContent = _dc + ' / ' + scientists.length + ' 已擊破 · ' + advPct + '%';
+  if (advPctEl) advPctEl.textContent = _dc + ' / ' + _dt + ' 已擊破 · ' + advPct + '%';
   const nxt = nextTarget();
   const advNext = $('#dash-adv-next');
   if (advNext){
@@ -2003,7 +2005,7 @@ function renderDomainGrid(){
   };
   bindZones('#modal-domain .zone-node');
 }
-function renderAdvScreen(){ renderDomainGrid(); renderWorldMap(); }
+function renderAdvScreen(){ renderDomainGrid(); setMapViewMode('adv', false); renderWorldMap(); }
 function openDomainSelect(){
   renderDomainGrid();
   showScreen('adv');
@@ -2018,106 +2020,227 @@ function closeDomainSelect(){
 }
 
 /* ============================== JOURNEY MAP ============================== */
-const MAP_ZONE_POS={'1':[12,50],'2':[30,70],'4':[46,40],'5':[67,34],'3':[87,49],'E3':[64,71],'E2':[86,73]};
+const MAP_ZONE_POS={'1':[12,48],'2':[30,68],'4':[46,38],'5':[67,33],'3':[87,47],'E3':[63,69],'E2':[86,71]};
 const MAP_PATHS={
 '1':[[3,76],[10,74],[16,72],[21,70],[27,69],[32,66],[36,63],[39,57],[42,52],[47,50],[54,47],[58,46],[63,50],[68,56],[73,60],[78,62],[83,60],[87,55],[90,49],[93,43],[96,38]],
+'2':[[3,74],[12,68],[21,62],[30,66],[39,73],[48,70],[57,61],[66,54],[75,58],[84,65],[92,55],[96,46]],
+'3':[[3,68],[13,76],[24,62],[35,74],[46,58],[57,72],[68,56],[79,68],[89,54],[96,46]],
 '4':[[2,60],[7,66],[12,70],[18,73],[26,76],[33,73],[40,69],[45,65],[49,61],[53,60],[57,66],[62,73],[68,79],[74,80],[80,75],[84,68],[87,61],[89,54],[91,48]],
+'5':[[3,72],[13,75],[23,70],[33,62],[43,56],[53,60],[63,68],[73,64],[83,55],[92,48],[96,44]],
+'E2':[[3,70],[14,62],[25,68],[36,76],[47,68],[58,58],[69,62],[80,70],[90,58],[96,48]],
 'E3':[[2,82],[12,80],[22,77],[32,76],[42,79],[52,82],[62,80],[72,76],[82,72],[90,68],[96,64]]};
 const MAP_DEFAULT_PATH=[[3,78],[14,72],[25,76],[36,68],[47,72],[58,64],[69,70],[80,62],[90,56],[96,48]];
 const MAP_MENACE={'1':'ゴゴゴ','2':'ドドド','3':'ザザザ','4':'バチバチ','5':'ゴゴゴ','E2':'ゴゴゴ','E3':'ドドド'};
-let mapReturnZone=null,mapCardAction=null;
+const MAP_ICONS={
+ concept:'<svg viewBox="0 0 32 32" aria-hidden="true"><polygon class="crest-bg" points="16 2 30 16 16 30 2 16" fill="#13233d" stroke="#d8b65c" stroke-width="2"/><polygon points="16 6.5 25.5 16 16 25.5 6.5 16" fill="none" stroke="rgba(108,180,255,.55)" stroke-width="1"/><ellipse cx="16" cy="16" rx="6.5" ry="2.8" fill="none" stroke="#fff" stroke-width="1.2" transform="rotate(-35 16 16)"/><ellipse cx="16" cy="16" rx="6.5" ry="2.8" fill="none" stroke="#fff" stroke-width="1.2" transform="rotate(35 16 16)"/><circle cx="16" cy="16" r="1.8" fill="#f0d060"/></svg>',
+ calc:'<svg viewBox="0 0 32 32" aria-hidden="true"><polygon class="crest-bg" points="16 2 28.5 9 28.5 23 16 30 3.5 23 3.5 9" fill="#2a190a" stroke="#f0a94c" stroke-width="2"/><polygon points="16 5.5 25.2 10.7 25.2 21.3 16 26.5 6.8 21.3 6.8 10.7" fill="none" stroke="rgba(255,176,74,.45)" stroke-width="1"/><text x="16" y="21.5" text-anchor="middle" fill="#fff" font-family="Cinzel,Georgia,serif" font-size="16" font-weight="700">Σ</text></svg>',
+ player:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#1a1426" stroke="#f0d060" stroke-width="2.2"/><polygon points="16 5 18.8 11.8 26 12.6 20.5 17.4 22.1 24.5 16 20.8 9.9 24.5 11.5 17.4 6 12.6 13.2 11.8" fill="#f0d060"/></svg>'
+};
+const MAP_ZONE_ICONS={
+ '1':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.7 3.5-2.5 5.4-2.5 8.5 0 1.7 1.2 3 2.7 3s2.8-1.2 2.8-3c0-.9-.3-1.8-.8-2.6 2.3 1.4 3.8 3.9 3.8 6.6a6 6 0 1 1-12 0c0-3.4 2.2-6.1 4-8.4.7-.9 1.5-2.4 2-4.1z" fill="currentColor"/></svg>',
+ '2':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h14m0 0-5-5m5 5-5 5M4 7h6M4 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ '3':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2-5.5 4.5-5.5 6.5 0s4.5 5.5 6.5 0 4.5-5.5 7 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ '4':'<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10" fill="currentColor"/></svg>',
+ '5':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 12 8 5.2a7.8 7.8 0 0 1 8 0Z M12 12h7.8a7.8 7.8 0 0 1-3.9 6.8Z M12 12l-3.9 6.8A7.8 7.8 0 0 1 4.2 12Z" fill="currentColor" opacity=".92"/></svg>',
+ 'E2':'<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="12" rx="9" ry="3.8"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)"/></g><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>',
+ 'E3':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2.2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.8"/><line x1="2.2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.8" y2="12"/><line x1="5.1" y1="5.1" x2="7.1" y2="7.1"/><line x1="16.9" y1="16.9" x2="18.9" y2="18.9"/><line x1="18.9" y1="5.1" x2="16.9" y2="7.1"/><line x1="7.1" y1="16.9" x2="5.1" y2="18.9"/></g></svg>'
+};
+let mapReturnZone=null,mapCardAction=null,mapCardSid=null;
 function mapAlong(pts,t){const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
  const d=Math.max(0,Math.min(1,t))*L[L.length-1];let i=1;while(i<L.length-1&&L[i]<d)i++;
  const f=(d-L[i-1])/((L[i]-L[i-1])||1);return[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f];}
 function mapCheckpointCount(zid){return scientistsInZone(zid).reduce((a,s)=>a+checkpointTopicsOf(s).length,0);}
+function mapZoneProgress(zid){
+ let done=0,total=0,bossDone=0,bossTotal=0;
+ scientistsInZone(zid).forEach(s=>{
+  const r=topicResultsOf(s.id);
+  checkpointTopicsOf(s).forEach(t=>{total++;if(r&&r[t.id])done++;});
+  const b=topicsOf(s).find(t=>stageTypeOf(t)==='boss');
+  if(b){bossTotal++;if(r&&r[b.id])bossDone++;}
+ });
+ return{done,total,bossDone,bossTotal,cleared:total>0&&done>=total&&bossDone>=bossTotal};
+}
+function mapFindNextQuest(){
+ for(const zid of MAIN_ZONE_IDS){
+  for(const s of scientistsInZone(zid)){
+   const r=topicResultsOf(s.id);
+   for(const t of checkpointTopicsOf(s)){if(!(r&&r[t.id]))return{zid,s,t};}
+   const b=topicsOf(s).find(t=>stageTypeOf(t)==='boss');
+   if(b&&!(r&&r[b.id])&&isBossUnlocked(s))return{zid,s,t:b};
+  }
+ }
+ return null;
+}
+function setMapViewMode(which, showList){
+ if(which==='adv'){
+  const mw=$('#map-world'),al=$('#adv-list'),sc=$('#screen-adv');
+  if(mw)mw.hidden=!!showList;
+  if(al)al.hidden=!showList;
+  if(sc)sc.classList.toggle('map-full',!showList);
+ } else if(which==='zone'){
+  const mz=$('#map-zone'),zl=$('#zone-list'),sc=$('#screen-zone');
+  if(mz)mz.hidden=!!showList;
+  if(zl)zl.hidden=!showList;
+  if(sc)sc.classList.toggle('map-full',!showList);
+  document.body.classList.toggle('in-zone-map',!showList&&currentScreen==='zone');
+ }
+}
 let mapImagesPromise={};
 function mapBg(key){
  if(window.MAP_IMAGES&&window.MAP_IMAGES[key])return window.MAP_IMAGES[key];
  if(!mapImagesPromise[key]){mapImagesPromise[key]=new Promise(res=>{const sc=document.createElement('script');sc.src='js/maps/'+key+'.js?v=167';sc.onload=res;sc.onerror=res;document.head.appendChild(sc);});
   mapImagesPromise[key].then(()=>{if(window.MAP_IMAGES){renderWorldMap();if(currentZone)renderZoneMap(currentZone);}});}
- return 'img/maps/'+key+'.webp';
+ return '';
 }
 function renderWorldMap(){
  const el=$('#map-world');if(!el)return;
- const total=MAIN_ZONE_IDS.reduce((a,z)=>a+mapCheckpointCount(z),0);
- el.innerHTML='<div class="map-bg" style="background-image:url('+mapBg('world')+');filter:brightness(.82)"></div><div class="map-shade"></div>'+
-  '<div class="map-menace" style="color:#9b30ff;top:8%;left:4%;font-size:42px;transform:rotate(-8deg)">ゴゴゴ</div>'+
-  '<div class="map-menace" style="color:#f0d060;bottom:7%;right:4%;font-size:38px;transform:rotate(6deg)">ドドド</div>'+
-  '<div class="map-title">PHYSICS BIZARRE ADVENTURE<small>選擇島嶼 · 開始歷程 · '+total+' CHECKPOINTS</small></div>'+
-  mainZones().map(z=>{const p=MAP_ZONE_POS[z.id]||[50,50];
-   return '<button type="button" class="map-island" data-zone="'+z.id+'" style="left:'+p[0]+'%;top:'+p[1]+'%;--c:'+zonePickerAccent(z)+'" aria-label="'+esc(z.en)+' '+esc(z.zh)+'">'+
-   '<div class="map-pin"></div><span class="map-lab">'+esc(z.zh)+'<small>'+esc(z.en)+' · '+mapCheckpointCount(z.id)+' CHECKPOINTS</small></span></button>';}).join('');
- el.querySelectorAll('.map-island').forEach(b=>b.onclick=()=>{playSound('open');openZone(b.dataset.zone);});
+ const progAll=MAIN_ZONE_IDS.map(z=>mapZoneProgress(z));
+ const total=progAll.reduce((a,p)=>a+p.total,0),doneAll=progAll.reduce((a,p)=>a+p.done,0);
+ const bg=mapBg('world');
+ el.innerHTML='<div class="map-scroll world-scroll" id="map-world-scroll"><div class="map-canvas world-canvas">'+
+  '<div class="map-bg" style="'+(bg?'background-image:url('+bg+');':'')+'filter:brightness(.86)"></div><div class="map-shade"></div>'+
+  '<div class="map-menace" style="color:#9b30ff;top:14%;left:4%;font-size:40px;transform:rotate(-8deg)">ゴゴゴ</div>'+
+  '<div class="map-menace" style="color:#f0d060;bottom:8%;right:4%;font-size:36px;transform:rotate(6deg)">ドドド</div>'+
+  mainZones().map(z=>{const p=MAP_ZONE_POS[z.id]||[50,50],pr=mapZoneProgress(z.id),pct=pr.total?Math.round(pr.done/pr.total*100):0;
+   const cls='map-island'+(pr.cleared?' conquered':'');
+   return '<button type="button" class="'+cls+'" data-zone="'+z.id+'" style="left:'+p[0]+'%;top:'+p[1]+'%;--c:'+zonePickerAccent(z)+'" aria-label="'+esc(z.en)+' '+esc(z.zh)+' 已完成 '+pr.done+'/'+pr.total+'">'+
+   '<span class="map-lab"><span class="map-clasp" aria-hidden="true">'+(pr.cleared?'👑':(MAP_ZONE_ICONS[z.id]||'✦'))+'</span>'+esc(z.zh)+'<small>'+esc(z.en)+'</small>'+
+   '<span class="map-isl-prog"><i style="width:'+pct+'%"></i></span>'+
+   '<span class="map-isl-stat">'+(pr.cleared?('✓ 已征服 · '+pr.done+' / '+pr.total+' 關'):(pr.done+' / '+pr.total+' 關'))+'</span></span></button>';}).join('')+
+  '</div></div>'+
+  '<div class="map-title">PHYSICS BIZARRE ADVENTURE<small>選擇領域島嶼 · 已完成 '+doneAll+' / '+total+' 關卡</small></div>'+
+  '<button type="button" class="map-float-btn map-list-pill" id="btn-map-list" aria-label="切換領域列表">☰ 列表</button>';
+ const sc=$('#map-world-scroll');
+ if(sc){bindMapDrag(sc);requestAnimationFrame(()=>{sc.scrollLeft=0;});}
+ el.querySelectorAll('.map-island').forEach(b=>b.onclick=()=>{if(sc&&sc.dataset.dragged)return;playSound('open');openZone(b.dataset.zone);});
  const tb=$('#btn-map-list');
- if(tb)tb.onclick=()=>{const l=$('#adv-list');const show=l.hidden;l.hidden=!show;tb.textContent=show?'收起列表 LIST':'列表 LIST（後備）';playSound('click');};
+ if(tb)tb.onclick=()=>{playSound('click');setMapViewMode('adv',true);};
+ const bm=$('#btn-map-back-to-map');
+ if(bm)bm.onclick=()=>{playSound('click');setMapViewMode('adv',false);};
 }
 function mapStageTitle(t){
  if(stageTypeOf(t)==='calc'){const lab=calcStageLabel(t);return lab.title;}
  return t.en||t.zh||t.id;
 }
 function openMapCard(s,t){
- const z=zoneOf(s.zone),type=stageTypeOf(t),res=topicResultsOf(s.id),done=!!(res&&res[t.id]);
+ const z=zoneOf(s.zone),type=stageTypeOf(t),res=topicResultsOf(s.id),r=res&&res[t.id],done=!!r;
  const boss=type==='boss',unlocked=!boss||isBossUnlocked(s);
+ const inProg=(!done&&unlocked&&t.mode==='check')?loadCheckProgress(s.id,t.id):null;
+ const titleStr=mapStageTitle(t);
+ mapCardSid=s.id;
  $('#map-card-img').src=thumbOf(selectCardFile(s));
- $('#map-card-kicker').textContent=(boss?'BOSS':type.toUpperCase()+' CHECKPOINT')+' · '+z.en;
- $('#map-card-title').innerHTML=esc(s.chineseName)+' '+esc(s.englishName)+' — '+(mapStageTitle(t).includes('=')?'<span class="katex-formula">'+esc(mapStageTitle(t))+'</span>':esc(mapStageTitle(t)));
- $('#map-card-desc').textContent=boss?(unlocked?'綜合替身對決 · 混合 Concept 與 Calc · BOSS 100 HP':'完成全部 Concept + Calc 後開啟 BOSS')
-   :(z.zh+' · 答 4 題 · 全對先過關'+(done?' · ✓ 已完成':''));
+ const stEl=$('#map-card-stand');
+ if(stEl)stEl.innerHTML='『'+esc(s.standNameEn)+'』 '+esc(s.standNameZh);
+ const typeZh=boss?'BOSS 綜合決戰':(type==='calc'?'公式特訓':'概念試煉');
+ $('#map-card-kicker').textContent=typeZh+' · '+z.zh;
+ $('#map-card-title').innerHTML=esc(s.chineseName)+' '+esc(s.englishName)+' — '+(titleStr.includes('=')?'<span class="katex-formula">'+esc(titleStr)+'</span>':esc(titleStr));
+ const metaEl=$('#map-card-meta');
+ if(metaEl){
+  const badge=done?'<span class="mc-badge done">✓ 已完成 · RANK '+esc(r.rank||'S')+'</span>'
+   :(!unlocked?'<span class="mc-badge locked">🔒 未解鎖</span>'
+   :(inProg&&inProg.masteredQids&&inProg.masteredQids.length?'<span class="mc-badge prog">進行中 '+inProg.masteredQids.length+'/'+(inProg.checkTotal||4)+'</span>'
+   :'<span class="mc-badge ready">★ 待挑戰</span>'));
+  const fml=s.formula?'<span class="mc-formula katex-formula">'+esc(s.formula)+'</span>':'';
+  metaEl.innerHTML=badge+fml;
+ }
+ $('#map-card-desc').textContent=boss?(unlocked?'混合概念與計算題型 · 計血量與替身技能 · BOSS 100 HP':'完成本科學家全部概念與計算關卡後開啟 BOSS')
+  :('答 4 題 · 全部答對即可過關（錯題可即時重試）');
  const btn=$('#btn-map-start');
  btn.textContent=!unlocked?'🔒 未解鎖':(done?'再練一次':'開始挑戰');btn.disabled=!unlocked;
+ const profBtn=$('#btn-map-profile');
+ if(profBtn)profBtn.onclick=()=>{closeMapCard();playSound('open');openScientistPage(s.id,'zone');};
  mapCardAction=unlocked?()=>{mapReturnZone=s.zone;
-   if(boss)maybeTutorial(()=>openSkillSelect(s.id,t.id));
-   else if(t.mode==='check')startBattle(s.id,[],t.id);
-   else maybeTutorial(()=>openSkillSelect(s.id,t.id));}:null;
+  if(boss)maybeTutorial(()=>openSkillSelect(s.id,t.id));
+  else if(t.mode==='check')startBattle(s.id,[],t.id);
+  else maybeTutorial(()=>openSkillSelect(s.id,t.id));}:null;
  const m=$('#modal-map');m.style.display='flex';document.body.classList.add('modal-open');
  renderFormulas(m);btn.focus();
 }
 function closeMapCard(){const m=$('#modal-map');if(m)m.style.display='none';document.body.classList.remove('modal-open');}
+function bindMapDrag(sc){
+ let down=false,sx=0,sl=0,moved=false;
+ sc.onpointerdown=e=>{if(e.pointerType==='touch')return;down=true;moved=false;sx=e.clientX;sl=sc.scrollLeft;sc.classList.add('dragging');};
+ sc.onpointermove=e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>6)moved=true;if(moved)sc.scrollLeft=sl-dx;};
+ const end=()=>{if(!down)return;down=false;sc.classList.remove('dragging');if(moved){sc.dataset.dragged='1';setTimeout(()=>{sc.dataset.dragged='';},60);}};
+ sc.onpointerup=end;sc.onpointerleave=end;sc.onpointercancel=end;
+}
 function renderZoneMap(zid){
  const el=$('#map-zone');if(!el)return;
  const z=zoneOf(zid),list=scientistsInZone(zid);
  if(!MAP_ZONE_POS[zid]){el.hidden=true;$('#zone-list').hidden=false;return;}
  el.hidden=false;
- const path=MAP_PATHS[zid]||MAP_DEFAULT_PATH,W=1500;
+ const path=MAP_PATHS[zid]||MAP_DEFAULT_PATH,W=1500,H=500;
  const entries=[];list.forEach(s=>checkpointTopicsOf(s).forEach(t=>entries.push({s,t})));
- const total=entries.length;
- /* 下一關 = 全區第一個未完成 checkpoint；全清就指向第一個未打 Boss */
+ const total=entries.length,pr=mapZoneProgress(zid);
  let nextIdx=entries.findIndex(e=>{const r=topicResultsOf(e.s.id);return !(r&&r[e.t.id]);});
- let nodes='',idx=0;
- list.forEach(s=>{
+ let nextTarget=nextIdx>=0?entries[nextIdx]:null;
+ const allPts=[];let nodes='',idx=0,frontierPtIdx=-1;
+ list.forEach((s,si)=>{
   const cps=checkpointTopicsOf(s);
-  cps.forEach(t=>{
-   const tt=total>1?0.02+0.90*(idx/(total-1)):0.5,[px,py]=mapAlong(path,tt);
+  cps.forEach((t,ci)=>{
+   const tt=total>1?0.03+0.90*(idx/(total-1)):0.5,[px,py]=mapAlong(path,tt);
+   const xPx=px/100*W;allPts.push([xPx,py/100*H]);
    const type=stageTypeOf(t),col=type==='concept'?'#4a90d9':'#ff9a2a';
-   const r=topicResultsOf(s.id),done=!!(r&&r[t.id]);
-   nodes+='<button type="button" class="map-node'+(done?' done':'')+(idx===nextIdx?' next':'')+'" data-sid="'+s.id+'" data-tid="'+esc(t.id)+
-    '" style="left:'+(px/100*W)+'px;top:'+py+'%;--c:'+col+'" aria-label="'+esc(s.chineseName)+' '+esc(mapStageTitle(t))+(done?' 已完成':'')+'"><i></i></button>';
-   if(idx===nextIdx)nodes+='<div class="map-avatar" style="left:'+(px/100*W)+'px;top:'+py+'%">🧍</div>';
+   const r=topicResultsOf(s.id),res=r&&r[t.id],done=!!res;
+   if(done)frontierPtIdx=idx;
+   const stTitle=mapStageTitle(t),isNext=idx===nextIdx;
+   if(ci===0){
+    nodes+='<div class="map-chapter" style="left:'+xPx+'px;top:'+Math.min(py+8,86)+'%"><span>'+String(si+1).padStart(2,'0')+'</span>'+esc(s.chineseName)+'</div>';
+   }
+   nodes+='<button type="button" class="map-node map-node-'+type+(done?' done':'')+(isNext?' next':'')+'" data-sid="'+s.id+'" data-tid="'+esc(t.id)+
+    '" style="left:'+xPx+'px;top:'+py+'%;--c:'+col+'" aria-label="'+esc(s.chineseName)+' '+esc(stTitle)+(done?' 已完成':'')+'">'+
+    '<span class="mn-crest">'+(MAP_ICONS[type]||MAP_ICONS.concept)+'</span>'+
+    (done&&res.rank?'<span class="mn-rank">'+esc(res.rank)+'</span>':'')+
+    '<span class="map-tip">'+esc(s.chineseName)+' · '+esc(stTitle)+'</span></button>';
+   if(isNext){
+    nodes+='<div class="map-avatar" style="left:'+xPx+'px;top:'+py+'%">'+MAP_ICONS.player+'</div>';
+   }
    idx++;
   });
   const bossT=topicsOf(s).find(t=>stageTypeOf(t)==='boss');
   if(bossT){
-   const tt=total>1?Math.min(0.985,0.02+0.90*((idx-0.35)/(total-1))):0.9,[px,py]=mapAlong(path,tt);
+   const tt=total>1?Math.min(0.975,0.03+0.90*((idx-0.35)/(total-1))):0.9,[px,py]=mapAlong(path,tt);
+   const xPx=px/100*W,bTop=Math.max(py-16,18);
    const unlocked=isBossUnlocked(s),r=topicResultsOf(s.id),bdone=!!(r&&r[bossT.id]);
-   nodes+='<button type="button" class="map-boss'+(unlocked?' unlocked':'')+'" data-sid="'+s.id+'" data-tid="'+esc(bossT.id)+
-    '" style="left:'+(px/100*W)+'px;top:'+Math.max(py-14,18)+'%" aria-label="'+esc(s.chineseName)+' BOSS'+(unlocked?'':' 未解鎖')+'">'+
+   const isBossNext=nextIdx<0&&unlocked&&!bdone;
+   nodes+='<button type="button" class="map-boss'+(unlocked?' unlocked':'')+(bdone?' cleared':'')+(isBossNext?' next':'')+'" data-sid="'+s.id+'" data-tid="'+esc(bossT.id)+
+    '" style="left:'+xPx+'px;top:'+bTop+'%" aria-label="'+esc(s.chineseName)+' BOSS'+(unlocked?'':' 未解鎖')+'">'+
     '<div class="map-boss-icon"><img src="'+esc(thumbOf(s.file))+'" alt=""></div>'+
-    '<span class="map-lab">👑 '+esc(s.chineseName)+'<br><span class="map-boss-lock">'+(bdone?'✓ BOSS 已擊破':unlocked?'BOSS 可挑戰':'🔒 BOSS')+'</span></span></button>';
-   if(nextIdx<0&&unlocked&&!bdone){nodes+='<div class="map-avatar" style="left:'+(px/100*W)+'px;top:'+Math.max(py-14,18)+'% ">🧍</div>';nextIdx=-2;}
+    '<span class="map-lab">👑 '+esc(s.chineseName)+'<br><span class="map-boss-lock">'+(bdone?'✓ 已擊破':unlocked?'BOSS 可挑戰':'🔒 未解鎖')+'</span></span></button>';
+   if(isBossNext){
+    nodes+='<div class="map-avatar" style="left:'+xPx+'px;top:'+bTop+'%">'+MAP_ICONS.player+'</div>';
+    nextIdx=-2;
+   }
   }
  });
+ const toD=pts=>pts.length<2?'':'M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
+ const doneEnd=nextIdx>=0?Math.min(allPts.length-1,nextIdx):Math.max(frontierPtIdx,0);
+ const svgRoute='<svg class="map-route-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+
+  '<path class="map-route-base" d="'+toD(allPts)+'"/>'+
+  (doneEnd>0?'<path class="map-route-done" d="'+toD(allPts.slice(0,doneEnd+1))+'"/>':'')+'</svg>';
+ const bg=mapBg(zid);
  el.innerHTML='<div class="map-scroll" id="map-zone-scroll"><div class="map-canvas" style="width:'+W+'px">'+
-  '<div class="map-bg" style="background-image:url('+mapBg(zid)+')"></div><div class="map-shade"></div>'+
-  '<div class="map-menace" style="color:'+zonePickerAccent(z)+';top:6%;right:5%;font-size:40px">'+(MAP_MENACE[zid]||'ゴゴゴ')+'</div>'+nodes+'</div></div>'+
-  '<div class="map-title">'+esc(z.en.toUpperCase())+'<small>'+esc(z.zh)+' · '+total+' CHECKPOINTS</small></div>'+
-  '<div class="map-legend"><b style="background:#4a90d9"></b>Concept<b style="background:#ff9a2a"></b>Calc<b style="background:#2ecc40"></b>已完成</div>';
+  '<div class="map-bg"'+(bg?' style="background-image:url('+bg+')"':'')+'></div><div class="map-shade"></div>'+svgRoute+
+  '<div class="map-menace" style="color:'+zonePickerAccent(z)+';top:14%;right:5%;font-size:40px">'+(MAP_MENACE[zid]||'ゴゴゴ')+'</div>'+nodes+'</div></div>'+
+  '<button type="button" class="map-nav-arrow left" id="map-nav-left" aria-label="向左捲動地圖">‹</button>'+
+  '<button type="button" class="map-nav-arrow right" id="map-nav-right" aria-label="向右捲動地圖">›</button>'+
+  '<div class="map-title">'+esc(z.en.toUpperCase())+'<small>'+esc(z.zh)+' · 已完成 '+pr.done+' / '+total+' 關卡</small></div>'+
+  '<div class="map-legend"><span class="leg-item"><svg class="leg-svg" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8 1.5 14.5 8 8 14.5 1.5 8" fill="#13233d" stroke="#d8b65c" stroke-width="1.6"/></svg>概念試煉</span><span class="leg-item"><svg class="leg-svg" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8 1.2 14 4.6 14 11.4 8 14.8 2 11.4 2 4.6" fill="#2a190a" stroke="#f0a94c" stroke-width="1.6"/></svg>公式特訓</span><span class="leg-item"><svg class="leg-svg" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8 1.5 14.5 8 8 14.5 1.5 8" fill="#102d1d" stroke="#4ade80" stroke-width="1.6"/></svg>已過關</span></div>'+
+  '<button type="button" class="map-float-btn map-list-pill" id="btn-zone-list" aria-label="切換關卡列表">☰ 列表</button>';
+ const sc=$('#map-zone-scroll');
+ if(sc)bindMapDrag(sc);
  el.querySelectorAll('.map-node,.map-boss').forEach(b=>b.onclick=()=>{
+  if(sc&&sc.dataset.dragged)return;
   const s=scientists.find(x=>x.id===b.dataset.sid),t=s&&topicOf(s,b.dataset.tid);
   if(s&&t){playSound('click');openMapCard(s,t);}});
+ const nl=$('#map-nav-left'),nr=$('#map-nav-right');
+ if(nl&&sc)nl.onclick=()=>sc.scrollBy({left:-360,behavior:'smooth'});
+ if(nr&&sc)nr.onclick=()=>sc.scrollBy({left:360,behavior:'smooth'});
  const tb=$('#btn-zone-list');
- if(tb)tb.onclick=()=>{const l=$('#zone-list');const show=l.hidden;l.hidden=!show;tb.textContent=show?'收起列表 LIST':'列表 LIST（後備）';playSound('click');};
- /* 開區時捲到玩家位置附近，輕 pan 一覽 */
- const sc=$('#map-zone-scroll'),av=el.querySelector('.map-avatar');
+ if(tb)tb.onclick=()=>{playSound('click');setMapViewMode('zone',true);};
+ const bm=$('#btn-zone-back-to-map');
+ if(bm)bm.onclick=()=>{playSound('click');setMapViewMode('zone',false);};
+ const av=el.querySelector('.map-avatar');
  if(sc&&av)requestAnimationFrame(()=>{sc.scrollLeft=Math.max(0,av.offsetLeft-el.clientWidth*0.35);});
 }
 
@@ -2132,7 +2255,7 @@ function openZone(zid){
     zoneNotesBtn.hidden = !zoneNotes.length;
     if (zoneNotes.length){
       const lbl = $('#btn-zone-notes-label');
-      if (lbl) lbl.textContent = '本領域修煉筆記（' + zoneNotes.length + ' 章）';
+      if (lbl) lbl.textContent = '筆記（' + zoneNotes.length + ' 章）';
       zoneNotesBtn.onclick = () => { playSound('open'); openNotesForZone(zid); };
     } else {
       zoneNotesBtn.onclick = null;
@@ -2182,6 +2305,7 @@ function openZone(zid){
     card.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();playSound('click');openScientistPage(sid,'zone');} });
   });
   renderZoneMap(zid);
+  setMapViewMode('zone', !MAP_ZONE_POS[zid]);
   showScreen('zone');
 }
 
@@ -2235,7 +2359,7 @@ function buildScientistStagesHTML(s, d){
       }
       let statusHtml = '';
       if (bossLocked){
-        statusHtml = '<span class="tb-status tb-locked-status">' + I.lock + '完成全部 Concept + Calc 後開啟 BOSS</span>';
+        statusHtml = '<span class="tb-status tb-locked-status">' + I.lock + '完成全部概念與計算關卡後開啟 BOSS</span>';
       } else if (r){
         statusHtml = '<span class="tb-status rank-' + r.rank + '">✓ CLEARED · RANK ' + r.rank + '</span>';
       } else if (hasInProg){
@@ -3803,8 +3927,8 @@ function endBattle(win, reason){
         dg.onerror = () => dg.remove();
         dp.insertBefore(dg, dp.firstChild);
       }
-      $('#defeat-title').innerHTML = 'YOU DIED<span>全滅…</span>';
-      $('#defeat-hint').textContent = '你的 HP 已歸零… 提升等級或研讀筆記後再捲土重來!';
+      $('#defeat-title').innerHTML = 'YOU DIED<span>戰敗…</span>';
+      $('#defeat-hint').textContent = '你的 HP 已歸零… 提升等級或研讀筆記後再捲土重來！';
       $('#btn-retry').textContent = '再次挑戰 RETRY';
       $('#btn-defeat-back').textContent = '返回領域 ZONE';
     }
@@ -3886,7 +4010,7 @@ function endBattle(win, reason){
     }
     $('#victory-title').innerHTML = 'CHECKPOINT COMPLETE<span>完成此關 — ' + tName + '（' + doneN + '/' + topics.length + '）</span>';
   } else {
-    if (firstClear) notices.push('<div class="notice">新圖鑑解鎖 NEW DEX ENTRY — '+esc(s.englishName)+' · 全部課題征服!</div>');
+    if (firstClear) notices.push('<div class="notice">新圖鑑解鎖 NEW DEX ENTRY — '+esc(s.englishName)+' · 全部課題征服！</div>');
     else notices.push('<div class="notice">課題擊破 TOPIC CLEARED — '+tName+'（'+doneN+'/'+topics.length+'）</div>');
     $('#victory-title').innerHTML = firstClear
       ? 'STAND USER DEFEATED<span>替身使者 · 擊破</span>'
@@ -3895,7 +4019,7 @@ function endBattle(win, reason){
   ups.forEach(lv => notices.push('<div class="notice lv">LEVEL UP! → LV.'+lv+(BT.isCheckMode ? '' : (' · 最大 HP 提升至 '+playerMaxHP()))+'</div>'));
   const nzi = PATH.indexOf(s.zone);
   if (zoneCleared(s.zone) && nzi+1 < PATH.length) notices.push('<div class="notice">新領域解鎖 DOMAIN UNLOCKED — '+esc(zoneOf(PATH[nzi+1]).en)+' '+zoneOf(PATH[nzi+1]).zh+'</div>');
-  if (mainDefeatedCount() === mainScientists().length) notices.push('<div class="notice lv">你已征服七大核心領域 — 物理帝王誕生!</div>');
+  if (mainDefeatedCount() === mainScientists().length) notices.push('<div class="notice lv">你已征服七大核心領域 — 物理帝王誕生！</div>');
   if (window.SupabaseAuth && SupabaseAuth.isConfigured){
     if (SupabaseAuth.user) notices.push('<div class="notice">成績已上傳 SCORE UPLOADED ✓</div>');
     else notices.push('<div class="notice">未登入 — 登入以保存戰績並參與排行榜</div>');
@@ -5460,14 +5584,7 @@ function renderRunTopicPick(){
   };
   const allGroups = runTopicGroups();
   const mainGroups = MAIN_ZONE_IDS.map(id => allGroups.find(g => g.zone.id === id)).filter(Boolean);
-  const bonusGroups = allGroups.filter(g => isBonusZone(g.zone.id));
-  const hasBonusPicked = bonusGroups.some(g => g.items.some(item => pickedRunTopics.indexOf(item.tid) >= 0));
-  const bonusHTML = bonusGroups.length
-    ? '<details class="bonus-topic-drawer"' + (hasBonusPicked ? ' open' : '') + '>' +
-      '<summary class="bonus-topic-summary">額外領域 BONUS（天文學／醫學物理）</summary>' +
-      bonusGroups.map(groupHTML).join('') + '</details>'
-    : '';
-  grid.innerHTML = mainGroups.map(groupHTML).join('') + bonusHTML;
+  grid.innerHTML = mainGroups.map(groupHTML).join('');
   updateRunTopicNote();
 }
 function toggleRunZone(zid){
@@ -5726,33 +5843,33 @@ function isDexAllS(s){
   return d.rank === 'S';
 }
 function renderDex(){
+  const _dexPool = mainScientists();
   const _dc2 = mainDefeatedCount();
-  const _dt2 = mainScientists().length;
-  const _bc2 = bonusDefeatedCount();
+  const _dt2 = _dexPool.length;
   const filterEl = $('#dex-filter');
   const zoneCounts = {};
-  ZONES.forEach(z => {
+  mainZones().forEach(z => {
     const zList = scientistsInZone(z.id);
     zoneCounts[z.id] = { total: zList.length, done: zList.filter(s => !!save.defeated[s.id]).length };
   });
-  const unlockedN = scientists.filter(s => !!save.defeated[s.id]).length;
-  const lockedN = scientists.length - unlockedN;
-  const needSN = scientists.filter(s => !isDexAllS(s)).length;
+  const unlockedN = _dexPool.filter(s => !!save.defeated[s.id]).length;
+  const lockedN = _dexPool.length - unlockedN;
+  const needSN = _dexPool.filter(s => !isDexAllS(s)).length;
 
   if (filterEl){
     filterEl.style.display = '';
-    const orderedZones = mainZones().concat(bonusZones());
-    const zoneBtns = '<button type="button" class="'+(dexFilter==='ALL'?'on':'')+'" data-dex-zone="ALL" aria-pressed="'+(dexFilter==='ALL')+'">全部 <span class="df-count">'+_dc2+'/'+_dt2+(_bc2>0?' +'+_bc2:'')+'</span></button>' +
+    const orderedZones = mainZones();
+    const zoneBtns = '<button type="button" class="'+(dexFilter==='ALL'?'on':'')+'" data-dex-zone="ALL" aria-pressed="'+(dexFilter==='ALL')+'">全部 <span class="df-count">'+_dc2+'/'+_dt2+'</span></button>' +
       orderedZones.map(z => {
         const c = zoneCounts[z.id] || { done: 0, total: 0 };
         const on = dexFilter === z.id;
         return '<button type="button" class="'+(on?'on':'')+'" data-dex-zone="'+esc(z.id)+'" aria-pressed="'+on+'">'+
           '<span class="df-dot" style="background:'+esc(z.color)+'" aria-hidden="true"></span>'+
-          esc(z.zh)+(isBonusZone(z.id)?' <span class="adv-bonus-pill">BONUS</span>':'')+
+          esc(z.zh)+
           ' <span class="df-count">'+c.done+'/'+c.total+'</span></button>';
       }).join('');
     const statusItems = [
-      { id: 'ALL', label: '全部狀態', count: scientists.length },
+      { id: 'ALL', label: '全部狀態', count: _dexPool.length },
       { id: 'UNLOCKED', label: '已解鎖', count: unlockedN },
       { id: 'LOCKED', label: '未解鎖', count: lockedN },
       { id: 'NEED_S', label: '未達 S 級', count: needSN },
@@ -5773,7 +5890,7 @@ function renderDex(){
     });
   }
 
-  const list = scientists.filter(s => {
+  const list = _dexPool.filter(s => {
     if (dexFilter !== 'ALL' && s.zone !== dexFilter) return false;
     if (dexStatus === 'UNLOCKED') return !!save.defeated[s.id];
     if (dexStatus === 'LOCKED') return !save.defeated[s.id];
@@ -5781,8 +5898,8 @@ function renderDex(){
     return true;
   });
   const baseSub = _dc2===0
-    ? '主線已收錄 0／'+_dt2+' 位科學家替身。擊破第一位對手，揭露你的首張檔案。'
-    : '主線已收錄 '+_dc2+'／'+_dt2+' 位科學家替身' + (_bc2 > 0 ? ' · Bonus '+_bc2+'/'+bonusScientists().length : '') + ' — COLLECTED —';
+    ? '已收錄 0／'+_dt2+' 位科學家替身。擊破第一位對手，揭露你的首張檔案。'
+    : '已收錄 '+_dc2+'／'+_dt2+' 位科學家替身 — COLLECTED —';
   $('#dex-sub').textContent = (dexFilter !== 'ALL' || dexStatus !== 'ALL') ? (baseSub + ' · 篩選結果：' + list.length + ' 位') : baseSub;
 
   if (!list.length){
@@ -5873,7 +5990,7 @@ function renderNotesList(){
       retBtn.onclick = null;
     }
   }
-  const zoneIds = ['1','2','3','4','5','E4'];
+  const zoneIds = ['1','2','3','4','5'];
   let html = '';
   for (const z of zoneIds){
     const chs = notesChapters.filter(ch => ch.zone === z && notesData[ch.id]);

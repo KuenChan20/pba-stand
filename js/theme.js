@@ -7,8 +7,8 @@ window.PBA_THEME = {
     "tagline": "Defeat the Stand Users. Master the Universe.",
     "taglineEn": "Let's battle with Scientist Stand Users — Turn knowledge into your Stand.",
     "taglineZh": "以物理知識，擊破科學家替身使者。",
-    "taglineDesc": "在限時對決、競速與複習任務中，練熟九大物理領域。",
-    "evidenceLine": "9 大領域｜30 位科學家替身｜戰鬥、競速與重點筆記",
+    "taglineDesc": "在替身決戰、鋼鐵球競速與波紋對決中，稱霸七大核心物理領域。",
+    "evidenceLine": "7 大核心領域｜32 位科學家替身｜替身決戰、競速、波紋對決與修煉筆記",
     "startBtn": "以學校 Google 帳號登入",
     "startBtnSub": "僅限學校帳號（@lstyoungkhl.edu.hk）方可進入",
     "windowTitle": "Physics Bizarre Adventure"
@@ -295,7 +295,7 @@ window.PBA_THEME = {
       "id": "run_podium",
       "icon": "user",
       "name": "PODIUM STAND",
-      "zh": "頂尖賽手",
+      "zh": "頂尖騎師",
       "desc": "鋼鐵球競速中以第 1-3 名完賽 Finish a Ball Run in the top 3"
     },
     {
