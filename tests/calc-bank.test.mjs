@@ -61,5 +61,5 @@ for (const c of T.characters) {
 assert.equal(calcScientists, 31, 'Expected 31 calc scientists');
 assert.equal(formulaStages, 64, 'Expected 64 formula stages across 7 core domains');
 assert.equal(bossCount, 32, 'Expected 32 core bosses');
-assert.equal(total, 321, 'Expected 321 calc pool questions');
+assert.equal(total, 329, 'Expected 329 calc pool questions');
 console.log(`ALL calc-bank tests passed! (${calcScientists} calc scientists, ${formulaStages} formula stages, ${total} questions, ${bossCount} bosses)`);
