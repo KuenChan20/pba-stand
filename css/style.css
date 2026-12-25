@@ -2886,7 +2886,7 @@ body.in-zone-map #home-btn,body.in-zone-list #home-btn,body.in-scientist #home-b
  .rec-lb-tab span{display:none}
 }
 
-/* ================= v183 — TITLE CONTRAST & ZERO-OVERLAP ON ARTWORK ================= */
+/* ================= v184 — PURE METALLIC GOLD TITLE + LARGER MOBILE COPY ================= */
 #screen-title .title-bg{
   filter:brightness(.82) saturate(1.05)!important;
   transform:none!important;
@@ -2896,16 +2896,20 @@ body.in-zone-map #home-btn,body.in-zone-list #home-btn,body.in-scientist #home-b
     radial-gradient(ellipse 46% 62% at 50% 48%,rgba(6,8,18,.78) 0%,rgba(8,10,22,.46) 58%,rgba(8,10,20,.18) 100%),
     linear-gradient(180deg,rgba(8,10,20,.32) 0%,rgba(8,10,20,.08) 45%,rgba(8,10,20,.72) 100%)!important;
 }
-#screen-title .title-content{
-  text-shadow:0 2px 12px rgba(0,0,0,.92)!important;
+/* Do NOT set text-shadow on .title-content — it muddies the clipped metallic gold .game-logo! */
+#screen-title .title-content{text-shadow:none!important}
+#screen-title .game-logo{
+  text-shadow:none!important;
+  filter:drop-shadow(0 4px 0 rgba(0,0,0,.85)) drop-shadow(0 0 12px rgba(240,208,96,.28))!important;
 }
-#screen-title .title-legal{
-  text-shadow:0 1px 6px rgba(0,0,0,1)!important;
-}
+#screen-title .title-logo-zh{text-shadow:0 2px 6px rgba(0,0,0,.95)!important}
+#screen-title .title-tagline,
+#screen-title .title-evidence,
+#screen-title .title-cta-sub{text-shadow:0 2px 8px rgba(0,0,0,.95)!important}
 @media(max-width:700px){
   #screen-title.active{
     align-items:flex-start!important;
-    padding-top:max(46px,env(safe-area-inset-top,0px) + 42px)!important;
+    padding-top:max(42px,env(safe-area-inset-top,0px) + 36px)!important;
   }
   #screen-title .title-bg{
     background:url('../img/backgrounds/large/00_home_mobile_v1.webp?v=182') center bottom/cover no-repeat!important;
@@ -2913,33 +2917,32 @@ body.in-zone-map #home-btn,body.in-zone-list #home-btn,body.in-scientist #home-b
   }
   #screen-title .title-bg-shade{
     background:
-      linear-gradient(180deg,rgba(6,8,20,.72) 0%,rgba(6,8,20,.56) 38%,rgba(6,8,20,.0) 50%,rgba(6,8,20,.0) 86%,rgba(6,8,20,.88) 100%)!important;
+      linear-gradient(180deg,rgba(6,8,20,.74) 0%,rgba(6,8,20,.58) 40%,rgba(6,8,20,.0) 52%,rgba(6,8,20,.0) 86%,rgba(6,8,20,.88) 100%)!important;
   }
   #screen-title .title-content{
-    width:100%!important;padding:0 14px!important;
+    width:100%!important;padding:0 12px!important;
     display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;
   }
-  #screen-title .title-star{margin-bottom:2px!important;font-size:1.35rem!important}
-  #screen-title .title-logo,
+  #screen-title .title-star{width:46px!important;height:46px!important;margin-bottom:2px!important}
   #screen-title .game-logo{
-    font-size:clamp(1.68rem,8.2vw,2.15rem)!important;
+    font-size:clamp(2.15rem,9.6vw,2.75rem)!important;
     letter-spacing:.05em!important;line-height:1.02!important;margin:0!important;
   }
-  #screen-title .title-logo-zh{font-size:1rem!important;letter-spacing:.18em!important;margin:3px 0 4px!important}
-  #screen-title .title-line{margin:4px auto 6px!important}
+  #screen-title .game-logo span{font-size:1.08em!important;letter-spacing:.08em!important}
+  #screen-title .title-logo-zh{font-size:1.32rem!important;letter-spacing:.2em!important;margin:5px 0 4px!important}
+  #screen-title .title-line{width:170px!important;margin:4px auto 6px!important}
   #screen-title .title-tagline{
-    font-size:.73rem!important;line-height:1.35!important;margin:4px auto 6px!important;
-    text-shadow:0 2px 8px rgba(0,0,0,1)!important;
+    font-size:.86rem!important;line-height:1.4!important;margin:4px auto 8px!important;
   }
   #screen-title .title-evidence{display:none!important}
   #screen-title #btn-start,
   #screen-title .big-cta{
     width:auto!important;min-width:0!important;max-width:94%!important;
-    white-space:nowrap!important;padding:.52rem 1.25rem!important;margin-top:4px!important;
-    font-size:.82rem!important;letter-spacing:.06em!important;min-height:42px!important;
+    white-space:nowrap!important;padding:.62rem 1.45rem!important;margin-top:4px!important;
+    font-size:.9rem!important;letter-spacing:.06em!important;min-height:46px!important;
     box-shadow:0 6px 20px rgba(0,0,0,.55)!important;
   }
-  #screen-title .title-cta-sub{font-size:.66rem!important;margin-top:5px!important;text-shadow:0 2px 6px rgba(0,0,0,1)!important}
+  #screen-title .title-cta-sub{font-size:.74rem!important;margin-top:6px!important}
   #screen-title .disclaimer{
     position:fixed!important;left:0!important;right:0!important;bottom:0!important;
     padding:6px 12px max(6px,env(safe-area-inset-bottom,0px))!important;
