@@ -2885,3 +2885,58 @@ body.in-zone-map #home-btn,body.in-zone-list #home-btn,body.in-scientist #home-b
  .rec-lb-tab{padding:.44rem .75rem;font-size:.66rem}
  .rec-lb-tab span{display:none}
 }
+
+/* ================= v182 — TITLE UNBLUR + DEDICATED 9:16 MOBILE POSTER ================= */
+#screen-title .title-bg{
+  filter:brightness(.88) saturate(1.06)!important;
+  transform:none!important;
+}
+#screen-title .title-bg-shade{
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(12,12,24,.34) 0%,rgba(10,12,24,.50) 62%,rgba(8,10,20,.68) 100%)!important;
+}
+@media(max-width:700px){
+  #screen-title.active{
+    align-items:flex-start!important;
+    padding-top:max(54px,env(safe-area-inset-top,0px) + 48px)!important;
+  }
+  #screen-title .title-bg{
+    background:url('../img/backgrounds/large/00_home_mobile_v1.webp?v=182') center bottom/cover no-repeat!important;
+    filter:brightness(.98) saturate(1.08)!important;
+  }
+  #screen-title .title-bg-shade{
+    background:
+      linear-gradient(180deg,rgba(8,10,24,.58) 0%,rgba(8,10,24,.40) 40%,rgba(8,10,24,0) 56%,rgba(8,10,24,.10) 80%,rgba(8,10,24,.82) 100%)!important;
+  }
+  #screen-title .title-content{
+    width:100%!important;padding:0 12px!important;
+  }
+  #screen-title .title-star{margin-bottom:.15rem!important;font-size:1.5rem!important}
+  #screen-title .title-logo,
+  #screen-title .game-logo{
+    font-size:clamp(1.75rem,8.4vw,2.25rem)!important;
+    letter-spacing:.06em!important;line-height:1.05!important;
+  }
+  #screen-title .title-zh,
+  #screen-title .game-logo-zh{font-size:1.05rem!important;letter-spacing:.2em!important;margin-top:.2rem!important}
+  #screen-title .title-copy,
+  #screen-title .title-tagline{
+    font-size:.76rem!important;line-height:1.38!important;margin:.4rem auto!important;
+    text-shadow:0 2px 8px rgba(0,0,0,.95)!important;
+  }
+  #screen-title .title-proof,
+  #screen-title .title-meta{font-size:.66rem!important;margin:.25rem 0 .45rem!important;text-shadow:0 2px 6px rgba(0,0,0,.95)!important}
+  #screen-title #btn-start,
+  #screen-title .big-cta{
+    width:auto!important;min-width:0!important;max-width:94%!important;
+    white-space:nowrap!important;padding:.58rem 1.25rem!important;
+    font-size:.82rem!important;letter-spacing:.06em!important;min-height:44px!important;
+  }
+  #screen-title .title-cta-sub{font-size:.68rem!important;margin-top:.32rem!important;text-shadow:0 2px 6px rgba(0,0,0,.95)!important}
+  #screen-title .title-legal{
+    position:fixed!important;left:10px!important;right:10px!important;
+    bottom:max(6px,env(safe-area-inset-bottom,0px))!important;
+    margin:0!important;font-size:9.5px!important;line-height:1.3!important;
+    color:rgba(255,255,255,.88)!important;text-shadow:0 1px 4px rgba(0,0,0,1)!important;
+  }
+}
