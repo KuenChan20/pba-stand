@@ -91,6 +91,10 @@ let renderer = null;
 let scene = null;
 let camera = null;
 let dust = null;
+let contactShadows = [];
+let speedFx = null;
+let speedFxCtx = null;
+let speedFxLevel = 0;
 let debris = null;
 let horses = [];
 let ghostHorse = null;
@@ -859,6 +863,30 @@ function build() {
     scene.add(horse.group);
     horses.push(horse);
   }
+  /* Contact shadows: soft blob discs that ground each horse on the road,
+     on top of the directional shadow map. Cheap, no extra shadow pass. */
+  contactShadows = [];
+  {
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const g = c.getContext("2d");
+    const grad = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+    grad.addColorStop(0, "rgba(20,12,4,0.55)");
+    grad.addColorStop(0.55, "rgba(20,12,4,0.32)");
+    grad.addColorStop(1, "rgba(20,12,4,0)");
+    g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(c);
+    const geo = new THREE.PlaneGeometry(3.4, 2.0);
+    for (let i = 0; i < horsePool; i++) {
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+        map: tex, transparent: true, depthWrite: false, fog: false,
+      }));
+      m.rotation.x = -Math.PI / 2;
+      m.renderOrder = 1;
+      m.visible = false;
+      scene.add(m);
+      contactShadows.push(m);
+    }
+  }
   ghostHorse = createGhostHorse(THREE);
   ghostHorse.group.visible = false;
   scene.add(ghostHorse.group);
@@ -1160,7 +1188,7 @@ function emitRing(pose, angle, radius, speedBack, lift, life) {
   const oz = pose.right.z * c + pose.forward.z * sn;
   dust.emit(
     pose.x + ox * radius,
-    lift,
+    pose.y + lift,
     pose.z + oz * radius,
     -pose.forward.x * speedBack + ox * 2.6,
     0.7 + Math.random() * 1.1,
@@ -1285,6 +1313,12 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
   const pose = poseOf(s, rider.x, rider.yaw);
   horse.group.visible = true;
   horse.group.position.set(pose.x, pose.y, pose.z);
+  const blob = contactShadows[index];
+  if (blob) {
+    blob.visible = true;
+    blob.position.set(pose.x, pose.y + 0.03, pose.z);
+    blob.rotation.z = -pose.rotY;
+  }
   horse.group.rotation.x = -Math.atan(slopeAt(s));
   horse.group.rotation.y = pose.rotY;
   horse.group.rotation.z = 0;
@@ -1341,7 +1375,7 @@ function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
       const side = (k - (puffs - 1) / 2) * 0.34;
       dust.emit(
         pose.x - pose.forward.x * 1.05 + pose.right.x * side,
-        0.2,
+        pose.y + 0.2,
         pose.z - pose.forward.z * 1.05 + pose.right.z * side,
         -pose.forward.x * kick + pose.right.x * side * 2.2 + windX * 3.4,
         0.95 + Math.random() * 0.75,
@@ -1604,7 +1638,7 @@ function checkBoostPickups(now, playerS) {
     for (let k = 0; k < 8; k++) {
       dust.emit(
         pose.x + (Math.random() - 0.5),
-        0.3 + Math.random() * 0.6,
+        pose.y + 0.3 + Math.random() * 0.6,
         pose.z + (Math.random() - 0.5),
         (Math.random() - 0.5) * 2,
         1.2 + Math.random(),
@@ -1764,12 +1798,12 @@ function stepFrame(now, dt) {
   const playerPose = placeRider(0, playerS, player, shownSpeed, stumble, flourish, simDt, playerS);
   /* v7.7.0: a low continuous dust wake makes speed readable even between
      footfalls; hoof puffs stay on top of it for the stride rhythm. */
-  const trailGap = dash > 0.4 ? 70 : 90;
+  const trailGap = dash > 0.4 ? 45 : 75;
   if (playerPose && shownSpeed > 5 && now - trailAt > trailGap) {
     trailAt = now;
     const back = dash > 0.4 ? 2.8 : 2.2;
     dust.emit(
-      playerPose.x - playerPose.forward.x * 1.5, 0.16,
+      playerPose.x - playerPose.forward.x * 1.5, playerPose.y + 0.16,
       playerPose.z - playerPose.forward.z * 1.5,
       -playerPose.forward.x * back + windX * 2.4,
       0.5 + Math.random() * 0.45,
@@ -1790,7 +1824,7 @@ function stepFrame(now, dt) {
       for (let k = 0; k < 6; k++) {
         dust.emit(
           playerPose.x + (Math.random() - 0.5) * 0.8,
-          0.35 + Math.random() * 0.6,
+          playerPose.y + 0.35 + Math.random() * 0.6,
           playerPose.z + (Math.random() - 0.5) * 0.8,
           -playerPose.forward.x * (2.4 + Math.random() * 2.2),
           0.75 + Math.random(),
@@ -1817,7 +1851,7 @@ function stepFrame(now, dt) {
       ringCooldown = 0.18;
       dust.emit(
         playerPose.x - playerPose.forward.x * 1.1,
-        0.12,
+        playerPose.y + 0.12,
         playerPose.z - playerPose.forward.z * 1.1,
         -playerPose.forward.x * 5.0 + playerPose.right.x * (Math.random() - 0.5) * 1.2,
         0.32,
@@ -1902,7 +1936,7 @@ function stepFrame(now, dt) {
       }
     }
   }
-  for (let i = opponents.length + 1; i < horses.length; i++) horses[i].group.visible = false;
+  for (let i = opponents.length + 1; i < horses.length; i++) { horses[i].group.visible = false; if (contactShadows[i]) contactShadows[i].visible = false; }
   if (ghostHorse) {
     if (ghostActive) {
       const ghostS = sampleProgress(ghostProg, now);
@@ -1975,6 +2009,7 @@ function stepFrame(now, dt) {
     if (cachedSpeedEl) cachedSpeedEl.textContent = speedStr;
   }
 
+  drawSpeedFx();
   renderer.render(scene, camera);
   frames += 1;
 
@@ -2035,6 +2070,51 @@ function wake() {
   last = performance.now();
   resize();
   requestAnimationFrame(frame);
+}
+
+/* Speed lines + edge blur vignette: cheap 2D overlay that scales with dash
+   and FOV kick, instead of a full-screen post-processing pass. */
+function drawSpeedFx() {
+  if (!stage) return;
+  if (!speedFx) {
+    speedFx = document.createElement("canvas");
+    speedFx.className = "race-speed-fx";
+    speedFx.setAttribute("aria-hidden", "true");
+    stage.appendChild(speedFx);
+    speedFxCtx = speedFx.getContext("2d");
+  }
+  const target = reducedMotion ? 0 : Math.min(1, dash * 0.85 + fovKick * 0.7);
+  speedFxLevel += (target - speedFxLevel) * 0.12;
+  const w = stage.clientWidth || 0;
+  const h = stage.clientHeight || 0;
+  if (!w || !h) return;
+  if (speedFx.width !== w || speedFx.height !== h) { speedFx.width = w; speedFx.height = h; }
+  const ctx = speedFxCtx;
+  ctx.clearRect(0, 0, w, h);
+  if (speedFxLevel < 0.03) return;
+  const cx = w / 2, cy = h / 2;
+  const maxR = Math.hypot(cx, cy);
+  const inner = maxR * (0.52 - speedFxLevel * 0.1);
+  ctx.lineCap = "round";
+  const lines = 42;
+  const t = performance.now() * 0.001;
+  for (let i = 0; i < lines; i++) {
+    const a = (i / lines) * Math.PI * 2 + Math.sin(i * 12.9898) * 0.06;
+    const jitter = ((Math.sin(i * 78.233 + Math.floor(t * 14) * 3.7) * 43758.5453) % 1 + 1) % 1;
+    const r0 = inner + jitter * maxR * 0.18;
+    const r1 = r0 + maxR * (0.1 + speedFxLevel * 0.22) * (0.6 + jitter * 0.7);
+    ctx.strokeStyle = "rgba(255,246,220," + (0.05 + speedFxLevel * 0.2 * jitter).toFixed(3) + ")";
+    ctx.lineWidth = 1 + speedFxLevel * 2.2 * jitter;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0 * 0.72);
+    ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1 * 0.72);
+    ctx.stroke();
+  }
+  const vg = ctx.createRadialGradient(cx, cy, inner * 0.8, cx, cy, maxR);
+  vg.addColorStop(0, "rgba(0,0,0,0)");
+  vg.addColorStop(1, "rgba(10,6,20," + (speedFxLevel * 0.28).toFixed(3) + ")");
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, w, h);
 }
 
 function sleep() {

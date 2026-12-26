@@ -1319,6 +1319,7 @@ body.race3d-on .race-stage3d{display:block;position:absolute;inset:0;z-index:1;o
 body.race3d-on #screen-race .race-stage3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* v7.3.0: the shared canvas is reparented, so styling must be screen-agnostic. */
 body.race3d-on .race-stage3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+body.race3d-on .race-stage3d canvas.race-speed-fx{z-index:3;pointer-events:none}
 /* Online 2D track permanently removed; keep only 3D race layout. */
 #screen-pbr-race .race-track{display:none !important}
 body.race3d-on #screen-pbr-race .race-topbar{position:absolute;top:0;left:0;right:0;z-index:5;padding:max(.7rem, env(safe-area-inset-top)) 10.2rem .4rem .9rem;background:linear-gradient(180deg,rgba(6,6,10,.78),rgba(6,6,10,0))}
