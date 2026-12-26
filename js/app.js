@@ -1511,12 +1511,13 @@ function startBGM(){
 }
 function updateMusicBtn(){
   const mute = $('#music-mute'), next = $('#music-next');
+  /* 跟 MSA:左邊 BGM 1/2/3 切歌,右邊 ON/OFF(連 SFX 靜音) */
   const active = bgmPlaying && !audioMuted;
-  mute.innerHTML = '<span class="mute-label">' + (audioMuted ? 'MUTE' : (bgmPlaying ? 'ON' : 'OFF')) + '</span>';
+  mute.innerHTML = '<span class="mute-label">' + (active ? 'OFF' : 'ON') + '</span>';
   mute.classList.toggle('off', !active);
   mute.setAttribute('aria-pressed', audioMuted ? 'true' : 'false');
   const num = bgmTrack >= 0 ? bgmTrack + 1 : 1;
-  next.innerHTML = (active ? I.musicOn : I.musicOff) + ' <span class="next-num">' + (active ? num : '–') + '</span>';
+  next.innerHTML = 'BGM ' + (active ? num : 'OFF');
 }
 function toggleMute(){
   cancelDeferredBGM();
@@ -3628,11 +3629,11 @@ function submitCalcAnswer(res){
   if (res && res.invalid){
     const prev = $('#calc-preview');
     if (prev){
-      prev.textContent = res.error || '請檢查輸入與單位';
+      prev.textContent = res.error || 'Check your value and unit';
       prev.classList.add('err');
     } else {
       const v = $('#bt-verdict');
-      if (v){ v.textContent = res.error || '請檢查輸入與單位'; v.className = 'quiz-verdict bad'; }
+      if (v){ v.textContent = res.error || 'Check your value and unit'; v.className = 'quiz-verdict bad'; }
     }
     return;
   }
@@ -6726,6 +6727,9 @@ function bindGlobal(){
     if (currentScreen !== 'home' && !requireSchoolLogin()) return;
     try { goHome('home'); } catch(e) { showError('HOME:'+e.message); try { showScreen('home'); } catch(e2){} }
   };
+  /* 全站鎖死縮放(地圖/領域/戰鬥/Ball Run):iOS Safari 忽略 user-scalable,gesture 要擋 */
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('gesturechange', e => e.preventDefault());
   $('#music-mute').onclick = toggleMute;
   $('#music-next').onclick = nextTrack;
   const _ma = $('#menu-adventure'); if(_ma) _ma.onclick = () => { if (!requireSchoolLogin()) return; playSfx('adventure', .42); openDomainSelect(); };

@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <noscript><div style="padding:2rem;text-align:center;color:#f5f0e1;background:#0a0a0f;font-family:sans-serif">此平台需要啟用 JavaScript 才能正常遊玩，請在瀏覽器設定中開啟 JavaScript。</div></noscript>
 <title id="page-title">Physics Bizarre Adventure</title>
 <link rel="icon" href="img/icon/favicon-32.png?v=184" sizes="32x32" type="image/png">
@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png?v=184">
-<link rel="stylesheet" href="css/style.css?v=190">
+<link rel="stylesheet" href="css/style.css?v=191">
 </head>
 <body class="high-contrast">
 <!-- ======================= FIXED UI ======================= -->
@@ -52,8 +52,10 @@
   <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="home-label">HOME 首頁</span>
 </button>
 <div class="top-right-btns">
-  <button id="music-mute" class="ui-btn" aria-label="靜音 / 取消靜音"></button>
-  <button id="music-next" class="ui-btn" aria-label="切換下一首 BGM"></button>
+  <div class="bgm-group" role="group" aria-label="背景音樂">
+    <button id="music-next" class="ui-btn" aria-label="切換 BGM 曲目">BGM 1</button>
+    <button id="music-mute" class="ui-btn" aria-label="開關背景音樂">OFF</button>
+  </div>
   <button id="auth-btn" class="ui-btn" aria-label="以學校 Google 帳號登入" style="display:none"></button>
 </div>
 <audio id="bgm" loop preload="auto"></audio>
@@ -1090,7 +1092,7 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=21"></script>
 <script src="js/gas-sync.js?v=10"></script>
-<script src="js/calc-engine.js?v=7"></script>
+<script src="js/calc-engine.js?v=8"></script>
 <script src="js/calc/heat.js?v=3"></script>
 <script src="js/calc/force.js?v=3"></script>
 <script src="js/calc/wave.js?v=3"></script>
@@ -1103,7 +1105,7 @@
 <script src="js/concept/em.js?v=2"></script>
 <script src="js/concept/nuclear_electives.js?v=2"></script>
 <div id="sync-status-bar" class="sync-status-bar" role="status" aria-live="polite" hidden></div>
-<script src="js/app.js?v=189"></script>
+<script src="js/app.js?v=190"></script>
 <script src="js/pbr-logic.js?v=10"></script>
 <script src="js/pbr-online.js?v=61"></script>
 <script type="importmap">

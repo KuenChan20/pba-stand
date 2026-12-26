@@ -45,6 +45,11 @@ assert.equal(calc.markAnswer('4.2', qHeat, 'kJ').ok, true);
 assert.equal(calc.markAnswer('4250', qHeat, 'J').ok, true); // within 2%
 assert.equal(calc.markAnswer('4500', qHeat, 'J').ok, false);
 assert.equal(calc.markAnswer('4.2', qHeat, 'm').ok, false);
+// No unit selected = wrong answer (counts as an attempt, not invalid/blocked)
+const noUnit = calc.markAnswer('4200', qHeat, '');
+assert.equal(noUnit.ok, false);
+assert.equal(noUnit.unitWrong, true);
+assert.equal(noUnit.invalid, undefined);
 
 const qLen = { answer: 1.5, unit: 'm', tol: 0.02 };
 assert.equal(calc.markAnswer('150', qLen, 'cm').ok, true);

@@ -269,20 +269,21 @@
     const expected = Number(q && q.answer);
     const expectedDisplay = (q && q.answer_display) || (String(expected) + (targetUnit ? ' ' + targetUnit : ''));
     if (rawInput == null || String(rawInput).trim() === '') {
-      return { ok: false, invalid: true, error: '請先輸入數值', expectedDisplay };
+      return { ok: false, invalid: true, error: 'Enter a value first', expectedDisplay };
     }
     let val;
     try { val = evalExpr(rawInput); }
-    catch (e) { return { ok: false, invalid: true, error: '數值格式不正確', expectedDisplay }; }
+    catch (e) { return { ok: false, invalid: true, error: 'Invalid number format', expectedDisplay }; }
     const unitRequired = !isDimensionless(targetUnit);
     const rawUnit = chosenUnit == null ? '' : String(chosenUnit).trim();
     if (unitRequired && !rawUnit) {
-      return { ok: false, invalid: true, value: val, error: '請選擇單位', expectedDisplay };
+      /* 冇揀單位當答錯,照計一次作答(唔再擋住提交) */
+      return { ok: false, unitWrong: true, unitMissing: true, value: val, chosenUnit: '', error: 'No unit selected', expectedDisplay };
     }
     const tol = (q && typeof q.tol === 'number' && q.tol > 0) ? q.tol : 0.02;
     if (!unitRequired) {
       if (rawUnit && rawUnit !== targetUnit && !isDimensionless(rawUnit)) {
-        return { ok: false, unitWrong: true, value: val, chosenUnit: rawUnit, error: '單位不符', expectedDisplay };
+        return { ok: false, unitWrong: true, value: val, chosenUnit: rawUnit, error: 'Wrong unit', expectedDisplay };
       }
       const diff = Math.abs(val - expected);
       const ok = expected === 0 ? diff <= 0.01 : diff <= Math.abs(expected) * tol;
@@ -291,12 +292,12 @@
     const unit = rawUnit;
     const converted = convertUnit(val, unit, targetUnit);
     if (converted === null) {
-      return { ok: false, unitWrong: true, value: val, chosenUnit: unit, error: '單位不符', expectedDisplay };
+      return { ok: false, unitWrong: true, value: val, chosenUnit: unit, error: 'Wrong unit', expectedDisplay };
     }
     if (unit !== targetUnit) {
       const offered = unitOptionsFor(q);
       if (!isMagnitudeReasonable(expected, targetUnit, unit) || !offered.includes(unit)) {
-        return { ok: false, unitWrong: true, value: val, converted, chosenUnit: unit, error: '單位不符', expectedDisplay };
+        return { ok: false, unitWrong: true, value: val, converted, chosenUnit: unit, error: 'Wrong unit', expectedDisplay };
       }
     }
     const diff = Math.abs(converted - expected);
@@ -354,8 +355,8 @@
     const box = _container.querySelector('#calc-hint-box');
     if (!box) return;
     const f = q && q.formula ? '\\(' + q.formula + '\\)' : (q && q.hint ? q.hint : '');
-    if (!f) { box.textContent = '提示：檢查單位換算與已知數值'; box.hidden = false; return; }
-    box.innerHTML = '<span class="calc-hint-label">核心公式 HINT</span> ' + (typeof richPhysicsHtml === 'function' ? richPhysicsHtml(f) : escHtml(f)); if (typeof renderFormulas === 'function') renderFormulas(box);
+    if (!f) { box.textContent = 'Hint: check the unit conversion and given values'; box.hidden = false; return; }
+    box.innerHTML = '<span class="calc-hint-label">HINT</span> ' + (typeof richPhysicsHtml === 'function' ? richPhysicsHtml(f) : escHtml(f)); if (typeof renderFormulas === 'function') renderFormulas(box);
     box.hidden = false;
     renderMath(box);
   }
@@ -364,18 +365,18 @@
     if (!_container) return;
     const wrap = _container.querySelector('.calc-wrap');
     if (wrap) wrap.classList.add('is-graded');
-    _container.querySelectorAll('button.calc-key, #calc-input, #calc-unit').forEach(el => { el.disabled = true; });
+    _container.querySelectorAll('button.calc-key, #calc-input, #calc-unit-btn, .calc-unit-option').forEach(el => { el.disabled = true; });
     const inp = _container.querySelector('#calc-input');
     if (inp) inp.classList.add(res.ok ? 'is-ok' : 'is-bad');
-    const unitSel = _container.querySelector('#calc-unit');
-    if (unitSel && (res.ok || res.unitWrong)) unitSel.classList.add(res.ok ? 'is-ok' : 'is-bad');
+    const unitBtn = _container.querySelector('#calc-unit-btn');
+    if (unitBtn && (res.ok || res.unitWrong)) unitBtn.classList.add(res.ok ? 'is-ok' : 'is-bad');
     const fb = _container.querySelector('#calc-feedback');
     if (!fb) return;
     /* 計算題不顯示解題步驟與參考答案 */
     const head = res.ok
-      ? '<div class="calc-fb-head ok">答案正確 ✓</div>'
-      : '<div class="calc-fb-head bad">' + (res.timeout ? '時間到！' : (res.error ? escHtml(res.error) : '答案未符')) + '</div>';
-    const nextHtml = onNext ? '<button type="button" class="calc-next-btn big-cta" id="calc-next-btn">下一題 NEXT →</button>' : '';
+      ? '<div class="calc-fb-head ok">Correct ✓</div>'
+      : '<div class="calc-fb-head bad">' + (res.timeout ? "Time's up!" : (res.error ? escHtml(res.error) : 'Not quite')) + '</div>';
+    const nextHtml = onNext ? '<button type="button" class="calc-next-btn big-cta" id="calc-next-btn">NEXT →</button>' : '';
     fb.innerHTML = head + nextHtml;
     fb.hidden = false;
     const nb = fb.querySelector('#calc-next-btn');
@@ -392,6 +393,20 @@
     ['log','log('],['10ˣ','10^('],['x²','^2'],['eˣ','exp('],['±','-'],
   ];
 
+  /* 手機兩層 keypad:123 主層 + fx 函數層(iPad/桌面用上面全鍵盤) */
+  const MOBILE_MAIN = [
+    ['7','7'],['8','8'],['9','9'],['÷','÷'],['⌫','BS'],
+    ['4','4'],['5','5'],['6','6'],['×','×'],['C','CLR'],
+    ['1','1'],['2','2'],['3','3'],['−','-'],['(','('],
+    ['0','0'],['00','00'],['.','.'],['+','+'],[')',')'],
+  ];
+  const MOBILE_FX = [
+    ['sin','sin('],['cos','cos('],['tan','tan('],['√','sqrt('],['xʸ','^'],
+    ['sin⁻¹','asin('],['cos⁻¹','acos('],['tan⁻¹','atan('],['ln','ln('],['π','π'],
+    ['log','log('],['10ˣ','10^('],['x²','^2'],['eˣ','exp('],['⌫','BS'],
+    ['(','('],[') ',')'],['÷','÷'],['×','×'],['C','CLR'],
+  ];
+
   function isTouchDevice() {
     if (typeof window === 'undefined') return false;
     try {
@@ -405,33 +420,68 @@
     const onSubmit = (opts && opts.onSubmit) || (() => {});
     const units = unitOptionsFor(q);
     const unitHtml = units.length
-      ? '<select id="calc-unit" class="calc-unit-select" aria-label="選擇單位">' +
-          '<option value="" selected>單位</option>' +
-          units.map(u => '<option value="' + escHtml(u) + '">' + escHtml(u) + '</option>').join('') +
-        '</select>'
+      ? '<div class="calc-unit-picker">' +
+          '<button type="button" id="calc-unit-btn" class="calc-unit-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose unit">' +
+            '<span id="calc-unit-label">Unit</span><span class="calc-unit-caret" aria-hidden="true">▾</span></button>' +
+          '<div id="calc-unit-menu" class="calc-unit-menu" role="listbox" aria-label="Unit options" hidden>' +
+            units.map(u => '<button type="button" class="calc-unit-option" role="option" aria-selected="false" data-unit="' + escHtml(u) + '">' + escHtml(u) + '</button>').join('') +
+          '</div></div>'
       : '';
-    const keysHtml = KEYS.map(([label, val]) => {
-      const cls = (val === 'BS' || val === 'CLR') ? 'fn' : (/^[0-9.]$/.test(val) ? 'num' : 'op');
-      return '<button type="button" class="calc-key ' + cls + '" data-val="' + escHtml(val) + '">' + escHtml(label) + '</button>';
-    }).join('');
+    const keyBtn = ([label, val]) => {
+      const cls = (val === 'BS' || val === 'CLR') ? 'fn' : (/^[0-9.]+$/.test(val) ? 'num' : 'op');
+      return '<button type="button" class="calc-key ' + cls + '" data-val="' + escHtml(val) + '">' + escHtml(label.trim()) + '</button>';
+    };
+    const keysHtml = KEYS.map(keyBtn).join('');
+    const mobileBottom = toggleLabel =>
+      '<button type="button" class="calc-key layer-toggle" data-layer-toggle aria-label="切換函數鍵盤">' + toggleLabel + '</button>' +
+      keyBtn(['×10^','×10^']) + keyBtn(['±','-']) +
+      '<button type="button" class="calc-key submit calc-submit-btn">SUBMIT</button>';
+    const mobileKeysHtml =
+      '<div class="calc-layer calc-layer-main">' + MOBILE_MAIN.map(keyBtn).join('') + mobileBottom('fx') + '</div>' +
+      '<div class="calc-layer calc-layer-fx">' + MOBILE_FX.map(keyBtn).join('') + mobileBottom('123') + '</div>';
     const touch = isTouchDevice();
     const inputModeAttr = touch ? ' readonly inputmode="none"' : ' inputmode="decimal"';
     container.innerHTML =
       '<div class="calc-wrap">' +
         '<div id="calc-hint-box" class="calc-hint-box" hidden></div>' +
         '<div class="calc-input-row">' +
-          '<input id="calc-input" class="calc-input" type="text"' + inputModeAttr + ' autocomplete="off" spellcheck="false" placeholder="輸入數值" aria-label="輸入計算答案">' +
+          '<input id="calc-input" class="calc-input" type="text"' + inputModeAttr + ' autocomplete="off" spellcheck="false" placeholder="Enter value" aria-label="Enter your answer">' +
           unitHtml +
         '</div>' +
         '<div id="calc-preview" class="calc-preview" aria-live="polite"></div>' +
-        '<div class="calc-keypad">' + keysHtml + '</div>' +
-        '<button type="button" class="calc-key submit" id="calc-submit-btn">提交答案</button>' +
+        '<div class="calc-keypad calc-keypad-full">' + keysHtml + '</div>' +
+        '<div class="calc-keypad calc-keypad-mobile">' + mobileKeysHtml + '</div>' +
+        '<button type="button" class="calc-key submit calc-submit-btn" id="calc-submit-btn">SUBMIT</button>' +
         '<div id="calc-feedback" class="calc-feedback" hidden></div>' +
       '</div>';
     const inp = container.querySelector('#calc-input');
     if (inp && touch) inp.readOnly = true;
     const prev = container.querySelector('#calc-preview');
-    const unitSel = container.querySelector('#calc-unit');
+    const unitBtn = container.querySelector('#calc-unit-btn');
+    const unitMenu = container.querySelector('#calc-unit-menu');
+    const unitLabel = container.querySelector('#calc-unit-label');
+    let chosenUnit = '';
+    if (unitBtn && unitMenu) {
+      unitBtn.onclick = () => {
+        const open = unitMenu.hidden;
+        unitMenu.hidden = !open;
+        unitBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      unitMenu.querySelectorAll('.calc-unit-option').forEach(opt => {
+        opt.onclick = () => {
+          chosenUnit = opt.dataset.unit || '';
+          if (unitLabel) unitLabel.textContent = chosenUnit;
+          unitMenu.querySelectorAll('.calc-unit-option').forEach(o => {
+            const on = o === opt;
+            o.classList.toggle('selected', on);
+            o.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          unitMenu.hidden = true;
+          unitBtn.setAttribute('aria-expanded', 'false');
+          unitBtn.classList.remove('is-bad');
+        };
+      });
+    }
     const updatePreview = () => {
       const v = inp.value.trim();
       if (!v) { prev.textContent = ''; prev.classList.remove('err'); return; }
@@ -439,31 +489,22 @@
       catch (e) { prev.textContent = ''; prev.classList.add('err'); }
     };
     const submit = () => {
-      const u = unitSel ? unitSel.value : '';
+      const u = chosenUnit;
       const res = markAnswer(inp.value, q, u);
       if (res.invalid) {
-        prev.textContent = res.error || '請檢查輸入';
+        prev.textContent = res.error || 'Check your input';
         prev.classList.add('err');
-        if (unitSel && !unitSel.value && inp.value.trim()) {
-          unitSel.classList.add('is-bad');
-          try { unitSel.focus(); } catch (e) {}
-        } else {
-          inp.classList.add('is-bad');
-          if (!touch) { try { inp.focus(); } catch (e) {} }
-        }
+        inp.classList.add('is-bad');
+        if (!touch) { try { inp.focus(); } catch (e) {} }
         return;
       }
       inp.classList.remove('is-bad');
-      if (unitSel) unitSel.classList.remove('is-bad');
       onSubmit(res);
     };
     inp.addEventListener('input', () => { inp.classList.remove('is-bad'); updatePreview(); });
     inp.addEventListener('keydown', e => {
       if (e.key === 'Enter') { e.preventDefault(); submit(); }
     });
-    if (unitSel) {
-      unitSel.addEventListener('change', () => { unitSel.classList.remove('is-bad'); updatePreview(); });
-    }
     container.querySelectorAll('.calc-key[data-val]').forEach(btn => {
       btn.onclick = () => {
         const val = btn.dataset.val;
@@ -475,8 +516,11 @@
         if (!touch) { try { inp.focus(); } catch (e) {} }
       };
     });
-    const subBtn = container.querySelector('#calc-submit-btn');
-    if (subBtn) subBtn.onclick = submit;
+    container.querySelectorAll('.calc-submit-btn').forEach(b => { b.onclick = submit; });
+    const mobilePad = container.querySelector('.calc-keypad-mobile');
+    if (mobilePad) mobilePad.querySelectorAll('[data-layer-toggle]').forEach(b => {
+      b.onclick = () => mobilePad.classList.toggle('show-fx');
+    });
   }
 
   const api = { FAMILIES, evalExpr, convertUnit, unitOptionsFor, markAnswer, register, reset, getQuestions, mount, revealHint, showFeedback, fmtNum };

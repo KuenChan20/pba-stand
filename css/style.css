@@ -3108,3 +3108,62 @@ body.race3d-on #screen-pbr-race .race-console[data-skill="stand"]{border-color:r
 .topic-chip:hover{background:rgba(231,76,60,.2);border-color:rgba(231,76,60,.65);color:#ffd8d4}
 .topic-chip b{font-family:'Cinzel',serif;font-size:.66rem;color:var(--gold-light)}
 .topic-chip i{font-style:normal;opacity:.75;font-size:.78rem}
+/* ===== 2026-12-26 mobile: top-bar overlap, zoom lock, two-layer calc keypad ===== */
+/* 連點唔好當放大:所有按掣停用 double-tap zoom(一般題目選項一併) */
+*{touch-action:manipulation}
+button,a,[role="button"],.calc-key,.quiz-option,.tab-btn,.map-node,.map-island,.ui-btn{-webkit-tap-highlight-color:transparent}
+.calc-keypad-mobile{display:none}
+@media(max-width:700px){
+  /* 登入掣只出 icon,唔出姓名,避免同左邊玩家 bar 重疊 */
+  #auth-btn>span:not(.icon){display:none}
+  .top-right-btns{right:.5rem;gap:.3rem}
+  .top-right-btns .ui-btn{padding:.4rem .65rem}
+  #screen-adv.map-full .adv-player-bar{max-width:calc(100vw - 168px)}
+  #screen-adv.map-full .adv-player-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #screen-zone.map-full .zone-toolbar{max-width:calc(100vw - 168px)}
+  /* 手機計算題:兩層 keypad,釘喺底部好似鍵盤 */
+  .calc-keypad-full,#calc-submit-btn{display:none}
+  .calc-keypad-mobile{display:block}
+  .calc-layer{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem}
+  .calc-layer-fx{display:none}
+  .calc-keypad-mobile.show-fx .calc-layer-main{display:none}
+  .calc-keypad-mobile.show-fx .calc-layer-fx{display:grid}
+  .calc-keypad-mobile .calc-key{min-height:50px;font-size:1.02rem;border-radius:10px}
+  .calc-keypad-mobile .calc-key.num{font-size:1.18rem}
+  .calc-keypad-mobile .calc-key.layer-toggle{color:#f0d060;background:rgba(90,67,16,.55);border-color:rgba(240,208,96,.55);font-style:italic}
+  .calc-keypad-mobile .calc-key.submit{grid-column:span 2;min-height:50px;margin-top:0;font-size:1rem}
+  .calc-wrap{position:fixed;left:3vw;right:3vw;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + .4rem);z-index:39;background:rgba(18,16,28,.97);border:1px solid rgba(201,168,76,.35);border-radius:14px;padding:.6rem;box-shadow:0 -8px 24px rgba(0,0,0,.5)}
+  .calc-wrap.is-graded{position:static}
+  .calc-input{font-size:1.12rem;padding:.6rem .75rem}
+  /* 計算題時科學家圖收窄,俾返空間題目 */
+  #screen-battle:has(.calc-wrap) .battle-img-panel{flex:0 0 15dvh}
+  /* backdrop-filter 會令入面 fixed 定位失效,手機計算題停用 */
+  #screen-battle:has(.calc-wrap) .battle-console{z-index:10;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(42,40,56,.96)}
+  #screen-battle:has(.calc-wrap:not(.is-graded)) .battle-qa-panel{padding-bottom:365px}
+}
+
+.calc-feedback[hidden]{display:none}
+
+/* 單位選擇:跟平台 UI 嘅自訂選單(唔用原生 select) */
+.calc-unit-picker{position:relative;flex:0 0 auto}
+.calc-unit-btn{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-width:104px;height:100%;padding:.6rem .8rem;border-radius:10px;border:1px solid rgba(201,168,76,.55);background:rgba(36,34,48,.95);color:var(--gold-light);font-family:'Noto Serif TC',serif;font-size:.95rem;font-weight:700;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.calc-unit-btn:hover{border-color:var(--gold);background:rgba(52,48,72,.95)}
+.calc-unit-btn.is-ok{border-color:#2ecc40;color:#7dff8a}
+.calc-unit-btn.is-bad{border-color:#e74c3c;color:#ff9a8a}
+.calc-unit-caret{color:var(--gold);font-size:.8rem}
+.calc-unit-menu{position:absolute;right:0;bottom:calc(100% + 6px);z-index:60;min-width:150px;padding:.35rem;border-radius:12px;border:1px solid rgba(201,168,76,.65);background:rgba(18,16,28,.98);box-shadow:0 14px 36px rgba(0,0,0,.65);display:flex;flex-direction:column;gap:.25rem}
+.calc-unit-menu[hidden]{display:none}
+.calc-unit-option{padding:.62rem .8rem;border-radius:8px;border:1px solid transparent;background:rgba(255,248,230,.05);color:var(--text);font-family:'Noto Serif TC',serif;font-size:.98rem;font-weight:700;text-align:left;cursor:pointer;min-height:44px}
+.calc-unit-option:hover{border-color:rgba(201,168,76,.6);background:rgba(201,168,76,.14);color:var(--gold-light)}
+.calc-unit-option.selected{border-color:var(--gold);background:rgba(201,168,76,.22);color:var(--gold-light)}
+
+/* BGM 連體掣(跟 MSA):左 BGM 1/2/3 切歌 | 右 ON/OFF */
+.bgm-group{display:inline-flex;align-items:stretch;overflow:hidden;border-radius:999px;border:1px solid rgba(201,168,76,.45);background:rgba(20,18,30,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.bgm-group .ui-btn{border:0;border-radius:0;box-shadow:none;backdrop-filter:none;background:transparent}
+.bgm-group .ui-btn + .ui-btn{border-left:1px solid rgba(201,168,76,.45)}
+#music-next{letter-spacing:1px}
+#music-mute{letter-spacing:1px}
+@media(max-width:700px){
+  #screen-adv.map-full .adv-player-bar{max-width:calc(100vw - 208px)}
+  #screen-zone.map-full .zone-toolbar{max-width:calc(100vw - 208px)}
+}
