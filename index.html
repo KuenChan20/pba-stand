@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<noscript><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"></noscript>
+<noscript><div style="padding:2rem;text-align:center;color:#f5f0e1;background:#0a0a0f;font-family:sans-serif">此平台需要啟用 JavaScript 才能正常遊玩，請在瀏覽器設定中開啟 JavaScript。</div></noscript>
 <title id="page-title">Physics Bizarre Adventure</title>
 <link rel="icon" href="img/icon/favicon-32.png?v=184" sizes="32x32" type="image/png">
 <link rel="icon" href="img/icon/favicon-16.png?v=184" sizes="16x16" type="image/png">
@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png?v=184">
-<link rel="stylesheet" href="css/style.css?v=184">
+<link rel="stylesheet" href="css/style.css?v=185">
 </head>
 <body class="high-contrast">
 <!-- ======================= FIXED UI ======================= -->
@@ -757,7 +757,15 @@
     <div class="lb-section" id="admin-section" style="display:none">
       <div class="lb-header">
         <h3 class="lb-title">TEACHER ADMIN<span class="lb-title-zh">教師後台</span></h3>
-        <button id="btn-admin-refresh" class="lb-refresh">重新整理 REFRESH</button>
+        <div class="admin-tools">
+          <select id="admin-range" class="admin-range" aria-label="篩選時段">
+            <option value="0">全部時段 ALL</option>
+            <option value="7">近 7 日 7D</option>
+            <option value="14">近 14 日 14D</option>
+          </select>
+          <button id="btn-admin-csv" class="lb-refresh" type="button">匯出 CSV</button>
+          <button id="btn-admin-refresh" class="lb-refresh">重新整理 REFRESH</button>
+        </div>
       </div>
       <div id="admin-status" class="lb-status"></div>
       <h4 class="admin-sub">錯題榜 WRONG QUESTIONS</h4>
@@ -1067,7 +1075,8 @@
 <script src="js/concept/wave.js?v=2"></script>
 <script src="js/concept/em.js?v=2"></script>
 <script src="js/concept/nuclear_electives.js?v=2"></script>
-<script src="js/app.js?v=184"></script>
+<div id="sync-status-bar" class="sync-status-bar" role="status" aria-live="polite" hidden></div>
+<script src="js/app.js?v=185"></script>
 <script src="js/pbr-logic.js?v=10"></script>
 <script src="js/pbr-online.js?v=57"></script>
 <script type="importmap">

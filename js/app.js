@@ -357,6 +357,75 @@ function loadSave(uid){
 }
 let save = loadSave('');
 let lastPersistFailed = false;
+/* ── 每日連續自學日數（香港時區，隨 save_data 雲端同步，免改 DB 表） ── */
+function _hkDayKey(ts){
+  const d = new Date((ts || Date.now()) + 8 * 3600 * 1000);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+}
+function _dayDiff(a, b){
+  return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+}
+function currentStudyStreak(){
+  const st = save && save.streak;
+  if (!st || !st.last || !st.count) return 0;
+  return _dayDiff(st.last, _hkDayKey()) <= 1 ? st.count : 0;
+}
+function bumpStudyStreak(){
+  const today = _hkDayKey();
+  const st = save.streak || { count: 0, last: '' };
+  if (st.last === today) return st.count;
+  const diff = st.last ? _dayDiff(st.last, today) : 999;
+  st.count = diff === 1 ? (st.count || 0) + 1 : 1;
+  st.last = today;
+  save.streak = st;
+  return st.count;
+}
+function _downloadCsv(filename, rows){
+  const escCsv = v => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const csv = '\uFEFF' + rows.map(r => r.map(escCsv).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+let _syncHideTimer = null;
+function setSyncStatus(state, msg){
+  const el = $('#sync-status-bar');
+  if (!el) return;
+  clearTimeout(_syncHideTimer);
+  _syncHideTimer = null;
+  if (!state || state === 'ok'){
+    if (!msg){ el.hidden = true; el.className = 'sync-status-bar'; return; }
+    el.textContent = msg;
+    el.className = 'sync-status-bar is-ok';
+    el.hidden = false;
+    _syncHideTimer = setTimeout(() => { el.hidden = true; }, 2400);
+    return;
+  }
+  el.textContent = msg;
+  el.className = 'sync-status-bar ' + (state === 'offline' ? 'is-offline' : 'is-warn');
+  el.hidden = false;
+}
+function _uploadCloudSave(snapshot, uid){
+  if (typeof navigator !== 'undefined' && navigator.onLine === false){
+    cloudSaveDirty = true;
+    setSyncStatus('offline', '離線中：進度已暫存本機，連網後自動同步');
+    return;
+  }
+  SupabaseAPI.saveCloudSave(snapshot).then(ok => {
+    if (uid && activeSaveUid !== uid) return;
+    if (ok === false){
+      cloudSaveDirty = true;
+      setSyncStatus('warn', '同步失敗：進度已暫存本機，稍後自動重試');
+    } else if ($('#sync-status-bar') && !$('#sync-status-bar').hidden){
+      setSyncStatus('ok', '雲端已同步 ✓');
+    }
+  }).catch(() => {
+    if (uid && activeSaveUid !== uid) return;
+    cloudSaveDirty = true;
+    setSyncStatus('warn', '同步失敗：進度已暫存本機，稍後自動重試');
+  });
+}
 function scheduleCloudSave(){
   if (!activeSaveUid || !(window.SupabaseAPI && SupabaseAPI.saveCloudSave)) return;
   cloudSaveDirty = true;
@@ -367,7 +436,7 @@ function scheduleCloudSave(){
     cloudSaveTimer = null;
     if (activeSaveUid !== uid) return;
     cloudSaveDirty = false;
-    SupabaseAPI.saveCloudSave(snapshot);
+    _uploadCloudSave(snapshot, uid);
   }, 800);
 }
 function flushCloudSave(useKeepalive){
@@ -381,7 +450,7 @@ function flushCloudSave(useKeepalive){
     return;
   }
   cloudSaveDirty = false;
-  if (SupabaseAPI.saveCloudSave) SupabaseAPI.saveCloudSave(save);
+  if (SupabaseAPI.saveCloudSave) _uploadCloudSave(save, activeSaveUid);
 }
 function persist(opts){
   const keys = saveKeysFor(activeSaveUid);
@@ -846,7 +915,15 @@ function stopVerdictSfx(exceptKey){
     try{ a.pause(); a.currentTime = 0; }catch(e){}
   }
 }
+let audioMuted = false;
+try { audioMuted = localStorage.getItem('pba_muted') === '1'; } catch(e){}
+function setAudioMuted(on){
+  audioMuted = !!on;
+  try { localStorage.setItem('pba_muted', audioMuted ? '1' : '0'); } catch(e){}
+  if (audioMuted){ stopVerdictSfx(); }
+}
 function playSfx(key, vol, rate){
+  if (audioMuted) return;
   try{
     const orig = SFX_POOL[key]; if (!orig) return;
     if (VERDICT_SFX_KEYS.has(key)) stopVerdictSfx(key);
@@ -864,6 +941,7 @@ function playSfx(key, vol, rate){
 let chimeCtx = null;
 /* v7.21.0: short rising whoosh for a near miss; WebAudio, no mp3. */
 function playWhoosh(){
+  if (audioMuted) return;
   try{
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -883,6 +961,7 @@ function playWhoosh(){
 }
 
 function playChime(){
+  if (audioMuted) return;
   try{
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -1416,6 +1495,7 @@ function armBGMRetry(){
   document.addEventListener('keydown', retry, true);
 }
 function startBGM(){
+  if (audioMuted) return;
   cancelDeferredBGM();
   if (bgmPlaying) return;
   const bgm = $('#bgm'); bgm.volume = BGM_VOL;
@@ -1431,19 +1511,25 @@ function startBGM(){
 }
 function updateMusicBtn(){
   const mute = $('#music-mute'), next = $('#music-next');
-  mute.innerHTML = '<span class="mute-label">' + (bgmPlaying ? 'ON' : 'OFF') + '</span>';
-  mute.classList.toggle('off', !bgmPlaying);
+  const active = bgmPlaying && !audioMuted;
+  mute.innerHTML = '<span class="mute-label">' + (audioMuted ? 'MUTE' : (bgmPlaying ? 'ON' : 'OFF')) + '</span>';
+  mute.classList.toggle('off', !active);
+  mute.setAttribute('aria-pressed', audioMuted ? 'true' : 'false');
   const num = bgmTrack >= 0 ? bgmTrack + 1 : 1;
-  next.innerHTML = (bgmPlaying ? I.musicOn : I.musicOff) + ' <span class="next-num">' + (bgmPlaying ? num : '–') + '</span>';
+  next.innerHTML = (active ? I.musicOn : I.musicOff) + ' <span class="next-num">' + (active ? num : '–') + '</span>';
 }
 function toggleMute(){
   cancelDeferredBGM();
   const bgm = $('#bgm');
-  if (bgmPlaying){ bgm.pause(); bgmPlaying = false; updateMusicBtn(); return; }
+  if (bgmPlaying && !audioMuted){
+    setAudioMuted(true);
+    bgm.pause(); bgmPlaying = false; updateMusicBtn(); return;
+  }
+  setAudioMuted(false);
   if (bgmTrack < 0) bgmTrack = 0;
   bgm.src = bgmTracks[bgmTrack]; bgm.volume = BGM_VOL; bgm.load();
   const p = bgm.play();
-  if (p !== undefined) p.then(() => { bgmPlaying = true; updateMusicBtn(); }).catch(() => {});
+  if (p !== undefined) p.then(() => { bgmPlaying = true; updateMusicBtn(); }).catch(() => { updateMusicBtn(); });
 }
 function nextTrack(){
   cancelDeferredBGM();
@@ -1492,6 +1578,7 @@ function tone(freq, start, dur, type, vol){
   o.start(now+start); o.stop(now+start+dur);
 }
 function playSound(t){
+  if (audioMuted) return;
   try{
     if (t==='click')   tone(1500,0,.05,'square',.035);
     else if (t==='hover') tone(2400,0,.03,'sine',.012);
@@ -3476,7 +3563,10 @@ function renderQuestion(){
         const cls = idx < BT.mastered ? 'done'
           : idx < BT.mastered + BT.checkFailed ? 'wrong'
           : idx === BT.mastered + BT.checkFailed ? 'current' : '';
-        return '<div class="dot ' + cls + '"></div>';
+        const lbl = idx < BT.mastered ? '已掌握'
+          : idx < BT.mastered + BT.checkFailed ? '待重做'
+          : idx === BT.mastered + BT.checkFailed ? '作答中' : '未作答';
+        return '<div class="dot ' + cls + '" role="img" aria-label="第 ' + (idx + 1) + ' 題：' + lbl + '"></div>';
       }).join('')
     : (BT.results.map((r, idx) => '<div class="dot '+(r ? 'done' : 'wrong')+'" role="img" aria-label="第 '+(idx+1)+' 題：'+(r ? '答對' : '答錯')+'"></div>').join('') +
       '<div class="dot current" role="img" aria-label="第 '+(BT.results.length+1)+' 題：作答中"></div>');
@@ -3904,6 +3994,7 @@ function endBattle(win, reason){
   clearInterval(menaceTimer);
   const s = BT.s;
   if (BT.isCheckMode) clearCheckProgress(s.id, BT.topicId);
+  if (win) bumpStudyStreak();
   if (!BT.isCheckMode) save.bestCombo = Math.max(save.bestCombo, BT.maxCombo);
   persist({ immediate: true });
 
@@ -4025,8 +4116,12 @@ function endBattle(win, reason){
   if (zoneCleared(s.zone) && nzi+1 < PATH.length) notices.push('<div class="notice">新領域解鎖 DOMAIN UNLOCKED — '+esc(zoneOf(PATH[nzi+1]).en)+' '+zoneOf(PATH[nzi+1]).zh+'</div>');
   if (mainDefeatedCount() === mainScientists().length) notices.push('<div class="notice lv">你已征服七大核心領域 — 物理帝王誕生！</div>');
   if (window.SupabaseAuth && SupabaseAuth.isConfigured){
-    if (SupabaseAuth.user) notices.push('<div class="notice">成績已上傳 SCORE UPLOADED ✓</div>');
-    else notices.push('<div class="notice">未登入 — 登入以保存戰績並參與排行榜</div>');
+    if (SupabaseAuth.user){
+      const isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false);
+      notices.push(isOffline
+        ? '<div class="notice">離線中 — 成績已暫存本機，連網後自動同步</div>'
+        : '<div class="notice">成績已準備上傳 · 雲端同步中</div>');
+    } else notices.push('<div class="notice">未登入 — 登入以保存戰績並參與排行榜</div>');
   }
   $('#victory-notices').innerHTML = notices.join('');
   renderFormulas($('#overlay-victory'));
@@ -5965,6 +6060,18 @@ function bindLeaderboard(){
   $('#btn-lb-refresh').onclick = () => { playSound('click'); renderLeaderboard(); };
   const adm = $('#btn-admin-refresh');
   if (adm) adm.onclick = () => { playSound('click'); renderAdmin(); };
+  const admRange = $('#admin-range');
+  if (admRange) admRange.onchange = () => { playSound('click'); if (renderAdmin.cache) paintAdmin(); };
+  const admCsv = $('#btn-admin-csv');
+  if (admCsv) admCsv.onclick = () => {
+    playSound('click');
+    const exp = renderAdmin.lastExport;
+    if (!exp || !exp.plist || !exp.plist.length) return;
+    const rows = [['學生','電郵','最近活躍','近7日場次','總場次','出戰','S評價','科學家覆蓋','核心總數']];
+    exp.plist.forEach(e => rows.push([e.name || '', e.email, _adminDay(e.last), e.w7, e.total, e.battles, e.s, Object.keys(e.sids).length, exp.totalMain]));
+    const tag = exp.rangeDays > 0 ? exp.rangeDays + 'd' : 'all';
+    _downloadCsv('pba_progress_' + tag + '_' + _hkDayKey() + '.csv', rows);
+  };
   const lbRun = $('#btn-lb-run-refresh');
   if (lbRun) lbRun.onclick = () => { playSound('click'); renderLeaderboardRun(); };
   $('#btn-nick-save').onclick = () => {
@@ -6166,6 +6273,22 @@ async function renderAdmin(){
       SupabaseAPI.adminPbrRaces ? SupabaseAPI.adminPbrRaces() : Promise.resolve({ ok: true, rows: [] }),
     ]);
     if (!a.ok || !r.ok) throw new Error('failed');
+    renderAdmin.cache = [a, r, pbr];
+    paintAdmin();
+    status.textContent = '';
+  } catch (e) {
+    status.textContent = '後台數據暫時無法載入,稍後再試。';
+  }
+}
+function paintAdmin(){
+  const cached = renderAdmin.cache;
+  if (!cached) return;
+  const [aRaw, rRaw, pbr] = cached;
+  const rangeEl = $('#admin-range');
+  const rangeDays = rangeEl ? Number(rangeEl.value || 0) : 0;
+  const cutoff = rangeDays > 0 ? (Date.now() - rangeDays * 86400000) : 0;
+  const filt = res => (!cutoff || !res || !res.rows) ? res : { ok: res.ok, rows: res.rows.filter(row => (new Date(row.created_at).getTime() || 0) >= cutoff) };
+  const a = filt(aRaw), r = filt(rRaw);
     /* --- 錯題榜:按 question_id 聚合,區分首答錯率與終未掌握率,設最少作答次數門檻 --- */
     const ADMIN_MIN_ATTEMPTS = 3;
     const qagg = {};
@@ -6235,14 +6358,11 @@ async function renderAdmin(){
     ).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--text-dim)">暫無數據</td></tr>';
     const byProg = plist.slice().sort((x, y) => (y.battles - x.battles) || (y.s - x.s));
     $('#admin-prog-tbody').innerHTML = byProg.length ? byProg.slice(0, 60).map(e =>
-      '<tr><td>' + esc(e.name || _lbMask(e.email)) + '</td><td>' + e.battles + '</td><td>' + e.s + '</td><td>' + Object.keys(e.sids).length + ' / ' + scientists.length + '</td></tr>'
+      '<tr><td>' + esc(e.name || _lbMask(e.email)) + '</td><td>' + e.battles + '</td><td>' + e.s + '</td><td>' + Object.keys(e.sids).length + ' / ' + mainScientists().length + '</td></tr>'
     ).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--text-dim)">暫無數據</td></tr>';
     /* --- v7.18.0: 鋼鐵球競速 · 場次（暱稱／archive id only） --- */
     _adminBindPbrRaces((pbr && pbr.ok && pbr.rows) ? pbr.rows : []);
-    status.textContent = '';
-  } catch (e) {
-    status.textContent = '後台數據暫時無法載入,稍後再試。';
-  }
+    renderAdmin.lastExport = { plist, totalMain: mainScientists().length, rangeDays };
 }
 
 /* ============================== RECORDS ============================== */
@@ -6285,6 +6405,7 @@ function renderRecords(){
     '</div>'+
     '<div class="rec-hero-stats">'+
       [['STAGES',stagesDone+'/'+stagesTotal],['STAND DEX',dexDone+'/'+dexTotal],['ACCURACY',acc+'%'],['S RANKS',m.sRank]]
+      .concat(currentStudyStreak() > 0 ? [['STREAK','🔥 '+currentStudyStreak()]] : [])
       .map(x => '<div class="rec-stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+
     '</div>';
   const domEl = $('#rec-domains'), domMeta = $('#rec-domains-meta');
@@ -6701,6 +6822,32 @@ function bindGlobal(){
   /* BGM unlock on first interaction — skip if clicking music toggle to avoid race */
   document.addEventListener('click', function f(e){ if (e.target.closest('#music-mute') || e.target.closest('#music-next')) return; startBGM(); document.removeEventListener('click', f); }, {once:true});
   document.addEventListener('keydown', function f(){ startBGM(); document.removeEventListener('keydown', f); }, {once:true});
+  /* 鍵盤答題快捷鍵：桌面／iPad 外接鍵盤 1-4 / A-D 選答 MC 題 */
+  document.addEventListener('keydown', function(e){
+    if (currentScreen !== 'battle' || !BT || BT.over || BT.locked || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const k = (e.key || '').toLowerCase();
+    const map = { '1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3 };
+    if (!(k in map)) return;
+    const opts = $$('#bt-options .opt-btn:not(:disabled)');
+    if (opts && opts[map[k]]){ e.preventDefault(); opts[map[k]].click(); }
+  });
+  /* 離線偵測與恢復連線自動補傳 */
+  window.addEventListener('offline', function(){
+    if (activeSaveUid) setSyncStatus('offline', '離線中：進度已暫存本機，連網後自動同步');
+  });
+  window.addEventListener('online', function(){
+    if (activeSaveUid && cloudSaveDirty){
+      setSyncStatus('ok', '已恢復連線，正在同步進度…');
+      flushCloudSave(false);
+    } else if (activeSaveUid && window.SupabaseAuth && SupabaseAuth.user){
+      setSyncStatus('ok', '已恢復連線 ✓');
+      syncAccountSave(activeSaveUid, { silent: true });
+    } else {
+      setSyncStatus(null, '');
+    }
+  });
 }
 
 /* ============================== INIT ============================== */

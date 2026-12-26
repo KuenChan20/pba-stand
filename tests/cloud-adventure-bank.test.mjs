@@ -83,8 +83,8 @@ function countBuiltIn(ctx) {
   }));
   const before = countBuiltIn(ctx);
   assert.equal(before.concept, 362);
-  assert.equal(before.calc, 431);
-  assert.equal(before.total, 793);
+  assert.equal(before.calc, 433);
+  assert.equal(before.total, 795);
   const res = await ctx.GasSync.fetchAdventureBanks(true);
   assert.ok(res.concept && res.calc);
   assert.equal(ctx.GasSync.applyConceptBank(res.concept), true);
@@ -123,11 +123,11 @@ function countBuiltIn(ctx) {
   assert.equal(ctx.GasSync.applyCalcBank(res.calc), false);
   const after = countBuiltIn(ctx);
   assert.equal(after.concept, 362);
-  assert.equal(after.calc, 431);
-  assert.equal(after.total, 793);
+  assert.equal(after.calc, 433);
+  assert.equal(after.total, 795);
 }
 
-// Test 3: Network failure returns null and preserves built-in 793
+// Test 3: Network failure returns null and preserves built-in 795
 {
   const ctx = createEnv(async () => { throw new Error('offline'); });
   const res = await ctx.GasSync.fetchAdventureBanks(true);
@@ -137,8 +137,8 @@ function countBuiltIn(ctx) {
   assert.equal(ctx.GasSync.applyCalcBank({}), false);
   const after = countBuiltIn(ctx);
   assert.equal(after.concept, 362);
-  assert.equal(after.calc, 431);
-  assert.equal(after.total, 793);
+  assert.equal(after.calc, 433);
+  assert.equal(after.total, 795);
 }
 
-console.log('cloud-adventure-bank.test.mjs: all 3 test suites passed (793 built-in fallback & cloud override verified)');
+console.log('cloud-adventure-bank.test.mjs: all 3 test suites passed (795 built-in fallback & cloud override verified)');
