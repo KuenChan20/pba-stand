@@ -9,9 +9,9 @@
 @font-face{font-family:'Cinzel';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/8vIJ7ww63mVu7gt79mT7PkRXMw.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Cinzel';font-style:normal;font-weight:900;font-display:swap;src:url(../fonts/8vIJ7ww63mVu7gt7-GT7PkRXM8Xx.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Cinzel';font-style:normal;font-weight:900;font-display:swap;src:url(../fonts/8vIJ7ww63mVu7gt79mT7PkRXMw.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Noto Serif TC';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/NotoSerifTC-Regular.woff2) format('woff2')}
-@font-face{font-family:'Noto Serif TC';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/NotoSerifTC-Bold.woff2) format('woff2')}
-@font-face{font-family:'Noto Serif TC';font-style:normal;font-weight:900;font-display:swap;src:url(../fonts/NotoSerifTC-Black.woff2) format('woff2')}
+@font-face{font-family:'Noto Serif TC';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/NotoSerifTC-Regular.sub.woff2) format('woff2')}
+@font-face{font-family:'Noto Serif TC';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/NotoSerifTC-Bold.sub.woff2) format('woff2')}
+@font-face{font-family:'Noto Serif TC';font-style:normal;font-weight:900;font-display:swap;src:url(../fonts/NotoSerifTC-Black.sub.woff2) format('woff2')}
 
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 
@@ -3168,3 +3168,51 @@ button,a,[role="button"],.calc-key,.quiz-option,.tab-btn,.map-node,.map-island,.
   #screen-adv.map-full .adv-player-bar{max-width:calc(100vw - 208px)}
   #screen-zone.map-full .zone-toolbar{max-width:calc(100vw - 208px)}
 }
+
+/* ===== Loading skeleton + selective glow (2026-12-26) ===== */
+#app-skeleton{position:fixed;inset:0;z-index:9999;background:#0a0a0f;display:flex;flex-direction:column;align-items:center;padding:1.2rem 1.5rem;transition:opacity .45s ease}
+#app-skeleton.done{opacity:0;pointer-events:none}
+.skel-top{width:100%;display:flex;justify-content:space-between;margin-bottom:8vh}
+.skel-bar{height:14px;border-radius:7px;background:linear-gradient(100deg,rgba(201,168,76,.22) 40%,rgba(240,208,96,.48) 50%,rgba(201,168,76,.22) 60%);background-size:200% 100%;animation:skelShimmer 1.4s linear infinite}
+.skel-bar.w18{width:18%}.skel-bar.w26{width:26%}
+.skel-star{width:64px;height:64px;border-radius:50%;margin-bottom:1.4rem;background:radial-gradient(circle,rgba(240,208,96,.35),rgba(201,168,76,.08) 70%);animation:skelPulse 1.4s ease-in-out infinite}
+.skel-logo{width:min(560px,78vw);height:64px;border-radius:12px;margin-bottom:1rem}
+.skel-logo2{width:min(380px,56vw);height:34px;border-radius:9px;margin-bottom:1.6rem}
+.skel-line{width:230px;height:2px;margin-bottom:2.2rem}
+.skel-cards{display:flex;gap:1rem;width:min(860px,92vw);margin-bottom:2.2rem}
+.skel-card{flex:1;height:150px;border-radius:14px;border:1px solid rgba(201,168,76,.16);background:linear-gradient(100deg,rgba(201,168,76,.14) 40%,rgba(240,208,96,.30) 50%,rgba(201,168,76,.14) 60%);background-size:200% 100%;animation:skelShimmer 1.4s linear infinite}
+.skel-cta{width:260px;height:52px;border-radius:8px}
+@keyframes skelShimmer{from{background-position:180% 0}to{background-position:-80% 0}}
+@keyframes skelPulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.skel-bar,.skel-card,.skel-star{animation:none}}
+/* Selective glow: logo, main CTA, cards. No full-screen post-processing. */
+.game-logo{filter:drop-shadow(0 4px 0 rgba(0,0,0,.85)) drop-shadow(0 0 22px rgba(240,208,96,.38)) drop-shadow(0 0 54px rgba(201,168,76,.18))}
+.title-star svg{filter:drop-shadow(0 0 16px rgba(240,208,96,.65)) drop-shadow(0 0 38px rgba(201,168,76,.3))}
+.big-cta{box-shadow:0 0 18px rgba(240,208,96,.16),inset 0 0 14px rgba(240,208,96,.07)}
+.big-cta:hover{box-shadow:0 0 30px rgba(240,208,96,.34),inset 0 0 18px rgba(240,208,96,.12)}
+.menu-card:hover,.dash-card:hover{box-shadow:0 0 26px rgba(201,168,76,.20),0 10px 28px rgba(0,0,0,.45)}
+.title-line{box-shadow:0 0 14px rgba(240,208,96,.45)}
+
+/* Game-style loading screen */
+#app-skeleton{justify-content:center;gap:1.1rem;background:radial-gradient(ellipse at 50% 38%,#1b1430 0%,#0a0a0f 65%)}
+.load-card{width:min(680px,92vw);aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid rgba(240,208,96,.45);box-shadow:0 0 34px rgba(240,208,96,.28),0 0 90px rgba(155,48,255,.22);animation:loadGlow 2.2s ease-in-out infinite}
+.load-card img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes loadGlow{0%,100%{box-shadow:0 0 24px rgba(240,208,96,.20),0 0 70px rgba(155,48,255,.16)}50%{box-shadow:0 0 44px rgba(240,208,96,.42),0 0 110px rgba(155,48,255,.30)}}
+.load-title{font-family:'Cinzel',serif;font-weight:900;letter-spacing:6px;font-size:clamp(1rem,3.4vw,1.6rem);color:var(--gold-light);text-shadow:0 0 18px rgba(240,208,96,.5);text-align:center}
+.load-bar-wrap{width:min(520px,84vw);height:10px;border-radius:6px;background:rgba(201,168,76,.16);border:1px solid rgba(201,168,76,.4);overflow:hidden}
+.load-bar{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--gold-light));box-shadow:0 0 14px rgba(240,208,96,.7);transition:width .25s ease}
+.load-tip{color:var(--text-dim);font-size:.92rem;letter-spacing:1px;text-align:center;padding:0 1rem}
+@media(prefers-reduced-motion:reduce){.load-card{animation:none}}
+
+#app-skeleton{opacity:0;pointer-events:none}
+#app-skeleton.show{opacity:1;pointer-events:auto}
+.load-card{position:relative}
+.load-card img{position:absolute;inset:0;transition:opacity .9s ease}
+
+.load-tip-en{display:block;color:var(--gold-light);font-size:1rem;letter-spacing:.4px}
+.load-tip-zh{display:block;margin-top:.25rem}
+
+/* B: bolder body text on dark background (2026-12-26) */
+body{font-weight:700}
+.quiz-option,.screen-sub,.title-tagline,.load-tip-zh{font-weight:700}
+:root{--text:#fff8ea;--text-dim:#e6dcc4}

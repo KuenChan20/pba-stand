@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="css/vendor/katex.min.css">
 <script src="js/vendor/katex/katex.min.js" defer></script>
 <script src="js/vendor/katex/auto-render.min.js" defer></script>
-<link rel="preload" href="fonts/NotoSerifTC-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/NotoSerifTC-Regular.sub.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://pba-stand.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Physics Bizarre Adventure">
@@ -25,9 +25,46 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png?v=184">
-<link rel="stylesheet" href="css/style.css?v=192">
+<link rel="stylesheet" href="css/style.css?v=193">
 </head>
 <body class="high-contrast">
+<!-- Game-style loading screen: random scientist, stand glow, progress, physics tip -->
+<div id="app-skeleton" aria-hidden="true">
+  <div class="load-card"><img id="load-sci-img" alt=""><img id="load-sci-img2" alt=""></div>
+  <div class="load-title">PHYSICS BIZARRE ADVENTURE</div>
+  <div class="load-bar-wrap"><div class="load-bar" id="load-bar"></div></div>
+  <div class="load-tip" id="load-tip"></div>
+</div>
+<script>
+(function(){
+  var cards=[["1A_celsius", "Temperature measures the average kinetic energy of particles.", "溫度量度粒子平均動能。"], ["1B_joule", "Energy is conserved: it only changes form, never disappears.", "能量守恆：只會轉換形式，永不消失。"], ["1C_boyle", "At constant temperature, pV = constant for a fixed mass of gas.", "溫度不變時，定量氣體 pV = 常數。"], ["1D_boltzmann", "Heating a gas makes its particles move faster on average.", "加熱氣體，粒子平均速率上升。"], ["1E_black", "Specific heat capacity: water heats up slowly and cools slowly.", "比熱容：水升溫慢，降溫也慢。"], ["2A_galileo", "All objects fall with the same acceleration, ignoring air resistance.", "忽略空氣阻力，所有物體下跌加速度相同。"], ["2B_newton_motion", "F = ma: net force equals mass times acceleration.", "F = ma：合力等於質量乘加速度。"], ["2C_descartes", "Projectile motion: horizontal velocity stays constant.", "拋體運動：水平速度保持不變。"], ["2D_newton_gravity", "Gravity weakens with the square of the distance.", "引力隨距離平方減弱。"], ["2E_archimedes", "Upthrust equals the weight of fluid displaced.", "浮力等於排開流體的重量。"], ["2F_watt", "Power is the rate of doing work: P = E/t.", "功率是做功的速率：P = E/t。"], ["2G_huygens_momentum", "Total momentum is conserved in a collision.", "碰撞前後總動量守恆。"], ["3A_snell", "Refraction bends light because its speed changes.", "折射是因為光速改變而偏折。"], ["3B_huygens", "Wave speed = frequency × wavelength.", "波速 = 頻率 × 波長。"], ["3C_young", "Double-slit fringes prove light behaves as a wave.", "雙縫干涉條紋證明光有波的性質。"], ["3D_rayleigh", "The sky is blue because air scatters blue light most.", "天空藍色，因為空氣最散射藍光。"], ["3E_hertz", "Electromagnetic waves travel at 3.0 × 10⁸ m s⁻¹ in vacuum.", "電磁波在真空中以 3.0 × 10⁸ m s⁻¹ 傳播。"], ["4A_coulomb", "Like charges repel; unlike charges attract.", "同性電荷相斥，異性電荷相吸。"], ["4B_ohm", "V = IR: voltage equals current times resistance.", "V = IR：電壓等於電流乘電阻。"], ["4C_ampere", "A current-carrying wire creates a magnetic field around it.", "載流導線周圍會產生磁場。"], ["4D_faraday", "A changing magnetic field induces an e.m.f.", "變化的磁場會感生電動勢。"], ["4E_volta", "In series, the same current flows through every component.", "串聯電路中，各元件電流相同。"], ["4F_tesla", "Transformers change a.c. voltage using electromagnetic induction.", "變壓器利用電磁感應改變交流電壓。"], ["5A_curie", "Radioactive decay is random and spontaneous.", "放射性衰變是隨機和自發的。"], ["5B_becquerel", "Alpha particles are stopped by a sheet of paper.", "α 粒子可被一張紙阻擋。"], ["5C_einstein", "E = mc²: mass and energy are equivalent.", "E = mc²：質量與能量等價。"], ["E1A_kepler", "Planets sweep equal areas in equal times.", "行星在相等時間掃過相等面積。"], ["E1B_stefan", "Hotter objects radiate much more energy.", "溫度越高，輻射能量越多。"], ["E1C_doppler", "Approaching sources sound higher in pitch: the Doppler effect.", "聲源接近時音調變高：多普勒效應。"], ["E2A_einstein", "Light consists of photons with energy E = hf.", "光由光子組成，能量 E = hf。"], ["E2B_bohr", "Electrons occupy discrete energy levels in an atom.", "電子在原子中佔據不連續的能階。"], ["E2C_broglie", "Matter also has wave properties: λ = h/p.", "物質也有波的性質：λ = h/p。"], ["E3A_lambert", "Illuminance falls with the square of the distance.", "照度隨距離平方減弱。"], ["E3B_fourier", "Heat conduction is faster through better conductors.", "導熱越好，熱傳導越快。"], ["E3C_betz", "No wind turbine can capture more than 59% of wind energy.", "風力發電機最多只能捕獲 59% 風能。"], ["E4A_helmholtz", "Sound pitch depends on frequency; loudness on amplitude.", "音調取決於頻率，響度取決於振幅。"], ["E4B_bell", "Sound needs a medium; it cannot travel through vacuum.", "聲音需要介質，不能在真空傳播。"], ["E4C_rontgen", "X-rays are high-frequency electromagnetic waves.", "X 射線是高頻電磁波。"]];
+  var tip=document.getElementById('load-tip');
+  var imgs=[document.getElementById('load-sci-img'),document.getElementById('load-sci-img2')];
+  var order=cards.slice().sort(function(){return Math.random()-0.5;}), idx=0, front=0;
+  function setImg(el,name){ if(el) el.src='img/scientists/'+name+'.webp'; }
+  setImg(imgs[0],order[0][0]); setImg(imgs[1],order[1][0]); showTip();
+  if(imgs[1]) imgs[1].style.opacity='0';
+  var carIv=setInterval(function(){
+    idx=(idx+1)%order.length; front=1-front;
+    if(imgs[front]) imgs[front].style.opacity='1';
+    if(imgs[1-front]) imgs[1-front].style.opacity='0';
+    setImg(imgs[1-front],order[(idx+1)%order.length][0]); showTip();
+  },2600);
+  function showTip(){ if(tip) tip.innerHTML='<span class="load-tip-en">'+order[idx][1]+'</span><span class="load-tip-zh">'+order[idx][2]+'</span>'; }
+  var bar=document.getElementById('load-bar'), prog=0;
+  var barIv=setInterval(function(){ prog=Math.min(88,prog+Math.random()*14); if(bar) bar.style.width=prog+'%'; },220);
+  var t=Date.now();
+  var el0=document.getElementById('app-skeleton');
+  var showIv=setTimeout(function(){ if(el0) el0.classList.add('show'); },600);
+  function hide(){ clearTimeout(showIv); var el=document.getElementById('app-skeleton'); if(!el) return;
+    if(!el.classList.contains('show')){ el.remove(); return; }
+    clearInterval(barIv); clearInterval(carIv); if(bar) bar.style.width='100%';
+    var wait=Math.max(0,450-(Date.now()-t));
+    setTimeout(function(){ el.classList.add('done'); setTimeout(function(){ el.remove(); },500); },wait); }
+  if(document.readyState==='complete') hide(); else window.addEventListener('load',hide);
+  setTimeout(hide,8000);
+})();
+</script>
 <!-- ======================= FIXED UI ======================= -->
 <canvas id="particle-canvas" aria-hidden="true"></canvas>
 <div id="bg-eq-layer" aria-hidden="true"></div>
