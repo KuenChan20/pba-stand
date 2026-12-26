@@ -63,19 +63,21 @@ export function pushProgress(prog, s, nowMs) {
   prog.ready = true;
 }
 
-/* v7.0.8: ease the DISPLAY position every rendered frame. The old code let
-   `commanded` step 2.31-5.5 m on each 250 ms snapshot and restarted its
-   interpolation, which read as a visible stutter. Exponential tracking keeps
-   normal running continuous; the 22 m/s cap turns answer jumps into a glide. */
+/* v7.0.8 + Round 1 dead-reckoning: extrapolate forward using the learned
+   velocity `prog.rate` between 250ms–1000ms network/logic ticks so the horse
+   and camera glide smoothly at 60fps without periodic speed pulses. */
 export function sampleProgress(prog, nowMs) {
   if (!prog.ready) return 0;
   if (!prog.viewAt) prog.viewAt = nowMs;
   const dt = Math.max(0, Math.min(0.4, (nowMs - prog.viewAt) / 1000));
   prog.viewAt = nowMs;
-  const target = Math.max(0, Math.min(TRACK_METERS, prog.commanded));
-  const diff = target - prog.view;
-  const smooth = Math.abs(diff) * (1 - Math.exp(-8 * dt));
-  const step = Math.min(smooth, CATCHUP_SPEED * dt);
+  const age = prog.at ? Math.max(0, Math.min(0.85, (nowMs - prog.at) / 1000)) : 0;
+  const vel = Number.isFinite(prog.rate) ? Math.max(0, Math.min(48, prog.rate)) : 0;
+  const predicted = Math.max(0, Math.min(TRACK_METERS, prog.commanded + vel * age));
+  const diff = predicted - prog.view;
+  const smooth = Math.abs(diff) * (1 - Math.exp(-9.5 * dt));
+  const cap = Math.max(CATCHUP_SPEED, vel * 1.35 + 4);
+  const step = Math.min(smooth, cap * dt);
   if (step > 0.00001) prog.view += Math.sign(diff) * step;
   return prog.view;
 }

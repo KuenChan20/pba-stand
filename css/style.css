@@ -1206,7 +1206,7 @@ body.race3d-on #screen-race .race-gap{flex:0 1 auto;max-width:11rem;font-size:.6
   .race-dist{top:3.4rem;right:.6rem;width:7.8rem;font-size:.6rem}
 }
 /* v7.3.1: online rider nameplates (Google avatar + display name) tracked in 3D. */
-.pbr-nameplate{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px;transition:opacity .25s}
+.pbr-nameplate{position:absolute;left:0;top:0;z-index:7;pointer-events:none;transform:translate3d(-9999px,-9999px,0) translate(-50%,-100%);will-change:transform;display:flex;flex-direction:column;align-items:center;gap:2px;transition:opacity .25s}
 .pbr-nameplate .pbr-avatar{width:26px;height:26px;border-radius:50%;border:2px solid #c9a84c;object-fit:cover;background:#1a1822}
 .pbr-nameplate .pbr-initials{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1a1822;border:2px solid #c9a84c;font-size:.6rem;color:var(--gold-light)}
 .pbr-np-name{font-family:'Noto Serif TC',serif;font-size:.62rem;line-height:1;color:#fff8ec;text-shadow:0 1px 4px #000,0 0 8px #000;white-space:nowrap}
@@ -1304,10 +1304,6 @@ body.race3d-on #screen-race #btn-golden-spin{display:none}
 .run-combo-num{font-family:'Cinzel',serif;font-weight:900;font-size:1.85rem;color:#ff9d00;line-height:1;text-shadow:0 0 14px rgba(255,140,0,.8)}
 .run-combo.golden .run-combo-num{color:#ffd700!important;text-shadow:0 0 20px rgba(255,215,0,.95)!important;animation:comboHot .4s ease infinite alternate}
 .run-combo-label{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:2px;color:#ffb84d}
-.tusk-act{font-family:'Cinzel',serif;font-weight:700;font-size:.7rem;letter-spacing:3px;color:var(--text-dim);transition:color .3s;white-space:nowrap}
-.tusk-act.b-2{color:#b3a5ff;text-shadow:0 0 10px rgba(179,165,255,.7)}
-.tusk-act.b-3{color:#ffcf6b;text-shadow:0 0 12px rgba(255,207,107,.7)}
-.tusk-act.b-4{color:#ffd700;text-shadow:0 0 16px rgba(255,215,0,.9);animation:comboHot .5s ease infinite alternate}
 .golden-spin-btn{display:inline-flex;align-items:center;gap:.42rem;font-family:'Cinzel',serif;font-size:.66rem;font-weight:700;letter-spacing:1px;padding:.55rem .85rem;border-radius:8px;border:1px solid rgba(255,215,0,.4);background:rgba(255,215,0,.08);color:var(--gold);cursor:pointer;transition:all .2s;box-shadow:0 0 12px rgba(255,215,0,.12);min-height:44px}
 .golden-spin-btn:hover:not(:disabled){background:rgba(255,215,0,.16);box-shadow:0 0 18px rgba(255,215,0,.3)}
 .golden-spin-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -1341,6 +1337,7 @@ body.race3d-on .race-stick{
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body.race3d-on .race-stage3d.bursting{box-shadow:inset 0 0 110px rgba(255,215,0,.32)}
+body.race3d-on .race-stage3d.quiz-shielded::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 42px rgba(240,208,96,.22);border:1px solid rgba(240,208,96,.28)}
 .race-webgl-fail{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;padding:1.2rem;text-align:center;background:rgba(26,26,36,.94);color:var(--text);font-family:'Noto Serif TC',serif}
 .race-webgl-fail[hidden]{display:none !important}
 .race-webgl-fail strong{font-family:'Cinzel',serif;letter-spacing:2px;color:var(--gold-light);font-size:1rem}
@@ -1479,7 +1476,7 @@ body.race3d-on .race-stage3d.bursting{box-shadow:inset 0 0 110px rgba(255,215,0,
 .notes-chapter-sub{font-size:.72rem;color:var(--text-dim);margin-top:.25rem;line-height:1.3}
 @media(prefers-reduced-motion:reduce){
   .race-arena.golden::after{animation:none}
-  .tusk-act.b-4,.run-combo.golden .run-combo-num{animation:none}
+  .run-combo.golden .run-combo-num{animation:none}
   .race-timer.danger,.race-gap.behind,.combo-meter.hot .combo-num{animation:none}
   body.shake{animation:none}
 }
@@ -1653,6 +1650,12 @@ body.race3d-on .race-stage3d.bursting{box-shadow:inset 0 0 110px rgba(255,215,0,
 .pbr-copy{display:block;margin:0 auto .4rem;padding:.3rem .7rem;min-height:36px;border-radius:8px;border:1px solid rgba(201,168,76,.35);background:rgba(10,10,15,.6);color:var(--gold-light);font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.1em;cursor:pointer}
 .pbr-copy:hover{background:rgba(201,168,76,.14);border-color:var(--gold)}
 .pbr-copy:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
+/* Online WebSocket live connection indicator */
+.pbr-ws-status{display:inline-flex;align-items:center;gap:.35rem;padding:.18rem .55rem;border-radius:999px;font-family:'Noto Serif TC',serif;font-size:.72rem;letter-spacing:.04em;border:1px solid rgba(46,204,102,.45);background:rgba(12,24,18,.78);color:#7dff9a;white-space:nowrap}
+.pbr-ws-status::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.pbr-ws-status[data-state="reconnecting"]{border-color:rgba(255,196,61,.55);background:rgba(32,24,10,.82);color:#ffd25c;animation:wsBlink 1.1s ease-in-out infinite}
+.pbr-ws-status[hidden]{display:none !important}
+@keyframes wsBlink{0%,100%{opacity:1}50%{opacity:.45}}
 /* Online race progress bar */
 .pbr-dist{position:absolute;top:4rem;right:.9rem;z-index:6;width:min(11.5rem,46vw);padding:.24rem .45rem;border-radius:8px;background:rgba(10,10,15,.62);border:1px solid rgba(201,168,76,.35);font-family:'Cinzel',serif;font-size:11px;color:var(--gold-light);text-align:right;pointer-events:none}
 .pbr-dist .race-dist-bar{margin-top:.2rem}
@@ -2060,8 +2063,8 @@ body.race3d-on #screen-pbr-race .run-retreat{z-index:10}
 }
 
 /* ================= v7.23.3 — BALL RUN HOME DUPLICATE ================= */
-/* The fixed top-left HOME button is the single home action on the Ball Run hub. */
-#screen-pbr #pbr-mode-back,
+/* The hub top-left back button stays crisp, compact, and easy to tap. */
+#screen-pbr #pbr-mode-back{display:inline-flex!important;align-self:flex-start;width:auto!important;margin:0 0 .35rem!important;padding:.42rem .9rem!important;filter:none!important;position:relative;z-index:5}
 
 /* ================= v7.23.2 — P3E TITLE LIFT ================= */
 .title-bg{filter:brightness(.68) saturate(.8) blur(1.5px)}
@@ -2975,3 +2978,133 @@ body.in-zone-map #home-btn,body.in-zone-list #home-btn,body.in-scientist #home-b
     color:rgba(255,255,255,.88)!important;text-shadow:none!important;
   }
 }
+
+/* ================= BALL RUN ROUND 2 — GRAND PRIX UI OVERHAUL ================= */
+/* Hide global floating audio/profile circles during 3D race so top-right HUD never overlaps */
+body.race3d-on .top-right-btns,
+body.race3d-on #home-btn{display:none!important}
+
+/* Entry Hub: poster mode cards with spec pills & sleek horizontal join bar */
+.pbr-mode-card{border:1px solid rgba(240,208,96,.28);box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.pbr-mode-card::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,232,160,.16) 50%,transparent 70%);transform:translateX(-120%);transition:transform .55s ease}
+.pbr-mode-card:hover::after{transform:translateX(120%)}
+.pbr-mode-card:hover{transform:translateY(-4px);border-color:rgba(255,215,0,.72);box-shadow:0 16px 38px rgba(0,0,0,.48),0 0 24px rgba(240,208,96,.16)}
+.pbr-mode-specs{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:auto;padding-top:.55rem}
+.pbr-mode-specs span{font-family:'Cinzel','Noto Serif TC',serif;font-size:.66rem;font-weight:700;letter-spacing:.08em;padding:.18rem .52rem;border-radius:999px;border:1px solid rgba(240,208,96,.42);background:rgba(10,10,16,.72);color:var(--gold-light)}
+.pbr-mode-card#pbr-pick-online .pbr-mode-specs span{border-color:rgba(192,132,252,.5);color:#ebd2ff}
+.pbr-mode-card.is-locked::before{content:'需學校帳號登入';position:absolute;top:.7rem;right:.7rem;z-index:3;font-size:.68rem;font-family:'Noto Serif TC',serif;padding:.18rem .55rem;border-radius:999px;background:rgba(18,14,26,.88);border:1px solid rgba(240,208,96,.55);color:var(--gold-light)}
+
+@media(min-width:861px){
+  #pbr-mode .pbr-mode-grid{order:4;margin:.25rem 0 .85rem}
+  #pbr-mode #pbr-join-form{order:5}
+  #pbr-mode #pbr-flag-note{order:6}
+  #pbr-mode .pbr-look{order:7}
+  .pbr-join-form{flex-direction:row;align-items:center;justify-content:space-between;gap:1rem;max-width:100%;margin:.2rem auto .9rem;padding:.7rem 1rem;border-radius:14px;border:1px solid rgba(201,168,76,.35);background:linear-gradient(135deg,rgba(18,16,28,.9),rgba(28,24,38,.86))}
+  .pbr-join-copy{text-align:left;flex:1 1 auto}
+  .pbr-join-copy p{text-align:left;margin:0}
+  .pbr-join-copy .pbr-join-lead{font-size:1rem;font-weight:700;color:var(--gold-light)}
+  .pbr-join-copy #pbr-code-hint{font-size:.76rem;color:var(--text-dim)}
+  .pbr-join-form input{max-width:11.5rem;min-height:48px;font-size:1.55rem;letter-spacing:.34em}
+  .pbr-join-form .big-cta{min-height:48px;min-width:10.5rem;padding:.55rem 1.1rem;font-size:.92rem}
+}
+
+/* Rider Look dual-color swatch preview */
+.pbr-look-swatch{display:inline-flex;width:24px;height:14px;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.35);flex:0 0 auto;box-shadow:0 0 8px rgba(0,0,0,.45)}
+.pbr-look-swatch i{flex:1;display:block;height:100%}
+.pbr-look-btn{display:inline-flex;align-items:center;gap:.45rem}
+.pbr-look-btn .pbr-look-swatch{width:18px;height:12px}
+
+/* Topic picker picked-order badge */
+.topic-card[data-pick-order]::before{content:attr(data-pick-order);position:absolute;top:.35rem;right:.45rem;z-index:2;font-family:'Cinzel','Noto Serif TC',serif;font-size:.62rem;font-weight:700;padding:.08rem .38rem;border-radius:999px;background:rgba(255,215,0,.92);color:#1a1406;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.topic-card.picked::after{display:none}
+
+/* Starting Grid Lobby */
+.pbr-ready-bar{width:100%;height:5px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;flex:0 0 100%}
+.pbr-ready-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#f0b840,#46d67a);transition:width .35s ease}
+#pbr-seats .pbr-seat{position:relative;border-left:3px solid rgba(255,196,61,.65);background:rgba(22,20,32,.78);padding:.4rem .55rem}
+#pbr-seats .pbr-seat.is-ready{border-left-color:#38d975;background:rgba(16,32,24,.72)}
+#pbr-seats .pbr-seat.is-offline{border-left-color:#727684;opacity:.62;filter:grayscale(.45)}
+#pbr-seats .pbr-seat.you{box-shadow:0 0 0 1px rgba(240,208,96,.55)}
+
+/* Skill Medallions: keycaps, cooldown fill overlay, first-time pulse hint */
+.race-skill-stack .race-burst-btn{position:relative;overflow:hidden}
+.race-skill-stack .race-burst-btn::after{content:'';position:absolute;left:0;right:0;bottom:0;height:var(--cd-pct,0%);background:rgba(8,8,14,.62);border-top:1px solid rgba(255,215,0,.45);pointer-events:none;transition:height .18s linear}
+.race-skill-stack .race-burst-btn:not(.is-cooling)::after{height:0;border-top:none}
+.skill-keycap{display:none;position:absolute;top:5px;left:6px;z-index:2;font-family:'Cinzel',serif;font-size:.62rem;font-weight:700;padding:1px 5px;border-radius:4px;background:rgba(10,10,16,.85);border:1px solid rgba(240,208,96,.5);color:var(--gold-light);line-height:1.2}
+@media(pointer:fine){.skill-keycap{display:inline-block}}
+.race-burst-btn.needs-hint{animation:skillHintPulse 1.3s ease-in-out infinite}
+@keyframes skillHintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,215,0,.55)}50%{box-shadow:0 0 0 8px rgba(255,215,0,0),0 0 22px rgba(255,215,0,.5)}}
+
+/* Skill-themed Quiz Card + 4s Quick-Answer Bar + 2x2 Option Grid */
+.race-quick-bar{height:3px;width:100%;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:0 0 .5rem}
+.race-quick-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd700,#ff8f2c);transform-origin:left center}
+#race-console.open .race-quick-bar i,
+#pbr-console.open .race-quick-bar i{animation:quickBarDrain 4s linear forwards}
+@keyframes quickBarDrain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+body.race3d-on #screen-race .race-console[data-skill="golden"] .race-qwrap,
+body.race3d-on #screen-pbr-race .race-console[data-skill="golden"]{border-color:rgba(255,215,0,.68);box-shadow:0 14px 36px rgba(0,0,0,.45),0 0 24px rgba(255,215,0,.18)}
+body.race3d-on #screen-race .race-console[data-skill="stand"] .race-qwrap,
+body.race3d-on #screen-pbr-race .race-console[data-skill="stand"]{border-color:rgba(192,132,252,.78);box-shadow:0 14px 36px rgba(0,0,0,.45),0 0 24px rgba(168,85,247,.25)}
+@media(min-width:680px){
+  #run-options,#pbr-options{display:grid!important;grid-template-columns:1fr 1fr;gap:.55rem}
+  #run-options .quiz-option,#pbr-options .quiz-option{margin:0!important;min-height:52px;font-size:.96rem}
+}
+
+/* Results Top 3 Podium */
+.pbr-podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:.65rem;align-items:end;max-width:40rem;margin:.8rem auto 1rem}
+.pbr-podium[hidden]{display:none!important}
+.pbr-pod-card{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.75rem .5rem;border-radius:14px;border:1px solid rgba(201,168,76,.35);background:linear-gradient(180deg,rgba(30,26,42,.92),rgba(14,12,20,.94));text-align:center}
+.pbr-pod-card.p1{order:2;padding-top:1.15rem;border-color:#ffd700;background:linear-gradient(180deg,rgba(62,48,18,.9),rgba(18,14,10,.95));box-shadow:0 8px 28px rgba(255,215,0,.18)}
+.pbr-pod-card.p2{order:1;border-color:#c8cdd8}
+.pbr-pod-card.p3{order:3;border-color:#cd7f32}
+.pbr-pod-medal{font-family:'Cinzel',serif;font-weight:900;font-size:1.15rem;color:var(--gold-light)}
+.pbr-pod-card.p2 .pbr-pod-medal{color:#d8dde8}
+.pbr-pod-card.p3 .pbr-pod-medal{color:#e09a58}
+.pbr-pod-card .pbr-face{width:46px;height:46px;flex-basis:46px}
+.pbr-pod-name{font-size:.86rem;font-weight:700;color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbr-pod-km{font-family:'Cinzel',serif;font-size:.76rem;color:var(--gold-light);font-variant-numeric:tabular-nums}
+
+/* Collapsible Mistake Review */
+.rr-mistakes{margin:.7rem 0;border:1px solid rgba(201,168,76,.32);border-radius:10px;background:rgba(14,12,20,.72);text-align:left;overflow:hidden}
+.rr-mistakes[hidden]{display:none!important}
+.rr-mistakes summary{cursor:pointer;padding:.55rem .8rem;font-size:.88rem;color:var(--gold-light);font-family:'Noto Serif TC',serif}
+.rr-mistakes-list{display:flex;flex-direction:column;gap:.45rem;padding:0 .75rem .7rem;max-height:14rem;overflow-y:auto}
+.rr-mistake-item{padding:.45rem .6rem;border-radius:8px;border:1px solid rgba(231,76,60,.28);background:rgba(36,16,18,.45);font-size:.8rem;line-height:1.4}
+.rr-mistake-q{color:var(--text);margin-bottom:.22rem}
+.rr-mistake-ans{color:#7dff9a;font-size:.76rem}
+.rr-mistake-you{color:#ff9488;font-size:.76rem;margin-right:.6rem}
+
+/* ================= BALL RUN ROUND 2.5 — COMPACT HUB & OPTION A TABS ================= */
+#screen-pbr{padding-top:max(1.2rem,env(safe-area-inset-top,0px))!important}
+#pbr-mode .screen-title{font-size:clamp(1.65rem,2.7vw,2.15rem)!important;margin:.15rem 0 .2rem!important}
+#pbr-mode .screen-title .screen-title-zh{font-size:.78rem!important;margin-top:.15rem!important}
+#pbr-mode .screen-sub{font-size:.86rem!important;margin:.15rem 0 .75rem!important}
+/* Preserve 16:9 poster artwork on SOLO / ONLINE entry cards */
+#pbr-mode .pbr-mode-card{aspect-ratio:16 / 9;min-height:0!important;height:auto}
+#pbr-mode .pbr-mode-body{min-height:0!important;height:100%;justify-content:flex-end;padding:.95rem 1.05rem}
+#pbr-mode .pbr-mode-bg{opacity:.95;background-size:cover;background-position:center}
+#pbr-mode .pbr-mode-shade{background:linear-gradient(180deg,rgba(10,10,16,.05) 0%,rgba(10,10,16,.36) 48%,rgba(10,10,16,.9) 100%)}
+#pbr-mode .pbr-mode-specs{margin-top:.35rem;padding-top:0}
+.picker-nav-group{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+
+/* Option A: Domain Tabs Bar */
+.topic-tabs{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin:.55rem 0 .75rem}
+.topic-tab{display:inline-flex;align-items:center;gap:.38rem;padding:.42rem .75rem;border-radius:999px;border:1px solid rgba(201,168,76,.28);background:rgba(18,16,28,.78);color:var(--text-dim);font-family:'Noto Serif TC','Cinzel',serif;font-size:.82rem;cursor:pointer;transition:all .18s}
+.topic-tab:hover{border-color:var(--zc,var(--gold));color:var(--text)}
+.topic-tab.active{border-color:var(--zc,var(--gold));background:rgba(36,30,48,.95);color:var(--gold-light);box-shadow:0 0 0 1px var(--zc,var(--gold)),0 4px 14px rgba(0,0,0,.35)}
+.topic-tab-dot{width:8px;height:8px;border-radius:50%;background:var(--zc,var(--gold));flex:0 0 auto}
+.topic-tab-badge{font-family:'Cinzel',serif;font-size:.66rem;font-weight:700;padding:0 .38rem;min-width:1.15rem;text-align:center;border-radius:999px;background:rgba(255,215,0,.9);color:#1a1406}
+.topic-tab-badge:empty{display:none}
+#run-topic-grid .run-topic-group .sci-grid,
+#pbr-sci-grid .run-topic-group .sci-grid{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:.55rem}
+#run-topic-grid .topic-card,
+#pbr-sci-grid .topic-card{min-height:6.6rem;padding:.65rem .72rem}
+
+/* Option A: Bottom Selected Topics Tray */
+.topic-tray{display:flex;flex-wrap:wrap;align-items:center;gap:.38rem;margin:.85rem 0 .35rem;padding:.55rem .75rem;border-radius:12px;border:1px solid rgba(201,168,76,.35);background:rgba(16,14,24,.9)}
+.topic-tray[hidden]{display:none!important}
+.topic-tray-label{font-size:.76rem;color:var(--gold-light);font-weight:700;margin-right:.2rem;white-space:nowrap}
+.topic-chip{display:inline-flex;align-items:center;gap:.3rem;padding:.22rem .55rem;border-radius:999px;border:1px solid rgba(240,208,96,.42);background:rgba(240,208,96,.1);color:var(--text);font-size:.74rem;cursor:pointer;transition:background .15s,border-color .15s}
+.topic-chip:hover{background:rgba(231,76,60,.2);border-color:rgba(231,76,60,.65);color:#ffd8d4}
+.topic-chip b{font-family:'Cinzel',serif;font-size:.66rem;color:var(--gold-light)}
+.topic-chip i{font-style:normal;opacity:.75;font-size:.78rem}

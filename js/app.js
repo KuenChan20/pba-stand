@@ -1568,6 +1568,7 @@ function restoreNormalBGM(){
 }
 let audioCtx = null;
 function getA(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+window.PBA_GET_AUDIO_CTX = getA;
 function tone(freq, start, dur, type, vol){
   const ctx = getA(), now = ctx.currentTime;
   const o = ctx.createOscillator(), g = ctx.createGain();
@@ -1749,7 +1750,7 @@ function showScreen(name){
   $$('.race-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   SCREENS.forEach(n => $('#screen-'+n).classList.toggle('active', n === name));
   document.title = SCREEN_TITLES[name] || 'Physics Bizarre Adventure';
-  $('#home-btn').style.display = (name === 'title' || name === 'adv' || name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'inline-flex';
+  $('#home-btn').style.display = (name === 'title' || name === 'adv' || name === 'battle' || name === 'race' || name === 'pbr-race' || name === 'pbr' || name === 'routes' || name === 'pbr-sci') ? 'none' : 'inline-flex';
   const topRight = $('.top-right-btns');
   if (topRight) topRight.style.display = (name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'flex';
   window.scrollTo({top:0});
@@ -4536,7 +4537,7 @@ function initRace(routeIdx, customRoute){
   RUN_STATE.qIdx = 0; RUN_STATE.answered = false; RUN_STATE.busy = false;
   RUN_STATE.goal = custom ? RUN_DIST_GOAL : (RUN_DIST_GOAL_BY_ROUTE[routeIdx] || RUN_DIST_GOAL);
   RUN_STATE.combo = 0; RUN_STATE.maxCombo = 0; RUN_STATE.correct = 0; RUN_STATE.wrong = 0;
-  RUN_STATE.results = []; RUN_STATE.answeredCount = 0; RUN_STATE.dist = 0; RUN_STATE.rank = 1;
+  RUN_STATE.results = []; RUN_STATE.mistakes = []; RUN_STATE.answeredCount = 0; RUN_STATE.dist = 0; RUN_STATE.rank = 1;
   RUN_STATE.prevRank = 1; RUN_STATE.stumbleUntil = 0; RUN_STATE.qStart = 0;
   RUN_STATE.goldenActive = false; RUN_STATE.goldenUses = 0;
   RUN_STATE.pendingSkill = null;
@@ -4680,12 +4681,6 @@ function renderRunCombo(){
   $('#race-arena').classList.toggle('golden', golden);
   const num = $('#run-combo-num');
   if (num) num.textContent = RUN_STATE.combo;
-  const tusk = $('#tusk-act');
-  if (tusk){
-    const act = RUN_STATE.combo >= 8 ? 'b-4' : RUN_STATE.combo >= 6 ? 'b-3' : RUN_STATE.combo >= 4 ? 'b-2' : '';
-    tusk.className = 'tusk-act ' + act;
-    tusk.textContent = 'TUSK ACT' + (RUN_STATE.combo >= 8 ? '4' : RUN_STATE.combo >= 6 ? '3' : RUN_STATE.combo >= 4 ? '2' : '1');
-  }
 }
 
 let windHudAt = 0;
@@ -4742,6 +4737,8 @@ function renderGoldenBtn(){
     burst.classList.toggle('active', bursting);
     burst.classList.toggle('is-ready', usable);
     burst.classList.toggle('is-cooling', cdLeft > 0);
+    const needsHint = usable && RUN_STATE.answeredCount === 0 && RUN_STATE.goAt > 0 && (now - RUN_STATE.goAt) >= 6000;
+    burst.classList.toggle('needs-hint', needsHint);
     burst.style.setProperty('--cd-pct', cdPct.toFixed(1) + '%');
     const burstLabel = burst.querySelector('.race-burst-label');
     if (burstLabel){ if (burstLabel.textContent !== label) burstLabel.textContent = label; }
@@ -4818,7 +4815,11 @@ function renderRunQuestion(){
     renderMathInElement($('#run-options'), rOpts);
   }
   const consoleEl = $('#race-console');
-  if (consoleEl) consoleEl.classList.add('open');
+  if (consoleEl) {
+    consoleEl.classList.add('open');
+    consoleEl.setAttribute('data-skill', RUN_STATE.pendingSkill || 'golden');
+  }
+  try { if (window.PBR3D && PBR3D.setQuizShield) PBR3D.setQuizShield(true); } catch (e) {}
   const wrap = document.querySelector('#race-console .race-qwrap');
   if (wrap && race3dMode){
     wrap.setAttribute('role', 'dialog');
@@ -4899,6 +4900,8 @@ function runAnswer(i){
     opts[i].classList.add('wrong');
     opts[q.answer].classList.add('reveal-correct');
     RUN_STATE.results.push(false);
+    if (!RUN_STATE.mistakes) RUN_STATE.mistakes = [];
+    RUN_STATE.mistakes.push({ q: q.q, picked: q.options[i] || '', answer: q.options[q.answer] || '' });
     RUN_STATE.wrong++;
     RUN_STATE.combo = 0;
     RUN_STATE.stumbleUntil = Date.now() + RUN_STUMBLE_MS;
@@ -4927,6 +4930,7 @@ function runAnswer(i){
     raceAnswerCloseTimer = 0;
     const shell = $('#race-console');
     if (shell) shell.classList.remove('open');
+    try { if (window.PBR3D && PBR3D.setQuizShield) PBR3D.setQuizShield(false); } catch (e) {}
     try {
       showRaceVerdictToast(verdictText, verdictGood, 'race-arena');
       if (correct){
@@ -5399,6 +5403,7 @@ function finishRun(byTime){
   clearRaceTick();
   const consoleEl = $('#race-console');
   if (consoleEl) consoleEl.classList.remove('open');
+  try { if (window.PBR3D && PBR3D.setQuizShield) PBR3D.setQuizShield(false); } catch (e) {}
   pushRace3D();
   const rank = recomputeRank();
   const reached = RUN_STATE.dist >= RUN_STATE.goal;
@@ -5465,6 +5470,31 @@ function finishRun(byTime){
     }
   }catch(e){}
   $('#rr-notices').innerHTML = notices.join('');
+  const mBox = $('#rr-mistakes');
+  const mList = $('#rr-mistakes-list');
+  const mSum = $('#rr-mistakes-summary');
+  const mistakes = Array.isArray(RUN_STATE.mistakes) ? RUN_STATE.mistakes : [];
+  if (mBox && mList) {
+    if (mistakes.length) {
+      mBox.hidden = false;
+      mBox.open = false;
+      if (mSum) mSum.textContent = '本場錯題重溫（' + mistakes.length + ' 題）';
+      mList.innerHTML = mistakes.map((m, idx) =>
+        '<div class="rr-mistake-item"><div class="rr-mistake-q">' + (idx + 1) + '. ' + esc(m.q) + '</div>' +
+        '<div><span class="rr-mistake-you">你答：' + esc(m.picked) + '</span>' +
+        '<span class="rr-mistake-ans">正解：' + esc(m.answer) + '</span></div></div>'
+      ).join('');
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(mList, { delimiters:[
+          {left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},
+          {left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true},
+        ], throwOnError:false });
+      }
+    } else {
+      mBox.hidden = true;
+      mList.innerHTML = '';
+    }
+  }
   openOverlay('overlay-run-result', '#btn-run-again');
   for (let k = 0; k < 8; k++) setTimeout(() => spawnMenace(Math.random()*80+10, Math.random()*50+10, 2.4), k*140);
 }
@@ -5525,6 +5555,11 @@ function openRouteSelect(){
   topicPickerMode = 'run';
   showScreen('routes');
   playSound('open');
+  if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(() => { try { if (window.PBR3D && PBR3D.prewarm) PBR3D.prewarm(); } catch (e) {} }, { timeout: 1200 });
+  } else {
+    setTimeout(() => { try { if (window.PBR3D && PBR3D.prewarm) PBR3D.prewarm(); } catch (e) {} }, 250);
+  }
 }
 function renderRoutesScreen(){
   const titleEl = $('#screen-routes .screen-title');
@@ -5603,22 +5638,54 @@ function runTopicCardHTML(item, picked){
       '</div>' +
     '</div></div>';
 }
+let activeRunZoneId = MAIN_ZONE_IDS[0];
+function renderRunTopicTabs(mainGroups){
+  const tabsEl = $('#run-topic-tabs');
+  if (!tabsEl) return;
+  if (!mainGroups.some(g => g.zone.id === activeRunZoneId) && mainGroups[0]) {
+    activeRunZoneId = mainGroups[0].zone.id;
+  }
+  tabsEl.innerHTML = mainGroups.map(g => {
+    const cnt = g.items.filter(it => pickedRunTopics.indexOf(it.tid) >= 0).length;
+    const active = g.zone.id === activeRunZoneId;
+    return '<button type="button" class="topic-tab' + (active ? ' active' : '') + '" role="tab" aria-selected="' + active + '" data-zone-tab="' + esc(g.zone.id) + '" style="--zc:' + esc(g.zone.color || '#c9a84c') + '">' +
+      '<span class="topic-tab-dot" aria-hidden="true"></span>' +
+      '<span>' + esc(g.zone.zh || g.zone.en || g.zone.id) + '</span>' +
+      '<span class="topic-tab-badge">' + (cnt ? cnt : '') + '</span></button>';
+  }).join('');
+}
+function renderRunTopicTray(){
+  const tray = $('#run-topic-tray');
+  if (!tray) return;
+  if (!pickedRunTopics.length){ tray.hidden = true; tray.innerHTML = ''; return; }
+  const map = runTopicMap();
+  tray.hidden = false;
+  tray.innerHTML = '<span class="topic-tray-label">已選課題（點選移除）：</span>' +
+    pickedRunTopics.map((tid, idx) => {
+      const it = map[tid];
+      const lbl = it ? (it.topic.en || it.topic.zh || tid) : tid;
+      return '<button type="button" class="topic-chip" data-remove-topic="' + esc(tid) + '"><b>' + (idx === 0 ? '★' : '#' + (idx + 1)) + '</b><span>' + esc(lbl) + '</span><i aria-hidden="true">×</i></button>';
+    }).join('');
+}
 function renderRunTopicPick(){
   const grid = $('#run-topic-grid');
   if (!grid) return;
   const map = runTopicMap();
   pickedRunTopics = pickedRunTopics.filter(tid => map[tid]);
-  const groupHTML = g => {
-    const cards = g.items.map(item => runTopicCardHTML(item, pickedRunTopics.indexOf(item.tid) >= 0)).join('');
-    const allPicked = g.items.length > 0 && g.items.every(item => pickedRunTopics.indexOf(item.tid) >= 0);
-    return '<div class="sci-group run-topic-group" style="--zc:' + esc(g.zone.color || '#999') + '">' +
-      '<h3><span class="sg-en">' + esc(g.zone.en || '') + '</span><span class="sg-zh">' + esc(g.zone.zh || '') + '</span>' +
-      '<button type="button" class="sg-zone-toggle" data-zone-toggle="' + esc(g.zone.id) + '">' + (allPicked ? '取消本領域' : '全選本領域') + '</button></h3>' +
-      '<div class="sci-grid">' + cards + '</div></div>';
-  };
   const allGroups = runTopicGroups();
   const mainGroups = MAIN_ZONE_IDS.map(id => allGroups.find(g => g.zone.id === id)).filter(Boolean);
-  grid.innerHTML = mainGroups.map(groupHTML).join('');
+  renderRunTopicTabs(mainGroups);
+  const cur = mainGroups.find(g => g.zone.id === activeRunZoneId) || mainGroups[0];
+  if (cur) {
+    const cards = cur.items.map(item => runTopicCardHTML(item, pickedRunTopics.indexOf(item.tid) >= 0)).join('');
+    const allPicked = cur.items.length > 0 && cur.items.every(item => pickedRunTopics.indexOf(item.tid) >= 0);
+    grid.innerHTML = '<div class="sci-group run-topic-group" style="--zc:' + esc(cur.zone.color || '#999') + '">' +
+      '<h3><span class="sg-en">' + esc(cur.zone.en || '') + '</span><span class="sg-zh">' + esc(cur.zone.zh || '') + '</span>' +
+      '<button type="button" class="sg-zone-toggle" data-zone-toggle="' + esc(cur.zone.id) + '">' + (allPicked ? '取消本領域' : '全選本領域') + '</button></h3>' +
+      '<div class="sci-grid">' + cards + '</div></div>';
+  } else {
+    grid.innerHTML = '';
+  }
   updateRunTopicNote();
 }
 function toggleRunZone(zid){
@@ -5657,6 +5724,17 @@ function updateRunTopicNote(limitHit){
   if (clearBtn) clearBtn.disabled = n === 0;
   const lastBtn = $('#btn-run-topics-last');
   if (lastBtn) lastBtn.disabled = !readLastTopics().length;
+  const cards = document.querySelectorAll('#run-topic-grid .sci-card[data-topic]');
+  cards.forEach(c => {
+    const idx = pickedRunTopics.indexOf(c.getAttribute('data-topic'));
+    if (idx === 0) c.setAttribute('data-pick-order', '★ 主賽道');
+    else if (idx > 0) c.setAttribute('data-pick-order', '#' + (idx + 1));
+    else c.removeAttribute('data-pick-order');
+  });
+  const allGroups = runTopicGroups();
+  const mainGroups = MAIN_ZONE_IDS.map(id => allGroups.find(g => g.zone.id === id)).filter(Boolean);
+  renderRunTopicTabs(mainGroups);
+  renderRunTopicTray();
 }
 function toggleRunTopic(tid, card){
   const i = pickedRunTopics.indexOf(tid);
@@ -5697,6 +5775,11 @@ function bindRaceButtons(){
     playSound('click');
     if (window.PBROnline && PBROnline.openMode) PBROnline.openMode(); else showScreen('home');
   };
+  const routesHome = $('#btn-routes-home');
+  if (routesHome) routesHome.onclick = () => {
+    playSound('click');
+    showScreen('home');
+  };
   const topicStart = $('#btn-run-topics-start');
   if (topicStart) topicStart.onclick = startRunTopics;
   const topicLast = $('#btn-run-topics-last');
@@ -5707,6 +5790,19 @@ function bindRaceButtons(){
     pickedRunTopics = prev;
     renderRunTopicPick();
   };
+  const topicRandom = $('#btn-run-topics-random');
+  if (topicRandom) topicRandom.onclick = () => {
+    const pool = runTopicGroups()
+      .filter(g => MAIN_ZONE_IDS.indexOf(g.zone.id) >= 0)
+      .flatMap(g => g.items.map(it => it.tid));
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    pickedRunTopics = pool.slice(0, 6);
+    playSound('click');
+    renderRunTopicPick();
+  };
   const topicClear = $('#btn-run-topics-clear');
   if (topicClear) topicClear.onclick = () => {
     if (!pickedRunTopics.length) return;
@@ -5714,6 +5810,30 @@ function bindRaceButtons(){
     pickedRunTopics = [];
     renderRunTopicPick();
   };
+  const topicTabs = $('#run-topic-tabs');
+  if (topicTabs) {
+    topicTabs.addEventListener('click', e => {
+      const b = e.target.closest('.topic-tab[data-zone-tab]');
+      if (!b) return;
+      activeRunZoneId = b.getAttribute('data-zone-tab');
+      playSound('click');
+      renderRunTopicPick();
+    });
+  }
+  const topicTray = $('#run-topic-tray');
+  if (topicTray) {
+    topicTray.addEventListener('click', e => {
+      const b = e.target.closest('.topic-chip[data-remove-topic]');
+      if (!b) return;
+      const tid = b.getAttribute('data-remove-topic');
+      const idx = pickedRunTopics.indexOf(tid);
+      if (idx >= 0) {
+        pickedRunTopics.splice(idx, 1);
+        playSound('click');
+        renderRunTopicPick();
+      }
+    });
+  }
   const topicGrid = $('#run-topic-grid');
   if (topicGrid){
     topicGrid.addEventListener('click', e => {
@@ -6891,6 +7011,7 @@ window.PBARunBridge = {
   getRoutes: function () { return RUN_ROUTES; },
   getBank: function () { return QUESTION_BANK; },
   getScientists: function () { return scientists; },
+  getMainZoneIds: function () { return MAIN_ZONE_IDS.slice(); },
   getTopicGroups: function () { return runTopicGroups(); },
   getTopicMap: function () { return runTopicMap(); },
   getLastTopics: function () { return readLastTopics(); },
@@ -6898,11 +7019,23 @@ window.PBARunBridge = {
   topicCardHTML: function (item, picked) { return runTopicCardHTML(item, picked); }
 };
 
-/* v7.16.0: rider look presets reuse the existing 3D palettes. v1 is local. */
+/* v7.16.0 + Round 2: all 11 rider look presets with dual-color swatches matching horse.js PALETTES. */
 const RIDER_LOOKS = [
-  { i: 0, name: '無名牛仔' }, { i: 1, name: '沙暴浪人' }, { i: 2, name: '龐喬旅人' },
-  { i: 3, name: '鋼鐵騎士' }, { i: 4, name: '斗篷客' }, { i: 5, name: '荒野劍士' }
+  { i: 0, name: '星塵牛仔', c1: '#5ab8ff', c2: '#c27038' },
+  { i: 1, name: '紫影浪人', c1: '#443266', c2: '#5c3e2e' },
+  { i: 2, name: '青嵐騎手', c1: '#249688', c2: '#8a653a' },
+  { i: 3, name: '黑金騎士', c1: '#d49632', c2: '#2c2426' },
+  { i: 4, name: '白鬃旅人', c1: '#2e7a6c', c2: '#d8b272' },
+  { i: 5, name: '赤焰斗篷', c1: '#9c3238', c2: '#a45434' },
+  { i: 6, name: '銀霜行者', c1: '#5b4694', c2: '#e2dcd0' },
+  { i: 7, name: '緋紅槍騎', c1: '#c4566c', c2: '#6e4430' },
+  { i: 8, name: '翠谷獵人', c1: '#367d62', c2: '#8e6244' },
+  { i: 9, name: '琥珀荒客', c1: '#a83838', c2: '#c48c50' },
+  { i: 10, name: '曜石劍士', c1: '#466698', c2: '#3c302c' },
 ];
+function riderSwatchHTML(l){
+  return '<span class="pbr-look-swatch" aria-hidden="true"><i style="background:' + l.c1 + '"></i><i style="background:' + l.c2 + '"></i></span>';
+}
 function riderLookIndex(){
   let n = 0;
   try { n = parseInt(localStorage.getItem('pba_race_look') || '0', 10); } catch (e) { n = 0; }
@@ -6913,9 +7046,11 @@ function renderRiderLook(){
   if (!list) return;
   const cur = riderLookIndex();
   list.innerHTML = RIDER_LOOKS.map((l, k) =>
-    '<button type="button" class="pbr-look-btn' + (k === cur ? ' on' : '') + '" data-look="' + l.i + '" aria-pressed="' + (k === cur) + '">' + esc(l.name) + '</button>').join('');
+    '<button type="button" class="pbr-look-btn' + (k === cur ? ' on' : '') + '" data-look="' + l.i + '" aria-pressed="' + (k === cur) + '">' + riderSwatchHTML(l) + '<span>' + esc(l.name) + '</span></button>').join('');
   const name = $('#pbr-look-name');
   if (name) name.textContent = RIDER_LOOKS[cur].name;
+  const sw = $('#pbr-look-swatch');
+  if (sw) sw.innerHTML = '<i style="background:' + RIDER_LOOKS[cur].c1 + '"></i><i style="background:' + RIDER_LOOKS[cur].c2 + '"></i>';
   list.onclick = (e) => {
     const b = e.target.closest('.pbr-look-btn');
     if (!b) return;

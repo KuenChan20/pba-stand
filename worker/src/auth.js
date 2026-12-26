@@ -24,12 +24,34 @@ export function jsonResp(data, status, request, env) {
   });
 }
 
+const AUTH_CACHE = new Map();
+const AUTH_CACHE_TTL_MS = 30000;
+const AUTH_CACHE_MAX = 200;
+
+function readAuthCache(token) {
+  const entry = AUTH_CACHE.get(token);
+  if (!entry) return null;
+  if (Date.now() >= entry.exp) { AUTH_CACHE.delete(token); return null; }
+  return entry.user;
+}
+
+function writeAuthCache(token, user) {
+  if (AUTH_CACHE.size >= AUTH_CACHE_MAX) {
+    const oldest = AUTH_CACHE.keys().next().value;
+    if (oldest) AUTH_CACHE.delete(oldest);
+  }
+  AUTH_CACHE.set(token, { user, exp: Date.now() + AUTH_CACHE_TTL_MS });
+}
+
 export async function verifyUser(request, env) {
   const url = new URL(request.url);
   const authHeader = request.headers.get('Authorization') || '';
   let token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
   if (!token) token = String(url.searchParams.get('token') || '').trim();
   if (!token) throw { code: 'unauthorized', status: 401 };
+
+  const cached = readAuthCache(token);
+  if (cached) return cached;
 
   const res = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
     headers: {
@@ -62,5 +84,7 @@ export async function verifyUser(request, env) {
   } catch {}
 
   const avatarUrl = md.avatar_url || md.picture || null;
-  return { id: user.id, email, displayName, avatarUrl };
+  const verified = { id: user.id, email, displayName, avatarUrl };
+  writeAuthCache(token, verified);
+  return verified;
 }

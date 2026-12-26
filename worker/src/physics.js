@@ -194,6 +194,44 @@ export function shuffleDeck(bank) {
   return { publicDeck, answerMap };
 }
 
+export function shuffleDeckIndices(bank) {
+  const n = bank.length;
+  const order = new Array(n);
+  for (let i = 0; i < n; i++) order[i] = i;
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const perms = new Array(n);
+  const answerMap = {};
+  for (let ord = 0; ord < n; ord++) {
+    const perm = [0, 1, 2, 3];
+    for (let i = 3; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [perm[i], perm[j]] = [perm[j], perm[i]];
+    }
+    perms[ord] = perm;
+    answerMap[ord] = perm.indexOf(bank[order[ord]].answer);
+  }
+  return { order, perms, answerMap };
+}
+
+export function buildPublicDeck(bank, meta) {
+  if (!Array.isArray(bank) || !bank.length) return [];
+  if (!meta) return [];
+  if (Array.isArray(meta)) return meta; // legacy deck compatibility
+  const { order, perms } = meta;
+  if (!Array.isArray(order) || !Array.isArray(perms)) return [];
+  const out = new Array(order.length);
+  for (let ord = 0; ord < order.length; ord++) {
+    const q = bank[order[ord]];
+    if (!q) continue;
+    const perm = perms[ord] || [0, 1, 2, 3];
+    out[ord] = { ord, qid: q.qid, prompt: q.prompt, options: perm.map((idx) => q.options[idx]) };
+  }
+  return out;
+}
+
 function bucketOf(outcome) {
   if (outcome === 'finished') return 0;
   if (outcome === 'dnf' || outcome === 'quit') return 2;

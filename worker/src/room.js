@@ -2,7 +2,7 @@ import {
   GOAL, RACE_SECONDS, TRACK_TOTAL_LENGTH,
   raceWindMult, surfaceFromLat, scoreAnswer, accrueCruise,
   humanOfficialKm, botOfficialKm, pickBots, boostPadS,
-  canonBank, shuffleDeck, rankRace,
+  canonBank, shuffleDeckIndices, buildPublicDeck, rankRace,
 } from './physics.js';
 
 const iso = (ms) => (ms == null ? null : new Date(ms).toISOString());
@@ -14,7 +14,31 @@ export class RaceRoom {
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
     this.data = null;
+    this.bank = null;
     this.seq = 0;
+    this.dirtyTick = false;
+  }
+
+  loadBank() {
+    if (this.bank) return this.bank;
+    const rows = [...this.sql.exec("SELECT v FROM kv WHERE k = 'bank' LIMIT 1")];
+    if (rows.length) {
+      this.bank = JSON.parse(rows[0].v);
+      return this.bank;
+    }
+    if (this.data && Array.isArray(this.data.bank)) {
+      this.bank = this.data.bank;
+      return this.bank;
+    }
+    return [];
+  }
+
+  saveBank(bank) {
+    this.bank = Array.isArray(bank) ? bank : [];
+    this.sql.exec(
+      "INSERT INTO kv (k, v) VALUES ('bank', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
+      JSON.stringify(this.bank)
+    );
   }
 
   load() {
@@ -22,6 +46,10 @@ export class RaceRoom {
     const rows = [...this.sql.exec("SELECT v FROM kv WHERE k = 'state' LIMIT 1")];
     if (rows.length) {
       this.data = JSON.parse(rows[0].v);
+      if (Array.isArray(this.data.bank) && this.data.bank.length) {
+        this.saveBank(this.data.bank);
+        delete this.data.bank;
+      }
       this.seq = this.data?.room?.state_seq || 0;
     }
     return this.data;
@@ -29,6 +57,7 @@ export class RaceRoom {
 
   save() {
     if (!this.data) return;
+    if (this.data.bank) delete this.data.bank;
     this.sql.exec(
       "INSERT INTO kv (k, v) VALUES ('state', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
       JSON.stringify(this.data)
@@ -47,7 +76,8 @@ export class RaceRoom {
     return this.data._evtSeq;
   }
 
-  stateJson(uid) {
+  stateJson(uid, opts) {
+    const includeQuestions = !opts || opts.includeQuestions !== false;
     const d = this.load();
     if (!d || !d.room) this.boom('not_found', 404);
     const room = d.room;
@@ -105,25 +135,28 @@ export class RaceRoom {
         contact_until: iso(myRun.contact_until), contact_mult: myRun.contact_mult || 1,
         combo: myRun.combo, max_combo: myRun.max_combo,
         correct_n: myRun.correct_n, wrong_n: myRun.wrong_n,
-        golden_left: myRun.golden_left, stand_left: 0,
         golden_ready_at: iso(myRun.golden_ready_at), stand_ready_at: iso(myRun.stand_ready_at),
         stand_pending: !!myRun.stand_pending, golden_armed: !!myRun.golden_armed,
         next_ord: myRun.next_ord, lock_until: iso(myRun.lock_until),
         served_at: iso(myRun.served_at), status: myRun.status,
         place: myRun.place ?? null, champion: !!myRun.champion, tied: !!myRun.tied,
       } : null;
+      const deckMeta = (d.decks && d.decks[uid]) || null;
       raceOut = {
         id: race.id, status: race.status,
         starts_at: iso(race.starts_ms), ends_at: iso(race.ends_ms),
         wind_angle: race.wind_angle, wind_until: iso(race.wind_until),
         source_hash: 'worker', snapshot_hash: 'worker',
-        questions: (d.decks && d.decks[uid]) || [],
         you, runners: runners.concat(bots),
       };
+      if (includeQuestions) {
+        raceOut.questions = buildPublicDeck(this.loadBank(), deckMeta);
+      }
     }
 
     return {
       ok: true, seq: room.state_seq, server_now: iso(now),
+      partial: !includeQuestions,
       room: {
         id: room.id, code: room.code, route_id: room.route_id,
         sids: room.sids || [], topics: room.topics || [],
@@ -135,23 +168,27 @@ export class RaceRoom {
       seats: seats.map((s) => ({
         user_id: s.user_id, seat_no: s.seat_no, display_name: s.display_name,
         avatar_url: s.avatar_url, ready: !!s.ready,
+        online: s.disconnected_at == null,
         self: s.user_id === uid, host: s.user_id === room.host_id, bot: false,
       })),
       race: raceOut,
     };
   }
 
-  broadcastState() {
+  broadcastState(opts) {
     const d = this.load();
     if (!d || !d.room) return;
+    const isFull = !!(opts && opts.full);
+    const msgType = isFull ? 'state_full' : 'state_tick';
     d.room.state_seq = (d.room.state_seq || 0) + 1;
     d.room.updated_at = Date.now();
+    this.dirtyTick = false;
     this.save();
     for (const ws of this.ctx.getWebSockets()) {
       try {
         const att = ws.deserializeAttachment() || {};
         if (!att.uid || !(d.seats || []).some((s) => s.user_id === att.uid)) continue;
-        ws.send(JSON.stringify({ type: 'state', data: this.stateJson(att.uid) }));
+        ws.send(JSON.stringify({ type: msgType, data: this.stateJson(att.uid, { includeQuestions: isFull }) }));
       } catch {}
     }
   }
@@ -384,6 +421,7 @@ export class RaceRoom {
     const bank = canonBank(body.bank);
     if (!bank.length) this.boom('bank_missing');
     const now = Date.now();
+    this.saveBank(bank);
     this.data = {
       _evtSeq: 0,
       room: {
@@ -400,11 +438,11 @@ export class RaceRoom {
         display_name: user.displayName, avatar_url: user.avatarUrl,
         ready: false, last_seen_at: now, disconnected_at: null,
       }],
-      bank, race: null, decks: {}, answers: {},
+      race: null, decks: {}, answers: {},
     };
     this.save();
     await this.scheduleAlarm();
-    return this.stateJson(user.id);
+    return this.stateJson(user.id, { includeQuestions: true });
   }
 
   async handleJoin(user) {
@@ -486,11 +524,11 @@ export class RaceRoom {
     const d = this.load();
     if (!d || !d.room || d.room.status !== 'lobby') this.boom('race_locked');
     const bank = canonBank(body?.p_payload?.questions || body?.questions);
-    if (bank.length && (!d.bank || !d.bank.length || d.room.host_id === user.id)) {
-      d.bank = bank;
-      this.save();
+    const cur = this.loadBank();
+    if (bank.length && (!cur.length || d.room.host_id === user.id)) {
+      this.saveBank(bank);
     }
-    return this.stateJson(user.id);
+    return this.stateJson(user.id, { includeQuestions: true });
   }
 
   async handleStart(user) {
@@ -498,7 +536,8 @@ export class RaceRoom {
     if (!d || !d.room) this.boom('not_found', 404);
     if (d.room.status !== 'lobby') this.boom('bad_phase');
     if (d.room.host_id !== user.id) this.boom('not_host', 403);
-    if (!d.bank || !d.bank.length) this.boom('bank_missing');
+    const bank = this.loadBank();
+    if (!bank.length) this.boom('bank_missing');
     const hostSeat = d.seats.find((s) => s.user_id === user.id);
     if (!hostSeat) this.boom('not_in_room');
     hostSeat.ready = true;
@@ -516,8 +555,8 @@ export class RaceRoom {
     d.decks = {};
     d.answers = {};
     const runners = d.seats.map((s) => {
-      const { publicDeck, answerMap } = shuffleDeck(d.bank);
-      d.decks[s.user_id] = publicDeck;
+      const { order, perms, answerMap } = shuffleDeckIndices(bank);
+      d.decks[s.user_id] = { order, perms };
       d.answers[s.user_id] = answerMap;
       return {
         user_id: s.user_id, email: s.email, seat_no: s.seat_no,
@@ -526,7 +565,7 @@ export class RaceRoom {
         burst_until: null, burst_mult: 1, pickup_until: null, slow_until: null,
         surface_mult: 1, contact_until: null, contact_mult: 1,
         combo: 0, max_combo: 0, correct_n: 0, wrong_n: 0, answered_n: 0, next_ord: 0,
-        golden_left: 3, golden_armed: false, golden_ready_at: null,
+        golden_armed: false, golden_ready_at: null,
         stand_pending: false, stand_ready_at: null, lock_until: null, served_at: startsMs,
         status: 'racing', place: null, champion: false, tied: false,
         finish_at: null, finish_seq: 0, event_at: startsMs, event_seq: 0,
@@ -539,9 +578,9 @@ export class RaceRoom {
       runners, bots, exported: false,
     };
     d.room.status = 'countdown';
-    this.broadcastState();
+    this.broadcastState({ full: true });
     await this.scheduleAlarm();
-    return this.stateJson(user.id);
+    return this.stateJson(user.id, { includeQuestions: true });
   }
 
   async handleRematch(user) {
@@ -573,12 +612,11 @@ export class RaceRoom {
     const now = Date.now();
     if (r.slow_until && now < r.slow_until) this.boom('stand_slowed');
     if (r.lock_until && now < r.lock_until) this.boom('stumble');
-    if (r.golden_armed) return this.stateJson(user.id);
+    if (r.golden_armed) return this.stateJson(user.id, { includeQuestions: false });
     if (r.golden_ready_at && now < r.golden_ready_at) this.boom('golden_cooldown');
-    if ((r.golden_left || 0) <= 0) this.boom('no_golden');
     r.golden_armed = true;
     this.broadcastState();
-    return this.stateJson(user.id);
+    return this.stateJson(user.id, { includeQuestions: false });
   }
 
   async handleArmStand(user) {
@@ -595,7 +633,7 @@ export class RaceRoom {
     if (!hasHuman && !hasBot) this.boom('no_target');
     r.stand_pending = true;
     this.broadcastState();
-    return this.stateJson(user.id);
+    return this.stateJson(user.id, { includeQuestions: false });
   }
 
   async handleDriveSync(user, body) {
@@ -616,8 +654,9 @@ export class RaceRoom {
       r.contact_until = Math.max(r.contact_until || now, now + 300);
       r.contact_mult = 0.9;
     }
-    this.broadcastState();
-    return this.stateJson(user.id);
+    this.dirtyTick = true;
+    this.save();
+    return this.stateJson(user.id, { includeQuestions: false });
   }
 
   async handleClaimPickup(user, body) {
@@ -642,7 +681,7 @@ export class RaceRoom {
     if (r.claimed_pickups[mate]) r.scored_km = Math.min(GOAL, r.scored_km + 1);
     await this.tick(now);
     this.broadcastState();
-    return this.stateJson(user.id);
+    return this.stateJson(user.id, { includeQuestions: false });
   }
 
   applyStandHit(attacker, now) {
@@ -695,13 +734,12 @@ export class RaceRoom {
     const now = Date.now();
     if (r.slow_until && now < r.slow_until) this.boom('stand_slowed');
     if (r.lock_until && now < r.lock_until) this.boom('stumble');
-    const deck = (d.decks && d.decks[user.id]) || [];
+    const deckMeta = (d.decks && d.decks[user.id]) || null;
+    const deckLen = Array.isArray(deckMeta) ? deckMeta.length : (deckMeta && Array.isArray(deckMeta.order) ? deckMeta.order.length : 0);
     const ansMap = (d.answers && d.answers[user.id]) || {};
-    if (!deck.length || ord < 0) this.boom('bad_ord');
-    const answer = ansMap[ord % deck.length];
+    if (!deckLen || ord < 0) this.boom('bad_ord');
+    const answer = ansMap[ord % deckLen];
     if (body.p_arm && !r.golden_armed) {
-      if ((r.golden_left || 0) <= 0) this.boom('no_golden');
-      r.golden_left -= 1;
       r.golden_armed = true;
     }
     const wasGolden = !!r.golden_armed;
@@ -741,7 +779,7 @@ export class RaceRoom {
     await this.tick(now);
     this.broadcastState();
     await this.scheduleAlarm();
-    return this.stateJson(user.id);
+    return this.stateJson(user.id, { includeQuestions: false });
   }
 
   async dispatchAction(user, action, body) {
@@ -754,7 +792,12 @@ export class RaceRoom {
       case 'create': return this.handleCreate(user, body);
       case 'join': return this.handleJoin(user);
       case 'leave': return this.handleLeave(user);
-      case 'state': { await this.tick(Date.now()); this.save(); return this.stateJson(user.id); }
+      case 'state': {
+        await this.tick(Date.now());
+        this.save();
+        const incQ = body && body.include_questions === false ? false : true;
+        return this.stateJson(user.id, { includeQuestions: incQ });
+      }
       case 'ready': return this.handleReady(user, body);
       case 'bot_fill': return this.handleBotFill(user, body);
       case 'upload_bank': return this.handleUploadBank(user, body);
@@ -788,7 +831,7 @@ export class RaceRoom {
       const [client, server] = Object.values(pair);
       this.ctx.acceptWebSocket(server, [user.id]);
       server.serializeAttachment({ uid: user.id, email: user.email, displayName: user.displayName, avatarUrl: user.avatarUrl });
-      server.send(JSON.stringify({ type: 'state', data: this.stateJson(user.id) }));
+      server.send(JSON.stringify({ type: 'state_full', data: this.stateJson(user.id, { includeQuestions: true }) }));
       return new Response(null, { status: 101, webSocket: client });
     }
     try {
@@ -809,7 +852,7 @@ export class RaceRoom {
     if (msg.type === 'ping') {
       const d = this.load();
       const s = d && d.seats && d.seats.find((x) => x.user_id === att.uid);
-      if (s) { s.last_seen_at = Date.now(); s.disconnected_at = null; this.save(); }
+      if (s) { s.last_seen_at = Date.now(); s.disconnected_at = null; }
       ws.send(JSON.stringify({ type: 'pong', ts: Date.now() }));
       return;
     }
@@ -837,8 +880,9 @@ export class RaceRoom {
   async alarm() {
     const changed = await this.tick(Date.now());
     const d = this.load();
-    if (changed && d && d.room && d.room.status !== 'closed') this.broadcastState();
-    else if (d && d.room && (d.room.status === 'racing' || d.room.status === 'countdown')) {
+    if ((changed || this.dirtyTick) && d && d.room && d.room.status !== 'closed') {
+      this.broadcastState();
+    } else if (d && d.room && (d.room.status === 'racing' || d.room.status === 'countdown')) {
       // Push live bot/cruise positions every ~1s during active race only if WebSockets are connected.
       if (this.ctx.getWebSockets().length) this.broadcastState();
     }

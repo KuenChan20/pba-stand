@@ -116,12 +116,19 @@ let standArrow = null;
 let standArrowAt = 0;
 let pickupFxAt = 0;
 let trailAt = 0;
-/* v7.21.0: light WebAudio hoof click, synced to the gait, no new mp3. */
+/* v7.21.0: light WebAudio hoof click, synced to the gait, no new mp3.
+   Round 1: share main app AudioContext when available to avoid iPad mute bugs. */
 let hoofAudio = null;
 let hoofAt = 0;
 let noiseBuf = null;
 function raceAudioCtx() {
   if (typeof document !== "undefined" && document.body && document.body.classList.contains("quiet-mode")) return null;
+  if (typeof window !== "undefined" && typeof window.PBA_GET_AUDIO_CTX === "function") {
+    try {
+      const shared = window.PBA_GET_AUDIO_CTX();
+      if (shared) return shared;
+    } catch (e) {}
+  }
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return null;
   if (!hoofAudio) hoofAudio = new Ctx();
@@ -319,8 +326,45 @@ const camRight = new THREE.Vector3();
 const camUp = new THREE.Vector3();
 const projVec = new THREE.Vector3();
 const flagDummy = new THREE.Object3D();
+const tmpDummy = new THREE.Object3D();
+const tmpFrom = new THREE.Vector3();
+const tmpTo = new THREE.Vector3();
+const tmpDir = new THREE.Vector3();
+const tmpUnit = new THREE.Vector3();
+const UP_VEC = new THREE.Vector3(0, 1, 0);
 const frameRiders = [];
 const framePlayer = { x: 0.5, y: 0.5, dist: 0, visible: true };
+let reducedMotion = false;
+if (typeof window !== "undefined" && window.matchMedia) {
+  const rmMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  reducedMotion = !!rmMq.matches;
+  const onRmChange = (e) => { reducedMotion = !!e.matches; };
+  if (rmMq.addEventListener) rmMq.addEventListener("change", onRmChange);
+  else if (rmMq.addListener) rmMq.addListener(onRmChange);
+}
+let cachedSpeedEl = null;
+let cachedSpeedId = "";
+let cachedSandEl = null;
+let cachedSandId = "";
+let lastSpeedStr = "";
+let lastOnSand = null;
+let lastHitVignette = null;
+let lastBurstCls = null;
+let lastGoldenCls = null;
+let lastPickupCls = null;
+let quizShieldActive = false;
+let quizShieldUntil = 0;
+function isQuizShielded(now) {
+  return quizShieldActive || (now < quizShieldUntil);
+}
+function setQuizShield(active) {
+  const on = !!active;
+  if (quizShieldActive && !on) {
+    quizShieldUntil = performance.now() + 800;
+  }
+  quizShieldActive = on;
+  if (stage) stage.classList.toggle("quiz-shielded", on);
+}
 
 function showFail(text) {
   failed = true;
@@ -429,7 +473,7 @@ function ensureVfxLayer() {
 
 function spawnWorldSfx(x, y, z, text, kind) {
   if (isQuietMode()) return;
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (reducedMotion) return;
   if (!built || !camera) return;
   const layer = ensureVfxLayer();
   if (!layer) return;
@@ -969,8 +1013,16 @@ function resetMotion() {
   if (windStreaks) windStreaks.visible = false;
   if (vfxLayer) vfxLayer.textContent = "";
   if (stage) {
-    stage.classList.remove("hit-flash", "bursting", "golden-burst", "pickup-burst", "sand-drag");
+    stage.classList.remove("hit-flash", "bursting", "golden-burst", "pickup-burst", "sand-drag", "quiz-shielded");
   }
+  quizShieldActive = false;
+  quizShieldUntil = 0;
+  lastSpeedStr = "";
+  lastOnSand = null;
+  lastHitVignette = null;
+  lastBurstCls = null;
+  lastGoldenCls = null;
+  lastPickupCls = null;
   const sandEl = host.sandWarnId ? document.getElementById(host.sandWarnId) : null;
   if (sandEl) sandEl.hidden = true;
   if (debris) debris.clear();
@@ -1123,7 +1175,7 @@ function updateCamera(pose, dt, cam) {
   desiredPos.set(rig.position.x, rig.position.y, rig.position.z);
   desiredLook.set(rig.look.x, rig.look.y, rig.look.z);
   const bursting = flourish > 0.4;
-  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = reducedMotion;
   const lag = reduce ? 6 : bursting ? 8.5 : 2.35;
   const lookLag = reduce ? 8 : bursting ? 8 : 5.2;
   if (!camReady || snapCam) {
@@ -1217,9 +1269,14 @@ function updateAtmosphere(pose, s) {
   fill.target.position.set(anchor.x, 1, anchor.z);
   hemi.color.copy(curHemi);
   hemi.groundColor.copy(curGround);
-  if (stage) stage.classList.toggle("bursting", dash > 0.35);
-  if (stage) stage.classList.toggle("golden-burst", !!(latest && latest.goldenBoost));
-  if (stage) stage.classList.toggle("pickup-burst", !!(latest && latest.pickup && !(latest && latest.goldenBoost)));
+  if (stage) {
+    const bCls = dash > 0.35;
+    const gCls = !!(latest && latest.goldenBoost);
+    const pCls = !!(latest && latest.pickup && !gCls);
+    if (bCls !== lastBurstCls) { lastBurstCls = bCls; stage.classList.toggle("bursting", bCls); }
+    if (gCls !== lastGoldenCls) { lastGoldenCls = gCls; stage.classList.toggle("golden-burst", gCls); }
+    if (pCls !== lastPickupCls) { lastPickupCls = pCls; stage.classList.toggle("pickup-burst", pCls); }
+  }
 }
 
 function placeRider(index, s, rider, speed, stumble, ribbon, dt, playerS) {
@@ -1305,10 +1362,11 @@ function hidePropInstance(prop) {
   const kit = world && world.propKit;
   const mesh = kit && kit.meshes[prop.kind];
   if (!mesh || prop.index == null) return;
-  const dummy = new THREE.Object3D();
-  dummy.position.set(0, -50, 0);
-  dummy.updateMatrix();
-  mesh.setMatrixAt(prop.index, dummy.matrix);
+  tmpDummy.position.set(0, -50, 0);
+  tmpDummy.rotation.set(0, 0, 0);
+  tmpDummy.scale.setScalar(1);
+  tmpDummy.updateMatrix();
+  mesh.setMatrixAt(prop.index, tmpDummy.matrix);
   mesh.instanceMatrix.needsUpdate = true;
 }
 
@@ -1331,6 +1389,7 @@ function updateTumbleRoll(dt) {
 }
 
 function checkObstacleHits(now, playerS) {
+  if (isQuizShielded(now)) return;
   const kit = world && world.propKit;
   if (!kit) return;
   for (const prop of kit.props) {
@@ -1405,32 +1464,36 @@ function standBurst(fromIndex, toIndex) {
   standFx.position.copy(toHorse.group.position);
   standFx.position.y += 1.1;
   standFxAt = now;
-  const from = fromHorse.group.position.clone();
-  from.y += 1.3;
-  const to = toHorse.group.position.clone();
-  to.y += 1.2;
-  const dir = to.clone().sub(from);
-  const unit = dir.clone().normalize();
-  standBeamLen = Math.max(0.1, dir.length());
+  tmpFrom.copy(fromHorse.group.position);
+  tmpFrom.y += 1.3;
+  tmpTo.copy(toHorse.group.position);
+  tmpTo.y += 1.2;
+  tmpDir.copy(tmpTo).sub(tmpFrom);
+  tmpUnit.copy(tmpDir).normalize();
+  standBeamLen = Math.max(0.1, tmpDir.length());
   if (standBeam) {
-    standBeam.position.copy(from).add(to).multiplyScalar(0.5);
-    standBeam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+    standBeam.position.copy(tmpFrom).add(tmpTo).multiplyScalar(0.5);
+    standBeam.quaternion.setFromUnitVectors(UP_VEC, tmpUnit);
     standBeam.scale.set(1, standBeamLen, 1);
     standBeam.visible = true;
     standBeamAt = now;
   }
   if (standTrail) {
-    standTrail.userData.from = from;
-    standTrail.userData.to = to;
-    standTrail.position.copy(from);
+    if (!standTrail.userData.from) standTrail.userData.from = new THREE.Vector3();
+    if (!standTrail.userData.to) standTrail.userData.to = new THREE.Vector3();
+    standTrail.userData.from.copy(tmpFrom);
+    standTrail.userData.to.copy(tmpTo);
+    standTrail.position.copy(tmpFrom);
     standTrail.visible = true;
     standTrailAt = now;
   }
   if (standArrow) {
-    standArrow.userData.from = from;
-    standArrow.userData.to = to;
-    standArrow.position.copy(from);
-    standArrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+    if (!standArrow.userData.from) standArrow.userData.from = new THREE.Vector3();
+    if (!standArrow.userData.to) standArrow.userData.to = new THREE.Vector3();
+    standArrow.userData.from.copy(tmpFrom);
+    standArrow.userData.to.copy(tmpTo);
+    standArrow.position.copy(tmpFrom);
+    standArrow.quaternion.setFromUnitVectors(UP_VEC, tmpUnit);
     standArrow.material.opacity = 0.95;
     standArrow.visible = true;
     standArrowAt = now;
@@ -1620,6 +1683,7 @@ function windFactor(angle) {
 }
 
 function surfaceFactor() {
+  if (isQuizShielded(performance.now())) return 1;
   const x = Math.abs(player.x);
   if (x <= GRIP_HALF) return 1;
   if (x <= SAND_HALF) return 1 - ((x - GRIP_HALF) / (SAND_HALF - GRIP_HALF)) * 0.09;
@@ -1885,14 +1949,31 @@ function stepFrame(now, dt) {
   updateWindStreaks(simDt, !!(dash > 0.35 || flourish > 0.65 || (latest && latest.goldenBoost)), camPose);
   dust.update(simDt, camera);
   if (debris) debris.update(simDt);
-  if (stage) stage.classList.toggle("hit-flash", now < hitVignetteUntil);
-  const onSand = surfaceFactor() < 0.85 && !!(latest && !latest.over);
-  if (stage) stage.classList.toggle("sand-drag", onSand);
-  const sandEl = host.sandWarnId ? document.getElementById(host.sandWarnId) : null;
-  if (sandEl) sandEl.hidden = !onSand;
+  const hitVig = now < hitVignetteUntil;
+  if (stage && hitVig !== lastHitVignette) {
+    lastHitVignette = hitVig;
+    stage.classList.toggle("hit-flash", hitVig);
+  }
+  const onSand = !isQuizShielded(now) && surfaceFactor() < 0.85 && !!(latest && !latest.over);
+  if (onSand !== lastOnSand) {
+    lastOnSand = onSand;
+    if (stage) stage.classList.toggle("sand-drag", onSand);
+    if (host.sandWarnId !== cachedSandId) {
+      cachedSandId = host.sandWarnId || "";
+      cachedSandEl = cachedSandId ? document.getElementById(cachedSandId) : null;
+    }
+    if (cachedSandEl) cachedSandEl.hidden = !onSand;
+  }
 
-  const speedEl = host.speedId ? document.getElementById(host.speedId) : null;
-  if (speedEl) speedEl.textContent = String(Math.round(shownSpeed * 3.6));
+  const speedStr = String(Math.round(shownSpeed * 3.6));
+  if (speedStr !== lastSpeedStr) {
+    lastSpeedStr = speedStr;
+    if (host.speedId !== cachedSpeedId) {
+      cachedSpeedId = host.speedId || "";
+      cachedSpeedEl = cachedSpeedId ? document.getElementById(cachedSpeedId) : null;
+    }
+    if (cachedSpeedEl) cachedSpeedEl.textContent = speedStr;
+  }
 
   renderer.render(scene, camera);
   frames += 1;
@@ -2229,6 +2310,16 @@ window.PBR3D = {
   surfaceFactor,
   windFactor,
   windInfo,
+  setQuizShield,
+  prewarm() {
+    if (built || failed) return built;
+    if (!canvas || !stage) {
+      canvas = document.getElementById(host.canvasId || "race-view") || canvas;
+      stage = document.getElementById(host.stageId || "race-stage3d") || stage;
+    }
+    if (!canvas || !stage) return false;
+    return ensure();
+  },
   /* v7.26.0: lateral position for online drive_sync (soft-sand surface). */
   playerLat() {
     return player && Number.isFinite(player.x) ? player.x : 0;

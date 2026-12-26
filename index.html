@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png?v=184">
-<link rel="stylesheet" href="css/style.css?v=185">
+<link rel="stylesheet" href="css/style.css?v=190">
 </head>
 <body class="high-contrast">
 <!-- ======================= FIXED UI ======================= -->
@@ -233,7 +233,10 @@
 <section id="screen-routes" class="screen">
   <div class="wrap wide">
     <div class="picker-toolbar">
-      <button class="back-btn" id="btn-routes-back" type="button">返回 BALL RUN</button>
+      <div class="picker-nav-group">
+        <button class="back-btn" id="btn-routes-back" type="button">← 返回 BALL RUN</button>
+        <button class="back-btn" id="btn-routes-home" type="button">首頁 HOME</button>
+      </div>
       <div class="picker-actions">
         <p class="pbr-note" id="run-topic-note" aria-live="polite">已選 0 / 10 · 最少 2 個課題</p>
         <button class="big-cta" id="btn-run-topics-start" type="button" disabled aria-describedby="run-topic-note">全速起跑 START</button>
@@ -243,9 +246,12 @@
     <p class="screen-sub">按領域分組選擇科學家課題，最少 2 個、最多 10 個。混合選擇時，賽道主題跟隨第一個課題所屬領域。</p>
     <div class="topic-quick-bar" id="run-topic-quick">
       <button class="topic-quick-btn" id="btn-run-topics-last" type="button" disabled>延續上次選擇</button>
+      <button class="topic-quick-btn" id="btn-run-topics-random" type="button">隨機 6 課題</button>
       <button class="topic-quick-btn" id="btn-run-topics-clear" type="button" disabled>清空已選</button>
     </div>
+    <div class="topic-tabs" id="run-topic-tabs" role="tablist" aria-label="物理領域分頁"></div>
     <div class="sci-groups" id="run-topic-grid"></div>
+    <div class="topic-tray" id="run-topic-tray" hidden aria-label="已選課題"></div>
   </div>
 </section>
 
@@ -367,7 +373,7 @@
 <!-- ======================= BALL RUN ONLINE (flag-gated) ======================= -->
 <section id="screen-pbr" class="screen">
   <div class="wrap" id="pbr-mode">
-    <button class="back-btn" id="pbr-mode-back" type="button">返回 HOME</button>
+    <button class="back-btn" id="pbr-mode-back" type="button">← 返回首頁 HOME</button>
     <div class="pbr-leftover" id="pbr-leftover" hidden role="region" aria-label="未結束的房間">
       <p class="pbr-leftover-text" id="pbr-leftover-text"></p>
       <div class="pbr-leftover-actions">
@@ -377,36 +383,40 @@
     </div>
     <h2 class="screen-title">BALL RUN<span class="screen-title-zh">選擇比賽方式</span></h2>
     <p class="screen-sub">跨越 130 KM 荒野，先衝過終點即為勝者！獨自磨練，或與宿敵同場競速</p>
-    <form id="pbr-join-form" class="pbr-join-form" aria-label="以房號加入房間">
-      <p class="pbr-join-lead">手持房號？即刻參戰</p>
-      <label for="pbr-code">房號 CODE</label>
-      <input id="pbr-code" name="code" maxlength="4" minlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="0000" aria-describedby="pbr-code-hint" required>
-      <p id="pbr-code-hint">四位數字，由 0000 至 9999</p>
-      <button class="big-cta" type="submit">加入房間 JOIN</button>
-    </form>
-    <p class="pbr-note" id="pbr-flag-note" role="status" aria-live="polite"></p>
     <div class="pbr-mode-grid">
       <button class="pbr-mode-card" id="pbr-pick-solo" type="button">
         <span class="pbr-mode-bg pbr-mode-bg-solo" aria-hidden="true"></span>
         <span class="pbr-mode-shade" aria-hidden="true"></span>
         <span class="pbr-mode-body">
-          <span class="pbr-mode-kicker">SOLO</span>
+          <span class="pbr-mode-kicker">SOLO · 單人特訓</span>
           <span class="pbr-mode-title">單人模式</span>
-          <span class="pbr-mode-desc">獨自駕馭黃金迴旋，挑戰 3 分鐘 / 130 KM 賽道，自選 2–10 個課題。</span>
+          <span class="pbr-mode-desc">獨自駕馭黃金迴旋，挑戰 18 位電腦騎師，自選 2–10 個物理課題。</span>
+          <span class="pbr-mode-specs"><span>130 KM</span><span>3:00</span><span>19 騎師</span></span>
         </span>
       </button>
       <button class="pbr-mode-card" id="pbr-pick-online" type="button">
         <span class="pbr-mode-bg pbr-mode-bg-online" aria-hidden="true"></span>
         <span class="pbr-mode-shade" aria-hidden="true"></span>
         <span class="pbr-mode-body">
-          <span class="pbr-mode-kicker">ONLINE</span>
+          <span class="pbr-mode-kicker">ONLINE · 課堂聯機</span>
           <span class="pbr-mode-title">聯機模式</span>
-          <span class="pbr-mode-desc">2–20 位騎師同場競速，支援電腦補位與 QR Code 召集對手。</span>
+          <span class="pbr-mode-desc">2–20 位騎師同場競速，支援電腦補位與大螢幕 QR Code 召集。</span>
+          <span class="pbr-mode-specs"><span>2–20 真人</span><span>即時 WS</span><span>QR 召集</span></span>
         </span>
       </button>
     </div>
+    <form id="pbr-join-form" class="pbr-join-form" aria-label="以房號加入房間">
+      <div class="pbr-join-copy">
+        <p class="pbr-join-lead">手持房號？即刻參戰</p>
+        <p id="pbr-code-hint">四位數字，由 0000 至 9999</p>
+      </div>
+      <label class="sr-only" for="pbr-code">房號 CODE</label>
+      <input id="pbr-code" name="code" maxlength="4" minlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="0000" aria-describedby="pbr-code-hint" required>
+      <button class="big-cta" type="submit">加入房間 JOIN</button>
+    </form>
+    <p class="pbr-note" id="pbr-flag-note" role="status" aria-live="polite"></p>
     <details class="pbr-look" id="pbr-look">
-      <summary><span class="pbr-look-label">騎師造型 RIDER LOOK</span><span class="pbr-look-name" id="pbr-look-name">無名牛仔</span></summary>
+      <summary><span class="pbr-look-label">騎師造型 RIDER LOOK</span><span class="pbr-look-swatch" id="pbr-look-swatch" aria-hidden="true"></span><span class="pbr-look-name" id="pbr-look-name">無名牛仔</span></summary>
       <div class="pbr-look-list" id="pbr-look-list"></div>
     </details>
   </div>
@@ -428,6 +438,7 @@
         </div>
         <div class="pbr-hero-meta">
           <p class="screen-sub" id="pbr-seat-count">真人 1 / 20</p>
+          <span class="pbr-ws-status" id="pbr-ws-status" role="status" aria-live="polite" hidden></span>
           <label class="pbr-fill" id="pbr-fill-label" for="pbr-bot-fill">
             <input id="pbr-bot-fill" type="checkbox" switch checked>
             電腦補位
@@ -437,6 +448,7 @@
       <ul class="pbr-lobby-topics" id="pbr-lobby-topics" hidden></ul>
     </div>
     <div class="pbr-lobby-dock">
+      <div class="pbr-ready-bar" aria-hidden="true"><i id="pbr-ready-fill"></i></div>
       <p class="pbr-note" id="pbr-lobby-note" role="status" aria-live="polite"></p>
       <div class="pbr-lobby-actions">
         <button class="big-cta alt" id="pbr-ready" type="button">就緒 READY</button>
@@ -450,6 +462,7 @@
     <h2 class="screen-title">RESULT<span class="screen-title-zh">今場名次</span></h2>
     <p class="screen-sub">按距離計算名次；登入後將記入累計榜與成就（電腦不計）。棄權／未完賽仍按當下距離排名。</p>
     <p class="pbr-results-archive-note" id="pbr-results-archive-note">教師可於「戰績殿堂 → 教師後台」稍後重溫本場。</p>
+    <div class="pbr-podium" id="pbr-podium" hidden aria-label="前三名頒獎台"></div>
     <div class="pbr-result-hero" id="pbr-result-hero" hidden></div>
     <div class="pbr-results" id="pbr-results-list"></div>
     <div class="pbr-lobby-actions">
@@ -463,7 +476,10 @@
 <section id="screen-pbr-sci" class="screen">
   <div class="wrap wide">
     <div class="picker-toolbar">
-      <button class="back-btn" id="pbr-sci-back" type="button">返回 BACK</button>
+      <div class="picker-nav-group">
+        <button class="back-btn" id="pbr-sci-back" type="button">← 返回 BALL RUN</button>
+        <button class="back-btn" id="pbr-sci-home" type="button">首頁 HOME</button>
+      </div>
       <div class="picker-actions">
         <p class="pbr-note" id="pbr-sci-note" aria-live="polite">已選 0 / 10 · 最少 2 個課題</p>
         <div class="pbr-sci-room-actions" id="pbr-sci-room-actions" hidden role="group" aria-label="未結束的房間">
@@ -477,9 +493,12 @@
     <p class="screen-sub">按領域分組選擇科學家課題，最少 2 個、最多 10 個。混合選擇時，賽道主題跟隨第一個課題所屬領域。</p>
     <div class="topic-quick-bar" id="pbr-sci-quick">
       <button class="topic-quick-btn" id="pbr-sci-last" type="button" disabled>延續上次選擇</button>
+      <button class="topic-quick-btn" id="pbr-sci-random" type="button">隨機 6 課題</button>
       <button class="topic-quick-btn" id="pbr-sci-clear" type="button" disabled>清空已選</button>
     </div>
+    <div class="topic-tabs" id="pbr-sci-tabs" role="tablist" aria-label="物理領域分頁"></div>
     <div class="sci-groups" id="pbr-sci-grid"></div>
+    <div class="topic-tray" id="pbr-sci-tray" hidden aria-label="已選課題"></div>
   </div>
 </section>
 
@@ -491,7 +510,7 @@
     <div class="race-stage3d" id="pbr-stage3d" aria-hidden="true"></div>
     <div class="race-webgl-fail" id="pbr-webgl-fail" hidden>
       <strong>3D 賽道未能顯示</strong>
-      <p>已切回 2D 賽道，賽事照常進行。</p>
+      <p>此裝置未能開啟 WebGL，賽事仍會繼續進行。按技能答題即可加速衝線。</p>
     </div>
     <div class="race-topbar">
       <div class="race-stage" id="pbr-stage"></div>
@@ -531,10 +550,10 @@
       <button type="button" data-act="quit">撤退 RETREAT</button>
     </div>
     <div class="race-console panel" id="pbr-console">
+      <div class="race-quick-bar" aria-hidden="true"><i></i></div>
       <div class="race-hud">
         <div class="race-qnum" id="pbr-qnum"></div>
         <div class="run-combo" id="pbr-combo"><span class="run-combo-num" id="pbr-combo-num">0</span><span class="run-combo-label">COMBO 連打</span></div>
-        <div class="tusk-act" id="pbr-tusk">TUSK ACT1</div>
       </div>
       <div class="quiz-question" id="pbr-question"></div>
       <div class="quiz-options" id="pbr-options"></div>
@@ -546,10 +565,12 @@
       </div>
       <div class="race-skill-stack">
         <button type="button" class="ui-btn race-burst-btn" id="pbr-golden" title="黃金迴旋：答對後為自己加速">
+          <span class="skill-keycap" aria-hidden="true">Q</span>
           <img class="race-burst-icon" src="img/skills/skill_golden%20spin.webp" width="480" height="271" alt="">
           <span class="race-burst-label" id="pbr-golden-left">黃金迴旋</span>
         </button>
         <button type="button" class="ui-btn race-burst-btn" id="pbr-stand" title="替身攻擊：答對後射向對手，使其減速">
+          <span class="skill-keycap" aria-hidden="true">E</span>
           <img class="race-burst-icon" src="img/skills/skill_stand%20attack.webp" width="480" height="271" alt="">
           <span class="race-burst-label" id="pbr-stand-left">替身攻擊</span>
         </button>
@@ -583,10 +604,12 @@
         </div>
         <div class="race-skill-stack">
           <button type="button" class="ui-btn race-burst-btn" id="race-btn-burst" title="黃金迴旋：答對後為自己加速">
+            <span class="skill-keycap" aria-hidden="true">Q</span>
             <img class="race-burst-icon" src="img/skills/skill_golden%20spin.webp" width="480" height="271" loading="lazy" decoding="async" alt="">
             <span class="race-burst-label">黃金迴旋</span>
           </button>
           <button type="button" class="ui-btn race-burst-btn race-stand-btn" id="race-btn-stand" title="替身攻擊：答對後射向對手，使其減速">
+            <span class="skill-keycap" aria-hidden="true">E</span>
             <img class="race-burst-icon" src="img/skills/skill_stand%20attack.webp" width="480" height="271" loading="lazy" decoding="async" alt="">
             <span class="race-burst-label" id="race-stand-left">替身攻擊</span>
           </button>
@@ -645,13 +668,13 @@
 
     <div class="race-console panel" id="race-console">
       <div class="race-qwrap">
+        <div class="race-quick-bar" aria-hidden="true"><i></i></div>
         <div class="race-hud">
           <div class="race-qnum" id="run-qnum"></div>
           <div class="run-combo" id="run-combo">
             <span class="run-combo-num" id="run-combo-num">0</span>
             <span class="run-combo-label">COMBO 連打</span>
           </div>
-          <div class="tusk-act" id="tusk-act">TUSK ACT1</div>
           <button class="golden-spin-btn" id="btn-golden-spin" type="button" title="黃金迴旋：答對後短暫爆發">
             <img class="gs-thumb" src="img/skills/thumb/skill_golden spin.webp" data-full="img/skills/skill_golden spin.webp" width="480" height="271" loading="lazy" decoding="async" alt="">
             <span class="gs-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
@@ -1004,6 +1027,10 @@
     <div class="result-dots" id="rr-dots"></div>
     <div class="rr-stats" id="rr-stats"></div>
     <div class="result-notices" id="rr-notices"></div>
+    <details class="rr-mistakes" id="rr-mistakes" hidden>
+      <summary id="rr-mistakes-summary">本場錯題重溫</summary>
+      <div class="rr-mistakes-list" id="rr-mistakes-list"></div>
+    </details>
     <div class="result-btns">
       <button class="big-cta small" id="btn-run-again">同課題再跑 RETRY</button>
       <button class="big-cta small alt" id="btn-run-change">換課題 CHANGE</button>
@@ -1076,9 +1103,9 @@
 <script src="js/concept/em.js?v=2"></script>
 <script src="js/concept/nuclear_electives.js?v=2"></script>
 <div id="sync-status-bar" class="sync-status-bar" role="status" aria-live="polite" hidden></div>
-<script src="js/app.js?v=185"></script>
+<script src="js/app.js?v=189"></script>
 <script src="js/pbr-logic.js?v=10"></script>
-<script src="js/pbr-online.js?v=57"></script>
+<script src="js/pbr-online.js?v=61"></script>
 <script type="importmap">
 {
   "imports": {
@@ -1086,6 +1113,6 @@
   }
 }
 </script>
-<script type="module" src="js/pbr-3d.js?v=61"></script>
+<script type="module" src="js/pbr-3d.js?v=62"></script>
 </body>
 </html>
