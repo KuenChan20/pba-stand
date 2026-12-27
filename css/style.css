@@ -3216,3 +3216,16 @@ button,a,[role="button"],.calc-key,.quiz-option,.tab-btn,.map-node,.map-island,.
 body{font-weight:700}
 .quiz-option,.screen-sub,.title-tagline,.load-tip-zh{font-weight:700}
 :root{--text:#fff8ea;--text-dim:#e6dcc4}
+
+/* 2026-12-27 mobile fixes (Chan) */
+.pbr-mode-bg-online{background-image:url("../img/backgrounds/large/00_home_ensemble_v2.webp");background-position:center 30%}
+#pbr-mode .pbr-mode-bg{opacity:.62}
+#pbr-mode .pbr-mode-shade{background:linear-gradient(180deg,rgba(10,10,16,.42) 0%,rgba(10,10,16,.55) 48%,rgba(10,10,16,.94) 100%)}
+@media(max-width:700px){
+  #btn-sci-back,#btn-notes-return-zone{display:none!important}
+  #run-topic-grid .run-topic-group .sci-grid,#pbr-sci-grid .run-topic-group .sci-grid,.sci-grid{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .opponent-grid{grid-template-columns:minmax(0,1fr);width:100%}
+  .opponent-grid>*{width:100%}
+}
+
+.pbr-mode-desc,.pbr-mode-kicker,.pbr-join-lead{font-weight:700}

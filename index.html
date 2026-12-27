@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png?v=184">
-<link rel="stylesheet" href="css/style.css?v=193">
+<link rel="stylesheet" href="css/style.css?v=194">
 </head>
 <body class="high-contrast">
 <!-- Game-style loading screen: random scientist, stand glow, progress, physics tip -->
@@ -85,7 +85,7 @@
 <div id="fx-layer" aria-hidden="true"></div>
 <a href="#main-content" class="skip-link">跳至主內容</a>
 
-<button id="home-btn" class="ui-btn" style="display:none" aria-label="回到首頁 HOME">
+<button id="home-btn" class="ui-btn" style="display:none" aria-label="回到HOME 首頁">
   <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="home-label">HOME 首頁</span>
 </button>
 <div class="top-right-btns">
@@ -274,7 +274,7 @@
     <div class="picker-toolbar">
       <div class="picker-nav-group">
         <button class="back-btn" id="btn-routes-back" type="button">← 返回 BALL RUN</button>
-        <button class="back-btn" id="btn-routes-home" type="button">首頁 HOME</button>
+        <button class="back-btn" id="btn-routes-home" type="button">HOME 首頁</button>
       </div>
       <div class="picker-actions">
         <p class="pbr-note" id="run-topic-note" aria-live="polite">已選 0 / 10 · 最少 2 個課題</p>
@@ -412,7 +412,7 @@
 <!-- ======================= BALL RUN ONLINE (flag-gated) ======================= -->
 <section id="screen-pbr" class="screen">
   <div class="wrap" id="pbr-mode">
-    <button class="back-btn" id="pbr-mode-back" type="button">← 返回首頁 HOME</button>
+    <button class="back-btn" id="pbr-mode-back" type="button">← 返回HOME 首頁</button>
     <div class="pbr-leftover" id="pbr-leftover" hidden role="region" aria-label="未結束的房間">
       <p class="pbr-leftover-text" id="pbr-leftover-text"></p>
       <div class="pbr-leftover-actions">
@@ -429,8 +429,7 @@
         <span class="pbr-mode-body">
           <span class="pbr-mode-kicker">SOLO · 單人特訓</span>
           <span class="pbr-mode-title">單人模式</span>
-          <span class="pbr-mode-desc">獨自駕馭黃金迴旋，挑戰 18 位電腦騎師，自選 2–10 個物理課題。</span>
-          <span class="pbr-mode-specs"><span>130 KM</span><span>3:00</span><span>19 騎師</span></span>
+          <span class="pbr-mode-desc">獨自駕馭黃金迴旋，與 18 位電腦騎師同場，自選 2–10 個物理課題。</span>
         </span>
       </button>
       <button class="pbr-mode-card" id="pbr-pick-online" type="button">
@@ -440,7 +439,6 @@
           <span class="pbr-mode-kicker">ONLINE · 課堂聯機</span>
           <span class="pbr-mode-title">聯機模式</span>
           <span class="pbr-mode-desc">2–20 位騎師同場競速，支援電腦補位與大螢幕 QR Code 召集。</span>
-          <span class="pbr-mode-specs"><span>2–20 真人</span><span>即時 WS</span><span>QR 召集</span></span>
         </span>
       </button>
     </div>
@@ -473,7 +471,7 @@
         <div class="pbr-share-row">
           <button class="pbr-copy" id="pbr-copy-code" type="button" aria-label="複製房號">複製房號 COPY</button>
           <button class="pbr-copy" id="pbr-copy-link" type="button" aria-label="複製邀請連結">複製連結 LINK</button>
-          <button class="pbr-copy pbr-qr-btn" id="pbr-show-qr" type="button" aria-label="投射 QR Code">投射 QR CODE</button>
+          <button class="pbr-copy pbr-qr-btn" id="pbr-show-qr" type="button" aria-label="投射 QR Code">大螢幕 QR Code</button>
         </div>
         <div class="pbr-hero-meta">
           <p class="screen-sub" id="pbr-seat-count">真人 1 / 20</p>
@@ -517,7 +515,7 @@
     <div class="picker-toolbar">
       <div class="picker-nav-group">
         <button class="back-btn" id="pbr-sci-back" type="button">← 返回 BALL RUN</button>
-        <button class="back-btn" id="pbr-sci-home" type="button">首頁 HOME</button>
+        <button class="back-btn" id="pbr-sci-home" type="button">HOME 首頁</button>
       </div>
       <div class="picker-actions">
         <p class="pbr-note" id="pbr-sci-note" aria-live="polite">已選 0 / 10 · 最少 2 個課題</p>
@@ -1073,7 +1071,7 @@
     <div class="result-btns">
       <button class="big-cta small" id="btn-run-again">同課題再跑 RETRY</button>
       <button class="big-cta small alt" id="btn-run-change">換課題 CHANGE</button>
-      <button class="big-cta small alt" id="btn-run-home">回主選單 HOME</button>
+      <button class="big-cta small alt" id="btn-run-home">HOME 首頁</button>
     </div>
   </div>
   <div class="tbc-arrow" aria-hidden="true"><span>TO BE CONTINUED…</span></div>
