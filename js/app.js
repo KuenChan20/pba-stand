@@ -2174,7 +2174,7 @@ function renderWorldMap(){
   mainZones().map(z=>{const p=MAP_ZONE_POS[z.id]||[50,50],pr=mapZoneProgress(z.id),pct=pr.total?Math.round(pr.done/pr.total*100):0;
    const cls='map-island'+(pr.cleared?' conquered':'');
    return '<button type="button" class="'+cls+'" data-zone="'+z.id+'" style="left:'+p[0]+'%;top:'+p[1]+'%;--c:'+zonePickerAccent(z)+'" aria-label="'+esc(z.en)+' '+esc(z.zh)+' Cleared '+pr.done+'/'+pr.total+'">'+
-   '<span class="map-lab"><span class="map-clasp" aria-hidden="true">'+(pr.cleared?'👑':(MAP_ZONE_ICONS[z.id]||'✦'))+'</span>'+esc(z.en)+'<small>'+esc(z.zh)+'</small>'+
+   '<span class="map-lab"><span class="map-clasp" aria-hidden="true">'+(pr.cleared?'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 10h-15L3 8z"/></svg>':(MAP_ZONE_ICONS[z.id]||'✦'))+'</span>'+esc(z.en)+'<small>'+esc(z.zh)+'</small>'+
    '<span class="map-isl-prog"><i style="width:'+pct+'%"></i></span>'+
    '<span class="map-isl-stat">'+(pr.cleared?('✓ Cleared · '+pr.done+' / '+pr.total):(pr.done+' / '+pr.total+' stages'))+'</span></span></button>';}).join('')+
   '</div></div>'+
@@ -6526,7 +6526,7 @@ function renderRecords(){
     '</div>'+
     '<div class="rec-hero-stats">'+
       [['STAGES',stagesDone+'/'+stagesTotal],['STAND DEX',dexDone+'/'+dexTotal],['ACCURACY',acc+'%'],['S RANKS',m.sRank]]
-      .concat(currentStudyStreak() > 0 ? [['STREAK','🔥 '+currentStudyStreak()]] : [])
+      .concat(currentStudyStreak() > 0 ? [['STREAK','<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.5-2.5-1-3.5C18.5 8 20 10 20 13a8 8 0 1 1-16 0c0-4 3-6 4-9 1 1.5 2 2.5 4-1z"/></svg> '+currentStudyStreak()]] : [])
       .map(x => '<div class="rec-stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+
     '</div>';
   const domEl = $('#rec-domains'), domMeta = $('#rec-domains-meta');
@@ -6539,7 +6539,7 @@ function renderRecords(){
       return '<button type="button" class="rec-dom-card'+(pr.cleared?' cleared':'')+'" data-zone="'+esc(z.id)+'" style="--c:'+zonePickerAccent(z)+'">'+
         (img?'<img src="'+esc(img)+'" alt="" loading="lazy" decoding="async">':'')+
         '<div class="rec-dom-shade" aria-hidden="true"></div>'+
-        (pr.cleared?'<span class="rec-dom-crown" aria-hidden="true">👑</span>':'')+
+        (pr.cleared?'<span class="rec-dom-crown" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 10h-15L3 8z"/></svg></span>':'')+
         '<div class="rec-dom-info"><div class="rec-dom-name">'+esc(z.en)+'</div>'+
         '<div class="rec-dom-meta"><span>'+esc(z.zh)+'</span><b>'+pr.done+'/'+pr.total+'</b></div>'+
         '<div class="rec-dom-bar"><i style="width:'+pct+'%"></i></div></div></button>';
