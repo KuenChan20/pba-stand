@@ -1711,7 +1711,7 @@ let lbRefreshTimer = null;
 function showScreen(name){
   if (name === 'home') name = 'adv';
   var onPbr = (currentScreen === 'pbr' || currentScreen === 'pbr-sci' || currentScreen === 'pbr-race');
-  var stayPbr = (name === 'pbr' || name === 'pbr-sci' || name === 'pbr-race');
+  var stayPbr = (name === 'pbr-sci' || name === 'pbr-race');
   var leavingPbr = onPbr && !stayPbr;
   var leavingRace = currentScreen === 'race' && name !== 'race';
   /* Online room guard: Home / tabs / Esc / H must not silently drop the server seat. */
@@ -1751,7 +1751,7 @@ function showScreen(name){
   $$('.race-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   SCREENS.forEach(n => $('#screen-'+n).classList.toggle('active', n === name));
   document.title = SCREEN_TITLES[name] || 'Physics Bizarre Adventure';
-  $('#home-btn').style.display = (name === 'title' || name === 'adv' || name === 'battle' || name === 'race' || name === 'pbr-race' || name === 'pbr' || name === 'routes' || name === 'pbr-sci') ? 'none' : 'inline-flex';
+  $('#home-btn').style.display = (name === 'title' || name === 'adv' || name === 'battle' || name === 'race' || name === 'pbr-race' || name === 'routes' || name === 'pbr-sci') ? 'none' : 'inline-flex';
   const topRight = $('.top-right-btns');
   if (topRight) topRight.style.display = (name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'flex';
   window.scrollTo({top:0});

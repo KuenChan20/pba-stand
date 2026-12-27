@@ -3236,3 +3236,6 @@ body{font-weight:700}
 .notes-chapter-title{font-size:.92rem}
 .notes-chapter-sub{font-size:.8rem}
 @media(max-width:700px){#screen-pbr{padding-top:4.6rem!important}}
+
+/* 2026-12-27 picker toolbar: no black bar */
+.picker-toolbar{background:transparent;top:calc(env(safe-area-inset-top,0px) + 3.6rem)}
