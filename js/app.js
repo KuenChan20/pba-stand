@@ -2201,7 +2201,7 @@ function openMapCard(s,t){
  $('#map-card-img').src=thumbOf(selectCardFile(s));
  const stEl=$('#map-card-stand');
  if(stEl)stEl.innerHTML='『'+esc(s.standNameEn)+'』 '+esc(s.standNameZh);
- const typeLabel=boss?'BOSS BATTLE':(type==='calc'?'FORMULA CALCULATION':'CONCEPT');
+ const typeLabel=boss?'BOSS BATTLE':(type==='calc'?'FORMULA':'CONCEPT');
  const kickEl=$('#map-card-kicker');
  if(kickEl){kickEl.className='map-card-kicker mc-type-pill '+type;kickEl.textContent=typeLabel;}
  const titleEl=$('#map-card-title');
@@ -2213,9 +2213,9 @@ function openMapCard(s,t){
  const metaEl=$('#map-card-meta');
  if(metaEl){
   const badge=done?'<span class="mc-badge done">✓ Cleared · RANK '+esc(r.rank||'S')+'</span>'
-   :(!unlocked?'<span class="mc-badge locked">🔒 Locked</span>'
+   :(!unlocked?'<span class="mc-badge locked"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Locked</span>'
    :(inProg&&inProg.masteredQids&&inProg.masteredQids.length?'<span class="mc-badge prog">In Progress '+inProg.masteredQids.length+'/'+(inProg.checkTotal||4)+'</span>'
-   :'<span class="mc-badge ready">★ Ready · '+(boss?'BOSS 100 HP':'4 questions')+'</span>'));
+   :''));
   let fml='';
   if(type==='calc'){
    const fRaw=String(t.formula||'').trim();
@@ -2231,7 +2231,7 @@ function openMapCard(s,t){
   descEl.hidden=!descEl.textContent;
  }
  const btn=$('#btn-map-start');
- btn.textContent=!unlocked?'🔒 Locked 未解鎖':(done?'Retry 再練一次':'Start Challenge 開始挑戰');btn.disabled=!unlocked;
+ btn.textContent=!unlocked?'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Locked 未解鎖':(done?'Retry 再練一次':'Start Challenge 開始挑戰');btn.disabled=!unlocked;
  mapCardAction=unlocked?()=>{mapReturnZone=s.zone;
   if(boss)maybeTutorial(()=>openSkillSelect(s.id,t.id));
   else if(t.mode==='check')startBattle(s.id,[],t.id);
@@ -2297,7 +2297,7 @@ function renderZoneMap(zid){
     '<button type="button" class="map-boss'+(unlocked?' unlocked':'')+(bdone?' cleared':'')+(isBossNext?' next':'')+'" data-sid="'+s.id+'" data-tid="'+esc(bossT.id)+
     '" style="left:'+xPx+'px;top:'+bTop+'%" aria-label="'+esc(s.englishName)+' BOSS'+(unlocked?'':' Locked')+'">'+
     '<div class="map-boss-icon"><img src="'+esc(thumbOf(s.file))+'" alt=""></div>'+
-    '<span class="map-lab">BOSS · '+(bdone?'<span class="map-boss-lock">✓ CLEARED</span>':unlocked?'<span class="map-boss-lock">CHALLENGE</span>':'<span class="map-boss-lock">🔒 LOCKED</span>')+'</span></button>';
+    '<span class="map-lab">BOSS · '+(bdone?'<span class="map-boss-lock">✓ CLEARED</span>':unlocked?'<span class="map-boss-lock">CHALLENGE</span>':'<span class="map-boss-lock"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> LOCKED</span>')+'</span></button>';
    if(isBossNext){
     nodes+='<div class="map-avatar" style="left:'+xPx+'px;top:'+bTop+'%">'+MAP_ICONS.player+'</div>';
     nextIdx=-2;

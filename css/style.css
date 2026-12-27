@@ -3239,3 +3239,13 @@ body{font-weight:700}
 
 /* 2026-12-27 picker toolbar: no black bar */
 .picker-toolbar{background:transparent;top:calc(env(safe-area-inset-top,0px) + 3.6rem)}
+
+/* 2026-12-27 zone page bigger type */
+#zone-title{font-size:clamp(2.2rem,5vw,3.4rem)}
+.sci-name{font-size:1.15rem}
+.sci-zh{font-size:.95rem}
+.map-isl-name{font-size:1.3rem}
+.map-node-label{font-size:1rem}
+.map-node{width:56px;height:56px}
+.map-tip{font-size:.95rem}
+.mn-crest{width:40px;height:40px}
