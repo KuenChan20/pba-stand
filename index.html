@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png?v=184">
-<link rel="stylesheet" href="css/style.css?v=194">
+<link rel="stylesheet" href="css/style.css?v=195">
 </head>
 <body class="high-contrast">
 <!-- Game-style loading screen: random scientist, stand glow, progress, physics tip -->
@@ -411,8 +411,7 @@
 
 <!-- ======================= BALL RUN ONLINE (flag-gated) ======================= -->
 <section id="screen-pbr" class="screen">
-  <div class="wrap" id="pbr-mode">
-    <button class="back-btn" id="pbr-mode-back" type="button">← 返回HOME 首頁</button>
+  <div class="wrap wide" id="pbr-mode">
     <div class="pbr-leftover" id="pbr-leftover" hidden role="region" aria-label="未結束的房間">
       <p class="pbr-leftover-text" id="pbr-leftover-text"></p>
       <div class="pbr-leftover-actions">
@@ -742,14 +741,8 @@
 <section id="screen-notes" class="screen">
   <div class="wrap wide">
     <div id="notes-list-view">
-      <button class="back-btn notes-return-zone-btn" id="btn-notes-return-zone" type="button" hidden>
-        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span>
-        <span id="btn-notes-return-zone-label">返回領域</span>
-      </button>
-      <h2 class="screen-title">TRAINING NOTES<span class="screen-title-zh">修煉筆記</span></h2>
-      <p class="screen-sub">戰前修煉筆記 — 在對決前快速整理核心概念</p>
-      <p class="screen-sub" style="font-size:.78rem;color:var(--text-dim);margin-top:.3rem">筆記內容目前以英文呈現；主題導覽與挑戰名稱提供中文對照。</p>
-      <div id="notes-grid" class="notes-grid"></div>
+      <h2 class="screen-title">NOTES<span class="screen-title-zh">修煉筆記</span></h2>
+            <div id="notes-grid" class="notes-grid"></div>
     </div>
     <div id="notes-read-view" style="display:none">
       <button class="back-btn" id="btn-notes-back"><span class="icon"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span><span>返回筆記 BACK</span></button>
@@ -760,7 +753,7 @@
 
 <!-- ======================= RECORDS ======================= -->
 <section id="screen-records" class="screen">
-  <div class="wrap">
+  <div class="wrap wide">
     <h2 class="screen-title">RECORDS<span class="screen-title-zh">戰績殿堂</span></h2>
     <p class="screen-sub">Track your mastery across all 7 physics domains.</p>
     <div class="rec-hero panel" id="records-stats"></div>
@@ -1140,7 +1133,7 @@
 <script src="js/concept/em.js?v=2"></script>
 <script src="js/concept/nuclear_electives.js?v=2"></script>
 <div id="sync-status-bar" class="sync-status-bar" role="status" aria-live="polite" hidden></div>
-<script src="js/app.js?v=190"></script>
+<script src="js/app.js?v=191"></script>
 <script src="js/pbr-logic.js?v=10"></script>
 <script src="js/pbr-online.js?v=61"></script>
 <script type="importmap">

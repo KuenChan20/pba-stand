@@ -3229,3 +3229,10 @@ body{font-weight:700}
 }
 
 .pbr-mode-desc,.pbr-mode-kicker,.pbr-join-lead{font-weight:700}
+
+/* 2026-12-27 alignment: BALL RUN / NOTES match DEX / RECORDS */
+#screen-pbr{padding-top:5.5rem!important}
+#pbr-mode .screen-title{font-size:clamp(1.7rem,4vw,2.6rem)!important;margin:0!important}
+.notes-chapter-title{font-size:.92rem}
+.notes-chapter-sub{font-size:.8rem}
+@media(max-width:700px){#screen-pbr{padding-top:4.6rem!important}}

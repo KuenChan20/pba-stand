@@ -2178,7 +2178,7 @@ function renderWorldMap(){
    '<span class="map-isl-prog"><i style="width:'+pct+'%"></i></span>'+
    '<span class="map-isl-stat">'+(pr.cleared?('✓ Cleared · '+pr.done+' / '+pr.total):(pr.done+' / '+pr.total+' stages'))+'</span></span></button>';}).join('')+
   '</div></div>'+
-  '<div class="map-title">PHYSICS BIZARRE ADVENTURE<small>Select a Domain · 選擇領域 · '+doneAll+' / '+total+' stages</small></div>'+
+  '<div class="map-title">ADVENTURE MODE<small>Select a Domain · 選擇領域 · '+doneAll+' / '+total+' stages</small></div>'+
   '<button type="button" class="map-float-btn map-list-pill" id="btn-map-list" aria-label="List 列表">☰ List 列表</button>';
  const sc=$('#map-world-scroll');
  if(sc){bindMapDrag(sc);requestAnimationFrame(()=>{sc.scrollLeft=0;});}
