@@ -1751,9 +1751,9 @@ function showScreen(name){
   $$('.race-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   SCREENS.forEach(n => $('#screen-'+n).classList.toggle('active', n === name));
   document.title = SCREEN_TITLES[name] || 'Physics Bizarre Adventure';
-  $('#home-btn').style.display = (name === 'title' || name === 'adv' || name === 'battle' || name === 'race' || name === 'pbr-race' || name === 'routes' || name === 'pbr-sci') ? 'none' : 'inline-flex';
+  $('#home-btn').style.display = (name === 'title' || name === 'adv' || name === 'battle' || name === 'race' || name === 'pbr-race' || name === 'pbr' || name === 'routes' || name === 'pbr-sci' || name === 'dex' || name === 'notes' || name === 'records') ? 'none' : 'inline-flex';
   const topRight = $('.top-right-btns');
-  if (topRight) topRight.style.display = (name === 'battle' || name === 'race' || name === 'pbr-race') ? 'none' : 'flex';
+  if (topRight) topRight.style.display = (name === 'race' || name === 'pbr-race') ? 'none' : 'flex';
   window.scrollTo({top:0});
   if (lbRefreshTimer) { clearInterval(lbRefreshTimer); lbRefreshTimer = null; }
   /* show bg-eq-layer only on adv/zone/scientist when not in quiet mode; hide during battle for focus */
@@ -1886,6 +1886,8 @@ function renderAdvPlayerBar(){
       '<div><b>' + m.sRank + '</b>S 評價</div>' +
       '<div><b>' + m.bestCombo + '</b>最高連打</div>';
   }
+  const zBar = $('#zone-player-bar');
+  if (zBar) zBar.innerHTML = bar.innerHTML.replace(/\bid="adv-[^"]*"/g, '');
 }
 function renderHome(){
   renderAdvPlayerBar();
@@ -2084,7 +2086,7 @@ function closeDomainSelect(){
 }
 
 /* ============================== JOURNEY MAP ============================== */
-const MAP_ZONE_POS={'1':[12,48],'2':[30,68],'4':[46,38],'5':[67,33],'3':[87,47],'E3':[63,69],'E2':[86,71]};
+const MAP_ZONE_POS={'1':[12,42],'2':[30,58],'4':[44,37],'5':[69,28],'3':[88,43],'E3':[63,60],'E2':[86,61]};
 const MAP_PATHS={
 '1':[[3,76],[10,74],[16,72],[21,70],[27,69],[32,66],[36,63],[39,57],[42,52],[47,50],[54,47],[58,46],[63,50],[68,56],[73,60],[78,62],[83,60],[87,55],[90,49],[93,43],[96,38]],
 '2':[[3,74],[12,68],[21,62],[30,66],[39,73],[48,70],[57,61],[66,54],[75,58],[84,65],[92,55],[96,46]],
@@ -2102,13 +2104,32 @@ const MAP_ICONS={
 };
 const MAP_ZONE_ICONS={
  '1':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.7 3.5-2.5 5.4-2.5 8.5 0 1.7 1.2 3 2.7 3s2.8-1.2 2.8-3c0-.9-.3-1.8-.8-2.6 2.3 1.4 3.8 3.9 3.8 6.6a6 6 0 1 1-12 0c0-3.4 2.2-6.1 4-8.4.7-.9 1.5-2.4 2-4.1z" fill="currentColor"/></svg>',
- '2':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h14m0 0-5-5m5 5-5 5M4 7h6M4 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ '2':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 18.5 14.8 9.2 11.4 5.8 19.2 4.8 18.2 12.6 14.8 9.2" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><line x1="5.2" y1="18.8" x2="14.2" y2="9.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
  '3':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2-5.5 4.5-5.5 6.5 0s4.5 5.5 6.5 0 4.5-5.5 7 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
  '4':'<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10" fill="currentColor"/></svg>',
  '5':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 12 8 5.2a7.8 7.8 0 0 1 8 0Z M12 12h7.8a7.8 7.8 0 0 1-3.9 6.8Z M12 12l-3.9 6.8A7.8 7.8 0 0 1 4.2 12Z" fill="currentColor" opacity=".92"/></svg>',
  'E2':'<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="12" rx="9" ry="3.8"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)"/></g><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>',
  'E3':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2.2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.8"/><line x1="2.2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.8" y2="12"/><line x1="5.1" y1="5.1" x2="7.1" y2="7.1"/><line x1="16.9" y1="16.9" x2="18.9" y2="18.9"/><line x1="18.9" y1="5.1" x2="16.9" y2="7.1"/><line x1="7.1" y1="16.9" x2="5.1" y2="18.9"/></g></svg>'
 };
+const MAP_CONCEPT_ACCENT={'1':'#ff9b54','2':'#f0d060','3':'#5ee69c','4':'#ffe066','5':'#d8a4ff','E2':'#9fb3ff','E3':'#ffb86b'};
+const ZONE_SHORT_EN={'1':'Heat','2':'Force','3':'Wave','4':'E&M','5':'Radioactivity','E2':'Atomic','E3':'Energy'};
+const UI_SVG={
+ list:'<svg class="ui-inline-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6.5" x2="20" y2="6.5"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17.5" x2="20" y2="17.5"/></svg>',
+ lock:'<svg class="ui-inline-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+ crown:'<svg class="ui-inline-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-1.5-9-4.5 4L12 6 9 13 4.5 9 3 18z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+ bolt:'<svg class="ui-inline-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10" fill="currentColor"/></svg>',
+ flame:'<svg class="ui-inline-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.7 3.5-2.5 5.4-2.5 8.5 0 1.7 1.2 3 2.7 3s2.8-1.2 2.8-3c0-.9-.3-1.8-.8-2.6 2.3 1.4 3.8 3.9 3.8 6.6a6 6 0 1 1-12 0c0-3.4 2.2-6.1 4-8.4.7-.9 1.5-2.4 2-4.1z" fill="currentColor"/></svg>',
+};
+function mapConceptCrest(zid, cls){
+ const inner=MAP_ZONE_ICONS[zid];
+ if(!inner) return MAP_ICONS.concept;
+ const ac=MAP_CONCEPT_ACCENT[zid]||'#ffffff';
+ const innerContent=inner.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+ return '<svg '+(cls?'class="'+cls+'" ':'')+'viewBox="0 0 32 32" aria-hidden="true">'+
+  '<polygon class="crest-bg" points="16 2 30 16 16 30 2 16" fill="#13233d" stroke="#d8b65c" stroke-width="2.2"/>'+
+  '<polygon points="16 6.2 25.8 16 16 25.8 6.2 16" fill="none" stroke="rgba(108,180,255,.45)" stroke-width="1"/>'+
+  '<g transform="translate(8 8) scale(0.6667)" style="color:'+ac+'">'+innerContent+'</g></svg>';
+}
 let mapReturnZone=null,mapCardAction=null,mapCardSid=null;
 function mapAlong(pts,t){const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
  const d=Math.max(0,Math.min(1,t))*L[L.length-1];let i=1;while(i<L.length-1&&L[i]<d)i++;
@@ -2148,6 +2169,7 @@ function setMapViewMode(which, showList){
   if(sc)sc.classList.toggle('map-full',!showList);
   document.body.classList.toggle('in-zone-map',!showList&&currentScreen==='zone');
   document.body.classList.toggle('in-zone-list',!!showList&&currentScreen==='zone');
+  if(showList) renderAdvPlayerBar();
  }
  const advOn=currentScreen==='adv'&&$('#adv-list')&&$('#adv-list').hidden;
  const zoneOn=currentScreen==='zone'&&$('#zone-list')&&$('#zone-list').hidden;
@@ -2174,14 +2196,20 @@ function renderWorldMap(){
   mainZones().map(z=>{const p=MAP_ZONE_POS[z.id]||[50,50],pr=mapZoneProgress(z.id),pct=pr.total?Math.round(pr.done/pr.total*100):0;
    const cls='map-island'+(pr.cleared?' conquered':'');
    return '<button type="button" class="'+cls+'" data-zone="'+z.id+'" style="left:'+p[0]+'%;top:'+p[1]+'%;--c:'+zonePickerAccent(z)+'" aria-label="'+esc(z.en)+' '+esc(z.zh)+' Cleared '+pr.done+'/'+pr.total+'">'+
-   '<span class="map-lab"><span class="map-clasp" aria-hidden="true">'+(pr.cleared?'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 10h-15L3 8z"/></svg>':(MAP_ZONE_ICONS[z.id]||'✦'))+'</span>'+esc(z.en)+'<small>'+esc(z.zh)+'</small>'+
+   '<span class="map-lab"><span class="map-clasp" aria-hidden="true">'+(pr.cleared?UI_SVG.crown:(MAP_ZONE_ICONS[z.id]||'✦'))+'</span>'+esc(z.en)+'<small>'+esc(z.zh)+'</small>'+
    '<span class="map-isl-prog"><i style="width:'+pct+'%"></i></span>'+
    '<span class="map-isl-stat">'+(pr.cleared?('✓ Cleared · '+pr.done+' / '+pr.total):(pr.done+' / '+pr.total+' stages'))+'</span></span></button>';}).join('')+
   '</div></div>'+
   '<div class="map-title">ADVENTURE MODE<small>Select a Domain · 選擇領域 · '+doneAll+' / '+total+' stages</small></div>'+
-  '<button type="button" class="map-float-btn map-list-pill" id="btn-map-list" aria-label="List 列表">☰ List 列表</button>';
+  '<div class="map-swipe-hint" id="map-world-swipe-hint" aria-hidden="true">← Swipe to explore 7 domains →</div>'+
+  '<button type="button" class="map-float-btn map-list-pill" id="btn-map-list" aria-label="List 列表">'+UI_SVG.list+'<span>List 列表</span></button>';
  const sc=$('#map-world-scroll');
- if(sc){bindMapDrag(sc);requestAnimationFrame(()=>{sc.scrollLeft=0;});}
+ if(sc){
+  bindMapDrag(sc);
+  requestAnimationFrame(()=>{sc.scrollLeft=0;});
+  const sh=$('#map-world-swipe-hint');
+  if(sh){ sc.addEventListener('scroll',()=>{ if(sc.scrollLeft>18) sh.classList.add('is-hidden'); },{passive:true}); }
+ }
  el.querySelectorAll('.map-island').forEach(b=>b.onclick=()=>{if(sc&&sc.dataset.dragged)return;playSound('open');openZone(b.dataset.zone);});
  const tb=$('#btn-map-list');
  if(tb)tb.onclick=()=>{playSound('click');setMapViewMode('adv',true);};
@@ -2213,7 +2241,7 @@ function openMapCard(s,t){
  const metaEl=$('#map-card-meta');
  if(metaEl){
   const badge=done?'<span class="mc-badge done">✓ Cleared · RANK '+esc(r.rank||'S')+'</span>'
-   :(!unlocked?'<span class="mc-badge locked"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Locked</span>'
+   :(!unlocked?'<span class="mc-badge locked">'+UI_SVG.lock+'<span>Locked</span></span>'
    :(inProg&&inProg.masteredQids&&inProg.masteredQids.length?'<span class="mc-badge prog">In Progress '+inProg.masteredQids.length+'/'+(inProg.checkTotal||4)+'</span>'
    :''));
   let fml='';
@@ -2231,7 +2259,7 @@ function openMapCard(s,t){
   descEl.hidden=!descEl.textContent;
  }
  const btn=$('#btn-map-start');
- btn.textContent=!unlocked?'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Locked 未解鎖':(done?'Retry 再練一次':'Start Challenge 開始挑戰');btn.disabled=!unlocked;
+ btn.innerHTML=!unlocked?'<span class="mc-btn-lock">'+I.lock+'<span>Locked 未解鎖</span></span>':(done?'Retry 再練一次':'Start Challenge 開始挑戰');btn.disabled=!unlocked;
  mapCardAction=unlocked?()=>{mapReturnZone=s.zone;
   if(boss)maybeTutorial(()=>openSkillSelect(s.id,t.id));
   else if(t.mode==='check')startBattle(s.id,[],t.id);
@@ -2278,7 +2306,7 @@ function renderZoneMap(zid){
    }
    nodes+='<button type="button" class="map-node map-node-'+type+(done?' done':'')+(isNext?' next':'')+'" data-sid="'+s.id+'" data-tid="'+esc(t.id)+
     '" style="left:'+xPx+'px;top:'+py+'%;--c:'+col+'" aria-label="'+esc(s.englishName)+' '+esc(stTitle)+(done?' Cleared':'')+'">'+
-    '<span class="mn-crest">'+(MAP_ICONS[type]||MAP_ICONS.concept)+'</span>'+
+    '<span class="mn-crest">'+(type==='concept'?mapConceptCrest(zid):(MAP_ICONS[type]||MAP_ICONS.concept))+'</span>'+
     (done&&res.rank?'<span class="mn-rank">'+esc(res.rank)+'</span>':'')+
     '<span class="map-tip">'+esc(s.englishName)+' · '+esc(stTitle)+'</span></button>';
    if(isNext){
@@ -2297,7 +2325,7 @@ function renderZoneMap(zid){
     '<button type="button" class="map-boss'+(unlocked?' unlocked':'')+(bdone?' cleared':'')+(isBossNext?' next':'')+'" data-sid="'+s.id+'" data-tid="'+esc(bossT.id)+
     '" style="left:'+xPx+'px;top:'+bTop+'%" aria-label="'+esc(s.englishName)+' BOSS'+(unlocked?'':' Locked')+'">'+
     '<div class="map-boss-icon"><img src="'+esc(thumbOf(s.file))+'" alt=""></div>'+
-    '<span class="map-lab">BOSS · '+(bdone?'<span class="map-boss-lock">✓ CLEARED</span>':unlocked?'<span class="map-boss-lock">CHALLENGE</span>':'<span class="map-boss-lock"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> LOCKED</span>')+'</span></button>';
+    '<span class="map-lab">BOSS · '+(bdone?'<span class="map-boss-lock">✓ CLEARED</span>':unlocked?'<span class="map-boss-lock">CHALLENGE</span>':'<span class="map-boss-lock">'+UI_SVG.lock+' LOCKED</span>')+'</span></button>';
    if(isBossNext){
     nodes+='<div class="map-avatar" style="left:'+xPx+'px;top:'+bTop+'%">'+MAP_ICONS.player+'</div>';
     nextIdx=-2;
@@ -2316,10 +2344,13 @@ function renderZoneMap(zid){
   '<button type="button" class="map-nav-arrow left" id="map-nav-left" aria-label="向左捲動地圖">‹</button>'+
   '<button type="button" class="map-nav-arrow right" id="map-nav-right" aria-label="向右捲動地圖">›</button>'+
   '<div class="map-title">'+esc(z.en.toUpperCase())+'<small>'+esc(z.zh)+' · '+pr.done+' / '+total+' stages</small></div>'+
-  '<div class="map-legend"><span class="leg-item"><svg class="leg-svg" viewBox="0 0 32 32" aria-hidden="true"><polygon points="16 2 30 16 16 30 2 16" fill="#13233d" stroke="#d8b65c" stroke-width="2.4"/><ellipse cx="16" cy="16" rx="7" ry="3" fill="none" stroke="#fff" stroke-width="1.8" transform="rotate(-35 16 16)"/><ellipse cx="16" cy="16" rx="7" ry="3" fill="none" stroke="#fff" stroke-width="1.8" transform="rotate(35 16 16)"/><circle cx="16" cy="16" r="2.2" fill="#f0d060"/></svg>Concept 概念</span><span class="leg-item"><svg class="leg-svg" viewBox="0 0 32 32" aria-hidden="true"><polygon points="16 2 28.5 9 28.5 23 16 30 3.5 23 3.5 9" fill="#2a190a" stroke="#f0a94c" stroke-width="2.4"/><text x="16" y="21.5" text-anchor="middle" fill="#fff" font-family="Cinzel,Georgia,serif" font-size="16" font-weight="700">Σ</text></svg>Formula 公式</span><span class="leg-item"><svg class="leg-svg" viewBox="0 0 32 32" aria-hidden="true"><polygon points="16 2 30 16 16 30 2 16" fill="#102d1d" stroke="#4ade80" stroke-width="2.4"/><polyline points="10.5 16.5 14.5 20.5 21.5 12" fill="none" stroke="#7dff9a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Cleared 已過關</span></div>'+
-  '<button type="button" class="map-float-btn map-list-pill" id="btn-zone-list" aria-label="List 列表">☰ List 列表</button>';
+  '<div class="map-legend"><span class="leg-item">'+mapConceptCrest(zid,'leg-svg')+'Concept 概念</span><span class="leg-item"><svg class="leg-svg" viewBox="0 0 32 32" aria-hidden="true"><polygon points="16 2 28.5 9 28.5 23 16 30 3.5 23 3.5 9" fill="#2a190a" stroke="#f0a94c" stroke-width="2.4"/><text x="16" y="21.5" text-anchor="middle" fill="#fff" font-family="Cinzel,Georgia,serif" font-size="16" font-weight="700">Σ</text></svg>Formula 公式</span><span class="leg-item"><svg class="leg-svg" viewBox="0 0 32 32" aria-hidden="true"><polygon points="16 2 30 16 16 30 2 16" fill="#102d1d" stroke="#4ade80" stroke-width="2.4"/><polyline points="10.5 16.5 14.5 20.5 21.5 12" fill="none" stroke="#7dff9a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Cleared 已過關</span></div>'+
+  (nextTarget?'<button type="button" class="map-float-btn map-next-pill" id="btn-zone-next" aria-label="Next Stage">▶ Next: '+esc(mapStageTitle(nextTarget.t))+'</button>':'')+
+  '<button type="button" class="map-float-btn map-list-pill" id="btn-zone-list" aria-label="List 列表">'+UI_SVG.list+'<span>List 列表</span></button>';
  const sc=$('#map-zone-scroll');
  if(sc)bindMapDrag(sc);
+ const nBtn=$('#btn-zone-next');
+ if(nBtn&&nextTarget)nBtn.onclick=()=>{playSound('click');openMapCard(nextTarget.s,nextTarget.t);};
  el.querySelectorAll('.map-node,.map-boss').forEach(b=>b.onclick=()=>{
   if(sc&&sc.dataset.dragged)return;
   const s=scientists.find(x=>x.id===b.dataset.sid),t=s&&topicOf(s,b.dataset.tid);
@@ -2341,17 +2372,7 @@ function openZone(zid){
   currentZone = zid;
   const z = zoneOf(zid), list = scientistsInZone(zid);
   const zoneNotesBtn = $('#btn-zone-notes');
-  if (zoneNotesBtn){
-    const zoneNotes = notesChapters.filter(ch => ch.zone === zid && notesData[ch.id]);
-    zoneNotesBtn.hidden = !zoneNotes.length;
-    if (zoneNotes.length){
-      const lbl = $('#btn-zone-notes-label');
-      if (lbl) lbl.textContent = '筆記（' + zoneNotes.length + ' 章）';
-      zoneNotesBtn.onclick = () => { playSound('open'); openNotesForZone(zid); };
-    } else {
-      zoneNotesBtn.onclick = null;
-    }
-  }
+  if (zoneNotesBtn){ zoneNotesBtn.hidden = true; zoneNotesBtn.onclick = null; }
   $('#zone-title').innerHTML = z.en.toUpperCase()+'<span class="screen-title-zh">'+z.zh+'</span>';
   const _zd = list.filter(s=>isDefeated(s.id)).length;
   const _zt = list.length;
@@ -2461,7 +2482,7 @@ function buildScientistStagesHTML(s, d){
       return '<button type="button" class="topic-battle-btn stage-btn stage-type-' + type + (r ? ' cleared' : '') + (bossLocked ? ' locked' : '') + '"' +
         (bossLocked ? ' disabled aria-disabled="true"' : '') +
         ' data-topic="' + esc(t.id) + '" data-stage-type="' + type + '">' +
-        '<span class="tb-name">' + innerName + '</span>' +
+        '<span class="tb-name"><span class="stage-btn-pill stage-badge-' + type + '">' + meta.badge + '</span>' + innerName + '</span>' +
         statusHtml + '</button>';
     }).join('');
     return '<div class="stage-type-group stage-group-' + type + '">' +
@@ -2483,19 +2504,11 @@ function openScientistPage(sid, fromScreen){
   const locked = (scientistReturnTo === 'dex' && !d);
   const backBtn = $('#btn-sci-back');
   if (backBtn){
-    backBtn.innerHTML = '<span>' + (scientistReturnTo === 'dex' ? '← Back to DEX' : '← ' + esc(z.en)) + '</span>';
+    backBtn.innerHTML = '<span>' + (scientistReturnTo === 'dex' ? '← Back to DEX' : '← <span class="tab-en-full">' + esc(z.en) + '</span><span class="tab-en-short">' + esc(ZONE_SHORT_EN[z.id] || z.en) + '</span>') + '</span>';
     backBtn.onclick = backFromScientist;
   }
   const notesBtn = $('#btn-sci-notes');
-  if (notesBtn){
-    const zoneNotes = notesChapters.filter(ch => ch.zone === s.zone && notesData[ch.id]);
-    notesBtn.hidden = !zoneNotes.length;
-    if (zoneNotes.length){
-      const lbl = $('#btn-sci-notes-label');
-      if (lbl) lbl.textContent = '本領域修煉筆記（' + zoneNotes.length + ' 章）';
-      notesBtn.onclick = () => { playSound('open'); openNotesForZone(s.zone); };
-    } else notesBtn.onclick = null;
-  }
+  if (notesBtn){ notesBtn.hidden = true; notesBtn.onclick = null; }
   const body = $('#scientist-page-body');
   if (!body) return;
   let html = '';
@@ -2695,6 +2708,8 @@ function plainFormulaToLatex(raw){
     const sup={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
     const sub={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9'};
     return '{}^{' + [...a].map(c=>sup[c]).join('') + '}_{' + [...z].map(c=>sub[c]).join('') + '}\\mathrm{' + el + '}';});
+  s = s.replace(/(\d(?:\.\d+)?(?:\^\{-?\d+\})?)((?:\s+(?:rad|km|cm|mm|nm|μm|kg|mg|kJ|MJ|mJ|kW|MW|kV|mV|mA|μC|nC|pF|μF|Hz|kHz|MHz|GHz|Pa|kPa|MPa|atm|mol|eV|keV|MeV|GeV|Ω|W|J|V|A|N|C|F|H|T|K|m|s|g|h|min)(?:\^\{-?\d+\})?)+)(?![A-Za-z])/g,
+    (m,num,units)=> num + units.trim().split(/\s+/).map(u=>{const mm=u.match(/^([^\^]+)(\^\{[^}]+\})?$/);const sym=mm[1]==='Ω'?'\\Omega':mm[1]==='μm'?'\\mu\\mathrm{m}':mm[1]==='μC'?'\\mu\\mathrm{C}':mm[1]==='μF'?'\\mu\\mathrm{F}':'\\mathrm{'+mm[1]+'}';return '\\,'+sym+(mm[2]||'');}).join(''));
   s = s.replace(/θ/g,'\\theta ').replace(/Δ/g,'\\Delta ').replace(/Φ/g,'\\Phi ').replace(/φ/g,'\\phi ')
        .replace(/λ/g,'\\lambda ').replace(/μ/g,'\\mu ').replace(/Ω/g,'\\Omega ').replace(/π/g,'\\pi ')
        .replace(/ε/g,'\\varepsilon ').replace(/ω/g,'\\omega ').replace(/ρ/g,'\\rho ').replace(/σ/g,'\\sigma ')
@@ -2711,8 +2726,6 @@ function plainFormulaToLatex(raw){
   s = s.replace(/(?<![A-Za-z\\{])((?:\d+(?:\.\d+)?|\\[a-zA-Z]+|[A-Za-z])(?:_\{[^}]+\})?(?:\^\{[^}]+\})?(?:\s*(?:\\[a-zA-Z]+|[A-Za-z]+)(?:_\{[^}]+\})?(?:\^\{[^}]+\})?)+)\s*\/\s*((?:\\[a-zA-Z]+|[A-Za-z0-9]+)(?:_\{[^}]+\})?(?:\^\{[^}]+\})?)/g,'\\frac{$1}{$2}');
   s = s.replace(/(?<![A-Za-z\\{])((?:\\[a-zA-Z]+(?:\{[^}]+\})?(?:_\{[^}]+\})?|(?:\d+\.\d+|[A-Za-z0-9]+)(?:_\{[^}]+\})?(?:\^\{[^}]+\})?))\s*\/\s*((?:\\[a-zA-Z]+(?:\{[^}]+\})?(?:_\{[^}]+\})?|(?:\d+\.\d+|[A-Za-z0-9]+)(?:_\{[^}]+\})?(?:\^\{[^}]+\})?))/g,'\\frac{$1}{$2}');
   s = s.replace(/@@SEP@@/g,'\\quad\\text{/}\\quad');
-  s = s.replace(/(\d(?:\.\d+)?(?:\^\{-?\d+\})?)((?:\s+(?:rad|km|cm|mm|nm|kg|kJ|MJ|kW|MW|kV|mV|mA|Hz|kHz|MHz|Pa|kPa|mol|eV|keV|MeV|GeV|Ω|W|J|V|A|N|C|F|H|T|K|m|s|g|h)(?:\^\{-?\d+\})?)+)(?![A-Za-z])/g,
-    (m,num,units)=> num + units.trim().split(/\s+/).map(u=>{const mm=u.match(/^([^\^]+)(\^\{[^}]+\})?$/);return '\\,\\mathrm{' + mm[1] + '}' + (mm[2]||'');}).join(''));
   s = s.replace(/\beV\b/g,'\\mathrm{eV}');
   s = s.replace(/\b(moment|cooling capacity|power input|parallel resistance|composite wall|lens formula|electric field strength|point charge field|parallel plates|point source|illuminance|binding energy per nucleon|binding energy|electrical power|transformer current|r\.m\.s\. current|force on a wire|force on a moving charge|Coulomb's law|current)\b/g,'\\text{$1}');
   s = s.replace(/\^\\circ\\mathrm\{([CF])\}/g, '{}^{\\circ}\\mathrm{$1}');
@@ -2739,7 +2752,7 @@ function richPhysicsHtml(raw){
   const VAR = '[A-Za-z]' + SUB + SUP;
   const SYM = '(?:' + G + SUB + SUP + '|' + VAR + ')';
   const NUM = '\\d+(?:\\.\\d+)?';
-  const UNIT = '(?:rad|km|cm|mm|nm|μm|kg|mg|kJ|MJ|mJ|kW|MW|kV|mV|mA|μC|nC|pF|μF|Hz|kHz|MHz|Pa|kPa|atm|mol|eV|keV|MeV|GeV|°C|°F|Ω|W|J|V|A|N|C|F|H|T|K|m|s|g|h|min)' + SUP;
+  const UNIT = '(?:rad|km|cm|mm|nm|μm|kg|mg|kJ|MJ|mJ|kW|MW|kV|mV|mA|μC|nC|pF|μF|Hz|kHz|MHz|Pa|kPa|atm|mol|eV|keV|MeV|GeV|°C|°F|Ω|W|J|V|A|N|C|F|H|T|K|m|s|g|h|min)' + SUP + '(?![A-Za-z])';
   const ATOM = '(?:√\\s*\\([^()]*\\)|√\\s*(?:' + SYM + '|' + NUM + ')|(?:sin|cos|tan|log|ln)\\s*' + SYM + '|½\\s*[A-Za-z]{1,3}' + SUP + '|⅓\\s*[A-Za-z]{1,3}' + SUP + '|[ΔΦ]\\s*[A-Za-z]{1,3}' + SUP + '|[A-Za-z]{2,3}' + SUP + '|' + SYM + '(?:[A-Za-z]' + SUB + SUP + ')?(?:' + G + SUP + ')?(?:\\s+(?:sin|cos|tan)\\s*' + G + ')?|' + NUM + SUP + '(?:\\s*×\\s*10' + SUP + ')?(?:\\s+' + UNIT + '(?:\\s+' + UNIT + ')*)?|\\([^()]*[0-9A-Za-zα-ωΑ-Ω][^()]*\\)' + SUP + ')';
   const FRAC = '(?:' + ATOM + '\\s*/\\s*' + ATOM + ')';
   const EQ = '(?:' + FRAC + '|' + ATOM + ')(?:\\s*(?:=|∝|≤|≥|≈|≠|→)\\s*(?:' + FRAC + '|' + ATOM + ')(?:\\s*[+\\-−×·]\\s*(?:' + FRAC + '|' + ATOM + '))?)+';
@@ -4881,13 +4894,13 @@ function runAnswer(i){
       RUN_STATE.goldenUses++;
       if (RUN_STATE.goldenUses === 1) unlockAchv('run_spin');
       playSfx('golden_spin', .45);
-      verdictText = '黃金迴旋 — 加速！' + (quick ? ' ⚡快答' : '');
+      verdictText = '黃金迴旋 — 加速！' + (quick ? ' ' + UI_SVG.bolt + '快答' : '');
     } else if (wasStand) {
       RUN_STATE.standReadyAt = Date.now() + RUN_STAND_COOLDOWN_MS;
       standFx = executeStandAttack(Date.now(), { deferFx: true });
       verdictText = standFx ? '替身攻擊 — 對手減速！' : '替身攻擊 — 附近沒有對手';
     } else {
-      verdictText = (RUN_STATE.combo > 1 ? '連打加速 ×' + RUN_STATE.combo : '加速！') + (quick ? ' ⚡快答' : '');
+      verdictText = (RUN_STATE.combo > 1 ? '連打加速 ×' + RUN_STATE.combo : '加速！') + (quick ? ' ' + UI_SVG.bolt + '快答' : '');
       playSfx('hit' + ((RUN_STATE.combo - 1) % 3 + 1), .4, 1 + (Math.random() - 0.5) * 0.12);
     }
     verdictGood = true;
@@ -5651,7 +5664,8 @@ function renderRunTopicTabs(mainGroups){
     const active = g.zone.id === activeRunZoneId;
     return '<button type="button" class="topic-tab' + (active ? ' active' : '') + '" role="tab" aria-selected="' + active + '" data-zone-tab="' + esc(g.zone.id) + '" style="--zc:' + esc(g.zone.color || '#c9a84c') + '">' +
       '<span class="topic-tab-dot" aria-hidden="true"></span>' +
-      '<span>' + esc(g.zone.zh || g.zone.en || g.zone.id) + '</span>' +
+      '<span class="tab-en-full">' + esc(g.zone.en || g.zone.zh || g.zone.id) + '</span>' +
+      '<span class="tab-en-short">' + esc(ZONE_SHORT_EN[g.zone.id] || g.zone.en || g.zone.id) + '</span>' +
       '<span class="topic-tab-badge">' + (cnt ? cnt : '') + '</span></button>';
   }).join('');
 }
@@ -5923,7 +5937,7 @@ function renderDex(){
         const on = dexFilter === z.id;
         return '<button type="button" class="'+(on?'on':'')+'" data-dex-zone="'+esc(z.id)+'" aria-pressed="'+on+'">'+
           '<span class="df-dot" style="background:'+esc(z.color)+'" aria-hidden="true"></span>'+
-          esc(z.en)+
+          '<span class="tab-en-full">'+esc(z.en)+'</span><span class="tab-en-short">'+esc(ZONE_SHORT_EN[z.id]||z.en)+'</span>'+
           ' <span class="df-count">'+c.done+'/'+c.total+'</span></button>';
       }).join('');
     const statusItems = [
@@ -6526,7 +6540,7 @@ function renderRecords(){
     '</div>'+
     '<div class="rec-hero-stats">'+
       [['STAGES',stagesDone+'/'+stagesTotal],['STAND DEX',dexDone+'/'+dexTotal],['ACCURACY',acc+'%'],['S RANKS',m.sRank]]
-      .concat(currentStudyStreak() > 0 ? [['STREAK','<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.5-2.5-1-3.5C18.5 8 20 10 20 13a8 8 0 1 1-16 0c0-4 3-6 4-9 1 1.5 2 2.5 4-1z"/></svg> '+currentStudyStreak()]] : [])
+      .concat(currentStudyStreak() > 0 ? [['STREAK',UI_SVG.flame+' '+currentStudyStreak()]] : [])
       .map(x => '<div class="rec-stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+
     '</div>';
   const domEl = $('#rec-domains'), domMeta = $('#rec-domains-meta');
@@ -6539,7 +6553,7 @@ function renderRecords(){
       return '<button type="button" class="rec-dom-card'+(pr.cleared?' cleared':'')+'" data-zone="'+esc(z.id)+'" style="--c:'+zonePickerAccent(z)+'">'+
         (img?'<img src="'+esc(img)+'" alt="" loading="lazy" decoding="async">':'')+
         '<div class="rec-dom-shade" aria-hidden="true"></div>'+
-        (pr.cleared?'<span class="rec-dom-crown" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 10h-15L3 8z"/></svg></span>':'')+
+        (pr.cleared?'<span class="rec-dom-crown" aria-hidden="true">'+UI_SVG.crown+'</span>':'')+
         '<div class="rec-dom-info"><div class="rec-dom-name">'+esc(z.en)+'</div>'+
         '<div class="rec-dom-meta"><span>'+esc(z.zh)+'</span><b>'+pr.done+'/'+pr.total+'</b></div>'+
         '<div class="rec-dom-bar"><i style="width:'+pct+'%"></i></div></div></button>';

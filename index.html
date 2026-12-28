@@ -25,7 +25,7 @@
 <meta property="og:description" content="DSE 物理替身對決 — 校內登入">
 <meta property="og:url" content="https://pba-stand.pages.dev/">
 <meta property="og:image" content="https://pba-stand.pages.dev/img/icon/icon-512.png?v=184">
-<link rel="stylesheet" href="css/style.css?v=198">
+<link rel="stylesheet" href="css/style.css?v=199">
 </head>
 <body class="high-contrast">
 <!-- Game-style loading screen: random scientist, stand glow, progress, physics tip -->
@@ -232,7 +232,7 @@
     </div>
     <div class="map-stage map-world" id="map-world" aria-label="世界地圖 WORLD MAP"></div>
     <div id="adv-list" hidden>
-    <div class="map-list-topbar"><button type="button" class="back-btn" id="btn-map-back-to-map"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg> 返回地圖 MAP</button></div>
+    <div class="map-list-topbar"><button type="button" class="back-btn" id="btn-map-back-to-map"><svg class="ui-inline-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>返回地圖 MAP</span></button></div>
     <h2 class="screen-title">ADVENTURE<span class="screen-title-zh">七大領域選擇</span></h2>
     <p class="screen-sub">擊破科學家替身，解鎖核心概念與圖鑑資料 — 選擇下一個物理領域</p>
     <div class="adv-picker" id="adv-picker">
@@ -298,15 +298,16 @@
 <section id="screen-zone" class="screen">
   <div class="wrap wide">
     <div class="zone-toolbar">
-      <button class="back-btn" id="btn-zone-back" type="button"><span>← World Map<span class="zb-zh"> 世界地圖</span></span></button>
-      <button class="back-btn zone-notes-btn" id="btn-zone-notes" type="button" aria-label="Notes 筆記" hidden>
+      <button class="back-btn" id="btn-zone-back" type="button"><span>← Return to World Map</span></button>
+      <button class="back-btn zone-notes-btn" id="btn-zone-notes" type="button" aria-label="Notes 筆記" hidden style="display:none">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
         <span id="btn-zone-notes-label">本領域修煉筆記 NOTES</span>
       </button>
     </div>
     <div class="map-stage map-zone" id="map-zone" aria-label="領域地圖 ZONE MAP"></div>
     <div id="zone-list" hidden>
-    <div class="map-list-topbar"><button type="button" class="back-btn" id="btn-zone-back-to-map"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg> Map 地圖</button></div>
+    <div class="adv-player-bar panel zone-player-bar" id="zone-player-bar" aria-label="玩家等級與進度"></div>
+    <div class="map-list-topbar" hidden><button type="button" class="back-btn" id="btn-zone-back-to-map"><svg class="ui-inline-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>Map 地圖</span></button></div>
     <h2 class="screen-title" id="zone-title"></h2>
     <p class="screen-sub" id="zone-sub"></p>
     <div class="zone-progress-strip" id="zone-progress-strip"></div>
@@ -320,7 +321,7 @@
   <div class="wrap wide">
     <div class="zone-toolbar sci-toolbar">
       <button class="back-btn" id="btn-sci-back" type="button"><span>返回領域</span></button>
-      <button class="back-btn zone-notes-btn" id="btn-sci-notes" type="button" hidden>
+      <button class="back-btn zone-notes-btn" id="btn-sci-notes" type="button" hidden style="display:none">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
         <span id="btn-sci-notes-label">本領域修煉筆記 NOTES</span>
       </button>
@@ -1119,7 +1120,7 @@
 <script src="js/vendor/supabase.min.js" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
 <script src="js/supabase.js?v=21"></script>
 <script src="js/gas-sync.js?v=10"></script>
-<script src="js/calc-engine.js?v=8"></script>
+<script src="js/calc-engine.js?v=9"></script>
 <script src="js/calc/heat.js?v=3"></script>
 <script src="js/calc/force.js?v=3"></script>
 <script src="js/calc/wave.js?v=3"></script>
@@ -1132,9 +1133,9 @@
 <script src="js/concept/em.js?v=2"></script>
 <script src="js/concept/nuclear_electives.js?v=2"></script>
 <div id="sync-status-bar" class="sync-status-bar" role="status" aria-live="polite" hidden></div>
-<script src="js/app.js?v=194"></script>
+<script src="js/app.js?v=195"></script>
 <script src="js/pbr-logic.js?v=10"></script>
-<script src="js/pbr-online.js?v=61"></script>
+<script src="js/pbr-online.js?v=63"></script>
 <script type="importmap">
 {
   "imports": {

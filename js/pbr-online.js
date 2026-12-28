@@ -1551,8 +1551,8 @@
       kmShown = Math.max(0, Math.round(gained * 10) / 10);
       if (prev.golden && typeof playSfx === 'function') playSfx('golden_spin', 0.45);
       if (prev.stand) toastText = '替身攻擊 — 對手減速！';
-      else if (prev.golden) toastText = '黃金迴旋 — 加速！' + (fast ? ' ⚡快答' : '');
-      else toastText = (fast ? '⚡快答 — ' : '') + ((you.combo || 0) > 1 ? '連打加速 ×' + (you.combo || 0) : '加速！');
+      else if (prev.golden) toastText = '黃金迴旋 — 加速！' + (fast ? ' 快答' : '');
+      else toastText = (fast ? '快答 — ' : '') + ((you.combo || 0) > 1 ? '連打加速 ×' + (you.combo || 0) : '加速！');
       if (v) {
         v.textContent = toastText;
         v.className = 'quiz-verdict good';
@@ -2709,7 +2709,8 @@
       var active = g.zone.id === activeOnlineZoneId;
       return '<button type="button" class="topic-tab' + (active ? ' active' : '') + '" role="tab" aria-selected="' + active + '" data-zone-tab="' + esc(g.zone.id) + '" style="--zc:' + esc(g.zone.color || '#c9a84c') + '">' +
         '<span class="topic-tab-dot" aria-hidden="true"></span>' +
-        '<span>' + esc(g.zone.zh || g.zone.en || g.zone.id) + '</span>' +
+        '<span class="tab-en-full">' + esc(g.zone.en || g.zone.zh || g.zone.id) + '</span>' +
+        '<span class="tab-en-short">' + esc(({ '1':'Heat','2':'Force','3':'Wave','4':'E&M','5':'Radioactivity','E2':'Atomic','E3':'Energy' })[g.zone.id] || g.zone.en || g.zone.id) + '</span>' +
         '<span class="topic-tab-badge">' + (cnt ? cnt : '') + '</span></button>';
     }).join('');
   }

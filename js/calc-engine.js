@@ -354,9 +354,13 @@
     if (!_container) return;
     const box = _container.querySelector('#calc-hint-box');
     if (!box) return;
-    const f = q && q.formula ? '\\(' + q.formula + '\\)' : (q && q.hint ? q.hint : '');
-    if (!f) { box.textContent = 'Hint: check the unit conversion and given values'; box.hidden = false; return; }
-    box.innerHTML = '<span class="calc-hint-label">HINT</span> ' + (typeof richPhysicsHtml === 'function' ? richPhysicsHtml(f) : escHtml(f)); if (typeof renderFormulas === 'function') renderFormulas(box);
+    const raw = q && q.formula ? String(q.formula).trim() : (q && q.hint ? String(q.hint).trim() : '');
+    if (!raw) { box.textContent = 'Hint: check the unit conversion and given values'; box.hidden = false; return; }
+    const html = (typeof plainFormulaToLatex === 'function' && raw.indexOf('=') >= 0)
+      ? '<span class="katex-formula">' + escHtml(raw) + '</span>'
+      : (typeof richPhysicsHtml === 'function' ? richPhysicsHtml(raw) : escHtml(raw));
+    box.innerHTML = '<span class="calc-hint-label">HINT</span> ' + html;
+    if (typeof renderFormulas === 'function') renderFormulas(box);
     box.hidden = false;
     renderMath(box);
   }
