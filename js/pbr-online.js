@@ -593,7 +593,7 @@
     if (workerUrl) {
       if (name === 'pba_pbr_create_topic_room') {
         var bank = (window.PBARunBridge && L.collectRouteBank)
-          ? L.collectRouteBank({ sids: a.p_sids || [], topics: a.p_topics || [] }, PBARunBridge.getScientists(), PBARunBridge.getBank())
+          ? L.collectRouteBank({ sids: a.p_sids || [], topics: a.p_topics || [] }, PBARunBridge.getScientists(), PBARunBridge.getBank(), PBARunBridge.getConceptBank ? PBARunBridge.getConceptBank() : null)
           : [];
         return workerPost('/pbr/create', { route_id: a.p_route, sids: a.p_sids, topics: a.p_topics, bank: bank });
       }
@@ -705,7 +705,7 @@
     if (topics.length) route = { sids: sids, topics: topics };
     else route = sids.length >= 2 ? { sids: sids } : routeOf(state.room.route_id);
     if (!route) return [];
-    return L.collectRouteBank(route, PBARunBridge.getScientists(), PBARunBridge.getBank());
+    return L.collectRouteBank(route, PBARunBridge.getScientists(), PBARunBridge.getBank(), PBARunBridge.getConceptBank ? PBARunBridge.getConceptBank() : null);
   }
 
   function stopLoops() {

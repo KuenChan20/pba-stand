@@ -2759,7 +2759,7 @@ function richPhysicsHtml(raw){
   const patterns = [
     '(?<![A-Za-z])' + EQ,
     '(?<![A-Za-z])' + FRAC,
-    '(?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+[₀-₉₋]+[A-Za-z])',
+    '(?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+[₀-₉₋]+[A-Z][a-z]?)',
     NUM + '\\s*×\\s*10' + SUP + '(?:\\s+' + UNIT + '(?:\\s+' + UNIT + ')*)?',
     NUM + '√' + NUM + '(?:\\s+' + UNIT + ')?',
     NUM + '\\s*°[CF]?',
@@ -2770,17 +2770,29 @@ function richPhysicsHtml(raw){
     G + SUB + SUP,
     '[A-Za-z](?:_[A-Za-z0-9]+|[₀-₉₋]+)' + SUP,
     '[A-Za-z](?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+|⁻[¹²³⁴⁵⁶⁷⁸⁹⁰]+)',
-    '(?<![A-Za-z\'\\-])[b-df-hj-zB-HJ-Z](?![A-Za-z\'\\-])',
+    '(?<![A-Za-z\'.\\-])[b-df-hj-zB-HJ-Z](?![A-Za-z\'.\\-])',
   ];
   const re = new RegExp(patterns.map(p => '(?:' + p + ')').join('|'), 'g');
-  let out = '', last = 0, m;
-  while ((m = re.exec(text)) !== null){
-    if (!m[0]){ re.lastIndex++; continue; }
-    out += esc(text.slice(last, m.index));
-    out += '<span class="katex-formula q-math">' + esc(m[0].trim()) + '</span>';
-    last = m.index + m[0].length;
+  const mathDelimRe = /(\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|\$\$[\s\S]*?\$\$|\$(?!\s)[^$\n]+?(?<!\s)\$)/g;
+  const formatPlain = seg => {
+    let segOut = '', last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(seg)) !== null){
+      if (!m[0]){ re.lastIndex++; continue; }
+      segOut += esc(seg.slice(last, m.index));
+      segOut += '<span class="katex-formula q-math">' + esc(m[0].trim()) + '</span>';
+      last = m.index + m[0].length;
+    }
+    segOut += esc(seg.slice(last));
+    return segOut;
+  };
+  let out = '', segLast = 0, dm;
+  while ((dm = mathDelimRe.exec(text)) !== null){
+    out += formatPlain(text.slice(segLast, dm.index));
+    out += esc(dm[0]);
+    segLast = dm.index + dm[0].length;
   }
-  out += esc(text.slice(last));
+  out += formatPlain(text.slice(segLast));
   return out;
 }
 function renderRichPhysics(container){
@@ -4359,18 +4371,30 @@ function buildRoutePool(route){
   let pool = [];
   const seen = {};
   const sids = route.sids || [];
-  const topicSet = (route.topics && route.topics.length)
-    ? route.topics.reduce((m, t) => { m[t] = true; return m; }, {})
+  const topics = (route.topics && route.topics.length) ? route.topics.map(String) : [];
+  const topicSet = topics.length
+    ? topics.reduce((m, t) => { m[t] = true; return m; }, {})
     : null;
+  const cpTopics = topics.filter(t => /-cp-/.test(t));
   for (const sid of sids){
     const s = scientists.find(x => x.id === sid);
     const cloud = QUESTION_BANK[sid] || [];
     let src = cloud.length ? cloud : (s ? (s.questions || []) : []);
-    if (topicSet){
+    if (cpTopics.length && window.PBAConcept && typeof PBAConcept.getQuestions === 'function'){
+      const cpHits = [];
+      for (const tid of cpTopics){
+        const list = PBAConcept.getQuestions(sid, tid) || [];
+        for (const q of list) cpHits.push(q);
+      }
+      const cloudCp = src.filter(x => x && topicSet[String(x.topic)]);
+      src = cpHits.length ? cpHits : cloudCp;
+    } else if (topicSet){
       const tagged = src.filter(x => x && x.topic);
       if (tagged.length){
         const filtered = src.filter(x => x && topicSet[String(x.topic)]);
-        if (filtered.length) src = filtered;
+        if (filtered.length || cpTopics.length) src = filtered;
+      } else if (cpTopics.length){
+        src = [];
       }
     }
     for (const x of src){
@@ -7028,6 +7052,7 @@ document.addEventListener('visibilitychange', function(){
 window.PBARunBridge = {
   getRoutes: function () { return RUN_ROUTES; },
   getBank: function () { return QUESTION_BANK; },
+  getConceptBank: function () { return window.PBAConcept || null; },
   getScientists: function () { return scientists; },
   getMainZoneIds: function () { return MAIN_ZONE_IDS.slice(); },
   getTopicGroups: function () { return runTopicGroups(); },

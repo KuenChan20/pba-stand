@@ -42,17 +42,24 @@
     return out;
   }
 
-  function collectRouteBank(route, scientists, questionBank) {
+  function collectRouteBank(route, scientists, questionBank, conceptBank) {
     var pool = [];
     var seen = {};
     var sids = (route && route.sids) || [];
     var topicSet = {};
     var topicCount = 0;
+    var cpTopics = [];
     var topics = (route && route.topics) || [];
     var ti;
     for (ti = 0; ti < topics.length; ti++) {
-      if (topics[ti]) { topicSet[String(topics[ti])] = 1; topicCount++; }
+      if (topics[ti]) {
+        var tStr = String(topics[ti]);
+        topicSet[tStr] = 1;
+        topicCount++;
+        if (/-cp-/.test(tStr)) cpTopics.push(tStr);
+      }
     }
+    var cb = conceptBank || ((typeof globalThis !== 'undefined' && globalThis.PBAConcept) ? globalThis.PBAConcept : null);
     var si, sid, s, cloud, src, qi, x, prompt, opts, qid, base, answer;
     for (si = 0; si < sids.length; si++) {
       sid = sids[si];
@@ -62,7 +69,18 @@
       }
       cloud = (questionBank && questionBank[sid]) || [];
       src = cloud.length ? cloud : (s && s.questions) || [];
-      if (topicCount) {
+      if (cpTopics.length && cb && typeof cb.getQuestions === 'function') {
+        var cpHits = [];
+        for (ti = 0; ti < cpTopics.length; ti++) {
+          var cList = cb.getQuestions(sid, cpTopics[ti]) || [];
+          for (qi = 0; qi < cList.length; qi++) cpHits.push(cList[qi]);
+        }
+        var cloudCp = [];
+        for (qi = 0; qi < src.length; qi++) {
+          if (src[qi] && topicSet[String(src[qi].topic)]) cloudCp.push(src[qi]);
+        }
+        src = cpHits.length ? cpHits : cloudCp;
+      } else if (topicCount) {
         var tagged = [];
         for (qi = 0; qi < src.length; qi++) {
           if (src[qi] && src[qi].topic) tagged.push(src[qi]);
@@ -72,7 +90,9 @@
           for (qi = 0; qi < src.length; qi++) {
             if (src[qi] && topicSet[String(src[qi].topic)]) filtered.push(src[qi]);
           }
-          if (filtered.length) src = filtered;
+          if (filtered.length || cpTopics.length) src = filtered;
+        } else if (cpTopics.length) {
+          src = [];
         }
       }
       for (qi = 0; qi < src.length; qi++) {

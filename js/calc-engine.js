@@ -21,7 +21,7 @@
     { 'Ω': 1, 'kΩ': 1000, 'MΩ': 1e6 },
     { C: 1, mC: 0.001, 'μC': 1e-6, nC: 1e-9 },
     { T: 1, mT: 0.001, 'μT': 1e-6 },
-    { Hz: 1, kHz: 1000, MHz: 1e6, GHz: 1e9 },
+    { Hz: 1, kHz: 1000, MHz: 1e6, GHz: 1e9, '×10¹⁴ Hz': 1e14 },
     { 'm s⁻¹': 1, 'km h⁻¹': 1 / 3.6 },
     { 'N C⁻¹': 1, 'V m⁻¹': 1 },
   ];
@@ -69,7 +69,7 @@
     /* Wave Motion */
     Hz: { same: ['kHz', 'MHz', 'GHz'], conf: ['s', 'm', 'm s⁻¹', 'eV'] },
     GHz: { same: ['MHz', 'kHz', 'Hz'], conf: ['s', 'm', 'cm', 'm s⁻¹'] },
-    '×10¹⁴ Hz': { same: [], conf: ['Hz', 'GHz', 'nm', 'm s⁻¹'] },
+    '×10¹⁴ Hz': { same: ['Hz'], conf: ['GHz', 'nm', 'm s⁻¹', 's'] },
     /* Electricity & Magnetism */
     W: { same: ['kW', 'MW'], conf: ['J', 'V', 'A', 'Ω'] },
     kW: { same: ['W', 'MW'], conf: ['kWh', 'kJ', 'J', 'V'] },
@@ -181,7 +181,10 @@
     s = s.replace(/×|·/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/π/g, 'pi').replace(/√\s*\(/g, 'sqrt(');
     s = s.replace(/,/g, '');
     /* 隱式乘法: 2pi -> 2*pi, pi(3) -> pi*(3), 2(3) -> 2*(3), )( -> )*(, )2 -> )*2 */
-    s = s.replace(/(\d)(pi|[a-zA-Z(])/g, (m, a, b) => (b === 'e' || b === 'E') ? m : a + '*' + b);
+    s = s.replace(/(\d)(pi|[a-zA-Z(])/g, (m, a, b, off) => {
+      if ((b === 'e' || b === 'E') && /^[+-]?\d/.test(s.slice(off + 2))) return m;
+      return a + '*' + b;
+    });
     s = s.replace(/\bpi\s*(?=\(|\d)/gi, 'pi*');
     s = s.replace(/\)\s*(\d|\(|pi|[a-zA-Z])/g, ')*$1');
     return s;
@@ -296,7 +299,8 @@
     }
     if (unit !== targetUnit) {
       const offered = unitOptionsFor(q);
-      if (!isMagnitudeReasonable(expected, targetUnit, unit) || !offered.includes(unit)) {
+      const isSciHzPair = (targetUnit === '×10¹⁴ Hz' && unit === 'Hz') || (targetUnit === 'Hz' && unit === '×10¹⁴ Hz');
+      if (!isSciHzPair && (!isMagnitudeReasonable(expected, targetUnit, unit) || !offered.includes(unit))) {
         return { ok: false, unitWrong: true, value: val, converted, chosenUnit: unit, error: 'Wrong unit', expectedDisplay };
       }
     }
@@ -394,7 +398,7 @@
     ['0','0'],['.','.'],['×10^','×10^'],['+','+'],[')',')'],
     ['sin','sin('],['cos','cos('],['tan','tan('],['√','sqrt('],['xʸ','^'],
     ['sin⁻¹','asin('],['cos⁻¹','acos('],['tan⁻¹','atan('],['ln','ln('],['π','π'],
-    ['log','log('],['10ˣ','10^('],['x²','^2'],['eˣ','exp('],['±','-'],
+    ['log','log('],['10ˣ','10^('],['x²','^2'],['eˣ','exp('],['±','NEG'],
   ];
 
   /* 手機兩層 keypad:123 主層 + fx 函數層(iPad/桌面用上面全鍵盤) */
@@ -438,7 +442,7 @@
     const keysHtml = KEYS.map(keyBtn).join('');
     const mobileBottom = toggleLabel =>
       '<button type="button" class="calc-key layer-toggle" data-layer-toggle aria-label="切換函數鍵盤">' + toggleLabel + '</button>' +
-      keyBtn(['×10^','×10^']) + keyBtn(['±','-']) +
+      keyBtn(['×10^','×10^']) + keyBtn(['±','NEG']) +
       '<button type="button" class="calc-key submit calc-submit-btn">SUBMIT</button>';
     const mobileKeysHtml =
       '<div class="calc-layer calc-layer-main">' + MOBILE_MAIN.map(keyBtn).join('') + mobileBottom('fx') + '</div>' +
@@ -514,6 +518,7 @@
         const val = btn.dataset.val;
         if (val === 'BS') inp.value = inp.value.slice(0, -1);
         else if (val === 'CLR') inp.value = '';
+        else if (val === 'NEG') inp.value = toggleSign(inp.value);
         else inp.value += val;
         inp.classList.remove('is-bad');
         updatePreview();
@@ -527,7 +532,15 @@
     });
   }
 
-  const api = { FAMILIES, evalExpr, convertUnit, unitOptionsFor, markAnswer, register, reset, getQuestions, mount, revealHint, showFeedback, fmtNum };
+  function toggleSign(raw) {
+    const s = String(raw == null ? '' : raw);
+    if (!s) return '-';
+    if (/(?:\^|\^\(|[eE]|×|÷|\()$/.test(s)) return s + '-';
+    if (/(?:\^|\^\(|[eE])-$/.test(s)) return s.slice(0, -1);
+    return s.startsWith('-') ? s.slice(1) : '-' + s;
+  }
+
+  const api = { FAMILIES, evalExpr, convertUnit, unitOptionsFor, markAnswer, register, reset, getQuestions, mount, revealHint, showFeedback, fmtNum, toggleSign };
   if (typeof globalThis !== 'undefined') globalThis.PBACalc = api;
   if (typeof window !== 'undefined') window.PBACalc = api;
 
