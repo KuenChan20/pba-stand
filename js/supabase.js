@@ -323,7 +323,7 @@
           email: email,
           nickname: nickname,
           scientist_id: String(scientistId || ''),
-          zone: Number(zone) || 0,
+          zone: (zone === null || zone === undefined) ? '' : String(zone).trim(),
           score: Number(score) || 0,
           total: Number(total) || 0,
           rank: String(rank || 'C'),

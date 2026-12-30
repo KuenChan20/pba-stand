@@ -1619,7 +1619,12 @@ let particleLoopStarted = false;
 function resizeCanvas(){ canvas.width = innerWidth; canvas.height = innerHeight; }
 addEventListener('resize', resizeCanvas); resizeCanvas();
 function ensureParticleLoop(){
-  if (reducedMotion) return;
+  const active = !reducedMotion && !document.hidden && !document.body.classList.contains('race-battle-lock') && currentScreen === 'battle';
+  if (!active){
+    pctx.clearRect(0,0,canvas.width,canvas.height);
+    particleLoopStarted = false;
+    return;
+  }
   if (!particles.length){
     const PARTICLE_COUNT = isTouchDevice ? 30 : 70;
     for (let i=0;i<PARTICLE_COUNT;i++) particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2+.5,vx:(Math.random()-.5)*.3,vy:-(Math.random()*.4+.1),a:Math.random()*.4+.1});
@@ -1627,20 +1632,18 @@ function ensureParticleLoop(){
   if (particleLoopStarted) return;
   particleLoopStarted = true;
   (function draw(){
-    if (reducedMotion){
+    if (reducedMotion || document.hidden || document.body.classList.contains('race-battle-lock') || currentScreen !== 'battle'){
       pctx.clearRect(0,0,canvas.width,canvas.height);
       particleLoopStarted = false;
       return;
     }
-    if (!document.hidden && !document.body.classList.contains('race-battle-lock')){
-      pctx.clearRect(0,0,canvas.width,canvas.height);
-      for (const p of particles){
-        p.x+=p.vx; p.y+=p.vy;
-        if (p.y<-10){p.y=canvas.height+10;p.x=Math.random()*canvas.width}
-        if (p.x<-10)p.x=canvas.width+10; if(p.x>canvas.width+10)p.x=-10;
-        pctx.beginPath(); pctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-        pctx.fillStyle = 'rgba(201,168,76,'+p.a+')'; pctx.fill();
-      }
+    pctx.clearRect(0,0,canvas.width,canvas.height);
+    for (const p of particles){
+      p.x+=p.vx; p.y+=p.vy;
+      if (p.y<-10){p.y=canvas.height+10;p.x=Math.random()*canvas.width}
+      if (p.x<-10)p.x=canvas.width+10; if(p.x>canvas.width+10)p.x=-10;
+      pctx.beginPath(); pctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      pctx.fillStyle = 'rgba(201,168,76,'+p.a+')'; pctx.fill();
     }
     requestAnimationFrame(draw);
   })();
@@ -1758,6 +1761,7 @@ function showScreen(name){
   if (lbRefreshTimer) { clearInterval(lbRefreshTimer); lbRefreshTimer = null; }
   /* show bg-eq-layer only on adv/zone/scientist when not in quiet mode; hide during battle for focus */
   $('#bg-eq-layer').style.display = (!reducedMotion && (name === 'adv' || name === 'zone' || name === 'scientist')) ? '' : 'none';
+  if (typeof ensureParticleLoop === 'function') ensureParticleLoop();
   if (name !== 'notes'){ notesReturnZone = null; notesHighlightZone = null; }
   document.body.classList.toggle('in-battle', name === 'battle' || name === 'race' || name === 'pbr-race');
   const raceLock = (name === 'race' || name === 'pbr-race');
@@ -2282,9 +2286,10 @@ function renderZoneMap(zid){
  const z=zoneOf(zid),list=scientistsInZone(zid);
  if(!MAP_ZONE_POS[zid]){el.hidden=true;$('#zone-list').hidden=false;return;}
  el.hidden=false;
- const path=MAP_PATHS[zid]||MAP_DEFAULT_PATH,W=1500,H=500;
+ const path=MAP_PATHS[zid]||MAP_DEFAULT_PATH,H=500;
  const entries=[];list.forEach(s=>checkpointTopicsOf(s).forEach(t=>entries.push({s,t})));
  const total=entries.length,pr=mapZoneProgress(zid);
+ const W=Math.max(1500,total*84+260);
  let nextIdx=entries.findIndex(e=>{const r=topicResultsOf(e.s.id);return !(r&&r[e.t.id]);});
  let nextTarget=nextIdx>=0?entries[nextIdx]:null;
  const allPts=[];let nodes='',idx=0,frontierPtIdx=-1;
@@ -4065,6 +4070,8 @@ function endBattle(win, reason){
   const topics = topicsOf(s);
   const tid = BT.topicId || topics[0].id;
   const wasCleared = isDefeated(s.id);
+  const wasZoneCleared = zoneCleared(s.zone);
+  const prevMainDone = mainDefeatedCount();
   const prev = save.defeated[s.id];
   const bossWasUnlocked = isBossUnlocked(s, prev);
   /* 課題分拆存檔:每課題獨立結果,保留既有 cleared 標記不倒退 */
@@ -4079,9 +4086,14 @@ function endBattle(win, reason){
       score: prev.score, total: prev.total,
     };
   }
+  const prevTopic = entry.topics[tid];
+  const keepPrevRank = prevTopic && (RANK_ORDER[prevTopic.rank] || 0) > (RANK_ORDER[rank] || 0);
   entry.topics[tid] = {
-    rank: rank, wrong: BT.wrong, maxCombo: BT.isCheckMode ? 0 : BT.maxCombo,
-    score: BT.correctCount, total: BT.answeredCount,
+    rank: prevTopic ? betterRank(prevTopic.rank, rank) : rank,
+    wrong: keepPrevRank ? prevTopic.wrong : BT.wrong,
+    maxCombo: keepPrevRank ? prevTopic.maxCombo : (BT.isCheckMode ? 0 : BT.maxCombo),
+    score: keepPrevRank ? prevTopic.score : BT.correctCount,
+    total: keepPrevRank ? prevTopic.total : BT.answeredCount,
   };
   entry.cleared = !!entry.cleared || (topics.length > 0 && topics.every(t => !!entry.topics[t.id]));
   save.defeated[s.id] = entry;
@@ -4139,9 +4151,10 @@ function endBattle(win, reason){
       : 'TOPIC CLEARED<span>課題擊破 — '+tName+'（'+doneN+'/'+topics.length+'）</span>';
   }
   ups.forEach(lv => notices.push('<div class="notice lv">LEVEL UP! → LV.'+lv+(BT.isCheckMode ? '' : (' · 最大 HP 提升至 '+playerMaxHP()))+'</div>'));
+  const justClearedZone = !wasZoneCleared && zoneCleared(s.zone);
   const nzi = PATH.indexOf(s.zone);
-  if (zoneCleared(s.zone) && nzi+1 < PATH.length) notices.push('<div class="notice">新領域解鎖 DOMAIN UNLOCKED — '+esc(zoneOf(PATH[nzi+1]).en)+' '+zoneOf(PATH[nzi+1]).zh+'</div>');
-  if (mainDefeatedCount() === mainScientists().length) notices.push('<div class="notice lv">你已征服七大核心領域 — 物理帝王誕生！</div>');
+  if (justClearedZone && nzi+1 < PATH.length) notices.push('<div class="notice">新領域解鎖 DOMAIN UNLOCKED — '+esc(zoneOf(PATH[nzi+1]).en)+' '+zoneOf(PATH[nzi+1]).zh+'</div>');
+  if (prevMainDone < mainScientists().length && mainDefeatedCount() === mainScientists().length) notices.push('<div class="notice lv">你已征服七大核心領域 — 物理帝王誕生！</div>');
   if (window.SupabaseAuth && SupabaseAuth.isConfigured){
     if (SupabaseAuth.user){
       const isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false);
@@ -4158,8 +4171,8 @@ function endBattle(win, reason){
   rematchBtn.textContent = BT.isCheckMode ? '再練一次' : '再戰 REMATCH';
   rematchBtn.onclick = () => { hideOverlay('overlay-victory'); startBattle(s.id, BT.isCheckMode ? [] : BT.skills, tid); };
 
-  /* zone clear celebration */
-  if (zoneCleared(s.zone)) setTimeout(() => showZoneClear(s.zone), 1500);
+  /* zone clear celebration (first time only) */
+  if (justClearedZone) setTimeout(() => showZoneClear(s.zone), 1500);
 
   /* next button */
   const backBtn = $('#btn-victory-back');
@@ -4928,7 +4941,7 @@ function runAnswer(i){
       playSfx('hit' + ((RUN_STATE.combo - 1) % 3 + 1), .4, 1 + (Math.random() - 0.5) * 0.12);
     }
     verdictGood = true;
-    if (v){ v.textContent = verdictText; v.className = 'quiz-verdict good'; }
+    if (v){ v.innerHTML = verdictText; v.className = 'quiz-verdict good'; }
     if (!wasGolden && !race3dMode) flashScreen('#FFD700');
     if (RUN_STATE.combo >= 7 && prevCombo < 7){
       for (let k = 0; k < 6; k++) setTimeout(() => spawnMenace(Math.random()*70+15, Math.random()*50+15, 2.4), k*90);
@@ -6765,9 +6778,7 @@ function bindGlobal(){
     if (currentScreen !== 'home' && !requireSchoolLogin()) return;
     try { goHome('home'); } catch(e) { showError('HOME:'+e.message); try { showScreen('home'); } catch(e2){} }
   };
-  /* 全站鎖死縮放(地圖/領域/戰鬥/Ball Run):iOS Safari 忽略 user-scalable,gesture 要擋 */
-  document.addEventListener('gesturestart', e => e.preventDefault());
-  document.addEventListener('gesturechange', e => e.preventDefault());
+  /* Allow pinch-to-zoom on iPad/mobile (WCAG 1.4.4 & #img-gallery). */
   $('#music-mute').onclick = toggleMute;
   $('#music-next').onclick = nextTrack;
   const _ma = $('#menu-adventure'); if(_ma) _ma.onclick = () => { if (!requireSchoolLogin()) return; playSfx('adventure', .42); openDomainSelect(); };
@@ -6943,13 +6954,13 @@ function bindGlobal(){
     }
     if (currentScreen === 'pbr-race'){
       const aeP = document.activeElement;
-      const typingP = aeP && (aeP.tagName === 'INPUT' || aeP.tagName === 'TEXTAREA' || aeP.tagName === 'BUTTON' || aeP.isContentEditable);
+      const typingP = aeP && (aeP.tagName === 'INPUT' || aeP.tagName === 'TEXTAREA' || aeP.tagName === 'SELECT' || aeP.tagName === 'BUTTON' || aeP.isContentEditable);
       if (window.PBROnline && PBROnline.onDigit){
         const pn = parseInt(e.key, 10);
         if (pn >= 1 && pn <= 4) PBROnline.onDigit(pn);
       }
       if (!typingP && window.PBROnline && PBROnline.onSkillKey){
-        if (e.code === 'Space'){ e.preventDefault(); PBROnline.onSkillKey('golden'); }
+        if (e.code === 'Space' || (e.code === 'KeyQ' && !e.ctrlKey && !e.metaKey && !e.altKey)){ e.preventDefault(); PBROnline.onSkillKey('golden'); }
         else if ((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.altKey){
           e.preventDefault();
           PBROnline.onSkillKey('stand');
@@ -6958,8 +6969,8 @@ function bindGlobal(){
     }
     if (currentScreen === 'race' && !RUN_STATE.over){
       const ae = document.activeElement;
-      const typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'BUTTON' || ae.isContentEditable);
-      if (!typing && e.code === 'Space'){
+      const typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.tagName === 'BUTTON' || ae.isContentEditable);
+      if (!typing && (e.code === 'Space' || (e.code === 'KeyQ' && !e.ctrlKey && !e.metaKey && !e.altKey))){
         e.preventDefault();
         useGoldenSpin();
       } else if (!typing && (e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.altKey){
@@ -7041,6 +7052,7 @@ document.addEventListener('visibilitychange', function(){
   } else {
     if (bgmPlaying){ const bgm = $('#bgm'); bgm.volume = BGM_VOL; bgm.play().catch(()=>{}); }
     startIdleMenace();
+    if (typeof ensureParticleLoop === 'function') ensureParticleLoop();
     if (currentScreen === 'battle' && !BT.over) battleMenaceLoop();
     if (window.PBROnline && PBROnline.onVisible) PBROnline.onVisible();
     if (activeSaveUid && window.SupabaseAuth && SupabaseAuth.user && (Date.now() - lastCloudSyncAt) >= 30000){

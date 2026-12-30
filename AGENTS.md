@@ -77,6 +77,19 @@ Open only the files in the row. `js/theme.js` is very large (content + config) �
 - **SRI:** CDN `<script>`/`<link>` tags and the vendored Supabase SDK in `index.html` have `integrity="sha384-..."` + `crossorigin`; bump version → recalc `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
 - **XSS/robots:** `esc()` in `js/app.js` includes `&<>"'`; new `innerHTML` must `esc()`; `robots.txt` is `Allow: /` only (no sensitive `Disallow`); `.vercelignore` has `**/client_secret*.json` fallback.
 
+## Recent Updates (2026-12-30)
+
+- **Wave 1 P0 (`fc44573`):**
+  - **Ball Run `*-cp-*` filter:** `buildRoutePool()` / `collectRouteBank()` pull matching `PBAConcept` questions (via `PBARunBridge.getConceptBank()` in `pbr-online.js`) and no longer fall back to the full legacy scientist bank when `*-cp-*` topics are selected.
+  - **Fonts:** `index.html` preload & `css/style.css` `@font-face` point to existing `fonts/NotoSerifTC-{Regular,Bold,Black}.woff2` (removed `.sub.woff2` 404s).
+  - **`richPhysicsHtml()`:** skips `\(...\)` / `\[...\]` / `$$...$$` / `$...$` verbatim, protects dotted abbreviations (`e.m.f.`, `a.c.`, `d.c.`, `p.d.`, `r.m.s.`), and matches 2-letter isotope symbols (`²²⁶₈₈Ra`, `²²²₈₆Rn`, `⁴₂He`).
+  - **`PBACalc`:** `±` uses `NEG`/`toggleSign()`, implicit multiply handles `2exp(1)` while preserving `1e5`/`1.5e-3`, and `×10¹⁴ Hz` ↔ `Hz` converts in `FAMILIES`/`markAnswer` (note: `unitOptionsFor` still omits `Hz` due to `isMagnitudeReasonable`).
+- **Wave 2 (iPad/mobile, progression, battery & audio):**
+  - Restored mobile `#btn-sci-back` (`<=700px`), enabled iPad pinch-to-zoom (removed `maximum-scale=1.0, user-scalable=no` & global `gesturestart`/`gesturechange`), widened Zone 2 map dynamically (`W = Math.max(1500, total * 84 + 260)` → `3200px` for 35 nodes).
+  - `endBattle()` preserves best rank/stats via `betterRank()` on replay and shows `showZoneClear()` / unlock notices first-time only; `js/supabase.js` preserves `zone` as trimmed text (`E2`/`E3`) matching `public.results.zone text`.
+  - Ball Run quick-answer verdict renders `UI_SVG.bolt` via `innerHTML`; `KeyQ` triggers Golden Spin alongside `Space` (focus-guarded); `#particle-canvas` `rAF` pauses when hidden/`reducedMotion`/`race-battle-lock`/outside `battle`.
+  - Compressed local `audio/bgm/*.mp3` to ~112 kbps (`38,276 KB → 27,848 KB`, ~10.2 MB saved; `audio/` stays untracked in git).
+
 ## History (archived)
 
 - Ball Run version-by-version notes that used to be in this file: [`sql/archive/AGENTS-CHANGELOG.md`](sql/archive/AGENTS-CHANGELOG.md).
